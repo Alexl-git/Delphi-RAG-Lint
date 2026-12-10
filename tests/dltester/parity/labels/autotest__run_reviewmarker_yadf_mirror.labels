@@ -1,0 +1,7 @@
+source unit exists	static+runtime	1	
+source unit is non-trivial (not an empty/stub file)	static+runtime	1	
+YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas	static+runtime	1	KNOWN-RED YADF-MIRROR-DRIFT
+mirror exports HashWindow	static+runtime	1	
+mirror exports NormalizedIsLoneKeyword	static+runtime	1	
+mirror stayed pure (SysUtils + Hash only)	static+runtime	1	
+YADF mirror not present on this machine -- looked for: C:\Projects\YADF\vendor\drag-lint\DRagLint.Lint.ReviewMarker.pas	static	1	SKIP-ARM mirror file absent (the runner skips loudly)

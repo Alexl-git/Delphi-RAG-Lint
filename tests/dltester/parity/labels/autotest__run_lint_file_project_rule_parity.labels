@@ -1,0 +1,7 @@
+SANITY: fixture indexed with no errors	static+runtime	1	
+D1  the 25% rule -- unused-unit-in-uses is now reported PER FILE	static+runtime	1	
+D1b CONTROL: lint-all reports it too (the fixture really does trigger it)	static+runtime	1	
+D2a FORWARD: every lint-all rule id for this file is reported per-file	static+runtime	1	
+D2b REVERSE: the per-file run reports NOTHING lint-all does not	static+runtime	1	
+D3  --project-rules turns doc-drift ON for the file	static+runtime	1	
+D3b CONTROL: without --project-rules the SAME file does not report it	static+runtime	1	

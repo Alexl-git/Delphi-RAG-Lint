@@ -1,0 +1,52 @@
+R1 summary matches the anchored regex (walked=/attempted=/up-to-date= all present, in order)	static+runtime	1	
+R1 DEC-15 committed == attempted == 3 (all-good positive control)	static+runtime	1	
+R1 files == attempted (no skips, so stock and flow agree)	static+runtime	1	
+R1 rate is reported as attempted/min	static+runtime	1	
+R2 rate is n/a when nothing was attempted (NOT a corpus-over-elapsed number)	static+runtime	1	
+R3 files=3 (stock unchanged by an incremental re-parse)	static+runtime	1	
+R4 the injector fired: exactly ONE oversize SKIP	static+runtime	1	
+R4 walked=3 (the oversize file IS admitted to the walk)	static+runtime	1	
+R4 attempted=2 (the oversize file is NOT attempted)	static+runtime	1	
+R4 files=2 (no row for a file that was never parsed)	static+runtime	1	
+R4 N1 NEGATIVE CONTROL: attempted + up-to-date != walked without the oversize term	static+runtime	1	
+R5 the oversize file is skipped again	static+runtime	1	
+R5 up-to-date=2 (the oversize file never becomes up-to-date -- it has no row)	static+runtime	1	
+C1 files= is still immediately followed by symbols= (stage-markers B anchor)	static+runtime	1	
+C1 the loose summary anchor still matches (stage-markers B summary index)	static+runtime	1	
+C1 the DoIndex Done. line is untouched (skipped N up-to-date still parses)	static+runtime	1	
+R1 exit 0	static+runtime	1	
+R1 files=3	static+runtime	1	
+R1 walked=3	static+runtime	1	
+R1 attempted=3	static+runtime	1	
+R1 up-to-date=0	static+runtime	1	
+R2 exit 0	static+runtime	1	
+R2 summary matches	static+runtime	1	
+R2 files=3	static+runtime	1	
+R2 walked=3	static+runtime	1	
+R2 attempted=0	static+runtime	1	
+R2 up-to-date=3	static+runtime	1	
+R3 exit 0	static+runtime	1	
+R3 summary matches	static+runtime	1	
+R3 walked=3	static+runtime	1	
+R3 attempted=1	static+runtime	1	
+R3 up-to-date=2	static+runtime	1	
+R4 exit 0	static+runtime	1	
+R4 summary matches	static+runtime	1	
+R4 up-to-date=0	static+runtime	1	
+R5 exit 0	static+runtime	1	
+R5 summary matches	static+runtime	1	
+R5 walked=3	static+runtime	1	
+R5 attempted=0	static+runtime	1	
+R5 rate is n/a	static+runtime	1	
+* precondition: no exception SKIP lines	static	5	
+* INV: attempted + up-to-date + oversize == walked	static	5	
+R1 precondition: no exception SKIP lines	runtime	1	
+R1 INV: attempted + up-to-date + oversize == walked	runtime	1	
+R2 precondition: no exception SKIP lines	runtime	1	
+R2 INV: attempted + up-to-date + oversize == walked	runtime	1	
+R3 precondition: no exception SKIP lines	runtime	1	
+R3 INV: attempted + up-to-date + oversize == walked	runtime	1	
+R4 precondition: no exception SKIP lines	runtime	1	
+R4 INV: attempted + up-to-date + oversize == walked	runtime	1	
+R5 precondition: no exception SKIP lines	runtime	1	
+R5 INV: attempted + up-to-date + oversize == walked	runtime	1	

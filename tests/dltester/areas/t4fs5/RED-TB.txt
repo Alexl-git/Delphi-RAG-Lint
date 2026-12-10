@@ -1,0 +1,11 @@
+Test Failed : T1OutputEncodingCheck.index exits 0 (00) : Condition is False when True expected. [index exits 0 failed: exit 0]
+Test Failed : T1ProjectDbResolveCheck.Alpha.dproj exits 0 (00) : Condition is False when True expected. [Alpha.dproj exits 0 failed: exit=0 drag-lint: warning: no drag-li
+Test Failed : T1RenameOtherPathsLspCheck.F1 fixture indexed (00) : Condition is False when True expected. [F1 fixture indexed failed: kind         name                   
+Test Failed : T1RenameOtherPathsLspCheck.L1 Width -> Breadth is refused, naming [no-ref-occurrence] (a token in an inactive branch) (01) : Condition is False when True ex
+Test Failed : T1RenameOtherPathsLspCheck.L2 control: Height -> Tall answers its proved edits (decl + the one read) (02) : Condition is False when True expected. [L2 contr
+Test Failed : T1RenameOtherPathsLspCheck.L3 Height -> ClassName is refused, naming [new-name-in-library] (03) : Condition is False when True expected. [L3 Height -> Class
+Test Failed : T1SqlVerbCheck.a real SELECT exits 0 (00) : Condition is False when True expected. [a real SELECT exits 0 failed: exit 0 / ]
+Test Failed : T1TypeRefGapECheck.index exits 0 (00) : Condition is False when True expected. [index exits 0 failed: exit=0; Database: C:\TEMP\claude\lanes\v168\TB\cwd\tmp
+Test Failed : T1V152ColsCheck.L: fixture indexed (00) : Condition is False when True expected. [L: fixture indexed failed: ]
+Test Failed : T1SwitchParamsCheck.the scratch reg-root is NOT the real Embarcadero LSP key (00) : Condition is False when True expected. [the scratch reg-root is NOT the 
+Test Failed : T1SwitchVscodeCheck.--status exit 0 (00) : Condition is False when True expected. [--status exit 0 failed: exit=0]

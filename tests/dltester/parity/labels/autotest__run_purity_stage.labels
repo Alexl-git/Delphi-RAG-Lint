@@ -1,0 +1,55 @@
+0. fixture indexed	static+runtime	1	
+10. one stage: purity -- done in line	static+runtime	1	
+15. the resolve: purity line carries unbound count and top names	static+runtime	1	
+15. the top list names Trim, Free and SubString (the three unbound callees)	static+runtime	1	
+7. the resolve: purity line carries the unlexable, stale, gated and pass counts (unlexable EXACTLY 1 -- see uEffects.UnlexableArgs)	static+runtime	1	
+7. a directive inside a p0 callee argument list is UNLEXABLE: the caller is ? with the not-lexed witness	static+runtime	1	
+7-control. an ordinary SetLength argument list still lexes (the routine stays proven)	static+runtime	1	
+1. WriteGlobal = g, witness names GCounter	static+runtime	1	
+1. caller of a g routine is 0	static+runtime	1	
+2. FillOut = p0	static+runtime	1	
+3. p0 through a local: proven	static+runtime	1	
+4. p0 through a global: not proven, witness names FillOut, #0 and GCounter	static+runtime	1	
+5. SetLength(LocalArr): proven	static+runtime	1	
+5. SetLength(FBuffer): s	static+runtime	1	
+6. locals+Result only: empty summary, proven	static+runtime	1	
+field setter = s	static+runtime	1	
+D12. free function assigning its own name: proven	static+runtime	1	
+D12. method assigning its own name: proven	static+runtime	1	
+D12. nested routine assigning the OUTER function's name: proven	static+runtime	1	
+D12. the outer function, judged through Fill: proven	static+runtime	1	
+D12-control. own-name write plus a global write: g, witness names GLast	static+runtime	1	
+8. mutually recursive pair with no effect: both proven	static+runtime	1	
+9. cycle reaching a global write: all three 0	static+runtime	1	
+9. the witness is translated through the call chain	static+runtime	1	
+10. self-loop terminates and is proven	static+runtime	1	
+11. unbound Trim: 0, witness calls Trim (unbound)	static+runtime	1	
+11. unbound value-receiver call names the receiver	static+runtime	1	
+12. Exit/Length/Ord alone: proven	static+runtime	1	
+13. Dispose: h	static+runtime	1	
+14. New(LocalP) alone: proven	static+runtime	1	
+16. virtual callee: 0	static+runtime	1	
+17. AOther.FCount := 1 (bound member write on a parameter): p0, witness names FCount	static+runtime	1	
+18. unbound member: 0	static+runtime	1	
+19. with statement (the only blocker): 0, witness ^with	static+runtime	1	
+20. inherited with the ancestor outside this DB: 0	static+runtime	1	
+20-control. inherited with the ancestor IN this DB is judged by the callee: ancestor writes a global -> g	static+runtime	1	
+20-control. inherited with a PROVEN ancestor in this DB: proven	static+runtime	1	
+T2-ii. a local passed through Addr() escapes: FillOut(L) is not a local write	static+runtime	1	
+22. ancestor field write is s, witness names TBase	static+runtime	1	
+21/23. nested routine with an extracted local is judged (GCounter write -> g), NOT gated	static+runtime	1	
+21b. the OUTER routine is not gated by the nested routine's var block: judged through Inner -> g	static+runtime	1	
+21. gate control precondition: exactly one local_var row was dropped	static+runtime	1	
+21. --resolve-only runs the stage	static+runtime	1	
+21. gate: var block + no local_var row -> unknown, witness says the local table is incomplete	static+runtime	1	
+21. the resolve: purity line counts the gated routine	static+runtime	1	
+28. after an incremental run every routine has a verdict again	static+runtime	1	
+28. the stage ran on that run	static+runtime	1	
+28. the re-parse restored the local_var row, so the gate no longer fires	static+runtime	1	
+a no-change run SKIPS the stage and says so	static+runtime	1	
+a no-change run prints no resolve: purity line	static+runtime	1	
+R7. a routine in a file edited since indexing is ? with the stale witness	static+runtime	1	
+R7. a routine in an UNCHANGED file keeps its verdict	static+runtime	1	
+R7. the resolve: purity line counts one stale file	static+runtime	1	
+R7. a real reindex of the edited file restores its verdict	static+runtime	1	
+R7. and reports no stale file	static+runtime	1	

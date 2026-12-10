@@ -1,0 +1,15 @@
+HAZARD: bare identifier in entity slot 2 is recorded	static+runtime	1	
+CONTROL: that name IS otherwise reachable (EntityTwo, read in MakeBox)	static+runtime	1	
+CONTROL: entity slot 1 is recorded	static+runtime	1	
+CONTROL: entity slot 1 is not DOUBLE-emitted	static+runtime	1	
+CONTROL: subscript entity in slot 2 already recurses	static+runtime	1	
+CONTROL: call entity in slot 1 already recurses	static+runtime	1	
+CONTROL: a global read outside any with is recorded	static+runtime	1	
+HAZARD: the name-expression const is recorded	static+runtime	1	
+HAZARD: the library-expression const is recorded	static+runtime	1	
+CONTROL: the same const read normally IS recorded	static+runtime	1	
+external libexpr const is not a call site	static+runtime	1	
+external name const is not a call site	static+runtime	1	
+a with-entity is not a call site	static+runtime	1	
+an identifier in a never-taken branch yields NO ref	static+runtime	1	
+CONTROL: the same shape in the TAKEN branch fires	static+runtime	1	

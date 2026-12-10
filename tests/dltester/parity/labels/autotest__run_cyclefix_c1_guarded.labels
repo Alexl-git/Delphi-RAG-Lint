@@ -1,0 +1,16 @@
+s0 the platform library was copied into the scratch dir	runtime+static	1	
+pc0 clean pair: mechanical, no refusal	runtime+static	1	
+guardedas a0 mechanical, no refusal	runtime	1	
+guardedas a1 line 52 becomes with TComponent(GetOwner) as IDemoGagePortSurface do	runtime	1	
+guardedcast a0 mechanical, no refusal	runtime	1	
+guardedcast a1 line 62 becomes (TComponent(GetOwner) as IDemoGagePortSurface).Log.Add('g');	runtime	1	
+unguardedas a0 mechanical, no refusal	runtime	1	
+unguardedas a1 line 52 becomes with AsDemoGagePortSurface(GetOwner) do	runtime	1	
+guardelsewhere r0 refused: receiver-unknown, naming the missing guard	runtime	1	
+kg0 mechanical, no refusal	runtime+static	1	
+kg1 the hand-over step names GetLog as reused, not declared	runtime+static	1	
+kg2 positive control: the clean pair (no kept getter) carries no such clause	runtime+static	1	
+z1 the real library DBs are unchanged (size + mtime)	runtime+static	1	
+* a0 mechanical, no refusal	static	3	
+*	static	14	
+* r0 refused: receiver-unknown, naming the missing guard	static	1	

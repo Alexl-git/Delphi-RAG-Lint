@@ -1,0 +1,24 @@
+setup: manifest where names the work-folder drag-lint.json	static+runtime	1	
+P1 no local file: the exe-side sections are used	static+runtime	1	
+P2 local file WITHOUT "indexes" (CLI defaults only) shadows nothing	static+runtime	1	
+P2 ... and prints no shadow notice	static+runtime	1	
+P3 explicit manifest beats the exe-side one	static+runtime	1	
+S1 index --all --dry-run: the local sections ONLY	static+runtime	1	
+S2 a local section without db does not inherit the exe-side outDir	static+runtime	1	
+S3 designed key inheritance kept: settings.sizeGuardMB from the exe-side file	static+runtime	1	
+S3 ... and the local settings.maxJobs wins	static+runtime	1	
+S4 one stderr notice names the local file and the file it replaces	static+runtime	1	
+S5 local beats an explicit manifest too (sections never merged)	static+runtime	1	
+W1 impact --all-projects asks the local sections only	static+runtime	1	
+W2 resolve-dbs --platform never names an exe-side section	static+runtime	1	
+F1 index --all --jobs 2: the shadow note prints ONCE (parent only, not per worker)	static+runtime	1	
+F1 ... and both workers indexed their section	static+runtime	1	
+F2 selftest manifest-merge runs TManifestIO.Load (local indexes -> its sections only)	static+runtime	1	
+F3 manifest where --json names the local file that replaces the indexes block	static+runtime	1	
+F3 ... a local file WITHOUT indexes is shown as settings-only	static+runtime	1	
+F3 ... no local file: local.path is empty	static+runtime	1	
+F3 ... and the text form has a local: line naming it	static+runtime	1	
+R1 index --all exits 0	static+runtime	1	
+R2 the exe-side section was NOT indexed (no GlobalA DB anywhere)	static+runtime	1	
+R3 nothing was written under the exe-side outDir	static+runtime	1	
+R4 the local section WAS indexed	static+runtime	1	

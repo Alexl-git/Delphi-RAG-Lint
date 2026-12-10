@@ -1,7 +1,7 @@
 unit DLT.T3s8.Common;
 
 /// <summary>Shared helper of the t3s8 twins (DTEST3 slice 8, 1.67): setting an environment variable for the spawned engines of one fixture and restoring it afterwards.</summary>
-/// <remarks>The twins that need a private TEMP / APPDATA / LOCALAPPDATA for their spawned engines (MarkerSharedUnion, V152BkTooling2b) call SwapEnv with the scratch folder and restore the old value in a finally block; the tester runs the fixtures one after the other, so the change is never seen by another test.</remarks>
+/// <remarks>The twins that need a private TEMP / APPDATA / LOCALAPPDATA for their spawned engines (MarkerSharedUnion) call SwapEnv with the scratch folder and restore the old value in a finally block; the tester runs the fixtures one after the other, so the change is never seen by another test.</remarks>
 
 interface
 

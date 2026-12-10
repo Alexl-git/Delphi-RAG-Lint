@@ -1,0 +1,11 @@
+fixture libraries built	runtime+static	1	
+dry-run: all three sections planned	runtime+static	1	
+dry-run (text): library listed before both project sections	runtime+static	1	
+dry-run (json): first section is the library	runtime+static	1	
+--only <project>: not delayed, planned alone	runtime+static	1	
+Win64 .dproj: library-Win64 is opened	runtime+static	1	
+Win64 .dproj: library-Win32 is NOT opened	runtime+static	1	
+explicit --platform Win32 wins over the .dproj	runtime+static	1	
+explicit --platform Win32: the pre-walk library: line names library-Win32 too	runtime+static	1	
+unknown platform: a visible NOTE names the section	runtime+static	1	
+known platform: no such NOTE	runtime+static	1	

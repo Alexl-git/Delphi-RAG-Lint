@@ -1,0 +1,6 @@
+run_v1511_DOCAPPLY_y9_excluderoots.ps1	TWINNED	DLT.T4fs11.DocapplyY9Excluderoots
+run_cli_followups_guard.ps1	TWINNED	DLT.T4fs11.CliFollowupsGuard
+run_cond_libver.ps1	TWINNED	DLT.T4fs11.CondLibver
+run_convert_book_split.ps1	TWINNED	DLT.T4fs11.ConvertBookSplit
+run_convert_lazy_paths.ps1	TWINNED	DLT.T4fs11.ConvertLazyPaths
+run_convert_link_cast.ps1	TWINNED	DLT.T4fs11.ConvertLinkCast

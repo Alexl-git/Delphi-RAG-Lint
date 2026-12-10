@@ -1,0 +1,6 @@
+run_manifest	runner exit=0 pass=101 fail=0 skip=0 41s	twin tests=101	AGREE (both PASS, check counts equal)
+run_pas_uses_with_members	runner exit=0 pass=8 fail=0 skip=0 23s	twin tests=8	AGREE (both PASS, check counts equal)
+run_proptree_cache_equivalence	runner exit=0 pass=18 fail=0 skip=0 25s	twin tests=18	AGREE (both PASS, check counts equal)
+run_proptree_duplicate_copy_guard	runner exit=0 pass=17 fail=0 skip=0 7s	twin tests=17	AGREE (both PASS, check counts equal)
+run_proptree_framework_anchor	runner exit=0 pass=28 fail=0 skip=0 6s	twin tests=28	AGREE (both PASS, check counts equal)
+run_proptree_output_speed	runner exit=1 pass=38 fail=1 skip=0 94s	twin tests=39	AGREE (both KNOWN-RED, the l: stderr-note check; all other checks PASS on both)

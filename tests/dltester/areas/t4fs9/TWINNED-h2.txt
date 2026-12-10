@@ -1,0 +1,6 @@
+run_resolver_stamp_absent_is_stale.ps1	TWINNED	DLT.T4fs9.ResolverStampAbsentIsStale	18 labels
+run_schema_semantics.ps1	TWINNED	DLT.T4fs9.SchemaSemantics	13 labels (loop labels aggregate over the 8 vocabularies)
+run_register_project_guard.ps1	TWINNED	DLT.T4fs9.RegisterProjectGuard	17 labels
+run_reparse_acceptance_selftest.ps1	TWINNED	DLT.T4fs9.ReparseAcceptanceSelftest	30 labels (spawns pwsh on reparse_acceptance.ps1, its subject)
+run_shared_via_property_guard.ps1	TWINNED	DLT.T4fs9.SharedViaPropertyGuard	13 labels
+run_v151_OO_dupguid_crossunit.ps1	TWINNED	DLT.T4fs9.V151OODupguidCrossunit	3 labels

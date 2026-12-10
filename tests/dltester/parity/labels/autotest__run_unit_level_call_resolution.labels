@@ -1,0 +1,16 @@
+index exits 0	static+runtime	1	
+free -> free routine in the SAME unit	static+runtime	1	
+...and the edge is certain	static+runtime	1	
+METHOD -> free routine in the same unit (the 520 bucket)	static+runtime	1	
+same-unit IMPLEMENTATION-section routine still resolves	static+runtime	1	
+free -> INTERFACE routine of a USED unit	static+runtime	1	
+bare Emit in TFoo.Run -> the METHOD, not the free routine	static+runtime	1	
+...and NOT to the free ulcaller.Emit	static+runtime	1	
+implementation-section routine of ANOTHER unit does NOT bind	static+runtime	1	
+routine of a NOT-USED unit does NOT bind	static+runtime	1	
+own unit wins over a used unit (Both)	static+runtime	1	
+...and the used unit's Both does NOT also bind	static+runtime	1	
+DOTTED F.ExportedHelper does NOT bind to the free routine	static+runtime	1	
+Scaled(1) binds to the 1-argument overload	static+runtime	1	
+...and the overload choice is certain	static+runtime	1	
+no call edge outside the expected set (no widening)	static+runtime	1	

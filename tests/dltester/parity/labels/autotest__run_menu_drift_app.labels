@@ -1,0 +1,11 @@
+# autotest__run_menu_drift_app	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_menu_drift_app.ps1.log
+baseline (app-menu implies --with-dfm): exit 0, 0/0/0	static+runtime	1	
+registry found at <project>\_D-RAG\menu-registry without --registry	static+runtime	1	
+unseeded registry: exit 0, 0/0/0	static+runtime	1	
+entry deleted: exit 1, unregistered=1 (Main menu > Setup > Users)	static+runtime	1	
+skeleton is an app-menu surface with the form	static+runtime	1	
+caption change: exit 1, missing=1 with renamed?	static+runtime	1	
+moved: exit 1, moved=1, nothing else	static+runtime	1	
+dynamic: exit 0, missing=0, dynamic-caption note	static+runtime	1	
+item linked 3x, QAT link unregistered: exactly that path	static+runtime	1	
+surfaces of another form: all 12 live leaves unregistered, 12 missing	static+runtime	1	

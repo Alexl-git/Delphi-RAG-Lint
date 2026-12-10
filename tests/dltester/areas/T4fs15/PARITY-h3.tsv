@@ -1,0 +1,95 @@
+autotest__run_prop_access_migrate	pre-prop_access fixture DB created	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	index onto pre-prop_access db exits 0	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	symbols.prop_access column added	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	prop_access column appears exactly once	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	existing row prop_access IS NULL	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	schema_version bumped past 16	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	second index (idempotent re-migrate) exits 0	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	prop_access still appears exactly once after re-migrate	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	--version names a product version	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	the fixture indexed	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	a resolver note is printed	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	it names the product version --version prints	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	it never calls the resolver fingerprint "this build"	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	CONTROL: it carries the engine's resolver fingerprint	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	CONTROL: and the stored one	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_purity_storage	1. fixture indexed	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	2. effect_free / effect_summary / effect_witness columns exist	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	2b. after an index run every routine row carries a verdict (the stage filled what the walk left NULL)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	3. a second index run keeps the columns AND every verdict (Migrate is idempotent, PutSymbolFacts does not reset them)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	5a. legacy fixture lacks the three columns (precondition for 5b)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	5b. read-only verb on the column-less DB: exit 0, no "no such column"	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	5c. a writable index run on the legacy DB adds the columns (Migrate ALTER)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	4. FQPutSymbolFacts does NOT write the three columns	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_prop_access_extract	index exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RO prop_access == 'ro'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RW prop_access == 'rw'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.WO prop_access == 'wo'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSub.RO (bare) prop_access IS NULL	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSubW.RO prop_access == 'rw'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase proptree exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase proptree parses as JSON	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RO is_writable == false (read-only)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RW is_writable == true (read-write)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.WO is_writable == true (write-only)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSub proptree exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSub.RO is_writable == false (INHERITED read-only)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSubW proptree exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSubW.RO is_writable == true (own rw)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_schema_read_compat	R0 the exe reports READ_MIN v*, the repo declares v*	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R1 index --library-db <lib@v*> attaches it (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R2 the call T.Run binds into the library (external_target rows=*)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R3 lint-all --library-db <lib@v*> pp-unresolved-if: exit *, no AV	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R4 lint-tree --db <proj@v*>: exit *	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R5 uses-recover --db <proj@v*>: exit *, reads it	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R6 query --db <proj@v*> answers (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R7 schema reports v* readable	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	SKIP R7 schema_readable key absent (pre-150 exe)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U1 index --library-db <lib@v*> skips it with the named reason (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U2 query --db <proj@v*> is refused by name (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U3 lint-tree --db <proj@v*>: exit * + reason	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U4 uses-recover --db <proj@v*>: refused with the reason (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U5 schema reports v* unreadable	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	SKIP U5 schema_readable key absent (pre-150 exe)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	index fixture exits 0	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	positive control: the DB under test is WAL (header 2,2)	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	positive control: sql answers with a row	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* waits out a * ms lock and exits 0	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* printed its result	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* did not report 'database is locked'	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* keeps the WAL header	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* leaves the DB bytes unchanged	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* leaves the -wal unchanged	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	stress: * of * calls completed	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	stress: 0 failed calls	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	stress leaves the DB bytes unchanged	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	v12 fixture DB created	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	query on a pre-migration DB exits nonzero	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	query on a pre-migration DB names the schema gap	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	query on a pre-migration DB does NOT migrate it	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	sql on a pre-migration DB does NOT migrate it	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	sql on a pre-migration DB keeps its header	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	index exits 0	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	Mid9A.TMid9's 'TAmb9' edge is UNRESOLVED (the fallback is what must fix it)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	Zed.Root9.TRoot9's 'TMid9' edge IS resolved (so the climb reaches a 2nd unit)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TRoot9 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9 reaches 'Marker' at all (the climb crossed the unresolved TAmb9 edge)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9.Marker resolves to the Vcl candidate 'TMarkVcl9'	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9.Marker is NOT the FMX decoy 'TMarkFmx9' (criterion 5)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9 climb reached Vcl.Cand9.TAmb9, not FMX.Cand9.TAmb9	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TRootF9 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9 reaches 'Marker' at all	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9.Marker resolves to the FMX candidate 'TMarkFmx9'	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9.Marker is NOT the Vcl decoy 'TMarkVcl9' (criterion 5, reverse)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9 climb reached FMX.Cand9.TAmb9, not Vcl.Cand9.TAmb9	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: terminates within 60 s (RED without the visited set: 2^64 branching)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: exits 0 (no stack overflow)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: root_type='TCycHub'	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: 'SelfMark' emitted exactly once	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TDeep9_000 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	depth cap: marker at hop 40 (INSIDE the cap) IS reached	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	depth cap: marker at hop 80 (BEYOND the cap) is NOT reached	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TVclSole9's alias edge is UNRESOLVED (so the fallback runs)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TVclSole9 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	Vcl.Sole9.TVclSole9 does NOT inherit the FMX-only ancestor's 'SoleMark' (criterion 5)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	control: the SAME shape with a same-namespace target still bridges (guard is not a blanket refusal)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check

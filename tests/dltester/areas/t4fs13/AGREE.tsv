@@ -1,0 +1,20 @@
+run_v152_UNWITH_rows	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_rf_lint_false_positives	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_redundant_cast_multi_library	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_typeat_index_first	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_v156_CONQ_e2e	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_v1523_workdir_cleanup	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_proptree_progress	PASS (exit 0)	PASS (a4 142/142)	AGREE
+run_qname_row_order	runner exit=0 pass=12 fail=0 skip=0	twin tests=12	AGREE (both PASS, check counts equal)
+run_uses_padded_name	runner exit=0 pass=14 fail=0 skip=0	twin tests=14	AGREE (both PASS, check counts equal)
+run_v1523_cli_retest	runner exit=0 pass=2 fail=0 skip=2	twin tests=11 (2 pass, 2 SKIP lines, 7 skip-arm Assert.Pass)	AGREE (both PASS with the same 2 SKIPs)
+run_resolve_dbs_library_contract	runner exit=0 pass=25 fail=0 skip=0	twin tests=25	AGREE (both PASS, check counts equal)
+run_rules_fix_default_on	runner exit=0 pass=23 fail=0 skip=0	twin tests=23	AGREE (both PASS, check counts equal; runner on scratch library copy)
+run_unwith_disk_proof	runner exit=0 pass=12 fail=0 skip=0	twin tests=12	AGREE (both PASS, check counts equal; runner on scratch library copy)
+run_purity_shallow_library	runner exit=0 pass=10 fail=0	twin tests=10	AGREE (both PASS, check counts equal)
+run_query_decl_contains	runner exit=0 pass=14 fail=0	twin tests=14	AGREE (both PASS, check counts equal)
+run_query_framework_preference	runner exit=0 pass=20 fail=0	twin tests=20	AGREE (both PASS, check counts equal)
+run_query_name_like	runner exit=0 pass=20 fail=0 (scratch copy of src\cli\_D-RAG\drag-lint.sqlite)	twin tests=20	AGREE (both PASS, check counts equal)
+run_resolve_dbs_missing_path	runner exit=0 pass=8 fail=0	twin tests=8	AGREE (both PASS, check counts equal)
+run_shipped_docs_private_paths_guard	runner exit=1 pass=31 fail=1 (known-red: private path in a shipped doc)	twin tests=32	AGREE (both RED on the same last check, 31 pass)
+run_unit_uses_targets	runner exit=0 pass=38 fail=0	twin tests=38	AGREE (both PASS, check counts equal)

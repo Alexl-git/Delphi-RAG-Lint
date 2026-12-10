@@ -1,0 +1,6 @@
+DTEST4F slice s7 (1.68, helper h1): area t4fs7, 279 tests, 279/279 GREEN on the lane engine 1.67.0-alpha. RED proof 16/16, AGREE 16/16 (agree-runner.tsv), per-file lint 0 (dl:ok markers with WHY), HYG no_bare_temp checked.
+Twinned (checks 1:1 with the runner): run_mcp_neighbors_graph_export, run_mcp_rename_refusals, run_query_case_insensitive (sql verb replaces DlSqlite), run_serve_multidb_warning_guard, run_serve_wire_utf8 (raw bytes via TT4s7.RawRun), run_v151_SERVE_all_dbs, run_v1523_GH20, run_v1523_GH21, run_v166_TAILS_F, run_forms_csv_v10, run_forms_csv_v9, run_forms_csv_v8, run_forms_csv_v6, run_ghost_ownership.
+Merged (DTEST-PARITY TC): run_rename_write_explicit_library into t3s4 (7 of 7) and run_v165_ORMQ into t3s10 (33 of 33); the t4fs7 MCP units were deleted. run_v166_TAILS_F is now 9 of 9 labels.
+UNTWINNED: see skipped.lst. No PowerShell runner was deleted.
+run_proptree_prop_type_scope.ps1 -> DLT.T4fs7.ProptreePropTypeScope   check-for-check, 31 tests (20 fixture units written by the twin; DTEST-PARITY TC2)
+run_dfm_properties_151.ps1 -> DLT.T4fs7.DfmProperties151   check-for-check, 58 tests (+2 E arm tests when DLTESTER_BASE_EXE names a base engine; corruption controls through TS8Sql, no python; DTEST-PARITY TC2)

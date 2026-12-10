@@ -1,0 +1,11 @@
+# autotest__run_ownroots_default_note	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_ownroots_default_note.ps1.log
+A0 the outside member is NOT skipped	static+runtime	1	
+A1 the NOTE names the missing declaration	static+runtime	1	
+A2 and says it is untracked / absent in a worktree	static+runtime	1	
+A3 and names the DEFAULTED root	static+runtime	1	
+A4 and the count outside it	static+runtime	1	
+A5 U2 is linted	static+runtime	1	
+B1 no ownRoots note	static+runtime	1	
+B2 U2 is scanned now (unused-local on Idle)	static+runtime	1	
+C1 names the defaulted root in one line	static+runtime	1	
+C2 and not the loud form (nothing was skipped)	static+runtime	1	

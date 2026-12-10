@@ -1,0 +1,3 @@
+PASS (2 tests)	static+runtime	1	
+FAIL: DLTester1 did not build	static	1	SKIP-ARM failure print of the build step; the twin runs inside the built exe
+FAIL (exit *)	static	1	SKIP-ARM failure print; PASS (2 tests) asserts the same condition

@@ -1,0 +1,269 @@
+autotest__run_index_never_downgrades	V0 info --json reports the extractor version	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	V1 fixture index exits 0	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	V2 fixture has NO pending -wal (checkpointed by the run)	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	V3 fixture stamp carries the engine extractor version	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	V4 fixture carries a numeric schema_version	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	V5 fixture is POPULATED (files rows > 0), not merely present	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R0 exit 0	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R0 no re-parse announced	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R0 stamp unchanged	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> precondition: planted stamp is in the main file	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> REFUSES (exit 2)	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> names the database's version	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> names the engine's version	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> says it refused	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> did NOT announce a re-parse	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> file byte-identical	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	<*> stamp still the NEWER one (refused, not 'nothing happened')	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R2 precondition: found a version that sorts BELOW the engine as a string yet is numerically ABOVE it	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R2 REFUSES (exit 2) -- a string comparison would have let this through	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R2 file byte-identical	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R2 stamp still the trap version	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R3 exit 0	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R3 re-parse announced	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R3 stamp is now the engine version (the write happened)	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R3 no refusal text	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R4 REFUSES (exit 2)	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R4 names both schema versions	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R4 file byte-identical	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R4 schema_version still the newer one	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R5 precondition: the manifest section built	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R5 exits non-zero	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R5 names both versions	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R5 did NOT announce a re-parse	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R5 file byte-identical	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_index_never_downgrades	R5 stamp still the NEWER one	TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	CONTROL: an untouched index is current	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	resolver NEWER than the engine -> verdict index-newer (not resolve-owed)	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	resolver NEWER: resolver_newer=true, resolver_stale=false	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	resolver NEWER: the remedy says to use a newer engine and never advises --resolve-only	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	CONTROL: resolver OLDER than the engine is still resolve-owed	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	extractor NEWER than the engine -> verdict index-newer (not reparse-owed)	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	extractor NEWER: indexer_newer=true, indexer_stale=false	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	extractor NEWER: the remedy says to use a newer engine and does not advise a re-parse	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	CONTROL: extractor OLDER than the engine is still reparse-owed	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_info_index_newer_than_engine	run_info_index_newer_than_engine	TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck	exe	check-for-check
+autotest__run_json_error_stdout	<*> --json: stdout empty or JSON	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	control: <*> without --json still prints the diagnostic on stdout	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	<*>: stdout empty or JSON	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	control: <*> still SAYS it on stderr	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	fixture premise: the already-in-uses unit uses DRagLint.Hover.Renderer	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	<*> <*>: stdout empty or JSON	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	<*>: the diagnostic is still SAID, on stderr	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	control: <*> without the JSON flag still prints it on stdout	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	reverse-calltree: unresolved qname exits 1 (not found), not 2	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	find-unit --json, already in uses: stdout is exactly [] and exit 0	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	outline --json prints what --format json prints (non-empty JSON)	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	control: outline --format json on an indexed unit is non-empty JSON	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	control: query unit-usage --json on an indexed unit is non-empty JSON	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_json_error_stdout	control: the JSON test rejects a planted plain-text line	TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck	exe	check-for-check
+autotest__run_lint_all_output_json_guard	--json --output creates the file	TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck	exe	check-for-check
+autotest__run_lint_all_output_json_guard	the file holds a parseable JSON document	TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck	exe	check-for-check
+autotest__run_lint_all_output_json_guard	stdout is empty when --output is given	TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck	exe	check-for-check
+autotest__run_lint_all_output_json_guard	text mode --output still writes the report file	TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck	exe	check-for-check
+autotest__run_lint_all_output_json_guard	POSITIVE CONTROL: --json alone prints the array on stdout	TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck	exe	check-for-check
+autotest__run_lint_all_output_json_guard	POSITIVE CONTROL: --json alone creates no file	TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck	exe	check-for-check
+autotest__run_lint_config_file_anchor	C1 a config beside the FILE is honoured from an unrelated cwd	TDLT4fs8LintConfigFileAnchorTest.T1ConfigAnchorCheck	exe	check-for-check
+autotest__run_lint_config_file_anchor	C3 the config disables ONLY the rule it names	TDLT4fs8LintConfigFileAnchorTest.T1ConfigAnchorCheck	exe	check-for-check
+autotest__run_lint_config_file_anchor	C2 CONTROL: with the config REMOVED, the same run reports the rule again	TDLT4fs8LintConfigFileAnchorTest.T1ConfigAnchorCheck	exe	check-for-check
+autotest__run_lint_file_flow_matches_lintall	lint <file> still reports the genuinely unassigned local	TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck	exe	check-for-check
+autotest__run_lint_file_flow_matches_lintall	lint-all still reports the genuinely unassigned local	TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck	exe	check-for-check
+autotest__run_lint_file_flow_matches_lintall	lint-all does not report the record local	TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck	exe	check-for-check
+autotest__run_lint_file_flow_matches_lintall	lint <file> does not report the record local (needs the store)	TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck	exe	check-for-check
+autotest__run_lint_file_flow_matches_lintall	the two verbs agree on the record local	TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck	exe	check-for-check
+autotest__run_lint_file_flow_matches_lintall	the two verbs agree on the genuine defect	TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck	exe	check-for-check
+autotest__run_lint_own_roots	own-roots selftest	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	fixture indexed	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	scan excludes vendor	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	POSITIVE CONTROL: the bare run produced findings at all	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	skip line present	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	skip NAMES the root	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	declared root included	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	skip line present in REPORT FILE	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	skip block in REPORT FILE names the root	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	no clone across the boundary	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	store rule fires on our own dead export	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	store rule silent on vendor dead export	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	third-party flag re-includes	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	clone found when included	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	store rule fires on vendor when included	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	empty ownRoots exits 2	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	empty ownRoots explains	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	manifest-fallback fixture indexed	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	manifest fallback: vendor sibling skipped	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	manifest fallback: skip line present	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_own_roots	manifest fallback: --lint-third-party restores vendor sibling	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	SETUP: InClosure.pas IS in the compile closure	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	SETUP: OutOfClosure.pas is NOT in the closure	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	WALK: an edit is still produced for the in-closure unit	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	WALK: NO edit is produced for the out-of-closure unit	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	WALK: the skip is REPORTED, not silent	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	WALK: and it names the file it skipped	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	WALK: the fixable count reflects the SCOPED set	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	REPORT: the in-closure file IS still reported	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	REPORT: the out-of-closure file is NOT reported	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	REPORT: and the skip is NAMED, not silent	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	EXPLICIT: pointing at the very same file DOES offer the fix	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	EXPLICIT: and nothing is reported as skipped	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	4b and the in-closure finding is still reported	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lint_walk_scope_guard	4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line	TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: stdout non-empty	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: stdout starts with [ and ends with ]	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: stdout parses as JSON	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: stdout has findings (control)	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: no 'lint-all:' text on stdout	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: stderr is empty on the success path	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	<*>: merged streams parse as JSON	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	control: text mode still reports progress on stderr	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	control: text mode does not parse as JSON (the parse check can fail)	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_json_stdout_clean	lint <file> --json: stdout parses	TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	uVendor is indexed (so excluding it is a real decision)	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	vendored file produces project-wide findings when NOT excluded	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	no finding is reported against an excluded path	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	the run still says what it skipped	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	POSITIVE CONTROL: the vendored reader reports it when NOT excluded	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	no global-only-uses-edge survives against an excluded path	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	LIVE CONTROL: the owned reader still reports it in the same run	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	POSITIVE CONTROL: the vendored pair reports it when NOT excluded	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	no duplicate-global-decl survives against an excluded path	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	LIVE CONTROL: the owned pair still reports it in the same run	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	no uses-global-census survives against an excluded path	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_project_rules_honour_exclude_paths	owned file still produces project-wide findings with exclude_paths set	TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck	exe	check-for-check
+autotest__run_lintall_report_in_cwd_guard	R1 the report is in <temp>\drag-lint\reports\rep	TDLT4fs8LintallReportInCwdGuardTest.T1ReportInCwdCheck	exe	check-for-check
+autotest__run_lintall_report_in_cwd_guard	R2 nothing was written in the current directory	TDLT4fs8LintallReportInCwdGuardTest.T1ReportInCwdCheck	exe	check-for-check
+autotest__run_lintall_report_in_cwd_guard	R2b nothing was written beside the DB	TDLT4fs8LintallReportInCwdGuardTest.T1ReportInCwdCheck	exe	check-for-check
+autotest__run_lintall_report_in_cwd_guard	R3 CONTROL: --output writes exactly there	TDLT4fs8LintallReportInCwdGuardTest.T1ReportInCwdCheck	exe	check-for-check
+autotest__run_lintall_report_in_cwd_guard	R4 --report <path> writes exactly there	TDLT4fs8LintallReportInCwdGuardTest.T1ReportInCwdCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	A: unanchored project DB -- NOTE says no ownership scoping	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	A: unanchored project DB -- NOTE names the --project remedy	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	A2: ad-hoc DB, project file here -- anchored to it: no unscoped NOTE	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	A2: ad-hoc DB, project file here -- the outside file is skipped	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	B: with --project -- no unscoped NOTE	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	B: with --project -- the outside file is skipped (scoping is live)	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_lintall_unanchored_note	C: folder-scan DB -- no unscoped NOTE	TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	0. sanity: both DBs exist	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	0b. sanity: duplicate-code fires on thing.pas under B (no marker yet)	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	0c. sanity: a dl:ok duplicate-code marker was written	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	1. sanity: under B the duplicate-code finding is suppressed (marker live, not reported unused)	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	2. FIX: under A the shared-unit marker is NOT reported unused	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	3. CONTROL: unshared solo.pas marker with no finding is still reported unused (A)	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_marker_unused_shared_closure	4. CONTROL: AST-rule marker on a shared unit is still judged and reported unused (A)	TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck	exe	check-for-check
+autotest__run_menu_drift_app	baseline (app-menu implies --with-dfm): exit 0, 0/0/0	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	registry found at <project>\_D-RAG\menu-registry without --registry	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	unseeded registry: exit 0, 0/0/0	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	entry deleted: exit 1, unregistered=1 (Main menu > Setup > Users)	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	skeleton is an app-menu surface with the form	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	caption change: exit 1, missing=1 with renamed?	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	moved: exit 1, moved=1, nothing else	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	dynamic: exit 0, missing=0, dynamic-caption note	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	item linked 3x, QAT link unregistered: exactly that path	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_app	surfaces of another form: all 12 live leaves unregistered, 12 missing	TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck	exe	check-for-check
+autotest__run_menu_drift_guard	negative control: unseeded -> exit 0, missing=0 unregistered=0 moved=0	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 1: entry deleted -> exit 1, exactly one UNREGISTERED	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 2: caption changed -> exit 1, exactly one MISSING with renamed?	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 3: parent changed -> exit 1, exactly one MOVED	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 4: helper renamed -> exit 0, no drift	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 5: dynamic caption -> exit 0, missing=0, notes = baseline + 1	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	stale control: touched unit -> exit 3 + stale message	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	real: the plugin menu matches the registry (menu-drift exit 0)	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	run_menu_drift_guard	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	menu-tree --help lists --with-dfm	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	golden has rows	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	menu-tree --with-dfm --format paths exits 0	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	paths equal expected-paths.txt cell by cell	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	positive control: a one-cell golden edit is reported	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	json exits 0 and parses	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	barLists root: form + identPath = the .dfm	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	barLists children: item,separator,item,item	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	barHome children: header (TdxBarStatic), item	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	Setup submenu: item,separator,item (BeginGroup)	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	Presets inserted at 0 into Bars[0], kind submenu, derived	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	external roots: popGridMenu9 + one per class for the popGridMenu field (form links grafted)	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	popGridMenu9 children: submenu,separator,item	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	TGridMenu9.popGridMenu: identPath = uGridPopups9.pas	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	TGridMenu9.popGridMenu children: item,separator,submenu	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	TTreeMenu9.popGridMenu children: item,submenu,header	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	Pick Layout (field, filled in another method) is a submenu with Compact Layout	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	no external root left for the sub-item field	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	Pick View (passed to AddViews) holds the caller class's Flat View, not TGridMenu9.AddViews	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	same-named handler resolves in the item's own class (TTreeMenu9.DoExport)	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	NOTE sub-item without traced items names 'Recent Views'	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	the sub-item note fires once (not for Pick Layout / Pick View / Select Layout)	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	NOTE unlinked bar item btnOrphan	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	NOTE dynamic caption	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	flag off: no dfm roots	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	flag off: popGrid and barLists are external roots (form fields: keyed TfrmMain9.<field>)	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_menu_tree_dxbar	a .dfm changed since indexing -> exit 3, names the .dfm	TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	fixture: the DB to migrate was built	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	P: migrate-dbs --apply exit 0	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	P: the DB moved to the project's _D-RAG folder	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	P: the section's "db" key is gone (the migrated path DID change)	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	K: "_comment" survives	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	K: "scan" survives	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	K: settings.futureKnob survives	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	K: section "_note" survives	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	N: settings.maxJobs keeps its value	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_migrate_dbs_keeps_unmodelled_keys	N: no defaulted key is added	TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	exe	check-for-check
+autotest__run_no_engine_beside_bpl	positive control: auto-pull detector fires	TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	none	check-for-check
+autotest__run_no_engine_beside_bpl	positive control: stage-copy detector fires	TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	none	check-for-check
+autotest__run_no_engine_beside_bpl	negative control: a REM/comment mentioning the path is not a copy	TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	none	check-for-check
+autotest__run_no_engine_beside_bpl	files scanned	TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	none	check-for-check
+autotest__run_no_engine_beside_bpl	nothing auto-pulls an engine from a staging directory	TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	none	check-for-check
+autotest__run_no_engine_beside_bpl	no script stages an engine into a 32-bit engine location	TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	none	check-for-check
+autotest__run_ownroots_default_note	A0 the outside member is NOT skipped	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	A1 the NOTE names the missing declaration	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	A2 and says it is untracked / absent in a worktree	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	A3 and names the DEFAULTED root	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	A4 and the count outside it	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	A5 U2 is linted	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	B1 no ownRoots note	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	B2 U2 is scanned now (unused-local on Idle)	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	C1 names the defaulted root in one line	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_default_note	C2 and not the loud form (nothing was skipped)	TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	exe	check-for-check
+autotest__run_ownroots_exclude	fixture indexed	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	no finding anchored under the excluded root	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	skip line present	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	skip block names vendor	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	POSITIVE CONTROL: own file still reported	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	POSITIVE CONTROL: vendor finding exists when included	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	no excludeRoots -> vendor linted	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	non-array excludeRoots exits 2	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	non-array excludeRoots explains	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_ownroots_exclude	excluding every own root exits 2	TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	V0 info --json reports the resolver version	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	V1 fixture index exits 0	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	V2 fixture has NO pending -wal	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	V3 fixture resolver stamp carries the engine resolver version	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R0 exit 0	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R0 no refusal	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R0 stamp unchanged	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> precondition: planted stamp is in the main file	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> REFUSES (exit 2)	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> names the database's resolver version	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> names the engine's resolver version	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> says it refused	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> did NOT announce a re-derive	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> file byte-identical	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	<*> stamp still the NEWER one	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R2 precondition: a lexical trap exists in one direction or the other	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R2 REFUSES (exit 2)	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R2 file byte-identical	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R2-mirror: a numerically OLDER stamp (<*>) that sorts lexically NEWER is NOT refused	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R2-mirror: the stamp is re-derived to the engine's own resolver version	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R3 exit 0	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R3 re-derive announced	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R3 stamp is now the engine version	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R3 no refusal text	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R4 exit 0	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R4 no refusal	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R4 stamp written	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	N1 a note about the resolver is printed	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	N1 it calls the index NEWER	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	N1 it does NOT advise re-deriving with --resolve-only	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	N1 CONTROL: an OLDER stamp still gets the re-derive advice	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R5 precondition: the manifest section built	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R5 exits non-zero	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R5 names both versions	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R5 file byte-identical	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_index_never_downgrades_resolver	R5 stamp still the NEWER one	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check

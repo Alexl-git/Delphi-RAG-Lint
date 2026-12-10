@@ -1,0 +1,25 @@
+# autotest__run_vscode_extension_contract	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_vscode_extension_contract.ps1.log
+package.json contributes at least one command	static+runtime	1	
+extension.js registers at least one command	static+runtime	1	
+every contributed command is registered (else "command not found" in the palette)	static+runtime	1	
+every registered command is contributed (else it is unreachable from the palette)	static+runtime	1	
+the restart command specifically is present on both sides	static+runtime	1	
+an errorHandler is passed in the client options	static+runtime	1	
+CloseAction / ErrorAction are imported (undefined enums would silently no-op)	static+runtime	1	
+the restart budget exceeds the stock 5-crash policy	static+runtime	1	
+CloseAction.Restart is actually returned somewhere	static+runtime	1	
+empty dragLint.databases entries are filtered before becoming --db args	static+runtime	1	
+vscode-languageclient is a declared dependency	static+runtime	1	
+the installed major version is 9 or later (CloseAction lives in /node from 9)	static	1	SKIP-ARM not printed in the seed run
+node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)	static+runtime	1	
+dragLint.fullRules is contributed as a boolean	static+runtime	1	
+dragLint.fullRules defaults to true (the old default was none)	static+runtime	1	
+lib/serverargs.js exists and extension.js uses it	static+runtime	1	
+unset setting (nothing saved) runs the server WITH --full-rules	static+runtime	1	
+true runs the server with --full-rules	static+runtime	1	
+false (user switched it off) runs the plain lsp with NO --full-rules	static+runtime	1	
+databases still become --db pairs beside --full-rules	static+runtime	1	
+changing dragLint.fullRules restarts the server (a running server keeps its old argv)	static+runtime	1	
+package-lock.json exists	static+runtime	1	
+lock top-level version == package.json version (regen: npm install --package-lock-only)	static+runtime	1	
+lock root package version == package.json version	static+runtime	1	

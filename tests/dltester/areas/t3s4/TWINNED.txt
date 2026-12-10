@@ -5,7 +5,7 @@ run_rename_ranges_dfm.ps1 -> DLT.T3s4.RenameRangesDfm   (56 tests; the runner's 
 run_rename_form_component.ps1 -> DLT.T3s4.RenameFormComponent   PARTIAL (17 of 21 checks; "f5 builds", "f5 every form loads ...", "pc1 ... compiles", "pc1 ... nil at run time" compile and run a VCL program with dcc64)
 run_rename_other_paths.ps1 -> DLT.T3s4.RenameOtherPaths   PARTIAL (12 of 17 checks; L1 L2 L3 L4 L6 are the LSP server's textDocument/rename over stdin)
 run_rename_qname_local_hints.ps1 -> DLT.T3s4.RenameQnameLocalHints   (14 tests)
-run_rename_write_explicit_library.ps1 -> DLT.T3s4.RenameWriteExplicitLibrary   PARTIAL (5 of 7 checks; "5" and "6" drive serve (MCP) over stdin)
+run_rename_write_explicit_library.ps1 -> DLT.T3s4.RenameWriteExplicitLibrary   7 of 7 checks (CLI arms 1-3 and the MCP arms 5, 6 over serve stdin; merged 2026-12-09, DTEST-PARITY TC)
 run_rename_multiproject_gate.ps1 -> DLT.T3s4.RenameMultiprojectGate   PARTIAL (4 of 13 checks: c4 x2, c5, c7; c1 c2 c3 c6 build projects A and B with msbuild)
 run_rename_residue.ps1 -> DLT.T3s4.RenameResidue   PARTIAL (34 of 44 checks; "fixture compiles untouched", "fixture prints" and the four sound cases' "apply: through the gate" + "stdout identical" build with msbuild)
 run_rename_element_type.ps1 -> DLT.T3s4.RenameElementType   PARTIAL (32 of 42 checks; same ten build checks as residue)

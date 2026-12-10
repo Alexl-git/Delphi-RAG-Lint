@@ -1,0 +1,27 @@
+STALE-JSON control: fresh index -> staleFactSources is 0	static+runtime	1	
+STALE-DRY control: fresh preview cites ECoreFail	static+runtime	1	
+STALE-DRY exit 0 (report, not refuse)	static+runtime	1	
+STALE-DRY names the stale fact source in a WARN	static+runtime	1	
+STALE-DRY the preview is still rendered	static+runtime	1	
+STALE-DRY wrote nothing	static+runtime	1	
+STALE-JSON stdout is ONE JSON document	static+runtime	1	
+STALE-JSON staleFactSources >= 1	static+runtime	1	
+STALE-APPLY refused, exit 1	static+runtime	1	
+STALE-APPLY every file byte-identical	static+runtime	1	
+STALE-ALL document-all --apply refused, exit 1	static+runtime	1	
+STALE-ALL every file byte-identical	static+runtime	1	
+STALE-FIX --apply --reindex: exit 0	static+runtime	1	
+STALE-FIX the written block cites ECoreFail	static+runtime	1	
+REIDX-JSON stdout parses as ONE JSON document	static+runtime	1	
+REIDX-JSON control: the run applied	static+runtime	1	
+TEXT-CTRL text mode still prints the Reindexing notes on stdout	static+runtime	1	
+D2-JSON --<*> stdout parses as ONE JSON document	static	2	
+D2-JSON --<*> control: the D-2 retry fired (stderr)	static	2	
+D2-JSON --<*> control: the unit was written	static	2	
+D2-JSON --qname stdout parses as ONE JSON document	runtime	1	
+D2-JSON --qname control: the D-2 retry fired (stderr)	runtime	1	
+D2-JSON --qname control: the unit was written	runtime	1	
+D2-JSON --unit stdout parses as ONE JSON document	runtime	1	
+D2-JSON --unit control: the D-2 retry fired (stderr)	runtime	1	
+D2-JSON --unit control: the unit was written	runtime	1	
+TEXT-CTRL text mode still prints the D-2 line on stdout	static+runtime	1	

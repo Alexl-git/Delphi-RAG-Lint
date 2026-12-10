@@ -1,0 +1,11 @@
+# autotest__run_ownroots_exclude	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_ownroots_exclude.ps1.log
+fixture indexed	static+runtime	1	
+no finding anchored under the excluded root	static+runtime	1	
+skip line present	static+runtime	1	
+skip block names vendor	static+runtime	1	
+POSITIVE CONTROL: own file still reported	static+runtime	1	
+POSITIVE CONTROL: vendor finding exists when included	static+runtime	1	
+no excludeRoots -> vendor linted	static+runtime	1	
+non-array excludeRoots exits 2	static+runtime	1	
+non-array excludeRoots explains	static+runtime	1	
+excluding every own root exits 2	static+runtime	1	

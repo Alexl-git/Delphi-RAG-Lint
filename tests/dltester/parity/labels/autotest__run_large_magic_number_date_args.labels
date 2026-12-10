@@ -1,0 +1,4 @@
+EncodeDate(2026, 8, 11) arguments do NOT fire	static+runtime	1	
+CONTROL: a bare X := 2026 in the same file STILL fires	static+runtime	1	
+EncodeDateTime arguments do NOT fire	static+runtime	1	
+CONTROL: a literal in a NESTED call inside EncodeDate STILL fires	static+runtime	1	

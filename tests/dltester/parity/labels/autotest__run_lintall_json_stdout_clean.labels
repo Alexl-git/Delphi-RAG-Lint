@@ -1,0 +1,11 @@
+# autotest__run_lintall_json_stdout_clean	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lintall_json_stdout_clean.ps1.log
+<*>: stdout non-empty	static+runtime	4	
+<*>: stdout starts with [ and ends with ]	static+runtime	4	
+<*>: stdout parses as JSON	static+runtime	4	
+<*>: stdout has findings (control)	static+runtime	3	
+<*>: no 'lint-all:' text on stdout	static+runtime	4	
+<*>: stderr is empty on the success path	static+runtime	3	
+<*>: merged streams parse as JSON	static+runtime	3	
+control: text mode still reports progress on stderr	static+runtime	1	
+control: text mode does not parse as JSON (the parse check can fail)	static+runtime	1	
+lint <file> --json: stdout parses	static+runtime	1	

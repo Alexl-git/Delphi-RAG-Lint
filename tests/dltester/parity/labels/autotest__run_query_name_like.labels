@@ -1,0 +1,20 @@
+a kind-filtered search exits 0	static+runtime	1	
+it finds our own TSQLiteSymbolStore	static+runtime	1	
+a mid-name substring matches	static+runtime	1	
+the SAME term via --name does NOT match (its contract is intact)	static+runtime	1	
+both searches reported a count	static+runtime	1	
+--kind narrows the result set	static+runtime	1	
+and narrowing is not emptying	static+runtime	1	
+a kind filter that matches nothing still exits 0	static+runtime	1	
+the ordering check parsed some names	static+runtime	1	
+names come back shortest-first	static+runtime	1	
+--limit caps the result set	static+runtime	1	
+and SAYS so -- a silent cap reads as the whole answer	static+runtime	1	
+no cap notice when the result fits well inside --limit	static+runtime	1	
+stdout is valid JSON (the banner is on stderr)	static+runtime	1	
+and it carries the match	static+runtime	1	
+rows are labelled match_kind=substring, NOT exact	static+runtime	1	
+a term under 3 chars warns that it cannot use the trigram index	static+runtime	1	
+and it still answers rather than refusing	static+runtime	1	
+upper and lower case give the same result count	static+runtime	1	
+and that count is not zero (the comparison must not be vacuous)	static+runtime	1	

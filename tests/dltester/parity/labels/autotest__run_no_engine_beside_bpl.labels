@@ -1,0 +1,7 @@
+# autotest__run_no_engine_beside_bpl	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_no_engine_beside_bpl.ps1.log
+positive control: auto-pull detector fires	static+runtime	1	
+positive control: stage-copy detector fires	static+runtime	1	
+negative control: a REM/comment mentioning the path is not a copy	static+runtime	1	
+files scanned	static+runtime	1	
+nothing auto-pulls an engine from a staging directory	static+runtime	1	
+no script stages an engine into a 32-bit engine location	static+runtime	1	

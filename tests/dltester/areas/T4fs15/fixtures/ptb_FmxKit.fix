@@ -1,0 +1,20 @@
+unit FmxKit;
+
+interface
+
+type
+  TAlignLayout = (Center, Client, Top);
+
+  // DECOY: same simple name 'TCustomButton' as VclKit's, but Align is a DIFFERENT
+  // type. If the bridge picks THIS by bare name it would wrongly type Align as
+  // TAlignLayout; scope must prefer VclKit (which CxKit actually uses).
+  TCustomButton = class(TPersistent)
+  private
+    FAlign: TAlignLayout;
+  published
+    property Align: TAlignLayout read FAlign write FAlign;
+  end;
+
+implementation
+
+end.

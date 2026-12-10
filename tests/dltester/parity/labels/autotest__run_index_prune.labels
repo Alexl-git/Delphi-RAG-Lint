@@ -1,0 +1,12 @@
+baseline indexed all 4 units	static+runtime	1	
+baseline has Gone.pas symbols	static+runtime	1	
+--no-prune leaves the vanished file row alone	static+runtime	1	
+default-prune index exits 0	static+runtime	1	
+it reports what it removed	static+runtime	1	
+vanished file is GONE from the index	static+runtime	1	
+surviving files are untouched	static+runtime	1	
+dependent symbols went with it	static+runtime	1	
+surviving symbols are untouched	static+runtime	1	
+a MISSING file OUTSIDE the walked root is NOT pruned	static+runtime	1	
+second run reports nothing to remove	static+runtime	1	
+second run changed nothing	static+runtime	1	

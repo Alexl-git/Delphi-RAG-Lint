@@ -1,0 +1,10 @@
+fixture indexed	static+runtime	1	
+lint-all reports duplicate-code	static+runtime	1	
+per-file lint does NOT report the cross-file pair	static+runtime	1	
+lint-all names the hash for the hashless marker	static+runtime	1	
+lint-all: duplicate-code suppressed	static+runtime	1	
+lint-all: no review-marker-* on the marker	static+runtime	1	
+lint <file> --db: NO review-marker-unused on line *	static+runtime	1	
+lint <file> (no --db): NO review-marker-unused for unused-public-symbol	static+runtime	1	
+review-marker-unused fires on uDupA.pas:3	static+runtime	1	
+lint-all reports the planted duplicate-code marker unused	static+runtime	1	

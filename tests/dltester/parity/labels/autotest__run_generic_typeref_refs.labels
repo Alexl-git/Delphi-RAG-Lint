@@ -1,0 +1,18 @@
+index exits 0	static+runtime	1	
+control: type_use TStringList at its declaration	static+runtime	1	
+control: read TStringList at the construction site	static+runtime	1	
+control: member-access Create with receiver_text=TStringList	static+runtime	1	
+field decl FMap: TDictionary<string, Boolean> emits type_use TDictionary	static+runtime	1	
+local decl L: TList<Integer> emits type_use TList	static+runtime	1	
+construction TList<Integer>.Create emits read TList	static+runtime	1	
+construction emits member-access Create whose receiver_text names TList	static+runtime	1	
+that receiver_text keeps its type arguments verbatim	static+runtime	1	
+fixture line lookup resolved	static+runtime	1	
+TDictionary<string, Boolean> emits type_use Boolean ON THE DECLARATION LINE (*)	static+runtime	1	
+TList<Integer> emits type_use Integer ON THE DECLARATION LINE (*)	static+runtime	1	
+TBox<T> = class emits ZERO type_use rows for T	static+runtime	1	
+TBox<T> = class emits ZERO read rows for T	static+runtime	1	
+the TBox declaration name is not itself a type_use	static+runtime	1	
+query type-usage exits 0	static+runtime	1	
+query type-usage --json parses	static+runtime	1	
+query type-usage reports * as referenced=true	static+runtime	3	

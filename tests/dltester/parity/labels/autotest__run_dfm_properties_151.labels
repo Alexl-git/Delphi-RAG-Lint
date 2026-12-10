@@ -1,0 +1,23 @@
+# autotest__run_dfm_properties_151	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_dfm_properties_151.ps1.log
+A0 index dfm-props-151 exits 0	static+runtime	1	
+A1 uP151Main.dfm row count = expected	static+runtime	1	
+A2 uP151Main.dfm rows equal expected-uP151Main.tsv	static+runtime	1	
+A3 Windows-1252 caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)	static+runtime	1	
+A4 UTF-8-BOM caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)	static+runtime	1	
+A5 #nnn above $FFFF is a surrogate pair	static+runtime	1	
+A6 every object_ordinal names a dfm_objects row; Action belongs to btnAct	static+runtime	1	
+<*> index exits 0	static+runtime	9	
+<*> forms-csv exits 0 on both paths	static+runtime	10	
+<*> ID forms-csv byte-identical ON vs OFF	static+runtime	10	
+<*> OFF1 the OFF run never reads dfm_properties	static+runtime	10	
+<*> ID menu-tree --with-dfm --format paths byte-identical ON vs OFF	static+runtime	4	
+ON1 dfm-props-151 forms-csv reads dfm_properties	static+runtime	1	
+ON2 the fixture exercises all three readers on the table	static+runtime	1	
+ON3 baseline: the text-walk captions reach the csv (C1 / C3 can surface)	static+runtime	1	
+C1 a corrupted Caption row changes forms-csv (ReadCaption reads the table)	static+runtime	1	
+C2 a corrupted Visible row changes forms-csv (DfmShownOnCreate reads the table)	static+runtime	1	
+C3 a corrupted Action row changes forms-csv (ReadActionRef reads the table)	static+runtime	1	
+D1 STALE edited .dfm read from the text	static+runtime	1	
+D2 STALE output shows the edit and equals the text path	static+runtime	1	
+E1 ABS base-engine index never reads dfm_properties	static	1	SKIP-ARM not printed in the seed run
+E2 ABS output identical to the text path	static	1	SKIP-ARM not printed in the seed run

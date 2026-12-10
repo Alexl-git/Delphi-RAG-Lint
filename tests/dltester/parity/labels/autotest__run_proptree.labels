@@ -1,0 +1,41 @@
+index exits 0	static+runtime	1	
+proptree exits 0	static+runtime	1	
+proptree --format json parses as JSON	static+runtime	1	
+schema is proptree/2	static+runtime	1	
+root_type matches TOuter	static+runtime	1	
+has >=1 property	static+runtime	1	
+property paths contain 'Name' (scalar)	static+runtime	1	
+property paths contain 'Inner' (class)	static+runtime	1	
+property paths contain 'Inner.Shade' (DEEP RECURSED)	static+runtime	1	
+'Inner.Shade' type matches Integer	static+runtime	1	
+'Inner.Shade' node present	static	1	SKIP-ARM not printed in the seed run
+'Inner' node is class-typed	static+runtime	1	
+'Inner' node present	static	1	SKIP-ARM not printed in the seed run
+proptree TFwd exits 0	static+runtime	1	
+TFwd resolves to the BODY (has property 'Tag'), not the forward stub	static+runtime	1	
+'Tag' type matches Integer	static+runtime	1	
+'Tag' node present	static	1	SKIP-ARM not printed in the seed run
+proptree TFwd --format json parses as JSON	static	1	SKIP-ARM not printed in the seed run
+TFwdChild.Tag inherited type resolves to Integer (ancestry edge resolved)	static+runtime	1	
+TFwdChild has property 'Tag'	static	1	SKIP-ARM not printed in the seed run
+proptree TFwdChild --format json parses as JSON	static	1	SKIP-ARM not printed in the seed run
+default: referenced TComp EXPANDS (Ref.Caption present)	static+runtime	1	
+--refs-as-leaves: Ref present as a leaf	static+runtime	1	
+--refs-as-leaves: NO Ref.* children (reference not expanded)	static+runtime	1	
+--refs-as-leaves: owned TPersistent still expands (Owned.Shade present)	static+runtime	1	
+--refs-as-leaves: Ref node is_class_typed == false (a reference)	static+runtime	1	
+proptree TRefHost (both modes) parse as JSON	static	1	SKIP-ARM not printed in the seed run
+default-clause: reindex exits 0	static+runtime	1	
+default-clause: proptree parses	static+runtime	1	
+default-clause: bare redeclaration INHERITS the ancestor default (Flag=True)	static+runtime	1	
+default-clause: nodefault cancels the inherited default (Mode)	static+runtime	1	
+default-clause: a property with no clause has no default (Cap)	static+runtime	1	
+default-clause: an ordinal with no clause has no default (None)	static+runtime	1	
+default-clause: POSITIVE CONTROL -- at least one property DOES resolve a default	static+runtime	1	
+default-clause: enum default is captured verbatim (Mode=omA)	static+runtime	1	
+default-clause: base proptree parses	static	1	SKIP-ARM not printed in the seed run
+default-clause: a SET default is captured whole, not truncated at the space	static+runtime	1	
+default-clause: `stored <fn>` vetoes the default entirely (Color)	static+runtime	1	
+default-clause: CONTROL -- `stored True` keeps its default (Keep)	static+runtime	1	
+default-clause: CONTROL -- a plain default beside them is unaffected (Plain=3)	static+runtime	1	
+default-clause: edge-case proptree parses	static	1	SKIP-ARM not printed in the seed run

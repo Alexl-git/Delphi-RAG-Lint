@@ -1,0 +1,12 @@
+a1 mechanical by member hand-over	runtime+static	1	
+a2 the leaf interface declares the three methods, signatures verbatim, directives dropped	runtime+static	1	
+a3 the prose names the carried methods	runtime+static	1	
+a4 no getter for a method (no GetMark / GetTouch / GetReset / GetGetNamePath)	runtime+static	1	
+a5 the follower applies cycle 1 (exit 0)	runtime+static	1	
+a6 the class keeps its methods and directives, and implements the interface	runtime+static	1	
+a7 no cycle remains after a re-index	runtime+static	1	
+b1 a call through the class name stays refused: class-method	runtime+static	1	
+c1 refused: class-method (line 67 calls `Stamp`, a class method of `TDemoGagePort`)	runtime	1	
+d1 refused: with-member (`Mark` at line 67 names a member of `TDemoGagePort`)	runtime	1	
+e1 refused: signature-in-cycle (names `TDemoGageUnit`, declared in `demogageport`)	runtime	1	
+f1 refused: class-method (line 68 names the method `Touch` without calling it)	runtime	1	

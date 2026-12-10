@@ -1,0 +1,39 @@
+index exits 0	static+runtime	1	
+proptree exits 0	static+runtime	1	
+proptree --format json parses as JSON	static+runtime	1	
+schema is 'proptree/2'	static+runtime	1	
+no flag: the 3 non-private PROPERTY leaves present (private PrivName pruned)	static+runtime	1	
+no flag: no field leaf -- TBase's 4 fields are private, pruned	static+runtime	1	
+no 'PrivName' (private)	static+runtime	1	
+no leaf carries visibility private	static+runtime	1	
+has 'ProtValue'	static+runtime	1	
+has 'PubFlag'	static+runtime	1	
+has 'PubName'	static+runtime	1	
+PubFlag.visibility == 'public'	static+runtime	1	
+PubName.visibility == 'published'	static+runtime	1	
+ProtValue.visibility == 'published' (RAISED from TBase's protected)	static+runtime	1	
+ProtValue.type == 'Integer' (ancestor-walk type resolution still works)	static+runtime	1	
+ProtValue node present	static	1	SKIP-ARM arm: ProtValue absent from the unfiltered tree (never printed in a green run)
+every leaf has is_writable == true	static+runtime	1	
+every PROPERTY leaf has member_kind == 'property'	static+runtime	1	
+--min-visibility published: exits 0	static+runtime	1	
+--min-visibility published: exactly 2 leaves	static+runtime	1	
+--min-visibility published: contains ProtValue	static+runtime	1	
+--min-visibility published: contains PubName	static+runtime	1	
+--min-visibility published: excludes PubFlag	static+runtime	1	
+--min-visibility published: excludes PrivName	static+runtime	1	
+--min-visibility published: every leaf visibility == published	static+runtime	1	
+--min-visibility published: --format json parses as JSON	static	1	SKIP-ARM arm: the published tree did not parse as JSON (never printed in a green run)
+--min-visibility public: exits 0	static+runtime	1	
+--min-visibility public: exactly 3 leaves	static+runtime	1	
+--min-visibility public: contains ProtValue	static+runtime	1	
+--min-visibility public: contains PubName	static+runtime	1	
+--min-visibility public: contains PubFlag	static+runtime	1	
+--min-visibility public: excludes PrivName	static+runtime	1	
+--min-visibility public: every leaf visibility is published or public	static+runtime	1	
+--min-visibility public: --format json parses as JSON	static	1	SKIP-ARM arm: the public tree did not parse as JSON (never printed in a green run)
+strict-fix: exits 0	static+runtime	1	
+strict-fix: no 'StrictPrivVal' (strict private, pruned)	static+runtime	1	
+strict-fix: has 'StrictProtVal'	static+runtime	1	
+StrictProtVal.visibility == 'protected' (NOT 'strict protected')	static+runtime	1	
+strict-fix: --format json parses as JSON	static	1	SKIP-ARM arm: the strict-fix tree did not parse as JSON (never printed in a green run)

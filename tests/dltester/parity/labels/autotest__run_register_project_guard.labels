@@ -1,0 +1,17 @@
+scratch engine staged	static+runtime	1	
+the two manifest copies start identical	static+runtime	1	
+dry run names the section it would add	static+runtime	1	
+dry run names BOTH manifest copies	static+runtime	1	
+dry run wrote NOTHING	static+runtime	1	
+an owned project is reported as already registered	static+runtime	1	
+and it names the owning section	static+runtime	1	
+and it wrote NOTHING even with --apply	static+runtime	1	
+apply reports the section as registered	static+runtime	1	
+BOTH copies changed	static+runtime	1	
+and they are still byte-identical to each other	static+runtime	1	
+the new section is present	static+runtime	1	
+the pre-existing section survived	static+runtime	1	
+a key the READER does not model survived the write	static+runtime	1	
+settings survived the write	static+runtime	1	
+index --all --only <Section> built the database	static+runtime	1	
+and the index answers a symbol from that project	static+runtime	1	

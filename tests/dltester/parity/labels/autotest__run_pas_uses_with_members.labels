@@ -1,0 +1,9 @@
+V the fixture PROJECT index was built	runtime+static	1	
+S0 dry run exits 0 and carries pas_uses[]	runtime+static	1	
+C1 POSITIVE CONTROL: the plain site pic1.DoOld(1) is on the DoOld row (line 20)	runtime+static	1	
+W1 with pic1 do DoOld(2): the with-body line 22 is on the same row -- lines 20,22, unmapped, resolved	runtime+static	1	
+W2 with pic1 do begin MidOnly: line 25, declared_in TOldMid, unmapped	runtime+static	1	
+W3 with pic1 do begin Caption := : line 26, status mapped (#link Caption <- Caption)	runtime+static	1	
+R1 project --db only: pic1.Tag (TComponent, RTL) is member-not-found with an EMPTY kind, line 28	runtime+static	1	
+L1 (pass -LibDb <library-Win64.sqlite> to classify the RTL member)	runtime	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
+L1 + the platform library --db: pic1.Tag is same-name, property, declaring_unit System.Classes	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)

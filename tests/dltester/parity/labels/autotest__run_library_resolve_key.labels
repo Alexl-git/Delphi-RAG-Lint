@@ -1,0 +1,10 @@
+library index built at the manifest library path	static+runtime	1	
+AppOff: section indexed	static+runtime	1	
+OFF: no library opened	static+runtime	1	
+OFF: external_target NULL on every row	static+runtime	1	
+AppOn: section indexed	static+runtime	1	
+ON (--all): the platform library is opened	static+runtime	1	
+ON (--all): sites bind (external_target filled)	static+runtime	1	
+ON (--project): the platform library is opened	static+runtime	1	
+ON (--project): sites bind (external_target filled)	static+runtime	1	
+explicit --library-db: opened once, not twice	static+runtime	1	

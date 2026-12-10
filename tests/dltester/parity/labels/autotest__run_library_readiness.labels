@@ -1,0 +1,43 @@
+library fixture indexed	static+runtime	1	
+ready: exit 0 and project DB written	static+runtime	1	
+ready: "library: ... READY" printed before the walk	static+runtime	1	
+ready: the library is opened	static+runtime	1	
+ready: sites bind (external_target filled)	static+runtime	1	
+ready: no PENDING line	static+runtime	1	
+--require-library, not ready: exit 2	static+runtime	1	
+--require-library, not ready: ERROR names the reason	static+runtime	1	
+--require-library, not ready: nothing walked (no files indexed)	static+runtime	1	
+--require-library, ready: exit 0	static+runtime	1	
+--wait-library: polled at least twice	static+runtime	1	
+--wait-library: library ready after the wait -> opened	static+runtime	1	
+--wait-library: sites bind	static+runtime	1	
+*: run continues (exit 0, project DB written)	static	5	
+missing: run continues (exit 0, project DB written)	runtime	1	
+rebuilding: run continues (exit 0, project DB written)	runtime	1	
+stale: run continues (exit 0, project DB written)	runtime	1	
+schema: run continues (exit 0, project DB written)	runtime	1	
+never: run continues (exit 0, project DB written)	runtime	1	
+*: NOT READY with the reason	static	5	
+missing: NOT READY with the reason	runtime	1	
+rebuilding: NOT READY with the reason	runtime	1	
+stale: NOT READY with the reason	runtime	1	
+schema: NOT READY with the reason	runtime	1	
+never: NOT READY with the reason	runtime	1	
+*: says it is marked pending / PENDING summary	static	5	
+missing: says it is marked pending / PENDING summary	runtime	1	
+rebuilding: says it is marked pending / PENDING summary	runtime	1	
+stale: says it is marked pending / PENDING summary	runtime	1	
+schema: says it is marked pending / PENDING summary	runtime	1	
+never: says it is marked pending / PENDING summary	runtime	1	
+*: the library is NOT opened	static	5	
+missing: the library is NOT opened	runtime	1	
+rebuilding: the library is NOT opened	runtime	1	
+stale: the library is NOT opened	runtime	1	
+schema: the library is NOT opened	runtime	1	
+never: the library is NOT opened	runtime	1	
+*: nothing bound	static	5	
+missing: nothing bound	runtime	1	
+rebuilding: nothing bound	runtime	1	
+stale: nothing bound	runtime	1	
+schema: nothing bound	runtime	1	
+never: nothing bound	runtime	1	

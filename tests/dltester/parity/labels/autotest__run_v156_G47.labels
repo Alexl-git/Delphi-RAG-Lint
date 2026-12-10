@@ -1,0 +1,14 @@
+RED architecture-delta refused as unknown question	static	1	SKIP-ARM -ExpectRed not given (the arm needs the BASE engine)
+architecture-delta exits 0	static+runtime	1	
+units: 1 added (F), 1 removed (E)	static+runtime	1	
+edges: 2 added, 2 removed, 2 unchanged	static+runtime	1	
+cycles: 1 introduced, 0 resolved	static+runtime	1	
+PC-3 added edge green	static+runtime	1	
+PC-3 removed edge red dashed	static+runtime	1	
+PC-3 an unchanged edge grey	static+runtime	1	
+PC-3 cycle member outlined thick red	static+runtime	1	
+PC-3 unit F (added) green fill, unit E (removed) red fill	static+runtime	1	
+PC-1 swapped: units +1/-1 swap, no new cycle, 1 resolved	static+runtime	1	
+PC-2 no closing edge: 0 cycles introduced, 1 edge added (F->A)	static+runtime	1	
+PC-4 --cap 2: 2 units drawn, the rest hidden, the label says so	static+runtime	1	
+PC-4 no counterpart db: refused, says what is missing	static+runtime	1	

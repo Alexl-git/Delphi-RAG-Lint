@@ -1,0 +1,13 @@
+SANITY: library A indexed	static+runtime	1	
+SANITY: library B indexed	static+runtime	1	
+SANITY: project indexed	static+runtime	1	
+SANITY M0: plan parsed	static+runtime	1	
+M0 no manifest: NOTE says no platform library is named	static+runtime	1	
+M0b no manifest: the library cast is NOT fixed	static+runtime	1	
+SANITY: explicit A+B fixes the library cast	static+runtime	1	
+M1 two Win32 library sections, type only in the 2nd: default plan fixes the cast	static+runtime	1	
+M2 default plan equals the explicit A+B plan	static+runtime	1	
+M3 NOTE names both library DBs	static+runtime	1	
+M4 section order does not change the plan	static+runtime	1	
+M5 CONTROL: --library-db none does not fix the library cast	static+runtime	1	
+M5b CONTROL: string(N) of an Integer is never a fix	static+runtime	1	

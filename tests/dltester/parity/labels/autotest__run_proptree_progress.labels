@@ -1,0 +1,41 @@
+fx the fixture index was built	static+runtime	1	
+a1 proptree default: exit 0, JSON parsed	static+runtime	1	
+a2 proptree --progress-interval 0: exit 0, byte-identical to the default	static+runtime	1	
+a3 proptree default carries no progress line	static+runtime	1	
+a4 convert-scaffold default: exit 0, a #link emitted	static+runtime	1	
+a5 convert-scaffold --progress-interval 0: exit 0, byte-identical to the default	static+runtime	1	
+a6 convert-scaffold default carries no progress line	static+runtime	1	
+a7 a run shorter than the interval prints nothing extra (stdout+stderr == default)	static+runtime	1	
+d1 convert-apply --progress-interval 1 -> exit 3, unknown argument, no progress	static+runtime	1	
+d2 convert-validate --progress-interval 1 -> exit 3, unknown argument, no progress	static+runtime	1	
+d3 CONTROL convert-validate without the flag -> exit 0	static+runtime	1	
+e0 info --json: exit 0, JSON parsed	static+runtime	1	
+b1 exit 0 with and without the flag	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b2 >= 2 progress lines on STDERR	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b3 no progress line on STDOUT	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b4 every progress line is one JSON object with exactly the documented keys, in order	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b5 every progress line is 7-bit ASCII	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b6 elapsed_s, classes_done and nodes are non-decreasing	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b7 verb=proptree, class=the qname, max_depth=4, 0 <= depth <= 4	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b8 STDOUT is still proptree/2 with the same node count as without the flag	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+b9 without the flag: no progress line on STDERR	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+f1 a progress line arrived while the default (write-back) run was live, and it was killed	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+f2 PRAGMA integrity_check on the killed copy = ok	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+f3 proptree --no-write-back on the killed copy still answers	static	1	SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+c1 proptree --progress-interval x -> exit 2 naming the flag	runtime	1	
+c2 convert-scaffold --progress-interval x -> exit 2 naming the flag	runtime	1	
+c1 proptree --progress-interval -1 -> exit 2 naming the flag	runtime	1	
+c2 convert-scaffold --progress-interval -1 -> exit 2 naming the flag	runtime	1	
+c1 proptree --progress-interval +3 -> exit 2 naming the flag	runtime	1	
+c2 convert-scaffold --progress-interval +3 -> exit 2 naming the flag	runtime	1	
+c1 proptree --progress-interval $A -> exit 2 naming the flag	runtime	1	
+c2 convert-scaffold --progress-interval $A -> exit 2 naming the flag	runtime	1	
+c1 proptree --progress-interval 1.5 -> exit 2 naming the flag	runtime	1	
+c2 convert-scaffold --progress-interval 1.5 -> exit 2 naming the flag	runtime	1	
+e1 capabilities.book_depth is [bool] true	runtime	1	
+e1 capabilities.progress_lines is [bool] true	runtime	1	
+e1 capabilities.lazy_validate is [bool] true	runtime	1	
+e1 capabilities.apply_unit_rules is [bool] true	runtime	1	
+c1 proptree --progress-interval * -> exit 2 naming the flag	static	5	
+c2 convert-scaffold --progress-interval * -> exit 2 naming the flag	static	5	
+e1 capabilities.* is [bool] true	static	4	

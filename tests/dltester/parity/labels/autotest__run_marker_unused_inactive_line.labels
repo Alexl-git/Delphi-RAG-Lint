@@ -1,0 +1,11 @@
+fixture index built	static+runtime	1	
+1 lint: no unused hint on the {$IFDEF} inactive line	static+runtime	1	
+1 lint: no unused hint on the DECLARED inactive line	static+runtime	1	
+4 CONTROL lint: the active {$ELSE} line still reports unused	static+runtime	1	
+4 CONTROL lint: the plain active line still reports unused	static+runtime	1	
+2 lint-all: no unused hint on the {$IFDEF} inactive line	static+runtime	1	
+2 lint-all: no unused hint on the DECLARED inactive line	static+runtime	1	
+5 CONTROL lint-all: the active {$ELSE} line still reports unused	static+runtime	1	
+5 CONTROL lint-all: the plain active line still reports unused	static+runtime	1	
+3 lint include: no unused hint on the inactive include line	static+runtime	1	
+6 CONTROL --no-preprocess judges the line again	static+runtime	1	

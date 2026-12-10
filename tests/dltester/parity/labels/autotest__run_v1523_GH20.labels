@@ -1,0 +1,7 @@
+# autotest__run_v1523_GH20	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v1523_GH20.ps1.log
+fixture indexed	static+runtime	1	
+MCP get_impact TCircle.Draw depth 1 = 2 callers / 2 units	static+runtime	1	
+MCP get_impact TSquare.Draw depth 1 = 1 caller / 1 unit	static+runtime	1	
+MCP depth 2 levels equal the CLI impact levels (and there are 2)	static+runtime	1	
+MCP get_impact for a qname naming no symbol: isError true	static+runtime	1	
+MCP get_impact unknown qname: no callers reported	static+runtime	1	

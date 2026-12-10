@@ -1,0 +1,350 @@
+autotest__run_install_vsix_missing_code_guard	missing code -> exit 1	TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	exe	check id = label
+autotest__run_install_vsix_missing_code_guard	message names the command	TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	exe	check id = label
+autotest__run_install_vsix_missing_code_guard	positive control: working code -> exit 0	TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	fixture index built	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	1 lint: no unused hint on the {$IFDEF} inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	1 lint: no unused hint on the DECLARED inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	4 CONTROL lint: the active {$ELSE} line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	4 CONTROL lint: the plain active line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	2 lint-all: no unused hint on the {$IFDEF} inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	2 lint-all: no unused hint on the DECLARED inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	5 CONTROL lint-all: the active {$ELSE} line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	5 CONTROL lint-all: the plain active line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	3 lint include: no unused hint on the inactive include line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	6 CONTROL --no-preprocess judges the line again	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	RED thread-map refused as unknown question	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	thread-map exits 0	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	the (entry, touch, target, mode, via, hops) table equals the pinned one	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	meta pinned (4 entries: 3 classes + 1 task; 1 UI, 1 marshalled; 2 globals, 3 writes, 1 shared; DI 2 = 1 singleton + 1 per-thread)	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	dot: TMainForm node red, GCounter shared (2 threads), ILog per-thread green, ICache singleton orange	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	dot: no OnMainThread, no TReportWorker.Report entry	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	every drawn entry and touch is clickable	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-1 the comparer rejects the table with a row removed	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-2 ShowStatus wraps Synchronize: UiTouches=0, UiMarshalled=2	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-3 GLastError written inside the TTask lambda: StartBackground writes it, SharedGlobals=2	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-4a --target TQuietWorker draws one entry	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-4b --target NoSuchThing is refused	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-5 --cap 1: one entry drawn, Hidden=3, csv keeps all 7 rows	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-6 an index without thread code is refused (NO thread code)	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	SANITY: fixture indexed with no errors	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D1  the 25% rule -- unused-unit-in-uses is now reported PER FILE	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D1b CONTROL: lint-all reports it too (the fixture really does trigger it)	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D2a FORWARD: every lint-all rule id for this file is reported per-file	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D2b REVERSE: the per-file run reports NOTHING lint-all does not	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D3  --project-rules turns doc-drift ON for the file	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D3b CONTROL: without --project-rules the SAME file does not report it	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_index_file_failure_exit	P1 exit 0	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	P1 no ERROR indexing line	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	P1 Done. without a failed note	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 exit 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 ERROR line names the file on STDERR	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 ERROR line NOT on stdout	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 Done. summary counts the failure	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F2 healthy sibling still indexed	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F2 failed file has no rows (rolled back)	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 exit 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 roll-up names WithBroken	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 roll-up does NOT name AllGood	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 DEC-15 WithBroken committed = attempted - 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 DEC-15 AllGood committed = attempted (control)	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 exit 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 roll-up names WithBroken	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 roll-up does NOT name AllGood	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 DEC-15 WithBroken committed = attempted - 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 DEC-15 AllGood committed = attempted (control)	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A0 exit 0 and no roll-up	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A0 DEC-15 no fault: committed = attempted = 2	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	CAPTURE: the one-handle capture preserves write order 5/5	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	CAPTURE control: the order checker rejects a known-bad order	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	C1 sequential: the healthy section between two failures STILL BUILDS	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	C2 sequential: the run still exits non-zero	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: a FAILED sections roll-up is printed	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: the roll-up NAMES both failed sections	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: it counts them (2 of 3)	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: the roll-up comes AFTER the last section trailer (single-handle capture)	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N1 sequential: the roll-up does NOT name the healthy section	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	C3 parallel: the healthy section STILL BUILDS	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	parallel: a FAILED sections roll-up is printed	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	parallel: the roll-up NAMES both failed sections	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N2 an all-healthy run prints NO roll-up	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N2 control: and that run really did build both sections	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N2 control: and exits zero	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_format_verb_guard	A1 POSITIVE CONTROL an above-board formatter run exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A1b POSITIVE CONTROL and the file really was rewritten	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A2 a formatter that corrupts the file exits NON-ZERO	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A2b and the original file is RESTORED byte-for-byte	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A2c and the message says what diverged	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A3 --dry-run exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A3b --dry-run writes NOTHING	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A3c --dry-run names the binary it WOULD run	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A4 --diff exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A4b --diff writes NOTHING	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A4c --diff emits a unified-diff body	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5 ABSENCE CONTROL an unresolvable YADF exits non-zero	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5b ABSENCE CONTROL and writes nothing	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5c ABSENCE CONTROL the message names the two real routes (--yadf-path / registry)	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5d ABSENCE CONTROL no hardcoded Win32 dev-box path is mentioned	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6 version-floor refusal	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6 a BELOW-FLOOR YADF (*) is refused	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6b and nothing is written	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6c the refusal names the found version, the floor, and the path	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A7 POSITIVE CONTROL an ABOVE-floor YADF (*) is accepted	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A7b POSITIVE CONTROL the accepted run is not refused for version	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6/A7 version-floor assertions	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8 a YADF decline (exit 3) exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8b and the file is unchanged	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8c and the output says it was declined	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8d and it is not reported as a failure	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8e a decline under --diff exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A9 CONTROL a YADF failure (exit 1) still exits non-zero	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A9b CONTROL and the original is restored	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_v1511_NAMING_accessors	field-name-prefix-lowercase-f*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
+autotest__run_v1511_NAMING_accessors	method-pascalcase-accessor*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
+autotest__run_v1511_NAMING_accessors	mpa_TLB*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	SKIP: no -DbPath and DL_V1511_DB unset	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	SKIP: not found: *	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	timing: * s < * s	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	behaviour: tls-verification-disabled fixtures	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v156_CHA1	RED * refused as unknown question	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	dependency-matrix exits 0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	matrix cells equal unit_uses pairs (*)	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	matrix: Units=4, Edges=4, LibraryUnits=2	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-2 the set comparer rejects the pair set with one pair removed	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-1 variant (UD also uses UC): Edges=5 and cells equal unit_uses again	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	main-sequence exits 0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	main-sequence: Ca/Ce/I/A/D per unit equal the hand-computed table	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	main-sequence: Units=4, OffSequence=1 (UC)	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-4 the metric comparer rejects UA with I changed by 0.1	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-3 variant (UC types are interfaces): UC A=1.000 D=0.000, OffSequence=0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g1 TObjectList<TExtrBox>.Create typed through the library	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g1c CONTROL TStringList.Create stays typed	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g2 TExtrBag<Integer>.Create binds the project constructor	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g2c CONTROL TExtrBox.Create is not a TExtrBag member	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1 Copy(...).Trim: receiver_type_text is not the routine name	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1 no library: StyleServices(pOwner).GetSystemColor receiver_type_text ''	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL with library: StyleServices(...) typed by its result	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL project hard cast TExtrBox(pHolder) keeps TExtrBox	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL no library: hard cast TStringList(pOwner) keeps TStringList	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL with library: TStringList(pOwner).Add binds	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	x4 no edge / member access claims a program, unit or package receiver	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	x4c CONTROL GExtrBox.Grow in the .dpr keeps class receiver	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	x4c CONTROL .dpr bare call still binds	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r1 resolve-only (library) = full run	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r1 resolve-only twice is idempotent	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r1c CONTROL the with-bound Grow is in the snapshot	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r2 resolve-only without a library keeps call external targets	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r2c CONTROL a DB never resolved against the library holds no external_target	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	o1 refs / edges identical in both file orders	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	o1 returns_owner identical in both file orders	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	o1c CONTROL TExtrUser.GetThing returns_owner is recorded	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_BK-COLS2	C0 (*): lint --json answered	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	C (*) * line * at *	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F *: the non-ASCII line and its ASCII twin are both fixed	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F *: the non-ASCII text survives	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	D line * * at *-*: *	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H1 the read after non-ASCII text (hoMain.pas:*) is at character column 15	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	fixture indexed	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all reports duplicate-code	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	per-file lint does NOT report the cross-file pair	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all names the hash for the hashless marker	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all: duplicate-code suppressed	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all: no review-marker-* on the marker	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint <file> --db: NO review-marker-unused on line *	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint <file> (no --db): NO review-marker-unused for unused-public-symbol	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	review-marker-unused fires on uDupA.pas:3	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all reports the planted duplicate-code marker unused	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NOTARGET	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-FLAG	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NOVALUE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-ALLPATH	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NAME	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NOFILE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NODB	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-NOBAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-NOBOM	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-CRLF	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-EMPTY	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-EMPTY-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-EMPTY-BAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-BLANK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DRYRUN	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DRYRUN-AFTER	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DRYRUN-MISSING	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-OTHER	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-NUMTEXT	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-EOL-LF	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-BAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-NOTMP	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UNCHANGED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UNCHANGED-NOWRITE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REMOVE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REMOVE-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ABSENT	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE-MASK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE-NOLEAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-NOLEAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-BEFORE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-HTTP-NOWRITE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS-MASK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS-NOLEAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-COMMENTS-RM	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-EOL-CRLF	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BOM	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ALL-SKIP	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ALL-SKIP-NOFILE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NAMED-NOTINSTALLED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DOTCLAUDE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CCD	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-CONTROL-ABSENT	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-ADDED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-UNCHANGED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-DRYRUN-REMOVE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-JSON-REMOVE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-CONFIGPATH-ONE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ENGINE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-JSON	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-CURSOR	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-VSCODE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-CLAUDE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-NOSIBLINGS	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-KEEP-*	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*-NOWRITE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-HTTP *	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*-PARITY-ACTION	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*-PARITY-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-CCD	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_v156_G47	RED architecture-delta refused as unknown question	TDLT4fs18V156G47Test.T1S18G47Check	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
+autotest__run_v156_G47	architecture-delta exits 0	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	units: 1 added (F), 1 removed (E)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	edges: 2 added, 2 removed, 2 unchanged	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	cycles: 1 introduced, 0 resolved	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 added edge green	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 removed edge red dashed	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 an unchanged edge grey	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 cycle member outlined thick red	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 unit F (added) green fill, unit E (removed) red fill	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-1 swapped: units +1/-1 swap, no new cycle, 1 resolved	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-2 no closing edge: 0 cycles introduced, 1 edge added (F->A)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-4 --cap 2: 2 units drawn, the rest hidden, the label says so	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-4 no counterpart db: refused, says what is missing	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G24R	fixture folder indexed (exit *)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening fires at line * (got: *)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line *	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	FOnlyOwn -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	OwnProc -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	OnlyOwnProt (protected, own class only) -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	ForKids (protected, descendant only) -> strict protected	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	ForKidsPublic (public, descendant only) -> protected	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: OwnFilePublic keeps the old 'could be private' finding (line *)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: no member gets two findings	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	default OFF: no * finding without --rule	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: ForKids silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: ForKidsPublic silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: FOnlyOwn still reported (no dependence on UKid)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: run_v152_ATLB.ps1 (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	fixture markers found (fixture input)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	index exits 0	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	data_flows has rows at all (POSITIVE CONTROL for every negative below)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	RaiseArg: Msg -> raise EProbe.Create(Msg): dst raise, class EProbe, argument 0, direct	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	RaiseFmt: the string param reaches CreateFmt argument 1 (the open array)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	RaiseFmt: the Integer param reaches it as a value row (int)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	RaiseQualified: raise uExtB2.EProbe.Create(Msg): class EProbe, receiver uExtB2	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	Reraise: `raise;` in on E: EProbe: dst raise, class empty, index -1, source = the handler object	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	Wrap: E.Message -> raise EOther.Create(..): class EOther, argument 0, source except EProbe	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	RaiseVar: `raise E`: the object itself (index -1), class = the handled class	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	BareExcept: `raise;` in a bare except: source except, class empty, at the except keyword	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	HandleLog: Sink(E.Message): arg row, source except EProbe at the on clause, direct	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	HandleResult: S := E.Message; Result := S: result row, source except EOther, via local	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	BareExcept: Sink(Exception(ExceptObject).Message): arg row, source except, class empty	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	Nested: the outer sink reads the outer handler object (EProbe)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	Nested: the inner sink reads the inner handler object (EOther)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	NEGATIVE: Nested: the inner sink does not read the outer (shadowed) object	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	NEGATIVE: Nested: the outer sink does not read the inner object	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	NEGATIVE: RaiseLiteral: a literal message makes no raise row	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	Outside: POSITIVE CONTROL -- the parameter E reaches the sink	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	NEGATIVE: Outside: a parameter named E outside any handler is no except source	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	AfterHandler: POSITIVE CONTROL -- P reaches the sink through the local E	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	NEGATIVE: AfterHandler: the local E after the handler is no except source	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	MemberNamedE: POSITIVE CONTROL -- P reaches the sink	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	NEGATIVE: MemberNamedE: `P.E` in a handler is a member, not the handler object	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	every raise row sits on a raise marker line; every except source on an on / except marker line	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
+autotest__run_v156_EXTB2_exc	base engine indexed the fixture and wrote rows (POSITIVE CONTROL)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
+autotest__run_v156_EXTB2_exc	rows that are neither raise nor except-sourced == the base engine's rows (set diff 0)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
+autotest__run_v156_EXTB2_exc	B4 rows are additions	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
+autotest__run_v156_HB4	B	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	s	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	1	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	S	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	I0 the main fixture indexes	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	V1 the index holds two UNRESOLVED ExtFill refs	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W1 write then read in one routine	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W1 the answer is proven and names both events	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W2 read then write (reversed)	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W3 across an unresolved call	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W3 is not proven	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W4 read, then the unresolved call	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W5 write under a condition	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W6 write inside a callee that always performs it	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W7 read inside a callee called after the write	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	W8 nothing writes it	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	D1 initialization section: answered by the check-init solver	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	C1 Open1 then Work1	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	C2 Work2 then Open2 (reversed)	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	C3 Open3 under a condition	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	S0 the site markers are in the fixture	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	S1 site first -> second	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	S2 site second -> first (reversed)	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	S3 mixed kinds: write:GFwd before the site of its read	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	P1 Randomize then Random in one routine	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	P1 the answer names the preset and its two events	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	P2 Random without any Randomize	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	P2 the answer names the preset and its two events	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	P3 Randomize and Random in two unordered routines	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	P3 the answer names the preset and its two events	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X1 --a missing -> exit 2, nothing on stdout	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X2 unknown event kind -> exit 2, names the kinds	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X3 unknown target -> exit 2	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X4 unknown preset -> exit 2, lists randomize	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X5 --preset with --a -> exit 2	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X6 unknown flag -> exit 3	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X7 missing --db file -> exit 2	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	X8 call: of a routine the index does not hold -> exit 2, points at extcall:	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	T1 text: header, verdict line, one B row	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	T2 text of a MAY names the unresolved call site	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	T3 --help prints the usage with every event kind and the preset	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_GLYPH	G1 info capability glyph_stitch is true	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G2 --help: convert-apply describes --glyph-stitch	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G3 --help: convert-validate describes --glyph-stitch	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G4 README.md describes the flag	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G5 AI-USAGE.md describes the flag	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G6 registry entry convert-glyph-stitch: exists, a workflow surface, a question names the flag	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G7 wiki page named by the entry exists	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G8 positive control: matcher rejects the usage-line-only help (the 1.55 shape)	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_GLYPH	G9 behaviour control: run_convert_glyph_strip.ps1 has no [FAIL]	TDLT4fs18V156GlyphTest.T1S18GlyphCheck	exe	check-for-check
+autotest__run_v156_G51	RED import-coverage is not a verb of the base engine	TDLT4fs18V156G51Test.T1S18G51Check	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
+autotest__run_v156_G51	RED ask risk refused as unknown question	TDLT4fs18V156G51Test.T1S18G51Check	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
+autotest__run_v156_G51	import: the canonical --in spelling works as --file does	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	import exits 0	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	import counts: 5 records, 3 matched, 2 unmatched records, 1 indexed routine without a record	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	unmatched file is named: Ghost.pas	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	unmatched records are named (TCalc.Removed, TGhost.Boo)	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	sidecar keeps all 5 records (nothing dropped)	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	text output lists the unmatched file and record	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	ask risk exits 0	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	risk ranking and scores equal the hand-computed table	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	meta: Scored=4, WithCoverage=3, WithoutCoverage=1, CoverageImported	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	PC-2 the score comparer rejects the table with one score changed by 1	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	PC-1 Branchy at 100% leaves rank 1, scores its cc (6.000); Middling is rank 1	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	PC-3 no import: CoverageImported=false, WithCoverage=0, Middling scores 20.000	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G51	PC-4 a file that is no coverage report is refused (exit 2) and writes no sidecar	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check

@@ -1,0 +1,11 @@
+SANITY: the linter ran	static+runtime	1	
+SANITY: the fixture produces used-before-assignment findings at all	static+runtime	1	
+SANITY: all eight anchor lines were located	static+runtime	1	
+SamePredicate: read under the SAME bare predicate is SILENT	static+runtime	1	
+SamePredicateIfElse: read in the THEN arm of if..then..ELSE, same predicate, is SILENT	static+runtime	1	
+SamePredicateAsgIfElse: ASSIGNMENT in the THEN arm of if..then..ELSE, read under same predicate, is SILENT	static+runtime	1	
+CONTROL: TrueUnassigned STILL fires (rule not switched off)	static+runtime	1	
+CONTROL: FlagReassigned STILL fires (predicate rewritten between the two guards)	static+runtime	1	
+CONTROL: NotPredicate STILL fires (`if not P` is not the same predicate)	static+runtime	1	
+CONTROL: ElseArm STILL fires (else arm of an ifElse node is guarded by the NEGATION)	static+runtime	1	
+CONTROL: WitnessUnpaired STILL fires (differing predicates are not correlated)	static+runtime	1	

@@ -1,0 +1,5 @@
+TDLT4fS10FindocTest.T1FindocCheck	setup: uVendor is indexed -> negated	Condition is False when True expected. [setup: uVendor is indexed (excluding it is a real decision) failed]
+TDLT4fS10CondSelectTest.T1CondSelectCheck	I1 private library index -> negated	Condition is False when True expected. [I1 private library index over lib\ built, with file_build rows failed: Database: ...]
+TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	PRECONDITION no FINDING -> negated	Condition is False when True expected. [PRECONDITION: an ordinary run reports no FINDING for the non-member failed]
+TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	A0 six Side receivers -> negated	Condition is False when True expected. [A0 sanity: six Side receivers read back failed: got=K,N,U,X,Y,Z]
+TDLT4fS10Tails167LintTest.T1Tails167LintCheck	T1.0 fixture indexes -> negated	Condition is False when True expected. [T1.0 control: the fixture project indexes into a DB outside its folder failed]

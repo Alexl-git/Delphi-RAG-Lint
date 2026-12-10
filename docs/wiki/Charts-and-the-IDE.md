@@ -300,10 +300,10 @@ reason and offers nothing.
 
 ## Worked examples
 
-`charts\src\New-ExampleGallery.ps1` renders three or four real examples per
+The retired `New-ExampleGallery.ps1` (removed v168) rendered three or four real examples per
 shipped question to `charts\docs\examples\index.html`, including three
-`round-trip` traces. The folder is generated, not committed: run the script to
-build it. It reads the same clones under `charts\scratch\db\`. It is dev-only and not shipped (the installer excludes it); since 2026-10-14 every example is rendered by `drag-lint ask`. A gallery built
+`round-trip` traces. The folder is generated, not committed: the script was retired in v168 and it is no longer
+rebuilt. It read the same clones under `charts\scratch\db\`. It is dev-only and not shipped (the installer excludes it); since 2026-10-14 every example is rendered by `drag-lint ask`. A gallery built
 before 28 September has `round-trip` pages without links; rebuild it to get
 them.
 

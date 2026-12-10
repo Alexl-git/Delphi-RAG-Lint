@@ -1,0 +1,5 @@
+# autotest__run_serve_multidb_warning_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_serve_multidb_warning_guard.ps1.log
+the served list is emitted	static+runtime	1	
+and it NAMES both databases	static+runtime	1	
+and calls none of them ignored	static+runtime	1	
+a single --db produces no such warning	static+runtime	1	

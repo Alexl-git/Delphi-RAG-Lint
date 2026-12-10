@@ -1,0 +1,6 @@
+fixture indexed	runtime+static	1	
+TWidget.Create is kind=constructor	runtime+static	1	
+TWidget.Destroy is kind=destructor	runtime+static	1	
+MakeLoose is kind=constructor	runtime+static	1	
+a class procedure is still kind=method	runtime+static	1	
+a class function is still kind=method	runtime+static	1	

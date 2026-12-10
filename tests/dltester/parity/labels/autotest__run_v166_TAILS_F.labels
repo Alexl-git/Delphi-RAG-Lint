@@ -1,0 +1,10 @@
+# autotest__run_v166_TAILS_F	static (the seed run log held no PASS/FAIL lines; labels read from the Check calls by hand, DTEST-PARITY TC)
+fixture indexed	static	1	
+N13 control: 1 region while the file is free (exit <*>)	static	1	
+N13 locked file: exit 0 or 1, not a crash (got <*>)	static	1	
+N13 locked file: a warning names the file (got: <*>)	static	1	
+N12 fixture <*> indexed	static	2	
+MCP serve ended within 60 s	static	1	FAIL-ARM only prints on failure
+N12 control: the server serves both databases	static	1	
+N12 receiver_type finds the site of EACH database (2 callers, one per database; got: <*>)	static	1	
+no exception: <*>	static	1	FAIL-ARM only prints on failure

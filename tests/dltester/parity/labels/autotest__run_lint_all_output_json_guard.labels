@@ -1,0 +1,7 @@
+# autotest__run_lint_all_output_json_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lint_all_output_json_guard.ps1.log
+--json --output creates the file	static+runtime	1	
+the file holds a parseable JSON document	static+runtime	1	
+stdout is empty when --output is given	static+runtime	1	
+text mode --output still writes the report file	static+runtime	1	
+POSITIVE CONTROL: --json alone prints the array on stdout	static+runtime	1	
+POSITIVE CONTROL: --json alone creates no file	static+runtime	1	

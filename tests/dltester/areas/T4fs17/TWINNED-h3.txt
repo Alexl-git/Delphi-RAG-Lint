@@ -1,0 +1,8 @@
+DTEST4F slice S17 helper h3 (2026-12-09): twins of node / VS Code blocked runners. Area T4fs17.
+run_large_magic_number_date_args.ps1	TWINNED	DLT.T4fs17.LargeMagicDateArgs
+run_proptree_visibility.ps1	TWINNED	DLT.T4fs17.ProptreeVisibility
+run_reverse_calltree.ps1	TWINNED	DLT.T4fs17.ReverseCalltree
+run_v156_CHB2.ps1	TWINNED	DLT.T4fs17.V156Chb2
+run_v156_FIX2B.ps1	TWINNED	DLT.T4fs17.V156Fix2b
+run_v152_VSTOAST.ps1	TWINNED	DLT.T4fs17.V152Vstoast
+run_usage_log_contract_guard.ps1	TWINNED	DLT.T4fs17.UsageLogContractGuard

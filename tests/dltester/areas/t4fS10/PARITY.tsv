@@ -1,0 +1,524 @@
+autotest__run_v152_FINDOC	setup: uVendor is indexed (excluding it is a real decision)	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-CTRL document --project skips the vendored unit	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-ALL document-all leaves the vendored unit byte-identical	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-ALL document-all names the skipped root	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-CTRL document-all still documents the own unit	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-UNIT document --unit leaves the vendored unit byte-identical	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-UNIT names why	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-HATCH --unit --document-third-party writes the vendored unit	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	OWN-HATCH document-all --document-third-party writes the vendored unit	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	JSON-CTRL the tamper rescan fired (WARN on stderr)	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	JSON-PURE stdout parses as ONE JSON document	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	setup: plain index computes the complexity	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	QNAME-CTRL the D-2 retry reindexed in-process	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	QNAME-CTRL the apply wrote the unit	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_v152_FINDOC	QNAME facts after the in-process retry match a plain index	TDLT4fS10FindocTest.T1FindocCheck	exe	check id = label
+autotest__run_cond_select	I1 private library index over lib\ built, with file_build rows	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S1 ProjA: exactly one copy, LibUnit, attributed to proj_x (PROJ_Q is undefined by the unit before its test)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S2 ProjA: the stage line and the Done line both say copies=1	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S3 ProjA: LibUser (only uses LibUnit) and LibPlain (no user conditional) are not copied	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S4 the copy is indexed with the project defines (XOnly present, QOnly absent, a project profile digest)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S5 the copy row names the library it was compared with	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S6 a second run with nothing changed reuses the selection (stamp) and keeps the copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S7 ProjB (no project define): copies=0, LibUnit not in the project index	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S8 ProjC (PROJ_Y, tested only inside libcfg.inc): one copy, LibUnit, attributed to proj_y	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S9 ProjB on Win64 (environment symbols only): no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S10 PROJ_X removed from ProjA: the copy is evicted (row gone, LibUnit gone, files= one less)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S11 PROJ_X restored: the copy is back	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	P1 conditionalCopies=off: copies=off, the existing copy evicted, LibUnit gone	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	P2 conditionalCopies=off on a fresh index: no copy at all	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S23 the copy set changed (setting back to auto, the copy added): the resolve pass re-derives the WHOLE project index	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S24 ProjS: the copy appears with no project file changed, and the resolve pass runs WHOLE-DB (not scoped to the one new file)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	A1 auto, no libraryResolve, no --library-db (manifest library only): copies=off naming libraryResolve, no copy, LibUnit not indexed	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	A2 auto on an index that held a copy (made by on), no libraryResolve: the copy is evicted	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	A3 auto with an explicit --library-db (the CLI form of libraryResolve): the copy is made	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S12 lint-all on ProjA reports no finding in the copy and says it skipped it as library code	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S13 document --project (preview) would write no file under lib\	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S14 document-all (preview) skips the copy, says so, and would write no file under lib\	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S22 find-deadcode: LibUnit members are dead code in the library index (control), never in ProjA (the copy is library code)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S15 LibUnit edited after the library index: library-stale NOTE, no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S16 after the library reindex the copy is made again, and the copy set change re-derives the WHOLE index (no project file changed)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S17 libcfg.inc (an include of LibUnit) edited after the library index: library-stale, no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S18 the library reindex re-parses the HOST of the edited include (LibUnit), not only the include	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S19 ... and ProjC copies LibUnit again	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	P3 a library indexed before 1.67: copies=n/a (no conditional header), no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	A4 index --all, ProjA section without libraryResolve, auto: cond-select copies=off, no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S20 index --all: the ProjA section (libraryResolve) prints cond-select and copies LibUnit	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	S21 real-DB guard: the real platform libraries are untouched (size + mtime)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check id = label
+autotest__run_cond_select	P3 (no -OldExe / DRAGLINT_COND_OLD_EXE: needs a pre-1.67 engine)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	SKIP arm: Assert.Pass
+autotest__run_lint_dir_skips_before_parse	PRECONDITION: an ordinary run reports no FINDING for the non-member	TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	exe	check id = label
+autotest__run_lint_dir_skips_before_parse	PRECONDITION: and it does not SKIP-error on anything	TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	exe	check id = label
+autotest__run_lint_dir_skips_before_parse	the non-member is genuinely locked (fixture integrity)	TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	exe	check id = label
+autotest__run_lint_dir_skips_before_parse	a LOCKED non-member produces no SKIP error -- it was never opened	TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	exe	check id = label
+autotest__run_lint_dir_skips_before_parse	CONTROL: the members are still linted (bare-except fires on uMemberA)	TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	exe	check id = label
+autotest__run_lint_dir_skips_before_parse	CONTROL: with no --db the walk is unscoped and still lints the loose file	TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A0 sanity: six Side receivers read back	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A1 TBranchObjs = class(TObjectList<TBranch>): var X:= L[0] -> X.Side binds	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A2 TOwn<T> = class(TObjectList<T>), TOwn<TBranch>: var Y:= O[0] -> Y.Side binds	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A3 TDerived<T> = class(TBase<T>) (own generic base default): Z.Side binds	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A4 TSub -> TMid -> TBranchList (own default two levels up): U.Side binds	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A5 negative: TSwap<TBranch, string> = class(TBase<B>) answers string -- K.Side unbound	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	A6 negative: TNames = class(TList<string>) answers string -- N.Side unbound	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	S1 App2 reaches UShared via $(DLPEERSHARED) on DCC_UnitSearchPath -> UsedOnlyByApp2 withheld	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	S2 stderr names the unindexed peer App2	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	S3 $(DLPEERSHARED) from the process environment -> UsedOnlyByApp2 withheld	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v1523_EXT-RES-TAILS	S4 control: $(DLPEERSHARED) undefined, no library path -> UsedOnlyByApp2 fires, no peer line	TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.0 control: the fixture project indexes into a DB outside its folder	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.1 control: with --project, ifdef-undefined-symbol reports the undefined define	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.2 without --project, the project the DB recorded is used: ifdef-undefined-symbol reports it	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.3 control: with --project, schema-maxlen-drift reads the repository and fires	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.4 without --project, schema-maxlen-drift finds the same repository through the recorded project	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.5 no project resolves (--json): stderr names both asked rules as not run	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.5b control: stdout is still one JSON document	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.6 text mode: the summary line counts the 2 rules not run	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.7 default run, no project: the note names the default-ON platform-divergent-define	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.10 a directory index holding exactly one program file (its .dproj beside it) resolves to that project	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.8 project resolves but names no field repository: an asked repo rule is noted	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T1.9b control: and its ifdef / schema rules are not claimed as not run	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T2.1 a list with review-marker-reason-unreviewed narrows: no .scm rule is compiled	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T2.2 ... and the flow checker (not asked) does not run	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T2.3 control: the narrowed run still reports both asked rules	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T2.4 control: a list with review-marker-unused still runs every checker (the .scm rules compile)	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T2.5 control: so the live empty-procedure-body marker is not reported unused	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T3.1 with --project: no report in the project folder	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T3.2 without --project: no report beside the DB (the project's _D-RAG)	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T3.3 the summary names the report, under the temp folder, and it exists	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T3.4 nothing named lint-report-* anywhere under the project copy	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T3.5 control: --output still writes exactly there	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.1 a lone ^ line without SET TERM is refused: exit 1	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.2 ... the message names the file, the line and the terminator	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.3 ... and nothing was written (no repository file)	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.4 SET TERM ^ over the whole script: the ordinary DDL is read (domain, table, sequence applied)	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.5 ... the trigger body inside the block is still skipped, not listed as unknown	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.6 control: the same DDL with ; is read	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.7 control: the ; script stores D_CODE with its CHECK text	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.8 the SET TERM script stores the very same D_CODE row	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_v167_TAILS167_LINT	T4.9 the DDL run_regen_verify_exit_codes.ps1 feeds to seed-fb is accepted	TDLT4fS10Tails167LintTest.T1Tails167LintCheck	exe	check id = label
+autotest__run_compile_check_resolves_db	1. does NOT exit 2 (the old "no --db" bail)	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=1. does NOT exit 2 (the old "no --db" bail)
+autotest__run_compile_check_resolves_db	2. the "no --db was given" refusal is gone	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=2. the "no --db was given" refusal is gone
+autotest__run_compile_check_resolves_db	3. a JSON array is still emitted	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=3. a JSON array is still emitted
+autotest__run_compile_check_resolves_db	4. it SAYS caching was skipped, rather than skipping it silently	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=4. it SAYS caching was skipped, rather than skipping it silently
+autotest__run_compile_check_resolves_db	5. positive control: a real compile ERROR comes back as JSON	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=5. positive control: a real compile ERROR comes back as JSON
+autotest__run_compile_check_resolves_db	6. positive control: an error run exits 1, so exit codes still mean something	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=6. positive control: an error run exits 1, so exit codes still mean something
+autotest__run_compile_check_resolves_db	7. an explicit --db is honoured (no skip warning)	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=7. an explicit --db is honoured (no skip warning)
+autotest__run_docregions_equivalence	<*> <*> non-empty	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=<*> <*> non-empty
+autotest__run_docregions_equivalence	<*> <*> BYTE-EQUAL old vs new	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=<*> <*> BYTE-EQUAL old vs new
+autotest__run_docregions_equivalence	CONTROL determinism: old twice is byte-equal	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=CONTROL determinism: old twice is byte-equal
+autotest__run_docregions_equivalence	CONTROL positive: --no-seealso output differs (the comparison can fail)	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=CONTROL positive: --no-seealso output differs (the comparison can fail)
+autotest__run_lint_verb_reports_unused_marker	PRECONDITION: lint-all sees an unused marker in the member	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=PRECONDITION: lint-all sees an unused marker in the member
+autotest__run_lint_verb_reports_unused_marker	PRECONDITION: lint-all sees a malformed marker in the member	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=PRECONDITION: lint-all sees a malformed marker in the member
+autotest__run_lint_verb_reports_unused_marker	lint <file> reports review-marker-unused	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=lint <file> reports review-marker-unused
+autotest__run_lint_verb_reports_unused_marker	lint <file> reports review-marker-malformed	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=lint <file> reports review-marker-malformed
+autotest__run_lint_verb_reports_unused_marker	CONTROL: the LIVE marker is not reported unused	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=CONTROL: the LIVE marker is not reported unused
+autotest__run_lint_verb_reports_unused_marker	CONTROL: and the finding it covers stays suppressed	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=CONTROL: and the finding it covers stays suppressed
+autotest__run_lint_verb_reports_unused_marker	lint <dir> reports the MEMBER's unused marker	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=lint <dir> reports the MEMBER's unused marker
+autotest__run_lint_verb_reports_unused_marker	CONTROL: lint <dir> does NOT report the NON-MEMBER's marker	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=CONTROL: lint <dir> does NOT report the NON-MEMBER's marker
+autotest__run_v152_FINDOC2	STALE-JSON control: fresh index -> staleFactSources is 0	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-JSON control: fresh index -> staleFactSources is 0
+autotest__run_v152_FINDOC2	STALE-DRY control: fresh preview cites ECoreFail	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-DRY control: fresh preview cites ECoreFail
+autotest__run_v152_FINDOC2	STALE-DRY exit 0 (report, not refuse)	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-DRY exit 0 (report, not refuse)
+autotest__run_v152_FINDOC2	STALE-DRY names the stale fact source in a WARN	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-DRY names the stale fact source in a WARN
+autotest__run_v152_FINDOC2	STALE-DRY the preview is still rendered	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-DRY the preview is still rendered
+autotest__run_v152_FINDOC2	STALE-DRY wrote nothing	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-DRY wrote nothing
+autotest__run_v152_FINDOC2	STALE-JSON stdout is ONE JSON document	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-JSON stdout is ONE JSON document
+autotest__run_v152_FINDOC2	STALE-JSON staleFactSources >= 1	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-JSON staleFactSources >= 1
+autotest__run_v152_FINDOC2	STALE-APPLY refused, exit 1	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-APPLY refused, exit 1
+autotest__run_v152_FINDOC2	STALE-APPLY every file byte-identical	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-APPLY every file byte-identical
+autotest__run_v152_FINDOC2	STALE-ALL document-all --apply refused, exit 1	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-ALL document-all --apply refused, exit 1
+autotest__run_v152_FINDOC2	STALE-ALL every file byte-identical	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-ALL every file byte-identical
+autotest__run_v152_FINDOC2	STALE-FIX --apply --reindex: exit 0	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-FIX --apply --reindex: exit 0
+autotest__run_v152_FINDOC2	STALE-FIX the written block cites ECoreFail	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=STALE-FIX the written block cites ECoreFail
+autotest__run_v152_FINDOC2	REIDX-JSON stdout parses as ONE JSON document	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=REIDX-JSON stdout parses as ONE JSON document
+autotest__run_v152_FINDOC2	REIDX-JSON control: the run applied	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=REIDX-JSON control: the run applied
+autotest__run_v152_FINDOC2	TEXT-CTRL text mode still prints the Reindexing notes on stdout	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=TEXT-CTRL text mode still prints the Reindexing notes on stdout
+autotest__run_v152_FINDOC2	D2-JSON --<*> stdout parses as ONE JSON document	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --<*> stdout parses as ONE JSON document
+autotest__run_v152_FINDOC2	D2-JSON --<*> control: the D-2 retry fired (stderr)	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --<*> control: the D-2 retry fired (stderr)
+autotest__run_v152_FINDOC2	D2-JSON --<*> control: the unit was written	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --<*> control: the unit was written
+autotest__run_v152_FINDOC2	D2-JSON --qname stdout parses as ONE JSON document	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --qname stdout parses as ONE JSON document
+autotest__run_v152_FINDOC2	D2-JSON --qname control: the D-2 retry fired (stderr)	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --qname control: the D-2 retry fired (stderr)
+autotest__run_v152_FINDOC2	D2-JSON --qname control: the unit was written	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --qname control: the unit was written
+autotest__run_v152_FINDOC2	D2-JSON --unit stdout parses as ONE JSON document	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --unit stdout parses as ONE JSON document
+autotest__run_v152_FINDOC2	D2-JSON --unit control: the D-2 retry fired (stderr)	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --unit control: the D-2 retry fired (stderr)
+autotest__run_v152_FINDOC2	D2-JSON --unit control: the unit was written	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=D2-JSON --unit control: the unit was written
+autotest__run_v152_FINDOC2	TEXT-CTRL text mode still prints the D-2 line on stdout	TDLT4fS10V152Findoc2Test.T1S10Findoc2Check	exe	case=TEXT-CTRL text mode still prints the D-2 line on stdout
+autotest__run_v153_BUGS_config_indexed_project	C1 control: the original index applies the repo config	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C1 control: the original index applies the repo config
+autotest__run_v153_BUGS_config_indexed_project	C2 a copy of the index applies the same config	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C2 a copy of the index applies the same config
+autotest__run_v153_BUGS_config_indexed_project	C3 a copy + --project finds the config above the project	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C3 a copy + --project finds the config above the project
+autotest__run_v153_BUGS_config_indexed_project	C4 control: --config wins	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C4 control: --config wins
+autotest__run_v153_BUGS_config_indexed_project	C5 control: a config beside the copy wins	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C5 control: a config beside the copy wins
+autotest__run_v153_BUGS_config_indexed_project	C6 --json on the copy: parseable, the rule is there, no note	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C6 --json on the copy: parseable, the rule is there, no note
+autotest__run_v153_BUGS_config_indexed_project	C7 project folder gone: one stderr note, naming --config and the DB folder	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C7 project folder gone: one stderr note, naming --config and the DB folder
+autotest__run_v153_BUGS_config_indexed_project	C8 the same under --json: no note	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C8 the same under --json: no note
+autotest__run_v153_BUGS_config_indexed_project	C9 control: folder-scan index: no note	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C9 control: folder-scan index: no note
+autotest__run_v153_BUGS_config_indexed_project	C10 control: project exists without a config: no note	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C10 control: project exists without a config: no note
+autotest__run_v153_BUGS_config_indexed_project	C11 control: the project setting lint.config applies to the original index	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C11 control: the project setting lint.config applies to the original index
+autotest__run_v153_BUGS_config_indexed_project	C11 the project setting lint.config follows the copy	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C11 the project setting lint.config follows the copy
+autotest__run_v153_BUGS_config_indexed_project	C12 control: the package index applies the config	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C12 control: the package index applies the config
+autotest__run_v153_BUGS_config_indexed_project	C12 a copy of a package index applies the config	TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck	exe	case=C12 a copy of a package index applies the config
+autotest__run_v153_SETTINGS	S1 get lint.profile default is empty, exit 0	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S1 get lint.profile default is empty, exit 0
+autotest__run_v153_SETTINGS	S1 get backupDir (1.54) default is empty, exit 0	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S1 get backupDir (1.54) default is empty, exit 0
+autotest__run_v153_SETTINGS	S1 get taint.envSource default true	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S1 get taint.envSource default true
+autotest__run_v153_SETTINGS	S2 set exit 0	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S2 set exit 0
+autotest__run_v153_SETTINGS	S2 project file created with lint.profile	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S2 project file created with lint.profile
+autotest__run_v153_SETTINGS	S3 get returns the local value	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S3 get returns the local value
+autotest__run_v153_SETTINGS	S3 list --json source local	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S3 list --json source local
+autotest__run_v153_SETTINGS	S4 set exit 0	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S4 set exit 0
+autotest__run_v153_SETTINGS	S4 the three keys survive in order	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S4 the three keys survive in order
+autotest__run_v153_SETTINGS	S4 file is 7-bit ASCII with CRLF	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S4 file is 7-bit ASCII with CRLF
+autotest__run_v153_SETTINGS	S4 slash is not escaped	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S4 slash is not escaped
+autotest__run_v153_SETTINGS	S4 list --json unknown[0] is zzUnknown	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S4 list --json unknown[0] is zzUnknown
+autotest__run_v153_SETTINGS	S5 set and unset unknown key -> 2	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S5 set and unset unknown key -> 2
+autotest__run_v153_SETTINGS	S5 files byte-identical	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S5 files byte-identical
+autotest__run_v153_SETTINGS	S6 bool maybe / non-ASCII / empty ownRoots -> 2	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S6 bool maybe / non-ASCII / empty ownRoots -> 2
+autotest__run_v153_SETTINGS	S6 nothing written	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S6 nothing written
+autotest__run_v153_SETTINGS	S7 list/get/set/unset on a non-object file -> 2	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S7 list/get/set/unset on a non-object file -> 2
+autotest__run_v153_SETTINGS	S7 output names the file	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S7 output names the file
+autotest__run_v153_SETTINGS	S7 local file bytes unchanged	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S7 local file bytes unchanged
+autotest__run_v153_SETTINGS	S8 set ownRoots --local -> 2	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S8 set ownRoots --local -> 2
+autotest__run_v153_SETTINGS	S9 set/unset popupForms -> 2	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S9 set/unset popupForms -> 2
+autotest__run_v153_SETTINGS	S9 get popupForms prints the stored JSON	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S9 get popupForms prints the stored JSON
+autotest__run_v153_SETTINGS	S9 file unchanged	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S9 file unchanged
+autotest__run_v153_SETTINGS	S10 second identical set -> 1	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S10 second identical set -> 1
+autotest__run_v153_SETTINGS	S10 mtime unchanged	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S10 mtime unchanged
+autotest__run_v153_SETTINGS	S11 unset exit 0 and .lint gone	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S11 unset exit 0 and .lint gone
+autotest__run_v153_SETTINGS	S11 unset of an absent key -> 1	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S11 unset of an absent key -> 1
+autotest__run_v153_SETTINGS	S12 --db anchor	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S12 --db anchor
+autotest__run_v153_SETTINGS	S12 --in anchor	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S12 --in anchor
+autotest__run_v153_SETTINGS	S13 no anchor -> 2 "no project"	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S13 no anchor -> 2 "no project"
+autotest__run_v153_SETTINGS	S14 first local set prints the ignore note	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S14 first local set prints the ignore note
+autotest__run_v153_SETTINGS	S14 second local set does not	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=S14 second local set does not
+autotest__run_v153_SETTINGS	usage: settings / settings bogus -> 2	TDLT4fS10V153SettingsTest.T1S10SettingsCheck	exe	case=usage: settings / settings bogus -> 2
+autotest__run_v166_CH2a_relations_and_form_map	RED table-relations refused as unknown question	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=RED table-relations refused as unknown question
+autotest__run_v166_CH2a_relations_and_form_map	RED form-data-map refused as unknown question	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=RED form-data-map refused as unknown question
+autotest__run_v166_CH2a_relations_and_form_map	T1 table-relations project exits 0	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T1 table-relations project exits 0
+autotest__run_v166_CH2a_relations_and_form_map	T1 edge set equals the pinned schema relations	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T1 edge set equals the pinned schema relations
+autotest__run_v166_CH2a_relations_and_form_map	T1 meta Tables=6 ForeignKeys=4 Lookups=1 Hidden=0	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T1 meta Tables=6 ForeignKeys=4 Lookups=1 Hidden=0
+autotest__run_v166_CH2a_relations_and_form_map	T1 dot: AUDITLOG (no relation) is not on the page	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T1 dot: AUDITLOG (no relation) is not on the page
+autotest__run_v166_CH2a_relations_and_form_map	T1 dot: the lookup edge is dotted and labelled with its field	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T1 dot: the lookup edge is dotted and labelled with its field
+autotest__run_v166_CH2a_relations_and_form_map	T1 dot: an FK edge names its constraint	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T1 dot: an FK edge names its constraint
+autotest__run_v166_CH2a_relations_and_form_map	PC-T1 the edge comparer rejects the set with one edge turned round	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-T1 the edge comparer rejects the set with one edge turned round
+autotest__run_v166_CH2a_relations_and_form_map	T2 ORDERS depth 1: seed ORDERS, neighbours CUSTOMERS ORDER_LINES STATUSES	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T2 ORDERS depth 1: seed ORDERS, neighbours CUSTOMERS ORDER_LINES STATUSES
+autotest__run_v166_CH2a_relations_and_form_map	T3 orders (any case) --depth 2 adds PRODUCTS, not PRODGROUPS	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T3 orders (any case) --depth 2 adds PRODUCTS, not PRODGROUPS
+autotest__run_v166_CH2a_relations_and_form_map	T4 form TFDMForm: seed CUSTOMERS (qryPick), neighbour ORDERS	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T4 form TFDMForm: seed CUSTOMERS (qryPick), neighbour ORDERS
+autotest__run_v166_CH2a_relations_and_form_map	T4 meta FormDatasets=1 DatasetsWithoutTable=1, every row clickable	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T4 meta FormDatasets=1 DatasetsWithoutTable=1, every row clickable
+autotest__run_v166_CH2a_relations_and_form_map	T4 dot: qryPick is linked to its table node	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=T4 dot: qryPick is linked to its table node
+autotest__run_v166_CH2a_relations_and_form_map	PC-T2 --cap 2: Hidden=4, the csv keeps all 5 edges	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-T2 --cap 2: Hidden=4, the csv keeps all 5 edges
+autotest__run_v166_CH2a_relations_and_form_map	PC-T4 an unknown target is refused	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-T4 an unknown target is refused
+autotest__run_v166_CH2a_relations_and_form_map	PC-T3 without a configured repository the question is refused	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-T3 without a configured repository the question is refused
+autotest__run_v166_CH2a_relations_and_form_map	PC-T5 schema without FK_ORD_CUST: ForeignKeys=3	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-T5 schema without FK_ORD_CUST: ForeignKeys=3
+autotest__run_v166_CH2a_relations_and_form_map	F1 form-data-map FDMData exits 0	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F1 form-data-map FDMData exits 0
+autotest__run_v166_CH2a_relations_and_form_map	F1 node set pinned	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F1 node set pinned
+autotest__run_v166_CH2a_relations_and_form_map	F1 edge set pinned	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F1 edge set pinned
+autotest__run_v166_CH2a_relations_and_form_map	F1 meta Datasets=5 DataSources=4 MasterDetail=3 Lookups=1 Cycles=1 CycleEdges=4 Controls=0	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F1 meta Datasets=5 DataSources=4 MasterDetail=3 Lookups=1 Cycles=1 CycleEdges=4 Controls=0
+autotest__run_v166_CH2a_relations_and_form_map	F1 dot: exactly 4 edges drawn red (the cycle)	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F1 dot: exactly 4 edges drawn red (the cycle)
+autotest__run_v166_CH2a_relations_and_form_map	F1 every drawn row is clickable	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F1 every drawn row is clickable
+autotest__run_v166_CH2a_relations_and_form_map	PC-F1 the edge comparer rejects the set with the lookup edge moved	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-F1 the edge comparer rejects the set with the lookup edge moved
+autotest__run_v166_CH2a_relations_and_form_map	F2 TFDMForm node set pinned	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F2 TFDMForm node set pinned
+autotest__run_v166_CH2a_relations_and_form_map	F2 TFDMForm edge set pinned	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F2 TFDMForm edge set pinned
+autotest__run_v166_CH2a_relations_and_form_map	F2 meta Controls=4 External=2 Lookups=1 Cycles=0	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F2 meta Controls=4 External=2 Lookups=1 Cycles=0
+autotest__run_v166_CH2a_relations_and_form_map	F2 external FDMData.dsOrders resolved to qryOrders in its data module	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F2 external FDMData.dsOrders resolved to qryOrders in its data module
+autotest__run_v166_CH2a_relations_and_form_map	F2 the grid view row counts its 2 bound columns	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=F2 the grid view row counts its 2 bound columns
+autotest__run_v166_CH2a_relations_and_form_map	PC-F2 variant without qryCycleB.MasterSource: Cycles=0 CycleEdges=0 MasterDetail=2	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-F2 variant without qryCycleB.MasterSource: Cycles=0 CycleEdges=0 MasterDetail=2
+autotest__run_v166_CH2a_relations_and_form_map	PC-F3 --cap 1: Hidden=3, the csv keeps all 4 controls	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-F3 --cap 1: Hidden=3, the csv keeps all 4 controls
+autotest__run_v166_CH2a_relations_and_form_map	PC-F4 an unknown form is refused	TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck	exe	case=PC-F4 an unknown form is refused
+autotest__run_lint_all_config_db_anchor	VACUITY the fixture produces findings from the project directory	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	CONTROL the project config is actually in effect somewhere	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	A1 lint-all reports magic-literal from a FOREIGN cwd (config anchored to --db)	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	A1 the finding SET is identical from both directories	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	A2 an explicit --config still overrides the --db anchor	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	baseline POSITIVE CONTROL: magic-literal fires in uMagic (drag-lint-lint.json beside the .dproj)	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	baseline POSITIVE CONTROL: taint-path-traversal fires in uEnv	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	baseline POSITIVE CONTROL: taint-command-injection fires in uEnv	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L1 lint.config alt-lint.json: no magic-literal despite drag-lint-lint.json beside the .dproj	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L1 POSITIVE CONTROL: --config wins over lint.config (magic-literal fires)	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L2 prof-lint.json without a profile: magic-literal fires	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L2 lint.profile quiet: no magic-literal	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L2 POSITIVE CONTROL: --profile loud wins over lint.profile	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L3 taint.envSource false: the GetEnvironmentVariable finding is gone	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L3 ParamStr -> CreateProcess still fires	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L3 POSITIVE CONTROL: unset -> the finding is back	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L4 no settings file: uMagic findings equal the baseline	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L4 no settings file: uEnv findings equal the baseline	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L5 malformed file: exactly one stderr line names it	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L5 malformed file: findings equal the baseline	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_cond_select_guard	I1 planted engine folder built without the source manifest	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G1 the guard names the planted outDir, the section db and the include	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G2 run_cond_select.ps1 REFUSES the planted engine: exit 2, says REFUSED and names the planted db	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G3 it refused before anything ran: no run folder, no planted DB, no outDir	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C1 no manifest beside the engine (none resolved): nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C2 a manifest whose every path lies inside the run folder: nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C3 DRAGLINT_MANIFEST naming the planted manifest (none beside the exe): the guard follows the engine and refuses	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C4 the same engine folder with no manifest: run_cond_select.ps1 is NOT refused and runs to its summary line	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	setup: manifest where names the work-folder drag-lint.json	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P1 no local file: the exe-side sections are used	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P2 local file WITHOUT "indexes" (CLI defaults only) shadows nothing	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P2 ... and prints no shadow notice	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P3 explicit manifest beats the exe-side one	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S1 index --all --dry-run: the local sections ONLY	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S2 a local section without db does not inherit the exe-side outDir	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S3 designed key inheritance kept: settings.sizeGuardMB from the exe-side file	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S3 ... and the local settings.maxJobs wins	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S4 one stderr notice names the local file and the file it replaces	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S5 local beats an explicit manifest too (sections never merged)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	W1 impact --all-projects asks the local sections only	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	W2 resolve-dbs --platform never names an exe-side section	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F1 index --all --jobs 2: the shadow note prints ONCE (parent only, not per worker)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F1 ... and both workers indexed their section	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F2 selftest manifest-merge runs TManifestIO.Load (local indexes -> its sections only)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 manifest where --json names the local file that replaces the indexes block	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 ... a local file WITHOUT indexes is shown as settings-only	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 ... no local file: local.path is empty	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 ... and the text form has a local: line naming it	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R1 index --all exits 0	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R2 the exe-side section was NOT indexed (no GlobalA DB anywhere)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R3 nothing was written under the exe-side outDir	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R4 the local section WAS indexed	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v156_CONI	I1a index prints the copy line	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1b repo_copy.state = copied, hash and format recorded	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1c 6 field rows + 2 table rows	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1d control: no repository = not configured, 0 rows, state recorded	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1e the concepts line counts texts and links	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2a caption of CUSTOMERS.NAME	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2b descriptions, white space collapsed	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2c table description on the table row	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2d placeholders are not copied (control: NOTES itself is a field row)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I3a visible / is_calculated / type_text	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I3b the table row has no caption; the field row has one	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I4a a differing DisplayLabel is a project text	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I4b a DisplayLabel equal to the repository caption is stored once, as the caption	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I4c control: the link of that field still carries the label	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5a `&` stripped and two columns with one caption collapse (uses = 2)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5b no stored text holds an accelerator (control: the fixture DFM has one)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5c TDBGrid Title.Caption is a grid caption	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5d hints of a grid column (line break collapsed) and of an edit control	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6a persistent field of a one-table SELECT	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6b TableName and Origin resolve	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6c an aliased join column resolves to its table column	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6d grid column through its data source	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6e grid column the dataset cannot resolve: the repository binding wins (repo-grid)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6f edit control and TDBGrid column	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6g control: without the repository colOther is by name only	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I7 every grid column has the table repo read-dfm reports (3+ columns compared)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I8 the FTS index answers (control: an absent word finds nothing)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I9a second run: repository unchanged, concepts unchanged	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I9b copied_at and derived_at kept (control: checked_at moved)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I10a a changed repository is copied again; the old caption is gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I10b control: no source file was parsed for it; the derived part followed	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I11 an edited DisplayLabel: repository unchanged, new label stored, old one gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12a FieldByName on the unit's own dataset is resolved to its table	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12b FindField through a qualified receiver	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12c control: a parameter receiver is by name only, with no table	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12d only the name accessors make a link (no Locate row)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I13a repository removed from the config: its rows are gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I13b control: the links survive	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I14a unreadable: exit code of a clean run, the note, previous copy kept	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I14b state unreadable, last_error set	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I15 missing: the note names the path, repository rows gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I16 symbols / refs / call_edges are the same with and without a repository (control: I1 ran the step)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v1521_INCR18	SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: the edit applies	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: narrowing line '*'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a files-only scope shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR SANITY: the full index of the fixture ran purity over the whole database (no scope line)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR SANITY: Far is effect-free and UsesGone is not, before any edit	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S fell back to the whole database and said why	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: the scope is smaller than the database (* of *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: the verdict of *, two files away, moved to not-effect-free	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- the seeds-only seam ran scoped	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- * kept its stale effect-free verdict	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC: the base index ran the closure walk with the cache on and computed scans it can store	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC: the base closure holds uDx (include cc18on.inc defines D_ON) and not uExtra / uOpt / uIfX	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC: the unit whose IF asks another unit for a constant is not cacheable	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC nothing changed: stored scans are reused and no cacheable unit is computed again	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC nothing changed: the cached run leaves the database as it was (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: the closure changed (* rows: full index *, cached *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (* missing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: POSITIVE CONTROL -- the unit-stamp-only key shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: the settled edit is scanned once more and stored	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: then every stored scan answers again	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: the re-stored cache still equals the full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL: full index of the tree copy	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL: the one-file run re-parsed one file and took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL: the one-file run left the local / parameter names out of the name scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL TIMING GATE: one-file incremental index, median of 3 = * s <= * s (runs: *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: a known scenario	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: the edit applies	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: run S re-derived a purity scope, run W every routine [*]	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: narrowing line 'local / parameter name(s) left out of the name scope'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: narrowing line 'local / parameter name(s) left out of the name scope'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: POSITIVE CONTROL -- a files-only scope shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: narrowing line 'local / parameter name(s) kept in the name scope'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: the scope is smaller than the database (9 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: the verdict of Far, two files away, moved to not-effect-free	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: POSITIVE CONTROL -- the seeds-only seam ran scoped	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: POSITIVE CONTROL -- Far kept its stale effect-free verdict	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: the scope is smaller than the database (9 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: the scope is smaller than the database (3 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: the scope is smaller than the database (1 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: run S fell back to the whole database and said why	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): the closure changed (uextra.pas rows: full index 1, cached 1)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (uextra.pas missing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): the settled edit is scanned once more and stored	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): then every stored scan answers again	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): the re-stored cache still equals the full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: the closure changed (uopt.pas rows: full index 1, cached 1)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: the closure changed (udx.pas rows: full index 0, cached 0)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): the closure changed (uifx.pas rows: full index 1, cached 1)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PART 2 (drag-lint CLI index: timing gate + diff on real edits) -- opt-in, pass -Dl	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v153_SETTINGS_VSCODE	E1 set lint.profile strict (project scope) -> exit 0, get = strict	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E2 set --local -> exit 0, local file exists, source = local	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E3 unset --local: exit 0, again exit 1 and describeResult ok	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E4 bad bool -> exit 2, describeResult ok=false with a message	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E5 parseList on real list --json: 12 rows in spec order	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E6 popupForms is read-only and offers no editor	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	N1 every node test passes	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	C1 command declared in package.json and registered in extension.js	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	runner: *	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v160_SITE_site	fixture indexed	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	no --db / --project: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	no --output: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unknown flag: exit 3	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	--max-pages 0: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	missing index: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	non-empty folder without the site marker: exit 2, nothing written or removed	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	site exits 0	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 POSITIVE CONTROL: the fixture has 8 page symbols (3 units + 5 classes / interfaces)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 page count = indexed units + classes / interfaces (sql)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 the summary line names the count	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	hub written	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 0 dead internal links (pages, hub, search index)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 POSITIVE CONTROL: the link checker finds 2 planted dead links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 every page opens offline: no remote script, style, image or fetch	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 POSITIVE CONTROL: the offline check sees a planted remote script	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	one chart (svg) per unit page, two per type page	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	page loads the shared viewer v1 and the site css	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unit chart: uses -> sibling page link (recentre = link)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unit chart: the focus opens its declaration (draglint://)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	type chart: ancestor and descendant link to their pages	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A2 Load renders its <exception cref> (EFixError, linked)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A2 Load renders its <remarks> (para, see cref linked)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A2 POSITIVE CONTROL: Save (summary only) renders neither	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	DocInsight: summary <c> -> code, params, returns	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	DocInsight: type remarks on the type page	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	private members not listed, but counted	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	a short cref resolves (TFixBase on SiteB.TFixLeaf)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	paramref and an entity render (CountShapes)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unit page lists interface declarations only (CountShapes, FIX_MAX; not THidden)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	an implementation-section class still gets its page	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	search index: every page and listed member	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	hub tree nests the classes under their unit	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	7-bit ASCII output	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	hub script, viewer.js and search-index.js parse (node --check)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 second run exits 0	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 two runs on an unchanged index: byte-identical trees	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 a re-run over its own site (marker) replaces it, byte-identical	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 POSITIVE CONTROL: the tree comparer sees a one-byte change	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	--max-pages 3: three pages, a note, 0 dead links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	R1 control: a second run into the same folder lays out nothing and reuses every chart	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	R2 pages another engine wrote: every chart is laid out again, none reused	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	--project without its index: exit 2 naming the index command	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG site exits 0	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A1 page count = indexed units + classes / interfaces (sql)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A1 0 dead internal links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A1 offline	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A3 byte-identical second run	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: *) -- runner skipped	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB

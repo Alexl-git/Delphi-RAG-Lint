@@ -1,0 +1,8 @@
+# autotest__run_v1523_GH21	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v1523_GH21.ps1.log
+fixture indexed	static+runtime	1	
+CLI wiring TFormA: FormA, FormA2 (descendant), Orphan (unknown root) kept	static+runtime	1	
+CLI wiring TFormA: FormB.dfm NOT listed	static+runtime	1	
+CLI wiring TFormB: FormB and Orphan only (no FormA / FormA2)	static+runtime	1	
+CLI wiring TFormA text: no FormB.dfm line	static+runtime	1	
+MCP get_wiring TFormA = CLI set	static+runtime	1	
+MCP get_wiring TFormB = CLI set	static+runtime	1	

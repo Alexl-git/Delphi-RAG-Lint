@@ -1,0 +1,7 @@
+run_library_resolve_key.ps1	TWINNED	DLT.T4fs12.LibraryResolveKey
+run_library_gate_honours_config.ps1	TWINNED	DLT.T4fs12.LibraryGateHonoursConfig
+run_library_readiness.ps1	TWINNED	DLT.T4fs12.LibraryReadiness
+run_library_resolve_marker.ps1	TWINNED	DLT.T4fs12.LibraryResolveMarker
+run_library_sibling_platform_guard.ps1	TWINNED	DLT.T4fs12.LibrarySiblingPlatformGuard
+run_lintall_corrupt_library.ps1	TWINNED	DLT.T4fs12.LintallCorruptLibrary
+run_index_section_summary_reconciles.ps1	TWINNED	DLT.T4fs12.IndexSectionSummaryReconciles

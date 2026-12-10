@@ -1,0 +1,13 @@
+0. index exits 0	static+runtime	1	
+26a. proven routine hover carries "Effect-free (proven)" exactly once	static+runtime	1	
+26b. "Pure" is never emitted on any of the three	static+runtime	1	
+26c. CONTROL a global write is NOT proven, so it has NO effect line	static+runtime	1	
+26d. CONTROL its CALLER is not proven either (the verdict is interprocedural)	static+runtime	1	
+12a. hover JSON exposes effect_free / effect_summary / effect_witness	static+runtime	1	
+12b. proven: effect_free 1, empty summary, empty witness	static+runtime	1	
+29a. the managed block carries the new line in the fixed slot (last Phase 3 line)	static+runtime	1	
+29b. no <para>Pure</para> survives anywhere in the regenerated file	static+runtime	1	
+29c. CONTROL all three routines got a managed block	static+runtime	1	
+27a. the verdict was cleared on every facts row	static+runtime	1	
+27b. a NULL verdict prints no effect line (and no Pure)	static+runtime	1	
+27c. JSON effect_free is -1 ("not computed"), never 0 ("not proven")	static+runtime	1	

@@ -1,0 +1,42 @@
+<*> B Emit, host PhA -> PhA.Emit	static+runtime	3	
+<*> B Emit, host PhB -> PhB.Emit	static+runtime	3	
+<*> B Emit keeps refs.symbol_id NULL (hosts differ)	static+runtime	3	
+<*> B Clash, host PhA -> PhA.Clash	static+runtime	3	
+<*> B Clash, host PhB -> <*>	static+runtime	3	
+<*> B Helper (Self call in the include method body), host PhA -> PhA TWork.Helper	static+runtime	3	
+<*> B Helper, host PhB -> PhB TWork.Helper	static+runtime	3	
+<*> B FCount write, host PhA -> PhA TWork.FCount	static+runtime	3	
+<*> B FCount write, host PhB -> PhB TWork.FCount	static+runtime	3	
+<*> B header qualifier TWork, host PhA -> PhA.TWork	static+runtime	3	
+<*> B header qualifier TWork, host PhB -> PhB.TWork	static+runtime	3	
+<*> B cLimit read (unit const), host <*> -> its own const	static+runtime	6	
+<*> B gTotal write (unit var), host <*> -> its own var	static+runtime	6	
+<*> A UProc keeps refs.symbol_id (hosts agree)	static+runtime	3	
+<*> A UProc has NO row (the ref carries the one binding)	static+runtime	3	
+<*> A every row belongs to a ref that is unbound on the ref	static+runtime	3	
+<*> C the single-host include writes no row	static+runtime	3	
+<*> C SOnly (single host) is bound on the ref	static+runtime	3	
+<*> C no row names a dead symbol	static+runtime	3	
+<*> C every row's host is PhA or PhB	static+runtime	3	
+index exit 0	static+runtime	1	
+S the index has ref_host_bindings	static+runtime	1	
+S schema_version is 26 or newer	static+runtime	1	
+fresh	static	1	SKIP-ARM not printed in the seed run
+R find-callers --name Emit lists the include site once	static+runtime	1	
+R ... as exact (bound per host), not name-only	static+runtime	1	
+R find-callers --resolved lists the include site for BOTH Emit declarations	static+runtime	1	
+R usages --name <*> lists the include call site	static+runtime	4	
+R control: usages --name PhS.SOnly lists its single-host site once	static+runtime	1	
+R control: usages --name PhU.UProc lists the agreeing site ONCE (no double count)	static+runtime	1	
+M the copy was made (no table, stamp <= 25)	static+runtime	1	
+M read-only find-callers on the v25 copy answers (no AV, no refusal)	static+runtime	1	
+M read-only find-callers --resolved on the v25 copy answers	static+runtime	1	
+M read-only usages on the v25 copy answers	static+runtime	1	
+M the read-only verbs did not migrate the copy	static+runtime	1	
+M index into the v25 copy: exit 0	static+runtime	1	
+M ... the table is present, schema_version 26 or newer	static+runtime	1	
+M ... the migration kept refs / call_edges / symbols	static+runtime	1	
+M re-resolve of the migrated copy: exit 0	static+runtime	1	
+migrated	static	1	SKIP-ARM not printed in the seed run
+I incremental index exit 0	static+runtime	1	
+incremental	static	1	SKIP-ARM not printed in the seed run

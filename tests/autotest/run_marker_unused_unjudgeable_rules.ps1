@@ -46,7 +46,7 @@ New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 $db  = Join-Path $WorkDir 'probe.sqlite'
 $err = Join-Path $WorkDir 'stderr.txt'
 
-# One routine body, long enough for duplicate-code (90 tokens), copied into two
+# One routine body, long enough for duplicate-code (about 220 tokens; the 1.68 default is 150), copied into two
 # units under different routine names.
 function UnitSource([string]$Name, [string]$Proc) {
   @(
@@ -70,6 +70,21 @@ function UnitSource([string]$Name, [string]$Proc) {
     '  B := B * 3 + A - C;'
     '  C := C * 5 + B - A;'
     '  if A + B > C * 2 then C := A + B else A := C - B;'
+    '  while A < 100 do'
+    '  begin'
+    '    A := A + B;'
+    '    if A mod 2 = 0 then B := B + 1;'
+    '  end;'
+    '  for A := 1 to 10 do'
+    '    C := C + A * B;'
+    '  repeat'
+    '    B := B - 1;'
+    '  until B <= 0;'
+    '  case A of'
+    '    1: B := 2;'
+    '    2: C := 3;'
+    '  else A := 0;'
+    '  end;'
     'end;'
     ''
     'end.'

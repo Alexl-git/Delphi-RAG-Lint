@@ -1,7 +1,7 @@
 # lint-all project phase speed (1.68)
 
 `drag-lint lint-all --db <project.sqlite>` runs a per-file scan, then the project-wide
-rules, then the v151 rule lanes' project checks. On ORM3 SERVER 1.68 needed about
+rules, then the v151 rule lanes' project checks. On a 1M-line server project 1.68 needed about
 50 minutes for the 1.66 rule set where 1.66 needed about 16. The taint stage was fixed
 first (LINTPERF2); this page covers the rest of the project phase (LINTPERF3).
 
@@ -18,7 +18,7 @@ fewer times.
 | `init-order-hazard`, `finalization-after-dependency`, `heavy-initialization`, `global-set-in-init-never-freed` | each built and filled its own copy of the unit / reference graph | one graph for the four; children and reach walks remembered |
 | `duplicate-global-decl` | re-read every global declaration site for each compared group | read once |
 
-## A lane's copy set and the library
+## A copy of an index and the library
 
 `lint-all` on a COPY of an index (a `--db` the manifest does not register) treats the
 other `*.sqlite` files beside it as the sibling projects (cross-project checks of
@@ -39,7 +39,7 @@ also held the platform library, passed as `--library-db`, made the multi-GB libr
 
 ## Measured
 
-ORM3 SERVER, 1.66 rule set, the same copy-set layout before and after (seconds, on a
+A 1M-line server project, 1.66 rule set, the same copy-set layout before and after (seconds, on a
 shared build machine):
 
 | phase | before | after |
@@ -51,6 +51,6 @@ shared build machine):
 | v151 project checks (APP2, DI, ...) | about 220 | 76 |
 | total | 3019 | 2527 |
 
-YADF: 633 -> 597 s. Findings: YADF identical (250 = 250); SERVER identical except the
+A desktop application: 633 -> 597 s. Findings: identical (250 = 250); the server project identical except the
 per-rule time budget, which is wall-clock by design (a rule that no longer overruns its
 2 s per file stops writing a `rule-skipped-budget` note and keeps its findings).

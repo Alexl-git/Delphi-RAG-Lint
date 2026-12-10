@@ -1,0 +1,52 @@
+fixture: index built	runtime+static	1	
+m-json: separate run exits 0 with a stderr note (the stale index)	runtime	1	
+m-json: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+m-json: first-'{'..last-'}' slice parses with the full node count	runtime	1	
+m-text: separate run exits 0 with a stderr note (the stale index)	runtime	1	
+m-text: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+m-scaf: separate run exits 0 with a stderr note (the stale index)	runtime	1	
+m-scaf: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+proptree ... --progress-interval (no value): exit 2 naming the flag	runtime	1	
+convert-scaffold ... --progress-interval (no value): exit 2 naming the flag	runtime	1	
+--help: "--progress-interval S (whole seconds"	runtime+static	1	
+--help: no "decimal seconds"	runtime+static	1	
+e convert-apply (dry run): separate run exits 0 and writes the banner to stderr	runtime	1	
+e convert-apply (dry run): merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e convert-apply (dry run): the '{'..'}' slice of the merged output parses with the expected keys	runtime	1	
+e convert-apply --apply: separate run exits 0 and writes the banner to stderr	runtime	1	
+e convert-apply --apply: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e convert-apply --apply: the '{'..'}' slice of the merged output parses with the expected keys	runtime	1	
+e convert-reemit: separate run exits 0 and writes the banner to stderr	runtime	1	
+e convert-reemit: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e convert-reemit: the '{'..'}' slice of the merged output parses with the expected keys	runtime	1	
+e info --json: separate run exits 0 and prints NO defaults banner (IJSON)	runtime	1	
+e info --json: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e info --json: the '{'..'}' slice of the merged output parses with the expected keys	runtime	1	
+e query --name --json: separate run exits 0 and prints NO defaults banner (IJSON)	runtime	1	
+e query --name --json: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e query --name --json: the '['..']' slice of the merged output parses with the expected keys	runtime	1	
+e outline --format json: separate run exits 0 and prints NO defaults banner (IJSON)	runtime	1	
+e outline --format json: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e outline --format json: the '['..']' slice of the merged output parses with the expected keys	runtime	1	
+e sql --json: separate run exits 0 and prints NO defaults banner (IJSON)	runtime	1	
+e sql --json: merged bytes == stderr bytes ++ stdout bytes	runtime	1	
+e sql --json: the '{'..'}' slice of the merged output parses with the expected keys	runtime	1	
+k: proptree --json to a console exits 0 (fixture)	runtime	1	
+*	static	34	
+*: merged bytes == stderr bytes ++ stdout bytes	static	10	
+*: first-'{'..last-'}' slice parses with the full node count	static	1	
+*: exit 2 naming the flag	static	2	
+e *: separate run exits 0 and writes the banner to stderr	static	3	
+e *	static	25	
+e *: merged bytes == stderr bytes ++ stdout bytes	static	7	
+e *' slice of the merged output parses with the expected keys	static	7	
+l: the separate run writes no stderr, or only a resolver / freshness note	static	1	
+l: merged bytes == stderr bytes ++ stdout bytes	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
+l: slice parses with the full node count (*)	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
+a: compared cases > 0 (proptree *, convert-scaffold *)	static	1	SKIP-ARM needs -OldExe (twin: env DLT_PT_OLDEXE)
+a: SHA256(stdout) and exit code equal, old vs new: * of *	static	1	SKIP-ARM needs -OldExe (twin: env DLT_PT_OLDEXE)
+r: SHA256 equal, old vs new: * of *	static	1	SKIP-ARM needs -OldExe and -LibDb (twin: env DLT_PT_OLDEXE + library)
+b: * depth 5 best of 2 = * s < * s	static	2	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
+c: SHA256 equal (new * B, * nodes)	static	1	SKIP-ARM needs -LibDb and (-OldD5Json or -OldExe) (twin: library + env DLT_PT_OLDD5JSON / DLT_PT_OLDEXE)
+e *: stdout identical to the old engine (exit * vs *)	static	7	SKIP-ARM needs -OldExe (twin: env DLT_PT_OLDEXE)
+k: proptree --json to a console exits 0 (TQuery depth 3, ~180 KB)	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)

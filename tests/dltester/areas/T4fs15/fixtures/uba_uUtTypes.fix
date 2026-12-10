@@ -1,0 +1,91 @@
+unit uUtTypes;
+interface
+type
+  TBuf = array[0..7] of Byte;
+  TPair = record
+    A: Integer;
+    B: Integer;
+  end;
+  PByte2 = ^Byte;
+  THolderObj = class
+  public
+    FValue: Integer;
+  end;
+  TFwd = class;
+  TFiller = class
+  public
+    procedure Arity3(const A: Byte; N, M: Integer); overload;
+    procedure Arity3(var A: Byte; N: Integer); overload;
+    procedure Dflt(var A: Byte); overload;
+    procedure Dflt(const A: Word; N: Integer = 0); overload;
+    procedure Fill(var B; N: Integer);
+    procedure TakeOut(out V: Byte);
+    procedure Peek(const B; N: Integer);
+    procedure ByVal(V: Byte);
+    procedure Both(var A: Byte; var B: Byte);
+    procedure VarConst(var A: Byte; const B: Byte);
+    procedure Agree(var A: Byte); overload;
+    procedure Agree(out A: Byte; N: Integer); overload;
+    procedure Differ(var A: Byte); overload;
+    procedure Differ(const A: Word); overload;
+    procedure Arity(const A: Byte); overload;
+    procedure Arity(var A: Byte; N: Integer); overload;
+    procedure Shadowed(var B; N: Integer);
+    procedure HelperHides(var B; N: Integer);
+    function Next: TFiller;
+  end;
+  TFwd = class
+  public
+    procedure FwdFill(var B; N: Integer);
+  end;
+  TKid = class(TFiller)
+  end;
+  THider = class(TFiller)
+  public
+    procedure Shadowed(const B; N: Integer); reintroduce;
+  end;
+  TFillerHelper = class helper for TFiller
+  public
+    procedure HelperHides(const B; N: Integer);
+  end;
+  IFiller = interface
+    procedure IFill(var B; N: Integer);
+  end;
+  TRecv = record
+    procedure RFill(var B; N: Integer);
+  end;
+  TFieldCall = class
+  public
+    Fire: procedure(var B) of object;
+  end;
+  THolder = class
+  public
+    FFiller: TFiller;
+    function Get: TFiller;
+  end;
+implementation
+procedure TFiller.Arity3(const A: Byte; N, M: Integer); begin end;
+procedure TFiller.Arity3(var A: Byte; N: Integer); begin end;
+procedure TFiller.Dflt(var A: Byte); begin end;
+procedure TFiller.Dflt(const A: Word; N: Integer = 0); begin end;
+procedure TFwd.FwdFill(var B; N: Integer); begin end;
+procedure TFiller.Fill(var B; N: Integer); begin end;
+procedure TFiller.TakeOut(out V: Byte); begin end;
+procedure TFiller.Peek(const B; N: Integer); begin end;
+procedure TFiller.ByVal(V: Byte); begin end;
+procedure TFiller.Both(var A: Byte; var B: Byte); begin end;
+procedure TFiller.VarConst(var A: Byte; const B: Byte); begin end;
+procedure TFiller.Agree(var A: Byte); begin end;
+procedure TFiller.Agree(out A: Byte; N: Integer); begin end;
+procedure TFiller.Differ(var A: Byte); begin end;
+procedure TFiller.Differ(const A: Word); begin end;
+procedure TFiller.Arity(const A: Byte); begin end;
+procedure TFiller.Arity(var A: Byte; N: Integer); begin end;
+procedure TFiller.Shadowed(var B; N: Integer); begin end;
+procedure TFiller.HelperHides(var B; N: Integer); begin end;
+function TFiller.Next: TFiller; begin Result := Self; end;
+procedure THider.Shadowed(const B; N: Integer); begin end;
+procedure TFillerHelper.HelperHides(const B; N: Integer); begin end;
+procedure TRecv.RFill(var B; N: Integer); begin end;
+function THolder.Get: TFiller; begin Result := FFiller; end;
+end.

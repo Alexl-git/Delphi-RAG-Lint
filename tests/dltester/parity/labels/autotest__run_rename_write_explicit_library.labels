@@ -1,0 +1,8 @@
+# autotest__run_rename_write_explicit_library	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_rename_write_explicit_library.ps1.log
+fixture DBs exist	static+runtime	1	
+1 plan with --library-db reads the library (override-of-library)	static+runtime	1	
+2 apply without --library-db reads no library (2 not proved incl. no-library)	static+runtime	1	
+2 apply without --library-db names the explicit rule on stderr	static+runtime	1	
+3 apply with --library-db reads the library (override-of-library)	static+runtime	1	
+5 write without library_db: no served-library proof (2 not proved incl. no-library)	static+runtime	1	
+6 write with library_db reads the library (1 not proved)	static+runtime	1	

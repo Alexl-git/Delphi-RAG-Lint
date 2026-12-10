@@ -1,0 +1,4 @@
+P1 current-schema library is attached (exit 0)	static+runtime	1	
+S1 stale-schema library: index exits 0 (got 0)	static+runtime	1	
+S2 the skip names the library and its schema	static+runtime	1	
+S3 no access violation	static+runtime	1	

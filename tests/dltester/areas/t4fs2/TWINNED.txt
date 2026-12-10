@@ -1,0 +1,26 @@
+run_hover_crossdb_uses_guard.ps1 -> DLT.T4fs2.HoverCrossdbUsesGuard   12 tests, 1:1 (CLI hover with two --db, LSP hover + hoverBundle scripted stdin-from-file)
+run_hover_doc_directives.ps1 -> DLT.T4fs2.HoverDocDirectives   10 test ids, 1:1 (the two conditional "reads" checks run only when the fact exists, as the runner)
+run_hover_implementors.ps1 -> DLT.T4fs2.HoverImplementors   17 tests, 1:1 (CLI only; the runner never used lsp)
+run_hover_inherited_prop_type.ps1 -> DLT.T4fs2.HoverInheritedPropType   39 tests, 1:1 (LSP hover + draglint/hoverBundle with didOpen, scripted)
+run_hover_interface_implementors.ps1 -> DLT.T4fs2.HoverInterfaceImplementors   11 tests, 1:1 (CLI only; the "library" in its comments is a fixture query, no library DB)
+run_hover_member_guard.ps1 -> DLT.T4fs2.HoverMemberGuard   17 tests, 1:1 (LSP hover, fixture db NAMED library-Win64.sqlite in the scratch folder, not the platform library)
+run_hover_member_overload_guard.ps1 -> DLT.T4fs2.HoverMemberOverloadGuard   7 tests, 1:1 (CLI typeat; the runner never used lsp)
+run_implementors_guard.ps1 -> DLT.T4fs2.ImplementorsGuard   48 tests, 1:1 (CLI + LSP implementation/codeLens/callerCounts + ask + MCP serve scripted; T8 reads the WORKTREE's own src\cli index through TT4fDb.ScratchCopy, SKIP-only when absent as the runner)
+run_index_fill_prop_types.ps1 -> DLT.T4fs2.IndexFillPropTypes   23 tests (the runner's 22 + always-run arm 5: the python row-blanking is a FireDAC UPDATE on the scratch DB; the runner SKIPs arm 5 without python)
+run_index_inc_value_defines.ps1 -> DLT.T4fs2.IndexIncValueDefines   16 tests, 1:1 (CLI only; the runner never used lsp)
+run_index_path_casing.ps1 -> DLT.T4fs2.IndexPathCasing   17 tests, 1:1 (the two python helpers are FireDAC SQLite reads / one INSERT on the scratch DB)
+run_index_scaling_guard.ps1 -> DLT.T4fs2.IndexScalingGuard   3 tests, 1:1 (timing: 20k vs 40k line unit, DRAGLINT_PROFILE=1 around the children)
+run_index_wal_checkpointed.ps1 -> DLT.T4fs2.IndexWalCheckpointed   9 tests, 1:1 (resident `index --watch` is a TT4fPipe child; scratch project with its own proj\_D-RAG\App.sqlite, not a real index location)
+run_lint_library_unit_project_rules_guard.ps1 -> DLT.T4fs2.LintLibraryUnitProjectRulesGuard   (8 checks, 1:1; TA 2026-12-08 added A3: System.IOUtils.pas linted against a SCRATCH COPY of library-Win64-D13.sqlite (TT4fDb.ScratchCopy, never the real file) on an engine copy whose manifest names it a library section, CPU budget 30 s (the runner's own opt-in A3 gives the copy to a manifest-less engine and is RED on 1.67 with 270+ CPU-s: runner defect, the twin runs the guard the runner means); SKIPs when the library or the unit is absent)
+run_lsp_active_stores_guard.ps1 -> DLT.T4fs2.LspActiveStoresGuard   5 tests, 1:1 (scripted lsp --full-rules with three scratch DBs, fixture library-Win64.sqlite)
+run_lsp_c9_preprocess_guard.ps1 -> DLT.T4fs2.LspC9PreprocessGuard   10 tests, 1:1 (scripted lsp, --no-preprocess control)
+run_lsp_call_hierarchy_guard.ps1 -> DLT.T4fs2.LspCallHierarchyGuard   15 tests, 1:1 (two scripted LspSession runs, items echoed from the first)
+run_lsp_caller_counts_guard.ps1 -> DLT.T4fs2.LspCallerCountsGuard   13 tests, 1:1
+run_lsp_caller_counts_perf_guard.ps1 -> DLT.T4fs2.LspCallerCountsPerfGuard   10 tests, 1:1 (timing budget 3000 ms delta over a control session)
+run_lsp_clear_diags_guard.ps1 -> DLT.T4fs2.LspClearDiagsGuard   4 tests, 1:1 (no --db, as the runner; DRAGLINT_CONTEXT_DEFAULTS -> a missing scratch file)
+
+SKIPPED: none.
+RUNNER-RED: none (AGREE 20/20). run_implementors_guard A1 is host-red without Graphviz dot (env, not a defect); the twin SKIPs A1 by data there.
+EDITOR-ONLY: none (no runner in this slice needed node / VS Code; the REDESIGN.txt "vscode" notes were generic: none of the 20 runners touches a vsix or profile).
+BLOCKER NOTE: 13 of the 20 runners never used lsp / serve / python / a real DB at all (CLI verbs only, or a fixture db named library-*.sqlite in their own scratch folder); the LIST blockers came from keyword matches (hover, lsp in comments, "library").
+TWIN INTERNALS: every engine call is a spawned process (DLTESTER_ENGINE_EXE, no drag-lint.json beside it); every --db passes TT4fDb.Guard; env vars (DRAGLINT_PROFILE, DRAGLINT_DEBUG, DRAGLINT_CONTEXT_DEFAULTS, DRAGLINT_RENAME_TEST_UNGATED) are set only around the children and restored.

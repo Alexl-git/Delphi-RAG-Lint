@@ -1,0 +1,6 @@
+TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	not (Marks.Count = MarkerCount) on 'fixture markers found (fixture input)'	Condition is False when True expected. [fixture markers found (fixture input) failed: markers=23]
+TDLT4fs18V156G24RTest.T1S18G24RCheck	not ((Ix.ExitCode = 0) and db exists) on 'fixture folder indexed (exit *)'	Condition is False when True expected. [fixture folder indexed (exit *) failed: exit 0]
+TDLT4fs18V156G47Test.T1S18G47Check	not (R.ExitCode = 0) on 'architecture-delta exits 0'	Condition is False when True expected. [architecture-delta exits 0 failed: What changed in the unit dependencies (before and after) ...]
+TDLT4fs18V156G51Test.T1S18G51Check	not (R.ExitCode = 0) on 'import: the canonical --in spelling works as --file does'	Condition is False when True expected. [import: the canonical --in spelling works as --file does failed: {"format":"emma",...]
+TDLT4fs18V156GlyphTest.T1S18GlyphCheck	not IsTrue(capabilities.glyph_stitch) on 'G1 info capability glyph_stitch is true'	Condition is False when True expected. [G1 ... failed: capabilities.glyph_stitch = [True]]
+TDLT4fs18V156Hb4Test.T1S18Hb4Check	not (Ok) inside CheckVerdict (every verdict check W/C/S/P)	Condition is False when True expected. [W1 write then read in one routine failed: verdict=YES rc=0 reasons=[] methods=[same-routine] (want YES rc=0  same-routine) ]

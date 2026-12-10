@@ -1,0 +1,26 @@
+s0 the platform library was copied into the scratch dir	runtime+static	1	
+pc0 clean pair: mechanical, no refusal	runtime+static	1	
+castmember a0 mechanical, no refusal	runtime	1	
+castmember a1 line 60 becomes (TComponent(Sender) as IDemoGagePortSurface).Log.Add('cast');	runtime	1	
+castmember a2 the plan states the EIntfCastError behaviour change for the hard cast (line 60)	runtime	1	
+castowner a0 mechanical, no refusal	runtime	1	
+castowner a1 line 52 becomes (Owner as IDemoGagePortSurface).Log.Add('attach cast');	runtime	1	
+castowner a2 the plan states the EIntfCastError behaviour change for the hard cast (line 52)	runtime	1	
+castwrite a0 mechanical, no refusal	runtime	1	
+castwrite a1 line 60 becomes (TComponent(Sender) as IDemoGagePortSurface).LastGage := 0;	runtime	1	
+castwrite a3 the plan carries: property LastGage: Integer read GetLastGage write SetLastGage;	runtime	1	
+castwrite a2 the plan states the EIntfCastError behaviour change for the hard cast (line 60)	runtime	1	
+castnil r0 refused: type-cast (casts to `TDemoGagePort`)	runtime	1	
+castnil r1 the refusal names line 60	runtime	1	
+castwith r0 refused: type-cast (casts to `TDemoGagePort`)	runtime	1	
+castwith r1 the refusal names line 60	runtime	1	
+castinherited r0 refused: type-cast (`Name`)	runtime	1	
+castinherited r1 the refusal names line 60	runtime	1	
+castmethod r0 refused: type-cast (`ReadGage`)	runtime	1	
+castmethod r1 the refusal names line 60	runtime	1	
+castunknownrecv r0 refused: receiver-unknown (`GetOwner`)	runtime	1	
+castunknownrecv r1 the refusal names line 60	runtime	1	
+z1 the real library DBs are unchanged (size + mtime)	runtime+static	1	
+* a0 mechanical, no refusal	static	3	
+*	static	25	
+* r1 the refusal names line 60	static	5	

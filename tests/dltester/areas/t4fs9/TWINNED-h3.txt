@@ -1,0 +1,8 @@
+run_repo_cli_backup.ps1 -> DLT.T4fs9.RepoCliBackup  TWINNED (51 tests, check-for-check; the 20 live checks Assert.Pass SKIP only when no Firebird 4 is installed, as the runner prints SKIP C3-C6)
+run_repo_cli_roundtrip.ps1 -> DLT.T4fs9.RepoCliRoundtrip  TWINNED (22 tests, check-for-check)
+run_repo_ownroots_tracked.ps1 -> DLT.T4fs9.RepoOwnrootsTracked  TWINNED (10 tests, check-for-check; git ls-files / git show HEAD: spawned read only against the worktree)
+run_resolve_dbs_in_uncovered.ps1 -> DLT.T4fs9.ResolveDbsInUncovered  TWINNED (12 tests, check-for-check)
+run_uba_with_record.ps1 -> DLT.T4fs9.UbaWithRecord  TWINNED (5 tests, check-for-check)
+run_usages_project_context.ps1 -> DLT.T4fs9.UsagesProjectContext  TWINNED (21 tests, check-for-check)
+run_v152_BK-TOOLING2B.ps1 -> DLT.T4fs9.V152BkTooling2b  TWINNED (15 tests, check-for-check; the PowerShell AST scan P1 is ported natively, P2 spawns powershell.exe, X1 spawns pwsh; supersedes the partial twin DLT.T3s8.V152BkTooling2b)
+run_v152_BK-XPROJ.ps1 -> DLT.T4fs9.V152BkXproj  TWINNED (12 tests, check-for-check)

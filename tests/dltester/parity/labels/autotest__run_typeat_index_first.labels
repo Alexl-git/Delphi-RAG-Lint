@@ -1,0 +1,8 @@
+index fixture exits 0	static+runtime	1	
+resolver binds the program ref to ZzGlob.Application	static+runtime	1	
+typeat names ZzGlob.Application	static+runtime	1	
+typeat does NOT name the class property AaTool.TTool.Application	static+runtime	1	
+AaTool.TTool.Application still indexed	static+runtime	1	
+typeat on a library-bound ref names Vcl.Forms.Application	static+runtime	1	
+typeat on a library-bound ref does NOT name AaTool.TTool.Application	static+runtime	1	
+usages --name Vcl.Forms.Application counts the library-bound read	static+runtime	1	

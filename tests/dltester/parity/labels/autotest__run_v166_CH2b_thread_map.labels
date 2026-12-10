@@ -1,0 +1,14 @@
+RED thread-map refused as unknown question	static	1	SKIP-ARM only with -ExpectRed (BASE engine must refuse thread-map)
+thread-map exits 0	static+runtime	1	
+the (entry, touch, target, mode, via, hops) table equals the pinned one	static+runtime	1	
+meta pinned (4 entries: 3 classes + 1 task; 1 UI, 1 marshalled; 2 globals, 3 writes, 1 shared; DI 2 = 1 singleton + 1 per-thread)	static+runtime	1	
+dot: TMainForm node red, GCounter shared (2 threads), ILog per-thread green, ICache singleton orange	static+runtime	1	
+dot: no OnMainThread, no TReportWorker.Report entry	static+runtime	1	
+every drawn entry and touch is clickable	static+runtime	1	
+PC-1 the comparer rejects the table with a row removed	static+runtime	1	
+PC-2 ShowStatus wraps Synchronize: UiTouches=0, UiMarshalled=2	static+runtime	1	
+PC-3 GLastError written inside the TTask lambda: StartBackground writes it, SharedGlobals=2	static+runtime	1	
+PC-4a --target TQuietWorker draws one entry	static+runtime	1	
+PC-4b --target NoSuchThing is refused	static+runtime	1	
+PC-5 --cap 1: one entry drawn, Hidden=3, csv keeps all 7 rows	static+runtime	1	
+PC-6 an index without thread code is refused (NO thread code)	static+runtime	1	

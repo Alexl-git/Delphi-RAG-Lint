@@ -12,6 +12,7 @@ implementation
 
 uses
   DLT.SelfTest.Harness,  // dl:ok unused-unit-in-uses@5574 -- REVIEWED 2026-12-02 DTEST0: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.SelfTest.RegistryDuplicate,
   DLT.SelfTest.RuleQueryCache;  // dl:ok unused-unit-in-uses@044a -- REVIEWED 2026-12-02 DTEST0: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

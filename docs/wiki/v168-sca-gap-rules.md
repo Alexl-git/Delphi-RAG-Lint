@@ -102,7 +102,7 @@ Scratch copies of two project indexes, 2026-12-09, `lint-all --rule` with the si
 
 | corpus | source-utf8-without-bom | source-non-ascii (OFF) | param-name-mismatch | inherited-called-twice | ParamByName in a loop |
 |---|---|---|---|---|---|
-| YADF | 0 | 0 | 0 | 0 | 0 |
-| ORM3 SERVER | 0 | 1 | 0 | 0 | 10 |
+| desktop application | 0 | 0 | 0 | 0 | 0 |
+| server project | 0 | 1 | 0 | 0 | 10 |
 
 The ten ParamByName findings are per-row parameter lookups in long write loops (each judged a real hint).

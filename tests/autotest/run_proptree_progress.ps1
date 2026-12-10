@@ -23,7 +23,7 @@
     a  default run == --progress-interval 0 (2>&1 merged, byte-identical), no
        "progress" -- proptree and convert-scaffold on the fixture
     b  --progress-interval 1 on the real FireDAC TFDQuery --depth 4 (a SCRATCH
-       library copy, -LibDb; skipped without it): >= 2 lines on STDERR, none on
+       library copy, -LibDb, else a copy of the platform library when it exists; skipped without either): >= 2 lines on STDERR, none on
        STDOUT, each exactly the keys above in that order, elapsed_s and
        classes_done non-decreasing, STDOUT still proptree/2 with the same node
        count as a run without the flag. THIS is the positive control for a.
@@ -236,9 +236,16 @@ foreach ($k in @('book_depth', 'progress_lines', 'lazy_validate', 'apply_unit_ru
 
 # ---- b / f: the real library (scratch copy) -----------------------------------------
 $Q = 'FireDAC.Comp.Client.TFDQuery'
+# Same condition as the DLTester twin: the arms run whenever the platform library exists. Without -LibDb the
+# library is copied into the work dir (an engine never opens the real DB).
+$PlatformLib = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
+if (($LibDb -eq '') -and (Test-Path $PlatformLib)) {
+  $LibDb = P 'platform-library-copy.sqlite'
+  Copy-Item -LiteralPath $PlatformLib -Destination $LibDb
+}
 if (($LibDb -eq '') -or -not (Test-Path $LibDb)) {
   Write-Host ''
-  Write-Host "b/f SKIPPED: no -LibDb scratch library copy ('$LibDb')" -ForegroundColor Yellow
+  Write-Host "b/f SKIPPED: no -LibDb scratch library copy and no platform library ('$LibDb')" -ForegroundColor Yellow
 } else {
   Write-Host ''
   Write-Host "b  --progress-interval 1 on $Q --depth 4 ($LibDb)" -ForegroundColor Cyan

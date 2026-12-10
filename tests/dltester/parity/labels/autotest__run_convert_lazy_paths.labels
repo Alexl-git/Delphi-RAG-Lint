@@ -1,0 +1,47 @@
+V the fixture index was built	static+runtime	1	
+B6 Secret.Typo: UNREACHABLE naming Secret (the tail past a private member is not checked)	static+runtime	1	
+A1 a 4-segment path validates	static+runtime	1	
+A2 a 9-segment path validates with no --depth (old engine: not found at depth 6)	static+runtime	1	
+A3 control: a 9-segment path with a bogus leaf fails	static+runtime	1	
+B1 a path to a PRIVATE property warns (stdout), exit 0, OK -- not "not found"	static+runtime	1	
+B4 NOT-FOUND control, FROM side: a misspelled member is still an error (exit 1)	static+runtime	1	
+B5 NOT-FOUND control, TO side: a misspelled member is still an error (exit 1)	static+runtime	1	
+B2 proptree lists no private member (Secret, FP1, FSecret gone; P1 kept)	static+runtime	1	
+B3 proptree still lists the protected and public members (ProtPart, Items, PubLeaf)	static+runtime	1	
+C1 convert-apply: Conn.Params.Name (through a TComponent reference) is not found	static+runtime	1	
+C2 convert-validate (references expanded, as before): it validates	static+runtime	1	
+C3 control: the reference itself (Conn) is a leaf and resolves	static+runtime	1	
+D1 a public class-typed hop to a published leaf (Items.Name) passes	static+runtime	1	
+D2 a public LEAF on the .dfm surface warns (unreachable), exit 0	static+runtime	1	
+D3 a protected hop on the .dfm surface warns, naming the hop, exit 0	static+runtime	1	
+D4 NOT-FOUND wins: a protected hop to a misspelled leaf is an error, not a warning	static+runtime	1	
+K1 proptree TShDesc: neither Color nor FPubF (the private redeclarations shadow the ancestor's)	static+runtime	1	
+K2 positive control: proptree TShBase lists Color and the public field FPubF	static+runtime	1	
+K3 R11 property: a path to the shadowed Color warns, naming the DESCENDANT's private member	static+runtime	1	
+K4 R11 FIELD: a path to the shadowed public field warns, naming the DESCENDANT's private field	static+runtime	1	
+K5 control: on TShBase the same field is the ancestor's PUBLIC field (a public leaf on the .dfm surface)	static+runtime	1	
+U1 convert-apply --format json: exit 0, ok=true, the unit still converts (src1), stdout is ONE JSON document	static+runtime	1	
+U2 apply/1 unreachable[]: 2 objects, keys EXACTLY line,path,member,visibility,class,reason,message	static+runtime	1	
+U3 unreachable[] values: line 2 Secret private in TLazySrc; line 3 PubTo public in TUnrDst; reason=unreachable; message = the text line	static+runtime	1	
+U4 apply/1 warnings[] stays an array of STRINGS and carries each unreachable message	static+runtime	1	
+U5 items[] mirrors them as kind rule-path-unreachable (field warnings, rule_line)	static+runtime	1	
+U6 the reachable rule on line 4 still ran (Shade default 3 carried to Title)	static+runtime	1	
+U7 text mode: exit 0; each warning is a line on STDOUT; the skipped #default wrote nothing (no PubTo in the plan)	static+runtime	1	
+U8 convert-reemit skips the unreachable #default (no PubTo) and lists it in unreachable[]; Title = 7 still carried	static+runtime	1	
+M1 branch 1 matches: its REACHABLE target is set (A = 11), the unreachable one is not (no PubT), and #else does NOT fire (no C)	static+runtime	1	
+M2 control: branch 2 still matches its own value (B = 22), nothing else	static+runtime	1	
+M3 unreachable #when SOURCE: the WHOLE mapping is skipped -- no branch, NO #else (no A, no C); warned naming PKind	static+runtime	1	
+M4 shared mapping, JSON: exit 0; exactly ONE unreachable record, naming block 2's class (LibLazy.TMapDst2) only	static+runtime	1	
+M5 shared mapping, dry-run plan: block 1 still applies it (m1 gets A = 5); block 2 does not (m2 has no A)	static+runtime	1	
+E1 dry run ok	static+runtime	1	
+E2 resolved_defaults names P1.P2.Leaf2 -> Deep = 5	static+runtime	1	
+G1 apply/1 has no trees_built key	static+runtime	1	
+G2 apply/1 classes_built = 4 (TLazySrc, TP1, TP2, TLazyDst)	static+runtime	1	
+F1 the parent carries its own absent default (Hue = 3, at the parent's indent)	static+runtime	1	
+F2 the owned part gets NO Hue -- not answered from the parent's class	static+runtime	1	
+H1 convert-reemit output equals the old engine's, properties ahead of the nested part (1.25.1)	static+runtime	1	
+R1a TQuery block (unedited): < 30 s; exit 0, NO errors, exactly 4 unreachable warnings on the FieldOptions.* links (protected in TDataSet; owner ruling T2h)	static	1	SKIP-ARM -RealBook not given (arm needs -RealBook and a library DB copy)
+R1b TQuery block without the R8-rejected links: exit 0 in < 30 s	static	1	SKIP-ARM -RealBook not given (arm needs -RealBook and a library DB copy)
+R2a whole book (unedited): < 60 s; exit 0, ok=true, qry1 converted, 0 rule errors, exactly 16 unreachable warnings on the R8 lines	static	1	SKIP-ARM -RealBook not given (arm needs -RealBook and a library DB copy)
+R2b whole book without the R8-rejected links: exit 0, ok=true, qry1 converted, < 60 s	static	1	SKIP-ARM -RealBook not given (arm needs -RealBook and a library DB copy)
+R3 every book path: new found/not-found == old depth-6/4/2 tree minus private, under R8	static	1	SKIP-ARM -OldDumpDir not given (arm needs -RealBook, -LibDb and -OldDumpDir)

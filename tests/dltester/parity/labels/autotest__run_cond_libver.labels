@@ -1,0 +1,17 @@
+A0 the dry run printed a plan JSON	static+runtime	1	
+A  Library db = library-Win32-D13.sqlite	static+runtime	1	
+A  Library compiler = D13, skip_build false	static+runtime	1	
+B  pinned section db = libold-Win32-D12.sqlite	static+runtime	1	
+B  pinned section skip_build true	static+runtime	1	
+B  text dry run builds 1 section (the D12 one is skipped)	static+runtime	1	
+C  resolve-dbs returns the legacy path	static+runtime	1	
+C  resolve-dbs says it is the legacy name (NOTE ... legacy name)	static+runtime	1	
+C  resolve-dbs does not list the fresh name as a file	static+runtime	1	
+D  migrate-dbs dry run names the rename and touches nothing	static+runtime	1	
+D  migrate-dbs --apply exits 0	static+runtime	1	
+D  legacy file gone, fresh file present, bytes identical	static+runtime	1	
+D  resolve-dbs now returns the fresh name, no NOTE	static+runtime	1	
+E  both files: fresh name returned, legacy name absent from the answer, no NOTE	static+runtime	1	
+E  both files: the legacy file is untouched	static+runtime	1	
+F  shipped dll-win32 manifest names library-{platform}-{compiler}.sqlite	static+runtime	1	
+F  shipped dll-win64 manifest names library-{platform}-{compiler}.sqlite	static+runtime	1	

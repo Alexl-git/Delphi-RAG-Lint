@@ -1,7 +1,7 @@
 unit DLT.T3s10.V165Ormq;
 
 /// <summary>Twin of run_v165_ORMQ.ps1 (1.65 lane ORMQ165, ORM-redo tools T13 + T14): `query regions` counts / lists the indexed symbols per {$REGION} id of a unit (by declaration or implementation line, locals and parameters left out; --region filters, --list names the symbols) and `query find-callers --name X --receiver-type MASK` keeps only the resolved call sites whose receiver's static type matches the mask. Positive controls: 3 unfiltered resolved callers, a mask matching nothing gives [] and exit 1; library-bound sites (refs.external_target, no call_edges row) are kept by the mask too.</summary>
-/// <remarks>32 of the runner's 33 checks -> 32 tests, 1:1 (ids = the runner's Check names without the "got N" tails). PARTIAL: "MCP find_callers receiver_type TGen* gives 2 sites" feeds the JSON-RPC requests to `serve` on a redirected stdin file; the twin runner (TDLProcess) gives the child a NUL stdin, so that one check stays in the runner. The fixture unit is written under a scratch folder, indexed by a SPAWNED engine (DLT.T3s1.Common TT3 / DLT.T3s10.Common TT10); the two region checks that depend on the region count are recorded only when it is 3, as the runner does. Category t3s10.</remarks>
+/// <remarks>All 33 of the runner's checks -> 33 tests, 1:1 (ids = the runner's Check names without the "got N" tails). The MCP check "MCP find_callers receiver_type TGen* gives 2 sites" is merged in from the former t4fs7 twin: one spawned `serve` session with its stdin read from a file (TT4fRpc.McpSession). The fixture unit is written under a scratch folder, indexed by a SPAWNED engine (DLT.T3s1.Common TT3 / DLT.T3s10.Common TT10); the two region checks that depend on the region count are recorded only when it is 3, as the runner does. Category t3s10.</remarks>
 
 interface
 
@@ -34,11 +34,15 @@ uses
   System.SysUtils,
   System.JSON,
   System.Generics.Collections,
+  System.RegularExpressions,
   DLT.T3s1.Common,
+  DLT.T4f.Common,
+  DLT.T4fs7.Common,
   DLT.T3s10.Common;
 
 const
   ID_INDEXED = 'fixture indexed';
+  ID_MCP = 'MCP find_callers receiver_type TGen* gives 2 sites';
   ID_CONTROL3 = 'control: 3 resolved Assign sites unfiltered';
   ID_GEN_EXIT = 'TGen* exit 0';
   ID_GEN_KEEPS = 'TGen* keeps 2 sites';
@@ -174,6 +178,16 @@ begin
     var None2: TOrmRun:= TT10.RunOut(Fx, ['query', 'regions', '--file', Pas, '--region', 'DB-RAD 9', '--db', Db, '--json']);
     FRec.Add(ID_UNKNOWN, (None2.Code = 1) and C4Rx(None2.Out.Trim, '^\[\s*\]$'), 'got exit ' + IntToStr(None2.Code));
 
+    // the MCP arm: find_callers with receiver_type through one `serve` session
+    var Mcp: TT4fRpcResult:= TT4fRpc.McpSession(TT3.Exe, Fx.Work, Db, [TT4s7.InitLineId(0),
+      TT4s7.CallLine(1, 'find_callers', '{"name":"Assign","receiver_type":"TGen*"}')], []);
+    try
+      var Txt: string:= TT4s7.ToolText(Mcp, 1);
+      FRec.Add(ID_MCP, TRegEx.IsMatch(Txt, '2 caller\(s\) with receiver type matching "TGen\*"'), 'got: ' + Txt.Replace(#10, ' | '));
+    finally
+      Mcp.Free;
+    end;
+
     // library-bound sites (refs.external_target, no call_edges row)
     Fx.Put('lib\uOrmqLib.pas', 'unit uOrmqLib;'#10'interface'#10'type'#10'  TLibList = class'#10'  public'#10'    procedure Assign(ASrc: TLibList);'#10'  end;'#10 +
       'implementation'#10'procedure TLibList.Assign(ASrc: TLibList);'#10'begin'#10'end;'#10'end.'#10);
@@ -210,7 +224,7 @@ initialization
   TC4Registry.Add('T1OrmqCheck', [ID_INDEXED, ID_CONTROL3, ID_GEN_EXIT, ID_GEN_KEEPS, ID_GEN_LINES, ID_GEN_RECV, ID_GEN_CALLER, ID_GEN_TARGET,
     ID_TEXT_ROW, ID_TEXT_TOTAL, ID_TEXT_OTHER, ID_QUAL, ID_NOMATCH, ID_REG_EXIT, ID_REG_3, ID_R1_SPAN, ID_R1_COUNT, ID_R2_COUNT, ID_R1_NOSYM,
     ID_R3_BODY, ID_R1_NOINSIDE, ID_ONE, ID_LIST_NAMES, ID_LIST_WHERE, ID_TXT_REGION, ID_TXT_LIST, ID_TXT_TOTAL, ID_UNKNOWN, ID_APP_INDEXED,
-    ID_LIB_ONCE, ID_LIB_ROW, ID_LIB_OTHER]);
+    ID_LIB_ONCE, ID_LIB_ROW, ID_LIB_OTHER, ID_MCP]);
   TDUnitX.RegisterTestFixture(TDLT3s10V165OrmqTest);
 
 end.

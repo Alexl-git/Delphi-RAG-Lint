@@ -1,0 +1,23 @@
+# autotest__run_v152_VSFIX_codeaction	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_VSFIX_codeaction.ps1.log
+fixture indexed	static+runtime	1	
+initialize lists source.fixAll.drag-lint	static+runtime	1	
+fixture: two mixed-case-hex findings published	static+runtime	1	
+Fix: mixed-case-hex still offered (unchanged title)	static+runtime	1	
+fix all <rule> in file offered (2 findings)	static+runtime	1	
+fix all <rule>: kind quickfix	static+runtime	1	
+POSITIVE CONTROL: single-instance rule has no fix-all-rule title	static+runtime	1	
+fix all fixable in file offered	static+runtime	1	
+fix all fixable: kind source.fixAll.drag-lint	static+runtime	1	
+fix all fixable: edits cover every fixable finding (3)	static+runtime	1	
+fix all fixable: both hex literals upper-cased	static+runtime	1	
+fix all fixable: length compare rewritten	static+runtime	1	
+fix all <rule>: only that rule changed	static+runtime	1	
+re-lint: the three findings are gone	static+runtime	1	
+quiet line, no only: no fix-all action	static+runtime	1	
+only=source.fixAll on a quiet line: fix-all source action offered	static+runtime	1	
+only=source.fixAll: kind source.fixAll.drag-lint	static+runtime	1	
+menus.<*> has a drag-lint fix entry	static+runtime	2	
+menus.<*> command <*> is declared	static+runtime	3	
+command title is "Fix with drag-lint"	static+runtime	1	
+POSITIVE CONTROL: a command that is not declared fails the declared check	static+runtime	1	
+extension.js registers both fix commands	static+runtime	1	

@@ -1,0 +1,198 @@
+autotest__run_forms_csv_v10	<*> <*>	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v10	index fixture exits 0	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v10	forms-csv exits 0	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=forms-csv exits 0
+autotest__run_forms_csv_v10	header is row 1	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=header is row 1
+autotest__run_forms_csv_v10	footer names algorithm v10	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=footer names algorithm v10
+autotest__run_forms_csv_v10	4 data rows	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=4 data rows
+autotest__run_forms_csv_v10	frmA Notes found by: index	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=frmA Notes found by: index
+autotest__run_forms_csv_v10	frmA Notes names the dispatch hop	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=frmA Notes names the dispatch hop
+autotest__run_forms_csv_v10	frmC Notes found by: index	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=frmC Notes found by: index
+autotest__run_forms_csv_v9	<*> <*>	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v9	index fixture exits 0	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v9	forms-csv exits 0	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	case=forms-csv exits 0
+autotest__run_forms_csv_v9	header is row 1	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	case=header is row 1
+autotest__run_forms_csv_v9	footer names algorithm v9 or later (v10: dispatch launches)	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	case=footer names algorithm v9 or later (v10: dispatch launches)
+autotest__run_forms_csv_v9	7 data rows	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	case=7 data rows
+autotest__run_forms_csv_v8	<*> <*>	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v8	index fixture exits 0	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v8	menu-tree exits 0	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=menu-tree exits 0
+autotest__run_forms_csv_v8	two external roots mnuTools, keyed TClass.mnuTools (one per form, not merged)	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=two external roots mnuTools, keyed TClass.mnuTools (one per form, not merged)
+autotest__run_forms_csv_v8	main mnuTools: Code &Reports, Helper Export, More	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=main mnuTools: Code &Reports, Helper Export, More
+autotest__run_forms_csv_v8	helper item: handler bound at the call site	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=helper item: handler bound at the call site
+autotest__run_forms_csv_v8	no external root named after the helper parameter	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=no external root named after the helper parameter
+autotest__run_forms_csv_v8	side mnuTools: only Side Code	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=side mnuTools: only Side Code
+autotest__run_forms_csv_v8	forms-csv exits 0	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=forms-csv exits 0
+autotest__run_forms_csv_v8	header is row 1	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=header is row 1
+autotest__run_forms_csv_v8	footer names algorithm v<*> (>= 8)	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=loop
+autotest__run_forms_csv_v8	7 data rows	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	case=7 data rows
+autotest__run_forms_csv_v6	<*> <*>	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=no hard-coded popup form in src\forms
+autotest__run_forms_csv_v6	no hard-coded popup form in src\forms	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=no hard-coded popup form in src\forms
+autotest__run_forms_csv_v6	index fixture exits 0	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=index fixture exits 0
+autotest__run_forms_csv_v6	forms-csv exits 0	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=forms-csv exits 0
+autotest__run_forms_csv_v6	popupForms: entry without form skipped on stderr	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=popupForms: entry without form skipped on stderr
+autotest__run_forms_csv_v6	popupForms: non-string form skipped on stderr	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=popupForms: non-string form skipped on stderr
+autotest__run_forms_csv_v6	csv exists	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=csv exists
+autotest__run_forms_csv_v6	rows are CRLF-terminated	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=rows are CRLF-terminated
+autotest__run_forms_csv_v6	v6 header is row 1	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=v6 header is row 1
+autotest__run_forms_csv_v6	FORMS_CSV_ALGORITHM read from FormsMap.pas	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=FORMS_CSV_ALGORITHM read from FormsMap.pas
+autotest__run_forms_csv_v6	footer names algorithm v<*>	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=loop
+autotest__run_forms_csv_v6	20 data rows	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=20 data rows
+autotest__run_forms_csv_v6	no row says ? without a reason	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=no row says ? without a reason
+autotest__run_forms_csv_v6	positive control: Tester result blank on all rows	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=positive control: Tester result blank on all rows
+autotest__run_forms_csv_v6	positive control: a nested menu path is present	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=positive control: a nested menu path is present
+autotest__run_forms_csv_v6	<*>: forms-csv exits 0	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=malformed json: forms-csv exits 0
+autotest__run_forms_csv_v6	<*>: CSV still has every row	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=malformed json: CSV still has every row
+autotest__run_forms_csv_v6	<*>: stderr line iff malformed	TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check	exe	case=malformed json: stderr line iff malformed
+autotest__run_ghost_ownership	overlay owned by us is restored to the original	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=overlay owned by us is restored to the original
+autotest__run_ghost_ownership	journal cleared after a real restore	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=journal cleared after a real restore
+autotest__run_ghost_ownership	the user save SURVIVES (file not reverted to the original)	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=the user save SURVIVES (file not reverted to the original)
+autotest__run_ghost_ownership	it says out loud that it skipped	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=it says out loud that it skipped
+autotest__run_ghost_ownership	the pre-overlay original is kept, not thrown away	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=the pre-overlay original is kept, not thrown away
+autotest__run_ghost_ownership	a later edit SURVIVES	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=a later edit SURVIVES
+autotest__run_ghost_ownership	tokenless journal keeps the legacy restore behaviour	TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck	exe	case=tokenless journal keeps the legacy restore behaviour
+autotest__run_mcp_neighbors_graph_export	1 initialize carries instructions saying drag-lint first	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=1 initialize carries instructions saying drag-lint first
+autotest__run_mcp_neighbors_graph_export	2a hop 1 holds the caller RunA and callee RunC	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=2a hop 1 holds the caller RunA and callee RunC
+autotest__run_mcp_neighbors_graph_export	2b the seed is at hop 0	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=2b the seed is at hop 0
+autotest__run_mcp_neighbors_graph_export	2c omitted is stated (0)	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=2c omitted is stated (0)
+autotest__run_mcp_neighbors_graph_export	2d unknown qname: empty neighbors	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=2d unknown qname: empty neighbors
+autotest__run_mcp_neighbors_graph_export	2e hops 2 is a superset of hops 1	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=2e hops 2 is a superset of hops 1
+autotest__run_mcp_neighbors_graph_export	3a graph --format json parses with edges	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=3a graph --format json parses with edges
+autotest__run_mcp_neighbors_graph_export	3b json edge has from/to/weight	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=3b json edge has from/to/weight
+autotest__run_mcp_neighbors_graph_export	3c graph --format html is a self-contained page	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=3c graph --format html is a self-contained page
+autotest__run_mcp_neighbors_graph_export	3d unknown format still exits 2	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=3d unknown format still exits 2
+autotest__run_mcp_neighbors_graph_export	3e json edges go through JsonEscape	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=3e json edges go through JsonEscape
+autotest__run_mcp_neighbors_graph_export	CONTROL dot default starts with the generated comment and digraph	TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck	exe	case=CONTROL dot default starts with the generated comment and digraph
+autotest__run_mcp_rename_refusals	<*> index exits 0	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=A index exits 0
+autotest__run_mcp_rename_refusals	conflict: replied	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=conflict: replied
+autotest__run_mcp_rename_refusals	conflict: applied=false	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=conflict: applied=false
+autotest__run_mcp_rename_refusals	conflict: error says cannot rename	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=conflict: error says cannot rename
+autotest__run_mcp_rename_refusals	conflict: no edits	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=conflict: no edits
+autotest__run_mcp_rename_refusals	include: replied	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=include: replied
+autotest__run_mcp_rename_refusals	include: applied=false	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=include: applied=false
+autotest__run_mcp_rename_refusals	include: error names body.inc	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=include: error names body.inc
+autotest__run_mcp_rename_refusals	clean rename: replied	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=clean rename: replied
+autotest__run_mcp_rename_refusals	clean rename: no error	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=clean rename: no error
+autotest__run_mcp_rename_refusals	clean rename: returns edits	TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck	exe	case=clean rename: returns edits
+autotest__run_query_case_insensitive	index exits 0	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=index exits 0
+autotest__run_query_case_insensitive	exactly one stored spelling of the class name	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=exactly one stored spelling of the class name
+autotest__run_query_case_insensitive	exactly one symbols row carries it	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=exactly one symbols row carries it
+autotest__run_query_case_insensitive	the exact spelling finds it	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=the exact spelling finds it
+autotest__run_query_case_insensitive	'<*>' finds it	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case='TFDRDBMSDataSet' finds it
+autotest__run_query_case_insensitive	'<*>' returns the SAME row (id <*>)	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=loop
+autotest__run_query_case_insensitive	'<*>' is reported as an EXACT match	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case='TFDRDBMSDataSet' is reported as an EXACT match
+autotest__run_query_case_insensitive	INBOX 2.10's exact reported query no longer returns []	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=INBOX 2.10's exact reported query no longer returns []
+autotest__run_query_case_insensitive	--qname exact spelling	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=--qname exact spelling
+autotest__run_query_case_insensitive	--qname wrong-case type	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=--qname wrong-case type
+autotest__run_query_case_insensitive	--qname wrong-case unit	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=--qname wrong-case unit
+autotest__run_query_case_insensitive	--case-sensitive: the exact spelling still matches EXACTLY	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=--case-sensitive: the exact spelling still matches EXACTLY
+autotest__run_query_case_insensitive	--case-sensitive: a wrong-case spelling is NOT an exact match	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=--case-sensitive: a wrong-case spelling is NOT an exact match
+autotest__run_query_case_insensitive	precondition: the DB holds BOTH spellings as distinct rows	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=precondition: the DB holds BOTH spellings as distinct rows
+autotest__run_query_case_insensitive	asking for TSibling returns ONLY TSibling, not its lowercase sibling	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=asking for TSibling returns ONLY TSibling, not its lowercase sibling
+autotest__run_query_case_insensitive	the fuzzy suggestion is labelled match_kind=fuzzy	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=the fuzzy suggestion is labelled match_kind=fuzzy
+autotest__run_query_case_insensitive	the fuzzy row does NOT carry the requested spelling	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=the fuzzy row does NOT carry the requested spelling
+autotest__run_query_case_insensitive	a genuinely absent name returns no rows at all	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=a genuinely absent name returns no rows at all
+autotest__run_query_case_insensitive	idx_symbols_name_nocase exists	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=idx_symbols_name_nocase exists
+autotest__run_query_case_insensitive	idx_symbols_qname_nocase exists	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=idx_symbols_qname_nocase exists
+autotest__run_query_case_insensitive	the NOCASE retry uses the NOCASE index (no SCAN)	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=the NOCASE retry uses the NOCASE index (no SCAN)
+autotest__run_query_case_insensitive	the NOCASE qname retry uses the NOCASE index (no SCAN)	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=the NOCASE qname retry uses the NOCASE index (no SCAN)
+autotest__run_query_case_insensitive	the EXACT lookup stays on the BINARY index (no SCAN)	TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck	exe	case=the EXACT lookup stays on the BINARY index (no SCAN)
+autotest__run_serve_multidb_warning_guard	the served list is emitted	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=the served list is emitted
+autotest__run_serve_multidb_warning_guard	and it NAMES both databases	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=and it NAMES both databases
+autotest__run_serve_multidb_warning_guard	and calls none of them ignored	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=and calls none of them ignored
+autotest__run_serve_multidb_warning_guard	a single --db produces no such warning	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=a single --db produces no such warning
+autotest__run_serve_wire_utf8	S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply
+autotest__run_serve_wire_utf8	S{0} {1}: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
+autotest__run_serve_wire_utf8	S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)
+autotest__run_serve_wire_utf8	S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
+autotest__run_serve_wire_utf8	S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)
+autotest__run_v151_SERVE_all_dbs	built fixture indexes	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=built fixture indexes
+autotest__run_v151_SERVE_all_dbs	S0 find_symbol finds the project routine (control)	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S0 find_symbol finds the project routine (control)
+autotest__run_v151_SERVE_all_dbs	S1 find_symbol finds the FIRST library section's routine	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S1 find_symbol finds the FIRST library section's routine
+autotest__run_v151_SERVE_all_dbs	S2 find_symbol finds the SECOND library section's routine	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S2 find_symbol finds the SECOND library section's routine
+autotest__run_v151_SERVE_all_dbs	S1/S2 ... each row names the file from ITS OWN database	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S1/S2 ... each row names the file from ITS OWN database
+autotest__run_v151_SERVE_all_dbs	S3 get_symbol_doc answers from the second library	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S3 get_symbol_doc answers from the second library
+autotest__run_v151_SERVE_all_dbs	S4 find_callers on a library routine lists the project call site (control)	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S4 find_callers on a library routine lists the project call site (control)
+autotest__run_v151_SERVE_all_dbs	S5 no "uses only the FIRST" note	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S5 no "uses only the FIRST" note
+autotest__run_v151_SERVE_all_dbs	S5 ... and stderr names every served database	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S5 ... and stderr names every served database
+autotest__run_v151_SERVE_all_dbs	C1 a Win32-only library section does not leak into Win64	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=C1 a Win32-only library section does not leak into Win64
+autotest__run_v151_SERVE_all_dbs	C3 another project's index in the manifest is not served	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=C3 another project's index in the manifest is not served
+autotest__run_v151_SERVE_all_dbs	C3 ... and stderr says one other database is not served	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=C3 ... and stderr says one other database is not served
+autotest__run_v151_SERVE_all_dbs	C2 a name in project and library lists the project symbol first	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=C2 a name in project and library lists the project symbol first
+autotest__run_v151_SERVE_all_dbs	M1 find_symbol answers from the second --db	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=M1 find_symbol answers from the second --db
+autotest__run_v151_SERVE_all_dbs	M1 ... and still from the first (control)	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=M1 ... and still from the first (control)
+autotest__run_v151_SERVE_all_dbs	M2 the second --db is not reported as ignored	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=M2 the second --db is not reported as ignored
+autotest__run_v1523_GH20	fixture indexed	TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	exe	case=fixture indexed
+autotest__run_v1523_GH20	MCP get_impact TCircle.Draw depth 1 = 2 callers / 2 units	TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	exe	case=MCP get_impact TCircle.Draw depth 1 = 2 callers / 2 units
+autotest__run_v1523_GH20	MCP get_impact TSquare.Draw depth 1 = 1 caller / 1 unit	TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	exe	case=MCP get_impact TSquare.Draw depth 1 = 1 caller / 1 unit
+autotest__run_v1523_GH20	MCP depth 2 levels equal the CLI impact levels (and there are 2)	TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	exe	case=MCP depth 2 levels equal the CLI impact levels (and there are 2)
+autotest__run_v1523_GH20	MCP get_impact for a qname naming no symbol: isError true	TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	exe	case=MCP get_impact for a qname naming no symbol: isError true
+autotest__run_v1523_GH20	MCP get_impact unknown qname: no callers reported	TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	exe	case=MCP get_impact unknown qname: no callers reported
+autotest__run_v1523_GH21	fixture indexed	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=fixture indexed
+autotest__run_v1523_GH21	CLI wiring TFormA: FormA, FormA2 (descendant), Orphan (unknown root) kept	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=CLI wiring TFormA: FormA, FormA2 (descendant), Orphan (unknown root) kept
+autotest__run_v1523_GH21	CLI wiring TFormA: FormB.dfm NOT listed	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=CLI wiring TFormA: FormB.dfm NOT listed
+autotest__run_v1523_GH21	CLI wiring TFormB: FormB and Orphan only (no FormA / FormA2)	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=CLI wiring TFormB: FormB and Orphan only (no FormA / FormA2)
+autotest__run_v1523_GH21	CLI wiring TFormA text: no FormB.dfm line	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=CLI wiring TFormA text: no FormB.dfm line
+autotest__run_v1523_GH21	MCP get_wiring TFormA = CLI set	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=MCP get_wiring TFormA = CLI set
+autotest__run_v1523_GH21	MCP get_wiring TFormB = CLI set	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=MCP get_wiring TFormB = CLI set
+autotest__run_v166_TAILS_F	fixture indexed	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=fixture indexed
+autotest__run_v166_TAILS_F	N13 control: 1 region while the file is free (exit <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 control: 1 region while the file is free
+autotest__run_v166_TAILS_F	N13 locked file: exit 0 or 1, not a crash (got <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 locked file: exit 0 or 1, not a crash
+autotest__run_v166_TAILS_F	N13 locked file: a warning names the file (got: <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 locked file: a warning names the file
+autotest__run_v166_TAILS_F	N12 fixture <*> indexed	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N12 fixture uMcpOne indexed
+autotest__run_v166_TAILS_F	MCP serve ended within 60 s	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=MCP serve ended within 60 s
+autotest__run_v166_TAILS_F	N12 control: the server serves both databases	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N12 control: the server serves both databases
+autotest__run_v166_TAILS_F	N12 receiver_type finds the site of EACH database (2 callers, one per database; got: <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N12 receiver_type finds the site of EACH database (2 callers, one per database)
+autotest__run_v166_TAILS_F	no exception: <*>	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=no exception
+autotest__run_proptree_prop_type_scope	index exits 0	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclHost3b.Thing is class-typed (it must still be recursed into)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclHost3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclHost3b.Thing does NOT expand the FMX TAmb3b ('Thing.MarkFmx3b' absent)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TFmxHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TFmxHost3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TFmxHost3b.Thing does NOT expand the VCL TAmb3b ('Thing.MarkVcl3b' absent)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TZedRoot3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: 'Thing' is inherited from Vcl.Mid3b.TVclMid3b (a DIFFERENT unit from the root)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRoot3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRoot3b.Thing does NOT expand the FMX TAmb3b	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TZedRootF3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRootF3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present) -- same root unit, opposite framework	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRootF3b.Thing does NOT expand the VCL TAmb3b	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclSoleHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: 'Thing' is still emitted, typed as written	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	Vcl.* class does NOT recurse into the lone FMX.* class ('Thing.SoleMarkFmx3b' absent)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	the refused leaf degrades to 'scalar', not to a fabricated type	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	control: the SAME shape with a same-namespace lone candidate STILL expands	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclBare3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: the bare 'BareMark3b' leaf is emitted at all	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	bare property does NOT take its type from the lone FMX class across the alias edge	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	bare property stays 'unknown' (a genuine decline, not a different guess)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	control: the SAME shape with a same-namespace target STILL bridges the bare type	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclSysHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclSysHost3b.Thing is class-typed	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclSysHost3b.Thing expands the System.* class ('Thing.SysMark3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclSysDeriv3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	Vcl.* class inherits its System.* ancestor's property across the alias edge	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	and that inherited property is attributed to the System.* declarer	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_dfm_properties_151	A0 index dfm-props-151 exits 0	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A1 uP151Main.dfm row count = expected	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A2 uP151Main.dfm rows equal expected-uP151Main.tsv	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A3 Windows-1252 caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A4 UTF-8-BOM caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A5 #nnn above $FFFF is a surrogate pair	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A6 every object_ordinal names a dfm_objects row; Action belongs to btnAct	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> index exits 0	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> forms-csv exits 0 on both paths	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> ID forms-csv byte-identical ON vs OFF	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> OFF1 the OFF run never reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> ID menu-tree --with-dfm --format paths byte-identical ON vs OFF	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	ON1 dfm-props-151 forms-csv reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	ON2 the fixture exercises all three readers on the table	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	ON3 baseline: the text-walk captions reach the csv (C1 / C3 can surface)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	C1 a corrupted Caption row changes forms-csv (ReadCaption reads the table)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	C2 a corrupted Visible row changes forms-csv (DfmShownOnCreate reads the table)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	C3 a corrupted Action row changes forms-csv (ReadActionRef reads the table)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	D1 STALE edited .dfm read from the text	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	D2 STALE output shows the edit and equals the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	E1 ABS base-engine index never reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	E2 ABS output identical to the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check

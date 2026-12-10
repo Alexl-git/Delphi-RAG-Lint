@@ -1,0 +1,10 @@
+var.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)	runtime	1	
+var.reason the refusal says why	runtime	1	
+res.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)	runtime	1	
+res.reason the refusal says why	runtime	1	
+rc.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)	runtime	1	
+rc.reason the refusal says why	runtime	1	
+gen.kind refusal kind is base-class and Fix it is not available (unchanged)	runtime	1	
+gen.reason the refusal says why	runtime	1	
+*.kind refusal kind is * and Fix it is not available (unchanged)	static	4	
+*.reason the refusal says why	static	4	

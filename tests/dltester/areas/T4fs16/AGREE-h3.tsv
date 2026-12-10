@@ -1,0 +1,11 @@
+run_unit_qualified_routine_refs.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_unused_unit_init_section.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_v153_GRAMMAR_subrange.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_v153_symid_fk_classes.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_v154_SEARCHFAST.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_v156_FIXRB.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_with_and_external_refs.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_dangling_else_cfg.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_flow_store_precision.ps1	runner PASS (private engine, scratch)	twin PASS (area h3-a3)	AGREE
+run_dfm_grammar_corpus_ab.ps1	runner no -BaseDll: SKIP exit 77; with -BaseDll engine dll A=B -NoControl: PASS	twin no env: SKIP-pass; env set: PASS (h3-a3)	AGREE
+run_dfm_grammar_corpus_ab.ps1 (control arm)	runner A=B + FormAnsi control: C2 FAIL	twin flipped RED shows same C1/C2 arms; control arm not run in twin (see note)	C2 arm runner-only exercised

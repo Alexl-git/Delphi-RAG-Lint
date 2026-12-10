@@ -1,0 +1,22 @@
+# autotest__run_lint_own_roots	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lint_own_roots.ps1.log
+own-roots selftest	static+runtime	1	
+fixture indexed	static+runtime	1	
+scan excludes vendor	static+runtime	1	
+POSITIVE CONTROL: the bare run produced findings at all	static+runtime	1	
+skip line present	static+runtime	1	
+skip NAMES the root	static+runtime	1	
+declared root included	static+runtime	1	
+skip line present in REPORT FILE	static+runtime	1	
+skip block in REPORT FILE names the root	static+runtime	1	
+no clone across the boundary	static+runtime	1	
+store rule fires on our own dead export	static+runtime	1	
+store rule silent on vendor dead export	static+runtime	1	
+third-party flag re-includes	static+runtime	1	
+clone found when included	static+runtime	1	
+store rule fires on vendor when included	static+runtime	1	
+empty ownRoots exits 2	static+runtime	1	
+empty ownRoots explains	static+runtime	1	
+manifest-fallback fixture indexed	static+runtime	1	
+manifest fallback: vendor sibling skipped	static+runtime	1	
+manifest fallback: skip line present	static+runtime	1	
+manifest fallback: --lint-third-party restores vendor sibling	static+runtime	1	

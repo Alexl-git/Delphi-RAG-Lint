@@ -20,13 +20,14 @@
   Positive control: a fabricated id with no fixture is run through the same
   predicate and MUST be rejected; if it is not, the guard itself is broken.
 
-  Usage: pwsh -File tests\autotest\run_rule_fixture_positive_control.ps1 [-Exe path\to\drag-lint.exe]
+  Usage: pwsh -File tests\autotest\run_rule_fixture_positive_control.ps1 [-Exe path\to\drag-lint.exe]  (default: third_party\dll-win64\drag-lint.exe; exit 2 with a message when it is missing)
 #>
 [CmdletBinding()]
 param([string]$Exe = 'third_party\dll-win64\drag-lint.exe')
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $Repo
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe>" -ForegroundColor Red; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
 $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {

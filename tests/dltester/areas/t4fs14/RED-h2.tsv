@@ -1,0 +1,6 @@
+TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	all 12 expectations negated (flip-build-run)	12/12 failed, e.g. 'index probe fixture exits 0 failed: Database: ...'
+TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	all 7 expectations negated	7/7 failed, e.g. 'index exits 0 failed: exit=0; Database: ...'
+TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	all 6 expectations negated	6/6 failed, e.g. 'a call made INSIDE a nested routine is recorded failed: refs=1'
+TDLT4fs14IndexPruneTest.T1IndexPruneCheck	all 12 expectations negated	12/12 failed, e.g. 'baseline indexed all 4 units failed: count=4'
+TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	all 20 expectations negated	20/20 failed, e.g. 'index exits 0 failed: exit=0; Database: ...'
+TDLT4fs14V156ConqTest.T1ConqCheck	all 63 expectations negated	63/63 failed, e.g. 'setup: the fixture indexes failed: (rc 0)'

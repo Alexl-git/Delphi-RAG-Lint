@@ -1,0 +1,50 @@
+setup: repo restore builds the repository file	static+runtime	1	
+setup: index --project exits 0 and prints "repository: copied 6 fields"	static+runtime	1	
+setup: the project with no repository indexes and says "repository: not configured"	static+runtime	1	
+E-A1 "customer name" (the repository caption): rank 1 = repo-field CUSTOMERS.NAME, place repository, tier 2, matched caption	static+runtime	1	
+E-A1 the method CustomerNameChanged follows it: place project, tier 3	static+runtime	1	
+E-A1 the field carries the repository facts (caption, type string(40), visible)	static+runtime	1	
+E-A2 "client name" (a DisplayLabel of uMain.dfm): CUSTOMERS.NAME, tier 2, matched display-label; field.caption stays the repository caption	static+runtime	1	
+E-A3 "cust name" (grid caption "Cust. &name", the & dropped at index time): tier 2, matched grid-caption	static+runtime	1	
+E-A4 "supplier old grid" (TDBGrid Title.Caption): SUPPLIERS.NAME, tier 2, matched grid-caption	static+runtime	1	
+E-A5 "legal name buyer" (words of the description only): tier 3, matched description, allTerms	static+runtime	1	
+E-A6 "buyers shop" (the table description): repo-table CUSTOMERS, place repository, tier 3, no links key	static+runtime	1	
+E-A7 "credit_limit" (a FIELD_NAME): tier 1, matched name	static+runtime	1	
+E-A8 "name": tier 1 = the symbol Name (project), then both fields named NAME (repository)	static+runtime	1	
+E-A9 control: "supplier name" ranks SUPPLIERS.NAME first in tier 2; CUSTOMERS.NAME is not a caption-tier hit	static+runtime	1	
+E-A10 control: a placeholder text of the repository ("Summary here") is no hit	static+runtime	1	
+E-A11 tiers never go down in five queries	static+runtime	1	
+E-B1 CUSTOMERS.NAME: 1 persistent field = frmMain.qryCustomersNAME of qryCustomers, via sql, caption "Client name", at its DFM line	static+runtime	1	
+E-B1 2 grid columns (colName, colName2), 1 edit control (edtName), 1 form (TfrmMain)	static+runtime	1	
+E-B2 SUPPLIERS.NAME: persistent fields via origin (frmJoin) and table-name (frmMain); 2 forms	static+runtime	1	
+E-B2 its grid columns: colOther through the repository grid row, the TDBGrid column through TableName; no edit control	static+runtime	1	
+E-B2 control: no link of one field stands under the other	static+runtime	1	
+E-B4 --links 0: the counts stay, no rows	static+runtime	1	
+E-C1 JSON: every hit of five queries has place and tier 1..4	static+runtime	1	
+E-C2 text: every hit line ends with " place=<p>"; the lines are as many as the header says	static+runtime	1	
+E-C2 text: both places are there	static+runtime	1	
+E-C3 places[]: project ok, repository copied with the path of the file index --project read, library not-configured	static+runtime	1	
+E-C4 --place project: no repository hit, the method still there	static+runtime	1	
+E-C4 --place repository: only repository hits, CUSTOMERS.NAME first	static+runtime	1	
+E-C5 with a library DB: the same method is a hit of place library, after the project one	static+runtime	1	
+E-D1 right after index --project the copy is NOT stale (size and mtime as the index stored them)	static+runtime	1	
+E-D2 no repository: exit 0, stderr "repository: not configured", no repository hit	static+runtime	1	
+E-D2 the DisplayLabel still finds the field as a dfm-caption hit: place project, tier 2, its DFM file, its link	static+runtime	1	
+E-B3 setup: call_literal_args has the FieldByName rows (*)	static	1	
+E-B3 setup: the re-index derives the links again and leaves the repository copy alone	static+runtime	1	
+E-B3 code (*): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas	static	1	
+E-B3 code (*): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME	static	1	
+E-B3 by name only (*): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list	static	1	
+E-B3 text: the counts line and the code / by name only rows	static+runtime	1	
+E-D3 changed repository file: ONE stderr note "repository: copy from <when> is stale (<path> changed since); refresh: drag-lint index --project <dproj> --db <db>"	static+runtime	1	
+E-D3 the stale copy still answers with the OLD caption	static+runtime	1	
+E-D4 control: before the re-index the NEW caption "buyer name" is not a caption-tier hit	static+runtime	1	
+E-D5 after index --project: copied again, "buyer name" finds CUSTOMERS.NAME in tier 2 by caption, no stale note	static+runtime	1	
+E-D5 and "customer name" is no caption-tier hit any more (the old caption is gone from the copy)	static+runtime	1	
+E-D6 directory-scan index: note "repository: not copied (this index was made by a directory scan ...)", state not-copied-yet, symbol hits answer	static+runtime	1	
+E-D6 it neither says "made before 1.56" nor tells the user to run index --project INTO the directory-scan DB	static+runtime	1	
+E-D7 control: a PROJECT index with no repo_copy row keeps the 1.56 note and its index --project --db advice	static+runtime	1	
+E-B3 by name only (emitted): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list	runtime	1	
+E-B3 code (emitted): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME	runtime	1	
+E-B3 code (emitted): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas	runtime	1	
+E-B3 setup: call_literal_args has the FieldByName rows (emitted)	runtime	1	

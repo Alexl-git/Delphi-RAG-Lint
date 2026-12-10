@@ -1,0 +1,12 @@
+registry lists platforms (independent expectation source)	static+runtime	1	
+dry run emits at least one library section	static+runtime	1	
+[*] sibling-platform-prune line is present	static+runtime	2	
+[*] prunes exactly the OTHER registered platforms	static+runtime	2	
+[*] does NOT prune its OWN platform	static+runtime	2	
+[*] prunes '*'	static+runtime	2	
+mirror needs both prune lines	static	1	SKIP-ARM not run: only when one of the first two library sections has no prune line
+mirror	static	1	SKIP-ARM fewer than two library platforms in the plan
+[*] roots line is present	static+runtime	3	
+[*] roots reconcile: total = walked + collapsed	static+runtime	3	
+[*] collapses at least one root (registry shows * literal overlap(s))	static+runtime	1	
+overlap positive control	static	1	SKIP-ARM no Search Path readable, or no literal nested pair in it

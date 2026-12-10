@@ -1,0 +1,238 @@
+unit uUtUse;
+interface
+uses uUtTypes, uUtDupA;
+procedure TDirect(R: TFiller);
+procedure TOutParam(R: TFiller);
+procedure TInherited(R: TKid);
+procedure TDotted(H: THolder);
+procedure TCallRecv(H: THolder);
+procedure TOverloadAgree(R: TFiller);
+procedure TOverloadArity(R: TFiller);
+procedure TRecordField(R: TFiller);
+procedure TNamedArray(R: TFiller);
+procedure TTwoVarArgs(R: TFiller);
+procedure TInterface(R: IFiller);
+procedure TRecordRecv(var R: TRecv);
+procedure TInIf(R: TFiller);
+procedure TCaseFold(R: TFiller);
+procedure TArityThree(R: TFiller);
+procedure TForward(R: TFwd);
+procedure CDefault(R: TFiller);
+procedure CConst(R: TFiller);
+procedure CByVal(R: TFiller);
+procedure COverloadDiffer(R: TFiller);
+procedure CHidden(R: THider);
+procedure CHelper(R: TFiller);
+procedure CHomonym(R: TDup);
+procedure CNoSuchMethod(R: TFiller);
+procedure CUnknownType(R: TNotIndexedAnywhere);
+procedure CFieldCall(R: TFieldCall);
+procedure COtherArg(R: TFiller);
+procedure CSelfIndex(R: TFiller);
+procedure CDeref(R: TFiller);
+procedure CPointerIndex(R: TFiller);
+procedure CClassField(R: TFiller);
+procedure CNested(R: TFiller);
+procedure CAlsoRead(R: TFiller);
+procedure CBareRead;
+procedure COverwrite(R: TFiller);
+procedure CWriteOnly(R: TFiller);
+implementation
+procedure TDirect(R: TFiller);
+var tdirect1: array[0..7] of Byte;
+begin
+  R.Fill(tdirect1[0], 8);
+  Writeln(tdirect1[0]);
+end;
+procedure TOutParam(R: TFiller);
+var toutparam1: array[0..7] of Byte;
+begin
+  R.TakeOut(toutparam1[0]);
+  Writeln(toutparam1[0]);
+end;
+procedure TInherited(R: TKid);
+var tinherited1: array[0..7] of Byte;
+begin
+  R.Fill(tinherited1[0], 8);
+  Writeln(tinherited1[0]);
+end;
+procedure TDotted(H: THolder);
+var tdotted1: array[0..7] of Byte;
+begin
+  H.FFiller.Fill(tdotted1[0], 8);
+  Writeln(tdotted1[0]);
+end;
+procedure TCallRecv(H: THolder);
+var tcallrecv1: array[0..7] of Byte;
+begin
+  H.Get.Fill(tcallrecv1[0], 8);
+  Writeln(tcallrecv1[0]);
+end;
+procedure TOverloadAgree(R: TFiller);
+var tagree1: array[0..7] of Byte;
+begin
+  R.Agree(tagree1[0]);
+  Writeln(tagree1[0]);
+end;
+procedure TOverloadArity(R: TFiller);
+var tarity1: array[0..7] of Byte;
+begin
+  R.Arity(tarity1[0], 8);
+  Writeln(tarity1[0]);
+end;
+procedure TRecordField(R: TFiller);
+var trecfield1: TPair;
+begin
+  R.Fill(trecfield1.A, 4);
+  Writeln(trecfield1.A);
+end;
+procedure TNamedArray(R: TFiller);
+var tnamedarr1: TBuf;
+begin
+  R.Fill(tnamedarr1[0], 8);
+  Writeln(tnamedarr1[0]);
+end;
+procedure TTwoVarArgs(R: TFiller);
+var ttwovar1: array[0..7] of Byte;
+begin
+  R.Both(ttwovar1[0], ttwovar1[1]);
+  Writeln(ttwovar1[0]);
+end;
+procedure TInterface(R: IFiller);
+var tintf1: array[0..7] of Byte;
+begin
+  R.IFill(tintf1[0], 8);
+  Writeln(tintf1[0]);
+end;
+procedure TRecordRecv(var R: TRecv);
+var trecrecv1: array[0..7] of Byte;
+begin
+  R.RFill(trecrecv1[0], 8);
+  Writeln(trecrecv1[0]);
+end;
+procedure TInIf(R: TFiller);
+var tinif1: array[0..7] of Byte;
+begin
+  if R.Next <> nil then R.Fill(tinif1[0], 8);
+end;
+procedure TCaseFold(R: TFiller);
+var tcasefold1: array[0..7] of Byte;
+begin
+  r.fILL(tcasefold1[0], 8);
+  Writeln(tcasefold1[0]);
+end;
+procedure TArityThree(R: TFiller);
+var tarity3: array[0..7] of Byte;
+begin
+  R.Arity3(tarity3[0], 8);
+  Writeln(tarity3[0]);
+end;
+procedure TForward(R: TFwd);
+var tforward1: array[0..7] of Byte;
+begin
+  R.FwdFill(tforward1[0], 8);
+  Writeln(tforward1[0]);
+end;
+procedure CDefault(R: TFiller);
+var cdflt1: array[0..7] of Byte;
+begin
+  R.Dflt(cdflt1[0]);
+end;
+procedure CConst(R: TFiller);
+var cconst1: array[0..7] of Byte;
+begin
+  R.Peek(cconst1[0], 8);
+end;
+procedure CByVal(R: TFiller);
+var cbyval1: array[0..7] of Byte;
+begin
+  R.ByVal(cbyval1[0]);
+end;
+procedure COverloadDiffer(R: TFiller);
+var cdiffer1: array[0..7] of Byte;
+begin
+  R.Differ(cdiffer1[0]);
+end;
+procedure CHidden(R: THider);
+var chidden1: array[0..7] of Byte;
+begin
+  R.Shadowed(chidden1[0], 8);
+end;
+procedure CHelper(R: TFiller);
+var chelper1: array[0..7] of Byte;
+begin
+  R.HelperHides(chelper1[0], 8);
+end;
+procedure CHomonym(R: TDup);
+var chomonym1: array[0..7] of Byte;
+begin
+  R.DupFill(chomonym1[0], 8);
+end;
+procedure CNoSuchMethod(R: TFiller);
+var cnosuch1: array[0..7] of Byte;
+begin
+  R.NoSuchThing(cnosuch1[0], 8);
+end;
+procedure CUnknownType(R: TNotIndexedAnywhere);
+var cunknown1: array[0..7] of Byte;
+begin
+  R.Fill(cunknown1[0], 8);
+end;
+procedure CFieldCall(R: TFieldCall);
+var cfieldcall1: array[0..7] of Byte;
+begin
+  R.Fire(cfieldcall1[0]);
+end;
+procedure COtherArg(R: TFiller);
+var cother1: array[0..7] of Byte;
+begin
+  R.VarConst(cother1[0], cother1[1]);
+end;
+procedure CSelfIndex(R: TFiller);
+var cselfidx1: array[0..7] of Byte;
+begin
+  R.Fill(cselfidx1[cselfidx1[1]], 8);
+end;
+procedure CDeref(R: TFiller);
+var cderef1: PByte2;
+begin
+  R.Fill(cderef1^, 8);
+end;
+procedure CPointerIndex(R: TFiller);
+var cptridx1: PByte2;
+begin
+  R.Fill(cptridx1[0], 8);
+end;
+procedure CClassField(R: TFiller);
+var cclsfield1: THolderObj;
+begin
+  R.Fill(cclsfield1.FValue, 8);
+end;
+procedure CNested(R: TFiller);
+var cnested1: array[0..1] of TPair;
+begin
+  R.Fill(cnested1[0].A, 8);
+end;
+procedure CAlsoRead(R: TFiller);
+var calso1: array[0..7] of Byte;
+begin
+  R.Fill(calso1[0], calso1[1]);
+end;
+procedure CBareRead;
+var cbare1: Integer;
+begin
+  Writeln(cbare1 + 1);
+end;
+procedure COverwrite(R: TFiller);
+var cover1: Integer;
+begin
+  cover1 := 1;
+  cover1 := 2;
+  R.ByVal(cover1);
+end;
+procedure CWriteOnly(R: TFiller);
+var cwrite1: Integer;
+begin
+  cwrite1 := 1;
+end;
+end.

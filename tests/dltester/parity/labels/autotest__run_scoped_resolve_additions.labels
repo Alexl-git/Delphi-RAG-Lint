@@ -1,0 +1,9 @@
+CONTROL: whole-DB run took the WHOLE DB path	static+runtime	1	
+THE FLIP: with NOTHING set, an addition run takes the SCOPED path	static+runtime	1	
+CONTROL: permissive run took the SCOPED path too	static+runtime	1	
+OFF SWITCH: =0 sends the same addition run to the WHOLE DB	static+runtime	1	
+OFF SWITCH: and it declines on the TYPE-NAME gate, not something else	static+runtime	1	
+CONTROL: the whole-DB run really does bind X.Ping to the untouched TBase.Ping	static+runtime	1	
+DEFAULT addition-scoped resolve equals the whole-DB resolve	static+runtime	1	
+OFF SWITCH: its declined pass is byte-identical to the whole-DB pass	static+runtime	1	
+POSITIVE CONTROL: permissive (widening off) DROPS the inherited edge	static+runtime	1	

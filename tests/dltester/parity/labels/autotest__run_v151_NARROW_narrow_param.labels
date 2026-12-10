@@ -1,0 +1,10 @@
+L0 control: the project routine narrows	static+runtime	1	
+L1 the library routine is not a fix	static+runtime	1	
+L2 it is refused outside-roots, with a reason	static+runtime	1	
+L3 control: with no own project the anchor is gone and LibRoutine is planned	static+runtime	1	
+B1 a bound array with a row for OwnRoutine	static+runtime	1	
+B2 the row names member, class and a reason	static+runtime	1	
+B3 no bound key without the flag	static+runtime	1	
+B4 the text form prints a bound line	static+runtime	1	
+D1 Handler is refused dfm-bound	static+runtime	1	
+D2 control: its sibling Plain narrows	static+runtime	1	

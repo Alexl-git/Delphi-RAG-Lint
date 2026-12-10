@@ -45,14 +45,17 @@
         record of that spelling, from a unit the file does not use.
 
   Every index run passes --db; no real project DB is touched. Run from a NEUTRAL CWD, pwsh 7.
+  -Exe defaults to third_party\dll-win64\drag-lint.exe (was Mandatory: a non-interactive run waited at the prompt
+  forever); a missing engine is exit 2 with a message.
 #>
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory)][string]$Exe,
+  [string]$Exe = (Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe'),
   [string]$WorkDir = "$env:TEMP\draglint_v167_store_case_$PID",
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe>" -ForegroundColor Red; exit 2 }
 $script:fail = $false
 function Check([bool]$ok, [string]$what) {
   if ($ok) { if (-not $Quiet) { Write-Host "PASS  $what" } }

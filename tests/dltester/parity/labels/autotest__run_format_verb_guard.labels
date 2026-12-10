@@ -1,0 +1,29 @@
+A1 POSITIVE CONTROL an above-board formatter run exits 0	static+runtime	1	
+A1b POSITIVE CONTROL and the file really was rewritten	static+runtime	1	
+A2 a formatter that corrupts the file exits NON-ZERO	static+runtime	1	
+A2b and the original file is RESTORED byte-for-byte	static+runtime	1	
+A2c and the message says what diverged	static+runtime	1	
+A3 --dry-run exits 0	static+runtime	1	
+A3b --dry-run writes NOTHING	static+runtime	1	
+A3c --dry-run names the binary it WOULD run	static+runtime	1	
+A4 --diff exits 0	static+runtime	1	
+A4b --diff writes NOTHING	static+runtime	1	
+A4c --diff emits a unified-diff body	static+runtime	1	
+A5 ABSENCE CONTROL an unresolvable YADF exits non-zero	static+runtime	1	
+A5b ABSENCE CONTROL and writes nothing	static+runtime	1	
+A5c ABSENCE CONTROL the message names the two real routes (--yadf-path / registry)	static+runtime	1	
+A5d ABSENCE CONTROL no hardcoded Win32 dev-box path is mentioned	static+runtime	1	
+A6 version-floor refusal	static+runtime	1	
+A6 a BELOW-FLOOR YADF (*) is refused	static	1	SKIP-ARM needs a Debug YADF below the 1.0.6.6 floor (this box: 1.0.23.0)
+A6b and nothing is written	static	1	SKIP-ARM needs a Debug YADF below the 1.0.6.6 floor (this box: 1.0.23.0)
+A6c the refusal names the found version, the floor, and the path	static	1	SKIP-ARM needs a Debug YADF below the 1.0.6.6 floor (this box: 1.0.23.0)
+A7 POSITIVE CONTROL an ABOVE-floor YADF (*) is accepted	static+runtime	1	
+A7b POSITIVE CONTROL the accepted run is not refused for version	static+runtime	1	
+A6/A7 version-floor assertions	static	1	SKIP-ARM only when YADF is not installed at C:\Projects\YADF\Win64
+A8 a YADF decline (exit 3) exits 0	static+runtime	1	
+A8b and the file is unchanged	static+runtime	1	
+A8c and the output says it was declined	static+runtime	1	
+A8d and it is not reported as a failure	static+runtime	1	
+A8e a decline under --diff exits 0	static+runtime	1	
+A9 CONTROL a YADF failure (exit 1) still exits non-zero	static+runtime	1	
+A9b CONTROL and the original is restored	static+runtime	1	

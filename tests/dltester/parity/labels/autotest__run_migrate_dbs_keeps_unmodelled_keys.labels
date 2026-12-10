@@ -1,0 +1,11 @@
+# autotest__run_migrate_dbs_keeps_unmodelled_keys	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_migrate_dbs_keeps_unmodelled_keys.ps1.log
+fixture: the DB to migrate was built	static+runtime	1	
+P: migrate-dbs --apply exit 0	static+runtime	1	
+P: the DB moved to the project's _D-RAG folder	static+runtime	1	
+P: the section's "db" key is gone (the migrated path DID change)	static+runtime	1	
+K: "_comment" survives	static+runtime	1	
+K: "scan" survives	static+runtime	1	
+K: settings.futureKnob survives	static+runtime	1	
+K: section "_note" survives	static+runtime	1	
+N: settings.maxJobs keeps its value	static+runtime	1	
+N: no defaulted key is added	static+runtime	1	

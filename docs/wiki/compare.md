@@ -169,7 +169,7 @@ question and target, newest 20, and are a local convenience, not a record.
 
 ## Determinism (N5) status
 
-N5: the same question asked twice on the same index must compare empty; a non-empty diff is a defect in the report, not in Compare. Measured 2026-10-11 by `charts\src\Test-Parity.ps1 -Mode Determinism` on the frozen clones: **26/26 deterministic**. `architecture` failed the first run (zones of equal size were ordered by per-process hashtable key order) and was fixed by an ordering-only tie-break in `Emit-Architecture.ps1` (commit b2da70e9). Seconds are the PowerShell producer's wall time per run.
+N5: the same question asked twice on the same index must compare empty; a non-empty diff is a defect in the report, not in Compare. Measured 2026-10-11 by the since-retired `Test-Parity.ps1 -Mode Determinism` (removed v168) on the frozen clones: **26/26 deterministic**. `architecture` failed the first run (zones of equal size were ordered by per-process hashtable key order) and was fixed by an ordering-only tie-break in `Emit-Architecture.ps1` (commit b2da70e9). Seconds are the PowerShell producer's wall time per run.
 
 | question | run 1 s | run 2 s | N5 |
 |---|---|---|---|

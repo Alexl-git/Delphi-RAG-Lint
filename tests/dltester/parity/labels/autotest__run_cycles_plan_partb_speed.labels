@@ -1,0 +1,6 @@
+no Loader index copy (-Db) or project: measurement guard, nothing to measure	runtime	1	
+cycles --plan exit code 0 (got *)	static	1	SKIP-ARM needs -Db and -Project (the default run prints only the [SKIP] line)
+the plan prints a Part B section	static	1	SKIP-ARM needs -Db and -Project (the default run prints only the [SKIP] line)
+DRAGLINT_CYCLE_TIMING printed the RenderPartB stage	static	1	SKIP-ARM needs -Db and -Project (the default run prints only the [SKIP] line)
+RenderPartB * ms <= budget * ms	static	1	SKIP-ARM needs -Db and -Project (the default run prints only the [SKIP] line)
+plan stdout byte-identical to *	static	1	SKIP-ARM needs -Db and -Project (the default run prints only the [SKIP] line)

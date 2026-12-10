@@ -1,0 +1,11 @@
+catalog: reserved-word-identifier is ON	static+runtime	1	
+catalog: implicit-package-import is ON	static+runtime	1	
+catalog: no architecture-contract-content id (expansion of contract-unit-declares-class)	static+runtime	1	
+catalog: no noreturn-returns id (parked: needs an extractor fact)	static+runtime	1	
+contract glob: TOrderList (line 11) reported	static+runtime	1	
+contract glob: exception class and class reference not reported	static+runtime	1	
+contract glob: a non-matching glob stays silent	static+runtime	1	
+suffix unit + matching glob: reported once (got *)	static	1	
+suffix unit + matching glob: reported once (got 1)	runtime	1	
+implicit-package-import: AtlaB (line 5) reported from the parent-folder package	static+runtime	1	
+implicit-package-import: a unit outside contains is not checked	static+runtime	1	

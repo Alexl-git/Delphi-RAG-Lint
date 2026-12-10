@@ -1,7 +1,7 @@
 unit DLT.T2o1.SiteSite;
 
 /// <summary>Twin of run_v160_SITE_site.ps1 (v160 SITE, G-77 S3): `drag-lint site`, the API reference site MVP. A1 page count = indexed units + classes / interfaces (from `sql`), 0 dead internal links, every page offline; A2 a symbol with exception cref and remarks renders both (positive control: a member without them has neither); A3 two runs on an unchanged index give byte-identical trees (positive control: the comparer sees a one-byte change); plus DocInsight markup, one chart per unit page and two per type page, the shared viewer, refusals and exit codes, --max-pages, the chart reuse rule (REVFIX-161) and --project without its index.</summary>
-/// <remarks>Same checks and expectations as the runner (43 checks); the runner's optional -BigDb part (a real project index, "slow, not in the battery") has no twin. Fixture: tests\fixtures\site copied into a scratch folder. The engine runs in-process (TDLEngine) with DRAGLINT_DOT pointing at the Graphviz dot.exe the runner names (a missing dot.exe fails the first check, as the runner's FATAL). The "node --check" check records a SKIP detail and passes only when node.exe is not on PATH (see TWINNED.txt). Category t2o1.</remarks>
+/// <remarks>Same checks and expectations as the runner (43 checks plus the 5-id -BigDb arm); the runner's optional -BigDb part runs when DLT_SITE_BIGDB names the index (on a scratch copy), else its 5 ids pass with a SKIP detail. Fixture: tests\fixtures\site copied into a scratch folder. The engine runs in-process (TDLEngine) with DRAGLINT_DOT pointing at the Graphviz dot.exe the runner names (a missing dot.exe fails the first check, as the runner's FATAL). The "node --check" check records a SKIP detail and passes only when node.exe is not on PATH (see TWINNED.txt). Category t2o1.</remarks>
 
 interface
 
@@ -40,12 +40,14 @@ uses
   Winapi.Windows,
   DLT.Engine,
   DLT.Process,
+  DLT.T4f.Common,
   DLT.TwinKit;
 
 const
   PageSymbols = 8;
   MaxPages = 3;
   MaxAscii = $7F;
+  BigIds: array[0..4] of string = ('BIG site exits 0', 'BIG A1 page count = indexed units + classes / interfaces (sql)', 'BIG A1 0 dead internal links', 'BIG A1 offline', 'BIG A3 byte-identical second run');
   ShownDead = 5;
   ExitUsage = 2;
   ExitBadFlag = 3;
@@ -243,7 +245,7 @@ begin
   end;
 end;
 
-procedure TDLT2o1SiteSiteTest.SetupFixture;  // dl:ok cyclomatic-complexity@a4df -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
+procedure TDLT2o1SiteSiteTest.SetupFixture;  // dl:ok cyclomatic-complexity@d000 -- REVIEWED 2026-12-09 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
 begin
   FRec:= TC4Rec.Create;
   if DotExe = '' then Exit;  // SKIP: every check reports it
@@ -391,7 +393,30 @@ begin
     // --project resolves the index (here: the _D-RAG default beside the project, which is absent -> exit 2 names it)
     R:= TSiteKit.Run(Fx, ['site', '--project', Fx.P('SiteFix.dproj'), '--output', Fx.P('x2')]);
     FRec.Add('--project without its index: exit 2 naming the index command', (R.Code = ExitUsage) and R.Err.Contains('drag-lint index --project'), 'exit=' + IntToStr(R.Code));
-  finally
+
+    // the runner's -BigDb arm: a real project index (slow, not in the battery). Here DLT_SITE_BIGDB names it; the twin works on a scratch COPY.
+    var BigSrc: string:= GetEnvironmentVariable('DLT_SITE_BIGDB');
+    var BigDb: string:= (if BigSrc <> '' then TT4fDb.ScratchCopy(BigSrc, Fx.P('bigdb')) else '');
+    if BigDb <> '' then
+    begin
+      var Big1: string:= Fx.P('big1');
+      var Big2: string:= Fx.P('big2');
+      var Bt: TRun:= TSiteKit.Run(Fx, ['site', '--db', BigDb, '--output', Big1]);
+      FRec.Add('BIG site exits 0', Bt.Code = 0, 'exit=' + IntToStr(Bt.Code) + ' err=' + Bt.Err.Trim);
+      var BigRows: TTwinRows:= TTwinKit.Sql(Fx, BigDb, PageCountSql);
+      var BigExp: Integer:= (if BigRows.Count > 0 then StrToIntDef(BigRows.Rows[0][0], -1) else -1);
+      var BigN: Integer:= Length(TSiteKit.PageFiles(Big1));
+      FRec.Add('BIG A1 page count = indexed units + classes / interfaces (sql)', BigN = BigExp, 'pages=' + IntToStr(BigN) + ' sql=' + IntToStr(BigExp));
+      var BigDead: TArray<string>:= TSiteKit.DeadLinks(Big1);
+      FRec.Add('BIG A1 0 dead internal links', Length(BigDead) = 0, TTwinKit.Join(Copy(BigDead, 0, ShownDead)));
+      var BigOff: TArray<string>:= TSiteKit.OfflineProblems(Big1);
+      FRec.Add('BIG A1 offline', Length(BigOff) = 0, TTwinKit.Join(BigOff));
+      Bt:= TSiteKit.Run(Fx, ['site', '--db', BigDb, '--output', Big2]);
+      FRec.Add('BIG A3 byte-identical second run', (Bt.Code = 0) and (TSiteKit.TreeHashes(Big1) = TSiteKit.TreeHashes(Big2)), '');
+    end
+    else
+      for var BigId: string in BigIds do
+        FRec.Add(BigId, True, 'SKIP: DLT_SITE_BIGDB not set (the runner skips this arm without -BigDb)');  finally
     Fx.Free;
   end;
 end;
@@ -424,7 +449,8 @@ initialization
     'hub tree nests the classes under their unit', '7-bit ASCII output', 'hub script, viewer.js and search-index.js parse (node --check)', 'A3 second run exits 0',
     'A3 two runs on an unchanged index: byte-identical trees', 'A3 a re-run over its own site (marker) replaces it, byte-identical', 'A3 POSITIVE CONTROL: the tree comparer sees a one-byte change',
     '--max-pages 3: three pages, a note, 0 dead links', 'R1 control: a second run into the same folder lays out nothing and reuses every chart',
-    'R2 pages another engine wrote: every chart is laid out again, none reused', '--project without its index: exit 2 naming the index command']);
+    'R2 pages another engine wrote: every chart is laid out again, none reused', '--project without its index: exit 2 naming the index command',
+    'BIG site exits 0', 'BIG A1 page count = indexed units + classes / interfaces (sql)', 'BIG A1 0 dead internal links', 'BIG A1 offline', 'BIG A3 byte-identical second run']);
   TDUnitX.RegisterTestFixture(TDLT2o1SiteSiteTest);
 
 end.

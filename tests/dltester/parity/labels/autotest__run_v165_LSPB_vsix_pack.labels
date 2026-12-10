@@ -1,0 +1,8 @@
+# autotest__run_v165_LSPB_vsix_pack	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v165_LSPB_vsix_pack.ps1.log
+fixture has no node_modules	static+runtime	1	
+(a) package.js exits 0	static+runtime	1	
+(b) vsix produced	static+runtime	1	
+(c1) vsix holds extension/package.json	static+runtime	1	
+(c2) vsix holds vscode-languageclient	static+runtime	1	
+(d) vsix does not hold @vscode/vsce	static+runtime	1	
+no exception	static	1	SKIP-ARM not printed in the seed run

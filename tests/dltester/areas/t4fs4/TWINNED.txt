@@ -1,0 +1,26 @@
+run_lsp_library_margin_guard.ps1 -> DLT.T4fs4.LspLibraryMarginGuard   12 tests, 1:1 (engine COPY with a manifest whose library section names a scratch library-Fixture.sqlite; the stub child FullRulesChildStub.exe is compiled with csc in the scratch folder; ~30 s)
+run_lsp_library_private_outdir.ps1 -> DLT.T4fs4.LspLibraryPrivateOutdir   7 tests, 1:1 (three engine copies with / without a manifest; the "library" is a scratch DB named by a scratch DRAGLINT_CONTEXT_DEFAULTS file, never the platform library)
+run_lsp_live_buffer_guard.ps1 -> DLT.T4fs4.LspLiveBufferGuard   17 tests, 1:1 (seven scripted lsp sessions; the buffer text is never written to disk)
+run_lsp_loose_open_scaling_guard.ps1 -> DLT.T4fs4.LspLooseOpenScalingGuard   10 tests, 1:1 (process CPU time of the spawned child via TS4.RunCpu = GetProcessTimes; 2500 vs 10000 lines + the duplicate-code over-cap control)
+run_lsp_missing_uses_code_action_guard.ps1 -> DLT.T4fs4.LspMissingUsesCodeActionGuard   16 tests, 1:1 (the runner's 3x missing-reply retry is kept)
+run_lsp_preprocess_guard.ps1 -> DLT.T4fs4.LspPreprocessGuard   9 tests, 1:1 (lsp sessions without --db, as the runner)
+run_lsp_proxy_lifecycle_guard.ps1 -> DLT.T4fs4.LspProxyLifecycleGuard   9 tests (check names prefixed A: / B: / C: because the runner reuses two names per case); needs the prebuilt fixture LspStubServer.exe, SKIP-by-data when absent; the child is found by PARENT pid and only the twin's own children are killed (the runner's Reset-Stubs kills every LspStubServer on the host)
+run_lsp_publish_respects_defaults.ps1 -> DLT.T4fs4.LspPublishRespectsDefaults   15 tests, 1:1 (two lsp sessions + CLI lint / rules --json + static scans of the worktree sources)
+run_lsp_reader_guard.ps1 -> DLT.T4fs4.LspReaderGuard   30 tests, 1:1 (DlSqlite.ps1 P/Invoke = TT4fSqlite on scratch DBs; the PowerShell Pascal lexer ConvertTo-PascalProjections is ported as ProjectCode)
+run_lsp_remove_unused_imports_code_action_guard.ps1 -> DLT.T4fs4.LspRemoveUnusedImportsCodeActionGuard   28 tests, 1:1
+run_lsp_rename_guard.ps1 -> DLT.T4fs4.LspRenameGuard   42 tests, 1:1 (the runner's three -32602 checks carry their request id in the name; cp1252 fixture written as bytes)
+run_lsp_semantic_tokens_guard.ps1 -> DLT.T4fs4.LspSemanticTokensGuard   19 tests, 1:1 (the 20k-line budget is the spawned process wall time, as the runner stopwatch)
+run_lsp_semantic_tokens_lone_cr_guard.ps1 -> DLT.T4fs4.LspSemanticTokensLoneCrGuard   5 tests, 1:1
+run_lsp_stdout_hygiene.ps1 -> DLT.T4fs4.LspStdoutHygiene   10 tests, 1:1 (the fatal breadcrumb drag-lint-fatal.log lands in the private lane engine folder; serve is not driven by the runner)
+run_lsp_target_compiler_guard.ps1 -> DLT.T4fs4.LspTargetCompilerGuard   14 tests, 1:1
+run_lsp_type_definition_guard.ps1 -> DLT.T4fs4.LspTypeDefinitionGuard   11 tests, 1:1
+run_lsp_type_hierarchy_guard.ps1 -> DLT.T4fs4.LspTypeHierarchyGuard   11 tests, 1:1
+run_lsp_unowned_label_guard.ps1 -> DLT.T4fs4.LspUnownedLabelGuard   5 tests, 1:1
+
+SKIPPED (2): run_lsp_switch_params_guard.ps1, run_lsp_switch_vscode_guard.ps1 -- both need the compiled helper drag-lint-switch.exe (dcc build via prepare_battery.ps1 -Only switch; absent in the worktree) and HKCU registry / VS Code state writes. See skipped.lst.
+RUNNER-RED: the two switch runners only when run against the engine as -Exe (wrong exe, usage red: "Unknown argument: --on"); not a defect.
+EDITOR-ONLY: none of the 18 twins needs node / VS Code; the "vscode / profile" notes of REDESIGN.txt apply to the two skipped switch runners only (profile / extension-host steps stay editor-only there).
+BLOCKER NOTE: most "lsp/serve" blockers were met by TT4fRpc scripted stdin (stdin from a file), as slice 2; run_lsp_reader_guard's python / real-DB blocker was DlSqlite.ps1 (P/Invoke) + a PowerShell lexer; run_lsp_loose_open_scaling_guard needed CPU time (GetProcessTimes); run_lsp_library_margin_guard needs csc + an engine copy with a library manifest.
+TWIN INTERNALS: every engine call is a spawned process (DLTESTER_ENGINE_EXE, no drag-lint.json beside it, engine COPIES with a scratch manifest only inside a TC4Fx folder); every --db passes TT4fDb.Guard; env vars (DRAGLINT_CONTEXT_DEFAULTS, DRAGLINT_DEBUG, DRAGLINT_FULLRULES_CHILD_EXE, STUB_*, DRAGLINT_STUB_LINGER, DRAGLINT_RENAME_TEST_UNGATED) are set only around the children and restored.
+run_lsp_switch_params_guard.ps1	DLT.T4fs4.LspSwitchParamsGuard	twinned (TB; staged drag-lint-switch.exe, TRegistry HKCU test root; AGREE)
+run_lsp_switch_vscode_guard.ps1	DLT.T4fs4.LspSwitchVscodeGuard	twinned (TB; staged exe, scratch workspace; AGREE)

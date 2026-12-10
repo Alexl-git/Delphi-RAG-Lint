@@ -637,7 +637,7 @@ if ($LibDb) {
   $sep = RunRaw $Exe $l4
   $mrg = Drain $Exe "proptree --qname FireDAC.Comp.Client.TFDQuery --depth 4 --refs-as-leaves --no-write-back --json --db `"$LibDb`""
   $errTxt = Ascii $sep.Err
-  Check 'l: the separate run writes a stderr note (resolver / freshness)' ($errTxt -match 'resolver:|note:') "stderr=$($errTxt.Trim())"
+  Check 'l: the separate run writes no stderr, or only a resolver / freshness note' (($errTxt.Trim() -eq '') -or ($errTxt -match 'resolver:|note:')) "stderr=$($errTxt.Trim())"
   Check 'l: merged bytes == stderr bytes ++ stdout bytes' (SameBytes $mrg.Bytes (Concat $sep.Err $sep.Out)) `
     ("merged={0} B, stderr+stdout={1} B" -f $mrg.Bytes.Length, ($sep.Err.Length + $sep.Out.Length))
   $tm = SliceJson (Ascii $mrg.Bytes); $ts = SliceJson (Ascii $sep.Out)

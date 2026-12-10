@@ -1,0 +1,75 @@
+s0 the platform library was copied into the scratch dir	runtime+static	1	
+s1 a stub library (one empty unit) was indexed	runtime+static	1	
+a0 demo indexed	runtime+static	1	
+a1 cycles --plan exit 0	runtime+static	1	
+a2 Steps 3-4 of cycle 2 equal the oracle (code lines; GUID by pattern)	runtime+static	1	
+a2c positive control: a one-line oracle change is detected	runtime+static	1	
+a3 the GUID is MD5(`DemoGagePort.Untangle.IDemoGagePortSurface`) as {8-4-4-4-12}	runtime+static	1	
+a4 the plan of cycle 2 is mechanical, no refusal (plan dump)	runtime+static	1	
+a5 line 57 (Sender: TObject) is cast through TComponent	runtime+static	1	
+a6 line 49 (Owner: TComponent) is cast as is	runtime+static	1	
+a7 the follower applies cycle 2 (exit 0)	runtime+static	1	
+a8 DemoGagePort.Untangle carries the interface with read-only properties	runtime+static	1	
+a9 TDemoGagePort implements it (heritage + getter bodies)	runtime+static	1	
+a10 the code of DemoUIConnect no longer names DemoGagePort or TDemoGagePort	runtime+static	1	
+a11 re-indexed	runtime+static	1	
+a12 `cycles` prints 2 groups, [4] and [3], as the plan predicts	runtime+static	1	
+b1 (B1) mechanical: the write becomes a read/write property with a setter (run_cyclefix_b1_memberwrite.ps1)	runtime+static	1	
+b2 positive control: without the write the same pair IS cut by R2 (leaf created)	runtime+static	1	
+b3 the follower applies it (exit 0)	runtime+static	1	
+b4 re-indexed	runtime+static	1	
+b5 no cycle remains	runtime+static	1	
+c1 refused: class-method, naming ClassName	runtime+static	1	
+d1 Step 3: DemoGagePort.Untangle already exists and receives the interface; no new unit	runtime+static	1	
+d2 the interface goes after line 11 (TDemoGageUnit), inside its type block	runtime+static	1	
+d3 the leaf gains System.Classes in a new interface uses clause	runtime+static	1	
+d4 the follower applies it (exit 0); no second leaf	runtime+static	1	
+d5 re-indexed	runtime+static	1	
+d6 no cycle remains	runtime+static	1	
+e1 one insert after `interface`, led by the new uses clause, then `type` and the interface	runtime+static	1	
+e2 the follower applies it (exit 0)	runtime+static	1	
+e3 re-indexed	runtime+static	1	
+e4 no cycle remains	runtime+static	1	
+f1 refused: class-method (line 65 calls `Stamp`, a class method of `TDemoGagePort`)	runtime	1	
+f2 refused: construction (line 52 constructs `TDemoGagePort`)	runtime	1	
+f3 refused: class-ref (passes the class `TDemoGagePort` as a value)	runtime	1	
+f4 refused: type-decl (declares something of type `TDemoGagePort`)	runtime	1	
+f5 refused: type-cast (casts to `TDemoGagePort`)	runtime	1	
+f6 refused: other-ref (uses `GDemoGageCount`)	runtime	1	
+f7 refused: with-member (`Free` is a method of the library ancestor)	runtime	1	
+f8 refused: qualified-ref (names `TDemoGagePort` qualified by its unit)	runtime	1	
+f8b refused: qualified-ref (names `TDemoGagePort` qualified by its unit)	runtime	1	
+f9 refused: member-unsupported (`TDemoGagePort.Lines` is an indexed property this plan cannot carry)	runtime	1	
+f10 refused: duplicate-identifier (`TDemoGagePort` already declares `GetLog`)	runtime	1	
+f12 refused: manual-edit (the heritage of `TDemoGagePort` is not on its declaration line)	runtime	1	
+f13 refused: no-iinterface (no ancestor of `TDemoGagePort` implements IInterface)	runtime	1	
+f14 refused: ref-counted (descends from `TInterfacedObject`, which counts references)	runtime	1	
+f15 refused: receiver-unknown (the static type of `GetOwner`)	runtime	1	
+f17 refused: with-member (`Free` is a method of the library ancestor `TObject`)	runtime	1	
+f18 refused: ancestry-unknown (the ancestry of `TDemoGagePort` stops at `TComponent`)	runtime	1	
+f19 refused: leaf-uses-cycle (`TDemoGageUnit`, the type of `TDemoGagePort.GageUnit`, is declared in `demogageport`)	runtime	1	
+f20 refused: type-unresolved (which unit declares `TNoSuchGauge`)	runtime	1	
+f21 refused: edge-still-used (still uses `DemoGagePort`: `LastGage`)	runtime	1	
+f22 refused: leaf-uses-cycle (`TDemoGageInfo.TKind`, the type of `TDemoGagePort.Kind`, is declared in `demogageport`)	runtime	1	
+f24 refused: exception-semantics (line 51 casts with `as TDemoGagePort` without an `is` guard)	runtime	1	
+f23 a nested member type declared OUTSIDE the cycle: cut, the leaf uses its owner unit DemoGageKinds (never `uses TDemoGageInfo`)	runtime+static	1	
+f25 control for f24: EInvalidCast handled, but every `as` follows its `is` guard -- still cut	runtime+static	1	
+f24h EInvalidCast handled, unguarded `as`: cut through AsDemoGagePortSurface	runtime+static	1	
+f16c1 (C1) the cast-unseen walk continues past the cycle ancestor: cut, no cast-unseen	runtime+static	1	
+f16c1 (C1) the receiver is cast through TComponent, never through TDemoGageBase (a class of the cycle)	runtime+static	1	
+f26 a dotted unit-qualified signature type `System.Classes.TStrings`: cut, the leaf uses System.Classes (never `uses System`)	runtime+static	1	
+f26n a dotted type the library does not declare: cut, the leaf uses System.Classes via the uses entry `Classes` (never `uses System`)	runtime+static	1	
+f27 a type of a dotted PROJECT unit `DemoGage.Kinds.TGageScale` (whole dotted prefix is a project stem): cut, the leaf uses DemoGage.Kinds (never `uses DemoGage`)	runtime+static	1	
+f28 an unresolvable dotted type `System.NoSuchUnit.TNoSuchGauge`: refused unresolved-qualified-type	runtime+static	1	
+f26x --library-db none, a parameter receiver: cut, the leaf uses System.Classes (never `uses System`)	runtime+static	1	
+f29 DCC_Namespace=MyCo: `MyCo.Classes.TNoSuchInClasses` (uses Classes) is the unit MyCo.Classes: cut, the leaf uses it	runtime+static	1	
+f29c control: the same without MyCo in DCC_Namespace is refused (MyCo is no unit scope)	runtime+static	1	
+f30 DCC_Namespace=MyCo: an unresolvable `MyCo.NoSuchUnit.TNoSuchGauge` refuses unresolved-qualified-type	runtime+static	1	
+a13 the demo plan names the exception change of `as` (EInvalidCast -> EIntfCastError)	runtime+static	1	
+i1 `--library-db none`: exit 0, the note says no library, no "reads class ancestry from" line	runtime+static	1	
+i2 and cycle 2 is refused, as without a library	runtime+static	1	
+i3 control: with a library given the note names it	runtime+static	1	
+g0 a fresh demo copy indexed	runtime+static	1	
+g1 with the stub library cycle 2 is refused, not cut (the library is what makes it mechanical)	runtime+static	1	
+h1 an explicit --library-db that does not exist: exit 2, ERROR	runtime+static	1	
+z1 the real library DBs are unchanged (size + mtime)	runtime+static	1	

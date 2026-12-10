@@ -1,0 +1,190 @@
+autotest__run_stage_stall_guard	S1 a standing counter, not armed: reason line, exit 0, same rows	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S2 a standing counter, armed: STALLED, exit 8, and --resolve-only restores the rows	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S3 NO FALSE KILL: a moving counter over the limit runs to exit 0	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S4 a standing counter, armed, RAM critical: LOW MEMORY, exit 9, at a quarter of the limit	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S5 NO FALSE KILL: a moving counter short of RAM says so and runs to exit 0	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S6 the flag is accepted and a short hold is not stopped	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_self_field_refs	index exits 0	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	refs has >=1 read row for client	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	client read row(s) are NOT on the field-declaration line	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	the read-side Self.client (rhs) is captured as exactly ONE read	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	the write-side Self.client (lhs) is captured as exactly ONE write	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	both Self.client use sites captured (2 sites, read + write)	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	refs has ZERO read rows for Method (non-Self access: other.Method)	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	refs has ZERO read rows for Prop (non-Self access: obj.Prop)	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_purity_emit	0. index exits 0	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26a. proven routine hover carries "Effect-free (proven)" exactly once	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26b. "Pure" is never emitted on any of the three	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26c. CONTROL a global write is NOT proven, so it has NO effect line	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26d. CONTROL its CALLER is not proven either (the verdict is interprocedural)	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	12a. hover JSON exposes effect_free / effect_summary / effect_witness	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	12b. proven: effect_free 1, empty summary, empty witness	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	29a. the managed block carries the new line in the fixed slot (last Phase 3 line)	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	29b. no <para>Pure</para> survives anywhere in the regenerated file	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	29c. CONTROL all three routines got a managed block	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	27a. the verdict was cleared on every facts row	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	27b. a NULL verdict prints no effect line (and no Pure)	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	27c. JSON effect_free is -1 ("not computed"), never 0 ("not proven")	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	index exits 0	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	pristine copy: the prop-types memos were cleared (the probe has rows to write)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	CxKit.TcxButton has property 'Align'	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Align type resolves to 'TAlign' (bridged across the alias break)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Align is NOT the FMX decoy 'TAlignLayout' (scope disambiguation)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Align is NOT 'unknown'	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	queried TcxButton.Align memoized ': TAlign'	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	intermediate TcxCustomButton.Align propagated	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	descendant TcxSpeedButton.Align propagated	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	SAFETY: TcxTypedButton.Align NOT overwritten	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	idempotent: TcxSpeedButton.Align unchanged on re-query	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	--no-write-back still resolves Align=TAlign	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	--no-write-back leaves the DB byte-identical (SHA-256 unchanged)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (probe is not blind)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: TPanel's ancestor row exists in type_ancestors	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' resolves into Vcl.WinControls, not FMX.WinControls (criteria 3+5)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' NEVER resolves into the FMX decoy (criterion 5)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: TLayout's ancestor row exists in type_ancestors	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout's ambiguous 'TCustomControl' resolves into FMX.WinControls, not Vcl.WinControls (criterion 5, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout's ambiguous 'TCustomControl' NEVER resolves into the Vcl decoy (criterion 5, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: Vcl.ExtCtrls.TPanel resolves as a class (root_type='TPanel')	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel.Kind is NOT the FMX decoy type 'TFmxKind' (criterion 5)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel.Kind resolves to VCL's 'TWinKind' (criterion 3: framework-prefix scope rule)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: FMX.Layouts.TLayout resolves as a class (root_type='TLayout')	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout.Kind is NOT the Vcl decoy type 'TWinKind' (criterion 5, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout.Kind resolves to FMX's 'TFmxKind' (criterion 3, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	SETUP the control DB really has no ref_types	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	SETUP the DB has ref_types rows	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdirect1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdirect1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T toutparam1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T toutparam1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinherited1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinherited1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdotted1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdotted1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcallrecv1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcallrecv1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tagree1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tagree1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecfield1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecfield1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tnamedarr1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tnamedarr1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T ttwovar1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T ttwovar1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tintf1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tintf1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecrecv1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecrecv1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinif1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinif1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcasefold1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcasefold1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity3 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity3 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tforward1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tforward1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cconst1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cconst1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbyval1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbyval1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdiffer1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdiffer1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chidden1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chidden1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chelper1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chelper1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chomonym1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chomonym1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnosuch1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnosuch1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cunknown1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cunknown1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cfieldcall1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cfieldcall1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cother1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cother1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cselfidx1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cselfidx1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cderef1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cderef1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cptridx1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cptridx1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cclsfield1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cclsfield1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnested1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnested1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C calso1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C calso1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbare1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbare1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdflt1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdflt1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	NOINDEX the rule is on (cbare1 reported)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	NOINDEX a trigger stays reported	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	LIVENESS overwrite-before-read and write-only-local fired	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	LIVENESS byte-equal with and without the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T * is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T * IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C * is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C * is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_reftype_refs	probe indexed (type_use rows present)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-REFFUNC type_use TRtParamA	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-REFFUNC type_use TRtResA	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-REFPROC type_use TRtParamB	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHFUNC type_use TRtParamC	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHFUNC type_use TRtResC	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-PLAINPROC type_use TRtParamD	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENRES type_use TFunc	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENRES type_use TRtGenE	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENPARAM type_use TProc	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENPARAM type_use TRtGenF	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-OPENARR type_use TRtOpenG	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-DEFAULT type_use TRtDefH	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRRES type_use TArray	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRRES type_use TRtArrI	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SETOF type_use TRtSetO	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARROF type_use TRtArrP	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-IDXARR type_use TRtIdxQ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-IDXARR type_use TRtElemQ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-CLASSOF type_use TRtClsR	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-NESTGEN type_use TRtGenS	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-NESTGEN type_use TRtArgS	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-FIELD type_use TRtFieldJ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHOPEN type_use TRtOpenK	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHDEF type_use TRtDefL	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHDEF type_use TRtResL	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-CONST type_use TRtConstM	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-VAR type_use TRtVarN	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-VAR type_use TRtVarResN	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	no parameter NAME is a type_use	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit returned a JSON array	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit keeps uRefTypeOnlyDefs (signature-only use)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	init probe indexed (rows present)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-UNTYPED ref RiA	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-TYPED ref RiB	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRAY ref RiC1	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRAY ref RiC2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-RECORD ref RiD	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-DEFVAL ref RiF	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-FREEDEF ref RiF	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ENUMVAL ref RiH	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-RESSTR ref RiS	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-VARINIT ref RiJ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SUBRANGE ref RiLo	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SUBRANGE ref RiHi	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRBOUND ref RiLo2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRBOUND ref RiHi2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ATTR ref RiAttr	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ATTR ref RiG	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-EXPR ref RiE	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SIZEOF ref TRiSz	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SET ref riK1	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SET ref riK2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	no declared name in an initializer line is a ref	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit (init) returned a JSON array	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit keeps uRefInitOnlyDefs (initializer-only use)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	* marker found	TDLT4fs15ReftypeRefsTest.T1S15ReftypeMarkerCheck	exe	check-for-check
+autotest__run_reftype_refs	* type_use *	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	* ref *	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check

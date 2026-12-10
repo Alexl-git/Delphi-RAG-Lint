@@ -1,0 +1,7 @@
+run_preprocess_compiler_version	PASS	PASS	agree (15/15)
+run_purity_stage	PASS	PASS	agree (55/55)
+run_scoped_resolve_additions	PASS	PASS	agree (9/9; runner copy with C:\TEMP redirected to S15\scr)
+run_scoped_resolve_equivalence	PASS	PASS	agree (5/5; same copy)
+run_scoped_resolve_eviction	PASS	PASS	agree (23/23; same copy)
+run_schema_unreadable_openers	PASS	PASS	agree (16/16)
+run_type_decl_shapes	PASS	PASS	agree (25/25)

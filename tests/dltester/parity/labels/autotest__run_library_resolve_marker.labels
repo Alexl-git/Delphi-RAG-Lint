@@ -1,0 +1,27 @@
+a: project DB built	static+runtime	1	
+a: the user is told the result is incomplete (library: PENDING)	static+runtime	1	
+a: marker state=pending	static+runtime	1	
+a: marker names a reason	static+runtime	1	
+a: external_target = 0 (edges are project-local)	static+runtime	1	
+g: no key -> no marker (ProjOff control)	static+runtime	1	
+b: still pending after a no-change run	static+runtime	1	
+b: since_unix unchanged	static+runtime	1	
+b: last_check_unix moved	static+runtime	1	
+b: notice printed again	static+runtime	1	
+c: info verdict = library-resolve-owed	static+runtime	1	
+c: info remedy names --resolve-only	static+runtime	1	
+c: info carries library_resolve.state = pending	static+runtime	1	
+c: find-callers prints the library-pending NOTE (INCOMPLETE)	static+runtime	1	
+c: sql --json carries index_notes[0].kind = library-pending	static+runtime	1	
+c: readers wrote nothing (size + mtime unchanged)	static+runtime	1	
+d: library index built	static+runtime	1	
+d: the calls pass RAN although no file changed	static+runtime	1	
+d: "library: bound" reported	static+runtime	1	
+d: marker state=bound	static+runtime	1	
+d: external_stores recorded	static+runtime	1	
+d: POSITIVE CONTROL external_target > 0	static+runtime	1	
+e: info verdict = current	static+runtime	1	
+e: find-callers prints no pending NOTE	static+runtime	1	
+e: sql --json has no index_notes	static+runtime	1	
+f: second run skips the calls pass	static+runtime	1	
+f: marker still bound, since_unix kept	static+runtime	1	

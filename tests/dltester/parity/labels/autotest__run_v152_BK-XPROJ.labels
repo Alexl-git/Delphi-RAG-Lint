@@ -1,0 +1,12 @@
+U1 alone: UsedOnlyByApp2 + UsedNowhere fire, UsedByApp1 silent	runtime+static	1	
+U2 copy mode: UsedOnlyByApp2 silent (App2 copy beside --db uses it)	runtime+static	1	
+U3 copy mode: UsedNowhere still fires	runtime+static	1	
+U4 _D-RAG + groupproj: UsedOnlyByApp2 silent, UsedNowhere fires	runtime+static	1	
+M1 alone: member-could-be-private fires WriteChunk + OnlyLocal	runtime+static	1	
+M2 copy mode: WriteChunk silent, OnlyLocal fires	runtime+static	1	
+M3 _D-RAG + groupproj: WriteChunk silent, OnlyLocal fires	runtime+static	1	
+U5 _D-RAG WITHOUT groupproj: UsedOnlyByApp2 fires again	runtime+static	1	
+B0 --lint-third-party: used-unit-not-resolvable reports UOut	runtime+static	1	
+B1 default --project run keeps used-unit-not-resolvable on UOut (outside the roots)	runtime+static	1	
+B2 no non-composition finding on UOut leaks (and --lint-third-party has some)	runtime+static	1	
+B3 the kept message names the project roots	runtime+static	1	

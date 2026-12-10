@@ -1,0 +1,5 @@
+# autotest__run_mcp_args_leak	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_mcp_args_leak.ps1.log
+warm-up: every call answered	static+runtime	1	
+every call answered	static+runtime	1	
+CONTROL: <*> calls with arguments {} grow private bytes < 8 MB	static+runtime	1	
+ASSERT: <*> calls with arguments	static+runtime	1	

@@ -1,0 +1,9 @@
+CONTROL: type_helpers is populated	static+runtime	1	
+HAZARD: W.Poke resolves to the helper method	static+runtime	1	
+HAZARD: and with confidence certain	static+runtime	1	
+HAZARD: X.Poke on an alias-typed receiver resolves	static+runtime	1	
+HAZARD: M.Describe on an enum-typed receiver resolves	static+runtime	1	
+the plain-record call does NOT bind the impostor Poke	static+runtime	1	
+the alias-typed call does NOT bind the impostor Poke	static+runtime	1	
+a non-helper method call still resolves	static+runtime	1	
+and still with confidence certain	static+runtime	1	

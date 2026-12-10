@@ -1,0 +1,13 @@
+C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: '*'	static	1	
+C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: ''	runtime	1	
+C2 -- library DB absent: *	static	1	SKIP-ARM needs -YadfDb and a missing library (the default run prints only the first C2 SKIP line)
+C2 positive control: a rename plan was produced	static	1	SKIP-ARM needs -YadfDb or -Reindex (the default run prints only the C2 SKIP line)
+C2 positive control: the plan decides edits	static	1	SKIP-ARM needs -YadfDb or -Reindex (the default run prints only the C2 SKIP line)
+C2 no [receiver-untyped] refusal (hard-cast receivers bound)	static	1	SKIP-ARM needs -YadfDb or -Reindex (the default run prints only the C2 SKIP line)
+C2 undecided: 0	static	1	SKIP-ARM needs -YadfDb or -Reindex (the default run prints only the C2 SKIP line)
+C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: '*'	static	1	
+C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: ''	runtime	1	
+C3 positive control: >= 8 Application read refs in Micronite2027.dpr (the 686 write-through row is the same site as its bound read) (got *)	static	1	SKIP-ARM needs -MicDb or -Reindex (the default run prints only the C3 SKIP line)
+C3 no Application ref left with symbol_id AND external_target NULL (got * unbound; min target '*')	static	1	SKIP-ARM needs -MicDb or -Reindex (the default run prints only the C3 SKIP line)
+C10 uT2LibUnit (in T2Lib uses) is not a dead-code candidate	static+runtime	1	
+C10 positive control: the orphan unit IS listed	static+runtime	1	

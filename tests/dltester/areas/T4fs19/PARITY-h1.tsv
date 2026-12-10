@@ -1,0 +1,151 @@
+autotest__run_v152_ATLA	catalog: reserved-word-identifier is ON	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	catalog: implicit-package-import is ON	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	catalog: no architecture-contract-content id (expansion of contract-unit-declares-class)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	catalog: no noreturn-returns id (parked: needs an extractor fact)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	contract glob: TOrderList (line 11) reported	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	contract glob: exception class and class reference not reported	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	contract glob: a non-matching glob stays silent	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	suffix unit + matching glob: reported once (got *)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	pattern
+autotest__run_v152_ATLA	suffix unit + matching glob: reported once (got 1)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	concrete instance of a pattern row
+autotest__run_v152_ATLA	implicit-package-import: AtlaB (line 5) reported from the parent-folder package	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	implicit-package-import: a unit outside contains is not checked	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v156_HB5	V1 ord-yes: the Randomize ref sits in the program block (no enclosing routine)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O1 Randomize; RunGame in the program block	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O2 RunGame; Randomize (twin of O1, statements swapped)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O3 if .. then Randomize; RunGame (twin of O1, conditional)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O4 Randomize in an initialization section, Random from the program block	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O5 Random runs from an EARLIER initialization (twin of O4)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O6 site: (the Randomize line) before call:RunGame	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O7 the same two events the other way round	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O8 site: of a line in an initialization section is placed by its section	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R1 LoadConfig; Application.Run	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R1b the answer names the preset and B = app-run:* with one site	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R2 Application.Run; LoadConfig (twin of R1, statements swapped)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R3 if .. then LoadConfig; Application.Run (twin of R1, conditional)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R4 before-app-run without --a -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R5 before-app-run with --b -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R6 a preset that names both events still refuses --a -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R7 the event app-run:<program> by name	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R8 app-run: of a program the index does not hold -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R9 a program without Application.Run: nothing to judge	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	V2 fs-yes: the index holds one UNRESOLVED write(-through) ref of FormatSettings	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F1 FormatSettings.X:= ..; FloatToStr	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F1b A = extwrite:FormatSettings, limit matched-by-name	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F2 nothing writes FormatSettings (twin of F1)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F3 the write is in another routine (twin of F1)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F4 extwrite: and an extcall: name list as plain events	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F4b the list is normalised: extcall:StrToFloat,FloatToStr	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F5 a list that leaves the one call out has no B site	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K1 no routine that performs A reaches B	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K1b answered by the pre-check: limit pre-check, 0 routine bodies solved	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K2 Boot calls SeedIt, then Roll (twin of K1): the pre-check must not refute	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K2b no pre-check limit on the twin	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	T1 --help lists the three presets and the new event kinds	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	I * indexes	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	pattern
+autotest__run_v156_HB5	BASE O1 the HB4 engine cannot order the program block: MAY	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	BASE R1 the HB4 engine does not know --preset before-app-run	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	BASE F1 the HB4 engine does not know --preset format-settings	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	BASE K1 the HB4 engine solves routine bodies for the unreachable case	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_SBOM1	setup: project fixture indexed	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	setup: library fixture indexed	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 exit 0	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 stdout parses as JSON	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 bomFormat CycloneDX	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 specVersion 1.6	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 serialNumber is urn:uuid	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 version 1	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata.timestamp is ISO 8601 UTC	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata.tools names drag-lint with a version	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata.component is the application	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 no version and no hash invented for the application	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 application units = AppMain, SbomApp, SharedUnit	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 lifecycle pre-build	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata says v1 / no MAP input	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata says the library index was read	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 compositions: incomplete	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 one component per unit group (6)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 required keys on every component (type, name, bom-ref, supplier.name)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: supplier from the catalogue	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: version 37.0 read from the path	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: System.FixRtl (bare FixRtl + unit scope) and the implicit System, SysInit	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: mixed evidence, path+unit-name attribution	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: licence by name	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D: present though the project never names it (transitive)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D: SPDX id + purl + path attribution	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D: no version claimed	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 sourceless cxFixSourceless attributed by NAME, said so	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 library root with no catalogue row: listed, "unknown supplier"	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 unknown root: both units, no version, no licence	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 unknown root: unitCount = 2	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 project-index unit outside the project, no row: unknown directory	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 unit with no source and no row: its own unknown component	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 dependencies: one entry per component + the application (7)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 application depends on what it names, not on Spring4D	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Acme -> Spring4D + RTL	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D -> RTL	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL depends on nothing	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 every dependency ref is a bom-ref of the document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 stderr names every component without a catalogue row	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA setup: both external references were replaced	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA: the document is valid against the vendored CycloneDX 1.6 schema	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA control: a document with another bomFormat is rejected	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA control: an unknown SPDX licence id is rejected (the inlined list is live)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 exit 0, parses	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 Spring4D is gone (nothing walked the library)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 AcmeGrid is a unit without source now	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 bare FixRtl stays unresolved, listed as unknown	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 the document says no library index was read	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 stderr NOTE: no library index	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 exit 0, parses	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 Acme row: supplier, fixed version, licence name	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 firstParty row folds proj\vendor into the application	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 without its row the RTL directory is unknown, not dropped	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 exit 0, parses	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 SHA-512 of the delivered file	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 the hashed file is named	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 application version as given	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 a missing --exe is a failure with no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 exit 0, file written	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 the canonical --output spelling works as --out does	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 UTF-8 without BOM	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 the file parses and carries the same components	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 stdout is one summary line, not the document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 --map x.map (SBOM-2: registered) with a file that does not exist: exit 1, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 --bsi (SBOM-2: registered) writes a document, exit 0	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 no --project: usage, exit 2	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 no index: exit 2, names the index command	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 a --library-db that does not exist: exit 1, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 a catalogue row with an unknown member: exit 1, named, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 a missing catalogue: exit 1, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P6 the project index is byte-identical after every run	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P7 github/bitbucket purls are lowercase (purl spec: type, namespace and name)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	Test-Json with -SchemaFile needs pwsh 7: required-key check only in this shell	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v165_doc_cache_per_db	PASS (2 tests)	TDLT4fs19V165DocCacheTest.T1S19V165DocCacheCheck	exe	exact
+autotest__run_v165_doc_cache_per_db	FAIL: DLTester1 did not build	TDLT4fs19V165DocCacheTest.T1S19V165DocCacheCheck	exe	exact
+autotest__run_v165_doc_cache_per_db	FAIL (exit *)	TDLT4fs19V165DocCacheTest.T1S19V165DocCacheCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	s1 sanity: the library run wrote read targets of every kind (*), type_use and call targets	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	s1 sanity: the library run wrote read targets of every kind (value, parenless-call, proc-value), type_use and call targets	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c1 no-library resolve pass keeps every library READ target (*)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c1 no-library resolve pass keeps every library READ target (11)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c2 no-library resolve pass keeps every type_use target (*)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c2 no-library resolve pass keeps every type_use target (2)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c3 no-library resolve pass keeps every call / member-access target (*)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c3 no-library resolve pass keeps every call / member-access target (22)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c4 stderr warns that the library bindings are kept	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	exact
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	p1 POSITIVE CONTROL: a DB never resolved against the library holds no read / type_use target	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	exact
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	p2 POSITIVE CONTROL: a resolve pass WITH a library that declares none of the names clears them (the c1/c2 comparison reports * + * lost)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	p2 POSITIVE CONTROL: a resolve pass WITH a library that declares none of the names clears them (the c1/c2 comparison reports 11 + 2 lost)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_vscode_extension_installed_guard	RED: profile entry pointing at a deleted 1.6.0 folder is reported	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	GREEN: every profile at the current version passes	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	existing folder of an OLD version still FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	positive control: current-version vsix missing (an old one present) FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	SKIP: dist\ holding no vsix at all is not a failure	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	positive control: a vsix exists but the profile is not on it still FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 RED: a 1.49 private engine copy against a 1.50 deployed engine FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 GREEN: the NEWEST copy at the deployed version passes (older dir ignored)	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 profile copies are checked too: stale DL-profile copy FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 positive control: an unrunnable deployed engine FAILs (never vacuous)	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	[SKIP] VS Code user dir not found (*) -- VS Code is not installed here	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	pattern
+autotest__run_vscode_extension_installed_guard	[SKIP] no built vsix in * -- nothing to be installed	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	pattern
+autotest__run_vscode_extension_installed_guard	dist vsix for * exists and every profile holds drag-lint * in an existing folder	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	pattern
+autotest__run_vscode_extension_installed_guard	every private engine copy runs the deployed engine's version	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact

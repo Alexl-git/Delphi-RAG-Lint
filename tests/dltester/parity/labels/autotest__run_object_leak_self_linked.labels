@@ -1,0 +1,3 @@
+self-linked tree cursor is NOT reported	static+runtime	1	
+a genuine leak IS still reported	static+runtime	1	
+a var passed as a constructor ARG is treated as transferred	static+runtime	1	

@@ -1,0 +1,6 @@
+a call made INSIDE a nested routine is recorded	static+runtime	1	
+a call to the nested routine itself is still recorded	static+runtime	1	
+an export nobody calls has no refs	static+runtime	1	
+find-callers resolves the nested call site	static+runtime	1	
+the nested-called export is NOT called dead	static+runtime	1	
+a genuinely uncalled export IS still reported	static+runtime	1	

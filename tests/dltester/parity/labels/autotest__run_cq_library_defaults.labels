@@ -1,0 +1,17 @@
+SANITY: indexed library-Fixture.sqlite	runtime	1	
+SANITY: indexed stdlib.sqlite	runtime	1	
+A1 project DB named library-*.sqlite (no section): project-rules pass runs	static	1	
+A1b same: circular-uses is reported	runtime+static	1	
+A2 CONTROL: a manifest library section db (no library- prefix): no project-rules pass	runtime+static	1	
+A2b CONTROL: same: no circular-uses finding	runtime+static	1	
+A2c CONTROL: same: the store still serves the per-file checkers	runtime+static	1	
+SANITY A3: both TEdit rows exist	runtime+static	1	
+A3 manifest names library-Pair as a library: the VCL project context puts Vcl.StdCtrls.TEdit first	runtime+static	1	
+A3b CONTROL: a library-*.sqlite no section names is a project DB: two project DBs give no single context (SQL order, FMX first)	static	1	
+SANITY B: library indexed	runtime+static	1	
+SANITY B: project indexed	runtime+static	1	
+SANITY B: explicit --library-db yields fixes	runtime+static	1	
+B1 default (no --library-db): NOTE names the manifest library db	runtime+static	1	
+B2 default plan has the same fixes as the explicit --library-db plan	runtime+static	1	
+B3 CONTROL: --library-db none refuses the library class cast (fewer fixes)	runtime+static	1	
+SANITY: indexed *	static	2	

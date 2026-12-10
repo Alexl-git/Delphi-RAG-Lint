@@ -1,0 +1,20 @@
+index exits 0	runtime+static	1	
+precondition: TShadowMid owns exactly 2 class rows	runtime+static	1	
+precondition: exactly ONE of them is a stub by the engine's own predicate	runtime+static	1	
+precondition: the stub owns NO type_ancestors rows (so a walk started there is empty)	runtime+static	1	
+de-vacuator: under (qualified_name, id) ALONE the STUB would be first	runtime+static	1	
+precondition: TShadowOnly owns exactly 1 row, and it is a stub	runtime+static	1	
+precondition: TShadowTwin owns 2 class rows and NEITHER is a stub (the TSizeConstraints shape)	runtime+static	1	
+CASE A: exit 0	runtime+static	1	
+CASE A: query ancestors --name TShadowMid lists TShadowRoot	runtime+static	1	
+CASE A: the text form is not (none)	runtime+static	1	
+A2: TShadowMid --of TShadowRoot is True (unaffected pre-fix; iterates ALL candidates)	runtime+static	1	
+A2: ...and the list verb names the same ancestor (this is the half that was RED)	runtime+static	1	
+P1: TShadowLeaf reaches TShadowMid	runtime+static	1	
+P1: TShadowLeaf reaches TShadowRoot (index-time step 1b already drops stubs)	runtime+static	1	
+P2: exit 0	runtime+static	1	
+P2: TShadowTwin lists TShadowRoot (duplicate REAL rows are not the defect)	runtime+static	1	
+N1: exit 0 (the stub IS still a class-kind symbol; the name is found)	runtime+static	1	
+N1: (none) -- no ancestors invented from some other class	runtime+static	1	
+N1: json ancestors list is empty	runtime+static	1	
+N2: an unknown name still exits 1 (type not found)	runtime+static	1	

@@ -1,0 +1,22 @@
+A0 restore the fixture repository	static+runtime	1	
+A1 no --out = exit 2	static+runtime	1	
+A1b the canonical --output spelling works as --out does	static+runtime	1	
+A2 run exits 0, 2 written	static+runtime	1	
+A3 note: no project index	static+runtime	1	
+A4 pages: CUSTOMER.md and ORDERS.md	static+runtime	1	
+A5 caption heading, anchor and entity	static+runtime	1	
+A6 CRLF only (no bare LF)	static+runtime	1	
+A7 dl:wiki block with TABLE.FIELD alias	static+runtime	1	
+A8 fields sorted: CITY before ID before NAME	static+runtime	1	
+A9 summary prose printed	static+runtime	1	
+B1 second run: 0 written, 2 unchanged	static+runtime	1	
+B2 --per-field: CUSTOMER.CITY.md exists, table page links it	static+runtime	1	
+B3 --per-field: table page has no field section (positive control: default page has)	static+runtime	1	
+B4 --table narrows to ORDERS.md only	static+runtime	1	
+B5 --dry-run writes nothing, reports 2	static+runtime	1	
+C1 stale generated page listed, never deleted	static+runtime	1	
+C2 hand-written page and live pages are not stale (positive control: C1)	static+runtime	1	
+D1 shown / edited / code / by-name sections	static+runtime	1	
+D2 also shown as (project text) and older-copy note	static+runtime	1	
+D3 no project sections without --db (positive control: D1)	static+runtime	1	
+D4 file names only, no folder	static+runtime	1	

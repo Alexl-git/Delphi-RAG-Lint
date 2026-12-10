@@ -1,0 +1,5 @@
+N1 RG_149.pas (named arguments) parses	static+runtime	1	
+N2 used-before-assignment ignores named-argument labels	static+runtime	1	
+N3 used-before-assignment still fires on a real read (positive control)	static+runtime	1	
+N4 named-argument VALUE lTmp is a read ref	static+runtime	1	
+N4 named-argument LABEL Format/FileName is no ref	static+runtime	1	

@@ -1,0 +1,21 @@
+run_v152_HOVERCAP.ps1 -> DLT.T4fs6.V152Hovercap   35 tests, 1:1 (a SCRATCH COPY of the drag-lint project index via TT4fDb.ScratchCopy from DLTESTER_HOVERCAP_DB, else src\cli\_D-RAG\drag-lint.sqlite; SKIP-by-data when neither exists; the -BaseExe arm of V1b runs when DLTESTER_BASE_EXE names an engine)
+run_v152_N3WIDE.ps1 -> DLT.T4fs6.V152N3wide   14 tests, 1:1 (one scripted lsp session at three widths against three CLI `usages --format json` calls)
+run_v152_VSFIX_codeaction.ps1 -> DLT.T4fs6.V152VsfixCodeaction   25 tests (scripted lsp sessions; the per-menu-item `command is declared` checks are one id per current menu command)
+run_v152_VSRESTART_plannedstop.ps1 -> DLT.T4fs6.V152VsrestartPlannedstop   6 tests, 1:1 (node arms run the real node.exe; DTEST-PARITY TC)
+run_v165_LSPB_vscode_hold.ps1 -> DLT.T4fs6.V165LspbVscodeHold   12 tests, 1:1 (presence + one `<name>.test.js passes` per test file under real node.exe; DTEST-PARITY TC)
+run_v165_LSPB_vsix_pack.ps1 -> DLT.T4fs6.V165LspbVsixPack   7 tests, 1:1 (real node scripts\package.js + npm ci in a scratch copy, zip checked with TZipFile; DTEST-PARITY TC)
+run_vscode_extension_contract.ps1 -> DLT.T4fs6.VscodeExtensionContract   24 tests, 1:1 (the four lib\serverargs.js buildArgs checks run under real node -e; DTEST-PARITY TC)
+run_control_channel_guard.ps1 -> DLT.T4fs6.ControlChannelGuard + DLT.T4fs6.ControlWide   check-for-check, 103 tests (V L N T U G D K S B F1 F2 H H-S H-P W W-P ST; W / W-P / ST are index and lint-all stand-down with exit code 4, build\stage-engine.ps1 run under real pwsh, the installer script text; DTEST-PARITY TC2)
+run_lsp_proxy_bits_guard.ps1 -> DLT.T4fs6.LspProxyBitsGuard   check-for-check, 15 tests (cases A / A2 / B / C; B and C spawn the real Studio bin\DelphiLSP.exe and bin64 via the proxy; guard body TS6Play.BitsGuard in DLT.T4fs6.ProxyPlay; DTEST-PARITY TC2)
+run_lsp_watch_pascal_guard.ps1 -> DLT.T4fs6.LspWatchPascalGuard   6 tests, 1:1 (one LIVE lsp session; the fixture is rewritten between messages)
+run_mcp_args_leak.ps1 -> DLT.T4fs6.McpArgsLeak   4 tests, 1:1 (live serve, 150000 calls per batch in chunks of 16 with every reply read; private bytes of the child by GetProcessMemoryInfo)
+run_mcp_closed_pipe_guard.ps1 -> DLT.T4fs6.McpClosedPipeGuard   4 tests, 1:1
+run_mcp_rename_atomic_probe.ps1 -> DLT.T4fs6.McpRenameAtomicProbe   5 tests, 1:1
+run_v152_ASYNC_hover.ps1 -> DLT.T4fs6.V152AsyncHover   23 tests, 1:1 (live lsp session with an arrival clock; W1-W4 are static pins of the plugin / server sources)
+run_v152_BK-VSHOVER.ps1 -> DLT.T4fs6.V152BkVshover   31 tests, 1:1 (R1 / N1 / E1 run the real node.exe and the engine `rules disable`; DTEST-PARITY TC)
+run_cli141_followups.ps1 -> DLT.T4fs6.Cli141Followups   16 tests, 1:1
+run_init_verb.ps1 -> DLT.T4fs6.InitVerb   16 tests, 1:1 (the engine copied into a scratch install; the real client files are only fingerprinted)
+run_mcp_answers.ps1 -> DLT.T4fs6.McpAnswers   26 tests, 1:1 (the M4 schema_version byte patch is ported; no python)
+
+run_lsp_proxy_byte_identity_guard.ps1 -> DLT.T4fs6.LspProxyByteIdentityGuard   check-for-check, 11 tests (real bin64\DelphiLSP.exe played directly twice and through lsp --proxy; guard body TS6Play.IdentityGuard; DTEST-PARITY TC2)
+run_v1523_PROXY_child_killed.ps1 -> DLT.T4fs6.ProxyChildKilled   check-for-check, 11 tests (case A kills the real DelphiLSP child with TerminateProcess -1; case B runs the bits and identity guard bodies in-process beside a foreign decoy DelphiLSP; DTEST-PARITY TC2)

@@ -1,0 +1,13 @@
+schema --format json is ONE valid object	static+runtime	1	
+refs.kind enumerates its vocabulary	static+runtime	1	
+refs.kind still declares all five verified core values	static+runtime	1	
+symbols.section enumerates its vocabulary	static+runtime	1	
+symbols.section keeps the EMPTY value (it is real, not a mistake)	static+runtime	1	
+symbols.parent_id says it is never NULL	static+runtime	1	
+call_edges.confidence enumerates ambiguous/certain	static+runtime	1	
+negative control: an undocumented column carries NO description	static+runtime	1	
+the schema document actually declares closed vocabularies	static+runtime	1	
+*.*: name is identifier-shaped	static	8	SKIP-ARM only printed (as a FAIL) when a table or column name is not identifier-shaped
+*.*: SELECT DISTINCT ran	static	8	SKIP-ARM only printed (as a FAIL) when the sql scan exits non-zero or is not JSON
+*.*: the DISTINCT scan was not truncated	static+runtime	8	
+*.*: the data holds NO value the document omits	static+runtime	8	

@@ -1,0 +1,74 @@
+setup: project fixture indexed	static+runtime	1	
+setup: library fixture indexed	static+runtime	1	
+1 exit 0	static+runtime	1	
+1 stdout parses as JSON	static+runtime	1	
+1 bomFormat CycloneDX	static+runtime	1	
+1 specVersion 1.6	static+runtime	1	
+1 serialNumber is urn:uuid	static+runtime	1	
+1 version 1	static+runtime	1	
+1 metadata.timestamp is ISO 8601 UTC	static+runtime	1	
+1 metadata.tools names drag-lint with a version	static+runtime	1	
+1 metadata.component is the application	static+runtime	1	
+1 no version and no hash invented for the application	static+runtime	1	
+1 application units = AppMain, SbomApp, SharedUnit	static+runtime	1	
+1 lifecycle pre-build	static+runtime	1	
+1 metadata says v1 / no MAP input	static+runtime	1	
+1 metadata says the library index was read	static+runtime	1	
+1 compositions: incomplete	static+runtime	1	
+1 one component per unit group (6)	static+runtime	1	
+1 required keys on every component (type, name, bom-ref, supplier.name)	static+runtime	1	
+1 RTL: supplier from the catalogue	static+runtime	1	
+1 RTL: version 37.0 read from the path	static+runtime	1	
+1 RTL: System.FixRtl (bare FixRtl + unit scope) and the implicit System, SysInit	static+runtime	1	
+1 RTL: mixed evidence, path+unit-name attribution	static+runtime	1	
+1 RTL: licence by name	static+runtime	1	
+1 Spring4D: present though the project never names it (transitive)	static+runtime	1	
+1 Spring4D: SPDX id + purl + path attribution	static+runtime	1	
+1 Spring4D: no version claimed	static+runtime	1	
+1 sourceless cxFixSourceless attributed by NAME, said so	static+runtime	1	
+1 library root with no catalogue row: listed, "unknown supplier"	static+runtime	1	
+1 unknown root: both units, no version, no licence	static+runtime	1	
+1 unknown root: unitCount = 2	static+runtime	1	
+1 project-index unit outside the project, no row: unknown directory	static+runtime	1	
+1 unit with no source and no row: its own unknown component	static+runtime	1	
+1 dependencies: one entry per component + the application (7)	static+runtime	1	
+1 application depends on what it names, not on Spring4D	static+runtime	1	
+1 Acme -> Spring4D + RTL	static+runtime	1	
+1 Spring4D -> RTL	static+runtime	1	
+1 RTL depends on nothing	static+runtime	1	
+1 every dependency ref is a bom-ref of the document	static+runtime	1	
+1 stderr names every component without a catalogue row	static+runtime	1	
+1 SCHEMA setup: both external references were replaced	static+runtime	1	
+1 SCHEMA: the document is valid against the vendored CycloneDX 1.6 schema	static+runtime	1	
+1 SCHEMA control: a document with another bomFormat is rejected	static+runtime	1	
+1 SCHEMA control: an unknown SPDX licence id is rejected (the inlined list is live)	static+runtime	1	
+P1 exit 0, parses	static+runtime	1	
+P1 Spring4D is gone (nothing walked the library)	static+runtime	1	
+P1 AcmeGrid is a unit without source now	static+runtime	1	
+P1 bare FixRtl stays unresolved, listed as unknown	static+runtime	1	
+P1 the document says no library index was read	static+runtime	1	
+P1 stderr NOTE: no library index	static+runtime	1	
+P2 exit 0, parses	static+runtime	1	
+P2 Acme row: supplier, fixed version, licence name	static+runtime	1	
+P2 firstParty row folds proj\vendor into the application	static+runtime	1	
+P2 without its row the RTL directory is unknown, not dropped	static+runtime	1	
+P3 exit 0, parses	static+runtime	1	
+P3 SHA-512 of the delivered file	static+runtime	1	
+P3 the hashed file is named	static+runtime	1	
+P3 application version as given	static+runtime	1	
+P3 a missing --exe is a failure with no document	static+runtime	1	
+P4 exit 0, file written	static+runtime	1	
+P4 the canonical --output spelling works as --out does	static+runtime	1	
+P4 UTF-8 without BOM	static+runtime	1	
+P4 the file parses and carries the same components	static+runtime	1	
+P4 stdout is one summary line, not the document	static+runtime	1	
+P5 --map x.map (SBOM-2: registered) with a file that does not exist: exit 1, no document	static+runtime	1	
+P5 --bsi (SBOM-2: registered) writes a document, exit 0	static+runtime	1	
+P5 no --project: usage, exit 2	static+runtime	1	
+P5 no index: exit 2, names the index command	static+runtime	1	
+P5 a --library-db that does not exist: exit 1, no document	static+runtime	1	
+P5 a catalogue row with an unknown member: exit 1, named, no document	static+runtime	1	
+P5 a missing catalogue: exit 1, no document	static+runtime	1	
+P6 the project index is byte-identical after every run	static+runtime	1	
+P7 github/bitbucket purls are lowercase (purl spec: type, namespace and name)	static+runtime	1	
+Test-Json with -SchemaFile needs pwsh 7: required-key check only in this shell	static	1	SKIP-ARM printed only under Windows PowerShell 5 (no Test-Json -SchemaFile); the twin always validates with its native draft-07 validator

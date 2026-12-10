@@ -32,6 +32,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
@@ -83,8 +84,8 @@ const
 
 function Eng(pFx: TC4Fx; const pTmp: string; const pArgs: array of string; pGated: Boolean = False): TDLProcResult;  // dl:ok boolean-flag-parameter@8ef8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
-  var OldTemp: string:= GetEnvironmentVariable('TEMP');
-  var OldTmp: string:= GetEnvironmentVariable('TMP');
+  var OldTemp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');  // the run's redirected TEMP = TMP
+  var OldTmp: string:= OldTemp;
   SetEnvironmentVariable('TEMP', PChar(pTmp));
   SetEnvironmentVariable('TMP', PChar(pTmp));
   try

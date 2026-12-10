@@ -1,0 +1,11 @@
+fixture indexed	static+runtime	1	
+fires *	static	3	
+* silent elsewhere (* FIRE line(s))	static	2	
+* has firing controls (positive control)	static	2	
+fires uFpf3Oracle.pas:69 prefer-case	runtime	1	
+fires uFpf3Oracle.pas:75 prefer-case	runtime	1	
+fires uFpf3Oracle.pas:45 inherited-order	runtime	1	
+prefer-case silent elsewhere (2 FIRE line(s))	runtime	1	
+prefer-case has firing controls (positive control)	runtime	1	
+inherited-order silent elsewhere (1 FIRE line(s))	runtime	1	
+inherited-order has firing controls (positive control)	runtime	1	

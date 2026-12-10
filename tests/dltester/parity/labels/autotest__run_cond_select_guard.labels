@@ -1,0 +1,8 @@
+I1 planted engine folder built without the source manifest	static+runtime	1	
+G1 the guard names the planted outDir, the section db and the include	static+runtime	1	
+G2 run_cond_select.ps1 REFUSES the planted engine: exit 2, says REFUSED and names the planted db	static+runtime	1	
+G3 it refused before anything ran: no run folder, no planted DB, no outDir	static+runtime	1	
+C1 no manifest beside the engine (none resolved): nothing to refuse	static+runtime	1	
+C2 a manifest whose every path lies inside the run folder: nothing to refuse	static+runtime	1	
+C3 DRAGLINT_MANIFEST naming the planted manifest (none beside the exe): the guard follows the engine and refuses	static+runtime	1	
+C4 the same engine folder with no manifest: run_cond_select.ps1 is NOT refused and runs to its summary line	static+runtime	1	

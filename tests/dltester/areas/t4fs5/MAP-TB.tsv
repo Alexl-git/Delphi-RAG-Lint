@@ -1,0 +1,578 @@
+runner_key	label	Fixture.Test	mode	note
+run_lsp_library_margin_guard.ps1	SANITY: fixture indexed into *	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	pattern
+run_lsp_library_margin_guard.ps1	SANITY: the library-named store serves the file (store=True, fid>0)	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B1  library-named store: lint does not run the type-aware checker	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B1b library-named store: no float-equality-comparison finding	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B2  CONTROL: a project-named store runs the type-aware checker	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B2b CONTROL: a project-named store reports float-equality-comparison	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	SANITY: the stub child compiled (csc + FullRulesChildStub.cs)	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B3b library store: no fallback to the subset	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B4  CONTROL: project store: the same child hits the 8 s budget and falls back	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_margin_guard.ps1	B4b no orphan stub left behind	TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck	exe	exact
+run_lsp_library_private_outdir.ps1	built fixture indexes	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_library_private_outdir.ps1	a: no library answer	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_library_private_outdir.ps1	a: no fallback notice	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_library_private_outdir.ps1	a: stderr names the ignored library	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_library_private_outdir.ps1	b: hover resolves from the defaults library	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_library_private_outdir.ps1	b: fallback notice	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_library_private_outdir.ps1	c: hover resolves from the defaults library	TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	built the fixture index	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	located both probe lines	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	PREMISE: the identifier is absent from the disk line	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	PREMISE: the disk line contains no dot at all	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	disk-backed hover resolves AlreadySavedMethod	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	unsynced buffer position yields nothing	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	hover returns content for the unsaved symbol	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	names TLiveThing.Assign	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	shows the real parameter ASource	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	completion returns items at the unsaved dot	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	offers Assign	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	offers AlreadySavedMethod	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	offers LiveField	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	closed document falls back to disk (null again)	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	capabilities carry textDocumentSync	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	textDocumentSync is Full (1)	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_live_buffer_guard.ps1	disk file still holds the dotless line	TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck	exe	exact
+run_lsp_loose_open_scaling_guard.ps1	CONTROL (*): pchar-arithmetic fires on the one PChar step, after the long block	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	pattern
+run_lsp_loose_open_scaling_guard.ps1	CONTROL (*): no pchar-arithmetic on the Integer steps	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	substring
+run_lsp_loose_open_scaling_guard.ps1	CONTROL (*): semanticTokens returns tokens	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	pattern
+run_lsp_loose_open_scaling_guard.ps1	the *-line open finished (not killed after * ms)	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	pattern
+run_lsp_loose_open_scaling_guard.ps1	4x the lines costs under * x the CPU (near-linear)	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	pattern
+run_lsp_loose_open_scaling_guard.ps1	the *-line open uses under * ms CPU	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	pattern
+run_lsp_loose_open_scaling_guard.ps1	CONTROL: duplicate-code still streams an over-cap family (450 distinct copies -> 449 findings)	TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	implementation-only use: exactly one quickfix	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	action title names the unit	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	edit creates the IMPLEMENTATION uses clause	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	edit is 7-bit ASCII + CRLF	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	interface type use: exactly one quickfix	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	edit extends the INTERFACE uses clause	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	interface edit lands before the implementation keyword	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	POSITIVE CONTROL: unit already used -> no action	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	initialize advertises quickfix + both on-save kinds	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	S1 single resolution -> exactly one source.addMissingImports	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	S1 source edit equals the quickfix edit	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	S1 source action carries its diagnostic	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	S1 POSITIVE CONTROL: unit already used -> no source action	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	P0 POSITIVE CONTROL: the ambiguous finding is published (names uCsLog2)	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	P0 POSITIVE CONTROL: the codeAction request was answered	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_missing_uses_code_action_guard.ps1	S2 ambiguous resolution -> ZERO source.* actions	TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck	exe	exact
+run_lsp_preprocess_guard.ps1	lint --no-preprocess reports parser-error on the alternative bodies	TDLT4fs4LspPreprocessGuardTest.T1LspPreprocessGuardCheck	exe	exact
+run_lsp_preprocess_guard.ps1	lint (preprocessed) reports none	TDLT4fs4LspPreprocessGuardTest.T1LspPreprocessGuardCheck	exe	exact
+run_lsp_preprocess_guard.ps1	* : parser-error count	TDLT4fs4LspPreprocessGuardTest.T1LspPreprocessGuardCheck	exe	substring
+run_lsp_preprocess_guard.ps1	* : parity with lint --json	TDLT4fs4LspPreprocessGuardTest.T1LspPreprocessGuardCheck	exe	pattern
+run_lsp_preprocess_guard.ps1	with-statement published on line 26	TDLT4fs4LspPreprocessGuardTest.T1LspPreprocessGuardCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	nil-comparison is NOT published by default	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	CONTROL: the default-ON finding in the same file IS still published	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	CLI `lint` also hides nil-comparison by default (this is the parity being enforced)	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	CONTROL: `--rule nil-comparison` still reports it on the CLI	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	CONTROL: drag-lint-lint.json "enabled":["nil-comparison"] republishes it	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	CONTROL: the opt-in run still carries the default-ON finding too	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	BUILTIN_RULES_OFF_BY_DEFAULT is declared in the rule catalog	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	the LSP consumes it	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	the CLI consumes it	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	no literal rule id is appended to DefDisabled anywhere in the CLI	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	the CLI verbs loop over the shared constants instead (scan is not vacuous)	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	the constant parsed out of the catalog source is non-empty	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	every id in the constant is present in the catalogue (not a typo)	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	none of them is advertised as default_enabled=true	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_publish_respects_defaults.ps1	the LSP no longer passes a literal False for default-disabled	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	exact
+run_lsp_reader_guard.ps1	V1 fixture index exits 0	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	V2 fixture has NO pending -wal	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	V3 fixture is WAL (header byte 18 = 2)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	V4 fixture is POPULATED (files rows > 0), not merely present	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C1 hover answers from the project DB (a reader still reads)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C1 file byte-identical after the session	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C1 no -wal left behind	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C1 header still WAL	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C1 stderr reports no open failure	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C2 precondition: header byte 18 = 1 (rollback journal)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C2 hover still answers	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C2 header STILL 1 -- the reader did not rewrite the journal mode	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C2 file byte-identical	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 precondition: v12 fixture created, POPULATED (one files row)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 stderr REFUSES the stale DB by name	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 stderr says a reader does not migrate	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 the stale DB is byte-identical (NOT migrated by the editor)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 the stale DB still says schema 12	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 the CURRENT DB behind it is still served (hover answers)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	C3 the current DB is byte-identical too	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	PC index on the v12 file exits 0 (it migrates, as a writer should)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	PC md5 CHANGED -- so byte-identity above is a real assertion	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S0 POSITIVE CONTROL: the scan attributes a .Migrate planted in the constructor	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S0a PLANT: a .Migrate inside /// doc-comment, { } (multi-line), (* *), // and a string literal is NOT a site	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S0b PLANT: a routine header quoted inside a { } comment does not move the attribution	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S0c CONTROL: under the OLD raw-line scan the same plant moves the attribution to the quoted header (S0b is capable of failing)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S1 the scan found .Migrate sites at all (the ephemeral store still migrates its own %TEMP% db)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S2 no .Migrate outside BuildEphemeralStore (the --db loop does not migrate)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S3 found the --db constructor	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_reader_guard.ps1	S4 the --db constructor opens each store READ-ONLY (OpenReaderStore(Path) -> Create(APath, ...True))	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P1 POSITIVE CONTROL: lint reports uDead as unused	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P1 fresh index, buffer = disk -> exactly one source.removeUnusedImports	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P1 gate line on stderr: buffer=True fresh=True	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P1 the edit removes uDead and keeps uOther	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P1 POSITIVE CONTROL: lint --fix changed the file	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P1 applied edit equals lint --fix output byte for byte	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P2 light bulb (no only) -> no source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P2 light bulb offers the Remove unused unit quickfix	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	P2 quickfix makes the same text	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N1 fixture: the buffer differs from disk	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N1 buffer newer than index (DeadProc just typed) -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N1 POSITIVE CONTROL: the quickfix is still offered	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N1 gate line: buffer=False	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N2 stale index (sibling touched) -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N2 POSITIVE CONTROL: the quickfix is still offered	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N2 gate line: buffer=True fresh=False	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N3 POSITIVE CONTROL: uDead is still reported, at INFO severity (L-RULE 734663bb)	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N3 no warning-level finding for the init-section unit	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N3 initialization section -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N3 POSITIVE CONTROL: the gate was open (so only the exclusion stopped it)	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N4 POSITIVE CONTROL: lint reports uDead inside the {$IFNDEF}	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N4 {$ directive in the uses clause -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N4 POSITIVE CONTROL: the quickfix is still offered	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N4 gate line: directive=True	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N5 uWidgets (used by the .dfm only) is not reported	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N5 POSITIVE CONTROL: uDeadImport in the same clause IS reported	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N5 POSITIVE CONTROL: one source action (for uDeadImport)	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_remove_unused_imports_code_action_guard.ps1	N5 the source action keeps uWidgets and drops uDeadImport	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	fixture indexed	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	initialize advertises renameProvider.prepareProvider	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	the methods answered (not -32601)	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	prepareRename on whitespace answers null	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	prepareRename on Compute: placeholder Compute	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	prepareRename range is the Compute token	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename to * is not an error	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	pattern
+run_lsp_rename_guard.ps1	rename to ${nn}: one uri, the fixture	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	substring
+run_lsp_rename_guard.ps1	rename to ${nn}: 5 TextEdits (= CLI rename --json count *)	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	substring
+run_lsp_rename_guard.ps1	rename to ${nn}: every newText is *	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	substring
+run_lsp_rename_guard.ps1	rename to ${nn}: every range is one line, length 7	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	substring
+run_lsp_rename_guard.ps1	rename to ${nn}: positions = decl name token, 3 calls, impl header	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	substring
+run_lsp_rename_guard.ps1	rename of a zero-ref field: exactly 1 edit at its declaration	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename to begin: error -32803 naming reserved	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename to an existing sibling (Init): error -32803	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename to a non-identifier (1bad): error -32803	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename on whitespace: error -32803	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename with a non-object textDocument/position or none: error -32602 (id *)	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	pattern
+run_lsp_rename_guard.ps1	prepareRename with malformed params answers null	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	applying the edits back-to-front yields the fixture with Compute renamed to Calc	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	server wrote nothing: fixture bytes unchanged	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	server wrote nothing: no .bak file	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename after the declaration moved sideways on disk: refused -32803 "out of date"	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	rename after a ref moved on disk: refused -32803 "out of date"	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	S7: rename succeeds when a non-ASCII char precedes the name on a call line	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	S7: the call-line edit is at the UTF-16 column of Foo	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	S7: prepareRename with the cursor on the last letter after non-ASCII chars answers the Foo token	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_rename_guard.ps1	S7: rename with the cursor on the last letter after non-ASCII chars succeeds	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	fixture indexed	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	initialize advertises semanticTokensProvider.full = true	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	legend.tokenTypes in the exact order	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	legend.tokenModifiers = [declaration]	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	the method is answered (not -32601)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	data is a multiple of 5 and non-empty	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	every delta is non-negative	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	no two tokens overlap	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	keyword token at (0,0) len 4 (unit)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	comment token on the comment line	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	string token of len 5 at the literal	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	number token of len 2 at 42	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	class token at TThing with the declaration bit	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	method token at Thrice in the class declaration	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	multi-line comment split per line (2 tokens, full line widths)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	S5: the declared name AFTER a multi-line comment continuation gets its declaration token (not the word in the comment)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	unknown file answers {data: []} (not an error)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	CONTROL: the 20k-line request returns tokens	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	exact
+run_lsp_semantic_tokens_guard.ps1	the 20k-line request finishes under * ms	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	pattern
+run_lsp_semantic_tokens_lone_cr_guard.ps1	fixture holds lone CRs (bytes)	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	exact
+run_lsp_semantic_tokens_lone_cr_guard.ps1	CRLF control: tokens are produced	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	exact
+run_lsp_semantic_tokens_lone_cr_guard.ps1	CRLF control: begin keyword on line 6	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	exact
+run_lsp_semantic_tokens_lone_cr_guard.ps1	lone-CR file: begin keyword on line 6	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	exact
+run_lsp_semantic_tokens_lone_cr_guard.ps1	lone-CR file: token list identical to the CRLF file	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	found the Run implementation	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	every Writeln in Run is ErrOutput or allow-listed	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	the allow-listed write still exists (scan is not vacuous)	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	the FATAL catch-all writes to ErrOutput	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	the unknown-command branch writes to ErrOutput	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	exit code is still 3 (behaviour unchanged, only the channel moved)	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	STDOUT is empty -- nothing was injected into the JSON-RPC stream	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	STDERR carries the FATAL, so the client channel can show it	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	a fatal breadcrumb was appended beside the exe	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_stdout_hygiene.ps1	the breadcrumb names the command and the exception	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	SETUP: fixture index built	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	DEF (PC): is-not-operator published at 37	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	INIT: 10.3 drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	INIT (PC): 13 keeps is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	SET: re-published (2 publishes)	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	SET: last publish has no is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	CTX: 10.3 from L.dlcontext.json drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	CFG: config 10.3 drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	CFG: config 10.3 beats the client's 13	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	START: --target-compiler 10.3 drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	START: --target-compiler 13 beats the client's 10.3	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	BAD (PC): is-not-operator published at the default 37	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	BAD: draglint/context notice names the target	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_target_compiler_guard.ps1	BAD: showMessage names the target, once	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	fixture indexed	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	initialize advertises typeDefinitionProvider	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	typeDefinition answered (not -32601)	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	field FFoo: TFoo -> the TFoo class line	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	function Make: TFoo -> the TFoo class line	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	local Obj: TBar -> the TBar class line (differs from the TFoo answers)	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	on the type name TFoo -> its own declaration	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	local Foo: TFoo at a use site -> the TFoo class line	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	Count: Integer (RTL type, not in the index) -> []	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	whitespace -> []	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_definition_guard.ps1	unindexed file -> []	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	fixture indexed	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	initialize advertises typeHierarchyProvider	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	prepare answered (not -32601)	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	prepare on TMid: one item named TMid	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	prepare on a routine name -> null	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	prepare on whitespace -> null	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	supertypes(TMid) = [TBase]	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	supertypes(TBase) = [IShape] (TInterfacedObject, outside the index, is left out)	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	subtypes(TBase) = [TMid] (direct only, TLeaf is not a child)	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	subtypes(TLeaf) = []	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_type_hierarchy_guard.ps1	a stale item answers [] not an error	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	exact
+run_lsp_unowned_label_guard.ps1	SETUP: owned index built	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	exact
+run_lsp_unowned_label_guard.ps1	PC: owned file publishes a with-statement finding	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	exact
+run_lsp_unowned_label_guard.ps1	A: every source is exactly "drag-lint"	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	exact
+run_lsp_unowned_label_guard.ps1	PC: unowned file publishes a with-statement finding	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	exact
+run_lsp_unowned_label_guard.ps1	B: every source is "drag-lint (unowned)"	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	1. SANITY: the index exists	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	2. NON-VACUITY: CLI reports raises and handles for EMyFail	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	3. draglint/usages answered	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	4. the reply carries raises and handles keys	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	5. LSP raises equal the CLI raises	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	6. LSP handles equal the CLI handles	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	7. NO raise/handle row is filed under calls	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	8. POSITIVE CONTROL: the ordinary call to Boom is still in calls	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usage_buckets_guard.ps1	9. the whole payload equals the CLI payload (EMyFail)	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	exact
+run_lsp_usages_guard.ps1	1. SANITY: the index exists	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	exact
+run_lsp_usages_guard.ps1	2. draglint/usages answered at all	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	exact
+run_lsp_usages_guard.ps1	3. the payload is NON-EMPTY (decls + calls), so 4 means something	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	exact
+run_lsp_usages_guard.ps1	4. every key the CLI emits is present	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	exact
+run_lsp_usages_guard.ps1	5. the LSP payload EQUALS the CLI payload	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	exact
+run_mcp_protocol_guard.ps1	read DRAGLINT_VERSION out of Core.Model	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	serve exited cleanly	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	got a reply for every request that carried an id	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	initialize replied	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	initialize declares the tools capability	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	serverInfo.name is drag-lint	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	serverInfo.version matches DRAGLINT_VERSION	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	ping returns a result (not an error)	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	tools/list returns a non-empty tools array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	every tool is self-describing (name+description+inputSchema)	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	prompts/list returns a prompts array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	resources/list returns a resources array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	resources/list does NOT answer with a prompts key	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	resources/templates/list is not method-not-found	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	resources/templates/list returns a resourceTemplates array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	resources/read is not method-not-found	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	resources/read reports resource-not-found (-32002)	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	located HandleInitialize	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	HandleInitialize references DRAGLINT_VERSION	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_mcp_protocol_guard.ps1	HandleInitialize hardcodes no x.y.z version string	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	exact
+run_outline_resolves_from_file.ps1	V the probe target exists	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	exact
+run_outline_resolves_from_file.ps1	T1 outline does NOT claim "no project database resolves here" when resolve-dbs found one	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	exact
+run_outline_resolves_from_file.ps1	T2 outline exits 0 and returns symbols for an indexed file	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	exact
+run_outline_resolves_from_file.ps1	T3 DISCRIMINATION a file in no index is REFUSED, not answered with an empty outline	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	exact
+run_outline_resolves_from_file.ps1	T4 an explicit --db is honoured unchanged	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	the procedure exists (guard is anchored to something real)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	the old bypassing name SpawnRefreshFindings is gone from the plugin source	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	the refresh path does NOT call CreateProcessW (that WAS the bypass)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	the refresh path enqueues onto the job queue	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	it sets a CoalesceKey, so a burst of saves collapses to one pending sweep	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	the CoalesceKey is keyed on the DATABASE, not the project or the file	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_plugin_refresh_findings_queued.ps1	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	exact
+run_query_callers_shared_guard.ps1	text: the target header is printed	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	text: the caller is listed with a confidence tag	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	CONTROL: the callback reach is still marked [callback]	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	text: a callback row is printed WITHOUT a target header	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	CONTROL: the orphan reports 0 caller(s)	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	CONTROL: the orphan exits 1	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: a balanced array is emitted	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: exactly one resolved caller	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: caller_qname is the calling routine	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: target_qname is the resolved target	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: file is file-name-only, not a path	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: a line is present when the enclosing symbol is known	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: resolution is derived from the edge confidence (certain -> exact)	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	json: key order is caller_qname,file,confidence,target_qname[,line][,caller_line][,mode],resolution	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	OVERLOADS: both call sites are reported	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	OVERLOADS: headers match the number of TARGETS that have callers	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	OVERLOADS: both literal-argument call sites resolve certain (argument shape)	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	OVERLOADS: both call sites survive into json	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	CONTROL json: the callback row survives with confidence=callback	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_query_callers_shared_guard.ps1	CONTROL json: the callback row carries its call-site line	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	exact
+run_refs_142_shapes.ps1	index exits 0	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	refs were read for the fixture (premise)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	CONTROL: the cast ref is still kind call, bound to the enum	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	usages TPrKind answered JSON (premise)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	usages TPrKind: the cast at uPrB:17 is NOT under calls	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	usages TPrKind: the cast at uPrB:17 IS under types	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	usages TPrKind: the local var type at uPrB:13 stays under types	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	CONTROL: PrTwin(Ord(K)) (a real one-arg call) stays under calls	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	(pShape as TPrShape).Name has ONE member-access ref	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	... with receiver text (pShape as TPrShape)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	usages FeedHarvest: uPrB:20 is a write	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	IPrStore has a type_use ref at uPrRefFn:8	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	PR_VERSION has a read ref at uPrConst:8	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	CONTROL: uPrMove (uPrA used only in implementation) IS a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	uPrConst (VERSION = PR_VERSION) is NOT a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_refs_142_shapes.ps1	uPrRefFn (reference to function: IPrStore) is NOT a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	exact
+run_resolve_dbs_membership_guard.ps1	fixture: all three indexes were built	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	fixture: the sibling-folder unit is indexed in BOTH project DBs	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	it resolves to something at all	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	B2.1 the project index that CONTAINS it is named	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	B2.3 both holding indexes are listed	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	a holder leads the list	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	the non-holding folder index is kept as a trailing fallback, not dropped	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	the active project breaks the tie and leads	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	B2.2 the folder-matched index still answers	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_resolve_dbs_membership_guard.ps1	a unit in the project file's own folder resolves to its index	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	exact
+run_rules_loader_dedupe.ps1	SETUP: nested copy present	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	A: 1 with-statement finding	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	A: nested copy skipped silently (no warning)	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	B: exactly one RULE-DUPLICATE-ID warning	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	B: warning names the ignored path and the kept one	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	B: 1 with-statement finding	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	C: the new rule fires	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	C: the original still fires	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	C: no duplicate warning	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_rules_loader_dedupe.ps1	D: no RULE-DUPLICATE-ID in the shipped rules (multi-form ids are not duplicates)	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	exact
+run_v152_BK-SCOPEUI_lsp_refs.ps1	P0 usagesScope=project: still all three Run call lines (positive control)	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	exact
+run_v152_BK-SCOPEUI_lsp_refs.ps1	R1 usagesScope=project: every call line is listed once	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	exact
+run_v152_BK-SCOPEUI_lsp_refs.ps1	R2 usagesScope=project: exactly 3 rows for 3 calls	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	exact
+run_v152_BK-SCOPEUI_lsp_refs.ps1	R3 default scope symbol: the A.Run call is listed once	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	exact
+run_v152_FUSCOPE_lsp_scope.ps1	P0 usagesScope=project: references = all three Run calls	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	exact
+run_v152_FUSCOPE_lsp_scope.ps1	L1 default (scope symbol): references at A.Run = the A.Run call only	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	exact
+run_v152_FUSCOPE_lsp_scope.ps1	L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	exact
+run_v152_FUSCOPE_lsp_scope.ps1	L3 draglint/usages scope project: 2 declarations, 3 calls	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	exact
+run_lsp_proxy_lifecycle_guard.ps1	the child was spawned	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the relay exited	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the child is gone	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the child was spawned	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the relay exited when its client died	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the child is gone	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the child was spawned	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the relay is gone	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_proxy_lifecycle_guard.ps1	the child was reaped by the OS, not by our cleanup code	TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck	exe	substring
+run_lsp_uri_encoding_guard.ps1	control: * plain path -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* plain path -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* special path -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* special path (space, #) -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	control: * uses case -> lint reports the dead unit	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* uses quickfix -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* uses quickfix -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* source.removeUnusedImports -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_lsp_uri_encoding_guard.ps1	* source.removeUnusedImports -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	loop: expands per style/case in the twin (raw, vscode)
+run_no_default_db.ps1	a stray database could be planted (explicit --db still works)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	a verb with no resolvable --db exits non-zero	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	the stray is NOT among the databases a consumer would open	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	it does NOT answer from the stray	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	the stray was not even OPENED (length and mtime unchanged)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	index with no --db wrote into the target folder _D-RAG	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	index with no --db did NOT create a database in the cwd	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	control: an explicit --db still answers	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_no_default_db.ps1	control: purge-locals with no --db refuses (its guard was dead code)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	exact
+run_unit_missing_bound_refs.ps1	* * is bound	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	pattern
+run_unit_missing_bound_refs.ps1	NEG: fresh index, every unit in uses -> lint-all silent	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	bound *, unit gone from uses -> finding names uDecl	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	pattern
+run_unit_missing_bound_refs.ps1	NEG: bound ref, unit still in uses -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	NEG: another used unit declares the name -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	NEG: scoped unit listed by its short name -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	NEG: the text declares the name itself -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	NEG: bound member without a receiver is never a candidate	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	the same file fires for the base type	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_unit_missing_bound_refs.ps1	--fix puts the unit back in the implementation clause	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	exact
+run_output_encoding.ps1	index exits 0	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	files.path holds the exact UTF-8 of the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	NEGATIVE: files.path has no ? where U+0434 was	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	stdout is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	the escape is \uXXXX, surrogate pair for U+1F600	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	the JSON decodes back to the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	--output-encoding ascii is byte-identical to the default	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	lint text fired on the fixture	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	lint text stdout is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	lint text unescapes back to the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	stderr (index progress) is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	stderr carries the escaped path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	lint --json has findings	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	a UTF-8 reader gets the exact path back	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	no BOM	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	substring
+run_output_encoding.ps1	carries the raw UTF-8 bytes of the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	NEGATIVE: no \u escape in utf8 mode	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	decodes back to the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	substring
+run_output_encoding.ps1	stderr in utf8 carries the raw UTF-8 path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	no BOM	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	substring
+run_output_encoding.ps1	carries the UTF-16LE bytes of the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	even byte count	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	decodes back to the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	substring
+run_output_encoding.ps1	ascii == utf8 byte for byte on ASCII content	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	an unknown value is an argument error (exit 3)	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	the error names the accepted values	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	the .drag-lint.json "outputEncoding" key selects utf8	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	the command line beats the defaults file	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	default: --output file is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	default: --output file carries the \uXXXX escape	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	default: the warning appears exactly once	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	default: the warning count is positive	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	default: the warning names the switch and the config key	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	default: a JSON file gains lossy_output > 0	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	utf8: --output file holds the raw UTF-8 path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	utf8: --output file round-trips the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	utf8: NEGATIVE no \u escape in the file	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	utf8: NEGATIVE no warning, no lossy_output	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	utf16: --output file round-trips the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	lint --output (utf8) writes the raw UTF-8 path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	pure-ASCII run: NEGATIVE control, no warning on stderr	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	pure-ASCII run: no lossy_output in the file	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_output_encoding.ps1	stdout-only default run also warns once	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	exact
+run_project_db_resolve.ps1	Alpha.dproj exits 0	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	Alpha.dproj resolves to Alpha.sqlite	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	Beta.dproj exits 0	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	Beta.dproj resolves to its OWN db, not the first section in the folder	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	the folder section (Union) did not capture either project	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	unmatched project exits 2	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	unmatched project prints NO db on stdout	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	unmatched project does NOT fall back to the folder section db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	unmatched project explains itself on stderr	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	doubly-claimed project exits 2	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	doubly-claimed project prints NO db on stdout	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	doubly-claimed project names BOTH claiming sections	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	doubly-claimed project refuses rather than picking one	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	match survives case differences and a ".." segment	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: shared-folder .pas resolves to the ACTIVE project db FIRST	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: the SAME .pas follows the active project when it changes	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: the folder db is KEPT as a fallback entry, not replaced	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: with NO active project it falls back to the folder db alone	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: a file outside the active project still yields the project db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: outside file with no active project yields nothing (no bogus match)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	read: an ambiguous active project falls back to the folder db, not a refusal	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership fixture: both project DBs were built	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership: the db that CONTAINS the file leads, even when the other project is active	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership: and symmetrically the other way round	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership tie: a file in BOTH dbs resolves to the ACTIVE project (PB)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership tie: same file, other project active, other db (PA)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership: with NO db containing the file, the active-project order is unchanged	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	membership: reordering is a permutation -- no candidate is dropped	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	6d fixture: PD.sqlite starts as a ROLLBACK journal (delete)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	6d fixture: PB.sqlite (written by the real indexer) starts as WAL	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	6d control: the probe RAN on PD -- the rollback-journal db that holds the file leads over the active project	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	6d: probing a rollback-journal db leaves it a rollback journal (was: delete -> wal)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	6d: probing a WAL db leaves it WAL (the direction the "drop the param" fix would break)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_project_db_resolve.ps1	--json emits an object with section + db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	exact
+run_v152_COLS.ps1	L: fixture indexed	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	L1: definition on B.Foo after four non-ASCII chars names Foo (TB.Foo among the answers)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	L3: control -- definition on A.Foo (ASCII line) names Foo	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	L2: rename on B.Foo after non-ASCII chars renames TB.Foo (its decl lines + the call)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	L2: the call-line edit sits on the UTF-16 column of Foo	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	N: fixture indexed	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	N1: the method after non-ASCII text is renamed (decl, impl header, call)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	N2: control -- the ASCII-line method is renamed too	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	N3: the non-ASCII comment survives byte for byte	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	U1: the with-site is a candidate (nothing refused)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_v152_COLS.ps1	U2: Alpha (after the non-ASCII comment) and Beta are both bound and prefixed	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	exact
+run_type_ref_gap_e.ps1	index exits 0	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_type_ref_gap_e.ps1	impl-header qualifier 'Widget.Create' indexed as a ref (line *)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	impl-header qualifier 'Widget.Use' indexed as a ref (line *)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	impl-header qualifier 'Widget.Make' indexed as a ref (line *)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	local-var type 'Local: Widget;' indexed as a ref (line *)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	substring
+run_type_ref_gap_e.ps1	is-operand 'pParam is Widget' indexed as a ref (line *)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	type-name-prefix --fix --apply exits 0 and reports an applied fix	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_type_ref_gap_e.ps1	autofix renamed the class declaration to TWidget (real autofix fired)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_type_ref_gap_e.ps1	impl-header line * has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	impl-header line * has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	impl-header line * has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	local-var line * has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	is-operand line * has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	pattern
+run_type_ref_gap_e.ps1	reindex after autofix exits 0	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_type_ref_gap_e.ps1	direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_type_ref_gap_e.ps1	zero symbols still named (case-sensitive) "Widget"	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_type_ref_gap_e.ps1	class now resolves under the new name "TWidget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	exact
+run_lsp_switch_params_guard.ps1	the scratch reg-root is NOT the real Embarcadero LSP key	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	--params is an accepted argument	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	--on succeeded	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	an entry was created under the scratch root	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	Parameters is NON-EMPTY	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	Parameters is exactly what was passed	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	the same entry also recorded the --exe path (value FileName)	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_lsp_switch_params_guard.ps1	--off removes the entry again	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	exact
+run_sql_verb_guard.ps1	a real SELECT exits 0	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	it returns a row with a plausible symbol count	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	it reports a row count footer	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a GROUP BY / JOIN query works	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a RECURSIVE CTE works (SQLITE_RECURSIVE is allowed)	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	FTS5 MATCH returns rows (positive control)	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	an INSERT into the FTS table is still refused	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a second statement is rejected as a usage error	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a semicolon INSIDE a string literal is not a second statement	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a single trailing semicolon is allowed	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	an empty query is rejected rather than answered with no rows	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a user-supplied LIMIT is not mangled by the fetch options	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	the row cap truncates at --limit	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	and SAYS SO -- a silent cap reads as the whole answer	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	no cap banner when the result exactly fits	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a cartesian join is interrupted by the time cap	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	the time cap does NOT report itself as a read-only refusal	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	stdout is ONE valid JSON document (the banner is on stderr)	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	it declares the stable schema sql/1	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	columns are named	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a numeric cell stays a JSON number, not a string	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	truncated is reported explicitly	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a NULL cell is JSON null, not the string "NULL"	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	a missing --db is a usage error	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	and it did NOT create the file it was pointed at	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	the data fingerprint was actually read	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_sql_verb_guard.ps1	the index DATA is unchanged after every query above	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	exact
+run_rename_other_paths.ps1	F1 fixture indexed	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	L1 Width -> Breadth is refused, naming [no-ref-occurrence] (a token in an inactive branch)	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	L2 control: Height -> Tall answers its proved edits (decl + the one read)	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	L3 Height -> ClassName is refused, naming [new-name-in-library]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	L4 case-only Width -> WIDTH is no refusal: it cannot change a binding	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	L6 the server wrote nothing	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N1 Width is left whole: the declaration and both reads keep the old name	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N2 the run names why: skipped (not-proved), [no-ref-occurrence]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N3 control: Height -> FHeight everywhere in the same run	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N4 xv -> pXv is refused: the routine reads the global pXv, and it would compile	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N5 the run names [capture-local]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N6 control: yv -> pYv in header, body and interface	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N7 doIt -> DoIt is written over the inactive-branch token: case only, nothing to prove	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	N8 --fix-line (the IDE's single fix): refused with the reason, nothing written	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	M1 the token in B's inactive branch drops the rename in every project	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	M2 the plan names project B and [no-ref-occurrence]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_rename_other_paths.ps1	M3 control: with B clean the rename lands in the unit and both projects	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--status exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	delphi-lsp: present	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	reports Code.exe count	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--off exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	delphi-lsp gone	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	other server JSON-equal	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	inputs survived	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	one .bak written	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	backup name is mcp.json.draglint-yyyymmdd-hhmmss.bak	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	backup is the whole original file	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--off again exit 1	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	no second backup	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	status says absent	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--on exit 2	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	mtime unchanged	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	bytes unchanged	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--off exit 2 as well	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--on exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	delphi-lsp restored JSON-equal	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	other still JSON-equal	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--on again exit 1	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--on exit 3	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	message names --template	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--on --template exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	entry from template	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	other kept	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--on without .vscode exit 3	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	clean message, no exception	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	no .vscode created	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--off without mcp.json exit 1	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--status without mcp.json exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	--status says mcp.json absent and delphi-lsp absent	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact
+run_lsp_switch_vscode_guard.ps1	no stray files beside ws	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	exact

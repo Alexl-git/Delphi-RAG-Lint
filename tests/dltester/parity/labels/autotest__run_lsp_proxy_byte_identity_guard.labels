@@ -1,0 +1,12 @@
+# autotest__run_lsp_proxy_byte_identity_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lsp_proxy_byte_identity_guard.ps1.log
+direct run 1 produced replies	static+runtime	1	
+direct run 2 produced replies	static+runtime	1	
+DelphiLSP is deterministic for this session	static+runtime	1	
+the reference produces only exit codes this guard knows about	static+runtime	1	
+proxied run produced replies	static+runtime	1	
+reply stream is byte-identical to a direct connection	static+runtime	1	
+the relay does not invent an exit code of its own	static+runtime	1	
+carries the initialize capabilities reply	static+runtime	1	
+carries a real completion result	static+runtime	1	
+carries the shutdown reply	static+runtime	1	
+framing survived: every reply has a Content-Length header	static+runtime	1	

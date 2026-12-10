@@ -1,0 +1,17 @@
+# autotest__run_cli141_followups	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_cli141_followups.ps1.log
+index log has a "started HH:MM:SS" line	static+runtime	1	
+stamp is within 5 min of the real local clock	static+runtime	1	
+exit 0	static+runtime	1	
+--output file exists	static+runtime	1	
+file holds the tree root	static+runtime	1	
+stdout names the file and does not carry the tree	static+runtime	1	
+POSITIVE CONTROL: without --output the tree is on stdout	static+runtime	1	
+purge-locals refused (exit 2)	static+runtime	1	
+refusal names purge-locals	static+runtime	1	
+POSITIVE CONTROL: index still says "ERROR: index:"	static+runtime	1	
+warm-rule-cache wrote its cache file	static+runtime	1	
+dead writer's .tmp file is gone	static+runtime	1	
+POSITIVE CONTROL: a live pid's .tmp file is kept	static+runtime	1	
+fixture: three databases built	static+runtime	1	
+serve names the database it uses	static+runtime	1	
+serve does not list the other databases as ignored	static+runtime	1	
