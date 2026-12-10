@@ -373,6 +373,10 @@ begin
     begin
       lFmt := LoadSiteFormat(lRepo);
       lEngine := TPath.Combine(lRepo, lFmt.Engine);
+      { 1.68.2: a lane worktree has no third_party\dll-win64 engine; the live-surface checks then cannot harvest --help.
+        Say so loudly (same style as the BuildWiki fallback warning) instead of failing with a bare file error. }
+      if not TFile.Exists(lEngine) then
+        Writeln(ErrOutput, 'featuregen: warning: no --engine given and the default engine ' + lEngine + ' does not exist; the live-surface checks cannot read --help (pass --engine <drag-lint.exe> to name the engine the check runs against)');
     end;
     lFindings := RunCheckCommand(lRepo, lEngine, lLevel, lNotes);
     for lNote in lNotes do

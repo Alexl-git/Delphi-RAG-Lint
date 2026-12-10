@@ -46,3 +46,7 @@ processes running the target IMAGE (by image path, never by name), copies, and r
 build bats and `pack-lint-release.ps1` stage through it. `build_draglint_win64.bat -NoStage`
 builds without staging (lane/worktree builds). Never kill `drag-lint.exe` by name or
 bare-copy over it; see `docs\wiki\ide-release.md`.
+
+`stage-installer-engine.ps1 -OutDir <folder> [-EngineExe <Release drag-lint.exe>] [-Build]` makes the dll-win64-layout folder
+that `installer\Build-Installer.ps1 -EngineDir` wants: only the files drag-lint.iss ships, the Release exe over the Debug one,
+refused when the exe does not report DRAGLINT_VERSION or is a Debug-size build; `-Build` then runs Build-Installer.
