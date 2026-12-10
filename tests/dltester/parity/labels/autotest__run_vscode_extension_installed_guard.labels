@@ -1,0 +1,14 @@
+RED: profile entry pointing at a deleted 1.6.0 folder is reported	static+runtime	1	
+GREEN: every profile at the current version passes	static+runtime	1	
+existing folder of an OLD version still FAILs	static+runtime	1	
+positive control: current-version vsix missing (an old one present) FAILs	static+runtime	1	
+SKIP: dist\ holding no vsix at all is not a failure	static+runtime	1	
+positive control: a vsix exists but the profile is not on it still FAILs	static+runtime	1	
+O15 RED: a 1.49 private engine copy against a 1.50 deployed engine FAILs	static+runtime	1	
+O15 GREEN: the NEWEST copy at the deployed version passes (older dir ignored)	static+runtime	1	
+O15 profile copies are checked too: stale DL-profile copy FAILs	static+runtime	1	
+O15 positive control: an unrunnable deployed engine FAILs (never vacuous)	static+runtime	1	
+[SKIP] VS Code user dir not found (*) -- VS Code is not installed here	static	1	SKIP-ARM VS Code user dir absent (present on this machine; the twin has the same arm)
+[SKIP] no built vsix in * -- nothing to be installed	runtime	1	
+dist vsix for * exists and every profile holds drag-lint * in an existing folder	static	1	SKIP-ARM only when dist holds a built drag-lint-*.vsix (1.67 log: none built)
+every private engine copy runs the deployed engine's version	static+runtime	1	
