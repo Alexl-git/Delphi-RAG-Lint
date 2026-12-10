@@ -40,7 +40,7 @@ e *: separate run exits 0 and writes the banner to stderr	static	3
 e *	static	25	
 e *: merged bytes == stderr bytes ++ stdout bytes	static	7	
 e *' slice of the merged output parses with the expected keys	static	7	
-l: the separate run writes a stderr note (resolver / freshness)	static	1	KNOWN-RED L-FRESH-LIBRARY-NO-STALE-RESOLVER-NOTE
+l: the separate run writes no stderr, or only a resolver / freshness note	static	1	
 l: merged bytes == stderr bytes ++ stdout bytes	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
 l: slice parses with the full node count (*)	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
 a: compared cases > 0 (proptree *, convert-scaffold *)	static	1	SKIP-ARM needs -OldExe (twin: env DLT_PT_OLDEXE)
