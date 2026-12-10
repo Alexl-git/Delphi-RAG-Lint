@@ -100,6 +100,7 @@ type
     class function LastSegment(const S: string): string; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
     class function IsDotRhs(const N: TTSNode): Boolean; static;
+    class function InPrivateSection(const N: TTSNode): Boolean; static;
     class function IsAssignLhs(const N: TTSNode): Boolean; static;
     function ClassNameOf(const ADeclType: TTSNode; out ACls: TTSNode): string;
     procedure GatherMembers(const N: TTSNode; AList: TList<TTSNode>);
@@ -242,6 +243,20 @@ begin
   if P.IsNull or (P.NodeType <> 'exprDot') then Exit(False);
   R:= P.ChildByField('rhs');
   Result:= (not R.IsNull) and (R.StartByte = N.StartByte) and (R.EndByte = N.EndByte);
+end;
+
+{ 1.68.2 FP: True when the member N sits in a private or strict private section of its class. A caller cannot see such a
+  member, so it hides nothing for the caller (hides-ancestor-virtual stays silent). }
+class function TParityRun.InPrivateSection(const N: TTSNode): Boolean;
+var
+  P: TTSNode;
+  I: Integer;
+begin
+  Result:= False;
+  P:= N.Parent;
+  if P.IsNull or (P.NodeType <> 'declSection') then Exit;
+  for I:= 0 to P.NamedChildCount - 1 do
+    if P.NamedChild(I).NodeType = 'kPrivate' then Exit(True);
 end;
 
 class function TParityRun.IsAssignLhs(const N: TTSNode): Boolean;
@@ -454,6 +469,7 @@ begin
     begin
       if M.NodeType <> 'declProc' then Continue;
       if HasKeyword(M, ['kOverride', 'kReintroduce', 'kOverload', 'kMessage']) then Continue;
+      if InPrivateSection(M) then Continue;
       Nm:= M.ChildByField('name');
       Method:= LastSegment(LowerText(Nm));
       if (Method <> '') and InheritsVirtual(AName, Method, 0) then
