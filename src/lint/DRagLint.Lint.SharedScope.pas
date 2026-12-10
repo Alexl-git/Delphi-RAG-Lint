@@ -66,7 +66,9 @@ type
   /// whose index is missing, will not open or is not fresh makes every verdict on P
   /// svUndecided; a manifest section that will not open is ignored (nothing says it lists
   /// P). A `.groupproj` peer with no index whose project file lists P (AddDiscoveredPeers) makes
-  /// every verdict on P svUndecided too (1.52 BK-TAILS-ENG). LAZY: nothing is opened until the first Judge; the listing set, the self test and
+  /// every verdict on P svUndecided too (1.52 BK-TAILS-ENG). 1.68 NOISE-2: so does a project file with no index
+/// found under the own project's repository folder or the deepest folder holding both the project and P
+/// (ScanPeersFor) that lists P -- one summary stderr line for all of them. LAZY: nothing is opened until the first Judge; the listing set, the self test and
   /// the freshness probe are cached per path / per project for the object's life.
   /// Not thread-safe; one per lint run.
   /// <!-- drag-lint:auto BEGIN -->
@@ -392,6 +394,8 @@ function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: strin
 /// then answers svUndecided for every unit it lists and writes one stderr line per such peer.
 /// 1.52 TAILS-ENG2: the same for every unit in a folder the unindexed peer searches (its own folder and
 /// its `.dproj` DCC_UnitSearchPath) -- the peer may compile such a unit without listing it.
+/// 1.68 NOISE-2: also records the run's own project file, around which TSharedScope later scans for project
+/// files no manifest or group names (a copy run without a project path records none and scans nothing).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
 /// <para>Calls: ChangeFileExt, DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.AddPeer, DRagLint.Lint.SharedScope.GroupProjsIn, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, ExtractFileName, ExtractFilePath, SameText</para>
@@ -467,6 +471,11 @@ var
   GUnindexedPeerOf: TDictionary<string, string>;
   { lowercased .dproj -> its info line was written (once per process) }
   GPeerAnnounced: TDictionary<string, Boolean>;
+  { 1.68 FP168-MISC NOISE-2: the run's own project file ('' = no scan), the folders already scanned for
+    project files, and the scanned peers that withheld a verdict (peer -> count). Guarded by GUnindexedPeerOf. }
+  GScanOwnProject: string;
+  GScannedRoots  : TDictionary<string, Boolean>;
+  GScanPeerOf    : TDictionary<string, Integer>;
 
 function SiteKey(const AFile: string; ALine: Integer; const ARule: string): string;
 var
@@ -607,6 +616,232 @@ begin
   end;
 end;
 
+const
+  { 1.68 FP168-MISC NOISE-2: a scan that would visit more folders than this is dropped whole (a root that is
+    too wide -- a drive, a folder of many repositories -- proves nothing about THIS project's siblings) }
+  PEER_SCAN_MAX_DIRS = 4000;
+  { a scan root needs this many path components ('C:\Projects\DB' = 3): never a drive or a top-level folder }
+  PEER_SCAN_MIN_DEPTH = 3;
+  PEER_SCAN_SKIP_DIRS: array[0..5] of string = ('win32', 'win64', 'debug', 'release', 'node_modules', 'lanes');
+
+{ 1.68 NOISE-2: True for a folder the project-file scan does not enter -- hidden / tool folders ('.git',
+  '.claude' worktrees, '_D-RAG', '__history', '_backup'), build output, and anything named like a backup. }
+function SkipScanDir(const AName: string): Boolean;
+var
+  Low: string;
+begin
+  Low:= LowerCase(AName);
+  Result:= (Low = '') or (Low[1] = '.') or (Low[1] = '_') or Low.Contains('backup') or (IndexStr(Low, PEER_SCAN_SKIP_DIRS) >= 0);
+end;
+
+{ 1.68 NOISE-2: the repository folder of ADir -- the nearest ancestor (ADir included) holding a .git or .hg
+  entry; '' when there is none. }
+function RepoRootOf(const ADir: string): string;
+var
+  D, Up: string;
+begin
+  Result:= '';
+  D:= ExcludeTrailingPathDelimiter(ADir);
+  while D <> '' do
+  begin
+    if TDirectory.Exists(TPath.Combine(D, '.git')) or TFile.Exists(TPath.Combine(D, '.git'))
+       or TDirectory.Exists(TPath.Combine(D, '.hg')) then Exit(D);
+    Up:= ExtractFileDir(D);
+    if SameText(Up, D) then Break;
+    D:= Up;
+  end;
+end;
+
+{ 1.68 NOISE-2: the deepest folder holding both A and B; '' when they share no drive. }
+function CommonFolder(const A, B: string): string;
+var
+  PA, PB: TArray<string>;
+  I     : Integer;
+begin
+  Result:= '';
+  PA:= ExcludeTrailingPathDelimiter(A).Split([PathDelim]);
+  PB:= ExcludeTrailingPathDelimiter(B).Split([PathDelim]);
+  I:= 0;
+  while (I < Length(PA)) and (I < Length(PB)) and SameText(PA[I], PB[I]) do Inc(I);
+  if I > 0 then Result:= string.Join(PathDelim, Copy(PA, 0, I));
+end;
+
+{ 1.68 NOISE-2: records the units a project file found by the scan LISTS -- a .dproj's DCCReference entries
+  and its program file's `in '...'` paths, or those of a bare .dpr / .dpk -- as listed by an unindexed peer.
+  Unlike NoteUnindexedPeer its search path is NOT read: a scanned test or tool project that searches the
+  whole source tree would otherwise make every unit undecidable. }
+procedure NoteScannedPeer(const AProjFile: string);
+var
+  Dir, Prog: string;
+  Refs     : TArray<string>;
+begin
+  Dir:= ExtractFilePath(AProjFile);
+  Refs:= nil;
+  try
+    Prog:= AProjFile;
+    if SameText(ExtractFileExt(AProjFile), '.dproj') then
+    begin
+      Refs:= ReadDCCReferences(AProjFile);
+      Prog:= FindSiblingProgramFile(AProjFile);
+    end;
+    if Prog <> '' then
+      for var M: TMatch in TRegEx.Matches(StripPasCommentsKeepLayout(TFile.ReadAllText(Prog)), '\bin\s+''([^'']+)''', [roIgnoreCase]) do
+        Refs:= Refs + [M.Groups[1].Value];
+  except  // dl:ok try-except-swallowed@2bb3 -- an unreadable scanned project lists nothing; the run judges as before
+    on E: Exception do Exit;
+  end;
+  for var Ref: string in Refs do
+  begin
+    var Full: string:= LowerCase(ExpandFileName(TPath.Combine(Dir, Ref)));
+    if not GUnindexedPeerOf.ContainsKey(Full) then GUnindexedPeerOf.Add(Full, AProjFile);
+    if not GScanPeerOf.ContainsKey(LowerCase(AProjFile)) then GScanPeerOf.Add(LowerCase(AProjFile), 0);
+  end;
+end;
+
+{ 1.68 NOISE-2: the index files in ADir (a project's _D-RAG folder); empty when there are none or it cannot be listed. }
+function DbsIn(const ADir: string): TArray<string>;
+begin
+  try
+    Result:= if TDirectory.Exists(ADir) then TDirectory.GetFiles(ADir, '*.sqlite') else nil;
+  except  { a folder that cannot be listed holds no index for this scan }
+    on E: Exception do Result:= nil;
+  end;
+end;
+
+{ 1.68 NOISE-2: the files of ADir; empty when it cannot be listed. }
+function FilesOrNone(const ADir: string): TArray<string>;
+begin
+  try
+    Result:= TDirectory.GetFiles(ADir);
+  except  { a folder that cannot be listed holds no project for this scan }
+    on E: Exception do Result:= nil;
+  end;
+end;
+
+{ 1.68 NOISE-2: the sub-folders of ADir; empty when it cannot be listed. }
+function DirsOrNone(const ADir: string): TArray<string>;
+begin
+  try
+    Result:= TDirectory.GetDirectories(ADir);
+  except  { a folder that cannot be listed holds no project for this scan }
+    on E: Exception do Result:= nil;
+  end;
+end;
+
+{ 1.68 NOISE-2: the project files under ARoot: every .dproj, and a .dpr / .dpk with no .dproj of the same
+  name beside it; SkipScanDir folders are not entered. nil when the walk passes PEER_SCAN_MAX_DIRS. }
+function ProjectFilesUnder(const ARoot: string): TArray<string>;
+var
+  Stack: TStack<string>;
+  Dirs : Integer;
+begin
+  Result:= nil;
+  Dirs:= 0;
+  Stack:= TStack<string>.Create;
+  try
+    Stack.Push(ARoot);
+    while Stack.Count > 0 do
+    begin
+      var D: string:= Stack.Pop;
+      Inc(Dirs);
+      if Dirs > PEER_SCAN_MAX_DIRS then Exit(nil);
+      for var F: string in FilesOrNone(D) do
+      begin
+        var Ext: string:= LowerCase(ExtractFileExt(F));
+        if (Ext = '.dproj')
+           or (((Ext = '.dpr') or (Ext = '.dpk')) and not TFile.Exists(ChangeFileExt(F, '.dproj'))) then
+          Result:= Result + [F];
+      end;
+      for var S: string in DirsOrNone(D) do
+        if not SkipScanDir(ExtractFileName(S)) then Stack.Push(S);
+    end;
+  finally
+    Stack.Free;
+  end;
+end;
+
+{ 1.68 FP168-MISC NOISE-2 (INBOX noise-audit-legacy-rules: "exempt units listed in other projects' .dproj").
+  Before a unit's listing set is resolved, scans for the projects that may list it although no manifest
+  section, `.groupproj` or dl:shared header names them -- DL's test and tool projects, ORM3's TESTER /
+  PACKAGE: the own project's repository folder and the deepest folder holding both the project and the unit.
+  Each root once per run. A project whose folder holds an index (any `_D-RAG\*.sqlite`: a DB need not carry the
+  project's name) is skipped -- the own project, and a sibling the manifest / group pass asks when registered. }
+procedure ScanPeersFor(const AUnitPath: string);
+var
+  OwnDir, OwnStem: string;
+begin
+  if GScanOwnProject = '' then Exit;
+  OwnDir := ExtractFileDir(GScanOwnProject);
+  OwnStem:= LowerCase(ChangeFileExt(GScanOwnProject, ''));
+  var Roots: TArray<string>:= [RepoRootOf(OwnDir), CommonFolder(OwnDir, ExtractFileDir(ExpandFileName(AUnitPath)))];
+  for var Root: string in Roots do
+  begin
+    if (Root = '') or (Length(Root.Split([PathDelim])) < PEER_SCAN_MIN_DEPTH) then Continue;
+    TMonitor.Enter(GUnindexedPeerOf);
+    try
+      if GScannedRoots.ContainsKey(LowerCase(Root)) then Continue;
+      GScannedRoots.Add(LowerCase(Root), True);
+      for var P: string in ProjectFilesUnder(Root) do
+      begin
+        if LowerCase(ChangeFileExt(P, '')) = OwnStem then Continue;
+        if Length(DbsIn(TPath.Combine(ExtractFilePath(P), DRAG_DIR))) > 0 then Continue;
+        NoteScannedPeer(P);
+      end;
+    finally
+      TMonitor.Exit(GUnindexedPeerOf);
+    end;
+  end;
+end;
+
+{ 1.68 NOISE-2: True (and counted) when APeer was found by ScanPeersFor -- its withheld verdicts go into one
+  summary line (AnnounceScanWithheld) instead of a line per peer: a repository can hold hundreds of them. }
+function NoteScanWithheld(const APeer: string): Boolean;
+var
+  N: Integer;
+begin
+  TMonitor.Enter(GUnindexedPeerOf);
+  try
+    Result:= GScanPeerOf.TryGetValue(LowerCase(APeer), N);
+    if Result then GScanPeerOf[LowerCase(APeer)]:= N + 1;
+  finally
+    TMonitor.Exit(GUnindexedPeerOf);
+  end;
+end;
+
+{ 1.68 NOISE-2: one stderr line naming how many verdicts the scanned peers withheld, and up to three of them. }
+procedure AnnounceScanWithheld;
+const
+  NAMED_MAX = 3;
+var
+  Total, Peers: Integer;
+  Named       : TArray<string>;
+begin
+  Total:= 0;
+  Peers:= 0;
+  Named:= nil;
+  TMonitor.Enter(GUnindexedPeerOf);
+  try
+    for var P: TPair<string, Integer> in GScanPeerOf do
+      if P.Value > 0 then
+      begin
+        Inc(Total, P.Value);
+        Inc(Peers);
+        if Length(Named) < NAMED_MAX then Named:= Named + [ChangeFileExt(ExtractFileName(P.Key), '')];
+      end;
+    for var K: string in GScanPeerOf.Keys.ToArray do GScanPeerOf[K]:= 0;
+  finally
+    TMonitor.Exit(GUnindexedPeerOf);
+  end;
+  if Total = 0 then Exit;
+  try
+    Writeln(ErrOutput, Format('drag-lint: note: cross-project: %d check(s) on units that %d other project(s) with no index list ' +
+      '(found beside this project, e.g. %s) were withheld as undecidable -- unused-global / unused-public findings on those units ' +
+      'are not reported. Index those projects (or name them in the manifest) to have them judged.', [Total, Peers, string.Join(', ', Named)]));
+  except  // dl:ok try-except-swallowed@2bb3 -- an info line that cannot be written must not fail the lint run
+    on E: Exception do Exit;
+  end;
+end;
+
 procedure AddGroupPeers(const AGroupProj, AOwnBase, APrimary: string;
   const ANameToDb: TDictionary<string, string>);
 var
@@ -713,6 +948,13 @@ begin
   TMonitor.Enter(GUnindexedPeerOf);  { 1.52 BK-TAILS-ENG: this run's unindexed peers only }
   try
     GUnindexedPeerOf.Clear;
+    GScannedRoots.Clear;
+    GScanPeerOf.Clear;
+    { 1.68 NOISE-2: the project ScanPeersFor scans around; '' (no scan) for a copy without --project }
+    GScanOwnProject:= if AProjectPath <> '' then ExpandFileName(AProjectPath)
+      else if (APrimaryDb <> '') and SameText(ExtractFileName(ExtractFileDir(ExpandFileName(APrimaryDb))), DRAG_DIR)
+        then TPath.Combine(ExtractFileDir(ExtractFileDir(ExpandFileName(APrimaryDb))), ChangeFileExt(ExtractFileName(APrimaryDb), '.dproj'))
+      else '';
   finally
     TMonitor.Exit(GUnindexedPeerOf);
   end;
@@ -783,6 +1025,7 @@ begin
   if IsConsole and (FBlocked <> nil) then
     for var Blocked: TPair<string, Integer> in FBlocked do
       AnnounceBlocked(Blocked.Key, Blocked.Value);
+  if IsConsole then AnnounceScanWithheld;
   FBlocked.Free;
   FUsable.Free;
   FWhyNot.Free;
@@ -875,13 +1118,14 @@ begin
       undecidable as a header-named project whose index is missing (AddDiscoveredPeers records them). }
     if Why = '' then
     begin
+      ScanPeersFor(APath);  { 1.68 NOISE-2: projects no manifest / group / header names }
       var ViaSearchPath: Boolean;
       var Peer: string:= UnindexedPeerListing(APath, ViaSearchPath);
       if Peer <> '' then
       begin
         Why:= Format('project %s %s but has no index (%s)', [ChangeFileExt(ExtractFileName(Peer), ''),
           (if ViaSearchPath then 'may compile the unit through its search path' else 'lists the unit'), Peer]);
-        AnnounceUnindexedPeer(Peer);
+        if not NoteScanWithheld(Peer) then AnnounceUnindexedPeer(Peer);
       end;
     end;
     FListing.AddOrSetValue(LowerCase(APath), Names.ToArray);
@@ -1047,8 +1291,12 @@ initialization
   GUndecided:= TDictionary<string, Boolean>.Create;
   GUnindexedPeerOf:= TDictionary<string, string>.Create;
   GPeerAnnounced:= TDictionary<string, Boolean>.Create;
+  GScannedRoots:= TDictionary<string, Boolean>.Create;
+  GScanPeerOf:= TDictionary<string, Integer>.Create;
 
 finalization
+  GScanPeerOf.Free;
+  GScannedRoots.Free;
   GPeerAnnounced.Free;
   GUnindexedPeerOf.Free;
   GUndecided.Free;

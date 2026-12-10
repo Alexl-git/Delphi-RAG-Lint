@@ -1743,6 +1743,101 @@ begin
   Result := (K = 'exit') or (K = 'continue') or (K = 'break');
 end;
 
+{ 1.68 FP168-MISC ORM3S-12: True when the case arm AArm leaves no path on which the plain variable ALowName
+  (lower case) is still unassigned at its end: the arm is that assignment, a divert (IsDivertStmt), or a
+  begin..end / statement list one of whose DIRECT statements is such an assignment, divert or settled
+  nested list. A conditional inside the arm is not inspected (not a proof), so it answers False. }
+function CaseArmSettles(const AArm: TTSNode; const ALowName: string; const ASrc: TBytes): Boolean;
+var
+  I  : Integer;
+  Lhs: TTSNode;
+  K  : string;
+begin
+  Result := False;
+  if AArm.IsNull then Exit;
+  if IsDivertStmt(AArm, ASrc) then Exit(True);
+  K := AArm.NodeType;
+  if (K = 'statement') and (AArm.NamedChildCount > 0) then Exit(CaseArmSettles(AArm.NamedChild(0), ALowName, ASrc));
+  if K = 'assignment' then
+  begin
+    Lhs := AArm.ChildByField('lhs');
+    Exit((not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and (LowerCase(Trim(NodeStr(Lhs, ASrc))) = ALowName));
+  end;
+  if (K = 'block') or (K = 'statements') then
+    for I := 0 to AArm.NamedChildCount - 1 do
+      if CaseArmSettles(AArm.NamedChild(I), ALowName, ASrc) then Exit(True);
+end;
+
+{ 1.68 FP168-MISC ORM3S-12: True when every label of the case arm AArm (the text before its body ABody) is a
+  name -- an enum member, a..b of names -- not a number or character literal. The ruling covers a case over
+  an ENUM: an integer selector (ItemIndex) has values outside its arms as a matter of course (-1). }
+function CaseLabelsAreNames(const AArm, ABody: TTSNode; const ASrc: TBytes): Boolean;
+var
+  Len: Integer;
+  Txt: string;
+begin
+  Result := False;
+  if ABody.IsNull then Exit;
+  Len := Integer(ABody.StartByte) - Integer(AArm.StartByte);
+  if Len <= 0 then Exit;
+  Txt := TEncoding.UTF8.GetString(ASrc, Integer(AArm.StartByte), Len);
+  Txt := Trim(Txt).TrimRight([':']);
+  Result := (Txt <> '') and TRegEx.IsMatch(Txt, '^\s*[A-Za-z_][\w.]*(\s*\.\.\s*[A-Za-z_][\w.]*)?(\s*,\s*[A-Za-z_][\w.]*(\s*\.\.\s*[A-Za-z_][\w.]*)?)*\s*$');
+end;
+{ 1.68 FP168-MISC ORM3S-12 (owner ruling OQ10: hint). True when a `case` statement with NO else, every arm of
+  which settles ALowName (CaseArmSettles) and is labelled by names (CaseLabelsAreNames), is an earlier sibling of ARead -- or of one of its ancestors below
+  ARoutine -- in a statement list. That case then lies on every path to the read, and after it the variable is
+  unassigned only on the path where the selector matches no arm. ALine: the case's 1-based line, else 0. }
+function ReadAfterUncoveredCase(const ARead, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes;
+  out ALine: Integer): Boolean;
+var
+  Cur, Par, Cs, Body: TTSNode;
+  I, J, Arms        : Integer;
+  Covered           : Boolean;
+begin
+  Result := False;
+  ALine := 0;
+  Cur := ARead;
+  while (not Cur.IsNull) and (Cur.StartByte >= ARoutine.StartByte) and (Cur.EndByte <= ARoutine.EndByte)
+        and not ((Cur.StartByte = ARoutine.StartByte) and (Cur.EndByte = ARoutine.EndByte)) do
+  begin
+    Par := Cur.Parent;
+    if Par.IsNull then Exit;
+    if (Par.NodeType = 'block') or (Par.NodeType = 'statements') then
+      for I := 0 to Par.NamedChildCount - 1 do
+      begin
+        Cs := Par.NamedChild(I);
+        if Cs.EndByte > Cur.StartByte then Break;
+        if (Cs.NodeType = 'statement') and (Cs.NamedChildCount > 0) then Cs := Cs.NamedChild(0);
+        if Cs.NodeType <> 'case' then Continue;
+        Arms := 0;
+        Covered := True;
+        for J := 0 to Cs.NamedChildCount - 1 do
+        begin
+          if Cs.NamedChild(J).NodeType = 'kElse' then
+          begin
+            Covered := False;
+            Break;
+          end;
+          if Cs.NamedChild(J).NodeType <> 'caseCase' then Continue;
+          Inc(Arms);
+          Body := Cs.NamedChild(J).ChildByField('body');
+          if (not CaseLabelsAreNames(Cs.NamedChild(J), Body, ASrc)) or not CaseArmSettles(Body, ALowName, ASrc) then
+          begin
+            Covered := False;
+            Break;
+          end;
+        end;
+        if Covered and (Arms > 0) then
+        begin
+          ALine := Integer(Cs.StartPoint.Row) + 1;
+          Exit(True);
+        end;
+      end;
+    Cur := Par;
+  end;
+end;
+
 { The positional cond / then / else children of an if, ifElse or exprIf
   (exprIf exposes no fields -- see GuardToken). False when AIf is not one. }
 function IfArms(const AIf: TTSNode; out ACond, AThen, AElse: TTSNode): Boolean;
@@ -4721,7 +4816,15 @@ var
                     path runs -- so calling it an error would assert something not
                     known. Definite -> error, may -> warning keeps the certainty
                     distinction the analysis actually computes. }
-                  if CurMay[RIx] then
+                  var CaseLine: Integer := 0;
+                  if CurMay[RIx] and ReadAfterUncoveredCase(It.Node, Cfg.RoutineNode, LowerCase(V.Name), PF.Src, CaseLine) then
+                    { 1.68 FP168-MISC ORM3S-12, owner ruling OQ10: the only unassigned path is a case selector that
+                      matches none of the arms (no else). Kept, as a hint: a value outside the arms is possible
+                      in principle (a cast, a later enum member) but is not what the analysis sees. }
+                    Emit('used-before-assignment', 'hint',
+                      Format('%s "%s" may be used before it is assigned: only when the case at line %d matches none of its arms (it has no else).',
+                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL)
+                  else if CurMay[RIx] then
                   begin
                     { A recognised witness-flag pairing says POSSIBLE and names the
                       flag. It is not suppressed, because the pairing cannot be
