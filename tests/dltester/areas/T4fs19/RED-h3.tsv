@@ -1,19 +1,6 @@
-T1S19ShardsCheck.setup: the area sources declare categories	first FRec.Add condition negated	setup: the area sources declare categories failed: found 126
-T1S19NitspCheck.N14 b14 indexed	first FRec.Add condition negated	N14 b14 indexed failed: (rc 0)
-T1S19NitspCheck.N14 v156-extb1 indexed	first FRec.Add condition negated	N14 v156-extb1 indexed failed: (rc 0)
-T1S19NitspCheck.N14 v156-extb2 indexed	first FRec.Add condition negated	N14 v156-extb2 indexed failed: (rc 0)
-T1S19NitspCheck.N14 v156-fa1 indexed	first FRec.Add condition negated	N14 v156-fa1 indexed failed: (rc 0)
-T1S19RcpCheck.type-name-suffix A rules --json lists it, default_enabled=false	first FRec.Add condition negated	type-name-suffix A rules --json lists it, default_enabled=false failed: {"id":"type-name-suffix","category":"naming","ti
-T1S19RcpCheck.inline-declaration-explicit-type A rules --json lists it, default_enabled=false	first FRec.Add condition negated	inline-declaration-explicit-type A rules --json lists it, default_enabled=false failed: {"id":"inline-declaration-explic
-T1S19RcpCheck.explicit-bitwise-not A rules --json lists it, default_enabled=false	first FRec.Add condition negated	explicit-bitwise-not A rules --json lists it, default_enabled=false failed: {"id":"explicit-bitwise-not","category":"bug
-T1S19RcpCheck.cast-before-free A rules --json lists it, default_enabled=false	first FRec.Add condition negated	cast-before-free A rules --json lists it, default_enabled=false failed: {"id":"cast-before-free","category":"bug-pattern
-T1S19MirrorCheck.source unit is non-trivial (not an empty/stub file)	first FRec.Add condition negated	source unit is non-trivial (not an empty/stub file) failed: 88169 bytes
-T1S19MirrorCheck.YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas	first FRec.Add condition negated	YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas failed: src=990BD5A1C02F mirror=53E81C3EC265 --
-T1S19SbomvexCheck.setup: project fixture indexed	first FRec.Add condition negated	setup: project fixture indexed failed: exit 0
-T1S19ScmRulesCheck.PASS  division-by-zero-literal.pas	first FRec.Add condition negated	PASS  division-by-zero-literal.pas failed: fixtures run 1, passed 1
-T1S19ScmRulesCheck.PASS  large-magic-number-v1511.pas	first FRec.Add condition negated	PASS  large-magic-number-v1511.pas failed: fixtures run 1, passed 1
-T1S19ScmRulesCheck.PASS  large-magic-number-v1511b.pas	first FRec.Add condition negated	PASS  large-magic-number-v1511b.pas failed: fixtures run 1, passed 1
-T1S19ScmRulesCheck.PASS  inherited-bare-v1511.pas	first FRec.Add condition negated	PASS  inherited-bare-v1511.pas failed: fixtures run 1, passed 1
-T1S19ScmRulesCheck.PASS  inherited_bare.pas	first FRec.Add condition negated	PASS  inherited_bare.pas failed: fixtures run 1, passed 1
-T1S19ScmRulesCheck.PASS  large-magic-number-v151.pas	first FRec.Add condition negated	PASS  large-magic-number-v151.pas failed: fixtures run 1, passed 1
-T1S19ScmRulesCheck.PASS  large-magic-number-exempt.pas	first FRec.Add condition negated	PASS  large-magic-number-exempt.pas failed: fixtures run 1, passed 1
+TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	first FRec.Add condition negated	1 case(s) failed; first: 
+TDLT4fs19NitspTest.T1S19NitspCheck	first FRec.Add condition negated	4 case(s) failed; first: N14 b14 indexed failed: (rc 0)
+TDLT4fs19RcpTest.T1S19RcpCheck	first FRec.Add condition negated	4 case(s) failed; first: type-name-suffix A rules --json lists it, default_enabled=false failed: {"id":"type-name-suffix","category":"naming","ti
+TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	first FRec.Add condition negated	2 case(s) failed; first: 
+TDLT4fs19SbomvexTest.T1S19SbomvexCheck	first FRec.Add condition negated	1 case(s) failed; first: 
+TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	first FRec.Add condition negated	7 case(s) failed; first: PASS  division-by-zero-literal.pas failed: fixtures run 1, passed 1
