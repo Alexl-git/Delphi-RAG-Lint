@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.68.0-alpha -- unreleased
+## v1.68.0-alpha -- 2026-12-10
 
 - LINT (FP168-MISC-B, ORM3S-8): `sql-injection-concat` no longer fires where SQL wants an IDENTIFIER -- a literal ending in ` FROM ` / ` JOIN ` / ` INTO ` / ` UPDATE ` / ` TABLE ` / ` SET ` / ` ORDER BY ` / ` GROUP BY `, the column list after `INTO <table> (`, or an alias qualifier (`g.`). No database binds a table or column name as a parameter, so the rule's advice could not be followed there (the quoted-identifier case has been exempt since 2026-08-10). Value positions (`= `, `IN (`, `LIKE `, `VALUES (`) still fire. Measured: ORM3 SERVER uPipeSessionBuilder.pas 11 -> 0 (MEASURE-168A judged 11/11 false), DL 0. Fixture tests\lint\sql-injection-concat-ident.pas (7 silent, 5 positive controls).
 - LINT (FP168-MISC-B, FP151-5, owner ruling OQ10): `taint-command-injection` whose tainted value is checked with `FileExists` / `DirectoryExists` / `TFile.Exists` / `TDirectory.Exists` earlier in the sink routine (the sink line names the checked identifier or a local assigned from it) is reported at severity **hint**, with a message saying so. The finding stays: an existence test is not a sanitizer. A test on a different value is no guard. Test run_v168_FP151_5_cmdguard (3 guarded, 2 positive controls).
