@@ -7,6 +7,10 @@ unit DLT.V1683Pipe.Common;
 
 interface
 
+const
+  /// <summary>The runners' own kill limit for one engine run (120 s).</summary>
+  DEFAULT_TIMEOUT_MS = 120000;
+
 type
   /// <summary>One spawned engine run.</summary>
   TPipeRes = record
@@ -31,7 +35,7 @@ type
     /// <param name="pEnv">NAME=VALUE pairs set for the child only; empty for none.</param>
     /// <param name="pTimeoutMs">Hard limit; the tree is killed at expiry.</param>
     /// <returns>Exit code, stdout, stderr, elapsed milliseconds.</returns>
-    class function Go(const pCwd: string; const pArgs: array of string; const pEnv: array of string; pTimeoutMs: Cardinal = 120000): TPipeRes;  // dl:ok large-magic-number@c001 -- REVIEWED 2026-12-10 v1683 PIPE: the runners' own 120 s kill limit
+    class function Go(const pCwd: string; const pArgs: array of string; const pEnv: array of string; pTimeoutMs: Cardinal = DEFAULT_TIMEOUT_MS): TPipeRes;
     /// <summary>PowerShell's -match: a case-insensitive regular expression search.</summary>
     /// <param name="pText">The text.</param>
     /// <param name="pPattern">The pattern.</param>
