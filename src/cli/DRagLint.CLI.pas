@@ -15198,6 +15198,17 @@ begin
   if Hits <> 1 then Result:= '';
 end;
 
+{ TAILS168E: like LintSubRule, but a comma list keeps EVERY listed id among AIds ('a,b'), so a pass that
+  takes a list (TProjectLintRules.Run) narrows to the listed ids instead of running all its rules.
+  A single id (or '') is returned as is; no listed id in AIds -> '' (call it only after LintRuleWants). }
+function LintListedRules(const ARule: string; const AIds: array of string): string;
+begin
+  if not ARule.Contains(',') then Exit(ARule);
+  Result:= '';
+  for var Want: string in ARule.Split([',']) do
+    if MatchText(Want, AIds) then Result:= (Result + ',' + Want).TrimLeft([',']);
+end;
+
 { True when at least one taint rule survives this run's config (--disable, the
   config's disabled list, a marker): the taint stage is the most expensive pass and
   runs not at all when every rule it emits would be dropped. }
@@ -22855,7 +22866,7 @@ begin
       rule so it narrows inside -- the same two halves `lint` uses. }
     if LintRuleWants(Nr, LINT_GATE_PROJECT_RULES) then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
-        Store, LintSubRule(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
+        Store, LintListedRules(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
         MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }

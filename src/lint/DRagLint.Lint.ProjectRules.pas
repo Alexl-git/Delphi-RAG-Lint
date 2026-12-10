@@ -49,7 +49,7 @@ type
   public
     /// <summary>Runs the project rules over AStore and returns all findings.</summary>
     /// <param name="AStore">An open, migrated symbol store; nil yields no findings.</param>
-    /// <param name="ARuleId">If non-empty, only that rule id is evaluated.</param>
+    /// <param name="ARuleId">If non-empty, only that rule id is evaluated; a comma list ('a,b') evaluates each listed id.</param>
     /// <param name="ASiblingStore">Optional. When supplied, `unused-public-symbol`
     /// CONSULTS the sibling projects a shared unit's own `dl:shared` header names
     /// and suppresses the finding when the routine is referenced in one of them.
@@ -4778,7 +4778,7 @@ begin
   end;
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@2ff3, too-many-locals@3fec, method-too-long@78a3, cyclomatic-complexity@dae5, cognitive-complexity@7335 -- REVIEWED 2026-11-21 SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@2ff3, too-many-locals@d909, method-too-long@30d9, cyclomatic-complexity@ab90, cognitive-complexity@da40, routine-nesting-depth@8163 -- REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
@@ -4840,6 +4840,7 @@ var
     answer from ONE run. Two QueryPerformanceCounter reads per rule per symbol,
     against SQL queries that cost orders of magnitude more. }
   Prof          : Boolean;
+  TraceRules    : Boolean; { DRAGLINT_DEBUG: one [project-rule] line per rule block that runs (test observable) }
   TCirc, TEnum, TRts, TUuiu, TGod, TUpub, TUpriv, TAccess, TOuter: Int64;
   TGlob: Int64;
   TDupD: Int64;
@@ -4860,7 +4861,8 @@ var
 
   function WantRule(const AId: string): Boolean;
   begin
-    Result:= (ARuleId = '') or (ARuleId = AId);
+    Result:= (ARuleId = '') or (ARuleId = AId) or (ARuleId.Contains(',') and MatchText(AId, ARuleId.Split([',']))); { TAILS168E: a comma list narrows too }
+    if Result and TraceRules then Writeln(ErrOutput, '[project-rule] ' + AId);
   end;
 
   { Opt-in gate for a rule that is BOTH DefaultEnabled=False and expensive.
@@ -4873,7 +4875,7 @@ var
     getting silence would be the worse failure. }
   function OptedIn(const AId: string): Boolean;
   begin
-    if ARuleId = AId then Exit(True);
+    if (ARuleId = AId) or (ARuleId.Contains(',') and MatchText(AId, ARuleId.Split([',']))) then Exit(True);
     for var S: string in AOptInRules do
       if SameText(S, AId) then Exit(True);
     Result:= False;
@@ -5499,6 +5501,7 @@ begin
   RefdNames  := TDictionary<string, Boolean>      .Create;
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
+  TraceRules:= GetEnvironmentVariable('DRAGLINT_DEBUG') <> '';
   TCirc:= 0;
   TEnum:= 0;
   TRts:= 0;

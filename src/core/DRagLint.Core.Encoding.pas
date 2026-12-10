@@ -242,14 +242,14 @@ begin
   { UTF-16 LE BOM (FF FE) -> decode as UTF-16LE, re-encode UTF-8. }
   if (N >= 2) and (ABytes[0] = $FF) and (ABytes[1] = $FE) then
   begin
-    S:= TEncoding.Unicode.GetString(ABytes);           { skips its own BOM }
+    S:= TEncoding.Unicode.GetString(ABytes);           { GetString does NOT skip the BOM: U+FEFF stays in S and re-encodes as EF BB BF }
     Exit(TEncoding.UTF8.GetBytes(S));
   end;
 
   { UTF-16 BE BOM (FE FF) -> decode as UTF-16BE, re-encode UTF-8. }
   if (N >= 2) and (ABytes[0] = $FE) and (ABytes[1] = $FF) then
   begin
-    S:= TEncoding.BigEndianUnicode.GetString(ABytes);  { skips its own BOM }
+    S:= TEncoding.BigEndianUnicode.GetString(ABytes);  { GetString does NOT skip the BOM: U+FEFF stays in S and re-encodes as EF BB BF }
     Exit(TEncoding.UTF8.GetBytes(S));
   end;
 
