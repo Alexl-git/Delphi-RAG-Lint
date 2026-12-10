@@ -4883,6 +4883,20 @@ var
     Scans  : TArgScanMemo; { per item of THIS routine }
     ObrReported: TArray<Integer>; { stores overwrite-before-read reported in this routine }
 
+    { 1.68.2 FP: True when the routine stores to local ATgt again after source position AAfter (a whole-variable
+      assignment), the case in which a dead store is "overwritten" and not just never read. }
+    function LaterStoreExists(ATgt, AAfter: Integer): Boolean;
+    begin
+      Result:= False;
+      for var BI: Integer:= 0 to Cfg.BlockCount - 1 do
+        for var II: Integer:= 0 to Cfg.Blocks[BI].Items.Count - 1 do
+        begin
+          var Item: TCfgItem:= Cfg.Blocks[BI].Items[II];
+          if (not Item.Opaque) and (Item.Node.NodeType = 'assignment') and (Integer(Item.Node.StartByte) > AAfter)
+             and (AssignmentTargetIndex(Item.Node, PF.Src, Vars) = ATgt) then Exit(True);
+        end;
+    end;
+
     { used-before-assignment, method by-value arm (was the OFF id by-value-arg-before-assignment;
       folded in 1.52 EX1, owner ruling 2026-11-18). The lattice records no read of `G.Take(X)`: its
       mode dispatch asks bare names only. Called on the state BEFORE this item's defs, as the rule
@@ -5500,10 +5514,13 @@ var
                   { OWNER RULING 2026-08-26: warning, not info. This is the same
                     fact a compiler reports as "value assigned ... never used"
                     (H2077), and compilers do not whisper it. }
+                  { 1.68.2 FP: "overwritten" only when a LATER store to the same local exists; a last store nobody reads is "never read afterwards". }
                   Emit('overwrite-before-read', 'warning',
-                    Format('Assignment to %s"%s" is overwritten before it is read (dead store).',
+                    Format('Assignment to %s"%s" is %s (dead store).',
                       [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',
-                       Vars.Get(Tgt).Name]), ROW, COL);
+                       Vars.Get(Tgt).Name,
+                       if LaterStoreExists(Tgt, Integer(It.Node.StartByte)) then 'overwritten before it is read'
+                       else 'never read afterwards']), ROW, COL);
                   ObrReported := ObrReported + [Integer(It.Node.StartByte)];
                 end;
                 { backward transfer for this item (mirror TLiveness.Transfer) }
