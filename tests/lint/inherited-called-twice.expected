@@ -1,0 +1,16 @@
+# Fire: 58 bare inherited (56) then inherited Run (both reach TBase.Run), 65 a second call under an if after an
+# unconditional one.
+# Silent: 70 two reads inside an expression, 78 if/else arms, 81 case arms, 90 try / except, 98 an expression read
+# after a call of another routine, 112 the earlier call's branch exits (107) and the loop call (111) repeats by
+# design, 124 a different ancestor routine than the bare inherited at 119.
+inherited-called-twice 58
+inherited-called-twice 65
+!inherited-called-twice 56
+!inherited-called-twice 70
+!inherited-called-twice 78
+!inherited-called-twice 81
+!inherited-called-twice 90
+!inherited-called-twice 98
+!inherited-called-twice 111
+!inherited-called-twice 112
+!inherited-called-twice 124

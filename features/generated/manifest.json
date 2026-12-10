@@ -3845,7 +3845,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 160 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 161 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "wikiPage": "autofix-wave",
       "surfaces": [
@@ -4749,6 +4749,51 @@
         "by": "ENGINE",
         "build": "1.43.0-alpha",
         "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+      }
+    },
+    {
+      "id": "v168-sca-gap-rules",
+      "title": "Encoding, parameter-name and inherited-call rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "source-utf8-without-bom, source-non-ascii, param-name-mismatch (with --fix), inherited-called-twice; ParamByName in loops on by default",
+      "intro": "Four lint rules (1.68) that close gaps found against the StaticCodeAnalyser list: a BOM-less UTF-8 unit the compiler reads as ANSI, a 7-bit ASCII policy, implementation parameters renamed against their declaration, and an ancestor routine called twice.",
+      "wikiPage": "v168-sca-gap-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule source-utf8-without-bom"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --enable source-non-ascii --rule source-non-ascii"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule param-name-mismatch"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule inherited-called-twice"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --fix --fix-rule param-name-mismatch --apply"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-09",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "e2c25f3c903f38f96f149443aa146694c89e8c2d1c0e11a1bab15a6a22b527dc"
       }
     },
     {
@@ -26857,6 +26902,26 @@
         "wikiAnchor": "inherited-bare"
       },
       {
+        "id": "rule.inherited-called-twice",
+        "title": "inherited-called-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The same inherited routine is called twice as a statement on one path of a method (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule inherited-called-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "inherited-called-twice"
+      },
+      {
         "id": "rule.inherited-form-handler-without-inherited",
         "title": "inherited-form-handler-without-inherited",
         "group": "linting",
@@ -28977,6 +29042,26 @@
         "wikiAnchor": "parallel-for-shared-write"
       },
       {
+        "id": "rule.param-name-mismatch",
+        "title": "param-name-mismatch",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Implementation parameter named differently from the declaration it implements; Help Insight and <param> doc comments show the... (documentation, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule param-name-mismatch"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "param-name-mismatch"
+      },
+      {
         "id": "rule.param-name-prefix",
         "title": "param-name-prefix",
         "group": "linting",
@@ -30935,6 +31020,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sleep-in-vcl"
+      },
+      {
+        "id": "rule.source-non-ascii",
+        "title": "source-non-ascii",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark (policy, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule source-non-ascii"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "source-non-ascii"
+      },
+      {
+        "id": "rule.source-utf8-without-bom",
+        "title": "source-utf8-without-bom",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile ga... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule source-utf8-without-bom"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "source-utf8-without-bom"
       },
       {
         "id": "rule.speculative-generality",

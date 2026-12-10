@@ -1,7 +1,7 @@
 unit DLT.T3s8.V151TxtChars;
 
 /// <summary>Twin of run_v151_TXT_chars.ps1 (1.51 lane TXT): the raw-byte text rules bidi-control, invisible-char, control-char and file-header, on fixtures generated as BYTES at run time (the repo's .pas/.dfm are 7-bit ASCII, so a fixture with a bidi mark or a NUL cannot live in tests\lint). Every must-fire has a positive control: --disable ID makes it go away.</summary>
-/// <remarks>24 runner checks -> 24 tests, 1:1 (ids = the runner's Check names): the probe 1, bidi-control 4, invisible-char 4, control-char 4, invalid UTF-8 / encodings 3, sibling .dfm 2, file-header 6. Every `lint FILE --json` is a SPAWNED engine (DLT.T3s1.Common TT3.Go; stdout only, as the runner's 2&gt;$null); the byte fixtures are written with their exact bytes into a scratch folder under the run root. Category t3s8.</remarks>
+/// <remarks>37 runner checks -> 37 tests, 1:1 (ids = the runner's Check names): the probe 1, bidi-control 4, invisible-char 4, control-char 4, invalid UTF-8 / encodings 3, sibling .dfm 2, file-header 6, (1.68 SCAGAPS) UTF-16 byte order mark 3, source-utf8-without-bom 6, source-non-ascii 4. Every `lint FILE --json` is a SPAWNED engine (DLT.T3s1.Common TT3.Go; stdout only, as the runner's 2&gt;$null); the byte fixtures are written with their exact bytes into a scratch folder under the run root. Category t3s8.</remarks>
 
 interface
 
@@ -46,6 +46,9 @@ const
   E_ACUTE_UTF8: array[0..1] of Byte = ($C3, $A9);
   UTF8_BOM: array[0..2] of Byte = ($EF, $BB, $BF);
   UTF16_BOM: array[0..1] of Byte = ($FF, $FE);
+  UTF16BE_BOM: array[0..1] of Byte = ($FE, $FF);
+  U_UMLAUT_UTF8: array[0..1] of Byte = ($C3, $BC);
+  U_UMLAUT_CP1252: array[0..0] of Byte = ($FC);
   NUL: array[0..0] of Byte = ($00);
   FORM_FEED: array[0..0] of Byte = ($0C);
   CTRL_Z: array[0..0] of Byte = ($1A);
@@ -76,7 +79,19 @@ const
   ID_HDR_DIS = 'file-header: --disable removes it (positive control)';
   ID_HDR_OFF = 'file-header: OFF by default';
   ID_HDR_NOTPL = 'file-header: no template file -> silent';
-
+  ID_U16LE_BOM = 'UTF-16 LE file: no invisible-char for the byte order mark';
+  ID_U16BE_BOM = 'UTF-16 BE file: no invisible-char for the byte order mark';
+  ID_U16_ZWSP = 'UTF-16 LE file: a real U+200B is still invisible-char line 4';
+  ID_U8_FIRES = 'source-utf8-without-bom fires at line 4 col 14';
+  ID_U8_DIS = 'source-utf8-without-bom: --disable removes it (positive control)';
+  ID_U8_BOM = 'source-utf8-without-bom: silent with a UTF-8 BOM';
+  ID_U8_CODEPAGE = 'source-utf8-without-bom: silent under {$CODEPAGE UTF8}';
+  ID_U8_CP1252 = 'source-utf8-without-bom: silent for a cp1252 file';
+  ID_U8_COMMENT = 'source-utf8-without-bom: silent when the UTF-8 text is only in a comment';
+  ID_NA_OFF = 'source-non-ascii: OFF by default';
+  ID_NA_FIRES = 'source-non-ascii fires on a cp1252 byte at line 4 col 14';
+  ID_NA_BOM = 'source-non-ascii: a byte order mark is reported at 1:1';
+  ID_NA_ASCII = 'source-non-ascii: a 7-bit ASCII file is clean';
 type
   /// <summary>One finding of `lint --json` (the fields the runner reads).</summary>
   TFind = record
@@ -233,7 +248,32 @@ begin
     FRec.Add(ID_HDR_DIS, Count(Lint(Fx, Miss, ['--enable', 'file-header', '--disable', 'file-header']), 'file-header') = 0);
     FRec.Add(ID_HDR_OFF, Count(Lint(Fx, Miss, []), 'file-header') = 0);
     FRec.Add(ID_HDR_NOTPL, Count(Lint(Fx, Ok, ['--enable', 'file-header']), 'file-header') = 0);
-  finally
+
+    // 1.68 SCAGAPS bug: a UTF-16 byte order mark is the encoding, not an invisible character at 1:1
+    var U16Le: string:= Put(Fx, 'u16le.pas', JoinB([Raw(UTF16_BOM), TEncoding.Unicode.GetBytes(HEAD + '// plain'#13#10 + TAIL)]));
+    FRec.Add(ID_U16LE_BOM, Count(Lint(Fx, U16Le, []), 'invisible-char') = 0);
+    var U16Be: string:= Put(Fx, 'u16be.pas', JoinB([Raw(UTF16BE_BOM), TEncoding.BigEndianUnicode.GetBytes(HEAD + '// plain'#13#10 + TAIL)]));
+    FRec.Add(ID_U16BE_BOM, Count(Lint(Fx, U16Be, []), 'invisible-char') = 0);
+    var U16Z: string:= Put(Fx, 'u16z.pas', JoinB([Raw(UTF16_BOM), TEncoding.Unicode.GetBytes(HEAD + '// a'#$200B'b'#13#10 + TAIL)]));
+    FRec.Add(ID_U16_ZWSP, Has(Lint(Fx, U16Z, []), 'invisible-char', 4));
+
+    // 1.68 SCAGAPS source-utf8-without-bom: U+00FC (C3 BC) in a string literal of a BOM-less UTF-8 unit, line 4 col 14
+    var U8: string:= Put(Fx, 'u8nobom.pas', JoinB([Asc(HEAD), Asc('const C = ''Gr'), Raw(U_UMLAUT_UTF8), Asc('ezi'';'#13#10), Asc(TAIL)]));
+    FRec.Add(ID_U8_FIRES, Has(Lint(Fx, U8, []), 'source-utf8-without-bom', 4, 14));
+    FRec.Add(ID_U8_DIS, Count(Lint(Fx, U8, ['--disable', 'source-utf8-without-bom']), 'source-utf8-without-bom') = 0);
+    var U8Bom: string:= Put(Fx, 'u8bom.pas', JoinB([Raw(UTF8_BOM), Asc(HEAD), Asc('const C = ''Gr'), Raw(U_UMLAUT_UTF8), Asc('ezi'';'#13#10), Asc(TAIL)]));
+    FRec.Add(ID_U8_BOM, Count(Lint(Fx, U8Bom, []), 'source-utf8-without-bom') = 0);
+    var U8Cp: string:= Put(Fx, 'u8cp.pas', JoinB([Asc('{$CODEPAGE UTF8}'#13#10), Asc(HEAD), Asc('const C = ''Gr'), Raw(U_UMLAUT_UTF8), Asc('ezi'';'#13#10), Asc(TAIL)]));
+    FRec.Add(ID_U8_CODEPAGE, Count(Lint(Fx, U8Cp, []), 'source-utf8-without-bom') = 0);
+    var Cp: string:= Put(Fx, 'cp1252.pas', JoinB([Asc(HEAD), Asc('const C = ''Gr'), Raw(U_UMLAUT_CP1252), Asc('ezi'';'#13#10), Asc(TAIL)]));
+    FRec.Add(ID_U8_CP1252, Count(Lint(Fx, Cp, []), 'source-utf8-without-bom') = 0);
+    FRec.Add(ID_U8_COMMENT, Count(Lint(Fx, Acc, []), 'source-utf8-without-bom') = 0);
+
+    // 1.68 SCAGAPS source-non-ascii (policy, OFF)
+    FRec.Add(ID_NA_OFF, Count(Lint(Fx, Cp, []), 'source-non-ascii') = 0);
+    FRec.Add(ID_NA_FIRES, Has(Lint(Fx, Cp, ['--enable', 'source-non-ascii']), 'source-non-ascii', 4, 14));
+    FRec.Add(ID_NA_BOM, Has(Lint(Fx, U8Bom, ['--enable', 'source-non-ascii']), 'source-non-ascii', 1, 1));
+    FRec.Add(ID_NA_ASCII, Count(Lint(Fx, Ok, ['--enable', 'source-non-ascii']), 'source-non-ascii') = 0);  finally
     Fx.Free;
   end;
 end;
@@ -251,7 +291,8 @@ end;
 initialization
   TC4Registry.Add('T1TxtCharsCheck', [ID_PROBE, ID_BIDI_FIRES, ID_BIDI_ONLY, ID_BIDI_DIS, ID_BIDI_TWO, ID_INV_FIRES, ID_INV_DIS, ID_ACC, ID_FEFF,
     ID_NUL_FIRES, ID_NUL_DIS, ID_TOLERATED, ID_CTRLZ_MID, ID_BOM_BAD, ID_ANSI, ID_U16, ID_DFM_TEXT, ID_DFM_BIN, ID_HDR_GOOD, ID_HDR_MISS, ID_HDR_DIFF,
-    ID_HDR_DIS, ID_HDR_OFF, ID_HDR_NOTPL]);
+    ID_HDR_DIS, ID_HDR_OFF, ID_HDR_NOTPL, ID_U16LE_BOM, ID_U16BE_BOM, ID_U16_ZWSP, ID_U8_FIRES, ID_U8_DIS, ID_U8_BOM, ID_U8_CODEPAGE,
+    ID_U8_CP1252, ID_U8_COMMENT, ID_NA_OFF, ID_NA_FIRES, ID_NA_BOM, ID_NA_ASCII]);
   TDUnitX.RegisterTestFixture(TDLT3s8V151TxtCharsTest);
 
 end.
