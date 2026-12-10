@@ -3,6 +3,21 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.1-alpha -- 2026-12-10
+
+Tail release on top of 1.68.0-alpha. No re-parse is needed: the extractor and resolver are unchanged.
+
+- TEST: the DLTester suite (the Delphi twins of the PowerShell test runners) grew by many more twins in this release, each checked against its runner for the same checks and proven to fail when the behaviour is broken. A temp-folder cleanup now also removes trees deeper than MAX_PATH (npm `node_modules`).
+- FIX: the test-runner self-test no longer fails on a registry-duplicate probe; a duplicate method name in the test registry now prints the method and the declaring units and exits with code 3 instead of a runtime error.
+- CLEANUP: five unreferenced helper scripts were removed.
+- FIX: the 1.68 battery tier list classifies the three runners added in 1.68 and drops a stale row.
+- DOCS: `DRAGLINT_FRESH_MB_PER_JOB` is now in the `--help` environment-variable table.
+- DOCS: the 1.68 changelog line for `rtti-unavailable` said the rule is OFF by default; it ships ON.
+- FIX: `featuregen` warns on stderr when it falls back to the default engine because no `--engine` was given.
+- FIX: three test runners exit with code 2 at once when the engine is missing, and one no longer prompts for a mandatory engine path (it hung).
+- DOCS: public help pages no longer cite internal project names.
+- TEST: the marker-unused fixture is large enough to stay under the 150-token `duplicate-code` default.
+
 ## v1.68.0-alpha -- 2026-12-10
 
 - LINT (FP168-MISC-B, ORM3S-8): `sql-injection-concat` no longer fires where SQL wants an IDENTIFIER -- a literal ending in ` FROM ` / ` JOIN ` / ` INTO ` / ` UPDATE ` / ` TABLE ` / ` SET ` / ` ORDER BY ` / ` GROUP BY `, the column list after `INTO <table> (`, or an alias qualifier (`g.`). No database binds a table or column name as a parameter, so the rule's advice could not be followed there (the quoted-identifier case has been exempt since 2026-08-10). Value positions (`= `, `IN (`, `LIKE `, `VALUES (`) still fire. Measured: ORM3 SERVER uPipeSessionBuilder.pas 11 -> 0 (MEASURE-168A judged 11/11 false), DL 0. Fixture tests\lint\sql-injection-concat-ident.pas (7 silent, 5 positive controls).
