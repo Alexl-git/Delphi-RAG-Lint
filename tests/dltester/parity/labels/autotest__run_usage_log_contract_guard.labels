@@ -1,0 +1,7 @@
+live log: no numeric tool key (shifted rows repaired) (found: )	static+runtime	1	
+live log: all * skipped rows classified	static+runtime	1	
+fixture: shifted report row repaired in memory	static+runtime	1	
+append: good row = 7 fields, one line, tabs/newlines sanitised	static+runtime	1	
+append: numeric tool refused (exit 2)	static+runtime	1	
+append: ~N number refused (exit 2)	static+runtime	1	
+append: refused calls wrote nothing	static+runtime	1	
