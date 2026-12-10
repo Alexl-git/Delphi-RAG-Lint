@@ -1,0 +1,7 @@
+run_install_vsix_missing_code_guard	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE
+run_marker_unused_inactive_line	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE
+run_v166_CH2b_thread_map	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE
+run_lint_file_project_rule_parity	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE
+run_index_file_failure_exit	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE
+run_index_all_failed_section_summary	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE
+run_format_verb_guard	PASS (exit 0)	PASS (all checks green in area T4fs18)	AGREE

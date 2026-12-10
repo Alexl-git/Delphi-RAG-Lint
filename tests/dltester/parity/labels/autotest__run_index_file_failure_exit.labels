@@ -1,0 +1,21 @@
+P1 exit 0	static+runtime	1	
+P1 no ERROR indexing line	static+runtime	1	
+P1 Done. without a failed note	static+runtime	1	
+F1 exit 1	static+runtime	1	
+F1 ERROR line names the file on STDERR	static+runtime	1	
+F1 ERROR line NOT on stdout	static+runtime	1	
+F1 Done. summary counts the failure	static+runtime	1	
+F2 healthy sibling still indexed	static+runtime	1	
+F2 failed file has no rows (rolled back)	static+runtime	1	
+A1 exit 1	static+runtime	1	
+A1 roll-up names WithBroken	static+runtime	1	
+A1 roll-up does NOT name AllGood	static+runtime	1	
+A1 DEC-15 WithBroken committed = attempted - 1	static+runtime	1	
+A1 DEC-15 AllGood committed = attempted (control)	static+runtime	1	
+A2 exit 1	static+runtime	1	
+A2 roll-up names WithBroken	static+runtime	1	
+A2 roll-up does NOT name AllGood	static+runtime	1	
+A2 DEC-15 WithBroken committed = attempted - 1	static+runtime	1	
+A2 DEC-15 AllGood committed = attempted (control)	static+runtime	1	
+A0 exit 0 and no roll-up	static+runtime	1	
+A0 DEC-15 no fault: committed = attempted = 2	static+runtime	1	

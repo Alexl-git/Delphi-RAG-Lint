@@ -1,0 +1,3 @@
+missing code -> exit 1	static+runtime	1	
+message names the command	static+runtime	1	
+positive control: working code -> exit 0	static+runtime	1	

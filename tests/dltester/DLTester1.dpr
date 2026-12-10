@@ -191,7 +191,8 @@ uses
   DLT.Area.T4fs12 in 'areas\t4fs12\DLT.Area.T4fs12.pas',
   DLT.Area.T4fs14 in 'areas\t4fs14\DLT.Area.T4fs14.pas',
   DLT.Area.T4fs13 in 'areas\t4fs13\DLT.Area.T4fs13.pas',
-  DLT.Area.T4fs15 in 'areas\T4fs15\DLT.Area.T4fs15.pas';
+  DLT.Area.T4fs15 in 'areas\T4fs15\DLT.Area.T4fs15.pas',
+  DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas';
 
 const
   EXIT_FAILED = 1;
