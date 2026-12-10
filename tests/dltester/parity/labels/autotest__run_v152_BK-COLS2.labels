@@ -1,0 +1,7 @@
+C0 (*): lint --json answered	static+runtime	2	
+C (*) * line * at *	static+runtime	28	
+F *: the non-ASCII line and its ASCII twin are both fixed	static+runtime	2	
+F *: the non-ASCII text survives	static+runtime	2	
+D line * * at *-*: *	static+runtime	3	
+H1 the read after non-ASCII text (hoMain.pas:*) is at character column 15	static+runtime	1	
+H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17	static+runtime	1	

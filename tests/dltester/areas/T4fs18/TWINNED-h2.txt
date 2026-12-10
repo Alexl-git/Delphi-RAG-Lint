@@ -1,0 +1,7 @@
+run_v1511_NAMING_accessors	TWINNED
+run_v1511_TLSPERF	TWINNED
+run_v156_CHA1	TWINNED
+run_v152_EXTR_resolve	TWINNED
+run_v152_BK-COLS2	TWINNED
+run_marker_unused_unjudgeable_rules	TWINNED
+run_mcp_config_verb	TWINNED

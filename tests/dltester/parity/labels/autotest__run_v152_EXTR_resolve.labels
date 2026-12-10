@@ -1,0 +1,21 @@
+g1 TObjectList<TExtrBox>.Create typed through the library	static+runtime	1	
+g1c CONTROL TStringList.Create stays typed	static+runtime	1	
+g2 TExtrBag<Integer>.Create binds the project constructor	static+runtime	1	
+g2c CONTROL TExtrBox.Create is not a TExtrBag member	static+runtime	1	
+t1 Copy(...).Trim: receiver_type_text is not the routine name	static+runtime	1	
+t1 no library: StyleServices(pOwner).GetSystemColor receiver_type_text ''	static+runtime	1	
+t1c CONTROL with library: StyleServices(...) typed by its result	static+runtime	1	
+t1c CONTROL project hard cast TExtrBox(pHolder) keeps TExtrBox	static+runtime	1	
+t1c CONTROL no library: hard cast TStringList(pOwner) keeps TStringList	static+runtime	1	
+t1c CONTROL with library: TStringList(pOwner).Add binds	static+runtime	1	
+x4 no edge / member access claims a program, unit or package receiver	static+runtime	1	
+x4c CONTROL GExtrBox.Grow in the .dpr keeps class receiver	static+runtime	1	
+x4c CONTROL .dpr bare call still binds	static+runtime	1	
+r1 resolve-only (library) = full run	static+runtime	1	
+r1 resolve-only twice is idempotent	static+runtime	1	
+r1c CONTROL the with-bound Grow is in the snapshot	static+runtime	1	
+r2 resolve-only without a library keeps call external targets	static+runtime	1	
+r2c CONTROL a DB never resolved against the library holds no external_target	static+runtime	1	
+o1 refs / edges identical in both file orders	static+runtime	1	
+o1 returns_owner identical in both file orders	static+runtime	1	
+o1c CONTROL TExtrUser.GetThing returns_owner is recorded	static+runtime	1	
