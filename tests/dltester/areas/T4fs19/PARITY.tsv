@@ -1,0 +1,410 @@
+autotest__run_v152_ATLA	catalog: reserved-word-identifier is ON	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	catalog: implicit-package-import is ON	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	catalog: no architecture-contract-content id (expansion of contract-unit-declares-class)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	catalog: no noreturn-returns id (parked: needs an extractor fact)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	contract glob: TOrderList (line 11) reported	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	contract glob: exception class and class reference not reported	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	contract glob: a non-matching glob stays silent	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	suffix unit + matching glob: reported once (got *)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	pattern
+autotest__run_v152_ATLA	suffix unit + matching glob: reported once (got 1)	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	concrete instance of a pattern row
+autotest__run_v152_ATLA	implicit-package-import: AtlaB (line 5) reported from the parent-folder package	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v152_ATLA	implicit-package-import: a unit outside contains is not checked	TDLT4fs19V152AtlaTest.T1S19V152AtlaCheck	exe	exact
+autotest__run_v156_HB5	V1 ord-yes: the Randomize ref sits in the program block (no enclosing routine)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O1 Randomize; RunGame in the program block	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O2 RunGame; Randomize (twin of O1, statements swapped)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O3 if .. then Randomize; RunGame (twin of O1, conditional)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O4 Randomize in an initialization section, Random from the program block	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O5 Random runs from an EARLIER initialization (twin of O4)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O6 site: (the Randomize line) before call:RunGame	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O7 the same two events the other way round	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	O8 site: of a line in an initialization section is placed by its section	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R1 LoadConfig; Application.Run	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R1b the answer names the preset and B = app-run:* with one site	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R2 Application.Run; LoadConfig (twin of R1, statements swapped)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R3 if .. then LoadConfig; Application.Run (twin of R1, conditional)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R4 before-app-run without --a -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R5 before-app-run with --b -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R6 a preset that names both events still refuses --a -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R7 the event app-run:<program> by name	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R8 app-run: of a program the index does not hold -> exit 2	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	R9 a program without Application.Run: nothing to judge	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	V2 fs-yes: the index holds one UNRESOLVED write(-through) ref of FormatSettings	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F1 FormatSettings.X:= ..; FloatToStr	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F1b A = extwrite:FormatSettings, limit matched-by-name	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F2 nothing writes FormatSettings (twin of F1)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F3 the write is in another routine (twin of F1)	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F4 extwrite: and an extcall: name list as plain events	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F4b the list is normalised: extcall:StrToFloat,FloatToStr	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	F5 a list that leaves the one call out has no B site	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K1 no routine that performs A reaches B	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K1b answered by the pre-check: limit pre-check, 0 routine bodies solved	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K2 Boot calls SeedIt, then Roll (twin of K1): the pre-check must not refute	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	K2b no pre-check limit on the twin	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	T1 --help lists the three presets and the new event kinds	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	I * indexes	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	pattern
+autotest__run_v156_HB5	BASE O1 the HB4 engine cannot order the program block: MAY	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	BASE R1 the HB4 engine does not know --preset before-app-run	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	BASE F1 the HB4 engine does not know --preset format-settings	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_HB5	BASE K1 the HB4 engine solves routine bodies for the unreachable case	TDLT4fs19V156Hb5Test.T1S19V156Hb5Check	exe	exact
+autotest__run_v156_SBOM1	setup: project fixture indexed	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	setup: library fixture indexed	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 exit 0	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 stdout parses as JSON	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 bomFormat CycloneDX	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 specVersion 1.6	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 serialNumber is urn:uuid	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 version 1	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata.timestamp is ISO 8601 UTC	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata.tools names drag-lint with a version	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata.component is the application	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 no version and no hash invented for the application	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 application units = AppMain, SbomApp, SharedUnit	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 lifecycle pre-build	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata says v1 / no MAP input	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 metadata says the library index was read	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 compositions: incomplete	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 one component per unit group (6)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 required keys on every component (type, name, bom-ref, supplier.name)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: supplier from the catalogue	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: version 37.0 read from the path	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: System.FixRtl (bare FixRtl + unit scope) and the implicit System, SysInit	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: mixed evidence, path+unit-name attribution	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL: licence by name	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D: present though the project never names it (transitive)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D: SPDX id + purl + path attribution	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D: no version claimed	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 sourceless cxFixSourceless attributed by NAME, said so	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 library root with no catalogue row: listed, "unknown supplier"	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 unknown root: both units, no version, no licence	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 unknown root: unitCount = 2	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 project-index unit outside the project, no row: unknown directory	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 unit with no source and no row: its own unknown component	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 dependencies: one entry per component + the application (7)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 application depends on what it names, not on Spring4D	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Acme -> Spring4D + RTL	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 Spring4D -> RTL	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 RTL depends on nothing	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 every dependency ref is a bom-ref of the document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 stderr names every component without a catalogue row	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA setup: both external references were replaced	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA: the document is valid against the vendored CycloneDX 1.6 schema	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA control: a document with another bomFormat is rejected	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	1 SCHEMA control: an unknown SPDX licence id is rejected (the inlined list is live)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 exit 0, parses	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 Spring4D is gone (nothing walked the library)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 AcmeGrid is a unit without source now	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 bare FixRtl stays unresolved, listed as unknown	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 the document says no library index was read	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P1 stderr NOTE: no library index	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 exit 0, parses	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 Acme row: supplier, fixed version, licence name	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 firstParty row folds proj\vendor into the application	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P2 without its row the RTL directory is unknown, not dropped	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 exit 0, parses	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 SHA-512 of the delivered file	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 the hashed file is named	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 application version as given	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P3 a missing --exe is a failure with no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 exit 0, file written	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 the canonical --output spelling works as --out does	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 UTF-8 without BOM	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 the file parses and carries the same components	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P4 stdout is one summary line, not the document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 --map x.map (SBOM-2: registered) with a file that does not exist: exit 1, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 --bsi (SBOM-2: registered) writes a document, exit 0	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 no --project: usage, exit 2	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 no index: exit 2, names the index command	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 a --library-db that does not exist: exit 1, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 a catalogue row with an unknown member: exit 1, named, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P5 a missing catalogue: exit 1, no document	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P6 the project index is byte-identical after every run	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	P7 github/bitbucket purls are lowercase (purl spec: type, namespace and name)	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v156_SBOM1	Test-Json with -SchemaFile needs pwsh 7: required-key check only in this shell	TDLT4fs19V156Sbom1Test.T1S19V156Sbom1Check	exe	exact
+autotest__run_v165_doc_cache_per_db	PASS (2 tests)	TDLT4fs19V165DocCacheTest.T1S19V165DocCacheCheck	exe	exact
+autotest__run_v165_doc_cache_per_db	FAIL: DLTester1 did not build	TDLT4fs19V165DocCacheTest.T1S19V165DocCacheCheck	exe	exact
+autotest__run_v165_doc_cache_per_db	FAIL (exit *)	TDLT4fs19V165DocCacheTest.T1S19V165DocCacheCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	s1 sanity: the library run wrote read targets of every kind (*), type_use and call targets	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	s1 sanity: the library run wrote read targets of every kind (value, parenless-call, proc-value), type_use and call targets	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c1 no-library resolve pass keeps every library READ target (*)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c1 no-library resolve pass keeps every library READ target (11)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c2 no-library resolve pass keeps every type_use target (*)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c2 no-library resolve pass keeps every type_use target (2)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c3 no-library resolve pass keeps every call / member-access target (*)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c3 no-library resolve pass keeps every call / member-access target (22)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	c4 stderr warns that the library bindings are kept	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	exact
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	p1 POSITIVE CONTROL: a DB never resolved against the library holds no read / type_use target	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	exact
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	p2 POSITIVE CONTROL: a resolve pass WITH a library that declares none of the names clears them (the c1/c2 comparison reports * + * lost)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	pattern
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	p2 POSITIVE CONTROL: a resolve pass WITH a library that declares none of the names clears them (the c1/c2 comparison reports 11 + 2 lost)	TDLT4fs19V167DoclfrTest.T1S19V167DoclfrCheck	exe	concrete instance of a pattern row
+autotest__run_vscode_extension_installed_guard	RED: profile entry pointing at a deleted 1.6.0 folder is reported	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	GREEN: every profile at the current version passes	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	existing folder of an OLD version still FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	positive control: current-version vsix missing (an old one present) FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	SKIP: dist\ holding no vsix at all is not a failure	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	positive control: a vsix exists but the profile is not on it still FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 RED: a 1.49 private engine copy against a 1.50 deployed engine FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 GREEN: the NEWEST copy at the deployed version passes (older dir ignored)	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 profile copies are checked too: stale DL-profile copy FAILs	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	O15 positive control: an unrunnable deployed engine FAILs (never vacuous)	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_vscode_extension_installed_guard	[SKIP] VS Code user dir not found (*) -- VS Code is not installed here	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	pattern
+autotest__run_vscode_extension_installed_guard	[SKIP] no built vsix in * -- nothing to be installed	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	pattern
+autotest__run_vscode_extension_installed_guard	dist vsix for * exists and every profile holds drag-lint * in an existing folder	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	pattern
+autotest__run_vscode_extension_installed_guard	every private engine copy runs the deployed engine's version	TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	exe	exact
+autotest__run_v156_HB6	V1 the three fixture folders index	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U1 Free; use -> YES	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U2 Free; re-assign; use -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U3 conditional Free; use -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U4 Free; callee re-assigns; use -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U5 never freed -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U6 field: FItems.Free; FItems.Add -> YES	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U6b a field answer carries the limit instance-insensitive	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U7 field freed on ANOTHER object; use on Self -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U8 the events are free:<var> and use:<var>, one site each for GA	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U9 a use-after-free answer carries the limit aliases-not-followed	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U10 text output: verdict line and the judged use	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U11 use; Free in a loop (the back edge) -> MAY, never NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U12 Free; try re-assign; use except use -> MAY (an undo inside try..except is refused)	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U12b only the use after the re-assignment is proven (reassigned-first); the use in the handler stays open	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L1 Enter; try write finally Leave -> YES	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L2 Enter; Leave; write -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L3 conditional Enter; write -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L4 lock never entered -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L5 Enter; callee leaves; write -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F1 used by normal code only -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F2 used in a destructor -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F3 used by a routine another finalization calls -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F4 not freed by a finalization -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F5 freed by a routine the section calls -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F6 use; free in the section -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F7 free; use in the section -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X1 use-after-free without --a -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X2 an event in place of the variable -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X3 lock-held-when without --b -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X4 finalization of an instance field -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X5 a plain --a / --b question stays the happens-before question (no "question" key)	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	BASE the HB5 engine does not know the preset	TDLT4fs19Hb6Test.T2S19Hb6BaseArmCheck	exe	same arm, SKIP-ARM without DLTESTER_HB6_BASE_EXE as the runner without -BaseExe
+autotest__run_v159_HOLD_owners	A1 two owned holds are written	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A1 build-1's resume leaves reparse-1's hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A1 the last owner resumes: not held, no bare file left	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A2 a 1.58 hold survives an owned hold and its resume	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A2 status names it the unowned hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A3 the bare file is one deadline, the longest live one	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A3 after the owner resumes, the shorter 1.58 hold is still there	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A4 a bare --resume leaves an owned hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A4 and the bare file now carries the owned deadline	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A5 --resume --all clears every hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A6 an invalid --owner is refused	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A6 positive control: a valid --owner is accepted	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 a resume while a reader holds the bare file briefly retries and lands	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 a resume blocked past its retries reports failure	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 after the failed resume the owner still holds (nothing half-applied)	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 the retried resume clears the hold (no unowned adoption)	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8 a shortening hold blocked past its retries reports failure	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8 after the failed shortening the owner holds its OLD deadline, nothing unowned	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8 the retried shortening lands: one owner, the short deadline, in the bare file too	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8b a blocked lengthening fails and adopts nothing	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B0 the mutant differs from the stager (a resume call line was deleted)	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B1 the recovery path ran and staged	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B1 no hold is left after a successful recovery	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B2 the recovery path ran	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B2 the re-parse's hold survives the stage's resume	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B2 and the stage left no hold of its own	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B3 the recovery path ran	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B3 a 1.58 hold survives the stage	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B4 positive control: the mutant ran the recovery path	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B4 positive control: without the resume call a hold is left behind	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E0 fixture: gen-orm wrote uORDERS.PAS; the legacy copy has no hash on any DB-RAD marker	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E1a dry run: REFUSED region 3, hand code in a region without a hash, the hand line named	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E1b --apply (exit 1: a refused apply, as for a hand-edited region) keeps the hand line, region 3 stays unhashed	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E2 legacy forms only (identifier case): regenerated, no REFUSED, hash written	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E3 TableTools spellings of regions 2 / 3 / 4 / 6 / 10 / 11: no REFUSED	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E4 --overwrite-edited 3 overwrites the hand-code region	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E5 a hand line in a hashed region: the hash rule's hand-edited line	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E6 a changed string literal in an unhashed region is hand code	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	runner	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	setup: the engine copy has a rules folder with a sentinel and no empty-* rule	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	serial run finished within the bound	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	serial run printed a lint-tests summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	positive control: the serial run passed at least one fixture (N > 0)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	serial run left <engine>\rules untouched	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	both concurrent runs finished within the bound	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run * exits with the serial run's code (*)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run * prints the serial run's summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run a exits with the serial run's code (0)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run a prints the serial run's summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run b exits with the serial run's code (0)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run b prints the serial run's summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	after the concurrent runs <engine>\rules is byte-for-byte untouched (file set, size, SHA-256, LastWriteTimeUtc)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	no private staging folder of these runs is left in TEMP	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fixture indexed	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires *	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	* silent elsewhere (* FIRE line(s))	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	* has firing controls (positive control)	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires uFpf3Oracle.pas:69 prefer-case	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires uFpf3Oracle.pas:75 prefer-case	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires uFpf3Oracle.pas:45 inherited-order	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	prefer-case silent elsewhere (2 FIRE line(s))	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	prefer-case has firing controls (positive control)	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	inherited-order silent elsewhere (1 FIRE line(s))	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	inherited-order has firing controls (positive control)	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	CastWrite.pas !referenced-never-set 8	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	CastWrite.pas referenced-never-set 9	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	EncName.pas !default-encoding-io 22	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	EncName.pas !default-encoding-io 23	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	EncName.pas default-encoding-io 25	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestIfExpr.pas !deep-nesting 11	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestIfExpr.pas deep-nesting 24	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestTry.pas !deep-nesting 11	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestTry.pas deep-nesting 31	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas !hardcoded-absolute-path 18	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas !hardcoded-absolute-path 23	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas hardcoded-absolute-path 29	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas hardcoded-absolute-path 35	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	uFrmPlain.pas !mutable-global-variable 13	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	uFrmPlain.pas mutable-global-variable 14	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	uNoDfm.pas mutable-global-variable 10	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	setup: the area sources declare categories	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) -PlanOnly exits 0	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) unfiltered plan lists >= 2 shards	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) an --include shard exists for every category found in the sources	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) exactly one catch-all --exclude shard	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) the catch-all excludes every category	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) shard count = categories + 1 catch-all	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	control: -Categories selftest plans exactly one shard and no catch-all	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	control: -Include selftest stays ONE filtered shard (the original single-process path)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found *)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found 2400)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) setup: DLTester1.exe exists	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) setup: an engine exe is available for the ported shard (pass -Exe)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) positive control: the single-process run selected tests (N > 0)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the single-process run exits 0	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the sharded run exits 0	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) both report the same total test count	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the shard=all total equals the sum of the shard lines	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) both print the same set of [PASS] lines	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	source unit exists	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	source unit is non-trivial (not an empty/stub file)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror exports HashWindow	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror exports NormalizedIsLoneKeyword	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror stayed pure (SysUtils + Hash only)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	YADF mirror not present on this machine -- looked for: C:\Projects\YADF\vendor\drag-lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_v167_RCP	* A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* B reports exactly the FIRE lines (*)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* D near rule * silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* E fixture copy indexed (exit *)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* E STEP-0 lint-all: * silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* E lint-all reports the FIRE and FIRE-DB lines (*)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix B reports exactly the FIRE lines (17,21,25,29,37)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix D near rule type-name-prefix silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type B reports exactly the FIRE lines (17,19,21,23,25)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not B reports exactly the FIRE lines (10,11,23)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free B reports exactly the FIRE lines (64,65,66)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free D near rule redundant-cast silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free D near rule unsafe-typecast-without-is silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free D near rule upcast-then-downcast silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E fixture copy indexed (exit 0)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E STEP-0 lint-all: redundant-cast silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E STEP-0 lint-all: unsafe-typecast-without-is silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E STEP-0 lint-all: upcast-then-downcast silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E lint-all reports the FIRE and FIRE-DB lines (38,64,65,66)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	* SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	setup: project fixture indexed	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	setup: library fixture indexed	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V exit 0	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V stdout parses as JSON	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V one vulnerabilities entry per input row (22)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0001 ParseUnsafe, called only from a unit OUTSIDE the closure: not_affected/code_not_reachable	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0001 affects the Acme component; source and description carried over	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0001 detail names the method and its blind spots	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0002 ParseSafe, called by AppMain: in_triage, the call site named	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0002 the call site is relative to the project folder: no build-machine path in the document	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0003 Inner, called inside the library by ParseSafe: in_triage (conservative)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0004 Recurse, called only by itself: not_affected/code_not_reachable	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0005 Dump (unreferenced) + Load (called): in_triage -- one reachable routine decides	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0006 TParser.Dump alone: not_affected/code_not_reachable	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0007 published OnLoaded (RTTI / form file reachable): in_triage, says published	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0008 a unit without source: in_triage, says no source	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0009 a unit in no closure, no --map: in_triage (never code_not_present without a map), affects the application	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0010 a routine the unit does not declare: in_triage, says not declared	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V * *, no name reference: in_triage, says *	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0011 Render, virtual, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0012 Paint, override, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0013 Destroy, destructor (reached through Free), no name reference: in_triage, says destructor	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0015 TVec.Add, class operator, no name reference: in_triage, says operator	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0016 Exec, implements IExec, no name reference: in_triage, says interface	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0017 WMPing, message handler, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0018 Tick, dynamic, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0021 TRunner.Run, its type implements an interface no index declares, no name reference: in_triage, says interface no index	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V * *, reached only by a for-in loop: in_triage through its implied reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0019 TBagEnum.MoveNext, reached only by a for-in loop: in_triage through its implied reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0020 TBag.GetEnumerator, reached only by a for-in loop: in_triage through its implied reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0022 TIdleEnum.MoveNext, an enumerator no for-in uses: in_triage by leaf name, the for-in site named (conservative)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0014 GetSize, a property accessor: in_triage through its property-spec reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V no verdict other than not_affected / in_triage is ever written	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0005 one drag-lint:vex:routine property per routine	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V metadata names the vex input file	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V stderr NOTE counts the verdicts	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P0 exit 0, no vulnerabilities	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P1 setup: indexed	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P1 0001 flips to in_triage, the AcmeUnused call site named	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P1 0004 (Recurse) stays not_affected	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M exit 0	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M 0008 NoSrcVuln not linked: not_affected/code_not_present	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M 0009 a unit neither in the closure nor linked: not_affected/code_not_present	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M 0001 AcmeParse linked: still code_not_reachable; 0002 still in_triage	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P2 a map that links NoSrcVuln / Missing.Vendor: 0008 and 0009 back to in_triage (no source to read)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R1 an unknown member (a typo) is an error: exit 1, named, no document	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R2 no routines: exit 1	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R3 a routine without a unit part: exit 1	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R4 a missing --vex file: exit 1	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R5 --vex without a value: usage, exit 2	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS division-by-zero-literal.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-v1511.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-v1511b.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS inherited-bare-v1511.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS inherited_bare.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-v151.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-exempt.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	lint-tests: 1 pass / 0 fail / 1 total	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS message names the float / division form	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	ALL PASS	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v156_NITSP	fixture * exists	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 * indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 b14 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 v156-extb1 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 v156-extb2 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 v156-fa1 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 * * identical to base	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	VACUITY N14 fixtures hold ds_field_accesses rows	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	VACUITY N14 fixtures hold loop_facts rows	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	VACUITY N14 fixtures hold data_flows rows of src_kind 'except'	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan * uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan ds file uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan ds routine uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan ds both uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan loop file uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan loop routine uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan loop both uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan edges caller uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan edges target uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan edges both uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 positive control: the OLD (:p <= 0 OR col = :p) form plans as SCAN	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 positive control: an unindexed predicate plans as SCAN	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11b store self-check (readers by routine) exits 0, nothing reads back differently	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check

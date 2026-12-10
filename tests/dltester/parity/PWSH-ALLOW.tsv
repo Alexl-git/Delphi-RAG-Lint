@@ -40,3 +40,4 @@ areas\t4fS10\DLT.T4fS10.V1521Incr18.pas	SUBJECT	tools\measure\index_db_diff.ps1	
 areas\T4fs16\DLT.T4fs16.H2Common.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the incremental twins V1522 / V1523)
 areas\T4fs16\DLT.T4fs16.Gh18Symid.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the GH18_SYMID twin)
 areas\T4fs18\DLT.T4fs18.VsixMissingCodeGuard.pas	SUBJECT	build\install-vsix-all-profiles.ps1	runs the vsix install script with a missing / stub code CLI
+areas\T4fs19\DLT.T4fs19.HoldOwners.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target (part B)

@@ -1,0 +1,146 @@
+autotest__run_v167_dltester_shards	setup: the area sources declare categories	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) -PlanOnly exits 0	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) unfiltered plan lists >= 2 shards	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) an --include shard exists for every category found in the sources	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) exactly one catch-all --exclude shard	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) the catch-all excludes every category	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(a) shard count = categories + 1 catch-all	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	control: -Categories selftest plans exactly one shard and no catch-all	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	control: -Include selftest stays ONE filtered shard (the original single-process path)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found *)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found 2400)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) setup: DLTester1.exe exists	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) setup: an engine exe is available for the ported shard (pass -Exe)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) positive control: the single-process run selected tests (N > 0)	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the single-process run exits 0	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the sharded run exits 0	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) both report the same total test count	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) the shard=all total equals the sum of the shard lines	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_v167_dltester_shards	(c) both print the same set of [PASS] lines	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	source unit exists	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	source unit is non-trivial (not an empty/stub file)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror exports HashWindow	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror exports NormalizedIsLoneKeyword	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror stayed pure (SysUtils + Hash only)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	YADF mirror not present on this machine -- looked for: C:\Projects\YADF\vendor\drag-lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_v167_RCP	* A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* B reports exactly the FIRE lines (*)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* D near rule * silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* E fixture copy indexed (exit *)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* E STEP-0 lint-all: * silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	* E lint-all reports the FIRE and FIRE-DB lines (*)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix B reports exactly the FIRE lines (17,21,25,29,37)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	type-name-suffix D near rule type-name-prefix silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type B reports exactly the FIRE lines (17,19,21,23,25)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	inline-declaration-explicit-type C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not B reports exactly the FIRE lines (10,11,23)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	explicit-bitwise-not C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free B reports exactly the FIRE lines (64,65,66)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free C OFF by default: nothing without --enable	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free D near rule redundant-cast silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free D near rule unsafe-typecast-without-is silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free D near rule upcast-then-downcast silent on every FIRE line (all ids enabled)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E fixture copy indexed (exit 0)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E STEP-0 lint-all: redundant-cast silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E STEP-0 lint-all: unsafe-typecast-without-is silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E STEP-0 lint-all: upcast-then-downcast silent on every FIRE line	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v167_RCP	cast-before-free E lint-all reports the FIRE and FIRE-DB lines (38,64,65,66)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	* SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	setup: project fixture indexed	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	setup: library fixture indexed	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V exit 0	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V stdout parses as JSON	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V one vulnerabilities entry per input row (22)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0001 ParseUnsafe, called only from a unit OUTSIDE the closure: not_affected/code_not_reachable	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0001 affects the Acme component; source and description carried over	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0001 detail names the method and its blind spots	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0002 ParseSafe, called by AppMain: in_triage, the call site named	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0002 the call site is relative to the project folder: no build-machine path in the document	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0003 Inner, called inside the library by ParseSafe: in_triage (conservative)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0004 Recurse, called only by itself: not_affected/code_not_reachable	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0005 Dump (unreferenced) + Load (called): in_triage -- one reachable routine decides	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0006 TParser.Dump alone: not_affected/code_not_reachable	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0007 published OnLoaded (RTTI / form file reachable): in_triage, says published	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0008 a unit without source: in_triage, says no source	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0009 a unit in no closure, no --map: in_triage (never code_not_present without a map), affects the application	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0010 a routine the unit does not declare: in_triage, says not declared	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V * *, no name reference: in_triage, says *	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0011 Render, virtual, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0012 Paint, override, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0013 Destroy, destructor (reached through Free), no name reference: in_triage, says destructor	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0015 TVec.Add, class operator, no name reference: in_triage, says operator	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0016 Exec, implements IExec, no name reference: in_triage, says interface	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0017 WMPing, message handler, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0018 Tick, dynamic, no name reference: in_triage, says dispatch	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0021 TRunner.Run, its type implements an interface no index declares, no name reference: in_triage, says interface no index	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V * *, reached only by a for-in loop: in_triage through its implied reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0019 TBagEnum.MoveNext, reached only by a for-in loop: in_triage through its implied reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V CVE-TEST-0020 TBag.GetEnumerator, reached only by a for-in loop: in_triage through its implied reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0022 TIdleEnum.MoveNext, an enumerator no for-in uses: in_triage by leaf name, the for-in site named (conservative)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0014 GetSize, a property accessor: in_triage through its property-spec reference	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V no verdict other than not_affected / in_triage is ever written	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V 0005 one drag-lint:vex:routine property per routine	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V metadata names the vex input file	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	V stderr NOTE counts the verdicts	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P0 exit 0, no vulnerabilities	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P1 setup: indexed	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P1 0001 flips to in_triage, the AcmeUnused call site named	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P1 0004 (Recurse) stays not_affected	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M exit 0	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M 0008 NoSrcVuln not linked: not_affected/code_not_present	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M 0009 a unit neither in the closure nor linked: not_affected/code_not_present	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	M 0001 AcmeParse linked: still code_not_reachable; 0002 still in_triage	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	P2 a map that links NoSrcVuln / Missing.Vendor: 0008 and 0009 back to in_triage (no source to read)	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R1 an unknown member (a typo) is an error: exit 1, named, no document	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R2 no routines: exit 1	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R3 a routine without a unit part: exit 1	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R4 a missing --vex file: exit 1	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v161_SBOMVEX	R5 --vex without a value: usage, exit 2	TDLT4fs19SbomvexTest.T1S19SbomvexCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS division-by-zero-literal.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-v1511.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-v1511b.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS inherited-bare-v1511.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS inherited_bare.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-v151.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS large-magic-number-exempt.pas	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	lint-tests: 1 pass / 0 fail / 1 total	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	PASS message names the float / division form	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v1511_SCM_rules	ALL PASS	TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	exe	check-for-check
+autotest__run_v156_NITSP	fixture * exists	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 * indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 b14 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 v156-extb1 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 v156-extb2 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 v156-fa1 indexed	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N14 * * identical to base	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	VACUITY N14 fixtures hold ds_field_accesses rows	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	VACUITY N14 fixtures hold loop_facts rows	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	VACUITY N14 fixtures hold data_flows rows of src_kind 'except'	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan * uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan ds file uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan ds routine uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan ds both uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan loop file uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan loop routine uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan loop both uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan edges caller uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan edges target uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 plan edges both uses an index	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 positive control: the OLD (:p <= 0 OR col = :p) form plans as SCAN	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11 positive control: an unindexed predicate plans as SCAN	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check
+autotest__run_v156_NITSP	N11b store self-check (readers by routine) exits 0, nothing reads back differently	TDLT4fs19NitspTest.T1S19NitspCheck	exe	check-for-check

@@ -1,0 +1,113 @@
+autotest__run_v156_HB6	V1 the three fixture folders index	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U1 Free; use -> YES	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U2 Free; re-assign; use -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U3 conditional Free; use -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U4 Free; callee re-assigns; use -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U5 never freed -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U6 field: FItems.Free; FItems.Add -> YES	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U6b a field answer carries the limit instance-insensitive	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U7 field freed on ANOTHER object; use on Self -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U8 the events are free:<var> and use:<var>, one site each for GA	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U9 a use-after-free answer carries the limit aliases-not-followed	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U10 text output: verdict line and the judged use	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U11 use; Free in a loop (the back edge) -> MAY, never NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U12 Free; try re-assign; use except use -> MAY (an undo inside try..except is refused)	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	U12b only the use after the re-assignment is proven (reassigned-first); the use in the handler stays open	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L1 Enter; try write finally Leave -> YES	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L2 Enter; Leave; write -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L3 conditional Enter; write -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L4 lock never entered -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	L5 Enter; callee leaves; write -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F1 used by normal code only -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F2 used in a destructor -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F3 used by a routine another finalization calls -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F4 not freed by a finalization -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F5 freed by a routine the section calls -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F6 use; free in the section -> NO	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	F7 free; use in the section -> MAY	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X1 use-after-free without --a -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X2 an event in place of the variable -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X3 lock-held-when without --b -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X4 finalization of an instance field -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	X5 a plain --a / --b question stays the happens-before question (no "question" key)	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
+autotest__run_v156_HB6	BASE the HB5 engine does not know the preset	TDLT4fs19Hb6Test.T2S19Hb6BaseArmCheck	exe	same arm, SKIP-ARM without DLTESTER_HB6_BASE_EXE as the runner without -BaseExe
+autotest__run_v159_HOLD_owners	A1 two owned holds are written	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A1 build-1's resume leaves reparse-1's hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A1 the last owner resumes: not held, no bare file left	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A2 a 1.58 hold survives an owned hold and its resume	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A2 status names it the unowned hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A3 the bare file is one deadline, the longest live one	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A3 after the owner resumes, the shorter 1.58 hold is still there	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A4 a bare --resume leaves an owned hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A4 and the bare file now carries the owned deadline	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A5 --resume --all clears every hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A6 an invalid --owner is refused	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A6 positive control: a valid --owner is accepted	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 a resume while a reader holds the bare file briefly retries and lands	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 a resume blocked past its retries reports failure	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 after the failed resume the owner still holds (nothing half-applied)	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A7 the retried resume clears the hold (no unowned adoption)	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8 a shortening hold blocked past its retries reports failure	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8 after the failed shortening the owner holds its OLD deadline, nothing unowned	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8 the retried shortening lands: one owner, the short deadline, in the bare file too	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	A8b a blocked lengthening fails and adopts nothing	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B0 the mutant differs from the stager (a resume call line was deleted)	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B1 the recovery path ran and staged	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B1 no hold is left after a successful recovery	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B2 the recovery path ran	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B2 the re-parse's hold survives the stage's resume	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B2 and the stage left no hold of its own	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B3 the recovery path ran	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B3 a 1.58 hold survives the stage	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B4 positive control: the mutant ran the recovery path	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v159_HOLD_owners	B4 positive control: without the resume call a hold is left behind	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E0 fixture: gen-orm wrote uORDERS.PAS; the legacy copy has no hash on any DB-RAD marker	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E1a dry run: REFUSED region 3, hand code in a region without a hash, the hand line named	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E1b --apply (exit 1: a refused apply, as for a hand-edited region) keeps the hand line, region 3 stays unhashed	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E2 legacy forms only (identifier case): regenerated, no REFUSED, hash written	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E3 TableTools spellings of regions 2 / 3 / 4 / 6 / 10 / 11: no REFUSED	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E4 --overwrite-edited 3 overwrites the hand-code region	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E5 a hand line in a hashed region: the hash rule's hand-edited line	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	E6 a changed string literal in an unhashed region is hand code	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v166_ORMT2E	runner	TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	setup: the engine copy has a rules folder with a sentinel and no empty-* rule	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	serial run finished within the bound	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	serial run printed a lint-tests summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	positive control: the serial run passed at least one fixture (N > 0)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	serial run left <engine>\rules untouched	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	both concurrent runs finished within the bound	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run * exits with the serial run's code (*)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run * prints the serial run's summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run a exits with the serial run's code (0)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run a prints the serial run's summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run b exits with the serial run's code (0)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	concurrent run b prints the serial run's summary line	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	after the concurrent runs <engine>\rules is byte-for-byte untouched (file set, size, SHA-256, LastWriteTimeUtc)	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_lint_tests_concurrent	no private staging folder of these runs is left in TEMP	TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fixture indexed	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires *	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	* silent elsewhere (* FIRE line(s))	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	* has firing controls (positive control)	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires uFpf3Oracle.pas:69 prefer-case	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires uFpf3Oracle.pas:75 prefer-case	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	fires uFpf3Oracle.pas:45 inherited-order	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	prefer-case silent elsewhere (2 FIRE line(s))	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	prefer-case has firing controls (positive control)	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	inherited-order silent elsewhere (1 FIRE line(s))	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v167_FPF3_oracle	inherited-order has firing controls (positive control)	TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	CastWrite.pas !referenced-never-set 8	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	CastWrite.pas referenced-never-set 9	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	EncName.pas !default-encoding-io 22	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	EncName.pas !default-encoding-io 23	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	EncName.pas default-encoding-io 25	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestIfExpr.pas !deep-nesting 11	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestIfExpr.pas deep-nesting 24	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestTry.pas !deep-nesting 11	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	NestTry.pas deep-nesting 31	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas !hardcoded-absolute-path 18	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas !hardcoded-absolute-path 23	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas hardcoded-absolute-path 29	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	PathPrefix.pas hardcoded-absolute-path 35	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	uFrmPlain.pas !mutable-global-variable 13	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	uFrmPlain.pas mutable-global-variable 14	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check
+autotest__run_v1511_AST_fixes	uNoDfm.pas mutable-global-variable 10	TDLT4fs19AstFixesTest.T1S19AstFixesCheck	exe	check-for-check

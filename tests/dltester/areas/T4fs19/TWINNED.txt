@@ -1,0 +1,18 @@
+run_v152_ATLA.ps1	TWINNED	DLT.T4fs19.V152Atla
+run_v156_HB5.ps1	TWINNED	DLT.T4fs19.V156Hb5
+run_v156_SBOM1.ps1	TWINNED	DLT.T4fs19.V156Sbom1
+run_v165_doc_cache_per_db.ps1	TWINNED	DLT.T4fs19.V165DocCachePerDb
+run_v167_DOCLFR_nolib_keeps_library_targets.ps1	TWINNED	DLT.T4fs19.V167DoclfrNolibKeeps
+run_vscode_extension_installed_guard.ps1	TWINNED	DLT.T4fs19.VscodeExtInstalledGuard
+run_v156_HB6.ps1 -> DLT.T4fs19.Hb6   TWINNED (33 labels: 32 checks + the -BaseExe arm as T2S19Hb6BaseArmCheck)
+run_v159_HOLD_owners.ps1 -> DLT.T4fs19.HoldOwners   TWINNED (30 checks, parts A and B)
+run_v166_ORMT2E.ps1 -> DLT.T4fs19.Ormt2e   TWINNED (9 checks)
+run_v167_lint_tests_concurrent.ps1 -> DLT.T4fs19.LintConcurrent   TWINNED (12 checks)
+run_v1511_AST_fixes.ps1 -> DLT.T4fs19.AstFixes   TWINNED (16 checks)
+run_v167_FPF3_oracle.ps1 -> DLT.T4fs19.Fpf3Oracle   TWINNED (8 checks)
+run_v156_NITSP.ps1	TWINNED	DLT.T4fs19.Nitsp
+run_v161_SBOMVEX.ps1	TWINNED	DLT.T4fs19.Sbomvex
+run_v167_dltester_shards.ps1	TWINNED	DLT.T4fs19.DltesterShards
+run_v167_RCP.ps1	TWINNED	DLT.T4fs19.Rcp
+run_v1511_SCM_rules.ps1	TWINNED	DLT.T4fs19.V1511ScmRules
+run_reviewmarker_yadf_mirror.ps1	TWINNED	DLT.T4fs19.ReviewmarkerYadfMirror

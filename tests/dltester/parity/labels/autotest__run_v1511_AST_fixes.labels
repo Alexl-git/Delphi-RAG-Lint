@@ -1,0 +1,16 @@
+CastWrite.pas !referenced-never-set 8	runtime	1	
+CastWrite.pas referenced-never-set 9	runtime	1	
+EncName.pas !default-encoding-io 22	runtime	1	
+EncName.pas !default-encoding-io 23	runtime	1	
+EncName.pas default-encoding-io 25	runtime	1	
+NestIfExpr.pas !deep-nesting 11	runtime	1	
+NestIfExpr.pas deep-nesting 24	runtime	1	
+NestTry.pas !deep-nesting 11	runtime	1	
+NestTry.pas deep-nesting 31	runtime	1	
+PathPrefix.pas !hardcoded-absolute-path 18	runtime	1	
+PathPrefix.pas !hardcoded-absolute-path 23	runtime	1	
+PathPrefix.pas hardcoded-absolute-path 29	runtime	1	
+PathPrefix.pas hardcoded-absolute-path 35	runtime	1	
+uFrmPlain.pas !mutable-global-variable 13	runtime	1	
+uFrmPlain.pas mutable-global-variable 14	runtime	1	
+uNoDfm.pas mutable-global-variable 10	runtime	1	
