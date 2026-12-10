@@ -1,0 +1,16 @@
+S0 the fixture copy indexes	static+runtime	1	
+S1 the schema-5 repository seeds	static+runtime	1	
+F3a schema 4: restore ok, read-dfm exits 0, no "no such column", and no change reads the missing column (SQLite answers a double-quoted unknown column with its own name: old value "DERIVED_KIND")	static+runtime	1	
+F3b schema 4: one stated skip line naming the schema and the way out, no derived row	static+runtime	1	
+F3c control: schema 5, same index and DFM: the derived row is still proposed, no skip line	static+runtime	1	
+F4a first run writes pages, refuses none	static+runtime	1	
+F4b control: a second run over its own pages rewrites nothing and refuses nothing	static+runtime	1	
+F4c a hand-written page of a generated name survives byte for byte	static+runtime	1	
+F4d the run names it as refused	static+runtime	1	
+F4e text output says "refused page: <name>" and why	static+runtime	1	
+F5a no coverage: the meta says "no coverage imported -- complexity only"	static+runtime	1	
+F5b no coverage: the chart carries the note and no node claims "coverage 0.0%"	static+runtime	1	
+F5c control: with coverage imported there is no note and real percentages are drawn	static+runtime	1	
+F7a every github/bitbucket purl is lowercase	static+runtime	1	
+F7b control: the predicate flags an upper-case purl	static+runtime	1	
+N1 README line 1 names tests\autotest\run_v156_SBOM1.ps1 and has no control character	static+runtime	1	

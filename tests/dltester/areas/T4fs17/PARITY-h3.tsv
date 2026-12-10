@@ -1,0 +1,102 @@
+autotest__run_large_magic_number_date_args	EncodeDate(2026, 8, 11) arguments do NOT fire	TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck	exe	check id = label
+autotest__run_large_magic_number_date_args	CONTROL: a bare X := 2026 in the same file STILL fires	TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck	exe	check id = label
+autotest__run_large_magic_number_date_args	EncodeDateTime arguments do NOT fire	TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck	exe	check id = label
+autotest__run_large_magic_number_date_args	CONTROL: a literal in a NESTED call inside EncodeDate STILL fires	TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck	exe	check id = label
+autotest__run_proptree_visibility	index exits 0	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	proptree exits 0	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	proptree --format json parses as JSON	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	schema is 'proptree/2'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	no flag: the 3 non-private PROPERTY leaves present (private PrivName pruned)	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	no flag: no field leaf -- TBase's 4 fields are private, pruned	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	no 'PrivName' (private)	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	no leaf carries visibility private	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	has 'ProtValue'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	has 'PubFlag'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	has 'PubName'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	PubFlag.visibility == 'public'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	PubName.visibility == 'published'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	ProtValue.visibility == 'published' (RAISED from TBase's protected)	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	ProtValue.type == 'Integer' (ancestor-walk type resolution still works)	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	every leaf has is_writable == true	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	every PROPERTY leaf has member_kind == 'property'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: exits 0	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: exactly 2 leaves	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: contains ProtValue	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: contains PubName	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: excludes PubFlag	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: excludes PrivName	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility published: every leaf visibility == published	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: exits 0	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: exactly 3 leaves	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: contains ProtValue	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: contains PubName	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: contains PubFlag	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: excludes PrivName	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	--min-visibility public: every leaf visibility is published or public	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	strict-fix: exits 0	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	strict-fix: no 'StrictPrivVal' (strict private, pruned)	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	strict-fix: has 'StrictProtVal'	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_proptree_visibility	StrictProtVal.visibility == 'protected' (NOT 'strict protected')	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label
+autotest__run_reverse_calltree	index exits 0	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	reverse-calltree --qname C exits 0	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	reverse-calltree --json parses as JSON	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	root qname ends with C	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	root.callers contains B (C is called by B)	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	B site matches <unit>:<line> with numeric line	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	B.callers contains A (B is called by A) -- UPWARD direction	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	chainb.TB.B has an existing absolute 'file'	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	chainb.TB.B 'line' matches the :N suffix of its site	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	chaina.TA.A has an existing absolute 'file'	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	chaina.TA.A 'line' matches the :N suffix of its site	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	reverse-calltree --depth 1 --json parses as JSON	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	depth 1: root.callers still contains B	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	depth 1: A is ABSENT under B (truncated before B's own callers)	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	depth 1: summary.truncated == true	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	reverse-calltree --qname P exits 0 (no hang/crash on cycle)	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	reverse-calltree --qname P --json parses as JSON	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	cycle: some node has cycle==true	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	dot output contains digraph	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	mermaid output contains graph	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	text output contains C	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	text output contains B after C (upward order)	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	text output is indented (contains a leading-space line)	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_reverse_calltree	two --json runs are byte-identical	TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	exe	check id = label
+autotest__run_v156_CHB2	control-flow exits 0	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	control-flow: 8 nodes	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	control-flow: 9 edges	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	control-flow: nothing hidden, no cap label	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	PC-1 variant with one more if: 10 nodes, 12 edges	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	PC-2 --cap 4: 4 nodes drawn, the rest counted as hidden	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	PC-2 --cap 4: the dot label names the cut	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	PC-3 unknown routine is refused	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	sent-not-handled exits 0	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	2 commands sent, 1 handled -> 1 never handled	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	PC-5 the red node is cmdTwo, the green one cmdOne	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	no counterpart db: refused, says what is missing	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_CHB2	PC-4 far side handles both: NeverHandled=0	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	check id = label
+autotest__run_v156_FIX2B	S0 the fixture copy indexes	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	S1 the schema-5 repository seeds	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F3a schema 4: restore ok, read-dfm exits 0, no "no such column", and no change reads the missing column (SQLite answers a double-quoted unknown column with its own name: old value "DERIVED_KIND")	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F3b schema 4: one stated skip line naming the schema and the way out, no derived row	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F3c control: schema 5, same index and DFM: the derived row is still proposed, no skip line	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F4a first run writes pages, refuses none	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F4b control: a second run over its own pages rewrites nothing and refuses nothing	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F4c a hand-written page of a generated name survives byte for byte	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F4d the run names it as refused	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F4e text output says "refused page: <name>" and why	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F5a no coverage: the meta says "no coverage imported -- complexity only"	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F5b no coverage: the chart carries the note and no node claims "coverage 0.0%"	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F5c control: with coverage imported there is no note and real percentages are drawn	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F7a every github/bitbucket purl is lowercase	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	F7b control: the predicate flags an upper-case purl	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	N1 README line 1 names tests\autotest\run_v156_SBOM1.ps1 and has no control character	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v152_VSTOAST	node available	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
+autotest__run_v152_VSTOAST	restartguard.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
+autotest__run_v152_VSTOAST	plannedstop.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	live log: no numeric tool key (shifted rows repaired) (found: )	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	live log: all * skipped rows classified	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	fixture: shifted report row repaired in memory	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	append: good row = 7 fields, one line, tabs/newlines sanitised	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	append: numeric tool refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	append: ~N number refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_usage_log_contract_guard	append: refused calls wrote nothing	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port

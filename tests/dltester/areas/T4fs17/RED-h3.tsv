@@ -1,0 +1,7 @@
+TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	all 13 expectations negated (flip-build-run)	13/13 failed, e.g. [control-flow exits 0 failed: Control flow of this routine (drag-lint report control-flow) for ChbFlow.Work, asked on 20
+TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	all 7 expectations negated (flip-build-run)	7/7 failed, e.g. [live log: no numeric tool key (shifted rows repaired) failed: found: ]
+TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	all 3 expectations negated (flip-build-run)	3/3 failed, e.g. [node available failed: node.exe not found on PATH]
+TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	all 35 expectations negated (flip-build-run)	35/35 failed, e.g. [index exits 0 failed: exit=0; Database: C:\TEMP\claude\lanes\v168\S17\cwd\tmp-h3-ared\dltester\20261209-184837-20772\wo
+TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck	all 24 expectations negated (flip-build-run)	24/24 failed, e.g. [index exits 0 failed: exit=0; Database: C:\TEMP\claude\lanes\v168\S17\cwd\tmp-h3-ared\dltester\20261209-184837-20772\wo
+TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck	all 4 expectations negated (flip-build-run)	4/4 failed, e.g. [EncodeDate(2026, 8, 11) arguments do NOT fire failed: line 21 reported -- the year is being called a magic number; repo
+TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	all 16 expectations negated (flip-build-run)	16/16 failed, e.g. [S0 the fixture copy indexes failed: Database: C:\TEMP\claude\lanes\v168\S17\cwd\tmp-h3-ared\dltester\20261209-184837-20

@@ -1,0 +1,24 @@
+index exits 0	static+runtime	1	
+reverse-calltree --qname C exits 0	static+runtime	1	
+reverse-calltree --json parses as JSON	static+runtime	1	
+root qname ends with C	static+runtime	1	
+root.callers contains B (C is called by B)	static+runtime	1	
+B site matches <unit>:<line> with numeric line	static+runtime	1	
+B.callers contains A (B is called by A) -- UPWARD direction	static+runtime	1	
+chainb.TB.B has an existing absolute 'file'	static+runtime	1	
+chainb.TB.B 'line' matches the :N suffix of its site	static+runtime	1	
+chaina.TA.A has an existing absolute 'file'	static+runtime	1	
+chaina.TA.A 'line' matches the :N suffix of its site	static+runtime	1	
+reverse-calltree --depth 1 --json parses as JSON	static+runtime	1	
+depth 1: root.callers still contains B	static+runtime	1	
+depth 1: A is ABSENT under B (truncated before B's own callers)	static+runtime	1	
+depth 1: summary.truncated == true	static+runtime	1	
+reverse-calltree --qname P exits 0 (no hang/crash on cycle)	static+runtime	1	
+reverse-calltree --qname P --json parses as JSON	static+runtime	1	
+cycle: some node has cycle==true	static+runtime	1	
+dot output contains digraph	static+runtime	1	
+mermaid output contains graph	static+runtime	1	
+text output contains C	static+runtime	1	
+text output contains B after C (upward order)	static+runtime	1	
+text output is indented (contains a leading-space line)	static+runtime	1	
+two --json runs are byte-identical	static+runtime	1	
