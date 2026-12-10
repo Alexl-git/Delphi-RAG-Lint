@@ -49,7 +49,7 @@ type
   public
     /// <summary>Runs the project rules over AStore and returns all findings.</summary>
     /// <param name="AStore">An open, migrated symbol store; nil yields no findings.</param>
-    /// <param name="ARuleId">If non-empty, only that rule id is evaluated.</param>
+    /// <param name="ARuleId">If non-empty, only that rule id is evaluated; a comma list ('a,b') evaluates each listed id.</param>
     /// <param name="ASiblingStore">Optional. When supplied, `unused-public-symbol`
     /// CONSULTS the sibling projects a shared unit's own `dl:shared` header names
     /// and suppresses the finding when the routine is referenced in one of them.
@@ -4840,6 +4840,7 @@ var
     answer from ONE run. Two QueryPerformanceCounter reads per rule per symbol,
     against SQL queries that cost orders of magnitude more. }
   Prof          : Boolean;
+  TraceRules    : Boolean; { DRAGLINT_DEBUG: one [project-rule] line per rule block that runs (test observable) }
   TCirc, TEnum, TRts, TUuiu, TGod, TUpub, TUpriv, TAccess, TOuter: Int64;
   TGlob: Int64;
   TDupD: Int64;
@@ -4860,7 +4861,8 @@ var
 
   function WantRule(const AId: string): Boolean;
   begin
-    Result:= (ARuleId = '') or (ARuleId = AId);
+    Result:= (ARuleId = '') or (ARuleId = AId) or (ARuleId.Contains(',') and MatchText(AId, ARuleId.Split([',']))); { TAILS168E: a comma list narrows too }
+    if Result and TraceRules then Writeln(ErrOutput, '[project-rule] ' + AId);
   end;
 
   { Opt-in gate for a rule that is BOTH DefaultEnabled=False and expensive.
@@ -4873,7 +4875,7 @@ var
     getting silence would be the worse failure. }
   function OptedIn(const AId: string): Boolean;
   begin
-    if ARuleId = AId then Exit(True);
+    if (ARuleId = AId) or (ARuleId.Contains(',') and MatchText(AId, ARuleId.Split([',']))) then Exit(True);
     for var S: string in AOptInRules do
       if SameText(S, AId) then Exit(True);
     Result:= False;
@@ -5499,6 +5501,7 @@ begin
   RefdNames  := TDictionary<string, Boolean>      .Create;
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
+  TraceRules:= GetEnvironmentVariable('DRAGLINT_DEBUG') <> '';
   TCirc:= 0;
   TEnum:= 0;
   TRts:= 0;
