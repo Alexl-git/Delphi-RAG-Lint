@@ -719,7 +719,10 @@ drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what o
 | `--json` |  |  |  |
 | `--rules-dir` | `<dir>` |  |  |
 
-Described in [explain](../../docs/wiki/explain.md).
+Described in:
+
+* [explain](../../docs/wiki/explain.md)
+* [Rule defaults measured in 1.68](../../docs/wiki/rule-defaults-168.md)
 
 ### export
 
@@ -2303,6 +2306,7 @@ Described in:
 * [CLI fixes in 1.51.1](../../docs/wiki/v1511-cli-fixes.md)
 * [Default-on form, dataset and data-module rules](../../docs/wiki/rule-defaults-152.md)
 * [Disable rule (this line, this unit, this project)](../../docs/wiki/v152-disable-rule.md)
+* [Rule defaults measured in 1.68](../../docs/wiki/rule-defaults-168.md)
 
 ### safe-delete
 

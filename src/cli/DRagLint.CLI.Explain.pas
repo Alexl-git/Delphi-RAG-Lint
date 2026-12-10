@@ -283,6 +283,7 @@ begin
   Writeln('Good:           ', ExampleText(pFacts.ExampleGood, '(see Bad)'));
   Sev:= pFacts.Info.DefaultSeverity;
   Writeln('Default:        ', if pFacts.Info.DefaultEnabled then 'ON' else 'OFF', ', severity ', Sev);
+  if pFacts.Info.DefaultReason <> '' then Writeln('Default why:    ', pFacts.Info.DefaultReason);
   Writeln('Fixable:        ', if not pFacts.Fixable then 'no'
     else if pFacts.ManualOnly then 'yes (manual only: --fix-rule, never batch)' else 'yes (drag-lint fix)');
   for P in pFacts.Info.Params do
@@ -311,6 +312,7 @@ begin
     O.AddPair('example_good', pFacts.ExampleGood);
     O.AddPair('default_severity', pFacts.Info.DefaultSeverity);
     O.AddPair('default_enabled', TJSONBool.Create(pFacts.Info.DefaultEnabled));
+    O.AddPair('default_reason', pFacts.Info.DefaultReason);
     O.AddPair('fixable', TJSONBool.Create(pFacts.Fixable));
     O.AddPair('fix_manual_only', TJSONBool.Create(pFacts.ManualOnly));
     O.AddPair('wiki_page', pFacts.WikiPage);

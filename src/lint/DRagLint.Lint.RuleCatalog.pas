@@ -135,7 +135,9 @@ const
     'taint-log',
     { v167 RC-G5 (PLAN-RULES-167 P2.5, K2): every 1.67 rule ships OFF }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection',
-    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality'];
+    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality',
+    { DEFAULTS168 (1.68): design-tier floods switched OFF -- the measured reason is DefaultReasonFor(id) }
+    'boolean-flag-parameter', 'data-clump'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (run_v152_IDXRANGE3.ps1) }
@@ -207,6 +209,11 @@ type
     /// <remarks>Sidecar key "compat_since". Such a rule ships OFF and is switched
     /// ON for a run whose target is older (TTargetRuleGate.ForcesOn).</remarks>
     CompatSince    : Integer;
+    /// <summary>Why the rule ships with its default (and threshold), measured: findings per project and the
+    /// false-positive sample behind the decision; '' when no measured reason is recorded.</summary>
+    /// <remarks>Filled by TRuleCatalog.BuildCatalog from <see cref="DefaultReasonFor"/>; printed as
+    /// `default_reason` by `rules --json` and on the Default line of `explain`.</remarks>
+    DefaultReason  : string;
   end;
 
   /// <summary>Per-category and total rule counts for the catalog summary.</summary>
@@ -436,6 +443,14 @@ function IsSidecarFixRule(const AId: string; out ARisky: Boolean): Boolean;
 /// </remarks>
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
 
+/// <summary>The measured reason behind a rule's shipped default or threshold, '' when none is recorded.</summary>
+/// <param name="AId">Rule id, any case.</param>
+/// <returns>One sentence: the release and step that set the default, findings per measured project and the
+/// false-positive sample; '' for a rule whose default no measurement step changed.</returns>
+/// <remarks>The one table behind TRuleInfo.DefaultReason (`rules --json` default_reason, the `explain` Default
+/// line). A step that changes a default adds its row here in the same change. Pure; thread-safe.</remarks>
+function DefaultReasonFor(const AId: string): string;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -466,6 +481,47 @@ var
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
 begin
   Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff;
+end;
+
+type
+  { One DEFAULT_REASONS row: rule id and its measured reason. }
+  TDefaultReason = record
+    Id: string;
+    Why: string;
+  end;
+
+const
+  { DEFAULTS168 (1.68): MEASURE-ON2 / MEASURE-ON3 (every OFF rule on DB copies of DL, ORM3 CLIENT, ORM3 SERVER, YADF),
+    MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18). }
+  DEFAULT_REASONS: array[0..7] of TDefaultReason = (
+    (Id: 'sql-select-star';
+     Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
+    (Id: 'processmessages-in-handler';
+     Why: 'ON since 1.68 (DEFAULTS168): 6 findings in 5 files on ORM3 CLIENT, 0 on DL / SERVER / YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
+    (Id: 'boolean-flag-parameter';
+     Why: 'OFF since 1.68 (DEFAULTS168): 566 findings in 251 files on DL, 49 / 27 on ORM3 CLIENT, 30 / 9 on SERVER, 14 / 4 on YADF; ' +
+       'sample: every hit matches, but 1 of 4 is a routine worth splitting (the rest are mode / endianness switches)'),
+    (Id: 'data-clump';
+     Why: 'OFF since 1.68 (DEFAULTS168): 382 findings in 163 files on DL, 29 / 12 on ORM3 CLIENT, 34 / 12 on SERVER, 3 / 2 on YADF; ' +
+       'sample: 1 of 4 a real clump, 2 context parameters (connection + transaction, session context), 1 vendored code'),
+    (Id: 'default-parameter';
+     Why: 'OFF since 1.68 (DEFAULTS168): 331 findings in 118 files on DL, 285 / 159 on ORM3 CLIENT, 147 / 18 on SERVER, 1 on YADF; ' +
+       '25 of 25 sampled true, but a default only costs across a package / DLL boundary, and an .exe recompiles every caller'),
+    (Id: 'method-order';
+     Why: 'OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, 273 / 243 on ORM3 CLIENT, 192 / 161 on SERVER; ' +
+       '25 of 25 sampled true, but pure layout: reaching zero moves method bodies in hundreds of files'),
+    (Id: 'routine-nesting-depth';
+     Why: 'limits 2 / 6 since 1.68 (DEFAULTS168; were 1 / 3): DL 216 -> 49 findings, ORM3 CLIENT 6 -> 1, SERVER 9 -> 3; ' +
+       'sample at 1 / 3: 4 of 4 were depth-2 helpers or 6-routine helper sets; the survivors nest 7 to 20 routines'),
+    (Id: 'duplicate-code';
+     Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, ORM3 CLIENT 270 -> 99, SERVER 59 -> 16, YADF 1; ' +
+       'sample at 150: 5 of 5 real copies (190-338 tokens); at 90, 1 of 4 a declaration window 40 lines from its twin'));
+
+function DefaultReasonFor(const AId: string): string;
+begin
+  Result:= '';
+  for var R: TDefaultReason in DEFAULT_REASONS do
+    if SameText(R.Id, AId) then Exit(R.Why);
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -679,7 +735,7 @@ begin
     B('cognitive-complexity', 'complexity', 'info', 'Cognitive complexity is too high (nesting-weighted)', True, [MkParam('threshold','int',IntToStr(DEFAULT_COGNITIVE_THRESHOLD))]);
     B('case-with-too-few-branches','complexity', 'hint', 'case has fewer than N branches -- an if is clearer', True, [MkParam('threshold','int','2')]);
     B('boolean-expression-complexity','complexity', 'info', 'Boolean expression has more than N and/or/xor operators', True, [MkParam('threshold','int','4')]);
-    B('duplicate-code',       'complexity', 'info', 'Duplicated code block detected (Type-2, renamed-identifier tolerant)', True, [MkParam('threshold','int','90')]);
+    B('duplicate-code',       'complexity', 'info', 'Duplicated code block detected (Type-2, renamed-identifier tolerant)', True, [MkParam('threshold','int','150')]); { 150 since 1.68 (DEFAULTS168, was 90) = CloneChecks.DUPLICATE_CODE_MIN_TOKENS }
     B('unit-too-large',       'complexity', 'info', 'Unit exceeds N source lines', True, [MkParam('threshold','int','2000')]);
 
     { --- firedac --- }
@@ -761,7 +817,7 @@ begin
 
     { --- refactoring (Fowler catalog; v0.79) --- }
     B('magic-literal', 'refactoring', 'hint', 'Unexplained numeric literal -- extract a named constant', False); { OFF by default -- medium-FP, opt in via "enabled" }
-    B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', True); { OFF by default -- see FP-sanity note in DeadCodeChecks.pas }
+    B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', False); { OFF by default since 1.68 (DEFAULTS168) -- DefaultReasonFor }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('public-writable-field', 'refactoring', 'info', 'SUPERSEDED by public-field -- public class field, expose via a property instead', False); { 1.67 DECIDE (owner 2026-12-07): duplicates public-field (+97 on DL); OFF by default, id kept, runnable with --rule }
     B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
@@ -1026,7 +1082,7 @@ begin
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
     B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', True); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
     { v162 Q2RULES (G-58, G-59): the metrics sections "repeated parameter groups" and "single heirs" as project rules; OFF by default (Q162-7) }
-    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. ON by default since 1.67 (contract-mandated signatures and thin forwarders are not carriers)', True);
+    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (DEFAULTS168; contract-mandated signatures and thin forwarders are not carriers)', False);
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);
     { taint wave T2: store-backed interprocedural taint (DRagLint.Lint.TaintRules; catalogues rules\taint-*.json) }
     B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)');
@@ -1161,6 +1217,7 @@ begin
       for Id in Order do
       begin
         R:= ById[Id];
+        R.DefaultReason:= DefaultReasonFor(R.Id);
         if Labels <> nil then Labels.TryGet(R.Id, R.Compliance);
         if (ACategory = '') or SameText(R.Category, ACategory) then Res.Add(R);
       end;

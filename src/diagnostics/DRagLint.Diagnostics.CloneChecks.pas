@@ -14,6 +14,11 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Model;
 
+const
+  /// <summary>Default minimum clone length of duplicate-code in normalized tokens (thresholds."duplicate-code").</summary>
+  /// <remarks>150 since 1.68 (DEFAULTS168; was 90): the measured reason is DefaultReasonFor('duplicate-code').</remarks>
+  DUPLICATE_CODE_MIN_TOKENS = 150;
+
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -37,7 +42,7 @@ type
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function Check(const AFile: string; AMinTokens: Integer = 90): TArray<TLintFinding>;
+    class function Check(const AFile: string; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TArray<TLintFinding>;
     /// <summary>Within + cross-file clones across AFiles (used by lint-all).</summary>
     /// <param name="AFiles">All .pas files in the project scan.</param>
     /// <param name="AMinTokens">Minimum clone length in normalized tokens.</param>
@@ -52,7 +57,7 @@ type
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function CheckProject(const AFiles: TArray<string>; AMinTokens: Integer = 90): TArray<TLintFinding>;
+    class function CheckProject(const AFiles: TArray<string>; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TArray<TLintFinding>;
   end;
 
 implementation

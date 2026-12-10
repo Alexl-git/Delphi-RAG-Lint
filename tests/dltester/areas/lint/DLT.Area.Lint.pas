@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.Lint.Fixtures,  // dl:ok unused-unit-in-uses@4e58 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.Lint.ConfigStrings;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-04 IB-A: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Lint.ConfigStrings,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-04 IB-A: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Lint.Defaults168;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-10 DEFAULTS168: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -19,11 +19,11 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 | `legacy-object-type` | modernize | hint | OFF | the legacy Turbo Pascal `object` type: use a class or a record |
 | `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` that is only an alias; write `= type Y` for a distinct type |
 | `class-too-large` | complexity | info | ON | a class whose method implementations add up to more than 1500 lines |
-| `routine-nesting-depth` | complexity | info | ON | a routine nested deeper than max_depth (1), or one that directly nests more than max_nested (3) routines |
+| `routine-nesting-depth` | complexity | info | ON | a routine nested deeper than max_depth (2; 1 before 1.68), or one that directly nests more than max_nested (6; 3 before 1.68) routines |
 
 Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
-interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
-`routine-nesting-depth.max-nested` (max_nested, default 3). `class-too-large` is a size rule: like the other size
+interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 2 since 1.68, was 1) and
+`routine-nesting-depth.max-nested` (max_nested, default 6 since 1.68, was 3; see [rule-defaults-168](rule-defaults-168.md)). `class-too-large` is a size rule: like the other size
 rules it skips generated code. Since 1.67, short Get* / Set* accessors (implementation <= 6 lines) are never counted
 in a class's implementation lines (the message adds "; N short Get/Set accessors not counted"), and a class whose methods are
 at least `class-too-large.accessor-pct` per cent such accessors (default 90; 101 disables the skip) is a generated data

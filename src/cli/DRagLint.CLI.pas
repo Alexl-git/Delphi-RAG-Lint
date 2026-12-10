@@ -14953,6 +14953,7 @@ begin
         O.AddPair('title'           , R.Title          );
         O.AddPair('default_severity', R.DefaultSeverity);
         O.AddPair('default_enabled', TJSONBool.Create(R.DefaultEnabled));
+        if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
         { true: the fix runs only when "autofix": [...] opts the rule in }
@@ -17334,7 +17335,7 @@ begin
         not double-reported. }
       TraceLintChecker('clone');
       if ((NarrowRule = '') or (NarrowRule = 'duplicate-code')) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
-        for F in DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check(EffPath, Cfg.ThresholdFor('duplicate-code', 90)) do
+        for F in DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check(EffPath, Cfg.ThresholdFor('duplicate-code', DRagLint.Diagnostics.CloneChecks.DUPLICATE_CODE_MIN_TOKENS)) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { THE PROJECT-WIDE RULES THAT ARE COMPUTABLE FOR ONE FILE.
 
@@ -22843,7 +22844,7 @@ begin
       OptIn:= OptIn + ['datamodule-form-global'];
     if Cfg.ShouldKeep('rtti-unavailable', {ADefaultDisabled=}False) then   { 152b lane RTTI }
       OptIn:= OptIn + ['rtti-unavailable'];
-    if Cfg.ShouldKeep('data-clump', {ADefaultDisabled=}False) then   { v162 Q2RULES G-58 }
+    if Cfg.ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58; OFF since 1.68 (DEFAULTS168) }
       OptIn:= OptIn + ['data-clump'];
     if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn:= OptIn + ['speculative-generality'];
@@ -22956,7 +22957,7 @@ begin
     lint-all (never the per-file Check) so within-file clones are reported once. }
   LintPhase('duplicate-code');
   if LintRuleWants(Nr, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
-    Findings:= Findings + DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject(FilePaths, Cfg.ThresholdFor('duplicate-code', 90));
+    Findings:= Findings + DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject(FilePaths, Cfg.ThresholdFor('duplicate-code', DRagLint.Diagnostics.CloneChecks.DUPLICATE_CODE_MIN_TOKENS));
   { Interface reference cycles (needs all file paths) }
   LintPhase('interface-cycles');
   if LintRuleWants(Nr, ['interface-reference-cycle']) then
@@ -23488,7 +23489,7 @@ begin
       OptIn2:= OptIn2 + ['datamodule-form-global'];
     if LoadLintConfig(AArgs).ShouldKeep('rtti-unavailable', {ADefaultDisabled=}False) then   { 152b lane RTTI }
       OptIn2:= OptIn2 + ['rtti-unavailable'];
-    if LoadLintConfig(AArgs).ShouldKeep('data-clump', {ADefaultDisabled=}False) then   { v162 Q2RULES G-58 }
+    if LoadLintConfig(AArgs).ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58; OFF since 1.68 (DEFAULTS168) }
       OptIn2:= OptIn2 + ['data-clump'];
     if LoadLintConfig(AArgs).ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn2:= OptIn2 + ['speculative-generality'];

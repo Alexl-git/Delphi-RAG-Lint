@@ -5006,8 +5006,9 @@
       "related": ["v1523-one-file-lint-perf"],
       "verified": {
         "date": "2026-12-09",
-        "by": "alexanderl",
-        "build": "1.67.0-alpha"
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
       }
     },
     {
@@ -7606,6 +7607,36 @@
         "by": "ENGINE",
         "build": "1.67.0-alpha",
         "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+      }
+    },
+    {
+      "id": "v168-defaults",
+      "title": "Rule defaults measured in 1.68",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts; rules --json and explain print each measured reason",
+      "intro": "Read this when boolean-flag-parameter, data-clump, default-parameter or method-order no longer appear without --enable, when sql-select-star or processmessages-in-handler newly appear, when routine-nesting-depth or duplicate-code report fewer findings, or when you want to know why a rule ships ON or OFF.",
+      "wikiPage": "rule-defaults-168",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "rules",
+          "example": "drag-lint rules --json"
+        },
+        {
+          "type": "cli",
+          "verb": "explain",
+          "example": "drag-lint explain method-order"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-10",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "b40e6f9931881921b58dc272dd16e4394b8237085893e3e56ce282ec1125376b"
       }
     },
     {
@@ -30568,7 +30599,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A routine nested inside more than max_depth (1) routines, or a routine that directly nests more than max_nested (3) routines. Anonymous me... (complexity, info)",
+        "summary": "A routine nested inside more than max_depth (2) routines, or a routine that directly nests more than max_nested (6) routines. Anonymous me... (complexity, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
