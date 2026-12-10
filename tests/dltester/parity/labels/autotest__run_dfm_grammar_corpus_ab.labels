@@ -1,0 +1,4 @@
+SKIP: manual A/B harness, pass -BaseDll <A\tree-sitter-dfm.dll>	static+runtime	1	
+C1 both sides classified the same * files	static	1	SKIP-ARM needs -BaseDll (manual A/B harness: the battery run prints the SKIP line and exits 77); twin reads DLTESTER_DFMAB_BASEDLL
+C2 control *: ERR on A, OK on B	static	2	SKIP-ARM needs -BaseDll (manual A/B harness: the battery run prints the SKIP line and exits 77); twin reads DLTESTER_DFMAB_BASEDLL
+C3 no regression: files B fails that A parsed = *	static	1	SKIP-ARM needs -BaseDll (manual A/B harness: the battery run prints the SKIP line and exits 77); twin reads DLTESTER_DFMAB_BASEDLL

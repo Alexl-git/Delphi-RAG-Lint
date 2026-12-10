@@ -1,0 +1,3 @@
+run_v156_WIKIGEN	PASS (22 PASS lines)	PASS (22/22)	both PASS; twin reads A5 page bytes (runner decodes ASCII first, vacuous)
+run_dfm_reemit	PASS (126 PASS lines)	PASS (126/126)	both PASS
+run_v153_GH18_SYMID	PASS (101 PASS lines, 489 s; KNOWN 1.52 N!=F: S8 S15 S16 S17 S18 S22)	PASS (135/135)	both PASS; same N!=F arm set; runner scratch is hard-coded C:\TEMP\draglint_symid_<pid> (self-deleting)

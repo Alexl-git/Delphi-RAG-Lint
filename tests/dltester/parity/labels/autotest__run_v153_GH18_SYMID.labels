@@ -1,0 +1,126 @@
+SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	static	1	
+*: the edit applies	static	1	SKIP-ARM the runner prints it only when an edit text is absent (Check $false); the twin asserts the same condition positively for every scenario
+*: run R took the SCOPED path	static	26	
+*: reuse = 1.52 delete + insert (0 diff rows)	static	20	SKIP-ARM only when the 1.52 path N equals a full reindex; S8 S15 S16 S17 S18 S22 take the NOTE arm in the 1.67 log (same arm in the twin)
+*: KNOWN DIFFERENCE (a 1.52 incremental defect) is exactly the pinned * row(s)	static	1	SKIP-ARM no scenario row sets Known (dead arm in the runner); the twin has the same arm
+*: reuse incremental = full reindex (0 diff rows)	static	26	
+*: * name(s) in the name scope (no closure over names)	static	1	
+*: the log says /*/	static	2	
+*: A1 every symbol id of the file kept	static	3	
+*: A9 shape -- 0 changed / added / removed, 0 names in the name scope	static	3	
+*: A8 the hatch keeps no id (delete + insert)	static	1	
+*: A8 the hatch prints no reuse line	static	1	
+*: POSITIVE CONTROL compared	static	1	SKIP-ARM the runner prints it only when the seam diff exits other than 0 / 1; the twin asserts the same condition positively
+CHAIN *: the edit applies	static	1	SKIP-ARM the runner prints it only when an edit text is absent; the twin asserts it positively
+CHAIN after *: cumulative reuse = full reindex (0 diff rows)	static	7	
+R5: the edit applies	static	1	
+R5: the write of uChain failed and was reported (else nothing rolled back)	static	1	
+R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation	static	1	
+R5: the run after the failed one = full reindex (0 diff rows)	static	1	
+R3: the highest symbol id of the base is uZLast.ZLast	static	1	
+R3: the run took the SCOPED path	static	1	
+R3: the id was handed out again in the same run (else this proves nothing)	static	1	
+R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id	static	1	
+R3: incremental = full reindex (0 diff rows)	static	1	
+POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (* of *)	static	1	
+SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	runtime	1	
+S1 blank line at the top of a leaf unit: run R took the SCOPED path	runtime	1	
+S1 blank line at the top of a leaf unit: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S1 blank line at the top of a leaf unit: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S1 blank line at the top of a leaf unit: A1 every symbol id of the file kept	runtime	1	
+S1 blank line at the top of a leaf unit: A9 shape -- 0 changed / added / removed, 0 names in the name scope	runtime	1	
+S2 body-only edit of a routine another unit calls: run R took the SCOPED path	runtime	1	
+S2 body-only edit of a routine another unit calls: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S2 body-only edit of a routine another unit calls: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S2 body-only edit of a routine another unit calls: A1 every symbol id of the file kept	runtime	1	
+S2 body-only edit of a routine another unit calls: A9 shape -- 0 changed / added / removed, 0 names in the name scope	runtime	1	
+S3 overload inserted before a called overload: run R took the SCOPED path	runtime	1	
+S3 overload inserted before a called overload: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S3 overload inserted before a called overload: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S4 parameter type change of a called routine: run R took the SCOPED path	runtime	1	
+S4 parameter type change of a called routine: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S4 parameter type change of a called routine: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S5 field type change under X.Field.Method: run R took the SCOPED path	runtime	1	
+S5 field type change under X.Field.Method: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S5 field type change under X.Field.Method: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S6 property accessor renamed: run R took the SCOPED path	runtime	1	
+S6 property accessor renamed: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S6 property accessor renamed: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S6b property type change under X.P.Method: run R took the SCOPED path	runtime	1	
+S6b property type change under X.P.Method: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S6b property type change under X.P.Method: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S7 routine renamed that other units call: run R took the SCOPED path	runtime	1	
+S7 routine renamed that other units call: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S7 routine renamed that other units call: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S8 type withdrawn: run R took the SCOPED path	runtime	1	
+S8 type withdrawn: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S9 type added with an ancestor in another unit: run R took the SCOPED path	runtime	1	
+S9 type added with an ancestor in another unit: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S9 type added with an ancestor in another unit: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S10a edit of an include host: run R took the SCOPED path	runtime	1	
+S10a edit of an include host: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S10a edit of an include host: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S10b edit of the include: run R took the SCOPED path	runtime	1	
+S10b edit of the include: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S10b edit of the include: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S11 blank line over a redeclared property Foo;: run R took the SCOPED path	runtime	1	
+S11 blank line over a redeclared property Foo;: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S11 blank line over a redeclared property Foo;: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S12 enum value added: run R took the SCOPED path	runtime	1	
+S12 enum value added: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S12 enum value added: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S13 routine deleted whose callers stay: run R took the SCOPED path	runtime	1	
+S13 routine deleted whose callers stay: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S13 routine deleted whose callers stay: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S14 hub body-only edit: run R took the SCOPED path	runtime	1	
+S14 hub body-only edit: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S14 hub body-only edit: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S14 hub body-only edit: A1 every symbol id of the file kept	runtime	1	
+S14 hub body-only edit: A9 shape -- 0 changed / added / removed, 0 names in the name scope	runtime	1	
+S15 class ancestor changed under K.Method: run R took the SCOPED path	runtime	1	
+S15 class ancestor changed under K.Method: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S16 head of a 12-hop receiver chain changes type: run R took the SCOPED path	runtime	1	
+S16 head of a 12-hop receiver chain changes type: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S17 field type change under an inline var, a with, an overload argument: run R took the SCOPED path	runtime	1	
+S17 field type change under an inline var, a with, an overload argument: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S17 field type change under an inline var, a with, an overload argument: the log says /by typed use in [1-9]/	runtime	1	
+S18 function result change under an inline var: run R took the SCOPED path	runtime	1	
+S18 function result change under an inline var: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S19 ancestor changed, both ancestors in the file: run R took the SCOPED path	runtime	1	
+S19 ancestor changed, both ancestors in the file: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S19 ancestor changed, both ancestors in the file: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S20 class helper retargeted: run R took the SCOPED path	runtime	1	
+S20 class helper retargeted: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S20 class helper retargeted: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S21 type alias retargeted: run R took the SCOPED path	runtime	1	
+S21 type alias retargeted: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S21 type alias retargeted: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S22 added field hides an inherited one: run R took the SCOPED path	runtime	1	
+S22 added field hides an inherited one: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S22 added field hides an inherited one: the log says /follow-up pass 1/	runtime	1	
+S23 field with a common name added: run R took the SCOPED path	runtime	1	
+S23 field with a common name added: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+S23 field with a common name added: reuse incremental = full reindex (0 diff rows)	runtime	1	
+S23 field with a common name added: 1 name(s) in the name scope (no closure over names)	runtime	1	
+HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: run R took the SCOPED path	runtime	1	
+HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: reuse = 1.52 delete + insert (0 diff rows)	runtime	1	
+HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: reuse incremental = full reindex (0 diff rows)	runtime	1	
+HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: A8 the hatch keeps no id (delete + insert)	runtime	1	
+HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: A8 the hatch prints no reuse line	runtime	1	
+CHAIN after S3: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+CHAIN after S6: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+CHAIN after S9: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+CHAIN after S12: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+CHAIN after S13: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+CHAIN after S14: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+CHAIN after REVERT: cumulative reuse = full reindex (0 diff rows)	runtime	1	
+R5: the edit applies	runtime	1	
+R5: the write of uChain failed and was reported (else nothing rolled back)	runtime	1	
+R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation	runtime	1	
+R5: the run after the failed one = full reindex (0 diff rows)	runtime	1	
+R3: the highest symbol id of the base is uZLast.ZLast	runtime	1	
+R3: the run took the SCOPED path	runtime	1	
+R3: the id was handed out again in the same run (else this proves nothing)	runtime	1	
+R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id	runtime	1	
+R3: incremental = full reindex (0 diff rows)	runtime	1	
+POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (2 of 2)	runtime	1	

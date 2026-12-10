@@ -1,0 +1,27 @@
+M0 the three units have ONE length (fixture input: same shape, same ranges)	static+runtime	1	
+M index exits 0	static+runtime	1	
+M1 uExcAA: the handler row names EFooErr (POSITIVE CONTROL: except rows exist)	static+runtime	1	
+M2 uExcBB: the handler row names EBarErr, not the class of the unit walked before it	static+runtime	1	
+M3 uExcCC: the handler row names EQuxErr	static+runtime	1	
+C0 fixture markers found (fixture input)	static+runtime	1	
+C index exits 0	static+runtime	1	
+C-WRONG pOther.Total (a string property of TOther): POSITIVE CONTROL -- the receiver row exists	static+runtime	1	
+C-WRONG pOther.Total gets NO class from TOrderA.Total: Currency	static+runtime	1	
+C-WRONG pRec.CharLength (a string record field): POSITIVE CONTROL -- the receiver row exists	static+runtime	1	
+C-WRONG pRec.CharLength gets NO class from the unit function CharLength: Integer	static+runtime	1	
+C-WRONG FOther.Total (field of type TOther): POSITIVE CONTROL -- the pre-1.56 ref row exists	static+runtime	1	
+C-WRONG FOther.Total gets NO class	static+runtime	1	
+C-KEEP pOrder.Total (TOrderA declares Total: Currency): value row, val_class currency	static+runtime	1	
+C-KEEP FSelf.Total (field of type TOrderA): value row, val_class currency	static+runtime	1	
+C-KEEP bare Total inside a TOrderA method: value row, val_class currency	static+runtime	1	
+C-KEEP bare CharLength (the unit function): value row, val_class int	static+runtime	1	
+C-KEEP the unit variable GRate: Currency keeps its class beside a local GRate: string elsewhere	static+runtime	1	
+C-KEEP the local GRate: string: POSITIVE CONTROL -- the parameter reaches the sink through it	static+runtime	1	
+C-KEEP the local GRate: string has no class	static+runtime	1	
+C-OWN TOrderA.FCode: Integer: POSITIVE CONTROL -- the pre-1.56 field row is kept	static+runtime	1	
+C-OWN TOrderA.FCode: Integer: a value row of ITS class (int), though TOrderB.FCode is a string	static+runtime	1	
+C-OWN TOrderB.FCode: string: the field row exists and has no class	static+runtime	1	
+I0 a new DB has the index after its first index run (POSITIVE CONTROL)	static+runtime	1	
+I1 the index is dropped (fixture input: a DB of an older engine)	static+runtime	1	
+I2 a writable open that is no index run (test-store-freshness) exits 0 and does NOT build it	static+runtime	1	
+I3 the next index run builds it	static+runtime	1	

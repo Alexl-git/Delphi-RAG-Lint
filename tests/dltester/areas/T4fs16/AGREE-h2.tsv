@@ -1,0 +1,7 @@
+autotest__run_v156_FUSAGE	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
+autotest__run_v156_FB2	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
+autotest__run_v1511_INC2_per_host_bindings	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
+autotest__run_unit_level_call_resolution	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
+autotest__run_flow_same_predicate_guard	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
+autotest__run_v1522_INCRPP_incremental	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
+autotest__run_v1523_INCR_incremental	2026-12-09	PASS	PASS	exe	runner -Exe private engine (exit 0) vs twin area run T4fs16 189/189
