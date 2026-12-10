@@ -1,0 +1,11 @@
+RED * refused as unknown question	static	2	SKIP-ARM -ExpectRed not given (the arm needs the BASE engine)
+dependency-matrix exits 0	static+runtime	1	
+matrix cells equal unit_uses pairs (*)	static+runtime	1	
+matrix: Units=4, Edges=4, LibraryUnits=2	static+runtime	1	
+PC-2 the set comparer rejects the pair set with one pair removed	static+runtime	1	
+PC-1 variant (UD also uses UC): Edges=5 and cells equal unit_uses again	static+runtime	1	
+main-sequence exits 0	static+runtime	1	
+main-sequence: Ca/Ce/I/A/D per unit equal the hand-computed table	static+runtime	1	
+main-sequence: Units=4, OffSequence=1 (UC)	static+runtime	1	
+PC-4 the metric comparer rejects UA with I changed by 0.1	static+runtime	1	
+PC-3 variant (UC types are interfaces): UC A=1.000 D=0.000, OffSequence=0	static+runtime	1	
