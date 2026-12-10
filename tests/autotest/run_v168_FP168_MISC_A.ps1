@@ -4,9 +4,12 @@
 
   A  used-before-assignment, ORM3S-12 (owner ruling OQ10: hint). A `case` with no else whose every arm assigns the
      local or leaves (raise / Exit) precedes the read: the only unassigned path is an unmatched selector -> hint.
-     RED: A1 (was warning). Controls: A2 (an arm that does not assign -> warning), A3 (the case sits inside an if,
+     The enum lives in ANOTHER unit (UUbaTypes), the ORM3 shape: an enum this unit declares is FP168-FLOW's to judge
+     (full coverage silent, a missing member a warning -- tests\dltester\areas\fp168).
+     RED: A1 (was warning), A7 (the arm writes the local through an out argument of its if-condition). Controls: A2 (an arm that does not assign -> warning), A3 (the case sits inside an if,
      so it does not lie on every path -> warning), A4 (case with an else -> silent), A5 (integer labels, not an
-     enum: ItemIndex = -1 is a real value -> warning).
+     enum: ItemIndex = -1 is a real value -> warning), A6 (an enum this unit declares with a member missing ->
+     FP168-FLOW's warning stays).
   B  mutable-global-variable, FP151-3 (ruling: exempt the form var, the lazy singleton stays as a hint). RED: B1
      (interface var written only by its accessor -> hint naming the accessor). Controls: B2 (two writers -> info),
      B3 (IDE form variable with its .dfm -> silent, the 1.51.1 exemption pinned).
@@ -60,9 +63,14 @@ unit UUba;
 
 interface
 
-type
-  TSpec = (spUpper, spLower, spDouble);
+uses UUbaTypes;
 
+type
+  TLocal = (lA, lB, lC);
+
+function LocalMissing(pK: TLocal): Integer;
+function FillVal(out pV: Integer): Boolean;
+function ViaCall(pS: TSpec): Integer;
 function Covered(pS: TSpec): Integer;
 function OneArmOpen(pS: TSpec): Integer;
 function InsideIf(pS: TSpec; pB: Boolean): Integer;
@@ -123,6 +131,41 @@ begin
   Result:= LElse + 1; // A4
 end;
 
+function FillVal(out pV: Integer): Boolean;
+begin
+  pV:= 3;
+  Result:= True;
+end;
+
+function ViaCall(pS: TSpec): Integer;
+var
+  LCall: Integer;
+begin
+  case pS of
+    spUpper:
+    begin
+      if not FillVal(LCall) then Exit(0);
+    end;
+    spLower:
+    begin
+      if not FillVal(LCall) then Exit(1);
+    end;
+    spDouble: Exit(2);
+  end;
+  Result:= LCall + 1; // A7
+end;
+
+function LocalMissing(pK: TLocal): Integer;
+var
+  LLoc: Integer;
+begin
+  case pK of
+    lA: LLoc:= 1;
+    lB: LLoc:= 2;
+  end;
+  Result:= LLoc + 1; // A6
+end;
+
 function IntCase(pIx: Integer): Integer;
 var
   LInt: Integer;
@@ -136,7 +179,8 @@ end;
 
 end.
 '@
-  Prog (Join-Path $scratch 'uba') 'Uba' @('UUba')
+  WriteAscii (Join-Path $scratch 'uba\UUbaTypes.pas') "unit UUbaTypes;`n`ninterface`n`ntype`n  TSpec = (spUpper, spLower, spDouble);`n`nimplementation`n`nend.`n"
+  Prog (Join-Path $scratch 'uba') 'Uba' @('UUbaTypes','UUba')
   $ubaDb = Join-Path $scratch 'out\uba.sqlite'
   Run @('index','--project',(Join-Path $scratch 'uba\Uba.dpr'),'--db',$ubaDb) | Out-Null
   $a = Run @('lint',$ubaPas,'--db',$ubaDb,'--library-db','none','--rule','used-before-assignment')
@@ -145,6 +189,8 @@ end.
   Check 'A2. control: an arm that does not assign keeps the warning' (Has $a "UUba\.pas:$($la2):\d+\s+\[warning\] used-before-assignment")
   Check 'A3. control: a case inside an if does not lie on every path -- warning' (Has $a "UUba\.pas:$($la3):\d+\s+\[warning\] used-before-assignment")
   Check 'A4. control: case with an else assigning -- silent' (-not (Has $a "UUba\.pas:$($la4):"))
+  Check 'A7. the arm fills the local through an out argument of its if-condition (uPLANLIST.PAS:2756 shape): hint' (Has $a "UUba\.pas:$(LineOf $ubaPas '// A7'):\d+\s+\[hint\] used-before-assignment")
+  Check 'A6. control: an enum THIS unit declares, a member missing -- FP168-FLOW''s warning, not this hint' (Has $a "UUba\.pas:$(LineOf $ubaPas '// A6'):\d+\s+\[warning\] used-before-assignment")
   Check 'A5. control: a case over INTEGER labels (ItemIndex: -1 is a real value) keeps the warning' (Has $a "UUba\.pas:$(LineOf $ubaPas '// A5'):\d+\s+\[warning\] used-before-assignment")
 
   # ---------------------------------------------------------------- B mutable-global-variable
