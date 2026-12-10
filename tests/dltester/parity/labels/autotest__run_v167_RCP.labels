@@ -1,0 +1,33 @@
+* A rules --json lists it, default_enabled=false	static	1	
+* B fixture has FIRE lines	static	1	
+* B reports exactly the FIRE lines (*)	static	1	
+* C OFF by default: nothing without --enable	static	1	
+* D near rule * silent on every FIRE line (all ids enabled)	static	1	
+* E fixture copy indexed (exit *)	static	1	
+* E STEP-0 lint-all: * silent on every FIRE line	static	1	
+* E lint-all reports the FIRE and FIRE-DB lines (*)	static	1	
+type-name-suffix A rules --json lists it, default_enabled=false	runtime	1	
+type-name-suffix B fixture has FIRE lines	runtime	1	
+type-name-suffix B reports exactly the FIRE lines (17,21,25,29,37)	runtime	1	
+type-name-suffix C OFF by default: nothing without --enable	runtime	1	
+type-name-suffix D near rule type-name-prefix silent on every FIRE line (all ids enabled)	runtime	1	
+inline-declaration-explicit-type A rules --json lists it, default_enabled=false	runtime	1	
+inline-declaration-explicit-type B fixture has FIRE lines	runtime	1	
+inline-declaration-explicit-type B reports exactly the FIRE lines (17,19,21,23,25)	runtime	1	
+inline-declaration-explicit-type C OFF by default: nothing without --enable	runtime	1	
+explicit-bitwise-not A rules --json lists it, default_enabled=false	runtime	1	
+explicit-bitwise-not B fixture has FIRE lines	runtime	1	
+explicit-bitwise-not B reports exactly the FIRE lines (10,11,23)	runtime	1	
+explicit-bitwise-not C OFF by default: nothing without --enable	runtime	1	
+cast-before-free A rules --json lists it, default_enabled=false	runtime	1	
+cast-before-free B fixture has FIRE lines	runtime	1	
+cast-before-free B reports exactly the FIRE lines (64,65,66)	runtime	1	
+cast-before-free C OFF by default: nothing without --enable	runtime	1	
+cast-before-free D near rule redundant-cast silent on every FIRE line (all ids enabled)	runtime	1	
+cast-before-free D near rule unsafe-typecast-without-is silent on every FIRE line (all ids enabled)	runtime	1	
+cast-before-free D near rule upcast-then-downcast silent on every FIRE line (all ids enabled)	runtime	1	
+cast-before-free E fixture copy indexed (exit 0)	runtime	1	
+cast-before-free E STEP-0 lint-all: redundant-cast silent on every FIRE line	runtime	1	
+cast-before-free E STEP-0 lint-all: unsafe-typecast-without-is silent on every FIRE line	runtime	1	
+cast-before-free E STEP-0 lint-all: upcast-then-downcast silent on every FIRE line	runtime	1	
+cast-before-free E lint-all reports the FIRE and FIRE-DB lines (38,64,65,66)	runtime	1	

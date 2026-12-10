@@ -1,0 +1,53 @@
+* SCHEMA valid against the vendored CycloneDX 1.6 schema	static	1	
+V SCHEMA valid against the vendored CycloneDX 1.6 schema	runtime	1	
+M SCHEMA valid against the vendored CycloneDX 1.6 schema	runtime	1	
+setup: project fixture indexed	static+runtime	1	
+setup: library fixture indexed	static+runtime	1	
+V exit 0	static+runtime	1	
+V stdout parses as JSON	static+runtime	1	
+V one vulnerabilities entry per input row (22)	static+runtime	1	
+V 0001 ParseUnsafe, called only from a unit OUTSIDE the closure: not_affected/code_not_reachable	static+runtime	1	
+V 0001 affects the Acme component; source and description carried over	static+runtime	1	
+V 0001 detail names the method and its blind spots	static+runtime	1	
+V 0002 ParseSafe, called by AppMain: in_triage, the call site named	static+runtime	1	
+V 0002 the call site is relative to the project folder: no build-machine path in the document	static+runtime	1	
+V 0003 Inner, called inside the library by ParseSafe: in_triage (conservative)	static+runtime	1	
+V 0004 Recurse, called only by itself: not_affected/code_not_reachable	static+runtime	1	
+V 0005 Dump (unreferenced) + Load (called): in_triage -- one reachable routine decides	static+runtime	1	
+V 0006 TParser.Dump alone: not_affected/code_not_reachable	static+runtime	1	
+V 0007 published OnLoaded (RTTI / form file reachable): in_triage, says published	static+runtime	1	
+V 0008 a unit without source: in_triage, says no source	static+runtime	1	
+V 0009 a unit in no closure, no --map: in_triage (never code_not_present without a map), affects the application	static+runtime	1	
+V 0010 a routine the unit does not declare: in_triage, says not declared	static+runtime	1	
+V * *, no name reference: in_triage, says *	static	1	
+V CVE-TEST-0011 Render, virtual, no name reference: in_triage, says dispatch	runtime	1	
+V CVE-TEST-0012 Paint, override, no name reference: in_triage, says dispatch	runtime	1	
+V CVE-TEST-0013 Destroy, destructor (reached through Free), no name reference: in_triage, says destructor	runtime	1	
+V CVE-TEST-0015 TVec.Add, class operator, no name reference: in_triage, says operator	runtime	1	
+V CVE-TEST-0016 Exec, implements IExec, no name reference: in_triage, says interface	runtime	1	
+V CVE-TEST-0017 WMPing, message handler, no name reference: in_triage, says dispatch	runtime	1	
+V CVE-TEST-0018 Tick, dynamic, no name reference: in_triage, says dispatch	runtime	1	
+V CVE-TEST-0021 TRunner.Run, its type implements an interface no index declares, no name reference: in_triage, says interface no index	runtime	1	
+V * *, reached only by a for-in loop: in_triage through its implied reference	static	1	
+V CVE-TEST-0019 TBagEnum.MoveNext, reached only by a for-in loop: in_triage through its implied reference	runtime	1	
+V CVE-TEST-0020 TBag.GetEnumerator, reached only by a for-in loop: in_triage through its implied reference	runtime	1	
+V 0022 TIdleEnum.MoveNext, an enumerator no for-in uses: in_triage by leaf name, the for-in site named (conservative)	static+runtime	1	
+V 0014 GetSize, a property accessor: in_triage through its property-spec reference	static+runtime	1	
+V no verdict other than not_affected / in_triage is ever written	static+runtime	1	
+V 0005 one drag-lint:vex:routine property per routine	static+runtime	1	
+V metadata names the vex input file	static+runtime	1	
+V stderr NOTE counts the verdicts	static+runtime	1	
+P0 exit 0, no vulnerabilities	static+runtime	1	
+P1 setup: indexed	static+runtime	1	
+P1 0001 flips to in_triage, the AcmeUnused call site named	static+runtime	1	
+P1 0004 (Recurse) stays not_affected	static+runtime	1	
+M exit 0	static+runtime	1	
+M 0008 NoSrcVuln not linked: not_affected/code_not_present	static+runtime	1	
+M 0009 a unit neither in the closure nor linked: not_affected/code_not_present	static+runtime	1	
+M 0001 AcmeParse linked: still code_not_reachable; 0002 still in_triage	static+runtime	1	
+P2 a map that links NoSrcVuln / Missing.Vendor: 0008 and 0009 back to in_triage (no source to read)	static+runtime	1	
+R1 an unknown member (a typo) is an error: exit 1, named, no document	static+runtime	1	
+R2 no routines: exit 1	static+runtime	1	
+R3 a routine without a unit part: exit 1	static+runtime	1	
+R4 a missing --vex file: exit 1	static+runtime	1	
+R5 --vex without a value: usage, exit 2	static+runtime	1	

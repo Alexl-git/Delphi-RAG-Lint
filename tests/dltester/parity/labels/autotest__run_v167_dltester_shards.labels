@@ -1,0 +1,20 @@
+setup: the area sources declare categories	static+runtime	1	
+(a) -PlanOnly exits 0	static+runtime	1	
+(a) unfiltered plan lists >= 2 shards	static+runtime	1	
+(a) an --include shard exists for every category found in the sources	static+runtime	1	
+(a) exactly one catch-all --exclude shard	static+runtime	1	
+(a) the catch-all excludes every category	static+runtime	1	
+(a) shard count = categories + 1 catch-all	static+runtime	1	
+control: -Categories selftest plans exactly one shard and no catch-all	static+runtime	1	
+control: -Include selftest stays ONE filtered shard (the original single-process path)	static+runtime	1	
+(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found *)	static	1	
+(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found 2400)	runtime	1	
+(c) setup: DLTester1.exe exists	static+runtime	1	
+(c) setup: an engine exe is available for the ported shard (pass -Exe)	static+runtime	1	
+(c) positive control: the single-process run selected tests (N > 0)	static+runtime	1	
+(c) the single-process run exits 0	static+runtime	1	
+(c) the sharded run exits 0	static+runtime	1	
+(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total	static+runtime	1	
+(c) both report the same total test count	static+runtime	1	
+(c) the shard=all total equals the sum of the shard lines	static+runtime	1	
+(c) both print the same set of [PASS] lines	static+runtime	1	
