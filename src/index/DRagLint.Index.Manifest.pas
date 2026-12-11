@@ -589,7 +589,7 @@ type
       /// three are opt-in too. Touches: file system, environment.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.LocalConfigPath (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas)</para>
-      /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, TJSONBool, TJSONObject</para>
+      /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, GetEnvironmentVariable, TJSONBool, TJSONObject, Trim</para>
       /// <para>Returns: False; (JKey is TJSONBool) and TJSONBool(JKey).AsBoolean</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
