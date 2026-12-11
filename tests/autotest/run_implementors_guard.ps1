@@ -166,8 +166,10 @@ Check 'L2 draglint/callerCounts carries implementors (plugin lens)' ($ccI.Count 
 $askOut = Join-Path $WorkDir 'ask'
 $a = & { $ErrorActionPreference = 'Continue'; & $exePath ask implementors --target IJob.Execute --db $db --plain --out-root $askOut --allow-stale 2>&1 | ForEach-Object { "$_" } } | Out-String
 $aExit = $LASTEXITCODE
-Check 'A1 ask implementors: exit 0, 7 implementors, rows anchored (RunJob, TOverJob.Execute)' ($aExit -eq 0 -and
-  $a -match 'CHART implementors IJob\.Execute -- 7 implementors' -and $a -match 'TRenamedJob\.RunJob @IfFix\.pas:\d+' -and $a -match 'TOverJob\.Execute @IfFix\.pas:\d+') $a
+$noDot = $a -match 'Graphviz dot not found'   # 1.68.3 TAILS: `ask` needs dot.exe (DRAGLINT_DOT / settings.json / PATH); without it A1 SKIPs with its reason, as the DLTester twin does
+if ($noDot) { Write-Host '  SKIP  A1 ask implementors: Graphviz dot not found -- set DRAGLINT_DOT to dot.exe to run it' -ForegroundColor Yellow }
+Check 'A1 ask implementors: exit 0, 7 implementors, rows anchored (RunJob, TOverJob.Execute)' ($noDot -or ($aExit -eq 0 -and
+  $a -match 'CHART implementors IJob\.Execute -- 7 implementors' -and $a -match 'TRenamedJob\.RunJob @IfFix\.pas:\d+' -and $a -match 'TOverJob\.Execute @IfFix\.pas:\d+')) $a
 $a = & { $ErrorActionPreference = 'Continue'; & $exePath ask implementors --target INoSuchThing --db $db --plain --out-root $askOut --allow-stale 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'A1 control: an unknown target is refused (exit 1)' ($LASTEXITCODE -eq 1) $a
 # ---- M1/M2: MCP get_implementors (same engine) and the corrected get_wiring text ----

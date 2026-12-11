@@ -531,6 +531,17 @@ end;
   1.52.3 EXT-RES-TAILS: a search-path entry written as a $(MACRO) (an IDE Environment Variable or a process
   environment variable) is expanded too (TProjectResolver.ResolveProjectOnly). A unit on the IDE LIBRARY
   path needs no entry here: lint-all treats a unit under a library root as library and reports nothing on it. }
+{ 1.68.3 TAILS: a reference the scan read out of a project file or program text is TEXT, not a checked path -- the
+  `in '...'` regex also matches string literals that span lines, so a ref can hold CR/LF, quotes or wildcards, and
+  TPath.Combine raised EInOutArgumentException ("Invalid characters in path") out of lint-all's project-rules phase
+  (any repository holding such a .dpr, e.g. DL's own tests\). A ref that is no path names no unit: '' = skip it. }
+function RefFullPath(const ADir, ARef: string): string;
+begin
+  Result:= '';
+  if (ARef = '') or not TPath.HasValidPathChars(ARef, False) then Exit;
+  Result:= LowerCase(ExpandFileName(TPath.Combine(ADir, ARef)));
+end;
+
 procedure NoteUnindexedPeer(const ADproj: string);
 var
   Dir : string;
@@ -566,12 +577,14 @@ begin
   try
     for var Ref: string in Refs do
     begin
-      var Full: string:= LowerCase(ExpandFileName(TPath.Combine(Dir, Ref)));
-      if not GUnindexedPeerOf.ContainsKey(Full) then GUnindexedPeerOf.Add(Full, ADproj);
+      var Full: string:= RefFullPath(Dir, Ref);
+      if (Full <> '') and not GUnindexedPeerOf.ContainsKey(Full) then GUnindexedPeerOf.Add(Full, ADproj);
     end;
     for var SDir: string in SearchDirs do
     begin
-      var Key: string:= SEARCH_DIR_KEY + LowerCase(ExcludeTrailingPathDelimiter(ExpandFileName(TPath.Combine(Dir, SDir))));
+      var SFull: string:= RefFullPath(Dir, SDir);
+      if SFull = '' then Continue;
+      var Key: string:= SEARCH_DIR_KEY + ExcludeTrailingPathDelimiter(SFull);
       if not GUnindexedPeerOf.ContainsKey(Key) then GUnindexedPeerOf.Add(Key, ADproj);
     end;
   finally
@@ -692,8 +705,8 @@ begin
   end;
   for var Ref: string in Refs do
   begin
-    var Full: string:= LowerCase(ExpandFileName(TPath.Combine(Dir, Ref)));
-    if not GUnindexedPeerOf.ContainsKey(Full) then GUnindexedPeerOf.Add(Full, AProjFile);
+    var Full: string:= RefFullPath(Dir, Ref);
+    if (Full <> '') and not GUnindexedPeerOf.ContainsKey(Full) then GUnindexedPeerOf.Add(Full, AProjFile);
     if not GScanPeerOf.ContainsKey(LowerCase(AProjFile)) then GScanPeerOf.Add(LowerCase(AProjFile), 0);
   end;
 end;

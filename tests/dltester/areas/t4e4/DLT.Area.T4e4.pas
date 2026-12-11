@@ -22,6 +22,7 @@ uses
   DLT.T4e4.ReconcileDpk,
   DLT.T4e4.ReconcileDprSearchPaths,
   DLT.T4e4.ReleasePackPayloadGuard,
+  DLT.T4e4.PeerScanBadRef,
   DLT.T4e4.ReleaseShipsSwitchGuard,
   DLT.T4e4.UnusedPublicSharedUnit,
   DLT.T4e4.UsesClauseAlignedDots,

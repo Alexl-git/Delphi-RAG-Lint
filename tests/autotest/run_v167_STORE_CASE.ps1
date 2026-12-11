@@ -50,11 +50,12 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Exe = (Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe'),
+  [string]$Exe = '',
   [string]$WorkDir = "$env:TEMP\draglint_v167_store_case_$PID",
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe' }
 if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe>" -ForegroundColor Red; exit 2 }
 $script:fail = $false
 function Check([bool]$ok, [string]$what) {
