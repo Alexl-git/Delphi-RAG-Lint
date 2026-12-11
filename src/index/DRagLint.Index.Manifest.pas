@@ -570,16 +570,23 @@ type
       /// </remarks>
       class function NoManifestNote(const AEngineDir, AStartDir: string): string; static;
 
-      /// <summary>True when the engine-side manifest (the one TInstalledLayout.ManifestLocation
-      /// finds for AEngineDir) carries <c>"settings": {"ignoreLocalConfig": true}</c>.</summary>
+      /// <summary>True when this engine must not read a user-level <c>.drag-lint.json</c>: the
+      /// environment variable NO_USER_DEFAULTS_ENV is set (not '' and not '0'; the CLI switch
+      /// --no-user-defaults sets it for the run and its workers), the copy-local marker file
+      /// NO_USER_DEFAULTS_MARKER exists in AEngineDir, or the engine-side manifest (the one
+      /// TInstalledLayout.ManifestLocation finds for AEngineDir) carries
+      /// <c>"settings": {"ignoreLocalConfig": true}</c>.</summary>
       /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
       /// <returns>True = this engine reads NO <c>.drag-lint.json</c> found by walking up from the
       /// working directory (neither the manifest merge in Load nor the CLI defaults); False when
-      /// the key is absent, false, not a boolean, or the manifest is missing or unreadable.</returns>
+      /// none of the three is present (key absent, false, not a boolean, or the manifest missing
+      /// or unreadable).</returns>
       /// <remarks>
       /// B28 (1.52): a lane-private engine copy runs from a CWD under C:\Projects and used
       /// to merge C:\Projects\.drag-lint.json (a "db" key there became an explicit --db). The key
-      /// is opt-in, so a deployed engine behaves exactly as before. Touches: file system.
+      /// is opt-in, so a deployed engine behaves exactly as before. 1.69 EXT169-CFG: the env /
+      /// switch / marker isolate a copy that has no manifest of its own or must not edit it; all
+      /// three are opt-in too. Touches: file system, environment.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.LocalConfigPath (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas)</para>
       /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, TJSONBool, TJSONObject</para>
@@ -603,6 +610,12 @@ type
         /// note. index --all --jobs sets it before spawning its workers, so the note prints once,
         /// in the parent, not once per worker.</summary>
         SHADOW_NOTED_ENV = 'DRAGLINT_SHADOW_NOTED';
+        /// <summary>Environment variable (1.69): set and not '0' = IgnoresLocalConfig is True.
+        /// The CLI switch --no-user-defaults sets it, so index --all workers inherit it.</summary>
+        NO_USER_DEFAULTS_ENV = 'DRAGLINT_NO_USER_DEFAULTS';
+        /// <summary>Copy-local marker (1.69): a file of this name beside the EXE makes
+        /// IgnoresLocalConfig True for that engine copy; its content is not read.</summary>
+        NO_USER_DEFAULTS_MARKER = 'drag-lint.no-user-defaults';
 
       /// <summary>The local .drag-lint.json Load would read: the first one found walking up from
       /// AStartDir to the drive root.</summary>
@@ -1724,6 +1737,9 @@ end;
 
 class function TManifestIO.IgnoresLocalConfig(const AEngineDir: string): Boolean;
 begin
+  var EnvValue: string:= Trim(GetEnvironmentVariable(NO_USER_DEFAULTS_ENV));
+  if (EnvValue <> '') and (EnvValue <> '0') then Exit(True);
+  if (AEngineDir <> '') and TFile.Exists(TPath.Combine(AEngineDir, NO_USER_DEFAULTS_MARKER)) then Exit(True);
   Result:= False;
   var Located:= TInstalledLayout.ManifestLocation(AEngineDir);
   if not Located.Exists then Exit;

@@ -1,0 +1,24 @@
+{
+  "id": "no-user-defaults",
+  "title": "Engine isolation from user defaults (--no-user-defaults)",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.68.2-alpha",
+  "summary": "Engine reads no .drag-lint.json above the working directory: --no-user-defaults, env DRAGLINT_NO_USER_DEFAULTS=1 or a marker file beside the exe",
+  "intro": "Read this when you run a COPY of the engine (a test lane, an A/B run, a pinned converter engine) under a folder that holds a user .drag-lint.json: its db key would count as an explicit --db. Any one of the switch, the environment variable, the drag-lint.no-user-defaults file beside the exe or settings.ignoreLocalConfig turns the walk-up off.",
+  "wikiPage": "no-user-defaults",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "rules",
+      "example": "drag-lint rules --no-user-defaults"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-11",
+    "by": "alexanderl",
+    "build": "1.68.2-alpha"
+  }
+}
