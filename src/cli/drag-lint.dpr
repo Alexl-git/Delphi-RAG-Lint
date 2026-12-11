@@ -315,6 +315,7 @@ uses
   DRagLint.V156.TAINTEXC in '..\lint\v156\DRagLint.V156.TAINTEXC.pas',
   DRagLint.Index.DataFlowExc in '..\index\DRagLint.Index.DataFlowExc.pas',
   DRagLint.Index.FieldLineage in '..\index\DRagLint.Index.FieldLineage.pas',
+  DRagLint.Index.AliasFacts in '..\index\DRagLint.Index.AliasFacts.pas',
   DRagLint.Index.IndirectCalls in '..\index\DRagLint.Index.IndirectCalls.pas',
   DRagLint.Index.RepoCopy in '..\index\DRagLint.Index.RepoCopy.pas',
   DRagLint.Query.LockSites in '..\query\DRagLint.Query.LockSites.pas',
