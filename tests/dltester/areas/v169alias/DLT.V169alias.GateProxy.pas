@@ -94,6 +94,7 @@ begin
         Inc(NEvents, Length(R.Events));
         Inc(NSums, Length(R.Summaries));
       end;
+      TAstParseCache.Clear; { the cache keeps every tree: 5,799 library files reached 5.8 GB }
     end;
     Line:= FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now) + TAB + ListPath + TAB + IntToStr(NFiles) + TAB +
       IntToStr(NFail) + TAB + IntToStr(SwParse.ElapsedMilliseconds) + TAB + IntToStr(SwColl.ElapsedMilliseconds) +
