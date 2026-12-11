@@ -142,7 +142,7 @@ const
   TITLE_GOD = 'One event handler is wired to many events of a form (a hidden dispatcher) -- split it per event or per control';
   TITLE_OVERLAP = 'A visible control covers a sibling in the same parent -- one of them is partly hidden';
 
-procedure AddFinding(const AList: TList<TLintFinding>; const ACtx: TV151FileCtx; const ARule, ADefaultSev: string;  // dl:ok duplicate-code -- REVIEWED FIXF 2026-11-27: same finding-builder shape as the v154 DFM lane; each lane keeps a private copy so the lanes stay independent units
+procedure AddFinding(const AList: TList<TLintFinding>; const ACtx: TV151FileCtx; const ARule, ADefaultSev: string;
   ALine, ACol: Integer; const AMessage: string);
 begin
   var F: TLintFinding:= Default(TLintFinding);

@@ -3,6 +3,19 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.2-alpha -- 2026-12-10
+
+Tail release on top of 1.68.1-alpha. No re-parse is needed: the extractor and resolver are unchanged.
+
+- FIX: `index --all` and `index --project` now stamp the same fingerprint on a project section that lists more than one root (a closure section takes its first .dproj root), so switching between them no longer re-parses the whole DB (~14 min).
+- FIX: `hides-ancestor-virtual` no longer fires on a private or strict private shadow (it cannot hide a method for a caller).
+- FIX: `overwrite-before-read` no longer says "never read afterwards" for a last store; the message wording is corrected.
+- TEST: new DLTester areas `idx1682`, `fp1682` and `t1682`; the expected rule counts live in one unit; a guard checks that every `DRAGLINT_*` environment variable read in `src\` is in the `--help` table; the battery timeout guard covers `-Tier all`.
+- FIX: the dcc gate in the t4e10 tests has one bounded, named budget and names the step that timed out.
+- KNOWN ISSUE: the DLTester shard `t4e10` can hang (a test-harness defect, not a product defect; hang reproduced and a dump taken, see docs\INBOX-t4e10-hang.md).
+- FIX: `featuregen check` warns loudly, naming `--engine`, when the default engine is absent; `run_dltester.ps1` refuses an engine-less worktree; `build\stage-installer-engine.ps1` stages the Release exe for the installer.
+- CLEANUP: 158 `dl:ok` markers that suppressed nothing (`duplicate-code` under the 150-token default, `routine-nesting-depth`) were removed.
+
 ## v1.68.1-alpha -- 2026-12-10
 
 Tail release on top of 1.68.0-alpha. No re-parse is needed: the extractor and resolver are unchanged.
