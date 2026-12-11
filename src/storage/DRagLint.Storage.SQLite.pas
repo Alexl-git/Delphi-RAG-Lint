@@ -262,6 +262,7 @@ type
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
+      FHasDfmPasSymbol       : Integer      ; { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
@@ -4127,6 +4128,19 @@ type
       /// <returns>False on an index no 1.69 writer has opened: PutExtFacts then writes no alias
       /// row.</returns>
       function HasV169AliasTables: Boolean;
+      /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): True when dfm_objects has pas_symbol_id;
+      /// probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: LinkDfmObjects then does nothing.</returns>
+      function HasDfmPasSymbol: Boolean;
+      /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): rewrites dfm_objects.pas_symbol_id for the whole
+      /// table -- the root object (depth 0) to the class named by its class_name (the one in the
+      /// .dfm's sibling .pas first, then the lowest id), every other object to the field of the same
+      /// name on that class, else on its nearest resolved ancestor (type_ancestors ordinal); NULL
+      /// when nothing matches.</summary>
+      /// <remarks>Called at the end of ResolveDispatch, after the ancestry pass wrote type_ancestors;
+      /// one transaction; names compare case-insensitively. Project symbols only (a library form
+      /// class gives NULL).</remarks>
+      procedure LinkDfmObjects;
       /// <summary>1.56: REPLACES the file's rows of symbol_extras, ds_field_accesses, loop_facts and
       /// call_literal_args with AFacts, inside the open file transaction; 1.63: also string_exprs,
       /// member_string_writes and call_arg_counts; 1.69: also alias_slots, alias_events and the depth-0
@@ -7213,6 +7227,7 @@ begin
   FHasV163Tables      := -1; { 1.63 EXT163-EMIT: same rule }
   FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
+  FHasDfmPasSymbol    := -1;
   FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
   FHasConceptTables   := -1;
@@ -7634,6 +7649,41 @@ function TSQLiteSymbolStore.HasV169AliasTables: Boolean;
 begin
   if FHasV169Alias < 0 then FHasV169Alias:= if AllTablesExist(V169_ALIAS_TABLES) then 1 else 0;
   Result:= FHasV169Alias = 1;
+end;
+
+function TSQLiteSymbolStore.HasDfmPasSymbol: Boolean;
+begin
+  if FHasDfmPasSymbol < 0 then FHasDfmPasSymbol:= if ColumnExists('dfm_objects', 'pas_symbol_id') then 1 else 0;
+  Result:= FHasDfmPasSymbol = 1;
+end;
+
+procedure TSQLiteSymbolStore.LinkDfmObjects;
+const
+  { the root object: the class its class_name names, the .dfm's sibling .pas first }
+  SQL_ROOT = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT s.id FROM symbols s JOIN files sf ON sf.id = s.file_id ' +
+    'JOIN files df ON df.id = dfm_objects.file_id WHERE s.kind = ''class'' AND s.name = dfm_objects.class_name COLLATE NOCASE ' +
+    'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, s.id LIMIT 1) ' +
+    'WHERE depth = 0';
+  { a child: the field of its name on the root class, else on the nearest resolved ancestor }
+  SQL_CHILD = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT f.id FROM dfm_objects r JOIN symbols f ' +
+    'ON f.kind = ''field'' AND f.name = dfm_objects.name COLLATE NOCASE ' +
+    'WHERE r.file_id = dfm_objects.file_id AND r.depth = 0 AND r.pas_symbol_id IS NOT NULL AND (f.parent_id = r.pas_symbol_id ' +
+    'OR f.parent_id IN (SELECT t.ancestor_symbol_id FROM type_ancestors t WHERE t.symbol_id = r.pas_symbol_id)) ' +
+    'ORDER BY COALESCE((SELECT -1 WHERE f.parent_id = r.pas_symbol_id), (SELECT MIN(t.ordinal) FROM type_ancestors t ' +
+    'WHERE t.symbol_id = r.pas_symbol_id AND t.ancestor_symbol_id = f.parent_id)), f.id LIMIT 1) ' +
+    'WHERE depth > 0';
+begin
+  if FReadOnly or not HasDfmPasSymbol then Exit;
+  FConn.StartTransaction;
+  try
+    FConn.ExecSQL('UPDATE dfm_objects SET pas_symbol_id = NULL WHERE pas_symbol_id IS NOT NULL');
+    FConn.ExecSQL(SQL_ROOT);
+    FConn.ExecSQL(SQL_CHILD);
+    FConn.Commit;
+  except
+    FConn.Rollback;
+    raise;
+  end;
 end;
 
 function TSQLiteSymbolStore.HasIndirectEdges: Boolean;
@@ -9866,6 +9916,7 @@ begin
     { 1.56 B5 (lane EXT-C2): the indirect-call edges are derived from the edges just committed. }
     if TIndexPassHooks.IndirectEdgesRegistered and HasIndirectEdges then
       ReplaceIndirectEdges(TIndexPassHooks.CollectIndirectEdges(Self, AExtraStores));
+    LinkDfmObjects; { 1.69 EXT169-STORE DFMOBJ-FIELD: type_ancestors is final here }
     C:= Res.Counters;
     ResolveLog(Format('dispatch: overrides=%d implements=%d classref-args=%d delegates=%d declined: no-base=%d external=%d ' +
       'no-impl=%d generic=%d indirect=%d stale=%d unread=%d  [%.1fs]',
@@ -11148,6 +11199,9 @@ begin
     (HasV169AliasTables); SCHEMA_VERSION moves at the bump (EXT169-PIN). }
   for I:= Low(SCHEMA_DDL_V169_ALIAS) to High(SCHEMA_DDL_V169_ALIAS) do TryExec(SCHEMA_DDL_V169_ALIAS[I]);
   FHasV169Alias       := -1;
+  { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
+  for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
+  FHasDfmPasSymbol    := -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
@@ -12940,7 +12994,7 @@ end;
   tests\autotest\run_v153_symid_fk_classes.ps1 parses this list and FAILS on a
   column that holds a symbol id and is not in it (spec A10). }
 const
-  SYMBOL_ID_COLUMN_CLASSES: array [0..48] of string = (
+  SYMBOL_ID_COLUMN_CLASSES: array [0..49] of string = (
     'attributes.symbol_id=E',                  { PutFileFacts, per file }
     'comment_facts.anchor_symbol_id=E',        { PutFileFacts, per file }
     'data_flows.symbol_id=E',                  { PutDataFlows; PersistGlobalArgWrites rebuilds its kinds whole }
@@ -12986,6 +13040,7 @@ const
     'alias_events.symbol_id=E',                { 1.69: PutExtFacts, per file }
     'alias_summaries.symbol_id=E',             { 1.69: depth 0 by PutExtFacts per file; depth > 0 by the alias-summaries stage }
     'alias_summaries.via_symbol_id=D',         { 1.69: only on depth > 0 rows, recomputed by the alias-summaries stage }
+    'dfm_objects.pas_symbol_id=D',             { 1.69 DFMOBJ-FIELD: LinkDfmObjects rewrites the whole column every ResolveDispatch }
     'indirect_edges.caller_symbol_id=D',       { 1.56: ReplaceIndirectEdges, whole rebuild after ResolveDispatch }
     'indirect_edges.target_symbol_id=D',
     'concept_links.symbol_id=D',               { 1.56 CONCEPT: the derived part, recomputed by DRagLint.Index.RepoCopy }

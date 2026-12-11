@@ -836,6 +836,18 @@ const
     'CREATE INDEX IF NOT EXISTS idx_alias_sum_sym  ON alias_summaries(symbol_id, slot_kind, slot_index)',
     'CREATE INDEX IF NOT EXISTS idx_alias_sum_via  ON alias_summaries(via_symbol_id) WHERE via_symbol_id IS NOT NULL');
 
+  /// <summary>1.69 EXT169-STORE (contract row DFMOBJ-FIELD): dfm_objects.pas_symbol_id -- the .pas
+  /// symbol a .dfm object stands for: the root object -> its form class, a child -> the published
+  /// field of the same name on the root class or one of its ancestors; NULL when there is none (a
+  /// stale .dfm object, a form class not in this index).</summary>
+  /// <remarks>Run by Migrate through TryExec (a duplicate column is tolerated); never referenced
+  /// from SCHEMA_DDL. Derived, cross-file: written by TSQLiteSymbolStore.LinkDfmObjects at the end of
+  /// ResolveDispatch (after the ancestry pass), every run, whole table. ADDITIVE: readers probe
+  /// (HasDfmPasSymbol); SCHEMA_VERSION moves once, in the EXT169-PIN bump commit.</remarks>
+  SCHEMA_DDL_V169_ALTER: array[0..1] of string = (
+    'ALTER TABLE dfm_objects ADD COLUMN pas_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL',
+    'CREATE INDEX IF NOT EXISTS idx_dfm_objects_pas ON dfm_objects(pas_symbol_id) WHERE pas_symbol_id IS NOT NULL');
+
   /// <summary>1.69 EXT169-STORE: the alias tables ISymbolStore.PutExtFacts replaces (the writer
   /// probes for all of them; a store without them writes none of their rows).</summary>
   V169_ALIAS_TABLES: array[0..2] of string = ('alias_slots', 'alias_events', 'alias_summaries');
