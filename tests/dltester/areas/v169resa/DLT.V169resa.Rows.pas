@@ -68,10 +68,56 @@ type
     [Test] procedure HC_X4_ImportedType;
   end;
 
+  /// <summary>W2-5 (type-not-indexed part): a hard cast to a LIBRARY type `TLibCast(x)` carries a ref_types row via
+  /// cast naming the library type, as a cast to a project type does.</summary>
+  [TestFixture]
+  [Category('v169resa')]
+  TDLV169ResAW25Test = class
+  strict private
+    FFx: TC4Fx;
+    FRc: Integer;
+    FRefs: TTwinRows;
+    function CastAt(pLine: Integer): string;
+  public
+    /// <summary>Indexes tests\fixtures\v169\w2_5\lib as the library and \proj against it, once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Drops the scratch folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>Instrument: four cast call refs in CastAll; P1 / P2: TOwnCast casts typed CwUse.TOwnCast.</summary>
+    [Test] procedure W25_P_Controls;
+    /// <summary>X1 / X2: TLibCast(pLib) and TLibCast(pH.Lib) typed LibCast.TLibCast via cast.</summary>
+    [Test] procedure W25_X_LibraryCast;
+  end;
+
+  /// <summary>PROCVAR-TYPES: the call of a procedural variable (`GHook();`, `GHook;`, `FHook();`, `FHook;`, declared
+  /// `: TProc`) binds the variable and carries its ref_types row, like the Assigned(GHook) read beside it.</summary>
+  [TestFixture]
+  [Category('v169resa')]
+  TDLV169ResAProcVarTest = class
+  strict private
+    FFx: TC4Fx;
+    FRc: Integer;
+    FRefs: TTwinRows;
+    FSrc: TArray<string>;
+    function Got(const pMarker, pKind, pName: string): string;
+  public
+    /// <summary>Indexes tests\fixtures\v169\procvar_types once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Drops the scratch folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>Instrument + P1 / P2: six GHook / FHook read and call refs; the Assigned reads bound and typed.</summary>
+    [Test] procedure PV_P_Controls;
+    /// <summary>X1-X3: GHook(); and GHook; bound to uPvHook.GHook, ref_types TProc via decl.</summary>
+    [Test] procedure PV_X1_GlobalCalls;
+    /// <summary>X4 / X5: FHook(); and FHook; bound to uPvHook.TPvHost.FHook, ref_types TProc via member.</summary>
+    [Test] procedure PV_X4_FieldCalls;
+  end;
+
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.IOUtils;
 
 const
   SQL_LIMIT_ALL = '0';
@@ -80,6 +126,8 @@ const
   FR_LN_READ = 38;
   FR_LB_READ = 42;
   FR_LA_READ = 44;
+  W25_CAST_REFS = 4;
+  PV_REFS = 6;
 
 function IndexFolder(pFx: TC4Fx): Integer;
 begin
@@ -207,8 +255,97 @@ begin
   Assert.AreEqual('uHcTypes.TOther', Cell(31, 'TOther', 'tgt'), 'X4 ' + Show(31, 'TOther'));
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLV169ResAFactsRef3Test);
+{ TDLV169ResAW25Test }
+
+procedure TDLV169ResAW25Test.SetupFixture;
+begin
+  FFx:= TC4Fx.Create('v169resa-w25');
+  FFx.CopyFixture('tests\fixtures\v169\w2_5');
+  var Lib:= FFx.P('lib.sqlite');
+  FRc:= TTwinKit.Eng(FFx, ['index', FFx.P('lib'), '--db', Lib, '--library-db', 'none']).ExitCode;
+  FRc:= FRc + TTwinKit.Eng(FFx, ['index', FFx.P('proj'), '--db', FFx.Db, '--library-db', Lib]).ExitCode;
+  FRefs:= TTwinKit.Sql(FFx, FFx.Db,
+    'SELECT r.start_line AS l, COALESCE((SELECT t.type_qname FROM ref_types t WHERE t.ref_id = r.id AND t.via = ''cast''), '''') AS cast ' +
+    'FROM refs r JOIN files f ON f.id = r.file_id WHERE f.path LIKE ''%CwUse.pas'' AND r.kind = ''call'' AND r.start_line BETWEEN 27 AND 30',
+    SQL_LIMIT_ALL);
+end;
+
+procedure TDLV169ResAW25Test.TearDownFixture;
+begin
+  FreeAndNil(FFx);
+end;
+
+function TDLV169ResAW25Test.CastAt(pLine: Integer): string;
+begin
+  var Rows:= FRefs.Idx(['l', IntToStr(pLine)]);
+  Result:= if Length(Rows) = 1 then FRefs.Cell(Rows[0], 'cast') else '<' + IntToStr(Length(Rows)) + ' rows>';
+end;
+
+procedure TDLV169ResAW25Test.W25_P_Controls;
+begin
+  Assert.AreEqual(0, FRc, 'index exit codes');
+  Assert.AreEqual(W25_CAST_REFS, FRefs.Count, 'cast call refs in CastAll');
+  Assert.AreEqual('CwUse.TOwnCast', CastAt(27), 'P1 TOwnCast(pOwn)');
+  Assert.AreEqual('CwUse.TOwnCast', CastAt(28), 'P2 TOwnCast(pH.Own)');
+end;
+
+procedure TDLV169ResAW25Test.W25_X_LibraryCast;
+begin
+  Assert.AreEqual('LibCast.TLibCast', CastAt(29), 'X1 TLibCast(pLib)');
+  Assert.AreEqual('LibCast.TLibCast', CastAt(30), 'X2 TLibCast(pH.Lib)');
+end;
+
+{ TDLV169ResAProcVarTest }
+
+procedure TDLV169ResAProcVarTest.SetupFixture;
+begin
+  FFx:= TC4Fx.Create('v169resa-pv');
+  FFx.CopyFixture('tests\fixtures\v169\procvar_types');
+  FSrc:= TFile.ReadAllLines(FFx.P('uPvHook.pas'));
+  FRc:= IndexFolder(FFx);
+  FRefs:= TTwinKit.Sql(FFx, FFx.Db,
+    'SELECT r.kind AS k, r.name_text AS n, r.start_line AS l, COALESCE(s.qualified_name, '''') AS q, ' +
+    'COALESCE(t.type_qname, '''') AS t, COALESCE(t.via, '''') AS via FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id ' +
+    'LEFT JOIN ref_types t ON t.ref_id = r.id WHERE r.name_text IN (''GHook'', ''FHook'') AND r.kind IN (''read'', ''call'')',
+    SQL_LIMIT_ALL);
+end;
+
+procedure TDLV169ResAProcVarTest.TearDownFixture;
+begin
+  FreeAndNil(FFx);
+end;
+
+{ 'q|t|via' of the one pKind ref named pName on the marker line; '<n rows>' otherwise. }
+function TDLV169ResAProcVarTest.Got(const pMarker, pKind, pName: string): string;
+begin
+  var Rows:= FRefs.Idx(['l', IntToStr(TTwinKit.LineOf(FSrc, pMarker)), 'k', pKind, 'n', pName]);
+  Result:= if Length(Rows) = 1 then FRefs.Cell(Rows[0], 'q') + '|' + FRefs.Cell(Rows[0], 't') + '|' + FRefs.Cell(Rows[0], 'via')
+    else '<' + IntToStr(Length(Rows)) + ' rows>';
+end;
+
+procedure TDLV169ResAProcVarTest.PV_P_Controls;
+begin
+  Assert.AreEqual(0, FRc, 'index exit code');
+  Assert.AreEqual(PV_REFS, FRefs.Count, 'GHook / FHook read + call refs');
+  Assert.AreEqual('uPvHook.GHook|TProc|decl', Got('pv-global-assigned', 'read', 'GHook'), 'P1 Assigned(GHook)');
+  Assert.AreEqual('uPvHook.TPvHost.FHook|TProc|member', Got('pv-field-assigned', 'read', 'FHook'), 'P2 Assigned(FHook)');
+end;
+
+procedure TDLV169ResAProcVarTest.PV_X1_GlobalCalls;
+begin
+  Assert.AreEqual('uPvHook.GHook|TProc|decl', Got('pv-global-call-parens', 'call', 'GHook'), 'X1 / X2 GHook();');
+  Assert.AreEqual('uPvHook.GHook|TProc|decl', Got('pv-global-call-bare', 'call', 'GHook'), 'X3 GHook;');
+end;
+
+procedure TDLV169ResAProcVarTest.PV_X4_FieldCalls;
+begin
+  Assert.AreEqual('uPvHook.TPvHost.FHook|TProc|member', Got('pv-field-call-parens', 'call', 'FHook'), 'X4 FHook();');
+  Assert.AreEqual('uPvHook.TPvHost.FHook|TProc|member', Got('pv-field-call-bare', 'call', 'FHook'), 'X5 FHook;');
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLV169ResAFactsRef3Test);
   TDUnitX.RegisterTestFixture(TDLV169ResAHardcastTest);
+  TDUnitX.RegisterTestFixture(TDLV169ResAW25Test);
+  TDUnitX.RegisterTestFixture(TDLV169ResAProcVarTest);
 
 end.

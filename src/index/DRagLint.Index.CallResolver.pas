@@ -13973,6 +13973,21 @@ begin
         Exit;
       end;
     end;
+    { 1.69 EXT169-RES-A (PROCVAR-TYPES): `GHook();` / `FHook;` -- a bare call whose name the scope chain answers
+      with a VALUE (local, parameter, field, unit var) calls the procedural variable: identity only, the value is
+      the target (RefStaticType types it from its declaration), no call_edges row. }
+    if SameText(ACallRef.Kind, REF_KIND_CALL) then
+    begin
+      var ValDecl: TSymbol;
+      ValueDeclaredText(ACallRef, ACallRef.NameText, False, ValDecl);
+      if (ValDecl.Id > 0) and (ValDecl.Kind in [skLocalVar, skParam, skField, skVarDecl]) then
+      begin
+        Result.TargetSymbolId:= ValDecl.Id;
+        Result.Confidence    := 'certain';
+        Result.ValueOnly     := True;
+        Exit;
+      end;
+    end;
   end;
 
   // 2. type the receiver -> a class/interface/record symbol id.
@@ -14320,6 +14335,15 @@ begin
       AType.TypeQName:= SymbolById(AType.TypeSymbolId).QualifiedName;
       AType.Via      := 'cast';
     end;
+  end
+  else if SameText(ARef.Kind, REF_KIND_CALL) and HasLibraryStore and not ProjectDeclaresBare(ARef, ARef.NameText)
+          and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WithType, WithKind) = wvNone) then
+  begin
+    { 1.69 EXT169-RES-A (W2-5): `TLibCast(pLib)` -- an unbound bare call naming a LIBRARY type is a hard cast to
+      it: typed by the oracle's type-name binding (site uses, scope, with: ResolveLibraryTypeUse's rules), by name. }
+    var LibKind: string;
+    AType.TypeQName:= ResolveLibraryTypeUse(ARef, LibKind);
+    if AType.TypeQName <> '' then AType.Via:= 'cast';
   end;
   Result:= AType.TypeQName <> '';
 end;
