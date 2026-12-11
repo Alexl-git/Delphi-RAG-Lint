@@ -203,7 +203,8 @@ uses
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
   DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
   DLT.Area.V1683Pipe in 'areas\v1683pipe\DLT.Area.V1683Pipe.pas',
-  DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas';
+  DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas',
+  DLT.Area.V169resa in 'areas\v169resa\DLT.Area.V169resa.pas';
 
 const
   EXIT_FAILED = 1;

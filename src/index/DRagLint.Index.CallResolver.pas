@@ -1026,7 +1026,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalTypeText(const ADecl: TSymbol): string;
-    /// <summary>1.43: decides the type of the untyped inline var ADecl from its initializer.</summary>
+    /// <summary>1.43: decides the type of the untyped inline var ADecl from its initializer. 1.69 EXT169-RES-A: a
+    /// lone value initializer (`var R := AObj;` -- parameter, local, field, unit var in scope) gives that value's
+    /// declared type when the text names the same type at the inline var.</summary>
     /// <param name="ADecl">A local_var with an empty signature.</param>
     /// <returns>The type text; '' on every decline, including a stale or unreadable file.</returns>
     /// <remarks>
@@ -12860,6 +12862,14 @@ begin
     begin
       Site.StartLine:= ADecl.StartLine;
       Site.StartCol := AssignAt + Length(':=');
+      { 1.69 EXT169-RES-A (L-OPAQUE (a) / FACTS-REF-3): `var R := AObj;` -- a lone VALUE in scope (parameter,
+        local, field, unit var) gives its declared type, when that text names the same type here; it shadows a
+        library function of the name. Declined for the variable itself (LocalTypeText's '' guard). }
+      var ValDecl: TSymbol;
+      var ValText: string:= ValueDeclaredText(Site, Lone, False, ValDecl);
+      if (ValDecl.Id > 0) and (ValDecl.Id <> ADecl.Id) and (ValText <> '')
+         and TypeTextSameAt(ValText, ValDecl.FileId, ValDecl.ParentId, ADecl.FileId, ADecl.ParentId) then
+        Exit(ValText);
       Result:= LibraryFunctionResultText(Site, Lone);
     end;
     Exit;
