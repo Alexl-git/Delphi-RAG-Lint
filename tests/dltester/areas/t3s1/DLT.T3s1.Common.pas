@@ -7,6 +7,7 @@ interface
 
 uses
   System.SysUtils,
+  DLT.EngineHost,
   DLT.Process,
   DLT.T2c4.Common,
   DLT.TwinKit;
@@ -126,7 +127,7 @@ end;
 class function TT3.Go(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean; pTimeoutMs: Cardinal): TDLProcResult;
 begin
   var Cwd: string:= (if pFx.Cwd = '' then pFx.Work else pFx.Cwd);
-  Result:= TDLProcess.Run((if pHermetic then HermeticExe else Exe), pArgs, Cwd, pTimeoutMs);
+  Result:= TDLEngineHost.Go((if pHermetic then HermeticExe else Exe), pArgs, Cwd, pTimeoutMs);
 end;
 
 class function TT3.Profiled(pFx: TC4Fx; const pArgs: array of string): string;

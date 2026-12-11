@@ -40,7 +40,18 @@ type
     /// CLI's Run gives ExitCode -1 and its text appended to StdErr.</returns>
     /// <exception cref="EFileNotFoundException">Spawn route without an engine exe (DLTESTER_ENGINE_EXE unset, no tree build).</exception>
     class function Go(const pArgs: array of string; const pWorkDir: string;
-      pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;
+      pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult; overload;
+    /// <summary>As Go, for an explicit engine exe (a hermetic copy, a staged engine).</summary>
+    /// <param name="pExe">Engine exe to spawn; in-process its folder becomes the engine home
+    /// (TDLEngine.SetEngineHome), so drag-lint.json and rules\ come from pExe's folder in BOTH routes.
+    /// '' means TDLPaths.EngineExe.</param>
+    /// <param name="pArgs">The engine arguments.</param>
+    /// <param name="pWorkDir">Working directory of the call.</param>
+    /// <param name="pTimeoutMs">Hard limit of the spawn route only.</param>
+    /// <returns>As Go.</returns>
+    /// <exception cref="EFileNotFoundException">As Go.</exception>
+    class function Go(const pExe: string; const pArgs: array of string; const pWorkDir: string;
+      pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult; overload;
   end;
 
 implementation
@@ -71,19 +82,32 @@ end;
 class function TDLEngineHost.Go(const pArgs: array of string; const pWorkDir: string;
   pTimeoutMs: Cardinal): TDLProcResult;
 begin
+  Result:= Go('', pArgs, pWorkDir, pTimeoutMs);
+end;
+
+class function TDLEngineHost.Go(const pExe: string; const pArgs: array of string; const pWorkDir: string;
+  pTimeoutMs: Cardinal): TDLProcResult;
+begin
   Result:= Default(TDLProcResult);
-  if IsInProcSafe(pArgs) and not SameText(GetEnvironmentVariable(ROUTE_VAR).Trim, ROUTE_SPAWN) then
-  begin
-    var R: TDLRunResult:= TDLEngine.Run(pArgs, pWorkDir);
-    Result.ExitCode:= R.ExitCode;
-    Result.StdOut:= R.StdOut;
-    Result.StdErr:= R.StdErr + (if R.Escaped <> '' then 'DLT.EngineHost: escaped the CLI''s Run: ' + R.Escaped + sLineBreak else '');
-    Result.ElapsedMs:= R.ElapsedMs;
-    Exit;
-  end;
-  var Exe: string:= TDLPaths.EngineExe;
+  var Exe: string:= pExe;
+  if Exe = '' then Exe:= TDLPaths.EngineExe;
   if Exe = '' then
     raise EFileNotFoundException.Create('DLT.EngineHost: no engine exe (set DLTESTER_ENGINE_EXE or build src\cli)');
+  if IsInProcSafe(pArgs) and not SameText(GetEnvironmentVariable(ROUTE_VAR).Trim, ROUTE_SPAWN)
+    and (TDLEngine.Mode = emInProc) then
+  begin
+    TDLEngine.SetEngineHome(Exe);
+    try
+      var R: TDLRunResult:= TDLEngine.Run(pArgs, pWorkDir);
+      Result.ExitCode:= R.ExitCode;
+      Result.StdOut:= R.StdOut;
+      Result.StdErr:= R.StdErr + (if R.Escaped <> '' then 'DLT.EngineHost: escaped the CLI''s Run: ' + R.Escaped + sLineBreak else '');
+      Result.ElapsedMs:= R.ElapsedMs;
+    finally
+      TDLEngine.SetEngineHome('');
+    end;
+    Exit;
+  end;
   Result:= TDLProcess.Run(Exe, pArgs, pWorkDir, pTimeoutMs);
 end;
 

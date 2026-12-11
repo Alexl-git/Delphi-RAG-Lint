@@ -39,6 +39,9 @@ type
     /// <summary>`lint pipeline_fixture.pas --json` gives the same exit code and the same stdout in both routes.</summary>
     [Test]
     procedure RoutesAgreeOnLint;
+    /// <summary>The engine home (the folder whose drag-lint.json and rules\ the CLI reads) is the engine exe's folder in-process too: `info` names the same exe in both routes.</summary>
+    [Test]
+    procedure RoutesAgreeOnEngineHome;
   end;
 
 implementation
@@ -132,6 +135,21 @@ begin
   Assert.AreEqual(Spawned.ExitCode, InProc.ExitCode, 'exit code');
   Assert.IsTrue(InProc.StdOut.Contains('used-before-assignment'), 'positive control: the finding is there');
   Assert.AreEqual(Spawned.StdOut.Trim, InProc.StdOut.Trim, 'stdout');
+end;
+
+procedure TDLV169EngineHostTest.RoutesAgreeOnEngineHome;
+begin
+  var Dir: string:= TDLWorkDir.New('v169inproc');
+  SetEnvironmentVariable(ROUTE_VAR, 'spawn');
+  var Spawned: TDLProcResult;
+  try
+    Spawned:= TDLEngineHost.Go(['info'], Dir);
+  finally
+    SetEnvironmentVariable(ROUTE_VAR, nil);
+  end;
+  var InProc: TDLProcResult:= TDLEngineHost.Go(['info'], Dir);
+  Assert.IsTrue(Spawned.StdOut.ToLower.Contains(ExtractFilePath(TDLPaths.EngineExe).ToLower), 'positive control: info names the engine folder');
+  Assert.AreEqual(Spawned.StdOut.Trim, InProc.StdOut.Trim, 'info output (engine home)');
 end;
 
 initialization

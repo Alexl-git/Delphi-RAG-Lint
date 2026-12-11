@@ -72,8 +72,19 @@ type
   /// <summary>drag-lint verb runner: in-process (route W) or, in exe mode, a spawned engine.</summary>
   TDLEngine = class
   private
+    class var FEngineHome: string;
     class function RunExe(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
   public
+    /// <summary>Points the in-process CLI at an engine folder: argv[0] of every following Run is
+    /// pExe, so the CLI's ExtractFilePath(ParamStr(0))-based lookups (drag-lint.json, rules\,
+    /// companion files) read that folder exactly as a spawned pExe would, not the tester's folder.</summary>
+    /// <param name="pExe">Full path of the engine exe whose folder is the config home; '' restores
+    /// the tester's own ParamStr(0).</param>
+    /// <remarks>Process-wide; set it before Run, not during. Not thread-safe (one Run at a time).</remarks>
+    class procedure SetEngineHome(const pExe: string);
+    /// <summary>The argv[0] Run uses now.</summary>
+    /// <returns>The path given to SetEngineHome, else the tester's ParamStr(0).</returns>
+    class function EngineHome: string;
     /// <summary>Runs `drag-lint &lt;pArgs...&gt;` in this process, or in exe mode as a child process.</summary>
     /// <param name="pArgs">The verb and its arguments, unquoted (as a PowerShell `&amp; $Exe @args` call
     /// would pass them). An argument may contain spaces but not a double quote, and may not be
@@ -235,9 +246,19 @@ end;
 
 { TDLEngine }
 
+class procedure TDLEngine.SetEngineHome(const pExe: string);
+begin
+  FEngineHome:= pExe;
+end;
+
+class function TDLEngine.EngineHome: string;
+begin
+  Result:= (if FEngineHome <> '' then FEngineHome else ParamStr(0));
+end;
+
 class function TDLEngine.CommandLineFor(const pArgs: array of string): string;
 begin
-  Result:= '"' + ParamStr(0) + '"';
+  Result:= '"' + EngineHome + '"';
   for var A: string in pArgs do
   begin
     if A = '' then raise EArgumentException.Create('DLT.Engine: an empty argument cannot be passed through ParamStr');
