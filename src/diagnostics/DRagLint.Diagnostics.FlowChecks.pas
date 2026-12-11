@@ -3129,7 +3129,7 @@ const
   RANK_SYSTEM      = 0;
   RANK_NOT_VISIBLE = -1;
   { An implementation uses clause comes after the interface one: its units hide the interface's. }
-  RANK_IMPL_SECTION = 1000000;
+  RANK_IMPL_SECTION = 1_000_000;
   ROOT_CLASS_QNAME = 'system.tobject';
   ROOT_CLASS_LEAF  = 'tobject';
 
@@ -3218,7 +3218,7 @@ begin
   Result:= if L = 'system' then RANK_SYSTEM else RANK_NOT_VISIBLE;
 end;
 
-function TMethodArgModes.ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-11 (READ169): each exit declines one way the scope does not pick ONE whole declaration
+function TMethodArgModes.ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;
   out AOwners, AClosure: TArray<string>): Boolean;
 var
   Best     : TSymbol;
@@ -3235,9 +3235,8 @@ var
       var Q: string:= WithoutTypeArgs(S.QualifiedName);
       var Tail: string:= '.' + WithoutTypeArgs(S.Name);
       if not Q.EndsWith(Tail, True) then Continue;
-      var R: Integer;
-      if AProject and (S.FileId = FFileId) then R:= RANK_OWN_UNIT
-      else R:= UnitRank(Q.Substring(0, Q.Length - Tail.Length));
+      var R: Integer:= if AProject and (S.FileId = FFileId) then RANK_OWN_UNIT
+                       else UnitRank(Q.Substring(0, Q.Length - Tail.Length));
       if R = RANK_NOT_VISIBLE then Continue;
       if R > BestRank then
       begin
