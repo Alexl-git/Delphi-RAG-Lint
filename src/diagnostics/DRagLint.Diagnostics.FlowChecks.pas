@@ -3063,8 +3063,10 @@ type
   /// ref_types): receiver type -> the method's overload set over that type's ancestry -> var/out.</summary>
   /// <remarks>Answers pmVar, pmOut or pmConst only when the proof is whole, and pmUnknown otherwise,
   /// which means "today's logic": no store, no ref_types table, no row, a receiver inside a `with`, a
-  /// type name with more than one declaration, an ancestry that cannot be followed to its end, a member
-  /// that is not a method, a class helper with a method of that name, or overloads that do not all
+  /// type name with more than one declaration none of which the unit's scope picks (its own unit's
+  /// declaration wins, else the last used unit that declares the name; 1.69), an ancestry that cannot be
+  /// followed to its end, a member that is not a method, a helper OF the type or of an ancestor with a
+  /// method of that name (a helper of an unrelated type hides nothing, 1.69), or overloads that do not all
   /// say the same at this position. pmConst means "by value or const", and is withheld for an untyped or
   /// pointer-typed parameter; only the method by-value arm of used-before-assignment asks for it, as a post-pass, because
   /// the extractor fingerprint covers Flow.Lattices (spec 2026-11-06-liveness-out-args-by-value).
@@ -3076,9 +3078,25 @@ type
       FSrc   : TBytes;
       FReader: TExprTypeReader;
       FMemo  : TDictionary<string, TParamMode>;
+      FFileId: Int64;
+      { Lower-case used-unit name -> its place in the unit's uses (later = higher); nil until UnitRank first runs. }
+      FRank  : TDictionary<string, Integer>;
       function SymbolsOf(const AName: string): TArray<TSymbol>;
-      function IsHelperName(const AName: string): Boolean;
+      { True when a helper named AHelperLeaf extends the receiver's type or one of its ancestors (ATypeLeaf /
+        AClosure), or names a target the index did not record; a helper of an unrelated type hides nothing. }
+      function HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
+        const AClosure: TArray<string>): Boolean;
       function TypeIsOneDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean): Boolean;
+      { The place of a unit in this unit's scope: RANK_OWN_UNIT never (the caller decides that by file id),
+        a used unit's place (a later one hides an earlier one), RANK_SYSTEM for System, RANK_NOT_VISIBLE else. }
+      function UnitRank(const AUnit: string): Integer;
+      { 1.69 READ169 (INBOX-uba-library-homonym-ancestry): of several declarations of ATypeLeaf, the one this
+        unit sees -- its own unit's, else the one in the LAST used unit that declares it (Delphi scoping) -- and
+        that declaration's whole ancestry by qualified name. False on a tie, on no visible declaration, or on an
+        ancestor that cannot be followed. AOwners: lower-case qualified names of the type and its ancestors;
+        AClosure: their lower-case leaf names. }
+      function ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;
+        out AOwners, AClosure: TArray<string>): Boolean;
       function MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
     public
       /// <summary>Opens the unit's refs; costs one query.</summary>
@@ -3106,6 +3124,34 @@ const
   { Not a Pascal identifier, so Descends answers tdNo for it exactly when the type's whole ancestry
     was followed and has no homonym. }
   ANCESTRY_COMPLETE_PROBE = '<no ancestor>';
+  { UnitRank answers: a declaration in the unit itself outranks every used unit; System is below all of them. }
+  RANK_OWN_UNIT    = MaxInt;
+  RANK_SYSTEM      = 0;
+  RANK_NOT_VISIBLE = -1;
+  { An implementation uses clause comes after the interface one: its units hide the interface's. }
+  RANK_IMPL_SECTION = 1000000;
+  ROOT_CLASS_QNAME = 'system.tobject';
+  ROOT_CLASS_LEAF  = 'tobject';
+
+{ AText without its generic argument lists: `A.TList<T>.Add` -> `A.TList.Add`. }
+function WithoutTypeArgs(const AText: string): string;
+begin
+  Result:= AText;
+  var Before: string:= '';
+  while Result <> Before do
+  begin
+    Before:= Result;
+    Result:= TRegEx.Replace(Result, '<[^<>]*>', '');
+  end;
+end;
+
+{ The last dotted part of a name, after its type arguments are cut. }
+function LeafName(const AText: string): string;
+begin
+  Result:= WithoutTypeArgs(Trim(AText));
+  var Dot: Integer:= Result.LastDelimiter('.');
+  if Dot >= 0 then Result:= Result.Substring(Dot + 1);
+end;
 
 constructor TMethodArgModes.Create(const AStore, ALib: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
 begin
@@ -3113,12 +3159,14 @@ begin
   FStore := AStore;
   FLib   := ALib;
   FSrc   := ASrc;
+  FFileId:= AFileId;
   FReader:= TExprTypeReader.Create(AStore, ALib, AFileId, ASrc);
   FMemo  := TDictionary<string, TParamMode>.Create;
 end;
 
 destructor TMethodArgModes.Destroy;
 begin
+  FRank.Free;
   FMemo.Free;
   FReader.Free;
   inherited Destroy;
@@ -3130,11 +3178,114 @@ begin
   if FLib <> nil then Result:= Result + FLib.FindSymbolsByExactName(AName);
 end;
 
-function TMethodArgModes.IsHelperName(const AName: string): Boolean;
+function TMethodArgModes.HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
+  const AClosure: TArray<string>): Boolean;
 begin
   Result:= False;
-  for var S: TSymbol in SymbolsOf(AName) do
-    if S.IsHelper then Exit(True);
+  for var H: TSymbol in SymbolsOf(AHelperLeaf) do
+  begin
+    if not H.IsHelper then Continue;
+    var Target: string:= LeafName(H.Heritage).ToLower;
+    if (Target = '') or SameText(Target, ATypeLeaf) then Exit(True);
+    if AScoped then
+    begin
+      for var C: string in AClosure do
+        if C = Target then Exit(True);
+    end
+    else if AIsRecord then Continue { a record has no ancestry: only a helper of the record itself hides }
+    else if FReader.Descends(ATypeLeaf, Target) <> tdNo then Exit(True);
+  end;
+end;
+
+function TMethodArgModes.UnitRank(const AUnit: string): Integer;
+begin
+  if FRank = nil then
+  begin
+    FRank:= TDictionary<string, Integer>.Create;
+    for var U: TUnitUse in FStore.GetUnitUsesForFile(FFileId) do
+    begin
+      var R: Integer:= 1 + U.StartLine;
+      if U.Section = uusImplementation then Inc(R, RANK_IMPL_SECTION);
+      FRank.AddOrSetValue(U.UnitName.ToLower, R);
+    end;
+  end;
+  var L: string:= AUnit.ToLower;
+  if FRank.TryGetValue(L, Result) then Exit;
+  { A used unit written without its namespace: `Generics.Collections` is System.Generics.Collections. Two
+    used units matching one declaration's unit rank the same, and ScopedDeclaration then declines the tie. }
+  for var P: TPair<string, Integer> in FRank do
+    if L.EndsWith('.' + P.Key) then Exit(P.Value);
+  Result:= if L = 'system' then RANK_SYSTEM else RANK_NOT_VISIBLE;
+end;
+
+function TMethodArgModes.ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-11 (READ169): each exit declines one way the scope does not pick ONE whole declaration
+  out AOwners, AClosure: TArray<string>): Boolean;
+var
+  Best     : TSymbol;
+  BestStore: ISymbolStore;
+  BestRank : Integer;
+  Tie      : Boolean;
+
+  procedure Consider(const AFrom: ISymbolStore; AProject: Boolean);
+  begin
+    if AFrom = nil then Exit;
+    for var S: TSymbol in AFrom.FindSymbolsByExactName(ATypeLeaf) do
+    begin
+      if S.Kind not in [skClass, skInterface, skRecord] then Continue;
+      var Q: string:= WithoutTypeArgs(S.QualifiedName);
+      var Tail: string:= '.' + WithoutTypeArgs(S.Name);
+      if not Q.EndsWith(Tail, True) then Continue;
+      var R: Integer;
+      if AProject and (S.FileId = FFileId) then R:= RANK_OWN_UNIT
+      else R:= UnitRank(Q.Substring(0, Q.Length - Tail.Length));
+      if R = RANK_NOT_VISIBLE then Continue;
+      if R > BestRank then
+      begin
+        Best     := S;
+        BestStore:= AFrom;
+        BestRank := R;
+        Tie      := False;
+      end
+      else if R = BestRank then
+      begin
+        if not SameText(Q, WithoutTypeArgs(Best.QualifiedName)) then Tie:= True
+        { A forward declaration has the same name: keep the full one, it carries the ancestry. }
+        else if (AFrom = BestStore) and (S.EndLine - S.StartLine > Best.EndLine - Best.StartLine) then Best:= S;
+      end;
+    end;
+  end;
+
+begin
+  Result   := False;
+  AIsRecord:= False;
+  AOwners  := nil;
+  AClosure := nil;
+  BestRank := RANK_NOT_VISIBLE;
+  Tie      := False;
+  Consider(FStore, True);
+  Consider(FLib, False);
+  if (BestRank = RANK_NOT_VISIBLE) or Tie then Exit;
+  AIsRecord:= Best.Kind = skRecord;
+  AOwners  := [WithoutTypeArgs(Best.QualifiedName).ToLower];
+  AClosure := [WithoutTypeArgs(Best.Name).ToLower];
+  if not AIsRecord then
+  begin
+    { An ancestor that cannot be followed may declare another overload; TObject is the root either way. }
+    for var A: TTypeAncestor in BestStore.GetTransitiveAncestors(Best.Id) do
+      if A.Resolved and (A.SymbolId > 0) then
+      begin
+        var Anc: TSymbol:= BestStore.GetSymbolById(A.SymbolId);
+        AOwners := AOwners + [WithoutTypeArgs(Anc.QualifiedName).ToLower];
+        AClosure:= AClosure + [WithoutTypeArgs(Anc.Name).ToLower];
+      end
+      else if not SameText(LeafName(A.Name), ROOT_CLASS_LEAF) then Exit;
+    if Best.Kind = skClass then
+    begin
+      AOwners := AOwners + [ROOT_CLASS_QNAME];
+      AClosure:= AClosure + [ROOT_CLASS_LEAF];
+    end;
+  end;
+  Result:= True;
 end;
 
 function TMethodArgModes.TypeIsOneDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean): Boolean;
@@ -3189,33 +3340,47 @@ end;
 
 function TMethodArgModes.MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;  // dl:ok too-many-exit-points@631f -- REVIEWED 2026-11-06: each exit declines one way the proof is not whole, and all answer pmUnknown
 var
-  IsRecord, Any: Boolean;
+  IsRecord, Any, Scoped: Boolean;
   Seen, M: TParamMode;
+  Owners, Closure: TArray<string>;
 begin
   Result:= pmUnknown;
-  if not TypeIsOneDeclaration(ATypeLeaf, IsRecord) then Exit;
+  Owners:= nil;
+  Closure:= nil;
+  { One declaration of the name: today's leaf-based proof. Several: the one the unit's scope picks (1.69). }
+  Scoped:= not TypeIsOneDeclaration(ATypeLeaf, IsRecord);
+  if Scoped and not ScopedDeclaration(ATypeLeaf, IsRecord, Owners, Closure) then Exit;
   { An ancestor that cannot be followed may declare another overload. A record has no ancestry. }
-  if (not IsRecord) and (FReader.Descends(ATypeLeaf, ANCESTRY_COMPLETE_PROBE) <> tdNo) then Exit;
+  if (not Scoped) and (not IsRecord) and (FReader.Descends(ATypeLeaf, ANCESTRY_COMPLETE_PROBE) <> tdNo) then Exit;
   Any := False;
   Seen:= pmUnknown;
   for var S: TSymbol in SymbolsOf(AMethod) do
   begin
-    var Hops: TArray<string>:= S.QualifiedName.Split(['.']);
-    if Length(Hops) < 2 then Continue;
-    var Owner: string:= Hops[High(Hops) - 1];
-    var Lt: Integer:= Pos('<', Owner);
-    if Lt > 0 then Owner:= Copy(Owner, 1, Lt - 1);
-    var Mine: Boolean:= SameText(Owner, ATypeLeaf);
-    if (not Mine) and not IsRecord then
+    var OwnerQ: string:= WithoutTypeArgs(S.QualifiedName);
+    var Dot: Integer:= OwnerQ.LastDelimiter('.');
+    if Dot <= 0 then Continue;
+    OwnerQ:= OwnerQ.Substring(0, Dot);
+    var Owner: string:= LeafName(OwnerQ);
+    var Mine: Boolean:= False;
+    if Scoped then
     begin
-      var D: TDescent:= FReader.Descends(ATypeLeaf, Owner);
-      if D = tdUnknown then Exit;
-      Mine:= D = tdYes;
+      for var O: string in Owners do
+        if SameText(O, OwnerQ) then Mine:= True;
+    end
+    else
+    begin
+      Mine:= SameText(Owner, ATypeLeaf);
+      if (not Mine) and not IsRecord then
+      begin
+        var D: TDescent:= FReader.Descends(ATypeLeaf, Owner);
+        if D = tdUnknown then Exit;
+        Mine:= D = tdYes;
+      end;
     end;
     if not Mine then
     begin
       { A helper's method hides the type's own, and a helper is no ancestor. }
-      if (S.Kind = skMethod) and IsHelperName(Owner) then Exit;
+      if (S.Kind = skMethod) and HelperHides(Owner, ATypeLeaf, IsRecord, Scoped, Closure) then Exit;
       Continue;
     end;
     if S.Kind not in [skMethod, skConstructor] then Exit; { a field or a property of this name }
