@@ -1929,7 +1929,7 @@ var
   F       : TLintFinding                  ;
   Fixed   : Integer                       ;
 
-  function NStr(const N: TTSNode): string;  // dl:ok duplicate-code@8ebf -- REVIEWED 2026-11-21 SLZ-S04: 101 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NStr(const N: TTSNode): string;
   var
     S: Integer;
     E: Integer;
@@ -2220,7 +2220,7 @@ begin
   end;
 end;
 
-class function TAstChecker.CheckRaiseInFinally(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@c505 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckRaiseInFinally(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;  // dl:ok write-only-local@6180 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   PF      : TParsedFile        ;
@@ -2292,7 +2292,7 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckCodeAfterExit(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@6782 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckCodeAfterExit(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
@@ -2398,7 +2398,7 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckMissingInherited(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@057d -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckMissingInherited(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
@@ -2595,13 +2595,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckControlFlowInFinally(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@c4c9 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckControlFlowInFinally(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 94 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -2649,7 +2649,7 @@ var
   begin
     if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'try' then Exit; { nested try handled on its own }
-    if IsCtrlFlow(N) then  // dl:ok duplicate-code@4565 -- REVIEWED 2026-11-21 SLZ-S04: 117 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    if IsCtrlFlow(N) then
     begin
       P:= N.StartPoint;
       F:= Default(TLintFinding);
@@ -2667,7 +2667,7 @@ var
     for I:= 0 to N.ChildCount - 1 do SearchFinally(N.Child(I));
   end; // procedure
 
-  procedure Visit(const N: TTSNode);  // dl:ok duplicate-code@fc90 -- REVIEWED 2026-11-21 SLZ-S04: 117 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Visit(const N: TTSNode);
   var
     I        : Integer;
     InFinally: Boolean;
@@ -2708,7 +2708,7 @@ var
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -2964,7 +2964,7 @@ var
     Result:= if AStore <> nil then AStore.ResolveTypeCategory(T, AFileId) else tcUnknown;
   end;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -3603,7 +3603,7 @@ var
       if (not Entity.IsNull) and (Entity.NodeType = 'identifier') then
       begin
         var Cn: string:= LowerCase(NodeStr(Entity));
-        if (Cn = 'integer') or (Cn = 'cardinal') or (Cn = 'longint') or (Cn = 'longword') then  // dl:ok duplicate-code@91cb -- REVIEWED 2026-11-21 SLZ-S04: 91 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        if (Cn = 'integer') or (Cn = 'cardinal') or (Cn = 'longint') or (Cn = 'longword') then
         begin
           Args:= N.ChildByField('args');
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
@@ -3631,7 +3631,7 @@ var
         64-bit on Win64, so the cast silently drops the high 32 bits -- use NativeInt/
         NativeUInt (or Int64) for the result. Distinct from win64-pointer-cast (which
         fires on true pointer types); this covers the integer pointer-sized family. }
-      if (not Entity.IsNull) and (Entity.NodeType = 'identifier') then  // dl:ok duplicate-code@6a66 -- REVIEWED 2026-11-21 SLZ-S04: 98 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      if (not Entity.IsNull) and (Entity.NodeType = 'identifier') then
       begin
         var Cn: string:= LowerCase(NodeStr(Entity));
         if (Cn = 'integer') or (Cn = 'cardinal') or (Cn = 'longint') or (Cn = 'longword') then
@@ -4233,13 +4233,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckFireDacSqlMismatch(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@aae9 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckFireDacSqlMismatch(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -4376,7 +4376,7 @@ var
   Locals  : TDictionary<string, Boolean>; { the current routine's declared local var names }
   Handed  : TDictionary<string, Boolean>; { locals the routine hands off: a call argument or an assignment source }
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -4698,7 +4698,7 @@ var
     Src   : TBytes   ;
     PF    : TParsedFile;
 
-    function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    function NodeStr(const N: TTSNode): string;
     var
       S, E, Ln: Integer;
     begin
@@ -4867,13 +4867,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckUseAfterFree(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@5df0 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckUseAfterFree(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -5024,7 +5024,7 @@ var
   Findings : TList<TLintFinding>       ;
   ClassBase: TDictionary<string,string>; { classLower -> base type name (as written) }
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -6496,7 +6496,7 @@ var
   var
     I, J, K   : Integer;
     DV, DVType, NameId: TTSNode;
-    VarName   : string;  // dl:ok duplicate-code@857e -- REVIEWED 2026-11-21 SLZ-S04: 102 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    VarName   : string;
     TypeStart : Integer;
     P         : TTSPoint;
     F         : TLintFinding;
@@ -6530,7 +6530,7 @@ var
           F.Severity:= 'info';
           F.Message := Format(
             'Mutable global variable ''%s'' -- shared mutable state; prefer a scoped/encapsulated alternative.',
-            [VarName]);  // dl:ok duplicate-code@f90a -- REVIEWED 2026-11-21 SLZ-S04: 94 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            [VarName]);
           F.FilePath := AFile;
           F.StartLine:= Integer(P.Row   ) + 1;
           F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
@@ -6565,7 +6565,7 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckSeparateQueryFromModifier(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@0aa2 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckSeparateQueryFromModifier(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes;
   PF      : TParsedFile;
@@ -6774,7 +6774,7 @@ var
   AsgnCount: TDictionary<string, Integer>;
   AsgnRhs  : TDictionary<string, TTSNode>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -7329,13 +7329,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckPathTraversal(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@cae7 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckPathTraversal(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -7526,7 +7526,7 @@ var
     from a CALLEE's file, whose bytes are not in Src -- and the range check below
     returns '' for an out-of-range node rather than failing, so a wrong buffer is
     a SILENT wrong answer. Hence a parameter rather than a capture. }
-  function SrcStr(const N: TTSNode; const ASrc: TBytes): string;  // dl:ok duplicate-code@7c08 -- this file nests its own NodeStr per check (19 copies, all pre-existing); SrcStr is the parameterised twin of one of them, needed because Stage 2 reads a CALLEE's buffer. Hoisting a shared helper would be a unit-level refactor that leaves the other 19 untouched anyway.
+  function SrcStr(const N: TTSNode; const ASrc: TBytes): string;
   var
     S: Integer;
     E: Integer;
@@ -7559,7 +7559,7 @@ var
   { PChar(X) / PWideChar(X) / PAnsiChar(X) -> X; anything else unchanged.
     Same shape as CheckShellExec's UnwrapCast -- a WinAPI sink almost always
     wears one of these. }
-  function UnwrapCast(const A: TTSNode): TTSNode;  // dl:ok duplicate-code@6694 -- REVIEWED 2026-11-21 SLZ-S04: 135 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function UnwrapCast(const A: TTSNode): TTSNode;
   var
     E, Args: TTSNode;
     Nm     : string ;
@@ -8574,13 +8574,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckLoopAtMostOnce(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@46e4 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckLoopAtMostOnce(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -8687,13 +8687,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckFormatCall(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@ab4f -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckFormatCall(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -8838,14 +8838,14 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckSwallowedExcept(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@48e4 -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckSwallowedExcept(const AFile: string): TArray<TLintFinding>;
 var
   ServiceHint: Boolean;  { v156 RF-2: the file is a service or console unit; adds the log-file hint to the message }
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -9512,7 +9512,7 @@ var
   MemberTypes    : TDictionary<string, string> ;  // v166 FP166 A2: field / unit var -> type name, '?' if ambiguous
   RoutineResultType: string;                      // v166 FP166 A2: this routine's return type, '' for a procedure
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -9586,7 +9586,7 @@ var
   begin
     if DotMethod(N, AVar, M) then
       Exit(SameText(M, 'Free') or SameText(M, 'Destroy') or SameText(M, 'DisposeOf'));
-    Result:= False;  // dl:ok duplicate-code@d0de -- REVIEWED 2026-11-21 SLZ-S04: 107 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= False;
     if N.NodeType <> 'exprCall' then Exit;
     Ent:= N.ChildByField('entity');
     if Ent.IsNull or (Ent.NodeType <> 'identifier') or not SameText(NodeStr(Ent), 'FreeAndNil') then Exit;
@@ -9944,7 +9944,7 @@ var
   ReleasedInFinally: TDictionary<string, Boolean>;
   Reader          : TExprTypeReader              ;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -10114,7 +10114,7 @@ var
               F:= Default(TLintFinding);
               F.RuleId  := 'criticalsection-not-released';
               F.Severity:= 'error';
-              F.Message := Format('Critical section %s is acquired without a matching Leave/Release (or TMonitor.Exit) in a finally block -- a lock leaked on an exception path deadlocks.', [LockName]);  // dl:ok duplicate-code@6941 -- REVIEWED 2026-11-21 SLZ-S04: 105 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+              F.Message := Format('Critical section %s is acquired without a matching Leave/Release (or TMonitor.Exit) in a finally block -- a lock leaked on an exception path deadlocks.', [LockName]);
               F.FilePath:= AFile;
               F.StartLine:= Integer(Pair.Value.Row   ) + 1;
               F.StartCol := TAstParseCache.CharCol(AFile, Pair.Value); { 1.52 BK-COLS2: character column }
@@ -10159,7 +10159,7 @@ var
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -10322,13 +10322,13 @@ end;
   of lines later). Its harm is genuinely cross-statement, the note itself
   declines dataflow, and a capture-site heuristic needs its own false-positive
   measurement before it earns any severity. }
-class function TAstChecker.CheckStatGatedDestructive(const AFile: string): TArray<TLintFinding>;  // dl:ok duplicate-code@d6de -- REVIEWED 2026-11-21 SLZ-S04: 96 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckStatGatedDestructive(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var S, E, L: Integer;
   begin
     Result:= '';
@@ -10528,13 +10528,13 @@ begin
   Result:= CheckCyclomaticComplexity(AFile, 15);   // historic default  // dl:ok magic-literal@801a -- REVIEWED 2026-11-21 SLZ-S04: literal 15; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
 end;
 
-class function TAstChecker.CheckCyclomaticComplexity(const AFile: string; AMaxComplexity: Integer): TArray<TLintFinding>;  // dl:ok duplicate-code@802d -- REVIEWED 2026-11-21 SLZ-S04: 100 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckCyclomaticComplexity(const AFile: string; AMaxComplexity: Integer): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin
@@ -10689,7 +10689,7 @@ var
   Findings   : TList<TLintFinding>                             ;
   VirtByClass: TDictionary<string, TDictionary<string, Boolean>>;
 
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin

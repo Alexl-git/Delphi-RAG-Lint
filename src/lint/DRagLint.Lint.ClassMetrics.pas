@@ -566,7 +566,7 @@ var
     Cur    : Integer                     ;
   begin
     for Src in Inv.Values do
-    begin  // dl:ok duplicate-code@54dc -- REVIEWED 2026-11-21 SLZ-S05: 229 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    begin
       Inc(FanInSrcTotal);
       { PERF3.1: `lint <file>` -- only a class in a file that names one of the
         file's classes can add to a Ca this run reads (see FanInSourceFiles). }
@@ -815,7 +815,7 @@ var
     Cnt, Best : Integer                   ;
     Pair      : TPair<string, Integer>    ;
 
-    procedure CollectDefProcNodes(const ANode: TTSNode);  // dl:ok duplicate-code@9018 -- REVIEWED 2026-11-21 SLZ-S05: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    procedure CollectDefProcNodes(const ANode: TTSNode);
     var
       C  : Integer;
       Ln : Integer;

@@ -2294,7 +2294,7 @@ begin
   Result.May[I] := False; end;
 end;
 
-function TFreedState.Join(const A, B: TFreedVal): TFreedVal;  // dl:ok duplicate-code@9e1b -- measured 101 tokens; sibling case arms of the same walker, a shared helper is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+function TFreedState.Join(const A, B: TFreedVal): TFreedVal;
 var I: Integer;
 begin
   SetLength(Result.Must, FVars.Count);
@@ -2343,7 +2343,7 @@ begin
   end;
 end;
 
-function TFreedState.Equals(const A, B: TFreedVal): Boolean;  // dl:ok duplicate-code@911f -- measured 113 tokens; sibling case arms of the same walker, a shared helper is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+function TFreedState.Equals(const A, B: TFreedVal): Boolean;
 var I: Integer;
 begin
   Result := False;

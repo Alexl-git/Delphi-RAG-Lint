@@ -6078,7 +6078,7 @@ begin
   // the unit-level const/var SHADOW map, built in the same single pass for the
   // same reason -- the enum-value rules are consulted per candidate ref over a
   // whole-DB stream, so both sets are bulk-read once here or paid for per ref.
-  for var EV: TEnumValueDecl in FStore.GetEnumValueSymbols do  // dl:ok duplicate-code@3a9a -- REVIEWED 2026-09-23: the four-line "append to a name-keyed list map" idiom, now written over THREE element types (TSymbol twice, TEnumValueDecl once). Collapsing it needs a generic helper method, and two of the three loops are pre-existing code this change does not own -- so the de-duplication would rewrite BuildMaps, and with it the resolver surface hash, for a token-count heuristic rather than for behaviour.
+  for var EV: TEnumValueDecl in FStore.GetEnumValueSymbols do
   begin
     Lc:= LowerCase(EV.Name);
     if Lc = '' then Continue;

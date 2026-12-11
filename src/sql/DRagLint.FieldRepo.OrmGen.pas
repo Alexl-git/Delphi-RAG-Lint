@@ -3393,12 +3393,12 @@ begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@c2b0 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source
+procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Save', 'Obj.');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@7072 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source
+procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Delete', 'A');
 end; // procedure
@@ -4333,7 +4333,7 @@ begin
   begin
 
     RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
-    SectionCode.Add('{$REGION ''Documentation''}		');  // dl:ok duplicate-code@7752 -- REVIEWED SLZ-S11 2026-11-22: measured 127 tokens; sibling builder/query idiom, a shared helper is outside the mechanical SLZ batch
+    SectionCode.Add('{$REGION ''Documentation''}		');
     if CurField.DOC_SUMMARY.Count > 0 then
     begin
       SectionCode.Add('/// <summary>                ');

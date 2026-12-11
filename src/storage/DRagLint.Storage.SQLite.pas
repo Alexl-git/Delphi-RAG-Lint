@@ -7949,7 +7949,7 @@ begin
       Q.ParamByName('ec' ).AsLargeInt  := L.EndCol;
       Q.ParamByName('csl').AsLargeInt  := L.CondStartLine;
       Q.ParamByName('csc').AsLargeInt  := L.CondStartCol;
-      Q.ParamByName('cel').AsLargeInt  := L.CondEndLine;  // dl:ok duplicate-code@ca81 -- REVIEWED 2026-11-26 EXT-S: one writer / reader block per 1.56 fact table, differing in the row type and its column list (the GetAttributes precedent)
+      Q.ParamByName('cel').AsLargeInt  := L.CondEndLine;
       Q.ParamByName('cec').AsLargeInt  := L.CondEndCol;
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
       Tally(Q);
@@ -8725,7 +8725,7 @@ begin
   end;
 end;
 
-function TSQLiteSymbolStore.GetAttributes(AFileId: Int64): TArray<TAttributeRow>;  // dl:ok duplicate-code@c430 -- REVIEWED 2026-11-18 BK-ATTRRULES: one reader per optional fact table (dfm_properties, comment_facts, attributes), same probe + query + loop shape over different columns and row records; a generic reader would hide the column mapping
+function TSQLiteSymbolStore.GetAttributes(AFileId: Int64): TArray<TAttributeRow>;
 var
   Q: TFDQuery;
   L: TList<TAttributeRow>;
@@ -9504,7 +9504,7 @@ begin
   end;
 end;
 
-function TSQLiteSymbolStore.GetPpDirectives(AFileId: Int64): TArray<TPpDirectiveRow>;  // dl:ok duplicate-code@1534 -- same per-table reader shape as the three 149 EX2 fact readers (columns differ)
+function TSQLiteSymbolStore.GetPpDirectives(AFileId: Int64): TArray<TPpDirectiveRow>;
 var
   Q: TFDQuery;
   L: TList<TPpDirectiveRow>;
@@ -15312,7 +15312,7 @@ var
   E   : TCallEdge;
 begin
   Result:= nil;
-  if (Length(AFileIds) = 0) or not HasMemberAccesses then Exit;  // dl:ok duplicate-code@d05b -- REVIEWED 2026-11-19 (INCR18 step 4): the file-scoped twin of DumpAllCallEdges / DumpAllMemberAccesses and of its sibling above -- same reader shape over different columns, kept beside each other so the column lists stay visible
+  if (Length(AFileIds) = 0) or not HasMemberAccesses then Exit;
   List:= TList<TCallEdge>.Create;
   Q:= TFDQuery.Create(nil);
   try
@@ -15322,7 +15322,7 @@ begin
                  'WHERE ref_id IN (SELECT id FROM refs WHERE file_id IN (' + PurityIdList(AFileIds) + '))';
     Q.Open;
     var RefFld     : TField:= Q.FieldByName('ref_id'            );
-    var MemberFld  : TField:= Q.FieldByName('member_symbol_id'  );  // dl:ok duplicate-code@2113 -- REVIEWED 2026-11-19 (INCR18 step 4): the file-scoped twin of DumpAllCallEdges / DumpAllMemberAccesses and of its sibling above -- same reader shape over different columns, kept beside each other so the column lists stay visible
+    var MemberFld  : TField:= Q.FieldByName('member_symbol_id'  );
     var ModeFld    : TField:= Q.FieldByName('mode'              );
     var AccessorFld: TField:= Q.FieldByName('accessor_symbol_id');
     var KindFld    : TField:= Q.FieldByName('accessor_kind'     );
@@ -18335,7 +18335,7 @@ begin
       R:= Default(TReference);
       R.Id:= LIdField.AsLargeInt;
       R.SymbolId:= ASymbolId;
-      R.FileId   := LFile_idField.AsLargeInt;  // dl:ok duplicate-code@1d7f -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: design-level finding, not a local equivalent edit; the two blocks read different SELECT column sets into one record, merging them is a refactor of its own with risk to the store's read path
+      R.FileId   := LFile_idField.AsLargeInt;
       R.Kind     := LKindField.AsString;
       R.NameText := LName_textField.AsString;
       R.StartLine:= LStart_lineField.AsInteger;
@@ -18511,7 +18511,7 @@ begin
     begin
       R:= Default(TReference);
       R.Id:= LIdField.AsLargeInt;
-      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;  // dl:ok duplicate-code@3590 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: design-level finding, not a local equivalent edit; the two blocks read different SELECT column sets into one record, merging them is a refactor of its own with risk to the store's read path
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
       R.FileId   := LFile_idField.AsLargeInt;
       R.Kind     := LKindField.AsString;
       R.NameText := LName_textField.AsString;
@@ -25094,7 +25094,7 @@ begin
       if (Length(Src) > 0)
          and ((not IsField) or (SelfReceiver(Src, FLine.AsInteger, FCol.AsInteger)
                                 and OwnsField(FOwn.AsLargeInt, FCls.AsLargeInt)))
-         and LocateArgument(Src, FLine.AsInteger, FCol.AsInteger, Callee, CL, CC, Idx) then  // dl:ok duplicate-code@9e3b -- REVIEWED 2026-12-02 (v163 INT2): the argout-global pass mirrors PersistArgUses' locate + per-file callee-row load on purpose (FOLD-FLOW F11); the two differ in the filter and the row written, a shared helper would hide that
+         and LocateArgument(Src, FLine.AsInteger, FCol.AsInteger, Callee, CL, CC, Idx) then
       begin
         if FFile.AsLargeInt <> RowsFile then
         begin

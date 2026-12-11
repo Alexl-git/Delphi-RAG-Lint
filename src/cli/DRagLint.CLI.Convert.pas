@@ -1012,7 +1012,7 @@ begin
   if Length(Unrealised) > 0 then
   begin
     for var U in Unrealised do Writeln(Format('ERROR: line %d: %s', [U.LineNo, U.Message]));
-    Exit(1);  // dl:ok duplicate-code@2384 -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (95 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+    Exit(1);
   end;
 
   // Resolve the F/T classes in the first DB that resolves each qname (the same
@@ -1103,7 +1103,7 @@ begin
       JDR.AddPair('fromPath', DR.FromPath);
       JDR.AddPair('toPath'  , DR.ToPath);
       JDR.AddPair('value'   , DR.Value);
-      JDR.AddPair('ruleLine', TJSONNumber.Create(DR.RuleLine));  // dl:ok duplicate-code@0925 -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (91 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+      JDR.AddPair('ruleLine', TJSONNumber.Create(DR.RuleLine));
       JResolved.AddElement(JDR);
     end;
     JReport.AddPair('defaultsResolved', JResolved);

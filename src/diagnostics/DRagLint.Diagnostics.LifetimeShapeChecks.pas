@@ -169,7 +169,7 @@ begin
   Result:= FFindings.ToArray;
 end;
 
-function TShapeRun.NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@aa08 -- REVIEWED 2026-11-04: the per-checker NodeStr every Diagnostics unit carries, by convention (see the SrcStr marker in AstChecks)
+function TShapeRun.NodeStr(const N: TTSNode): string;
 var
   S, L: Integer;
 begin

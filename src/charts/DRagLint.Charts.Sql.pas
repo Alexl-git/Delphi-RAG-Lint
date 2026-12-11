@@ -1271,7 +1271,7 @@ begin
   var TSet:= TableSet;
   var Rows:= FIndex.AllRows('SELECT s.id AS id, s.name AS name, s.start_line AS line, f.path AS path, ' +
     '(SELECT r.name_text FROM refs r WHERE r.file_id = s.file_id AND r.start_line = s.start_line ' +
-    'AND r.kind = ''sql_table_ref'' LIMIT 1) AS tbl ' +  // dl:ok duplicate-code@d652 -- REVIEWED 2026-10-13: the shared shape is the row-loop scaffold of two loaders (sql_procedure vs sql_trigger rows, different records and body readers), one per PS function; a generic loader would hide the per-kind fields the parity probe compares
+    'AND r.kind = ''sql_table_ref'' LIMIT 1) AS tbl ' +
     'FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''sql_trigger''', 's.id');
   try
     SetLength(FTrigs, Rows.Count);

@@ -1335,7 +1335,7 @@ begin
         if (FColumns[i].TableName = VItem.Name) and (FColumns[i].ColumnName = VItem.Column) then
         begin
           VCol := FColumns[i];
-          VCol.Description := VItem.Text;  // dl:ok duplicate-code@6b6f -- REVIEWED 2026-12-01 RG-MODEL.2: one lookup per COMMENT ON target kind; the lists hold different record types
+          VCol.Description := VItem.Text;
           FColumns[i] := VCol;
           VFound := True;
         end;

@@ -760,7 +760,7 @@ begin
     begin
       E:= FRaw.IndexOf('*)', I + 1) + 2;  // 0-based index of '*)' + 1 = 1-based end of the pair
       if E = 1 then E:= N;
-      if (I + 2 <= N) and (FRaw[I + 2] = '$') then  // dl:ok duplicate-code@6a1f -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+      if (I + 2 <= N) and (FRaw[I + 2] = '$') then
       begin
         D.Pos := I;
         D.Text:= UpperCase(Trim(Copy(FRaw, I + 2, E - I - 3)));  // dl:ok magic-literal@6809 -- REVIEWED 2026-11-14 v151 INT: a spec value / fixed offset or length read at its single use site; a named constant adds nothing

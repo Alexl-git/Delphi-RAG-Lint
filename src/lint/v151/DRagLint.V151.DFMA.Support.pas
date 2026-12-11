@@ -896,7 +896,7 @@ begin
   Result:= ListHasName(Locals, AName);
 end;
 
-function TPasUnit.Text(const N: TTSNode): string;  // dl:ok duplicate-code@136e -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+function TPasUnit.Text(const N: TTSNode): string;
 var
   S, L: Integer;
 begin

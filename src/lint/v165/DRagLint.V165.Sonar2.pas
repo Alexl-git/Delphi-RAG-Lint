@@ -290,7 +290,7 @@ begin
     'raises, logs nor reads the exception. An empty handler is try-except-swallowed''s; a specific exception class is not reported', False));
 end;
 
-class function TV165Sonar2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok duplicate-code@2f4a -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
+class function TV165Sonar2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
   function Enabled(const ARule: string): Boolean;
   begin

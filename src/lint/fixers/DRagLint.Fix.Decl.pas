@@ -548,7 +548,7 @@ var
   E, E2      : TTextEdit;
   Hits       : Integer;
   HitLine    : Integer;
-  HitCol     : Integer;  // dl:ok duplicate-code@b6e2 -- REVIEWED 2026-11-21 SLZ-S05: 100 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  HitCol     : Integer;
 begin
   Result:= nil;
   if (AFinding.StartLine <> AFinding.EndLine) or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
@@ -735,7 +735,7 @@ var
   Line, Name, TypeText, Ind: string;
   M                        : TMatch;
   I, ClassFirst, ClassLast, PubLine, PrivLine, ClassInd: Integer;
-  E, EProp                 : TTextEdit;  // dl:ok duplicate-code@47ae -- REVIEWED 2026-11-21 SLZ-S05: 95 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  E, EProp                 : TTextEdit;
 begin
   Result:= nil;
   if (AFinding.StartLine <> AFinding.EndLine) or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
@@ -813,7 +813,7 @@ end;
 function FixDestructorWithoutOverride(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   Line, Span: string;
-  E         : TTextEdit;  // dl:ok duplicate-code@83b4 -- REVIEWED 2026-11-21 SLZ-S05: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  E         : TTextEdit;
 begin
   Result:= nil;
   if (AFinding.StartLine <> AFinding.EndLine) or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;

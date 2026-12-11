@@ -1464,7 +1464,7 @@ begin
     else if (A = '--surface') and (i < ParamCount) then begin Inc(i); Result.Surface:= ParamStr(i); end // convert-scaffold (Task 5): --surface dfm|pas
     else if (A = '--rules') and (i < ParamCount) then begin Inc(i); Result.RulesFile:= ParamStr(i); end // convert-validate: rules DSL file
     else if (A = '--append') then Result.AppendOut:= True // glyph-vacuum: merge into --output
-    else if A = '--glyph-stitch' then Result.GlyphStitch:= True // convert-apply, convert-validate: realise G-links  // dl:ok duplicate-code@50c1 -- the flag chain repeats its shape per verb; a shared helper would hide nothing (146 int)
+    else if A = '--glyph-stitch' then Result.GlyphStitch:= True // convert-apply, convert-validate: realise G-links
     else if (A = '--castlib') and (i < ParamCount) then // convert-*: .castlib (class + enum casts)
     begin
       Inc(i);
@@ -1525,7 +1525,7 @@ begin
     else if (A = '--part') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.FixPart:= LowerCase(ParamStr(i));  // dl:ok duplicate-code@378f -- the flag parser is a table of one-value flags (Inc(i); Result.X:= ParamStr(i)); the shape repeats by construction
+      Result.FixPart:= LowerCase(ParamStr(i));
     end
     else if A = '--no-compile' then Result.NoCompile:= True
     else if A = '--compile-gate' then Result.CompileGate:= True
@@ -1595,7 +1595,7 @@ begin
     else if A = '--project-rules' then Result.ProjectRules:= True
     else if A = '--include-private' then Result.IncludePrivate:= True
     else if (A = '--target') and (i < ParamCount) then begin Inc(i); Result.Target:= ParamStr(i); end
-    else if A = '--uses' then Result.IfrUses:= True  // dl:ok duplicate-code@9c8e -- REVIEWED 2026-11-01: the argument-parse chain repeats the same else-if flag shape by design; the matched 114-token windows are other flags' lines, nothing extractable
+    else if A = '--uses' then Result.IfrUses:= True
     else if (A = '--max-sites') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1762,7 +1762,7 @@ begin
     else if A = '--since' then Result.DocSince:= True
     else if A = '--migrate-pure' then Result.DocMigratePure:= True
     { 1.52 FRAME F2: flags of check-init, repo, explain and rules disable / enable (verbs in their own units) }
-    else if (A = '--scope') and (Result.Command = 'rules') and (i < ParamCount) then  // dl:ok duplicate-code@e071 -- REVIEWED 2026-11-17 v152 FRAME: the ParseArgs one-value flag arm shape every sibling arm repeats; folding it is a ParseArgs refactor, not this lane
+    else if (A = '--scope') and (Result.Command = 'rules') and (i < ParamCount) then
     begin
       Inc(i);
       Result.RuleScope:= ParamStr(i);
@@ -2632,19 +2632,31 @@ begin
   Result:= ResolveActiveBuild(ADproj, EffectiveIndexPlatform(APlatform, ADproj), AConfig, True);
 end;
 
-/// <summary>The build an `index --all` section preprocesses with: the active build of its
-/// .dproj when it is a single-project closure section, the built-ins build otherwise.</summary>
+/// <summary>The build an `index --all` section preprocesses with: the active build of the
+/// FIRST .dproj root of a closure section (manifest order), the built-ins build otherwise.</summary>
 /// <param name="AItem">The plan section.</param>
 /// <param name="ABuildConfig">--build-config; '' = the project's own active config.</param>
-/// <returns>The resolved build (Dproj = '' for library / folder / multi-root sections).</returns>
+/// <returns>The resolved build (Dproj = '' for library / folder sections and for a closure
+/// section that lists no .dproj).</returns>
+/// <remarks>1.68.2 lane IDX: a multi-root closure section (DragLint-Cli = drag-lint.dproj +
+/// ChartsTests.dpr) used to get the built-ins build, i.e. the manifest's defaultPlatform (Win32)
+/// and no cfg limb, while `index --project drag-lint.dproj` on the SAME database resolved the
+/// .dproj's Win64 Debug build. The two fingerprints differed, so every switch between the entry
+/// points re-parsed the whole database. Taking the first .dproj root makes `index --all` stamp
+/// exactly what `index --project &lt;that .dproj&gt;` stamps; the other roots are preprocessed with
+/// that project's defines (a database carries ONE build).</remarks>
 function SectionIndexBuild(const AItem: TPlanSection; const ABuildConfig: string): TActiveBuild;
 var
   Dproj: string;
 begin
   Dproj:= '';
-  if (AItem.Mode = smClosure) and (Length(AItem.Roots) = 1) and
-     SameText(ExtractFileExt(AItem.Roots[0]), '.dproj') then
-    Dproj:= AItem.Roots[0];
+  if AItem.Mode = smClosure then
+    for var Root: string in AItem.Roots do
+      if SameText(ExtractFileExt(Root), '.dproj') then
+      begin
+        Dproj:= Root;
+        Break;
+      end;
   Result:= ResolveIndexBuild(Dproj, AItem.Platform, ABuildConfig);
 end;
 
@@ -4180,9 +4192,9 @@ begin
     Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], ADocs);
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
-    // A single-project closure section resolves defines from its .dproj; every
-    // other section uses the platform built-ins (library sections carry their
-    // platform; a closure section takes its .dproj's active Platform; folder/multi-root
+    // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
+    // multi-root sections too, so `index --project` agrees); every other section
+    // uses the platform built-ins (library sections carry their platform; folder
     // sections and a project naming none are Win32 -- ruling a3).
 
     // Resolve the section profile ONCE and reuse it for both the indexer and
@@ -6719,7 +6731,7 @@ begin
   else Writeln('Preprocess: OFF  (--no-preprocess: raw all-branch parsing)');
   { INBOX 2.3: an engine/platform/preprocess change invalidates the stored parse
     even when every byte on disk is identical. }
-  ApplyIndexerFingerprint(Store, Indexer, AArgs.ForceReparse, AArgs.Rebuild, not NoPp, PpPlatform, IdxCfgLimb, AArgs.ResolveOnly);  // dl:ok duplicate-code@fbcc -- REVIEWED 2026-11-05 (extract-136 review; AResolveOnly added to both): DoIndex (single root) and BuildPlanItem (index --all manifest path) run the SAME fingerprint + resolver-staleness gate on purpose (INBOX 2.3); the duplicated block is that gate's call sequence with each path's own args
+  ApplyIndexerFingerprint(Store, Indexer, AArgs.ForceReparse, AArgs.Rebuild, not NoPp, PpPlatform, IdxCfgLimb, AArgs.ResolveOnly);
 
   { RESOLVER STALENESS -- the sibling question, asked separately because its
     remedy is minutes rather than the ~5 hours a reparse costs.
@@ -10094,7 +10106,7 @@ begin
             var Local: TSymbol:= Store.FindChildSymbolByName(Wr.EnclosingSymbolId, Wr.NameText);
             if (Local.Id > 0) and (Local.Kind in [skLocalVar, skParam, skVarDecl, skConstDecl]) then Continue;
           end;
-          Refs:= Refs + [Wr];  // dl:ok duplicate-code@3e1c -- LINTFIX-A: a sort comparer over TReference here and over TRisk in the risk chart; unrelated record types, a shared generic helper would be larger than either copy
+          Refs:= Refs + [Wr];
         end;
         TArray.Sort<TReference>(Refs, TComparer<TReference>.Construct(
           function(const L, R: TReference): Integer
@@ -17281,7 +17293,7 @@ begin
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('concurrency');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_CONCURRENCY) then
-        for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do  // dl:ok duplicate-code@a54e -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+        for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('disallowed');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DISALLOWED) then
@@ -17306,11 +17318,11 @@ begin
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('exceptionthread');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_EXCEPTION_THREAD) then
-        for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do  // dl:ok duplicate-code@ea0a -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+        for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('declparity');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DECL_PARITY) then
-        for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do  // dl:ok duplicate-code@60b0 -- REVIEWED 2026-12-07 L5-LINTFIX: sibling checker calls of the per-file lint path differ only in the checker and its store arguments; merging them is a refactor of its own
+        for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('parityext');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_PARITY_EXT) then

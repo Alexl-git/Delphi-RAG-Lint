@@ -181,7 +181,7 @@ begin
   ACaps.AddPair('typeDefinitionProvider', TJSONBool.Create(True));
 end;
 
-procedure TLspTypeDefinitionFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);  // dl:ok duplicate-code@dafc -- REVIEWED 2026-11-06: each LSP feature keeps its own request envelope, the shape the existing features use; sharing it needs a change to all of them
+procedure TLspTypeDefinitionFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);
 begin
   if AId = nil then Exit;
   var Res: TJSONArray:= TJSONArray.Create;

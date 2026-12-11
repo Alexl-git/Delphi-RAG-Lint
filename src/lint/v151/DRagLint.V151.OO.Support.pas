@@ -753,7 +753,7 @@ begin
           if (not G.IsNull) and Info.Aliases.TryGetValue(Low(G), L) then L.Add(Low(P.ChildByField('name')));
         end;
       finally
-        Ps.Free;  // dl:ok duplicate-code@a44b -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+        Ps.Free;
         Fs.Free;
       end;
     end;

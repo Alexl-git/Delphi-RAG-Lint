@@ -330,7 +330,7 @@ begin
   AFx.Root:= PF.Tree.RootNode;
 end;
 
-function TFx.Txt(const N: TTSNode): string;  // dl:ok duplicate-code@6565 -- REVIEWED 2026-10-27: the per-unit raw node-text helper every checker carries; the one shared copy (Flow.Lattices.NodeStr) is implementation-only
+function TFx.Txt(const N: TTSNode): string;
 var
   S, E: Integer;
 begin

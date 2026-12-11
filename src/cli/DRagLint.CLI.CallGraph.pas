@@ -828,7 +828,7 @@ begin
   end;
   AVisited.Add(AId, True);
   Kids:= TJSONArray.Create;
-  Result.AddPair('children', Kids);  // dl:ok duplicate-code@7c32 -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (118 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  Result.AddPair('children', Kids);
   if ADepth <= 0 then Exit;
 
   ChildIds:= TList<Int64>.Create;
@@ -1222,7 +1222,7 @@ var
     if (Result = '') or CharInSet(Result[1], ['0'..'9']) then Result:= '_' + Result;
   end;
 
-  procedure RenderNodeText(const ANode: TRCallNode; const AIndent: string; ALines: TStrings);  // dl:ok duplicate-code@a796 -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (103 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  procedure RenderNodeText(const ANode: TRCallNode; const AIndent: string; ALines: TStrings);
   var
     Line : string;
     Kid  : TRCallNode;
@@ -1236,7 +1236,7 @@ var
       RenderNodeText(Kid, AIndent + '  ', ALines);
   end; // procedure
 
-  function BuildNodeJson(const ANode: TRCallNode): TJSONObject;  // dl:ok duplicate-code@77a0 -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (126 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  function BuildNodeJson(const ANode: TRCallNode): TJSONObject;
   var
     JKids: TJSONArray;
     Kid  : TRCallNode ;
@@ -1326,7 +1326,7 @@ begin
   // pre-existing bug, not fixed here since it is out of scope for this verb).
   Store  := nil;
   RootIds:= nil;
-  var AnyDbOpened: Boolean:= False;  // dl:ok duplicate-code@d3ab -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (111 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  var AnyDbOpened: Boolean:= False;
   for Db in Dbs do
   begin
     if not TFile.Exists(Db) then Continue;

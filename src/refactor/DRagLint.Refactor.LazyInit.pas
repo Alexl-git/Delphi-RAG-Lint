@@ -648,7 +648,7 @@ begin
       J.AddPair('applied', TJSONBool.Create(Ran and Gate.Applied));
       var Arr:= TJSONArray.Create;
       J.AddPair('sections', Arr);
-      for var P in Plans do Arr.AddElement(PlanJson(P));  // dl:ok duplicate-code@bae4 -- sibling verb plumbing (lazy-init / extract-interface / deps share the refactor-verb shape); a shared helper is a 148 row (147 INT sweep)
+      for var P in Plans do Arr.AddElement(PlanJson(P));
       if Ran then
       begin
         var G:= TJSONObject.Create;

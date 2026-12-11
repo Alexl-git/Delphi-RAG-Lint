@@ -624,7 +624,7 @@ begin
   end;
 end;
 
-class function TRcg3Checks.RaiseInHash(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;  // dl:ok duplicate-code@f68a -- same collect-keys-then-scan frame as ExpectedWithoutFail over different node kinds; a shared helper would need both bodies as parameters
+class function TRcg3Checks.RaiseInHash(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
 var
   LOverrides: TDictionary<string, Boolean>;
   LOut: TList<TLintFinding>;

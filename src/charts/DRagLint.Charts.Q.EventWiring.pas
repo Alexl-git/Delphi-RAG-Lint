@@ -75,7 +75,7 @@ begin
       begin
         var G:= Default(TEventGroup);
         G.Name:= R.Event;
-        Result:= Result + [G];  // dl:ok duplicate-code@d5df -- REVIEWED SLZ-S11 2026-11-22: measured 102 tokens; sibling builder/query idiom, a shared helper is outside the mechanical SLZ batch
+        Result:= Result + [G];
         K:= High(Result);
         Slot.Add(R.Event, K);
       end;

@@ -2717,7 +2717,7 @@ begin
         Cls:= RootClassOf(Lit.SymbolId);
         if Cls = '' then Continue;
         Members:= MembersOf(Cls);
-        if Members = nil then Continue;                 { unknown chain: silent }  // dl:ok duplicate-code@2964 -- REVIEWED 2026-11-21 SLZ-S05: 93 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        if Members = nil then Continue;                 { unknown chain: silent }
         if Members.IndexOf(Handler) >= 0 then Continue;
 
         var F: TLintFinding:= Default(TLintFinding);
@@ -3672,7 +3672,7 @@ var
   Src      : TBytes                           ;
 
   { Extract raw source bytes spanned by a node as a string. }
-  function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S05: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NodeStr(const N: TTSNode): string;
   var
     S, E, L: Integer;
   begin

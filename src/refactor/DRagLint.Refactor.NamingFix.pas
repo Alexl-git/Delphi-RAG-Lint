@@ -1249,7 +1249,7 @@ var
   PF : TParsedFile;
   Src: TBytes;
 
-  function NStr(const pNode: TTSNode): string;  // dl:ok duplicate-code@43cc -- REVIEWED 2026-11-30 REVFIX: the node-text helper is a nested function of each routine (ParamContractReason, ParamImplHeaderPos); sharing needs the per-call Src bytes lifted to a record, outside this fix
+  function NStr(const pNode: TTSNode): string;
   begin
     Result:= '';
     if pNode.IsNull then Exit;

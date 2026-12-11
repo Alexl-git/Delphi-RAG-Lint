@@ -2573,7 +2573,7 @@ const
   CContainingAmbiguous and the caller asks SQL as before. 0 = no symbol contains
   the line (SQL returns no row). A symbol missing from AIdxToId also marks its
   lines ambiguous. Cost: O(lines + sum of symbol spans). }
-function BuildContainingLineMap(const ASymbols: TArray<TSymbol>;  // dl:ok duplicate-code@040c -- REVIEWED 2026-10-25: same map-painting shape as BuildEnclosingLineMap, different key (Start/EndLine, every kind, tie = ambiguous)
+function BuildContainingLineMap(const ASymbols: TArray<TSymbol>;
   const AIdxToId: TDictionary<Integer, Int64>; ALineCount: Integer): TArray<Int64>;
 var
   BestStart: TArray<Integer>;

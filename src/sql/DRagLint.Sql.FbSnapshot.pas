@@ -171,7 +171,7 @@ var
   begin
     RequireFbConnectionSafe(AConnectionString);
     FbConn:= TFDConnection.Create(nil);
-    Params:= TStringList.Create;  // dl:ok duplicate-code@163e -- REVIEWED SLZ-S11 2026-11-22: measured 92 tokens; sibling builder/query idiom, a shared helper is outside the mechanical SLZ batch
+    Params:= TStringList.Create;
     try
       { Convert ';' separated key=value list into TFDConnection.Params. }
       for Pair in AConnectionString.Split([';'], TStringSplitOptions.ExcludeEmpty) do

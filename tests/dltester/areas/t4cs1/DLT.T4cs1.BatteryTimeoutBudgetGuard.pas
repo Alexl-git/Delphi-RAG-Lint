@@ -47,8 +47,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1tobudget');
   try
     var Arena: string:= TT4cs1.Arena(Fx, 'run_sleeper', 'arena');
-    var Par: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'par', ['-TimeoutSec', '2', '-Jobs', '2', '-HeartbeatMin', '0']);
-    var Ser: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'ser', ['-TimeoutSec', '2', '-Jobs', '1', '-HeartbeatMin', '0']);
+    var Par: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'par', ['-Tier', 'all', '-TimeoutSec', '2', '-Jobs', '2', '-HeartbeatMin', '0']);
+    var Ser: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'ser', ['-Tier', 'all', '-TimeoutSec', '2', '-Jobs', '1', '-HeartbeatMin', '0']);
     FRec.Add(ID_TIMED_OUT, TT4cs1.Rx(Par.StdOut, 'TIMEOUT') and (Par.ExitCode = 1), 'exit=' + IntToStr(Par.ExitCode));
     FRec.Add(ID_EFFECTIVE, TT4cs1.Rx(Par.StdOut, 'TIMEOUT \(> 4s\)|budget 4s'));
     FRec.Add(ID_NOT_BASE, not TT4cs1.Rx(Par.StdOut, 'TIMEOUT \(> 2s\)'));

@@ -42,6 +42,10 @@ type
   /// <summary>Static compiler gate and build helpers of the t4e twins.</summary>
   TT4eDcc = class
   public
+    /// <summary>The ONE budget of a Slot call in ms (mutex + semaphore + machine count together); T4E_GATE_WAIT_MS after unit initialization. A test lowers it to prove the bounded, named failure and restores it.</summary>
+    class var GateWaitMs: Cardinal; // dl:ok mutable-global-variable@bdca -- REVIEWED 2026-12-10 TESTS1682: test seam: a test lowers the gate budget and restores it in TearDown
+    /// <summary>Name of the slot semaphore; '' = the machine-wide SEM_NAME. A test names a private one so it never takes a real slot.</summary>
+    class var SemaphoreName: string; // dl:ok mutable-global-variable@8bed -- REVIEWED 2026-12-10 TESTS1682: test seam: a test names a private semaphore and clears it in TearDown
     /// <summary>Whether RAD Studio is installed (rsvars.bat exists): the runners' "Needs dcc" probe.</summary>
     /// <returns>True when T4E_RSVARS exists.</returns>
     class function Available: Boolean;
@@ -51,7 +55,7 @@ type
     /// <summary>Takes one gate slot: the named semaphore, then a bounded wait while T4E_MAX_DCC or more dcc processes run.</summary>
     /// <param name="pRepoBuild">True for a build into the checkout (also takes the checkout mutex, first).</param>
     /// <returns>The held slot; drop the reference to release it.</returns>
-    /// <exception cref="ET4eDcc">The semaphore or mutex was not got within T4E_GATE_WAIT_MS.</exception>
+    /// <exception cref="ET4eDcc">The mutex, the semaphore or the machine's dcc count did not clear within GateWaitMs (one budget for all three; the message names the stage).</exception>
     class function Slot(pRepoBuild: Boolean = False): IT4eSlot;  // dl:ok default-parameter@94b4 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>Whether a build log says the build succeeded: every wanted marker present, no error line.</summary>
     /// <param name="pLog">Build output.</param>
@@ -194,6 +198,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   System.Diagnostics,
+  System.Math,
   DLT.Paths;
 
 const
@@ -275,14 +280,15 @@ begin
   end;
 end;
 
-function WaitOrRaise(pHandle: THandle; const pWhat: string): Boolean;
+{ Waits for pHandle within what is left of the gate budget pLeftMs (the whole Slot call shares ONE budget: 1.68.2 t4e10 hang, the old per-stage waits added up to 3 x 30 min at 0 CPU). }
+function WaitOrRaise(pHandle: THandle; const pWhat: string; pLeftMs: Int64): Boolean;
 begin
-  var W: DWORD:= WaitForSingleObject(pHandle, T4E_GATE_WAIT_MS);
+  var W: DWORD:= WaitForSingleObject(pHandle, Cardinal(Max(pLeftMs, 0)));
   Result:= (W = WAIT_OBJECT_0) or (W = WAIT_ABANDONED);
   if not Result then
   begin
     CloseHandle(pHandle);
-    raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: %s not got within %d s', [pWhat, T4E_GATE_WAIT_MS div MS_PER_SEC]);
+    raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: %s not got within the %d ms gate budget', [pWhat, TT4eDcc.GateWaitMs]);
   end;
 end;
 
@@ -298,9 +304,9 @@ begin
       Mutex:= CreateMutex(nil, False, PChar('Local\' + MUTEX_PREFIX + Key));
     if Mutex = 0 then
       raise ET4eDcc.Create('DLT.T4e.Dcc: checkout mutex: ' + SysErrorMessage(GetLastError));
-    WaitOrRaise(Mutex, 'the checkout build mutex');
+    WaitOrRaise(Mutex, 'the checkout build mutex', Int64(GateWaitMs) - Watch.ElapsedMilliseconds);
   end;
-  var Sem: THandle:= CreateSemaphore(nil, T4E_MAX_DCC, T4E_MAX_DCC, SEM_NAME);
+  var Sem: THandle:= CreateSemaphore(nil, T4E_MAX_DCC, T4E_MAX_DCC, PChar(if SemaphoreName = '' then SEM_NAME else SemaphoreName));
   if Sem = 0 then
     Sem:= CreateSemaphore(nil, T4E_MAX_DCC, T4E_MAX_DCC, SEM_NAME_LOCAL);
   if Sem = 0 then
@@ -313,7 +319,7 @@ begin
     raise ET4eDcc.Create('DLT.T4e.Dcc: slot semaphore: ' + SysErrorMessage(GetLastError));
   end;
   try
-    WaitOrRaise(Sem, 'a dcc slot');
+    WaitOrRaise(Sem, 'a dcc slot', Int64(GateWaitMs) - Watch.ElapsedMilliseconds);
   except
     if Mutex <> 0 then
     begin
@@ -323,8 +329,20 @@ begin
     raise;
   end;
   { builds of other sessions do not take the semaphore: wait (bounded) while the machine already runs T4E_MAX_DCC }
-  while (MachineDccCount >= T4E_MAX_DCC) and (Watch.ElapsedMilliseconds < T4E_GATE_WAIT_MS) do
+  while (MachineDccCount >= T4E_MAX_DCC) and (Watch.ElapsedMilliseconds < GateWaitMs) do
     Sleep(COUNT_POLL_MS);
+  if MachineDccCount >= T4E_MAX_DCC then
+  begin
+    { still saturated at the end of the budget: a NAMED failure, never an unbounded proceed-or-sit (the t4e10 hang sat here at 0 CPU) }
+    ReleaseSemaphore(Sem, 1, nil);
+    CloseHandle(Sem);
+    if Mutex <> 0 then
+    begin
+      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-10 TESTS1682: release on a failure path: a failed release leaves nothing to undo and must not mask the named gate failure
+      CloseHandle(Mutex);
+    end;
+    raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: the machine still runs %d dcc processes after the %d ms gate budget', [MachineDccCount, GateWaitMs]);
+  end;
   Result:= TT4eSlot.Create(Sem, Mutex, Watch.ElapsedMilliseconds);
 end;
 
@@ -623,5 +641,8 @@ begin
     Fx.Free;
   end;
 end;
+
+initialization
+  TT4eDcc.GateWaitMs:= T4E_GATE_WAIT_MS;
 
 end.
