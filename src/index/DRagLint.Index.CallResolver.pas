@@ -3828,6 +3828,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalCastTypeAt(const ACallRef: TReference): Int64;
+    /// <summary>1.69 EXT169-RES-A (HARDCAST-TYPE): the UNIT-LEVEL or imported project type a bare
+    /// one-argument call `TShape(pObj)` names -- the hard cast LocalCastTypeAt leaves to the unit.</summary>
+    /// <param name="ACallRef">The bare call ref; FileId, EnclosingSymbolId and NameText are consulted.</param>
+    /// <returns>The type's symbol id (record, alias / pointer / array, interface, class); 0 when a routine on
+    /// the lexical chain, the enclosing class chain, a project routine of the name or a with scope could own
+    /// the name, or the name resolves to no such type (enums stay the enum-cast stream's).</returns>
+    /// <remarks>Run by ResolveOne after LocalCastTypeAt, same rung. Not thread-safe: the pass's one resolver.</remarks>
+    function UnitCastTypeAt(const ACallRef: TReference): Int64;
     /// <summary>True when ATypeText names a PROCEDURAL type: written inline
     /// (`function: Integer`, `reference to ...`, `TFunc&lt;...&gt;`), or a type
     /// alias in this index whose declaration is one.</summary>
@@ -11439,6 +11447,24 @@ begin
   end;
 end;
 
+function TCallResolver.UnitCastTypeAt(const ACallRef: TReference): Int64;
+const
+  UNIT_CAST_KINDS: TSymbolKindSet = [skRecord, skTypeAlias, skInterface, skClass]; { LocalCastTypeAt's kinds }
+var
+  ClassId : Int64           ;
+  WithType: Int64           ;
+  WithKind: TWithMemberKind ;
+begin
+  Result:= 0;
+  var Lc: string:= LowerCase(ACallRef.NameText);
+  if (not FNameToCands.ContainsKey(Lc)) or FNameToRoutines.ContainsKey(Lc) or FNameToUnitValues.ContainsKey(Lc) then Exit;
+  if RoutineDeclaresName(ACallRef, ACallRef.NameText) then Exit;
+  if EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
+  if WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) <> wvNone then Exit;
+  var TypeId: Int64:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
+  if (TypeId > 0) and (SymbolById(TypeId).Kind in UNIT_CAST_KINDS) then Result:= TypeId;
+end;
+
 { 2026-09-23 (resolver 1.8.0-alpha) -- ENG-16's rung 4b and D13's write pass.
 
   Both follow the posture of the enum and parenless passes above: an answer the
@@ -12893,8 +12919,9 @@ begin
   if Result = '' then
   begin
     var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
-    if (Text <> '') and TypeTextSameAt(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
-       and (CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '') then
+    { 1.69 EXT169-RES-A (FACTS-REF-3): any declared result, not only a collection (RECV2's slice) --
+      `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var. }
+    if (Text <> '') and TypeTextSameAt(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) then
       Result:= Text;
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
@@ -13935,6 +13962,9 @@ begin
     if SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) then
     begin
       Target:= LocalCastTypeAt(ACallRef);
+      { 1.69 EXT169-RES-A (HARDCAST-TYPE): the same hard cast to a UNIT-LEVEL or imported type (`TShape(pObj)`,
+        `PInt(pP)^`, `TOther(pObj)`), when nothing nearer can own the name -- see UnitCastTypeAt. }
+      if Target = 0 then Target:= UnitCastTypeAt(ACallRef);
       if Target > 0 then
       begin
         Result.TargetSymbolId:= Target;
