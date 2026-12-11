@@ -130,7 +130,7 @@ Check "the $($l.Lines)-line open uses under $MaxLargeCpuMs ms CPU" ($l.CpuMs -lt
 # REDFIX2-167: the 1.67 regression (171 s CPU at 10k lines) was duplicate-code's over-cap bucket
 # stream (NOISEFIX-167) pairing EVERY window of one self-similar run with the run's first window.
 # Its fix skips the run's shifted windows; this control keeps the stream itself alive: 450
-# DISTINCT copies of one routine body (every window bucket over the 400 cap, copies far apart)
+# DISTINCT copies of one routine body (about 220 tokens: past the 1.68 duplicate-code default of 150, so a window inside one copy never holds the distinct procedure name; every window bucket over the 400 cap, copies far apart)
 # still give one duplicate-code finding per later copy -- 449 (1.66 skipped the buckets: 0).
 $dupDir = Join-Path $WorkDir 'dup'; New-Item -ItemType Directory $dupDir | Out-Null
 $dupFile = Join-Path $dupDir 'uDup.pas'
@@ -138,7 +138,7 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("unit uDup;`r`n`r`ninterface`r`n`r`nimplementation`r`n`r`n")
 for ($k = 0; $k -lt 450; $k++) {
   [void]$sb.Append("procedure P$k(var A, B: Integer; const S: string);`r`nbegin`r`n  if A > B then A := B - Length(S) else B := A + Length(S);`r`n")
-  [void]$sb.Append("  while A < B do begin Inc(A, 2); Dec(B); end;`r`n  if S = '' then Exit;`r`n  A := A * B + Ord(S[1]) - Pos('x', S);`r`n  B := (A div 3) mod 7;`r`nend;`r`n`r`n")
+  [void]$sb.Append("  while A < B do begin Inc(A, 2); Dec(B); end;`r`n  if S = '' then Exit;`r`n  A := A * B + Ord(S[1]) - Pos('x', S);`r`n  B := (A div 3) mod 7;`r`n  while A < 100 do`r`n  begin`r`n    A := A + B;`r`n    if A mod 2 = 0 then B := B + 1;`r`n  end;`r`n  for A := 1 to 10 do`r`n    C := C + A * B;`r`n  repeat`r`n    B := B - 1;`r`n  until B <= 0;`r`n  case A of`r`n    1: B := 2;`r`n    2: C := 3;`r`n  else A := 0;`r`n  end;`r`nend;`r`n`r`n")
 }
 [void]$sb.Append("end.`r`n")
 [IO.File]::WriteAllText($dupFile, $sb.ToString(), [Text.ASCIIEncoding]::new())

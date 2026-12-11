@@ -41,6 +41,9 @@ uses
   DLT.TwinKit,
   DLT.T3s1.Common;
 
+const
+  INDEX_TIMEOUT_MS = 900000; // 15 min: the near/over-limit index run took 485 s in the runner under load
+
 /// <summary>Spawns the engine with the budget seam set for that one call; returns the whole result.</summary>
 function RunSeam(pFx: TC4Fx; const pArgs: array of string; const pSleep, pNoBudget: string): TDLProcResult;
 begin
@@ -188,13 +191,13 @@ begin
         Got:= Got + (if Got = '' then '' else ',') + F.Rule + '@' + IntToStr(F.Line);
     FRec.Add('T1 TScan fixture findings unchanged (4, pinned from the pre-change engine)', Got = 'stringlist-objects-leak@40,stringlist-unsorted@41,stringlist-unsorted@53,stringlist-unsorted@54', 'got ' + Got);
 
-    // P1-P3: near-parse-limit warning at index time
+    // P1-P3: near-parse-limit warning at index time (the engine needs 2-8 min for the three ~5 MB comment units under load; the default 3-min timeout cut the SKIP line off, so P3 saw 0)
     var Dir: string:= Fx.P('big');
     TDirectory.CreateDirectory(Dir);
     MakeUnit(Dir, 'NearLimit', 1900);  // dl:ok large-magic-number@e360 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     MakeUnit(Dir, 'FarBelow', 1000);
     MakeUnit(Dir, 'OverLimit', 2100);  // dl:ok large-magic-number@e2cc -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-    var Log: TArray<string>:= LinesOfText(TT3.Go(Fx, ['index', Dir, '--db', Fx.P('idx.sqlite')]).Both);
+    var Log: TArray<string>:= LinesOfText(TT3.Go(Fx, ['index', Dir, '--db', Fx.P('idx.sqlite')], False, INDEX_TIMEOUT_MS).Both);
     var Near, Far, Skip: Integer;
     Near:= 0;
     Far:= 0;

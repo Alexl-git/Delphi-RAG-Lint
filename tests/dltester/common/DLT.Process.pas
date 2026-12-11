@@ -30,6 +30,8 @@ type
     ElapsedMs: Int64;
     /// <summary>True when the timeout fired and the job (child + descendants) was terminated.</summary>
     TimedOut: Boolean;
+    /// <summary>CPU time (user + kernel) of the child process itself in milliseconds, from GetProcessTimes; 0 when unreadable (the CPU-ratio guards read this, as $p.TotalProcessorTime).</summary>
+    CpuMs: Int64;
     /// <summary>StdOut followed by StdErr, the shape of a `2&gt;&amp;1` capture.</summary>
     /// <returns>The two texts concatenated.</returns>
     function Both: string;
@@ -86,6 +88,7 @@ var
 const
   JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG = $00002000;
   JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS = 9;
+  FILETIME_TICKS_PER_MS = 10000; { FILETIME counts 100 ns ticks }
   KILL_WAIT_MS = 10000; { how long a terminated job gets to die before the streams are read }
 
 type
@@ -217,6 +220,9 @@ begin
         end
         else if GetExitCodeProcess(Pi.hProcess, Code) then Result.ExitCode:= Integer(Code);
         Result.ElapsedMs:= Sw.ElapsedMilliseconds;
+        var Created, Exited, Kernel, User: TFileTime;
+        if GetProcessTimes(Pi.hProcess, Created, Exited, Kernel, User) then
+          Result.CpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;
       finally
         CloseHandle(Pi.hThread);
         CloseHandle(Pi.hProcess);
