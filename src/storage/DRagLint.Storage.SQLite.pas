@@ -263,7 +263,7 @@ type
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
       FHasDfmPasSymbol       : Integer      ; { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
-      FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
+      FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }

@@ -48,6 +48,7 @@ uses
   System.Variants,
   DRagLint.Core.Interfaces,
   DRagLint.Storage.SQLite,
+  FireDAC.Comp.Client,
   DLT.Engine,
   DLT.Paths,
   DLT.WorkDir;
@@ -68,15 +69,14 @@ begin
   Db:= TPath.Combine(FDir, 'fx.sqlite');
   R:= TDLEngine.Run(['index', Work, '--db', Db, '--library-db', 'none'], FDir);
   Assert.IsTrue(TFile.Exists(Db), 'index built no DB: ' + R.Both);
-  var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db, True);
-  var Store: ISymbolStore:= Obj;
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(Db, True); { owns the store; read through its connection }
+  var Conn: TFDConnection:= (Store as TSQLiteSymbolStore).GetConnection;
   { pragma_table_info, not the column itself: a DB without the column reads as all-NULL links (RED) }
-  var HasCol: string:= VarToStrDef(Obj.GetConnection.ExecSQLScalar(
+  var HasCol: string:= VarToStrDef(Conn.ExecSQLScalar(
     'SELECT COUNT(*) FROM pragma_table_info(''dfm_objects'') WHERE name = ''pas_symbol_id'''), '0');
-  FLinks:= VarToStrDef(Obj.GetConnection.ExecSQLScalar('SELECT group_concat(o.name || ''='' || ' +
+  FLinks:= VarToStrDef(Conn.ExecSQLScalar('SELECT group_concat(o.name || ''='' || ' +
     (if HasCol = '1' then 'COALESCE(s.qualified_name, ''<null>'')' else '''<nocol>''') + ', ''' + SEP + ''') ' +
     'FROM dfm_objects o' + (if HasCol = '1' then ' LEFT JOIN symbols s ON s.id = o.pas_symbol_id' else '')), '');
-  Store:= nil;
   FLinks:= SEP + FLinks + SEP;
 end;
 
