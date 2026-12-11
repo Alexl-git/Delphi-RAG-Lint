@@ -3993,6 +3993,29 @@
       }
     },
     {
+      "id": "v169-const-string-param-mutated",
+      "title": "const-string-param-mutated: const string parameter mutated in place",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.68.3-alpha",
+      "summary": "New lint rule (1.69, on by default): a const string parameter mutated in place (P.Insert, Insert, Delete, SetLength, PChar write)",
+      "intro": "Read this when a routine takes const pText: string and calls pText.Insert(...): TStringHelper.Insert is System.Insert(Value, Self, ..) and reallocates the caller's string through the const slot (the 1.68.3 t4e10 hang). The rule flags it, the intrinsic forms and a PChar write, and stays silent on a non-const parameter, a local copy, Remove and Replace.",
+      "wikiPage": "v169-const-string-param-mutated",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-11",
+        "by": "alexanderl",
+        "build": "1.68.3-alpha"
+      }
+    },
+    {
       "id": "copy-all-diagnostics",
       "title": "Copy All Diagnostics",
       "group": "linting",
@@ -22691,6 +22714,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "const-group-enum"
+      },
+      {
+        "id": "rule.const-string-param-mutated",
+        "title": "const-string-param-mutated",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine mutates a const string parameter in place: P.Insert(..) (TStringHelper.Insert is System.Insert(Value, Self, ..) and writes... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule const-string-param-mutated"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "const-string-param-mutated"
       },
       {
         "id": "rule.constant-condition",

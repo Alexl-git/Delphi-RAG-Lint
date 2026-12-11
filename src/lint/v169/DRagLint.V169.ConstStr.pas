@@ -127,7 +127,7 @@ type
     FOut: TList<TLintFinding>;
     FSeen: TDictionary<Integer, Boolean>;
     function ConstStringParams(const ARoutine: TTSNode): TDictionary<string, Boolean>;
-    function ArgAt(const ACall: TTSNode; AIndex: Integer): TTSNode;
+    class function ArgAt(const ACall: TTSNode; AIndex: Integer): TTSNode; static;
     procedure Report(const ANode: TTSNode; const AMessage: string);
     procedure CheckCall(const ACall: TTSNode; AParams: TDictionary<string, Boolean>);
     procedure CheckAssign(const AAssign: TTSNode; AParams: TDictionary<string, Boolean>);
@@ -193,7 +193,7 @@ begin
 end;
 
 { The AIndex-th argument of a call (named children of its `args` node), a null node when there is none. }
-function TScan.ArgAt(const ACall: TTSNode; AIndex: Integer): TTSNode;
+class function TScan.ArgAt(const ACall: TTSNode; AIndex: Integer): TTSNode;
 begin
   Result:= Default(TTSNode);
   var LArgs: TTSNode:= ACall.ChildByField(F_ARGS);
@@ -303,17 +303,17 @@ begin
   Result:= TConstStrChecks.Mutations(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode);
 end;
 
-class function TV169ConstStrRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@0001 -- REVIEWED 2026-12-11 v169 CONSTSTR-RULE: fixed TV151 frame hook signature; the lane has no check here
+class function TV169ConstStrRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@2c84 -- REVIEWED 2026-12-11 v169 CONSTSTR-RULE: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV169ConstStrRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@0002 -- REVIEWED 2026-12-11 v169 CONSTSTR-RULE: fixed TV151 frame hook signature; the lane has no check here
+class function TV169ConstStrRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@37f4 -- REVIEWED 2026-12-11 v169 CONSTSTR-RULE: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV169ConstStrRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@0003 -- REVIEWED 2026-12-11 v169 CONSTSTR-RULE: fixed TV151 frame hook signature; the lane has no check here
+class function TV169ConstStrRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@8579 -- REVIEWED 2026-12-11 v169 CONSTSTR-RULE: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
