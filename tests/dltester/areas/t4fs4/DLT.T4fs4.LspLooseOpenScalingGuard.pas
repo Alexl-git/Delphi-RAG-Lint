@@ -165,7 +165,9 @@ begin
       begin
         Dup.Append('procedure P' + IntToStr(K) + '(var A, B: Integer; const S: string);'#13#10'begin'#13#10'  if A > B then A := B - Length(S) else B := A + Length(S);'#13#10);
         Dup.Append('  while A < B do begin Inc(A, 2); Dec(B); end;'#13#10'  if S = '''' then Exit;'#13#10'  A := A * B + Ord(S[1]) - Pos(''x'', S);'#13#10 +
-          '  B := (A div 3) mod 7;'#13#10'end;'#13#10#13#10);
+          '  B := (A div 3) mod 7;'#13#10'  while A < 100 do'#13#10'  begin'#13#10'    A := A + B;'#13#10'    if A mod 2 = 0 then B := B + 1;'#13#10'  end;'#13#10 +
+          '  for A := 1 to 10 do'#13#10'    C := C + A * B;'#13#10'  repeat'#13#10'    B := B - 1;'#13#10'  until B <= 0;'#13#10 +
+          '  case A of'#13#10'    1: B := 2;'#13#10'    2: C := 3;'#13#10'  else A := 0;'#13#10'  end;'#13#10'end;'#13#10#13#10);
       end;
       Dup.Append('end.'#13#10);
       Fx.Put('dup\uDup.pas', Dup.ToString);

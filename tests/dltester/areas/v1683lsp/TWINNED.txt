@@ -1,0 +1,6 @@
+1.68.3 TWIN-30, lane LSP (2026-12-10). Area v1683lsp.
+run_lsp_loose_open_scaling_guard.ps1 -> DLT.V1683lsp.LspLooseOpenScaling   (10 tests, 1:1 names). The duplicate-code control's fixture was enlarged in BOTH the runner and the twin (about 220 tokens per copy, past the 1.68 150-token default; same cause and fix as b00f70813). CPU time = TDLProcResult.CpuMs (new field, GetProcessTimes).
+HOLD run_v152_HOVERCAP.ps1: copies the 300 MB drag-lint project index (src\cli\_D-RAG\drag-lint.sqlite = a real project DB) and asserts wall-clock caps on hover / check-init over it.
+HOLD run_lsp_proxy_merge_diagnostics_guard.ps1: compiles LspStubServer.dpr with dcc64 inside the runner (needs a compiled helper exe); time is compile + engine.
+HOLD run_v153_GH18_SYMID.ps1: every comparison is tools\measure\index_db_diff.ps1 (a PowerShell tool run in a pwsh child) plus Gh18SqlHelpers.ps1; a twin needs a Delphi port of the DB diff first.
+HOLD run_control_channel_guard.ps1: ~90 checks over live named pipes (SDDL, TCP table, audit file, busy-engine arms with a 9000-routine unit); needs an interleaved live-pipe session design, engine time dominates.

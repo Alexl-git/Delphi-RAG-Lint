@@ -28,7 +28,7 @@ third-party). These have no owning project folder, so they live together:
 The library folder is set by the manifest (`outDir`). In the installed layout v2
 it is `%LOCALAPPDATA%\drag-lint\library`; a manifest with no `outDir` keeps
 them beside itself. On a development tree it is whatever folder you named
-(ours is `C:\Projects\.drag-lint`). `resolve-dbs --platform win64` prints the
+(for example `C:\drag-lint-indexes`). `resolve-dbs --platform win64` prints the
 exact path.
 
 ### Never guess a path -- ask the tool

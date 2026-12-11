@@ -28,6 +28,12 @@ type
     procedure TT4e10OrmT2ACheck(const pId: string);
   end;
 
+/// <summary>pText with pLine + CRLF inserted after its first `uses` line (U6a / U6b fixtures); pText itself when it has none.</summary>
+/// <param name="pText">Unit text; never modified.</param>
+/// <param name="pLine">Line to insert, without its line break.</param>
+/// <returns>A new string; the caller's pText keeps its buffer and length.</returns>
+function InsertAfterUses(const pText, pLine: string): string;
+
 implementation
 
 uses
@@ -132,7 +138,12 @@ end;
 function InsertAfterUses(const pText, pLine: string): string;
 begin
   var M: TMatch:= TRegEx.Match(pText, '(?m)^uses\r\n');
-  Result:= (if M.Success then pText.Insert(M.Index - 1 + M.Length, pLine + #13#10) else pText);
+  { NOT pText.Insert: TStringHelper.Insert runs System.Insert on Self, i.e. it reallocates the CALLER's buffer through
+    this const parameter and leaves the caller a dangling pointer -- the t4e10 heap corruption / LockMediumBlocks hang.
+    Result holds its own reference, so System.Insert copies before it writes. }
+  Result:= pText;
+  if M.Success then
+    System.Insert(pLine + #13#10, Result, M.Index + M.Length);
 end;
 
 procedure GenerateChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pO, pStubs: string; out pU, pUe, pR18, pR19: string);  // dl:ok data-clump@306b, too-many-parameters@483a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments

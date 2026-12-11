@@ -138,6 +138,7 @@ uses
   DLT.Area.T5as4 in 'areas\t5as4\DLT.Area.T5as4.pas',
   DLT.Area.T5as5 in 'areas\t5as5\DLT.Area.T5as5.pas',
   DLT.Area.T5cs1 in 'areas\t5cs1\DLT.Area.T5cs1.pas',
+  DLT.Area.V1683Cycle in 'areas\v1683cycle\DLT.Area.V1683Cycle.pas',
   DragLint.Plugin.FixCommand in '..\..\src\delphi-plugin\DragLint.Plugin.FixCommand.pas',
   DragLint.Plugin.ManifestPaths in '..\..\src\delphi-plugin\DragLint.Plugin.ManifestPaths.pas',
   DragLint.Plugin.ReferenceDb in '..\..\src\delphi-plugin\DragLint.Plugin.ReferenceDb.pas',
@@ -200,7 +201,9 @@ uses
   DLT.Area.T4fs16 in 'areas\T4fs16\DLT.Area.T4fs16.pas',
   DLT.Area.T4fs17 in 'areas\T4fs17\DLT.Area.T4fs17.pas',
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
-  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas';
+  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
+  DLT.Area.V1683Pipe in 'areas\v1683pipe\DLT.Area.V1683Pipe.pas',
+  DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas';
 
 const
   EXIT_FAILED = 1;

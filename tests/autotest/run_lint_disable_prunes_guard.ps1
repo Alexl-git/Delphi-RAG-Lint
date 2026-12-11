@@ -68,7 +68,7 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("unit uDup;`r`n`r`ninterface`r`n`r`nimplementation`r`n`r`n")
 for ($k = 0; $k -lt 450; $k++) {
   [void]$sb.Append("procedure P$k(var A, B: Integer; const S: string);`r`nbegin`r`n  if A > B then A := B - Length(S) else B := A + Length(S);`r`n")
-  [void]$sb.Append("  while A < B do begin Inc(A, 2); Dec(B); end;`r`n  if S = '' then Exit;`r`n  A := A * B + Ord(S[1]) - Pos('x', S);`r`n  B := (A div 3) mod 7;`r`nend;`r`n`r`n")
+  [void]$sb.Append("  while A < B do begin Inc(A, 2); Dec(B); end;`r`n  if S = '' then Exit;`r`n  A := A * B + Ord(S[1]) - Pos('x', S);`r`n  B := (A div 3) mod 7;`r`n  if (A xor B) and 1 = 0 then B := B + Length(S) * 2 else A := A - Ord(S[1]);`r`n  while B > A do begin Dec(B, 3); Inc(A); end;`r`n  A := (B shr 2) + (A shl 1) - Length(S) * 5;`r`nend;`r`n`r`n")
 }
 [void]$sb.Append("end.`r`n")
 [IO.File]::WriteAllText($dup, $sb.ToString(), [Text.ASCIIEncoding]::new())

@@ -83,7 +83,7 @@ const
   ID_UNINSTALL = 'uninstall calls ReleaseBooks before the files go';
   ID_CONTROL = 'control: without its line the castlib check fails';
 
-/// <summary>The runner's literal `Join-Path $repo "..."` paths of the pack script that check 1 looks at, sorted and unique, with the run-time ones (a $ in them, or an .exe) dropped.</summary>
+/// <summary>The runner's literal `Join-Path $repo "..."` paths of the pack script that check 1 looks at, sorted and unique, with the run-time ones (a $ in them, or an .exe) dropped, and the WWW\ ones when the local WWW repo is absent (the runner skips them, named).</summary>
 function PackPaths: TArray<string>;
 begin
   Result:= nil;
@@ -95,7 +95,8 @@ begin
     for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(TDLPaths.Repo(PACK_REL)), 'Join-Path\s+\$repo\s+"([^"]+)"') do
       Names.Add(M.Groups[1].Value);
     for var P: string in Names do
-      if not ContainsStr(P, '$') and not P.EndsWith('.exe', True) then
+      if not ContainsStr(P, '$') and not P.EndsWith('.exe', True)
+        and not (P.StartsWith('WWW\', True) and not TDirectory.Exists(TDLPaths.Repo('WWW'))) then
         Result:= Result + [P];
   finally
     Names.Free;

@@ -251,7 +251,7 @@ type
     class function Guard(const pDb: string): string;
     /// <summary>Copies pSource (and its -wal when present) into pDestDir, one copy at a time per Windows session (named mutex).</summary>
     /// <param name="pSource">The DB to copy; only READ (opened shared, never by an engine).</param>
-    /// <param name="pDestDir">A scratch folder of the caller (a TC4Fx / TDLTemp test dir); it owns and deletes the copy.</param>
+    /// <param name="pDestDir">A scratch folder of the caller (a TC4Fx / TDLTemp test dir); created when missing (1.68.3: a fresh P('realcopy') made the copy raise "path not found"); it owns and deletes the copy.</param>
     /// <returns>The path of the copy, or '' when pSource does not exist (the runners' SKIP).</returns>
     /// <exception cref="EInOutError">The destination is a real index location or the disk has less free space than 2x the source + 1 GB.</exception>
     class function ScratchCopy(const pSource, pDestDir: string): string;
@@ -788,6 +788,7 @@ begin
   if not TFile.Exists(pSource) then Exit('');
   Result:= TPath.Combine(pDestDir, TPath.GetFileName(pSource));
   if IsReal(Result) then raise EInOutError.CreateFmt('DTEST4F: scratch copy target is a real index location: %s', [Result]);
+  TDirectory.CreateDirectory(pDestDir);
   var Size: Int64:= TFile.GetSize(pSource);
   if GetDiskFreeSpaceEx(PChar(IncludeTrailingPathDelimiter(pDestDir)), FreeAvail, Total, @FreeAll) and
     (FreeAvail < 2 * Size + ONE_GB) then
