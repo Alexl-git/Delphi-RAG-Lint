@@ -127,6 +127,21 @@ const
   FR_LB_READ = 42;
   FR_LA_READ = 44;
   W25_CAST_REFS = 4;
+  FR_A_SIZE = 36;      // fixture line numbers (FrSame.pas / uHc.pas / CwUse.pas), as the prep runners pin them
+  FR_GETA_SIZE = 37;
+  FR_LN_SIZE = 39;
+  FR_WITH_SIZE = 41;
+  FR_LB_SIZE = 43;
+  FR_LA_SIZE = 45;
+  HC_SHAPE_A = 28;
+  HC_SHAPE_B = 29;
+  HC_PINT = 30;
+  HC_OTHER = 31;
+  HC_LOCAL = 32;
+  W25_OWN_A = 27;
+  W25_OWN_B = 28;
+  W25_LIB_A = 29;
+  W25_LIB_B = 30;
   PV_REFS = 6;
 
 function IndexFolder(pFx: TC4Fx): Integer;
@@ -173,22 +188,22 @@ end;
 
 procedure TDLV169ResAFactsRef3Test.FR_P_Controls;
 begin
-  Assert.AreEqual('FrSame.TAlpha.Size', SizeSym(36), 'P1 pBox.A.Size');
-  Assert.AreEqual('FrSame.TAlpha.Size', SizeSym(37), 'P2 pBox.GetA.Size');
-  Assert.AreEqual('FrSame.TBeta.Size', SizeSym(39), 'P3 LN.Size');
-  Assert.AreEqual('FrSame.TBeta.Size', SizeSym(41), 'P4 with pBox.B Size');
+  Assert.AreEqual('FrSame.TAlpha.Size', SizeSym(FR_A_SIZE), 'P1 pBox.A.Size');
+  Assert.AreEqual('FrSame.TAlpha.Size', SizeSym(FR_GETA_SIZE), 'P2 pBox.GetA.Size');
+  Assert.AreEqual('FrSame.TBeta.Size', SizeSym(FR_LN_SIZE), 'P3 LN.Size');
+  Assert.AreEqual('FrSame.TBeta.Size', SizeSym(FR_WITH_SIZE), 'P4 with pBox.B Size');
   Assert.AreEqual('FrSame.TBeta/inline', ReadTypes(FR_LN_READ + 1, 'LN'), 'P5 LN read ref_types');
 end;
 
 procedure TDLV169ResAFactsRef3Test.FR_X1_FieldChain;
 begin
-  Assert.AreEqual('FrSame.TBeta.Size', SizeSym(43), 'X1 LB.Size');
+  Assert.AreEqual('FrSame.TBeta.Size', SizeSym(FR_LB_SIZE), 'X1 LB.Size');
   Assert.AreEqual('FrSame.TBeta/inline', ReadTypes(FR_LB_READ + 1, 'LB'), 'X3 LB read ref_types');
 end;
 
 procedure TDLV169ResAFactsRef3Test.FR_X2_ParenlessMethodChain;
 begin
-  Assert.AreEqual('FrSame.TAlpha.Size', SizeSym(45), 'X2 LA.Size');
+  Assert.AreEqual('FrSame.TAlpha.Size', SizeSym(FR_LA_SIZE), 'X2 LA.Size');
   Assert.AreEqual('FrSame.TAlpha/inline', ReadTypes(FR_LA_READ + 1, 'LA'), 'X4 LA read ref_types');
 end;
 
@@ -233,26 +248,26 @@ end;
 
 procedure TDLV169ResAHardcastTest.HC_P_Controls;
 begin
-  Assert.AreEqual('uHc.TShape', Cell(28, 'TShape', 'cast'), 'P1 ' + Show(28, 'TShape'));
-  Assert.AreEqual('uHcTypes.TOther', Cell(31, 'TOther', 'cast'), 'P2 ' + Show(31, 'TOther'));
-  Assert.AreEqual('uHc.Use.TLocal', Cell(32, 'TLocal', 'tgt'), 'P3 ' + Show(32, 'TLocal'));
+  Assert.AreEqual('uHc.TShape', Cell(HC_SHAPE_A, 'TShape', 'cast'), 'P1 ' + Show(HC_SHAPE_A, 'TShape'));
+  Assert.AreEqual('uHcTypes.TOther', Cell(HC_OTHER, 'TOther', 'cast'), 'P2 ' + Show(HC_OTHER, 'TOther'));
+  Assert.AreEqual('uHc.Use.TLocal', Cell(HC_LOCAL, 'TLocal', 'tgt'), 'P3 ' + Show(HC_LOCAL, 'TLocal'));
   Assert.AreEqual(0, FRefs.CountWhere(['edges', '1']), 'P4 no call_edges row for a cast ref');
 end;
 
 procedure TDLV169ResAHardcastTest.HC_X1_UnitLevelClass;
 begin
-  Assert.AreEqual('uHc.TShape', Cell(28, 'TShape', 'tgt'), 'X1 ' + Show(28, 'TShape'));
-  Assert.AreEqual('uHc.TShape', Cell(29, 'TShape', 'tgt'), 'X2 ' + Show(29, 'TShape'));
+  Assert.AreEqual('uHc.TShape', Cell(HC_SHAPE_A, 'TShape', 'tgt'), 'X1 ' + Show(HC_SHAPE_A, 'TShape'));
+  Assert.AreEqual('uHc.TShape', Cell(HC_SHAPE_B, 'TShape', 'tgt'), 'X2 ' + Show(HC_SHAPE_B, 'TShape'));
 end;
 
 procedure TDLV169ResAHardcastTest.HC_X3_PointerType;
 begin
-  Assert.AreEqual('uHc.PInt', Cell(30, 'PInt', 'tgt'), 'X3 ' + Show(30, 'PInt'));
+  Assert.AreEqual('uHc.PInt', Cell(HC_PINT, 'PInt', 'tgt'), 'X3 ' + Show(HC_PINT, 'PInt'));
 end;
 
 procedure TDLV169ResAHardcastTest.HC_X4_ImportedType;
 begin
-  Assert.AreEqual('uHcTypes.TOther', Cell(31, 'TOther', 'tgt'), 'X4 ' + Show(31, 'TOther'));
+  Assert.AreEqual('uHcTypes.TOther', Cell(HC_OTHER, 'TOther', 'tgt'), 'X4 ' + Show(HC_OTHER, 'TOther'));
 end;
 
 { TDLV169ResAW25Test }
@@ -285,14 +300,14 @@ procedure TDLV169ResAW25Test.W25_P_Controls;
 begin
   Assert.AreEqual(0, FRc, 'index exit codes');
   Assert.AreEqual(W25_CAST_REFS, FRefs.Count, 'cast call refs in CastAll');
-  Assert.AreEqual('CwUse.TOwnCast', CastAt(27), 'P1 TOwnCast(pOwn)');
-  Assert.AreEqual('CwUse.TOwnCast', CastAt(28), 'P2 TOwnCast(pH.Own)');
+  Assert.AreEqual('CwUse.TOwnCast', CastAt(W25_OWN_A), 'P1 TOwnCast(pOwn)');
+  Assert.AreEqual('CwUse.TOwnCast', CastAt(W25_OWN_B), 'P2 TOwnCast(pH.Own)');
 end;
 
 procedure TDLV169ResAW25Test.W25_X_LibraryCast;
 begin
-  Assert.AreEqual('LibCast.TLibCast', CastAt(29), 'X1 TLibCast(pLib)');
-  Assert.AreEqual('LibCast.TLibCast', CastAt(30), 'X2 TLibCast(pH.Lib)');
+  Assert.AreEqual('LibCast.TLibCast', CastAt(W25_LIB_A), 'X1 TLibCast(pLib)');
+  Assert.AreEqual('LibCast.TLibCast', CastAt(W25_LIB_B), 'X2 TLibCast(pH.Lib)');
 end;
 
 { TDLV169ResAProcVarTest }

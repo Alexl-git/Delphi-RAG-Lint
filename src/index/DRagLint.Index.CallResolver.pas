@@ -11462,7 +11462,10 @@ begin
   if EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
   if WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) <> wvNone then Exit;
   var TypeId: Int64:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
-  if (TypeId > 0) and (SymbolById(TypeId).Kind in UNIT_CAST_KINDS) then Result:= TypeId;
+  if TypeId <= 0 then Exit;
+  var TypeSym: TSymbol:= SymbolById(TypeId);
+  { Another routine's local type is out of scope here (LocalCastTypeAt owns the in-scope ones). }
+  if (TypeSym.Kind in UNIT_CAST_KINDS) and (SymbolById(TypeSym.ParentId).Kind not in METHOD_KINDS) then Result:= TypeId;
 end;
 
 { 2026-09-23 (resolver 1.8.0-alpha) -- ENG-16's rung 4b and D13's write pass.
@@ -12919,9 +12922,12 @@ begin
   if Result = '' then
   begin
     var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
-    { 1.69 EXT169-RES-A (FACTS-REF-3): any declared result, not only a collection (RECV2's slice) --
-      `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var. }
-    if (Text <> '') and TypeTextSameAt(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) then
+    { 1.69 EXT169-RES-A (FACTS-REF-3): a declared result naming a PROJECT type, not only a collection (RECV2's
+      slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
+      A library result by name (`F(..): TObject`) stays declined: no member of it is decidable here. }
+    if (Text <> '') and TypeTextSameAt(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
+       and ((ResolveTypeNameToSymbol(Text, ADecl.FileId) > 0)
+            or (CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '')) then
       Result:= Text;
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
