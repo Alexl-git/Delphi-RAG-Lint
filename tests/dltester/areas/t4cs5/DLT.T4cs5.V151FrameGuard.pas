@@ -1,6 +1,6 @@
 unit DLT.T4cs5.V151FrameGuard;
 
-/// <summary>Twin of run_v151_frame_guard.ps1 (wave v151 lane FRAME): pins the rule-catalog counts of `rules --json` (total 603, fixable 160, default-on 473 at 1.67 DECIDE, no duplicate rule id), that all 33 scaffold units of the v151 lanes exist and are listed in BOTH drag-lint.dpr and drag-lint.dproj, and the hooks in the sources: the provider rows at the end of BuiltinRegistry, the OFF list as one function, TV151Dispatch.CheckFile twice and CheckProject once in DRagLint.CLI.pas, each gated by `if TV151Dispatch.Wants(` or `if V151Wanted` within 16 lines above, and V151Wanted derived from the dispatch's own id list.</summary>
+/// <summary>Twin of run_v151_frame_guard.ps1 (wave v151 lane FRAME): pins the rule-catalog counts of `rules --json` (total / fixable / default-on from DLT.RuleCounts, 607 / 161 / 474 at 1.68.1, no duplicate rule id), that all 33 scaffold units of the v151 lanes exist and are listed in BOTH drag-lint.dpr and drag-lint.dproj, and the hooks in the sources: the provider rows at the end of BuiltinRegistry, the OFF list as one function, TV151Dispatch.CheckFile twice and CheckProject once in DRagLint.CLI.pas, each gated by `if TV151Dispatch.Wants(` or `if V151Wanted` within 16 lines above, and V151Wanted derived from the dispatch's own id list.</summary>
 /// <remarks>11 runner checks -> 11 tests, 1:1. The expected counts are the runner's parameter defaults and move with it (a rule lane that adds rules re-pins both). Reads the sources of the repo tree the twin runs from (TDLPaths.RepoRoot), runs the engine once with that tree as working folder. Category t4cs5.</remarks>
 
 interface
@@ -39,14 +39,15 @@ uses
   System.Math,
   DLT.Process,
   DLT.Paths,
+  DLT.RuleCounts,
   DLT.T4cs5.Common;
 
 const
-  EXPECT_TOTAL = 603;
-  EXPECT_FIXABLE = 160;
-  EXPECT_ON = 473;
+  EXPECT_TOTAL = RULES_EXPECT_TOTAL; // one place: common\DLT.RuleCounts.pas
+  EXPECT_FIXABLE = RULES_EXPECT_FIXABLE;
+  EXPECT_ON = RULES_EXPECT_ON;
   LANES: array[0..14] of string = ('APP', 'CMP', 'DFMA', 'DFMB', 'DS', 'EXC', 'MEM', 'OO', 'RTLCOLL', 'RTLSTR', 'STY', 'THRA', 'THRB', 'TXT', 'TYP');
-  IDS: array[0..10] of string = ('rules total = 603', 'rules fixable = 160', 'rules default-on = 473', 'no duplicate rule id in the catalog',
+  IDS: array[0..10] of string = ('rules total = ExpectTotal', 'rules fixable = ExpectFixable', 'rules default-on = ExpectOn', 'no duplicate rule id in the catalog',
     'all 33 scaffold units exist and are in dpr + dproj', 'BuiltinRegistry appends the provider rows', 'OFF list is one function over core + provider rows',
     'CLI calls TV151Dispatch.CheckFile twice (lint, lint-all loop)', 'CLI calls TV151Dispatch.CheckProject once (lint-all)',
     'every v151 call is gated by TV151Dispatch.Wants or V151Wanted', 'V151Wanted is derived from TV151Dispatch.RuleIds');

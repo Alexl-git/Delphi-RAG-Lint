@@ -32,4 +32,30 @@ begin
   end;
 end;
 
+procedure ScanLines(const APath: string; var ACount: Integer);
+var
+  SL : TStringList;
+  I  : Integer;
+  Up : Integer;
+begin
+  SL:= TStringList.Create;
+  try
+    SL.LoadFromFile(APath);
+    ACount:= 0;
+    Up:= 0;
+    for I:= 0 to SL.Count - 1 do
+    begin
+      if Trim(SL[I]) = '' then Continue;
+      if StartsText('//', Trim(SL[I])) then Inc(Up);
+      if Length(SL[I]) > 120 then Inc(ACount, 3) else Inc(ACount);
+      if Up > ACount then ACount:= Up;
+    end;
+    if ACount > 200 then Writeln('long: ', ACount)
+    else if ACount > 20 then Writeln('mid: ', ACount)
+    else Writeln('short: ', ACount);
+  finally
+    SL.Free;
+  end;
+end;
+
 end.

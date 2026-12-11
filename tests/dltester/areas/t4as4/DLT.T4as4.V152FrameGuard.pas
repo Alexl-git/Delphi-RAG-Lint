@@ -1,7 +1,7 @@
 unit DLT.T4as4.V152FrameGuard;
 
 /// <summary>Twin of run_v152_frame_guard.ps1: the rule catalog counts (total / fixable / default-on, no duplicate id), every v152 scaffold unit exists and is in the dpr and dproj, every lane is a BuildLanes row of V151.Dispatch, RegisterProviderRules has one caller, the CLI dispatch lines, the ParseArgs flags and the Lint.Config keys are present.</summary>
-/// <remarks>Same 26 checks as the runner (its dynamic check names are fixed here): one spawned `rules --json --rules-dir`, the rest reads of the repo sources. The expected counts are the runner's defaults (603 / 160 / 473); a rule added without bumping them fails here exactly as it fails there. Category t4as4.</remarks>
+/// <remarks>Same 26 checks as the runner (its dynamic check names are fixed here): one spawned `rules --json --rules-dir`, the rest reads of the repo sources. The expected counts live in DLT.RuleCounts (one place for every frame guard; 1.68.1: 607 / 161 / 474); a rule added without bumping them fails here exactly as it fails there. Category t4as4.</remarks>
 
 interface
 
@@ -37,6 +37,7 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.RuleCounts,
   DLT.T4as1.Common,
   DLT.T4as3.Common;
 
@@ -49,9 +50,9 @@ const
     ('Args.Command = ''repo''', 'RunRepoVerb('),
     ('Args.Command = ''explain''', 'RunExplain('),
     ('(Args.Command = ''rules'') and MatchText(Args.SubCommand, [''disable'', ''enable''])', 'RunRuleScope('));
-  EXPECT_TOTAL = 603;
-  EXPECT_FIXABLE = 160;
-  EXPECT_ON = 473; // 1.67 DECIDE 3b411942e: public-writable-field OFF (474->473); verified with the 1.67 engine: rules --json default_enabled = 473
+  EXPECT_TOTAL = RULES_EXPECT_TOTAL; // one place: common\DLT.RuleCounts.pas
+  EXPECT_FIXABLE = RULES_EXPECT_FIXABLE;
+  EXPECT_ON = RULES_EXPECT_ON;
 
 function Src(const pRel: string): string;
 begin

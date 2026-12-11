@@ -28,6 +28,7 @@ uses
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,
   DLT.Paths in 'common\DLT.Paths.pas',
+  DLT.RuleCounts in 'common\DLT.RuleCounts.pas',
   DLT.Engine in 'common\DLT.Engine.pas',
   DLT.Process in 'common\DLT.Process.pas',
   DLT.WorkDir in 'common\DLT.WorkDir.pas',
