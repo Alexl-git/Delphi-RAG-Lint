@@ -147,13 +147,14 @@ begin
     2026-10-16: 10 -> 11. confusable-identifier joined the naming bucket in
     40fd41b2; ce007d31 re-pinned the docrules count but missed this one.
     Verified against the live catalog (rules --json): the delta is that id.
+    2026-12-07: 14 -> 16 (1.66/1.67 naming rules; as the dpr runner: verified 16; this twin and the dpr link the same checkers).
     2026-11-04: 13 -> 14. identifier-case-mismatch joined the bucket (1.42 lane ruleset);
     verified the same way: rules --json lists 14, the delta is that id. }
-  Check('summary naming count = 14', NamingCount = 14);  // dl:ok magic-literal@bbac -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('summary naming count = 16', NamingCount = 16);  // dl:ok magic-literal@bbac -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   { category filter returns only that category }
   Cat:= TRuleCatalog.BuildCatalog(RulesDir, 'naming');
-  Check('category filter naming -> 14 rules', Length(Cat) = 14);  // dl:ok magic-literal@aeea -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('category filter naming -> 16 rules', Length(Cat) = 16);  // dl:ok magic-literal@aeea -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   for Info in Cat do
     if Info.Category <> 'naming' then
     begin
@@ -416,8 +417,8 @@ initialization
     'too-many-parameters still builtin after merge',
     'summary total matches length',
     'summary categories >= 8',
-    'summary naming count = 14',
-    'category filter naming -> 14 rules',
+    'summary naming count = 16',
+    'category filter naming -> 16 rules',
     'every category is a canonical bucket',
     'token 13 -> 37',
     'token 37 -> 37',
