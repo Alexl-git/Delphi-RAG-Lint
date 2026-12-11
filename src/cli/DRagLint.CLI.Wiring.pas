@@ -144,7 +144,7 @@ function DoSurface(const AArgs: TArgs): Integer;
 implementation
 
 uses
-  DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Query.Implementors,
+  DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Query.Implementors, DRagLint.CLI.GraphRender,
   DRagLint.Query.CrossImpact, DRagLint.Core.OutputEncoding, System.SysUtils, System.IOUtils,
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
@@ -271,6 +271,7 @@ const
 begin
   var Fmt:= if AArgs.AsJson then 'json' else LowerCase(AArgs.Format);
   if Fmt = '' then Fmt:= 'text';
+  if AArgs.RenderDir <> '' then Fmt:= 'dot'; { 1.69 SHOW-GRAPH: --render draws the dot }
   var IsJson:= Fmt = 'json';
   var Target:= if AArgs.Target <> '' then AArgs.Target else AArgs.QName;
   if (Target = '') or not MatchText(Fmt, ['text', 'json', 'dot', 'mermaid']) or (AArgs.IfrMaxSites < 0) then
@@ -321,14 +322,15 @@ begin
   else
     OutText:= if Fmt = 'text' then ImplementorsReportToText(Report)
       else ImplementorsReportToChart(Report, Fmt = 'mermaid');
-  if AArgs.Output <> '' then
+  Result:= 0;
+  if AArgs.RenderDir <> '' then Result:= RenderGraphBundle(OutText, AArgs.RenderDir, 'Interface Implementors ' + Target)
+  else if AArgs.Output <> '' then
   begin
     WriteOutputFile(AArgs.Output, OutText); { C16: follows --output-encoding, never a BOM (was TFile.WriteAllText UTF8 + BOM) }
     if not IsJson then Writeln('Wrote ', AArgs.Output);
   end
   else if IsJson then Writeln(OutText)
   else Write(OutText);
-  Result:= 0;
 end;
 function DoImpactAllProjects(const AArgs: TArgs): Integer;
 var

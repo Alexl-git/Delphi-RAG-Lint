@@ -674,6 +674,8 @@
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Profile.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Deps.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RCallTree.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.DotGraph.pas"/>
+        <DCCReference Include="DRagLint.CLI.GraphRender.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CyclePlan.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CycleHub.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CycleHubSurface.pas"/>

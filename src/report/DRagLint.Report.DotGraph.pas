@@ -1,0 +1,407 @@
+unit DRagLint.Report.DotGraph;
+
+{ drag-lint 1.69 (lane SHOW-GRAPH) -- the ONE Graphviz DOT writer of the graph-shaped report verbs (butterfly,
+  reverse-calltree, implementors, graph, cycles). Owner 2026-12-11, seen on the InsertChild butterfly sample:
+  (1) parallel edges (two call sites) are merged into ONE edge labelled "x2"; (2) a node is labelled with its short
+  name (Class.Method) and its unit on a second line, the full name is the tooltip; (3) nodes are coloured by unit with
+  a legend, and the root node is highlighted. The rules live here, not in the IDE plugin, so every verb and every
+  viewer draws the same picture. The node ID stays the full qualified name, so a viewer can re-root on a click.
+
+  Pure: no store, no file system. The caller resolves units (TDotUnitOf) and feeds nodes and edges; Render is
+  deterministic (insertion order everywhere, no hash-order output). }
+
+interface
+
+uses
+  System.SysUtils,
+  System.Generics.Collections,
+  DRagLint.Report.RCallTree;
+
+type
+  /// <summary>Maps a node ID (a qualified name) to the unit that declares it; '' when unknown.</summary>
+  TDotUnitOf = reference to function(const pId: string): string;
+
+  /// <summary>A directed graph that renders as Graphviz DOT with the shared drag-lint report style.</summary>
+  /// <remarks>
+  /// <para>Edges: AddEdge called again for the same (from, to) pair never adds a second arrow. The pair counts its
+  /// DISTINCT non-empty sites (a call site such as "Unit:120"); a count of two or more is drawn as the label "xN".
+  /// Without sites the pair counts once (a tree that reaches the same edge twice is not two call sites).
+  /// AddWeightedEdge sets an explicit count instead (graph's reference counts).</para>
+  /// <para>Colours: one fill per unit in order of first appearance, from a fixed 12-colour palette (wraps); a node
+  /// without a unit gets the neutral fill. The legend (one swatch per unit) is drawn when two or more units are
+  /// present. The root keeps its unit colour and gets a thick dark-red border.</para>
+  /// <para>Highlighted edges (cycles: the edge the fix breaks) are red and bold; the flag is sticky.</para>
+  /// <para>Not thread-safe. Owns its lists; no reference to the caller's data is kept.</para>
+  /// </remarks>
+  TDotGraph = class
+  strict private
+    type
+      TDotNode = record
+        Id: string;
+        UnitName: string;
+        Caption: string;
+      end;
+      TDotEdge = record
+        FromId: string;
+        ToId: string;
+        Text: string;
+        Weight: Integer;
+        Highlight: Boolean;
+      end;
+      TDotCluster = record
+        Caption: string;
+        Ids: TArray<string>;
+      end;
+    var
+      FName: string;
+      FRankDir: string;
+      FRootId: string;
+      FUnitOf: TDotUnitOf;
+      FNodes: TList<TDotNode>;
+      FNodeIndex: TDictionary<string, Integer>;
+      FEdges: TList<TDotEdge>;
+      FEdgeIndex: TDictionary<string, Integer>;
+      FSites: TDictionary<string, Boolean>;
+      FUnits: TList<string>;
+      FClusters: TList<TDotCluster>;
+    function EnsureNode(const pId: string): Integer;
+    function EnsureEdge(const pFrom, pTo: string): Integer;
+    function UnitColour(const pUnit: string): string;
+    procedure AddTree(const pNode: TRCallNode; pCalleeTree: Boolean);
+  public
+    /// <summary>Creates an empty graph.</summary>
+    /// <param name="pName">The DOT graph name (an identifier, e.g. DragLintButterfly).</param>
+    /// <param name="pRankDir">The Graphviz rankdir (LR, TB, ...).</param>
+    constructor Create(const pName: string; const pRankDir: string = 'LR');
+    /// <summary>Frees the lists.</summary>
+    destructor Destroy; override;
+    /// <summary>Adds a node, or completes an existing one.</summary>
+    /// <param name="pId">The node ID: the qualified name (unit name for a unit graph).</param>
+    /// <param name="pUnit">The declaring unit; '' = ask UnitOf when set, else none. The first non-empty unit wins.</param>
+    /// <param name="pCaption">An explicit first label line; '' = DotShortLabel of the ID.</param>
+    procedure AddNode(const pId: string; const pUnit: string = ''; const pCaption: string = '');
+    /// <summary>Marks the root node (adds it when missing). The root is drawn first and highlighted.</summary>
+    /// <param name="pId">The root node ID.</param>
+    procedure SetRoot(const pId: string);
+    /// <summary>Adds the edge pFrom -> pTo, or counts one more distinct site on it.</summary>
+    /// <param name="pFrom">The source node ID (added when missing).</param>
+    /// <param name="pTo">The target node ID (added when missing).</param>
+    /// <param name="pSite">The call site ("Unit:line"); '' = no site information.</param>
+    /// <param name="pText">A fixed edge text (implementors: "implements"); shown before the "xN" count.</param>
+    /// <param name="pHighlight">True = draw this edge red and bold (sticky).</param>
+    procedure AddEdge(const pFrom, pTo: string; const pSite: string = ''; const pText: string = '';
+      pHighlight: Boolean = False);
+    /// <summary>Adds the edge pFrom -> pTo with an explicit count (replaces the site count).</summary>
+    /// <param name="pFrom">The source node ID.</param>
+    /// <param name="pTo">The target node ID.</param>
+    /// <param name="pWeight">The count; drawn as "xN" when two or more, and as the Graphviz weight.</param>
+    procedure AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer);
+    /// <summary>Adds every edge of a call tree (RCallTree): caller -> callee, sites counted per edge.</summary>
+    /// <param name="pRoot">The tree root; it becomes the graph root when none is set.</param>
+    /// <param name="pCalleeTree">True for a forward (callees) tree: the arrow runs parent -> child; False for a
+    /// callers tree: child -> parent.</param>
+    procedure AddCallTree(const pRoot: TRCallNode; pCalleeTree: Boolean);
+    /// <summary>Groups nodes into a labelled ring (subgraph cluster), e.g. one strongly connected uses cycle.</summary>
+    /// <param name="pCaption">The cluster label.</param>
+    /// <param name="pIds">The member node IDs (added when missing).</param>
+    procedure AddCluster(const pCaption: string; const pIds: TArray<string>);
+    /// <summary>The DOT text: header comment, graph defaults, nodes, clusters, edges, legend.</summary>
+    /// <returns>The whole document, LF-free CRLF lines (sLineBreak).</returns>
+    function Render: string;
+    /// <summary>The number of distinct (from, to) edges.</summary>
+    /// <returns>The edge count after merging.</returns>
+    function EdgeCount: Integer;
+    /// <summary>Resolves the unit of a node added without one (the CLI passes a store lookup).</summary>
+    property UnitOf: TDotUnitOf read FUnitOf write FUnitOf;
+  end;
+
+/// <summary>Quotes a DOT ID or string: wraps it in double quotes, escapes backslash and double quote.</summary>
+/// <param name="pText">Any text.</param>
+/// <returns>The quoted DOT string.</returns>
+function DotQuote(const pText: string): string;
+
+/// <summary>The first label line of a node: the qualified name without its unit prefix.</summary>
+/// <param name="pId">The qualified name (DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild).</param>
+/// <param name="pUnit">Its unit (DRagLint.FieldRepo.DfmWrite); '' = none.</param>
+/// <returns>TDfmDocument.InsertChild; the ID unchanged when the unit is empty or not its prefix.</returns>
+function DotShortLabel(const pId, pUnit: string): string;
+
+implementation
+
+const
+  /// <summary>Fill of a node without a unit.</summary>
+  NEUTRAL_FILL = '#eeeeff';
+  /// <summary>Border of the root node.</summary>
+  ROOT_PEN = '#8b0000';
+  /// <summary>Colour of a highlighted edge.</summary>
+  HIGHLIGHT_INK = '#d62728';
+  /// <summary>The unit palette (ColorBrewer Set3: light fills, black text stays readable).</summary>
+  UNIT_PALETTE: array[0..11] of string = ('#8dd3c7', '#ffffb3', '#bebada', '#fb8072', '#80b1d3', '#fdb462',
+    '#b3de69', '#fccde5', '#d9d9d9', '#bc80bd', '#ccebc5', '#ffed6f');
+  /// <summary>A legend is drawn from this many distinct units on.</summary>
+  LEGEND_MIN_UNITS = 2;
+  /// <summary>A merged edge shows its count from this many on.</summary>
+  COUNT_LABEL_MIN = 2;
+  /// <summary>Separates the two IDs of an edge key (cannot occur in a Pascal name).</summary>
+  KEY_SEP = #1;
+  /// <summary>The DOT line-break escape inside a label.</summary>
+  DOT_NEWLINE = '\n';
+
+/// <summary>Escapes backslash and double quote for a DOT string body (no quotes added).</summary>
+function DotEscape(const pText: string): string;
+begin
+  Result:= pText.Replace('\', '\\').Replace('"', '\"');
+end;
+
+function DotQuote(const pText: string): string;
+begin
+  Result:= '"' + DotEscape(pText) + '"';
+end;
+
+function DotShortLabel(const pId, pUnit: string): string;
+begin
+  Result:= pId;
+  if (pUnit <> '') and (Length(pId) > Length(pUnit) + 1) and pId.StartsWith(pUnit + '.', True) then
+    Result:= pId.Substring(Length(pUnit) + 1);
+end;
+
+{ TDotGraph }
+
+constructor TDotGraph.Create(const pName: string; const pRankDir: string);
+begin
+  inherited Create;
+  FName:= pName;
+  FRankDir:= pRankDir;
+  FNodes:= TList<TDotNode>.Create;
+  FNodeIndex:= TDictionary<string, Integer>.Create;
+  FEdges:= TList<TDotEdge>.Create;
+  FEdgeIndex:= TDictionary<string, Integer>.Create;
+  FSites:= TDictionary<string, Boolean>.Create;
+  FUnits:= TList<string>.Create;
+  FClusters:= TList<TDotCluster>.Create;
+end;
+
+destructor TDotGraph.Destroy;
+begin
+  FClusters.Free;
+  FUnits.Free;
+  FSites.Free;
+  FEdgeIndex.Free;
+  FEdges.Free;
+  FNodeIndex.Free;
+  FNodes.Free;
+  inherited;
+end;
+
+function TDotGraph.EnsureNode(const pId: string): Integer;
+var
+  N: TDotNode;
+begin
+  if FNodeIndex.TryGetValue(pId, Result) then Exit;
+  N:= Default(TDotNode);
+  N.Id:= pId;
+  Result:= FNodes.Add(N);
+  FNodeIndex.Add(pId, Result);
+end;
+
+procedure TDotGraph.AddNode(const pId, pUnit, pCaption: string);
+var
+  Ix: Integer;
+  N: TDotNode;
+  U: string;
+begin
+  Ix:= EnsureNode(pId);
+  N:= FNodes[Ix];
+  if N.UnitName = '' then
+  begin
+    U:= pUnit;
+    if (U = '') and Assigned(FUnitOf) then U:= FUnitOf(pId);
+    N.UnitName:= U;
+  end;
+  if (N.Caption = '') and (pCaption <> '') then N.Caption:= pCaption;
+  FNodes[Ix]:= N;
+  if (N.UnitName <> '') and not FUnits.Contains(N.UnitName) then FUnits.Add(N.UnitName);
+end;
+
+procedure TDotGraph.SetRoot(const pId: string);
+begin
+  AddNode(pId);
+  FRootId:= pId;
+end;
+
+function TDotGraph.EnsureEdge(const pFrom, pTo: string): Integer;
+var
+  E: TDotEdge;
+  Key: string;
+begin
+  AddNode(pFrom);
+  AddNode(pTo);
+  Key:= pFrom + KEY_SEP + pTo;
+  if FEdgeIndex.TryGetValue(Key, Result) then Exit;
+  E:= Default(TDotEdge);
+  E.FromId:= pFrom;
+  E.ToId:= pTo;
+  Result:= FEdges.Add(E);
+  FEdgeIndex.Add(Key, Result);
+end;
+
+procedure TDotGraph.AddEdge(const pFrom, pTo, pSite, pText: string; pHighlight: Boolean);
+var
+  Ix: Integer;
+  E: TDotEdge;
+  SiteKey: string;
+begin
+  Ix:= EnsureEdge(pFrom, pTo);
+  E:= FEdges[Ix];
+  if pSite <> '' then
+  begin
+    SiteKey:= pFrom + KEY_SEP + pTo + KEY_SEP + pSite;
+    if not FSites.ContainsKey(SiteKey) then
+    begin
+      FSites.Add(SiteKey, True);
+      Inc(E.Weight);
+    end;
+  end;
+  if E.Weight = 0 then E.Weight:= 1;  { a pair without sites counts once }
+  if (E.Text = '') and (pText <> '') then E.Text:= pText;
+  E.Highlight:= E.Highlight or pHighlight;
+  FEdges[Ix]:= E;
+end;
+
+procedure TDotGraph.AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer);
+var
+  Ix: Integer;
+  E: TDotEdge;
+begin
+  Ix:= EnsureEdge(pFrom, pTo);
+  E:= FEdges[Ix];
+  E.Weight:= if pWeight < 1 then 1 else pWeight;
+  FEdges[Ix]:= E;
+end;
+
+procedure TDotGraph.AddTree(const pNode: TRCallNode; pCalleeTree: Boolean);
+var
+  Kid: TRCallNode;
+begin
+  for Kid in pNode.Callers do
+  begin
+    if pCalleeTree then AddEdge(pNode.QName, Kid.QName, Kid.Site)
+    else AddEdge(Kid.QName, pNode.QName, Kid.Site);
+    if not Kid.Cycle then AddTree(Kid, pCalleeTree);
+  end;
+end;
+
+procedure TDotGraph.AddCallTree(const pRoot: TRCallNode; pCalleeTree: Boolean);
+begin
+  if FRootId = '' then SetRoot(pRoot.QName) else AddNode(pRoot.QName);
+  AddTree(pRoot, pCalleeTree);
+end;
+
+procedure TDotGraph.AddCluster(const pCaption: string; const pIds: TArray<string>);
+var
+  C: TDotCluster;
+  Id: string;
+begin
+  for Id in pIds do AddNode(Id);
+  C.Caption:= pCaption;
+  C.Ids:= Copy(pIds);
+  FClusters.Add(C);
+end;
+
+function TDotGraph.UnitColour(const pUnit: string): string;
+var
+  Ix: Integer;
+begin
+  Ix:= FUnits.IndexOf(pUnit);
+  Result:= if Ix < 0 then NEUTRAL_FILL else UNIT_PALETTE[Ix mod Length(UNIT_PALETTE)];
+end;
+
+function TDotGraph.EdgeCount: Integer;
+begin
+  Result:= FEdges.Count;
+end;
+
+function TDotGraph.Render: string;
+var
+  Sb: TStringBuilder;
+
+  procedure EmitNode(const pNode: TDotNode);
+  var
+    Caption, Lbl, Attrs: string;
+  begin
+    Caption:= if pNode.Caption <> '' then pNode.Caption else DotShortLabel(pNode.Id, pNode.UnitName);
+    { escape each line, then join with the DOT line break, so the \n is not escaped itself }
+    Lbl:= DotEscape(Caption);
+    if (pNode.UnitName <> '') and not SameText(Caption, pNode.UnitName) then
+      Lbl:= Lbl + DOT_NEWLINE + DotEscape(pNode.UnitName);
+    Lbl:= '"' + Lbl + '"';
+    Attrs:= Format('label=%s, tooltip=%s, fillcolor="%s"', [Lbl, DotQuote(pNode.Id), UnitColour(pNode.UnitName)]);
+    if pNode.Id = FRootId then Attrs:= Attrs + Format(', color="%s", penwidth=3, style="rounded,filled,bold"', [ROOT_PEN]);
+    Sb.Append('  ').Append(DotQuote(pNode.Id)).Append(' [').Append(Attrs).AppendLine('];');
+  end;
+
+  procedure EmitEdge(const pEdge: TDotEdge);
+  var
+    Text: string;
+    Attrs: TList<string>;
+  begin
+    Text:= pEdge.Text;
+    if pEdge.Weight >= COUNT_LABEL_MIN then Text:= (Text + ' x' + IntToStr(pEdge.Weight)).TrimLeft;
+    Attrs:= TList<string>.Create;
+    try
+      if Text <> '' then Attrs.Add('label=' + DotQuote(Text));
+      if pEdge.Weight >= COUNT_LABEL_MIN then Attrs.Add('weight=' + IntToStr(pEdge.Weight));
+      if pEdge.Highlight then Attrs.Add(Format('color="%s", penwidth=2.5, style=bold', [HIGHLIGHT_INK]));
+      Sb.Append('  ').Append(DotQuote(pEdge.FromId)).Append(' -> ').Append(DotQuote(pEdge.ToId));
+      if Attrs.Count > 0 then Sb.Append(' [').Append(string.Join(', ', Attrs.ToArray)).Append(']');
+      Sb.AppendLine(';');
+    finally
+      Attrs.Free;
+    end;
+  end;
+
+var
+  RootIx, I: Integer;
+  E: TDotEdge;
+  C: TDotCluster;
+  Id: string;
+begin
+  Sb:= TStringBuilder.Create;
+  try
+    Sb.AppendLine('// Generated by drag-lint (shared report DOT writer: merged edges, unit colours, root highlighted)');
+    Sb.Append('digraph ').Append(FName).AppendLine(' {');
+    Sb.Append('  rankdir=').Append(FRankDir).AppendLine(';');
+    Sb.AppendLine('  node [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=10];');
+    Sb.AppendLine('  edge [color="#888888", fontname="Segoe UI", fontsize=9];');
+    RootIx:= -1;
+    if FRootId <> '' then FNodeIndex.TryGetValue(FRootId, RootIx);
+    if RootIx >= 0 then EmitNode(FNodes[RootIx]);
+    for I:= 0 to FNodes.Count - 1 do
+      if I <> RootIx then EmitNode(FNodes[I]);
+    for I:= 0 to FClusters.Count - 1 do
+    begin
+      C:= FClusters[I];
+      Sb.AppendFormat('  subgraph cluster_ring_%d {', [I + 1]).AppendLine;
+      Sb.Append('    label=').Append(DotQuote(C.Caption)).AppendLine(';');
+      Sb.AppendLine('    style="rounded,dashed"; color="#999999";');
+      for Id in C.Ids do Sb.Append('    ').Append(DotQuote(Id)).AppendLine(';');
+      Sb.AppendLine('  }');
+    end;
+    for E in FEdges do EmitEdge(E);
+    if FUnits.Count >= LEGEND_MIN_UNITS then
+    begin
+      Sb.AppendLine('  subgraph cluster_legend {');
+      Sb.AppendLine('    label="Units"; style="rounded,dashed"; color="#999999"; fontsize=9;');
+      for I:= 0 to FUnits.Count - 1 do
+        Sb.AppendFormat('    "legend_%d" [label=%s, fillcolor="%s", tooltip=%s];', [I + 1, DotQuote(FUnits[I]),
+          UnitColour(FUnits[I]), DotQuote(FUnits[I])]).AppendLine;
+      Sb.AppendLine('  }');
+    end;
+    Sb.AppendLine('}');
+    Result:= Sb.ToString;
+  finally
+    Sb.Free;
+  end;
+end;
+
+end.

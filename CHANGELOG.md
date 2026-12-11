@@ -3,6 +3,13 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.69.0-alpha -- unreleased
+
+- NEW (SHOW-GRAPH): Show as Graph. The Call Graph tab of the drag-lint panel has a **Show as Graph** button, a depth box (1/2/3) and right-click items (`Show as Graph`, `Show <routine> as Graph` re-roots on the clicked routine); `drag-lint > Uses & Dependencies > Show as Graph` draws the call graph, a call tree, interface implementors and the circular uses, `Generate & Export > Show Graph (unit dependencies)...` the unit graph. The picture opens in the drag-lint Chart window, else as a PNG.
+- NEW (SHOW-GRAPH): one shared DOT writer for `butterfly`, `reverse-calltree`, `implementors`, `graph` and `cycles`: two call sites of one caller become ONE edge labelled `x2`; nodes read `Class.Method` with the unit on a second line (tooltip = the full name); nodes are coloured by unit with a legend; the root is outlined in dark red.
+- NEW (SHOW-GRAPH): `cycles --format dot` -- each cycle a ring, its interface uses edges (what the fix moves to the implementation section) red and bold.
+- NEW (SHOW-GRAPH): `--render <folder>` on those five verbs: Graphviz lays the DOT out into a chart bundle (`index.html`, `graph.svg`, `graph.png`), stdout `BUNDLE <folder>`; without Graphviz exit 3, `graph.dot` written and named.
+
 ## v1.68.3-alpha -- 2026-12-11
 
 Tail release on top of 1.68.2-alpha. No re-parse is needed: the extractor and resolver are unchanged.

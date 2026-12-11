@@ -785,6 +785,7 @@ uses
   , DragLint.Plugin.Help           { DLOpenHelp -- every Help item opens a registry id }
   , DragLint.Plugin.GraphWindow
   , DragLint.Plugin.ChartFrame     { UnregisterDragLintChart -- teardown beside the Graph window }
+  , DragLint.Plugin.ChartHost      { TChartTabMode of ShowChartBundle (1.69 SHOW-GRAPH) }
   , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
@@ -5564,6 +5565,144 @@ begin
   Form.Show;
 end;
 
+{ ---- 1.69 SHOW-GRAPH: "Show as Graph" ----------------------------------------
+  Owner 2026-12-11: the graph-shaped reports (Call Graph (Butterfly), Reverse Call Tree, Call Tree, Interface
+  Implementors, Export Graph, Circular Uses) can be SEEN as a graph. The engine draws (`<verb> --render <folder>`:
+  the shared DOT writer -- merged "xN" edges, Class.Method + unit labels, unit colours, highlighted root -- laid out
+  by Graphviz); the plugin only shows the bundle: the drag-lint Chart window (drag-lint-view.exe / WebView2), else
+  the PNG in the default viewer, else (no Graphviz) the .dot in the editor with the reason. }
+
+const
+  /// <summary>The depth of a Show as Graph menu click (the Call Graph tab passes its own 1/2/3).</summary>
+  SHOW_GRAPH_MENU_DEPTH = 2;
+  /// <summary>RenderGraphBundle's exit code when Graphviz could not draw.</summary>
+  SHOW_GRAPH_NO_GRAPHVIZ = 3;
+
+/// <summary>Runs `drag-lint &lt;AVerbTail&gt; --render &lt;new temp folder&gt;` under the progress window and shows
+/// the bundle.</summary>
+/// <param name="ATitle">The progress caption and the chart tab title.</param>
+/// <param name="AVerbTail">The verb and its flags without the exe and without --render.</param>
+/// <param name="ADb">The index the verb reads (held for the run).</param>
+/// <remarks>Main thread only. Exit 0: the Chart window when ChartPanelAvailable, else graph.png via the shell.
+/// Exit 3 (no Graphviz): graph.dot opens in the editor and a message says how to install Graphviz. Anything
+/// else: a message with the engine's output.</remarks>
+procedure DLShowAsGraph(const ATitle, AVerbTail, ADb: string);
+var
+  Dir, Cmd: string;
+begin
+  Dir:= TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint-show-graph'), FormatDateTime('yyyymmdd-hhnnss-zzz', Now));
+  Cmd:= Format('"%s" %s --render "%s"', [DLExe64, AVerbTail, Dir]);
+  DLT('menu', 'show-as-graph: ' + Cmd);
+  RunGraphStage(ATitle, Cmd, ADb,
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      if AExit = 0 then
+      begin
+        if ChartPanelAvailable then ShowChartBundle(Dir, ATitle, ctmNew, '')
+        else ShellExecute(0, 'open', PChar(TPath.Combine(Dir, 'graph.png')), nil, nil, SW_SHOWNORMAL);
+      end
+      else if (AExit = SHOW_GRAPH_NO_GRAPHVIZ) and FileExists(TPath.Combine(Dir, 'graph.dot')) then
+      begin
+        DLOpenInEditor(TPath.Combine(Dir, 'graph.dot'));
+        ShowMessage('drag-lint: Graphviz (dot.exe) was not found, so the graph opened as DOT text.' + sLineBreak +
+          'Install Graphviz, or name dot.exe in the environment variable DRAGLINT_DOT or as "dot" in drag-lint''s settings.json.');
+      end
+      else ShowMessage('drag-lint: Show as Graph failed (exit ' + IntToStr(AExit) + '):' + sLineBreak + AOut);
+    end);
+end;
+
+/// <summary>The Call Graph tab's hook (DockForm.GShowAsGraphHook): the butterfly of AQName as a graph.</summary>
+/// <param name="AQName">The routine (the tab's root, or the right-clicked node).</param>
+/// <param name="ADepth">1..3, from the tab's depth box.</param>
+procedure DLShowButterflyAsGraph(const AQName: string; ADepth: Integer);
+var
+  Db: string;
+begin
+  Db:= ResolvePrimaryIndexDb;
+  if Db = '' then
+  begin
+    ShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
+  DLShowAsGraph('Call Graph ' + AQName,
+    Format('butterfly --qname "%s" --depth %d --db "%s"', [AQName, ADepth, Db]), Db);
+end;
+
+/// <summary>Uses &amp; Dependencies &gt; Show as Graph &gt; Call Graph (Butterfly)...</summary>
+procedure InvokeButterflyAsGraph(Sender: TObject);
+var
+  Q: string;
+begin
+  if not DLAskQName(Q) then Exit;
+  DLShowButterflyAsGraph(Q, SHOW_GRAPH_MENU_DEPTH);
+end;
+
+/// <summary>Uses &amp; Dependencies &gt; Show as Graph &gt; Call Tree (callers or callees)...: reverse-calltree
+/// --direction callers|callees.</summary>
+procedure InvokeCallTreeAsGraph(Sender: TObject);
+var
+  Q, Db, Dir: string;
+begin
+  Db:= ResolvePrimaryIndexDb;
+  if Db = '' then
+  begin
+    ShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
+  if not DLAskQName(Q) then Exit;
+  case MessageDlg('Call tree direction?' + sLineBreak + sLineBreak + 'Yes = callers (who calls it)' + sLineBreak +
+                  'No  = callees (what it calls)', mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
+    mrYes: Dir:= 'callers';
+    mrNo : Dir:= 'callees';
+  else
+    Exit;
+  end;
+  DLShowAsGraph('Call Tree (' + Dir + ') ' + Q,
+    Format('reverse-calltree --qname "%s" --direction %s --depth %d --db "%s"', [Q, Dir, SHOW_GRAPH_MENU_DEPTH, Db]), Db);
+end;
+
+/// <summary>Uses &amp; Dependencies &gt; Show as Graph &gt; Interface Implementors...</summary>
+procedure InvokeImplementorsAsGraph(Sender: TObject);
+var
+  Q, Db: string;
+begin
+  Db:= ResolvePrimaryIndexDb;
+  if Db = '' then
+  begin
+    ShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
+  if not DLAskQName(Q) then Exit;
+  DLShowAsGraph('Interface Implementors ' + Q, Format('implementors --target "%s" --db "%s"', [Q, Db]), Db);
+end;
+
+/// <summary>Uses &amp; Dependencies &gt; Show as Graph &gt; Circular Uses (cycles + the edge to break)...</summary>
+procedure InvokeCircularUsesAsGraph(Sender: TObject);
+var
+  Db: string;
+begin
+  Db:= ResolvePrimaryIndexDb;
+  if Db = '' then
+  begin
+    ShowMessage('drag-lint: no active project index (DB) found.');
+    Exit;
+  end;
+  DLShowAsGraph('Circular Uses', Format('cycles --db "%s"', [Db]), Db);
+end;
+
+/// <summary>Generate &amp; Export &gt; Show Graph (unit dependencies)...: graph --render.</summary>
+procedure InvokeExportGraphAsGraph(Sender: TObject);
+var
+  Db: string;
+begin
+  Db:= ResolvePrimaryIndexDb;
+  if Db = '' then
+  begin
+    ShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
+  DLShowAsGraph('Unit Graph', Format('graph --db "%s"', [Db]), Db);
+end;
 /// <summary>Builds the butterfly call graph for AQName against ADb: reverse-calltree
 /// --format json twice (callers, then --direction callees), each under the progress
 /// window with Cancel (1.52 B39), then shows both slices in the dock's Call Graph tab via
@@ -7634,6 +7773,14 @@ begin
   AddWrappedItem(SubUses, 'Call Tree (callers or callees, N-deep)...'                  , InvokeCallGraphTree   );
   AddWrappedItem(SubUses, 'What This Routine Calls (callees)...'                       , InvokeFindCallees     );
   AddWrappedItem(SubUses, 'Call Path Between Two Routines...'                          , InvokeCallPath        );
+  { 1.69 SHOW-GRAPH: the graph-shaped reports drawn as a graph (the Call Graph tab has the same as a button) }
+  var SubShowGraph: TMenuItem:= TMenuItem.Create(SubUses);
+  SubShowGraph.Caption:= 'Show as Graph';
+  SubUses.Add(SubShowGraph);
+  AddWrappedItem(SubShowGraph, 'Call Graph (Butterfly)...'                           , InvokeButterflyAsGraph   );
+  AddWrappedItem(SubShowGraph, 'Call Tree (callers or callees)...'                   , InvokeCallTreeAsGraph    );
+  AddWrappedItem(SubShowGraph, 'Interface Implementors...'                           , InvokeImplementorsAsGraph);
+  AddWrappedItem(SubShowGraph, 'Circular Uses (cycles, edge to break in red)...'      , InvokeCircularUsesAsGraph);
   AddSeparator(SubUses);
   AddSectionHeader(SubUses, 'This project');
   AddWrappedItem(SubUses, 'Circular Uses Report (cycles + fix plan)...'                , InvokeCircularUses    );
@@ -7708,6 +7855,7 @@ begin
   AddWrappedItem(SubGen, 'Unit Test Stub (symbol)...'    , InvokeGenerateTest  );
   AddWrappedItem(SubGen, 'Export Enums (Delphi const)...', InvokeExportEnums   );
   AddWrappedItem(SubGen, 'Export Graph (DOT)...'         , InvokeExportGraphDot);
+  AddWrappedItem(SubGen, 'Show Graph (unit dependencies)...', InvokeExportGraphAsGraph); { 1.69 SHOW-GRAPH }
   AddWrappedItem(SubGen, 'Export to Obsidian...'         , InvokeExportObsidian);
 
   { C12 plugin half: hands the designer's selection to ConvRulesEditor. No existing item
@@ -7842,6 +7990,7 @@ begin
     implementation-private here, so wire it through the same hook pattern as
     the SaveNotifier hooks above. }
   DragLint.Plugin.DockForm.GButterflyNav:= DLNavigateToSource;
+  DragLint.Plugin.DockForm.GShowAsGraphHook:= DLShowButterflyAsGraph; { 1.69 SHOW-GRAPH: the Call Graph tab's Show as Graph }
   { E-BOOKMARKS IDE half: same hook pattern -- Bookmarks.pas does not use Editor. }
   DragLint.Plugin.Bookmarks.GBookmarkNavigate:=
     procedure(AFile: string; ALine: Integer)

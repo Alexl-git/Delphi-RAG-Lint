@@ -279,7 +279,7 @@ implementation
 
 uses
   System.StrUtils, System.RegularExpressions, System.Generics.Collections,
-  DRagLint.Query.Callers, DRagLint.Query.CopyShadow;
+  DRagLint.Query.Callers, DRagLint.Query.CopyShadow, DRagLint.Report.DotGraph;
 
 const
   MAX_CHAIN = 32;
@@ -969,6 +969,51 @@ begin
   Result:= 'n_' + TRegEx.Replace(pText, '[^A-Za-z0-9]', '_');
 end;
 
+/// <summary>The plain --format dot of implementors (no links) through the shared report DOT writer: the target is
+/// the highlighted root, every node is coloured by the unit of its file and labelled short name + unit.</summary>
+/// <param name="pReport">The report.</param>
+/// <returns>The DOT text.</returns>
+function ImplementorsReportToSharedDot(const pReport: TImplementorsReport): string;
+
+  function UnitOfFile(const pPath: string): string;
+  begin
+    Result:= if pPath = '' then '' else ChangeFileExt(ExtractFileName(pPath), '');
+  end;
+
+begin
+  var G: TDotGraph:= TDotGraph.Create('implementors');
+  try
+    var Root:= pReport.TargetQName;
+    G.AddNode(Root, UnitOfFile(pReport.TargetFile), Short(Root) + ' (' + pReport.TargetKind + ')');
+    G.SetRoot(Root);
+    for var R in pReport.Implementors + pReport.Unanswered do
+    begin
+      G.AddNode(R.ClassQName, UnitOfFile(R.FilePath), Bare(R.ClassQName));
+      G.AddEdge(Root, R.ClassQName, '', R.How);
+      if R.Method <> '' then
+      begin
+        G.AddNode(R.Method, UnitOfFile(R.FilePath), Short(R.Method));
+        G.AddEdge(R.ClassQName, R.Method, '', if R.Confidence = CONF_CERTAIN then 'answers' else R.Confidence);
+      end
+      else if R.Confidence = CONF_UNANSWERED then
+      begin
+        var Gap:= R.ClassQName + '_unanswered';
+        G.AddNode(Gap, '', 'not answered: ' + R.Note);
+        G.AddEdge(R.ClassQName, Gap, '', 'gap');
+      end;
+    end;
+    for var S in pReport.Sites do
+      if S.Enclosing <> '' then
+      begin
+        G.AddNode(S.Enclosing, UnitOfFile(S.FilePath), Short(S.Enclosing));
+        G.AddEdge(S.Enclosing, Root, '', S.Mode);
+      end;
+    Result:= G.Render;
+  finally
+    G.Free;
+  end;
+end;
+
 function ImplementorsReportToChart(const pReport: TImplementorsReport; pMermaid: Boolean;
   const pHref: TFunc<string, Integer, string>): string;
 var
@@ -994,6 +1039,8 @@ var
   end;
 
 begin
+  { 1.69 SHOW-GRAPH: plain dot (the CLI) draws through the shared writer; the linked chart keeps its HTML labels }
+  if not pMermaid and not Assigned(pHref) then Exit(ImplementorsReportToSharedDot(pReport));
   Sb:= TStringBuilder.Create;
   Nodes:= TDictionary<string, Boolean>.Create;
   try
