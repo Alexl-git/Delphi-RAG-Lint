@@ -197,7 +197,12 @@ uses
   DLT.Area.T4fs16 in 'areas\T4fs16\DLT.Area.T4fs16.pas',
   DLT.Area.T4fs17 in 'areas\T4fs17\DLT.Area.T4fs17.pas',
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
-  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas';
+  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
+<<<<<<< .merge_file_DRs05z
+  DLT.Area.V1683Pipe in 'areas\v1683pipe\DLT.Area.V1683Pipe.pas';
+=======
+  DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas';
+>>>>>>> .merge_file_V11Cjo
 
 const
   EXIT_FAILED = 1;
