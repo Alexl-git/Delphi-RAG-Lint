@@ -31,6 +31,7 @@ uses
   DLT.RuleCounts in 'common\DLT.RuleCounts.pas',
   DLT.Engine in 'common\DLT.Engine.pas',
   DLT.Process in 'common\DLT.Process.pas',
+  DLT.EngineHost in 'common\DLT.EngineHost.pas',
   DLT.WorkDir in 'common\DLT.WorkDir.pas',
   DLT.Json in 'common\DLT.Json.pas',
   DLT.Temp in 'common\DLT.Temp.pas',
@@ -200,7 +201,8 @@ uses
   DLT.Area.T4fs16 in 'areas\T4fs16\DLT.Area.T4fs16.pas',
   DLT.Area.T4fs17 in 'areas\T4fs17\DLT.Area.T4fs17.pas',
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
-  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas';
+  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
+  DLT.Area.V169inproc in 'areas\v169inproc\DLT.Area.V169inproc.pas';
 
 const
   EXIT_FAILED = 1;
