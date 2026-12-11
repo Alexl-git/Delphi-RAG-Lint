@@ -773,6 +773,72 @@ const
   /// <summary>1.67 COND-EXT: the per-file tables ISymbolStore.PutCondFacts replaces (HasCondFacts
   /// probes for both).</summary>
   V167_COND_FACT_TABLES: array[0..1] of string = ('file_conditionals', 'file_build');
+
+  /// <summary>1.69 EXT169-STORE (contract row ALIAS, G-57): the alias fact tables -- alias_slots,
+  /// alias_events, alias_summaries (column semantics: TAliasSlotRow, TAliasEventRow,
+  /// TAliasSummaryRow in DRagLint.Core.Model; shape: EXT169-PREP ALIAS-DESIGN section 3). Run by
+  /// TSQLiteSymbolStore.Migrate through its additive TryExec on every writable open; ADDITIVE and
+  /// probed (HasV169AliasTables), so SCHEMA_READ_MIN does not move; SCHEMA_VERSION moves once, in the
+  /// EXT169-PIN bump commit.</summary>
+  /// <remarks>
+  /// Written only by ISymbolStore.PutExtFacts (file transaction, upsert on (file_id, ordinal), the
+  /// file's rows past the new count deleted) -- the section-3 shape plus file_id + ordinal on every
+  /// table, because a claimed symbol id (GH18 reuse) fires no cascade, so a per-file writer must own
+  /// the rows. alias_summaries.ordinal is NULL on the depth &gt; 0 rows of the alias-summaries resolve
+  /// stage (lane design D4): the per-file trim never touches them and the UNIQUE key lets them repeat.
+  /// slot_sym / via_symbol_id are nullable FKs (ON DELETE SET NULL). Every FK child column leads an
+  /// index (the v0.85 PERF rule); symbol-id columns are classified in SYMBOL_ID_COLUMN_CLASSES.
+  /// </remarks>
+  SCHEMA_DDL_V169_ALIAS: array[0..8] of string = (
+    'CREATE TABLE IF NOT EXISTS alias_slots (' +
+    '  file_id    INTEGER NOT NULL REFERENCES files(id)   ON DELETE CASCADE,' +
+    '  ordinal    INTEGER NOT NULL,' +
+    '  symbol_id  INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  set_no     INTEGER NOT NULL,' +
+    '  slot_kind  TEXT    NOT NULL,' +
+    '  slot_name  TEXT,' +
+    '  slot_index INTEGER NOT NULL,' +
+    '  slot_sym   INTEGER REFERENCES symbols(id) ON DELETE SET NULL,' +
+    '  ref_kind   TEXT    NOT NULL,' +
+    '  type_text  TEXT,' +
+    '  line       INTEGER NOT NULL,' +
+    '  col        INTEGER NOT NULL,' +
+    '  PRIMARY KEY (file_id, ordinal))',
+    'CREATE INDEX IF NOT EXISTS idx_alias_slots_sym  ON alias_slots(symbol_id, set_no)',
+    'CREATE INDEX IF NOT EXISTS idx_alias_slots_ssym ON alias_slots(slot_sym) WHERE slot_sym IS NOT NULL',
+    'CREATE TABLE IF NOT EXISTS alias_events (' +
+    '  file_id    INTEGER NOT NULL REFERENCES files(id)   ON DELETE CASCADE,' +
+    '  ordinal    INTEGER NOT NULL,' +
+    '  symbol_id  INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  set_no     INTEGER NOT NULL,' +
+    '  ev_kind    TEXT    NOT NULL,' +
+    '  via_kind   TEXT    NOT NULL,' +
+    '  line       INTEGER NOT NULL,' +
+    '  col        INTEGER NOT NULL,' +
+    '  callee     TEXT,' +
+    '  arg_index  INTEGER NOT NULL,' +
+    '  cond       INTEGER NOT NULL,' +
+    '  PRIMARY KEY (file_id, ordinal))',
+    'CREATE INDEX IF NOT EXISTS idx_alias_events_sym ON alias_events(symbol_id, set_no)',
+    'CREATE INDEX IF NOT EXISTS idx_alias_events_pos ON alias_events(file_id, line, col)',
+    'CREATE TABLE IF NOT EXISTS alias_summaries (' +
+    '  file_id       INTEGER NOT NULL REFERENCES files(id)   ON DELETE CASCADE,' +
+    '  ordinal       INTEGER,' +
+    '  symbol_id     INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  slot_kind     TEXT    NOT NULL,' +
+    '  slot_index    INTEGER NOT NULL,' +
+    '  effect        TEXT    NOT NULL,' +
+    '  target        TEXT,' +
+    '  depth         INTEGER NOT NULL,' +
+    '  cond          INTEGER NOT NULL,' +
+    '  via_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL,' +
+    '  UNIQUE (file_id, ordinal))',
+    'CREATE INDEX IF NOT EXISTS idx_alias_sum_sym  ON alias_summaries(symbol_id, slot_kind, slot_index)',
+    'CREATE INDEX IF NOT EXISTS idx_alias_sum_via  ON alias_summaries(via_symbol_id) WHERE via_symbol_id IS NOT NULL');
+
+  /// <summary>1.69 EXT169-STORE: the alias tables ISymbolStore.PutExtFacts replaces (the writer
+  /// probes for all of them; a store without them writes none of their rows).</summary>
+  V169_ALIAS_TABLES: array[0..2] of string = ('alias_slots', 'alias_events', 'alias_summaries');
 /// <summary>True when an index whose stored schema_version is AFound can be opened
 /// for READING by this engine: AFound >= SCHEMA_READ_MIN (150 SC).</summary>
 /// <param name="AFound">The stored schema_version (ISymbolStore.IsSchemaCurrent's

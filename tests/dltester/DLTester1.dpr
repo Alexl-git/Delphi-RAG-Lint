@@ -201,7 +201,8 @@ uses
   DLT.Area.T4fs17 in 'areas\T4fs17\DLT.Area.T4fs17.pas',
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
   DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
-  DLT.Area.V169alias in 'areas\v169alias\DLT.Area.V169alias.pas';
+  DLT.Area.V169alias in 'areas\v169alias\DLT.Area.V169alias.pas',
+  DLT.Area.V169store in 'areas\v169store\DLT.Area.V169store.pas';
 
 const
   EXIT_FAILED = 1;
