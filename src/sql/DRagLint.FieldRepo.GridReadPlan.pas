@@ -674,7 +674,7 @@ begin
 end;
 
 { The stored containers of one view with the chosen container changes of that view applied. }
-function MergedContainers(pConn: TFDConnection; const pPlan: TFrGridReadPlan; pView: Integer;  // dl:ok duplicate-code@5df1 -- REVIEWED 2026-11-30 v161 FR2-VIEWS: MergedView's twin over TFrGridContainer; a shared generic would need a name / copy-cell callback pair for two 30-line routines
+function MergedContainers(pConn: TFDConnection; const pPlan: TFrGridReadPlan; pView: Integer;
   const pChosen: TArray<TFrChange>): TArray<TFrGridContainer>;
 var
   VView: TFrGridReadView;
@@ -695,7 +695,7 @@ begin
         Continue;
       VAt := -1;
       for VI := 0 to VList.Count - 1 do
-        if SameText(VList[VI].Name, VItem.ColumnName) then  // dl:ok duplicate-code@16a6 -- REVIEWED 2026-11-30 v161 FR2-VIEWS: the merge loop of MergedView over containers (see MergedContainers)
+        if SameText(VList[VI].Name, VItem.ColumnName) then
           VAt := VI;
       case VChange.Op of
         fcoInsert:

@@ -471,7 +471,7 @@ begin
         Walker.Free;
       end;
       { an app-menu surface is a .dfm menu: compare the .dfm tree too }
-      if AArgs.WithDfm or Reg.HasAppMenus then AddDfmRoots(Tree, AArgs.DbPaths[0], AArgs.ProjectPath);  // dl:ok duplicate-code@9ef1 -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (92 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+      if AArgs.WithDfm or Reg.HasAppMenus then AddDfmRoots(Tree, AArgs.DbPaths[0], AArgs.ProjectPath);
     except
       on E: EMenuTreeStale do
       begin

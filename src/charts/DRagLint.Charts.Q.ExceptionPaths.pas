@@ -1369,7 +1369,7 @@ begin
         '%d not drawn; %d drawn where they do enclose a call', [FNgCount, FNgUndrawn, FNgCount - FNgUndrawn]), LINE_INK);
     if FNoCount > 0 then
       AddDisclosureRow(FocusTbl, Format('%d typed handler(s) in callers cannot catch: declared here, and the raised type''s ancestry ' +
-        'left the project without reaching them -- not drawn', [FNoCount]), LINE_INK);  // dl:ok duplicate-code@6674 -- REVIEWED 2026-10-14: each Q unit ports ONE Emit-*.ps1 line for line (spec P3), and the PS emitters repeat the focus box's closing rows verbatim; sharing them would make one parity finding span two questions
+        'left the project without reaching them -- not drawn', [FNoCount]), LINE_INK);
     var Edgeless:= TChartsIndex.EdgelessDisclosure(FIndex.EdgelessFiles);
     if Edgeless <> '' then
       AddDisclosureRow(FocusTbl, Edgeless, LINE_INK);
@@ -1425,7 +1425,7 @@ begin
       STYLE_DASHED, INFERRED_NOTE);
     if Length(C.Ports) > 0 then
       FPortOfType.AddOrSetValue(RE_RAISE, C.Ports[0]);
-    FSb.AppendLine(Format('  %s -> %s [color="%s", style=dashed, dir=none];', [C.Nid, FFnid, RAISE_BORDER]));  // dl:ok duplicate-code@6b77 -- REVIEWED 2026-10-14: the script draws its five body clusters as five near-identical blocks (spec P3, line-for-line); folding them would make one parity finding span several clusters
+    FSb.AppendLine(Format('  %s -> %s [color="%s", style=dashed, dir=none];', [C.Nid, FFnid, RAISE_BORDER]));
   end;
   { RIGHT: handlers in body }
   if Length(FBody.Handles) > 0 then

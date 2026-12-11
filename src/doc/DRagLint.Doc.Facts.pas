@@ -4124,7 +4124,7 @@ end;
   plan for this fact requires the three miners to walk the same lines under
   the same comment state, and a generic walker over three state types would
   cost more than the twelve lines it saves. }
-class function TDocFactsBuilder.MineHandlers(const AStore: ISymbolStore;  // dl:ok duplicate-code@e2dd
+class function TDocFactsBuilder.MineHandlers(const AStore: ISymbolStore;
   const ASym: TSymbol): TArray<TDocHandlerFact>;
 begin
   Result:= nil;
@@ -4555,7 +4555,7 @@ begin
   end;
 end;
 
-class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@6bc5, cyclomatic-complexity@4bc5, method-too-long@30af, too-many-parameters@2a0c, routine-nesting-depth@0c8d -- SLZ-S07: cognitive-complexity measured 165 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 96 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 1090 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 11 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@6bc5, cyclomatic-complexity@4bc5, method-too-long@30af, too-many-parameters@2a0c -- SLZ-S07: cognitive-complexity measured 165 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 96 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 1090 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 11 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
   const AHandles: TDocHandlesOptions;
   AIncludeSeeAlso: Boolean; AIncludeSince: Boolean; const ABaseDir: string;
   const AExtraStores: TArray<ISymbolStore>; AMaxReturnCases: Integer; AMaxCallers: Integer;

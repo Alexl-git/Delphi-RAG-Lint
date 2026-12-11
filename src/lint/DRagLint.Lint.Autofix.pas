@@ -1015,7 +1015,7 @@ begin
         and one behaviour change at a time is enough. Registered RISKY -- a test
         that could never pass can now pass, which is the point, but a human must
         confirm that was the intent. }
-      else if SameText(F.RuleId, 'uppercase-compare-always-false') and (F.StartLine = F.EndLine) and (F.EndCol > F.StartCol) then  // dl:ok duplicate-code@6382 -- REVIEWED 2026-11-21 SLZ-S05: 103 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      else if SameText(F.RuleId, 'uppercase-compare-always-false') and (F.StartLine = F.EndLine) and (F.EndCol > F.StartCol) then
       begin
         SL:= LinesFor(F.FilePath);
         if InRange(F.StartLine, 1, SL.Count) then
@@ -1084,7 +1084,7 @@ begin
           end;
           if Ok and (Rest <> '') then
           begin
-            AddReplaceEdit(F, F.EndCol, Rest);  // dl:ok duplicate-code@c389 -- REVIEWED 2026-11-21 SLZ-S05: 112 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            AddReplaceEdit(F, F.EndCol, Rest);
           end;
         end; // if
       end // if
@@ -1119,7 +1119,7 @@ begin
             if (Repl <> '') and TRegEx.IsMatch(Repl, '^[A-Za-z_]\w*$') and (DeclTypeOf(F.FilePath, F.StartLine, Repl) <> '') and
                not TRegEx.IsMatch(DeclTypeOf(F.FilePath, F.StartLine, Repl), '^I[A-Z]') then
             begin
-              AddReplaceEdit(F, F.EndCol, Repl);  // dl:ok duplicate-code@2a5f -- REVIEWED 2026-11-21 SLZ-S05: 114 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+              AddReplaceEdit(F, F.EndCol, Repl);
             end;
           end;
         end; // if
@@ -1188,7 +1188,7 @@ begin
           Span:= Copy(Ln, F.StartCol, F.EndCol - F.StartCol);
           if (Span <> '') and (Span <> LowerCase(Span)) then
           begin
-            AddReplaceEdit(F, F.EndCol, LowerCase(Span));  // dl:ok duplicate-code@9a62 -- REVIEWED 2026-11-21 SLZ-S05: 112 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            AddReplaceEdit(F, F.EndCol, LowerCase(Span));
           end;
         end; // if
       end // if
@@ -1219,9 +1219,9 @@ begin
           if ThenEnd > 0 then
           begin
             Repl:= TrimLeft(Copy(Span, ThenEnd, MaxInt));
-            if Repl <> '' then  // dl:ok duplicate-code@226a -- REVIEWED 2026-11-21 SLZ-S05: 111 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if Repl <> '' then
             begin
-              AddReplaceEdit(F, F.EndCol, Repl);  // dl:ok duplicate-code@2a5f -- REVIEWED 2026-11-21 SLZ-S05: 110 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+              AddReplaceEdit(F, F.EndCol, Repl);
             end;
           end;
         end; // if

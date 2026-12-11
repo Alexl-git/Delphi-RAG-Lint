@@ -148,7 +148,7 @@ var
   Found, Expected: Integer;
 begin
   Result:= False;
-  if not TFile.Exists(pDbPath) then  // dl:ok duplicate-code@afc6 -- LINTFIX-A: the check-init verb has its own copy of this --db check; each verb prints errors prefixed with its own name and hint, so a shared helper would need both as parameters for ten lines
+  if not TFile.Exists(pDbPath) then
   begin
     Writeln(ErrOutput, Format('ERROR: %s: --db does not exist: %s', [VERB_NAME, pDbPath]));
     Writeln(ErrOutput, '       Find it:  drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)');

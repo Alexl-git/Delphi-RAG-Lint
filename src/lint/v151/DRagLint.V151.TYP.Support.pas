@@ -312,7 +312,7 @@ begin
   GatherWalk(ARoot, True, ATypes, AList);
 end;
 
-procedure TTypScan.Emit(const ARule, ASeverity: string; const N: TTSNode; const AMsg, ASym: string);  // dl:ok duplicate-code@c2c1 -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+procedure TTypScan.Emit(const ARule, ASeverity: string; const N: TTSNode; const AMsg, ASym: string);
 var
   P, Q: TTSPoint;
   F   : TLintFinding;

@@ -825,7 +825,7 @@ begin
   Result := BytesText(FForm.DfmBytes, pFrom, pTo);
 end;
 
-function TGridWritePlanner.IsEvent(const pProp: TDfmwProp; out pHandler: string): Boolean;  // dl:ok duplicate-code@6fec -- REVIEWED v160 INT: planner and DFM writer walk the same view shape; extracting it is a refactor for 1.61
+function TGridWritePlanner.IsEvent(const pProp: TDfmwProp; out pHandler: string): Boolean;
 var
   VLast: string;
 begin
@@ -2228,7 +2228,7 @@ begin
       Result := Result + [VChange.Id];
 end;
 
-function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<string>): TArray<Integer>;  // dl:ok duplicate-code@abd4 -- REVIEWED v160 INT: planner and DFM writer walk the same view shape; extracting it is a refactor for 1.61
+function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<string>): TArray<Integer>;
 var
   VSet: TFrChangeSet;
   VLine: string;
@@ -2423,7 +2423,7 @@ begin
       PlanClassName(pPlan), ExtractFileName(pPlan.Form.DfmFile), Length(pPlan.Changes), BlockedCount(pPlan)])];
   VSet.Direction := fdRepoToDfm;
   VSet.Changes := pPlan.Changes;
-  Result := Result + [RenderChangeSetText(VSet)[0]];  // dl:ok duplicate-code@fd5b -- REVIEWED v160 INT: planner and DFM writer walk the same view shape; extracting it is a refactor for 1.61
+  Result := Result + [RenderChangeSetText(VSet)[0]];
   VOne.Direction := fdRepoToDfm;
   for VI := 0 to High(pPlan.Changes) do
   begin
@@ -2463,7 +2463,7 @@ begin
   Result.AddPair('new', TJSONBool.Create(pNew));
 end;
 
-function ContainerJson(const pContainer: TFrGridContainer): TJSONObject;  // dl:ok duplicate-code@5f49 -- REVIEWED 2026-11-30 v161 INT: write-grid plan JSON and read-grid JSON of a container are separate verb outputs (write adds 'new'); a shared helper would put System.JSON into GridModel's interface
+function ContainerJson(const pContainer: TFrGridContainer): TJSONObject;
 begin
   Result := TJSONObject.Create;
   Result.AddPair('name', pContainer.Name);

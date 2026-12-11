@@ -94,7 +94,7 @@ type
 
 { Caption as menu-tree stores it ('&&' = a literal '&'): accelerators dropped,
   as forms-csv shows them. }
-function DfmCaption(const pRaw: string): string;  // dl:ok duplicate-code@c546 -- REVIEWED 2026-10-24 (lint sweep b0bad3cf..HEAD): same loop shape as FormsMap.Dfm.StripAccel but the opposite contract ('&&' is KEPT as menu-tree stores it; StripAccel collapses it to '&')
+function DfmCaption(const pRaw: string): string;
 var
   SB: TStringBuilder;
   I : Integer;

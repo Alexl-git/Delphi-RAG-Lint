@@ -733,7 +733,7 @@ begin
   end;
 end;
 
-class function TMetaField.StrList(const pName: string; const pValues: TArray<string>): TMetaField;  // dl:ok duplicate-code@d745 -- REVIEWED 2026-10-17: the string-array twin of Obj, deliberately the same indentation scheme (H14); sharing the loop would cost a callback for six lines
+class function TMetaField.StrList(const pName: string; const pValues: TArray<string>): TMetaField;
 const
   ELEMENT_INDENT = '      ';
   CLOSE_INDENT = '    ';

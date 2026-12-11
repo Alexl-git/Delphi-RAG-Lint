@@ -1656,7 +1656,7 @@ end;
 
 { (#in-virtual-method? @x) / (#not-in-virtual-method? @x) -- see InVirtualMethod. Malformed
   arguments pass, like every predicate here. }
-function EvalVirtualMethod(const AMatch: TTSQueryMatch; const ASource: TBytes;  // dl:ok duplicate-code@1688 -- the per-predicate evaluator shape (arg check, scan, negate) every #...? predicate repeats; one function per predicate keeps the dispatch table flat (150 LN-1)
+function EvalVirtualMethod(const AMatch: TTSQueryMatch; const ASource: TBytes;
   const AArgs: TArray<TPredicateArg>; ANegated: Boolean): Boolean;
 const
   OP_AND_CAPTURE = 2;
@@ -2579,7 +2579,7 @@ begin
     Pattern:= '';
     if Length(AArgs) = MaxArgs then Pattern:= AArgs[NameRxArg].StringValue;
     Result:= AncestorNamedLike(ResolveCaptureNode(AMatch, AArgs[CapArg].CaptureIndex), ASource, AArgs[TypeArg].StringValue, Pattern);
-    if Op = 'not-in?' then Result:= not Result;  // dl:ok duplicate-code@c252 -- REVIEWED 2026-11-21 SLZ-S05: 135 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    if Op = 'not-in?' then Result:= not Result;
     Exit;
   end;
 

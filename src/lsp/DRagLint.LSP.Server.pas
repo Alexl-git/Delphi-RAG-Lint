@@ -6016,7 +6016,7 @@ end;
 function TLSPServer.ComputeExceptionFactsAt(const APath: string; ALine0: Integer): TJSONArray;
 begin
   Result:= TJSONArray.Create;
-  if (not FExceptionFacts) or (APath = '') or (ALine0 < 0) then Exit;  // dl:ok duplicate-code@fa81 -- 149 LX exception-site JSON mirrors the callerCounts title builder over the same facts; 150 row to share
+  if (not FExceptionFacts) or (APath = '') or (ALine0 < 0) then Exit;
   var DbPath: string:= '';
   var FilePath: string:= '';
   for var St: ISymbolStore in StoresForFile(APath) do

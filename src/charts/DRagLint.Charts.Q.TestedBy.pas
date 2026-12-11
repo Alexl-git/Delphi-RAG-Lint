@@ -118,7 +118,7 @@ begin
     LoadTestMethods(Index, TestIds);
 
     { ---- 3. the selection ---- }
-    var Sel:= Index.ResolveMemberSelection(pArgs.Target,  // dl:ok duplicate-code@d54b -- REVIEWED 2026-10-14: each Q unit ports ONE Emit-*.ps1 line for line (spec P3), and the PS emitters repeat this block verbatim; sharing it would make one parity finding span two questions
+    var Sel:= Index.ResolveMemberSelection(pArgs.Target,
       ['method', 'function', 'procedure', 'constructor', 'destructor', 'class', 'interface', 'record', 'type'], False, HINT, Found);
     var IsType:= SameText(Sel.Kind, 'class') or SameText(Sel.Kind, 'interface') or SameText(Sel.Kind, 'record') or SameText(Sel.Kind, 'type');
     var Seeds: TArray<Integer>:= [Sel.Id];
@@ -180,7 +180,7 @@ begin
       Rows:= Index.Query(
         'SELECT s.id AS id, s.name AS nm, s.qualified_name AS q,' + sLineBreak +
         '       s.impl_start_line AS impl, s.start_line AS decl,' + sLineBreak +
-        '       f.path AS path, p.name AS fixture' + sLineBreak +  // dl:ok duplicate-code@d717 -- REVIEWED 2026-10-14: each Q unit ports ONE Emit-*.ps1 line for line (spec P3), and the PS emitters repeat this block verbatim; sharing it would make one parity finding span two questions
+        '       f.path AS path, p.name AS fixture' + sLineBreak +
         '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak +
         '  LEFT JOIN symbols p ON p.id = s.parent_id' + sLineBreak +
         ' WHERE s.id IN (' + IdList(Ids) + ')');
@@ -308,7 +308,7 @@ begin
           Sb.AppendLine(Format('  %s -> %s:p1 [color="%s"];', [Nid, FNid, TEST_BORDER]));
         end;
       end;
-      Sb.AppendLine('}');  // dl:ok duplicate-code@4838 -- REVIEWED SLZ-S11 2026-11-22: measured 119 tokens; sibling builder/query idiom, a shared helper is outside the mechanical SLZ batch
+      Sb.AppendLine('}');
 
       var Msgs: TArray<string>;
       Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, 'testedby_' + TRegEx.Replace(Sel.QName, '[^A-Za-z0-9]', '_'), Msgs);

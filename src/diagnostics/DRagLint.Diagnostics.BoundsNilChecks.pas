@@ -5716,7 +5716,7 @@ begin
 end;
 
 { W only lowers AX: `Dec(AX)`, `Dec(AX, k)` or `AX := AX - k` with a constant k >= 0. }
-function TBnRun.IsStepDown(const W: TTSNode; const AX: string): Boolean;  // dl:ok duplicate-code@91cd -- REVIEWED 2026-11-23 SLZ-IDXFP: two node collectors over one body, different node tests; a shared walk needs a callback per node
+function TBnRun.IsStepDown(const W: TTSNode; const AX: string): Boolean;
 var
   Args, R: TTSNode;
   K: Integer;

@@ -330,7 +330,7 @@ begin
           Inc(FocusIn);
         Sb.AppendLine(Format('  %s -> %s [color="%s"];', [EdgeFrom, EdgeTo, CALLER_BORDER]));
       end;
-      for var N in CalleeNodes do  // dl:ok duplicate-code@076c -- REVIEWED SLZ-S11 2026-11-22: measured 108 tokens; sibling builder/query idiom, a shared helper is outside the mechanical SLZ batch
+      for var N in CalleeNodes do
       begin
         var EdgeFrom:= PortOf(PortMap, SIDE_OUT, N.ParentQ, FocusQ);
         var EdgeTo:= PortOf(PortMap, SIDE_OUT, N.QName, FocusQ);

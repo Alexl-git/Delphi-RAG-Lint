@@ -1477,7 +1477,7 @@ var
     ParamName: string;
     HasSender: Boolean;
     IsOutParam: Boolean;
-    FullName : string;  // dl:ok duplicate-code@d7d5 -- REVIEWED 2026-11-21 SLZ-S04: 100 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    FullName : string;
     BareName : string;
     DotPos   : Integer;
   begin
@@ -3009,7 +3009,7 @@ var
     from AClassNode's declSection children and emit one finding per field. }
   procedure EmitPublicFieldsInClass(const AClassNode: TTSNode);
   var
-    I     : Integer;  // dl:ok duplicate-code@7627 -- REVIEWED 2026-11-21 SLZ-S04: 128 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    I     : Integer;
     SecN  : TTSNode;
     J     : Integer;
     FieldN: TTSNode;
@@ -3339,7 +3339,7 @@ var
     ClassN  : TTSNode;
     ClassName: string;
     Fields  : TList<TFieldInfo>;
-    CI      : TClassInfo;  // dl:ok duplicate-code@63de -- REVIEWED 2026-11-21 SLZ-S04: 113 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    CI      : TClassInfo;
   begin
     if ARoot.IsNull then Exit;
     { Walk the entire tree to find all declType nodes. }

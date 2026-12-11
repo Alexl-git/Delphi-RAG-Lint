@@ -240,7 +240,7 @@ begin
   ACaps.AddPair('typeHierarchyProvider', TJSONBool.Create(True));
 end;
 
-procedure TLspTypeHierarchyFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);  // dl:ok duplicate-code@3855 -- REVIEWED 2026-11-06: each LSP feature keeps its own request envelope, the shape the existing features use; sharing it needs a change to all of them
+procedure TLspTypeHierarchyFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);
 begin
   if AId = nil then Exit;
   var Res: TJSONValue:= nil;

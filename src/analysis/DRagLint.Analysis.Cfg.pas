@@ -1304,7 +1304,7 @@ begin
         Break; end;
     if not IterN.IsNull then Cfg.Blocks[BodyIdx].EntryDefs := [LowerText(IterN, Cfg.Src)];
     Cfg.Blocks[HdrIdx].AddSucc(BodyIdx);
-    Cfg.Blocks[HdrIdx].AddSucc(FollowIdx);  // dl:ok duplicate-code@038b -- measured 92 tokens; sibling case arms of the same walker, a shared helper is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+    Cfg.Blocks[HdrIdx].AddSucc(FollowIdx);
     Ctx.ContinueIdx := HdrIdx;
     Ctx.BreakIdx := FollowIdx;
     Ctx.FinallyDepth := Finallys.Count;
@@ -1323,7 +1323,7 @@ begin
     TestIdx := Cfg.NewBlock.Index; { holds the until-condition }
     Cond := ANode.ChildByField('condition');
     if not Cond.IsNull then Cfg.Blocks[TestIdx].AddItem(Cond, WithDepth > 0);
-    Cfg.Blocks[TestIdx].AddSucc(BodyIdx);   { loop continues }  // dl:ok duplicate-code@ac6c -- measured 127 tokens; sibling case arms of the same walker, a shared helper is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+    Cfg.Blocks[TestIdx].AddSucc(BodyIdx);   { loop continues }
     { `until False` never exits by its test; only a Break reaches the follow block. }
     if not (Cfg.PruneConstLoops and IsBoolLiteral(Cond, Cfg.Src, 'false')) then
       Cfg.Blocks[TestIdx].AddSucc(FollowIdx); { loop exits }

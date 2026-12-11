@@ -648,7 +648,7 @@ begin
     'are judged: scalars and arrays with literal bounds', True));
 end;
 
-class function TV165RCARules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok duplicate-code@61fc -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
+class function TV165RCARules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
   function Enabled(const ARule: string): Boolean;
   begin

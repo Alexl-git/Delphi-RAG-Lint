@@ -1195,7 +1195,7 @@ var
       Op := N.ChildByField('operator');
       OpText := '';
       if not Op.IsNull then OpText := LowerCase(Trim(NodeStr(Op, ASrc)));
-      if OpText = 'as' then  // dl:ok duplicate-code@54f6 -- REVIEWED 2026-11-21 SLZ-S04: 115 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      if OpText = 'as' then
       begin
         L := N.ChildByField('lhs');
         VarIdx := LeftmostBaseVar(L, ASrc, AVars);

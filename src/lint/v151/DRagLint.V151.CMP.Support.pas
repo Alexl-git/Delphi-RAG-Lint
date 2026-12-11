@@ -252,7 +252,7 @@ const
     'tfdquery', 'tfdtable', 'tfdmemtable', 'tfdadaptedataset', 'tfddataset', 'tfdtransaction',
     'tcommondialog', 'topendialog', 'tsavedialog');
 
-function CmpText(const ASrc: TBytes; const ANode: TTSNode): string;  // dl:ok duplicate-code@f020 -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+function CmpText(const ASrc: TBytes; const ANode: TTSNode): string;
 var
   S, L: Integer;
 begin

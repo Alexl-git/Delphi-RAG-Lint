@@ -1221,7 +1221,7 @@ begin
     pLevels:= pStore.FindTransitiveCallers(if Dot > 0 then Copy(pQName, Dot + 1, MaxInt) else pQName, pDepth);
     Exit;
   end;
-  var Seen:= TDictionary<string, Boolean>.Create;  // dl:ok duplicate-code@28a1 -- SITE-PERF: the impact walk of DRagLint.Wiring re-run over the per-symbol resolved-callers cache (the site build reads callers once); folding both into one walk with a callers provider is filed for 1.64
+  var Seen:= TDictionary<string, Boolean>.Create;
   var Units: TDictionary<string, Boolean>:= nil;
   try
     for var Id in Frontier do
@@ -1233,7 +1233,7 @@ begin
       FreeAndNil(Units);
       Units:= TDictionary<string, Boolean>.Create;
       for var Id in Frontier do
-        for var C in ResolvedCallersCached(pStore, pCache, Id) do  // dl:ok duplicate-code@0d88 -- SITE-PERF: the impact walk of DRagLint.Wiring re-run over the per-symbol resolved-callers cache (the site build reads callers once); folding both into one walk with a callers provider is filed for 1.64
+        for var C in ResolvedCallersCached(pStore, pCache, Id) do
         begin
           var Key:= if C.EnclosingSymbolId > 0 then IntToStr(C.EnclosingSymbolId) else 'file:' + LowerCase(C.FullPath);
           if Seen.ContainsKey(Key) then

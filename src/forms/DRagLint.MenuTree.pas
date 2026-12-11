@@ -1449,7 +1449,7 @@ begin
   inherited Destroy;
 end;
 
-function TWalkCore.Q(const pSql: string; const pParams: array of string): TFDQuery;  // dl:ok duplicate-code@1940 -- REVIEWED 2026-10-24 (lint sweep b0bad3cf..HEAD): the 10-line open-a-parameterised-query helper TDfmRootBuilder.Q repeats; each class holds its own store, and sharing it would add public surface to MenuTree for one caller
+function TWalkCore.Q(const pSql: string; const pParams: array of string): TFDQuery;
 var
   I: Integer;
 begin

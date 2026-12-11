@@ -508,7 +508,7 @@ begin
   try
     if ParamsPart <> '' then
     begin
-      SB.AppendLine('**Parameters:**');  // dl:ok duplicate-code@d3fc -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (114 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+      SB.AppendLine('**Parameters:**');
       for Seg in SplitTopLevel(ParamsPart, ';') do
       begin
         if Trim(Seg) = '' then Continue;

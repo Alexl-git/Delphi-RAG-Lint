@@ -1922,7 +1922,7 @@ begin
   if (NT = NODE_LAMBDA) or (NT = NODE_DEFPROC) then Exit;
   Hit:= QuitHitOf(ANode);
   if (NT = NODE_DOT) and (Hit = '') then CheckQuits(ANode.ChildByField(FIELD_LHS), AEntry);
-  if NT = NODE_CALL then  // dl:ok duplicate-code@0b3f -- REVIEWED 2026-11-21 SLZ-S05: 92 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if NT = NODE_CALL then
   begin
     var Ent: TTSNode:= ANode.ChildByField(FIELD_ENTITY);
     var Callee: string:= '';

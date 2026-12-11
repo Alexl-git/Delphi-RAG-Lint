@@ -560,7 +560,7 @@ begin
 end;
 
 { ARoutine's parameter or local variable AName (any case). }
-function Declares(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes; out ADecl: TTSNode): Boolean;  // dl:ok duplicate-code@8ca4 -- same shape over different fields or sources; a shared helper would need more parameters than it saves, and this lane must not change extraction or checker structure
+function Declares(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes; out ADecl: TTSNode): Boolean;
 
   function Names(const ADeclaration: TTSNode): Boolean;
   var
@@ -603,7 +603,7 @@ begin
 end;
 
 { Uses of AName under ANode: headers, types and nested routines that declare the name again are left out. }
-procedure AddUses(const ANode: TTSNode; const AName: string; const ASrc: TBytes; AList: TList<TTSNode>);  // dl:ok duplicate-code@e856 -- same shape over different fields or sources; a shared helper would need more parameters than it saves, and this lane must not change extraction or checker structure
+procedure AddUses(const ANode: TTSNode; const AName: string; const ASrc: TBytes; AList: TList<TTSNode>);
 var
   I: Integer;
   Decl, Child: TTSNode;
@@ -792,7 +792,7 @@ var
   Query: TFDQuery;
 begin
   if FEdges <> nil then Exit;
-  FEdges:= TDictionary<string, Int64>.Create;  // dl:ok duplicate-code@6dbf -- same shape over different fields or sources; a shared helper would need more parameters than it saves, and this lane must not change extraction or checker structure
+  FEdges:= TDictionary<string, Int64>.Create;
   Query := TFDQuery.Create(nil);
   try
     Query.Connection:= (FCtx.Store as TSQLiteSymbolStore).GetConnection;
