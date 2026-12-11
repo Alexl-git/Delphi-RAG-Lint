@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.69.0-alpha -- unreleased
+
+- LINT (RC-H-1): two rules from the 2026-12 rule-source research (#27, #28), narrow first cut, both OFF and both need `--db` (they read DECLARED types from the index, no inference). NEW `implicit-ansi-string-conversion` (bug-patterns, warning, CWE-176): a bare identifier declared `string` / `UnicodeString` assigned to a name declared `AnsiString` (any code page) / `RawByteString` / `ShortString` / `string[N]` (`Result` and inline `var` included), or passed to such a value / const parameter of a non-overloaded routine of the same unit; explicit casts are left to unicode-to-ansi-cast (#18), `with` bodies are skipped. NEW `inconsistent-lock-protection` (bug-patterns, warning, CWE-362 / CWE-667): per class and unit, a field written inside a `TCriticalSection` Enter / Leave (Acquire / Release) or `TMonitor.Enter` / `Exit` region in one method and outside any region in another (writes: `:=`, `Self.F :=`, Inc / Dec / Include / Exclude); constructors, destructors, AfterConstruction / BeforeDestruction are not counted, and a method every same-unit call site of which holds a lock is not reported. Rule count 607 -> 609 (474 on, 161 fixable unchanged). Measured on DB copies (lint-all, both rules): DL (724 files) 0 implicit-ansi-string-conversion, 2 inconsistent-lock-protection -- 1 plausible (LSP Server FLastOpenPath: under FWorkLock in AnnounceProxyOpen, bare in HandleDidOpenOrSave), 1 false positive (Proxy.Merge FPublishPending: a pump-thread-only field written under a lock in passing); ORM3 CLIENT (593 files) 0 / 0 -- its one false positive before the caller-held rule (uGageLineQueue.FlushPendingLocked, only ever called under the lock) is gone. No extractor change. Tests: fixtures `tests\fixtures\v169\rch1` (AnsiConv 6 FIRE / 12 NEAR-MISS, LockFields 7 FIRE / 11 NEAR-MISS), DLTester area `v169rch1` (13 tests). Wiki page v169-rch1-rules.
+
 ## v1.68.3-alpha -- 2026-12-11
 
 Tail release on top of 1.68.2-alpha. No re-parse is needed: the extractor and resolver are unchanged.

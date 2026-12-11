@@ -68,6 +68,9 @@ the method when it is never left). A write is `F := ..`, `Self.F := ..`, or the 
 `Include`, `Exclude`. One finding per (field, method), on the method's first unlocked write; the message names the
 method that locks.
 
+A method that is only ever called with the lock held -- every call site of it in the unit (bare or `Self.`) lies
+inside a lock region -- is not reported; such caller-held writes also never make a method count as a locked writer.
+
 Not counted: constructors, destructors, `AfterConstruction`, `BeforeDestruction` (the object is not shared yet, or any
 more); a local or parameter that hides the field; anything inside `with`; a field of another class.
 
@@ -77,4 +80,11 @@ implemented in another unit or an include file.
 
 ## Measured
 
-See the 1.69 CHANGELOG entry: finding counts on DB copies of drag-lint itself and of ORM3 CLIENT, with a sample read.
+lint-all on DB copies, both rules enabled (1.69 RC-H-1):
+
+| project | files | implicit-ansi-string-conversion | inconsistent-lock-protection |
+|---|---|---|---|
+| drag-lint | 724 | 0 | 2 (1 plausible, 1 false positive) |
+| ORM3 CLIENT | 593 | 0 | 0 |
+
+The false positive is a field only one thread touches that happens to be written under a lock once: the rule cannot see thread confinement. ORM3 CLIENT had one more (a `*Locked` helper only ever called with the lock held) before the caller-held rule above.

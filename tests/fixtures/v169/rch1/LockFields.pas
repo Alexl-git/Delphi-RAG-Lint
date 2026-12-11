@@ -31,6 +31,7 @@ type
     procedure MonitorSet;
     procedure MonitorClear;
     procedure Both;
+    procedure NoteLocked;
   end;
 
   TOther = class
@@ -70,6 +71,7 @@ begin
     FTotal := FTotal + 1;
     Include(FFlags, 1);
     FSafe := 1;
+    NoteLocked;
   finally
     FLock.Leave;
   end;
@@ -128,6 +130,11 @@ begin
   FName := 'a'; // NEAR-MISS between Enter and Leave without try
   FLock.Leave;
   FName := 'b'; // FIRE inconsistent-lock-protection
+end;
+
+procedure TCounter.NoteLocked;
+begin
+  FCount := 5; // NEAR-MISS only ever called with the lock held
 end;
 
 procedure TOther.Clear;

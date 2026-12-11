@@ -15,7 +15,9 @@ unit DRagLint.V169.RcH1;
     (X declared TCriticalSection) to the next X.Leave / X.Release of the same X, or from TMonitor.Enter(O) to TMonitor.Exit(O), in
     source order within one method body (the routine's end when never left). A write is `F := ..`, `Self.F := ..`, or the first
     argument of Inc / Dec / Include / Exclude. Constructors, destructors, AfterConstruction and BeforeDestruction are not counted
-    (the object is not shared yet / any more). One finding per (field, method), on that method's first unlocked write.
+    (the object is not shared yet / any more). A method every one of whose call sites in the unit (bare or Self.) lies inside
+    a lock region is treated as running with the lock held: its writes are not reported (they never make it a locked writer
+    either). One finding per (field, method), on that method's first unlocked write.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -164,6 +166,7 @@ implementation
 
 uses
   System.StrUtils
+  , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   ;
@@ -290,7 +293,8 @@ begin
       ARoutine.ParamsKnown:= False;
       Exit;
     end;
-    var LInner: string:= Copy(LSig, 2, LClose - 3);
+    var LCloseAt: Integer:= LClose - 1;
+    var LInner: string:= Copy(LSig, 2, LCloseAt - 2);
     LRest:= Trim(Copy(LSig, LClose, MaxInt));
     if Trim(LInner) <> '' then
       for var LGroup: string in SplitTop(LInner, ';') do
@@ -443,7 +447,7 @@ function TRcH1Scope.Chain(ALine: Integer): TArray<Integer>;
 begin
   Result:= nil;
   for var I: Integer:= 0 to FRoutines.Count - 1 do
-    if (FRoutines[I].LineFrom <= ALine) and (ALine <= FRoutines[I].LineTo) then
+    if InRange(ALine, FRoutines[I].LineFrom, FRoutines[I].LineTo) then
     begin
       var LPos: Integer:= Length(Result);
       var LSpan: Integer:= FRoutines[I].LineTo - FRoutines[I].LineFrom;
@@ -494,6 +498,7 @@ end;
 
 function TRcH1Scope.UniqueRoutine(const AName: string; out ARoutine: TRcH1Routine): Boolean;
 begin
+  ARoutine:= Default(TRcH1Routine);
   var LName: string:= LowerCase(AName);
   var LCount: Integer:= 0;
   for var R: TRcH1Routine in FRoutines do
@@ -544,10 +549,15 @@ var
     var LLhs: TTSNode:= N.ChildByField(F_LHS);
     if LLhs.IsNull then Exit;
     var LTarget: string:= '';
+    var LTargetNode: TTSNode:= LLhs;
     if LLhs.NodeType = N_VAR_ASSIGN_DEF then
     begin
       for var I: Integer:= 0 to LLhs.NamedChildCount - 1 do
-        if (LTarget = '') and (LLhs.NamedChild(I).NodeType = N_IDENT) then LTarget:= CmpLow(ASrc, LLhs.NamedChild(I));
+        if (LTarget = '') and (LLhs.NamedChild(I).NodeType = N_IDENT) then
+        begin
+          LTargetNode:= LLhs.NamedChild(I);
+          LTarget:= CmpLow(ASrc, LTargetNode);
+        end;
     end
     else LTarget:= IdentOf(ASrc, LLhs);
     var LRhs: TTSNode:= Unwrap(N.ChildByField(F_RHS));
@@ -556,7 +566,7 @@ var
     var LLine: Integer:= LineOf(N);
     var LToType: string:= AScope.TypeAt(LTarget, LLine);
     if IsAnsiType(LToType) and IsUnicodeType(AScope.TypeAt(LSource, LLine)) then
-      Report(LRhs, CmpText(ASrc, LRhs), CmpText(ASrc, LLhs), LToType, 'assigned to');
+      Report(LRhs, CmpText(ASrc, LRhs), CmpText(ASrc, LTargetNode), LToType, 'assigned to');
   end;
 
   procedure CheckCall(const N: TTSNode);
@@ -596,8 +606,10 @@ begin
 end;
 
 type
-  { One write of a field inside a method. }
+  { One write of a field inside a method, or (IsCall) one mention of a method of the same class: Field = the callee. }
   TRcH1Write = record
+    IsCall: Boolean;
+    ByCaller: Boolean;  { not locked here, but every caller holds a lock: never reported, never a locked writer }
     Field: string;
     Method: string;
     Locked: Boolean;
@@ -623,9 +635,10 @@ var
   LMethodNames: TDictionary<string, string>;               // class key + '.' + method -> as written
 
   { The lock event a node is, if any. }
-  function LockEvent(const N: TTSNode; out AEvent: TRcH1LockEvent): Boolean;
+  function LockEvent(const N: TTSNode; out AEvent: TRcH1LockEvent): Boolean;  // dl:ok too-many-exit-points@dee2 -- REVIEWED 2026-12-11 v169 RC-H-1: guard clauses of a two-shape matcher (critical section / TMonitor); each Exit rejects one shape condition
   begin
     Result:= False;
+    AEvent:= Default(TRcH1LockEvent);
     if N.NodeType = N_DOT then
     begin
       var LRecv: string:= WrittenName(ASrc, N.ChildByField(F_LHS));
@@ -654,7 +667,25 @@ var
     LEvents: TList<TRcH1LockEvent>;
     LCands: TList<TRcH1Write>;
 
-    { one pass: lock events and candidate writes in source order }
+    { a bare or Self. mention of another method of this class: a call site whose lock state the callee inherits }
+    procedure NoteCall(const N: TTSNode);
+    begin
+      var LCallee: string:= CmpLow(ASrc, N);
+      if (LCallee = AMethod) or not LMethodNames.ContainsKey(AClassKey + '.' + LCallee) then Exit;
+      var LParent: TTSNode:= N.Parent;
+      if (not LParent.IsNull) and (LParent.NodeType = N_DOT) and
+        (LParent.ChildByField(F_RHS).StartByte = N.StartByte) and (IdentOf(ASrc, LParent.ChildByField(F_LHS)) <> NAME_SELF) then Exit;
+      var W: TRcH1Write;
+      W.IsCall:= True;
+      W.ByCaller:= False;
+      W.Field:= LCallee;
+      W.Method:= AMethod;
+      W.Locked:= False;
+      W.Node:= N;
+      LCands.Add(W);
+    end;
+
+    { one pass: lock events, candidate writes and call sites in source order }
     procedure Visit(const N: TTSNode);
     begin
       if N.IsNull or (N.NodeType = N_WITH) then Exit;
@@ -667,14 +698,18 @@ var
         var LArgs: TArray<TTSNode>:= ArgsOf(N);
         if Length(LArgs) > 0 then LTarget:= LArgs[0];
       end;
+      if N.NodeType = N_IDENT then NoteCall(N);
       var LName: string:= if LTarget.IsNull then '' else WrittenName(ASrc, LTarget);
       if (LName <> '') and AScope.IsFieldAt(LName, LineOf(N), AClassKey) then
       begin
         var W: TRcH1Write;
+        W.IsCall:= False;
+        W.ByCaller:= False;
         W.Field:= LName;
         W.Method:= AMethod;
         W.Locked:= False;
         W.Node:= Unwrap(LTarget);
+        if W.Node.NodeType = N_DOT then W.Node:= W.Node.ChildByField(F_RHS);
         LCands.Add(W);
       end;
       for var I: Integer:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
@@ -741,7 +776,8 @@ var
     end;
   end;
 
-  procedure Walk(const N: TTSNode);
+  { AScan False: only collect the method names (pre-pass, so a call to a method implemented further down is seen). }
+  procedure Walk(const N: TTSNode; AScan: Boolean);
   begin
     if N.IsNull then Exit;
     if N.NodeType = N_ROUTINE then
@@ -760,12 +796,21 @@ var
         if LShared and (LClassKey <> '') then
         begin
           LMethodNames.AddOrSetValue(LClassKey + '.' + LMethod, Trim(CmpText(ASrc, LName)));
-          ScanMethod(N, LClassKey, LMethod);
+          if AScan then ScanMethod(N, LClassKey, LMethod);
         end;
       end;
       Exit;  { a nested routine is scanned with its method }
     end;
-    for var I: Integer:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), AScan);
+  end;
+
+  { Methods every one of whose call sites in the unit lies in a lock region: the caller holds the lock. }
+  function CallerLocked(const AList: TList<TRcH1Write>): TDictionary<string, Boolean>;
+  begin
+    Result:= TDictionary<string, Boolean>.Create;
+    for var W: TRcH1Write in AList do
+      if W.IsCall then
+        Result.AddOrSetValue(W.Field, W.Locked and (not Result.ContainsKey(W.Field) or Result[W.Field]));
   end;
 
 begin
@@ -773,15 +818,32 @@ begin
   LMethodNames:= TDictionary<string, string>.Create;
   var LOut: TList<TLintFinding>:= TList<TLintFinding>.Create;
   try
-    Walk(ARoot);
+    Walk(ARoot, False);
+    Walk(ARoot, True);
     for var LPair: TPair<string, TList<TRcH1Write>> in LWrites do
     begin
-      { field -> the first method that writes it under a lock }
+      { a write in a method only ever called under a lock is not reported }
+      var LByCaller: TDictionary<string, Boolean>:= CallerLocked(LPair.Value);
+      try
+        for var I: Integer:= 0 to LPair.Value.Count - 1 do
+        begin
+          var W: TRcH1Write:= LPair.Value[I];
+          var LHeld: Boolean;
+          if (not W.IsCall) and (not W.Locked) and LByCaller.TryGetValue(W.Method, LHeld) and LHeld then
+          begin
+            W.ByCaller:= True;
+            LPair.Value[I]:= W;
+          end;
+        end;
+      finally
+        LByCaller.Free;
+      end;
+      { field -> the methods that write it under a lock }
       var LLockedIn: TDictionary<string, TList<string>>:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
       var LDone: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       try
         for var W: TRcH1Write in LPair.Value do
-          if W.Locked then
+          if W.Locked and not W.IsCall then  { a caller-held write never makes a method a locked writer }
           begin
             var LMethods: TList<string>;
             if not LLockedIn.TryGetValue(W.Field, LMethods) then
@@ -794,7 +856,7 @@ begin
         for var W: TRcH1Write in LPair.Value do
         begin
           var LMethods: TList<string>;
-          if W.Locked or not LLockedIn.TryGetValue(W.Field, LMethods) or LDone.ContainsKey(W.Field + '.' + W.Method) then Continue;
+          if W.IsCall or W.Locked or W.ByCaller or not LLockedIn.TryGetValue(W.Field, LMethods) or LDone.ContainsKey(W.Field + '.' + W.Method) then Continue;
           var LOther: string:= '';
           for var M: string in LMethods do
             if (LOther = '') and (M <> W.Method) then LOther:= M;
@@ -866,17 +928,17 @@ begin
   end;
 end;
 
-class function TV169RcH1Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-11 v169 RC-H-1: fixed TV151 frame hook signature; the lane has no check here
+class function TV169RcH1Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@716a -- REVIEWED 2026-12-11 v169 RC-H-1: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV169RcH1Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-11 v169 RC-H-1: fixed TV151 frame hook signature; the lane has no check here
+class function TV169RcH1Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@819e -- REVIEWED 2026-12-11 v169 RC-H-1: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV169RcH1Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-11 v169 RC-H-1: fixed TV151 frame hook signature; the lane has no check here
+class function TV169RcH1Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@1d9f -- REVIEWED 2026-12-11 v169 RC-H-1: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;

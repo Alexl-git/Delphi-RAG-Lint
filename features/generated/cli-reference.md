@@ -1411,6 +1411,7 @@ Described in:
 * [Index-backed form and call rules](../../docs/wiki/v167-rc-g4.md)
 * [Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free](../../docs/wiki/v167-rc-p.md)
 * [Encoding, parameter-name and inherited-call rules](../../docs/wiki/v168-sca-gap-rules.md)
+* [Implicit ANSI conversion and inconsistent lock rules](../../docs/wiki/v169-rch1-rules.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
