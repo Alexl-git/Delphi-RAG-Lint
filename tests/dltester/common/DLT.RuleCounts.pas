@@ -12,7 +12,7 @@ interface
 
 const
   /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607.</summary>
-  RULES_EXPECT_TOTAL = 607;
+  RULES_EXPECT_TOTAL = 609;
   /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
   RULES_EXPECT_FIXABLE = 161;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474.</summary>
