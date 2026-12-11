@@ -67,6 +67,7 @@ $checked = 0
 foreach ($p in $paths) {
   if ($p -match '\$')     { $skipped += "$p (interpolated at run time)"; continue }
   if ($p -match '\.exe$') { $skipped += "$p (build output, gitignored)"; continue }
+  if ($p -match '^WWW\\' -and -not (Test-Path -LiteralPath (Join-Path $repo 'WWW'))) { $skipped += "$p (WWW is its own local repo, absent on this checkout)"; continue }
 
   $full = Join-Path $repo $p
   if ($p -match '[\*\?]') {
