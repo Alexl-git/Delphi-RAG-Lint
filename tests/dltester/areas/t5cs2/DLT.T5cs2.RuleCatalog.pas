@@ -150,11 +150,11 @@ begin
     2026-12-07: 14 -> 16 (1.66/1.67 naming rules; as the dpr runner: verified 16; this twin and the dpr link the same checkers).
     2026-11-04: 13 -> 14. identifier-case-mismatch joined the bucket (1.42 lane ruleset);
     verified the same way: rules --json lists 14, the delta is that id. }
-  Check('summary naming count = 16', NamingCount = 16);  // dl:ok magic-literal@bbac -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('summary naming count = 16', NamingCount = 16);  // dl:ok magic-literal@f9fb -- REVIEWED 2026-12-11 INT-1683: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   { category filter returns only that category }
   Cat:= TRuleCatalog.BuildCatalog(RulesDir, 'naming');
-  Check('category filter naming -> 16 rules', Length(Cat) = 16);  // dl:ok magic-literal@aeea -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('category filter naming -> 16 rules', Length(Cat) = 16);  // dl:ok magic-literal@d56c -- REVIEWED 2026-12-11 INT-1683: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   for Info in Cat do
     if Info.Category <> 'naming' then
     begin

@@ -656,8 +656,8 @@
     "version": "1.66.0-alpha"
   },
   "features/library-fresh-rebuild.md": {
-    "hash": "9a00fe3ff10078c701a128d832cf5e50e3e5bdceba4adb52a5d536bf8404c830",
-    "version": "1.67.0-alpha"
+    "hash": "adad89222c094ef8213f23d022eb059c84305533561b0651175ab09e2ed93aa6",
+    "version": "1.68.3-alpha"
   },
   "features/link-orm.md": {
     "hash": "fbb3ec78707c346364e05f8d5571ee6ac8ceca09751964f0fbbb5ffcd64c0ce4",
@@ -728,8 +728,8 @@
     "version": "1.66.0-alpha"
   },
   "features/maintenance.md": {
-    "hash": "706954c51f8a004f1eef0577e4916269b15001b5fd3c18130219d69abf672fe8",
-    "version": "1.67.0-alpha"
+    "hash": "ac04c622ab396049d68a8ca147554acbd21fa0aac8d12a7b070ad62c4239ba25",
+    "version": "1.68.3-alpha"
   },
   "features/mcp-config-writer.md": {
     "hash": "b1d301647916d401f68f9de6d66dfde734b1ad828e642a7b5b393fb47f48d653",

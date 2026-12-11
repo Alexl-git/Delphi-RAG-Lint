@@ -222,7 +222,7 @@ begin
         Result.ElapsedMs:= Sw.ElapsedMilliseconds;
         var Created, Exited, Kernel, User: TFileTime;
         if GetProcessTimes(Pi.hProcess, Created, Exited, Kernel, User) then
-          Result.CpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;
+          Result.CpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;  // dl:ok magic-literal@17ab -- REVIEWED 2026-12-11 INT-1683: 32 = bit width of FILETIME.dwHighDateTime; the shift IS the FILETIME layout
       finally
         CloseHandle(Pi.hThread);
         CloseHandle(Pi.hProcess);

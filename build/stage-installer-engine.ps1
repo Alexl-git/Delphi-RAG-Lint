@@ -61,6 +61,7 @@ foreach ($d in @('rules', 'modules')) {
   if (Test-Path -LiteralPath $dst) { [IO.Directory]::Delete($dst, $true) }
   Copy-Item -LiteralPath $srcD -Destination $dst -Recurse -Force
 }
+# The tree-sitter and sqlite dll companions were copied from $files above; only the (Release) exe is swapped in here.
 Copy-Item -LiteralPath $EngineExe -Destination (Join-Path $full 'drag-lint.exe') -Force
 
 # ---- prove the copy ------------------------------------------------------------------------------------------

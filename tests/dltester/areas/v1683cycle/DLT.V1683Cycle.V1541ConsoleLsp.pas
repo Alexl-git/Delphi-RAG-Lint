@@ -82,7 +82,7 @@ begin
   Result:= pFx.P(pName + '\App.sqlite');
   pFx.Run(['index', '--project', pFx.P(pName + '\App.dproj'), '--db', Result, '--library-db', LIB_NONE]);
   if not TFile.Exists(Result) then
-    raise Exception.Create('no index for case ' + pName);
+    raise Exception.Create('no index for case ' + pName);  // dl:ok raise-bare-exception@7962 -- REVIEWED 2026-12-11 INT-1683: test-harness setup failure: a bare Exception is enough, no caller selects on it
 end;
 
 function LspOf(pFx: TC4Fx; const pFile, pDb, pTag: string): TLspAnswer;

@@ -3,6 +3,16 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.3-alpha -- 2026-12-11
+
+Tail release on top of 1.68.2-alpha. No re-parse is needed: the extractor and resolver are unchanged.
+
+- FIX: `lint-all` no longer crashes (`EInOutArgumentException`) when a `.dpr` lists a unit reference that is not a path; the peer scan skips it.
+- FIX: the DLTester shard `t4e10` hang is fixed (root cause: `InsertAfterUses` mutated its `const` parameter, corrupting the heap; guard `DLT.T1682.InsertAfterUses`). The 1.68.2 known issue is closed.
+- TEST: `run_lint_own_roots` and the frame-guard twins use one rule-count unit and a duplicate-code fixture past the 150-token default; `ScratchCopy` creates its destination folder; the V152 budget index timeout is 15 minutes.
+- TEST: new DLTester twins for `run_lh_types`, `run_stage_stall_guard`, `run_lsp_loose_open_scaling_guard` and the LSP part of `run_v1541_CONSOLE`; the 1.68.3 skip list (`-SkipVerified`) names runners proven by their Delphi twin: the list grew from 1009 to 1569 runners (+560), which takes about 22 minutes of PowerShell runner time out of the release-tier battery (the release tier, excluding the DLTester run: 107 min in 1.68.1 -> 86 min, 20 % saved).
+- FIX: `run_release_pack_payload_guard` skips `WWW\` paths when `WWW\` is absent; the hermetic guard reviews two more runners.
+
 ## v1.68.2-alpha -- 2026-12-10
 
 Tail release on top of 1.68.1-alpha. No re-parse is needed: the extractor and resolver are unchanged.

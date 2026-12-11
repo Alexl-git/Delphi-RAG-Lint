@@ -88,7 +88,7 @@ begin
   if B < 0 then
     Exit;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(pStdOut.Substring(B));
-  if not (J is TJSONArray) then
+  if J is not TJSONArray then
   begin
     J.Free;
     Exit;

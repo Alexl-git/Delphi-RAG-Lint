@@ -196,8 +196,8 @@ begin
       FRec.Add(Ids[2], M.Tokens > 0, Format('data=%d', [M.Tokens]));
     end;
     FRec.Add(Format('the %d-line open finished (not killed after %d ms)', [L.Lines, KillAfterMs]), not L.Killed);
-    var Ratio: Double:= (if S.CpuMs > 0 then RoundTo(L.CpuMs / S.CpuMs, -2) else 999);
-    FRec.Add(Format('4x the lines costs under %d x the CPU (near-linear)', [MaxRatio]), Ratio < MaxRatio, 'ratio=' + FloatToStr(Ratio));
+    var Ratio: Double:= (if S.CpuMs > 0 then RoundTo(L.CpuMs / S.CpuMs, -2) else 999);  // dl:ok magic-literal@19d6, large-magic-number@19d6 -- REVIEWED 2026-12-11 INT-1683: 999 is the no-baseline-CPU sentinel ratio that fails the check
+    FRec.Add(Format('4x the lines costs under %d x the CPU (near-linear)', [MaxRatio]), Ratio < MaxRatio, 'ratio=' + FloatToStr(Ratio));  // dl:ok locale-sensitive-conversion@9f92 -- REVIEWED 2026-12-11 INT-1683: diagnostic text only; the pass/fail test is the numeric compare
     FRec.Add(Format('the %d-line open uses under %d ms CPU', [L.Lines, MaxLargeCpuMs]), L.CpuMs < MaxLargeCpuMs, Format('cpu=%d ms', [L.CpuMs]));
     // REDFIX2-167: the over-cap bucket stream stays alive (450 distinct copies -> 449 findings)
     Fx.Put('dup\uDup.pas', DupUnit);
