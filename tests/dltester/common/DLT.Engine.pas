@@ -137,6 +137,7 @@ uses
 
 type
   TGetCommandLineW = function: PWideChar; stdcall;
+  TGetModuleFileNameW = function(pModule: HMODULE; pBuf: PWideChar; pSize: DWORD): DWORD; stdcall;
 
 const
   ENGINE_MODE_VAR = 'DLTESTER_ENGINE_MODE';
@@ -147,6 +148,8 @@ const
 
 var
   GRealGetCommandLineW: TGetCommandLineW;
+  GRealGetModuleFileNameW: TGetModuleFileNameW;
+  GModuleFileOverride : string;
   GFakeCommandLine    : string;
   GHookInstalled      : Boolean;
   GHookTried          : Boolean;
@@ -156,6 +159,22 @@ var
 function HookedGetCommandLineW: PWideChar; stdcall;
 begin
   Result:= if GFakeCommandLine <> '' then PWideChar(GFakeCommandLine) else GRealGetCommandLineW;
+end;
+
+{ Delphi's ParamStr(0) is GetModuleFileName(0), NOT argv[0] of the command line, so redirecting
+  the command line alone leaves the CLI's ExtractFilePath(ParamStr(0)) engine home at the tester's
+  folder. While an engine home is set, the exe's own module name is answered with it. }
+function HookedGetModuleFileNameW(pModule: HMODULE; pBuf: PWideChar; pSize: DWORD): DWORD; stdcall;
+begin
+  if (pModule = 0) and (GModuleFileOverride <> '') and (pSize > 0) then
+  begin
+    Result:= Length(GModuleFileOverride);
+    if Result >= pSize then Result:= pSize - 1;
+    Move(PWideChar(GModuleFileOverride)^, pBuf^, Result * SizeOf(WideChar));
+    pBuf[Result]:= #0;
+  end
+  else
+    Result:= GRealGetModuleFileNameW(pModule, pBuf, pSize);
 end;
 
 { Rewrites every import slot of pModule that holds pOld to pNew; returns how many. }
@@ -199,6 +218,9 @@ begin
   @GRealGetCommandLineW:= GetProcAddress(GetModuleHandle(kernel32), 'GetCommandLineW');
   if not Assigned(GRealGetCommandLineW) then Exit;
   GHookInstalled:= PatchImportSlots(HInstance, @GRealGetCommandLineW, @HookedGetCommandLineW) > 0;
+  @GRealGetModuleFileNameW:= GetProcAddress(GetModuleHandle(kernel32), 'GetModuleFileNameW');
+  if Assigned(GRealGetModuleFileNameW) then
+    PatchImportSlots(HInstance, @GRealGetModuleFileNameW, @HookedGetModuleFileNameW);
 end;
 
 { Opens a std Text record the way the RTL's first write would, so swapping its
@@ -248,7 +270,9 @@ end;
 
 class procedure TDLEngine.SetEngineHome(const pExe: string);
 begin
+  EnsureArgsHook;
   FEngineHome:= pExe;
+  GModuleFileOverride:= pExe;
 end;
 
 class function TDLEngine.EngineHome: string;

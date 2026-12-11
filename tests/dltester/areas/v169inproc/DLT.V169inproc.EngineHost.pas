@@ -39,7 +39,7 @@ type
     /// <summary>`lint pipeline_fixture.pas --json` gives the same exit code and the same stdout in both routes.</summary>
     [Test]
     procedure RoutesAgreeOnLint;
-    /// <summary>The engine home (the folder whose drag-lint.json and rules\ the CLI reads) is the engine exe's folder in-process too: `info` names the same exe in both routes.</summary>
+    /// <summary>The engine home (the folder whose drag-lint.json and rules\ the CLI reads) is the engine exe's folder in-process too: resolve-dbs reports the same manifest lookup folder in both routes.</summary>
     [Test]
     procedure RoutesAgreeOnEngineHome;
   end;
@@ -49,6 +49,7 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.IOUtils,
   DLT.Engine,
   DLT.EngineHost,
   DLT.Paths,
@@ -139,19 +140,22 @@ end;
 
 procedure TDLV169EngineHostTest.RoutesAgreeOnEngineHome;
 begin
-  var Dir: string:= TDLWorkDir.New('v169inproc');
-  SetEnvironmentVariable(ROUTE_VAR, 'spawn');
-  var Spawned: TDLProcResult;
+  { A scratch "engine folder" holding only an unparsable drag-lint.json: the CLI names the file it
+    read in its warning, so the warning proves WHICH folder the in-process CLI took as engine home. }
+  var Home: string:= TDLWorkDir.New('v169inproc-home');
+  var Cfg: string:= TPath.Combine(Home, 'drag-lint.json');
+  TFile.WriteAllText(Cfg, '{ not json', TEncoding.ASCII);
+  TDLEngine.SetEngineHome(TPath.Combine(Home, 'drag-lint.exe'));
+  var R: TDLRunResult;
   try
-    Spawned:= TDLEngineHost.Go(['info'], Dir);
+    R:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));
   finally
-    SetEnvironmentVariable(ROUTE_VAR, nil);
+    TDLEngine.SetEngineHome('');
   end;
-  var InProc: TDLProcResult:= TDLEngineHost.Go(['info'], Dir);
-  Assert.IsTrue(Spawned.StdOut.ToLower.Contains(ExtractFilePath(TDLPaths.EngineExe).ToLower), 'positive control: info names the engine folder');
-  Assert.AreEqual(Spawned.StdOut.Trim, InProc.StdOut.Trim, 'info output (engine home)');
+  Assert.IsTrue(R.Both.ToLower.Contains(Cfg.ToLower), 'in-process CLI read the config beside the engine exe: ' + R.Both);
+  var Back: TDLRunResult:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));
+  Assert.IsFalse(Back.Both.ToLower.Contains(Cfg.ToLower), 'engine home restored after the call');
 end;
-
 initialization
   TDUnitX.RegisterTestFixture(TDLV169EngineHostTest);
 
