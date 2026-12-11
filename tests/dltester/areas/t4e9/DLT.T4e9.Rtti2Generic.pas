@@ -1,6 +1,6 @@
 unit DLT.T4e9.Rtti2Generic;
 
-/// <summary>Twin of run_v151_RTTI2_generic.ps1: rtti-unavailable on GENERIC types (wave v151 lane RTTI2): the "// EXPECT <sub-kind> <severity>" lines of tests\autotest\fixtures\v151-RTTI2\generic\uRttiGeneric.pas carry exactly one finding each (RUN 1, positive control: an engine without the generic checks reports none), the rule ships OFF (RUN 2), `lint <file> --rule` agrees (RUN 3), and with the stand-in library index the "// LIBONLY" lines fire too (RUN 4).</summary>
+/// <summary>Twin of run_v151_RTTI2_generic.ps1: rtti-unavailable on GENERIC types (wave v151 lane RTTI2): the "// EXPECT <sub-kind> <severity>" lines of tests\autotest\fixtures\v151-RTTI2\generic\uRttiGeneric.pas carry exactly one finding each (RUN 1, positive control: an engine without the generic checks reports none), the rule ships ON since 1.67 and a plain lint-all reports the same lines (RUN 2), `lint <file> --rule` agrees (RUN 3), and with the stand-in library index the "// LIBONLY" lines fire too (RUN 4).</summary>
 /// <remarks>No compile at test time (the fixture constructs were compiled once, by hand). The runner's Get-HermeticEngine copy is replaced by the process route on TDLPaths.EngineExe (the tree-build engine has no manifest); every call passes --db / --library-db on a scratch copy. 9 checks -> 9 tests. Category t4e9.</remarks>
 
 interface
@@ -55,7 +55,7 @@ const
   C_R1 = 'RUN 1 exactly the EXPECT lines fire, with sub-kind and severity';
   C_R1M = 'RUN 1 the generic-method message names the lost method-table entry';
   C_R1D = 'RUN 1 the DefineProperties case is info and says so';
-  C_R2 = 'RUN 2 plain lint-all: the rule ships OFF';
+  C_R2 = 'RUN 2 plain lint-all: the rule ships ON (1.67 DEFAULTS167) and reports the RUN 1 lines';
   C_R3 = 'RUN 3 lint <file> --rule: the same findings';
   C_R4 = 'RUN 4 with the library: the LIBONLY lines fire too';
 
@@ -166,7 +166,7 @@ begin
 
       R:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--format', 'json']);
       var F2: TRtFindings:= Scan(R.Out, '');
-      FRec.Add(C_R2, F2.Count = 0, Format('%d finding(s)', [F2.Count]));
+      FRec.Add(C_R2, F2.Keys = Want, 'got [' + F2.Keys + '] want [' + Want + ']');
 
       R:= Fx.Run(['lint', UnitPath, '--db', Db, '--library-db', 'none', '--rule', RULE, '--json']);
       var F3: TRtFindings:= Scan(R.Out, '');
