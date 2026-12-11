@@ -1000,9 +1000,13 @@ begin
   Result:= 'dfm';
 end;
 
+{ 1.69 FWREC-3 (.fmx half): a FireMonkey form file is the same object/end text (or TPF0 binary)
+  as a VCL .dfm, so the one parser serves both; before, a .fmx got no files row, no dfm_objects and
+  its handlers no dfm_event. Which unit a form file pairs with (files.form_file_id) and the
+  .dfm-only store branches are EXT169-STORE's (Core.Indexer). }
 function TDFMParser.FileExtensions: TArray<string>;
 begin
-  Result:= ['.dfm'];
+  Result:= ['.dfm', '.fmx'];
 end;
 
 function TDFMParser.Parse(const ASource: TBytes; const AFilePath: string): TParseResult;

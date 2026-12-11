@@ -990,6 +990,7 @@ type
     procedure AssignSlot(var ASt: TTaintVal; ASlot: Integer; const AV: TExprVal; AKill: Boolean; const ASite: TTSNode);
     procedure ReceiveInto(var ASt: TTaintVal; const ABase: TTSNode; const AV: TExprVal);
     function ReadSlot(const ASt: TTaintVal; ASlot: Integer): TExprVal;
+    function SlotMayHoldParam(const ASt: TTaintVal; ASlot: Integer): Boolean;
     function Eval(var ASt: TTaintVal; const N: TTSNode): TExprVal;
     function EvalIdent(var ASt: TTaintVal; const N: TTSNode): TExprVal;
     function EvalDot(var ASt: TTaintVal; const N: TTSNode): TExprVal;
@@ -1898,6 +1899,18 @@ begin
   Result.Must:= ASt.Must[ASlot];
 end;
 
+{ 1.69 PARAMCHAIN-LOCAL: does slot ASlot may-hold a parameter's own source as itself (an entry
+  whose token is a 'param' source and whose low bit -- "came through state" -- is clear)? True
+  after LReq := ARequestInfo; False for a slot that holds a field, a global, a call result, or a
+  value copied on through a second local (its entries carry the low bit). }
+function TCollector.SlotMayHoldParam(const ASt: TTaintVal; ASlot: Integer): Boolean;
+begin
+  Result:= False;
+  if (ASlot < 0) or (ASlot >= FNSlots) or (ASlot > High(ASt.May)) then Exit;
+  for var E: Integer in ASt.May[ASlot] do
+    if ((E and 1) = 0) and ((E shr 1) < FToks.Count) and (FToks[E shr 1].Kind = DF_SRC_PARAM) then Exit(True);
+end;
+
 function TCollector.EvalIdent(var ASt: TTaintVal; const N: TTSNode): TExprVal;
 var
   Slot: Integer;
@@ -1944,8 +1957,11 @@ begin
     Result:= LV;
     { 1.67 EXT-PARAMCHAIN: a member of a PARAMETER is also a source of its own, a 'ref' at the
       member like on a field-rooted chain, so a catalogued source read through a handler
-      parameter (ARequestInfo.Params.Values[..]) reaches the walker. A local is unchanged. }
-    if (FSlotPIdx[Slot] >= 0) and (Member <> '') and RefShapeOk(L, False) then
+      parameter (ARequestInfo.Params.Values[..]) reaches the walker.
+      1.69 PARAMCHAIN-LOCAL: so does a member of a LOCAL that may hold a parameter as itself
+      (LReq := ARequestInfo; var R := ARequestInfo) -- the same object under a second name. A local
+      that holds only a field, a global or a call result is unchanged (v167 PARAMCHAIN c8). }
+    if ((FSlotPIdx[Slot] >= 0) or SlotMayHoldParam(ASt, Slot)) and (Member <> '') and RefShapeOk(L, False) then
       Result:= ExprUnion(Result, TypedTokVal(DF_SRC_REF, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls))
     { lane EXT-B1F: ... and the method's result is a value source of its own. Only the classed
       source: the pre-1.56 walk made no ref here, so no class-less row may appear }
