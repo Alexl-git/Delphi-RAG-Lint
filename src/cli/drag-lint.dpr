@@ -251,6 +251,7 @@ uses
   DRagLint.V169.ConstStr in '..\lint\v169\DRagLint.V169.ConstStr.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',
+  DRagLint.V169.RcH1 in '..\lint\v169\DRagLint.V169.RcH1.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

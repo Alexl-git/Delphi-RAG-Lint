@@ -267,6 +267,7 @@ uses
   , DRagLint.V167.DataModule
   , DRagLint.V168.SCA
   , DRagLint.V169.ConstStr
+  , DRagLint.V169.RcH1
   ;
 
 type
@@ -425,7 +426,9 @@ begin
     // v168 lane SCAGAPS (1.68): the StaticCodeAnalyser gap rules (encoding, param names, inherited twice).
     Lane('SCAGAPS',  TV168SCARules.Catalog, TV168SCARules.CheckFile, TV168SCARules.CheckDfm, TV168SCARules.CheckRawBytes, TV168SCARules.CheckProject),
     // v169 lane CONSTSTR-RULE: const-string-param-mutated.
-    Lane('CONSTSTR', TV169ConstStrRules.Catalog, TV169ConstStrRules.CheckFile, TV169ConstStrRules.CheckDfm, TV169ConstStrRules.CheckRawBytes, TV169ConstStrRules.CheckProject)];
+    Lane('CONSTSTR', TV169ConstStrRules.Catalog, TV169ConstStrRules.CheckFile, TV169ConstStrRules.CheckDfm, TV169ConstStrRules.CheckRawBytes, TV169ConstStrRules.CheckProject),
+    // v169 lane RC-H-1 (1.69): implicit-ansi-string-conversion, inconsistent-lock-protection (both OFF, need --db).
+    Lane('RCH1',     TV169RcH1Rules.Catalog, TV169RcH1Rules.CheckFile, TV169RcH1Rules.CheckDfm, TV169RcH1Rules.CheckRawBytes, TV169RcH1Rules.CheckProject)];
 end;
 
 procedure BuildDecls;

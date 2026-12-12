@@ -1,0 +1,30 @@
+{
+  "id": "v169-rch1-rules",
+  "title": "Implicit ANSI conversion and inconsistent lock rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.69.0-alpha",
+  "summary": "implicit-ansi-string-conversion and inconsistent-lock-protection: two OFF rules that read declared types from the index (need --db)",
+  "intro": "Read this to switch on the lint pair new in version 1.69 (lane RC-H-one): a string variable silently converted to an ANSI string type, and a field written under a lock in one method but without it in another.",
+  "wikiPage": "v169-rch1-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --enable implicit-ansi-string-conversion --rule implicit-ansi-string-conversion"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --enable inconsistent-lock-protection --rule inconsistent-lock-protection"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-11",
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "a2b3c2e4221d9938581b47011c8ea589da069ee3c009a9a83ef513fc78bf132a"
+  }
+}

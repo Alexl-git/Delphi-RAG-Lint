@@ -5824,6 +5824,35 @@
       }
     },
     {
+      "id": "v169-rch1-rules",
+      "title": "Implicit ANSI conversion and inconsistent lock rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.69.0-alpha",
+      "summary": "implicit-ansi-string-conversion and inconsistent-lock-protection: two OFF rules that read declared types from the index (need --db)",
+      "intro": "Read this to switch on the lint pair new in version 1.69 (lane RC-H-one): a string variable silently converted to an ANSI string type, and a field written under a lock in one method but without it in another.",
+      "wikiPage": "v169-rch1-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --enable implicit-ansi-string-conversion --rule implicit-ansi-string-conversion"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --enable inconsistent-lock-protection --rule inconsistent-lock-protection"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-11",
+        "by": "alexanderl",
+        "build": "1.68.3-alpha"
+      }
+    },
+    {
       "id": "v167-rc-g4",
       "title": "Index-backed form and call rules",
       "group": "linting",
@@ -26856,6 +26885,26 @@
         "wikiAnchor": "ignored-must-use-result"
       },
       {
+        "id": "rule.implicit-ansi-string-conversion",
+        "title": "implicit-ansi-string-conversion",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A variable declared string / UnicodeString assigned to a name declared AnsiString / RawByteString / ShortString, or passed to such a... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule implicit-ansi-string-conversion"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "implicit-ansi-string-conversion"
+      },
+      {
         "id": "rule.implicit-package-import",
         "title": "implicit-package-import",
         "group": "linting",
@@ -26874,6 +26923,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "implicit-package-import"
+      },
+      {
+        "id": "rule.inconsistent-lock-protection",
+        "title": "inconsistent-lock-protection",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A field written inside a TCriticalSection Enter / Leave (Acquire / Release) or TMonitor.Enter / Exit region in one method and written... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule inconsistent-lock-protection"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "inconsistent-lock-protection"
       },
       {
         "id": "rule.index-loop-to-for-in",

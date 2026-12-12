@@ -142,6 +142,7 @@ uses
   DLT.Area.T5as5 in 'areas\t5as5\DLT.Area.T5as5.pas',
   DLT.Area.T5cs1 in 'areas\t5cs1\DLT.Area.T5cs1.pas',
   DLT.Area.V1683Cycle in 'areas\v1683cycle\DLT.Area.V1683Cycle.pas',
+  DLT.Area.V169RcH1 in 'areas\v169rch1\DLT.Area.V169RcH1.pas',
   DragLint.Plugin.FixCommand in '..\..\src\delphi-plugin\DragLint.Plugin.FixCommand.pas',
   DragLint.Plugin.ManifestPaths in '..\..\src\delphi-plugin\DragLint.Plugin.ManifestPaths.pas',
   DragLint.Plugin.ReferenceDb in '..\..\src\delphi-plugin\DragLint.Plugin.ReferenceDb.pas',
