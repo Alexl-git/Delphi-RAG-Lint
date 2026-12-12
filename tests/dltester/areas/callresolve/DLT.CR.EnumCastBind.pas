@@ -1,7 +1,7 @@
 unit DLT.CR.EnumCastBind;
 
 /// <summary>An enum type-cast call `TEnum(x)` binds refs.symbol_id to the enum TYPE (own, used, unit
-/// qualified; the last-listed unit wins a clash), writes NO call edge, and a class cast stays unbound --
+/// qualified; the last-listed unit wins a clash), writes NO call edge, and a class cast binds the class with no call edge (1.69 HARDCAST-TYPE) --
 /// after a full index AND after an incremental re-index of the using unit.</summary>
 /// <remarks>Twin of tests\callresolve\run_enum_cast_bind.ps1 (21 checks -> 21 tests, same expectations:
 /// 2 index exits, the enum-casts log line, and per phase 4 binds + 4 no-edge checks + 1 class control).
@@ -29,7 +29,7 @@ type
     procedure ProbeAll(const pPhase, pSrc, pDb: string);
     procedure CheckBind(const pPhase, pMarker, pWant: string);
     procedure CheckNoEdge(const pPhase, pMarker: string);
-    procedure CheckClassUnbound(const pPhase: string);
+    procedure CheckClassCast(const pPhase: string);
   public
     /// <summary>Indexes, probes, touches the using unit, re-indexes, probes again.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -53,8 +53,8 @@ type
     [Test] procedure FullQualifiedBinds;
     /// <summary>full: NEG-QUALIFIED writes no call edge.</summary>
     [Test] procedure FullQualifiedNoEdge;
-    /// <summary>full: NEG-CLASS TLibClass stays unbound.</summary>
-    [Test] procedure FullClassStaysUnbound;
+    /// <summary>full: NEG-CLASS TLibClass(pO) binds uEcLib.TLibClass, no call edge (1.69 HARDCAST-TYPE).</summary>
+    [Test] procedure FullClassCastBindsType;
     /// <summary>calls-stage enum-casts: line present.</summary>
     [Test] procedure EnumCastsLinePresent;
     /// <summary>incremental index exits 0.</summary>
@@ -75,8 +75,8 @@ type
     [Test] procedure IncQualifiedBinds;
     /// <summary>incremental: NEG-QUALIFIED writes no call edge.</summary>
     [Test] procedure IncQualifiedNoEdge;
-    /// <summary>incremental: NEG-CLASS TLibClass stays unbound.</summary>
-    [Test] procedure IncClassStaysUnbound;
+    /// <summary>incremental: NEG-CLASS TLibClass(pO) binds uEcLib.TLibClass, no call edge (1.69 HARDCAST-TYPE).</summary>
+    [Test] procedure IncClassCastBindsType;
   end;
 
 implementation
@@ -165,10 +165,11 @@ begin
   Assert.AreEqual('0', FFacts[pPhase + '|' + pMarker + '|edges'], pPhase + ' ' + pMarker + ' edges');
 end;
 
-procedure TDLCrEnumCastBindTest.CheckClassUnbound(const pPhase: string);
+procedure TDLCrEnumCastBindTest.CheckClassCast(const pPhase: string);
 begin
-  Assert.IsTrue(StrToInt(FFacts[pPhase + '|NEG-CLASS|rows']) >= 1, 'no TLibClass ref');  // dl:ok dictionary-get-without-check@bae9 -- REVIEWED 2026-12-03 DTEST1a-3: key was just stored by the fixture; a miss is a test failure
-  Assert.AreEqual('0', FFacts[pPhase + '|NEG-CLASS|bound'], 'TLibClass is bound');
+  { 1.69 EXT169-RES-A HARDCAST-TYPE: the class cast binds the class type, identity only (was: stays unbound). }
+  CheckBind(pPhase, 'NEG-CLASS', 'uEcLib.TLibClass');
+  CheckNoEdge(pPhase, 'NEG-CLASS');
 end;
 
 procedure TDLCrEnumCastBindTest.IndexExitsZero;
@@ -216,9 +217,9 @@ begin
   CheckNoEdge('full', 'NEG-QUALIFIED');
 end;
 
-procedure TDLCrEnumCastBindTest.FullClassStaysUnbound;
+procedure TDLCrEnumCastBindTest.FullClassCastBindsType;
 begin
-  CheckClassUnbound('full');
+  CheckClassCast('full');
 end;
 
 procedure TDLCrEnumCastBindTest.EnumCastsLinePresent;
@@ -271,9 +272,9 @@ begin
   CheckNoEdge('inc', 'NEG-QUALIFIED');
 end;
 
-procedure TDLCrEnumCastBindTest.IncClassStaysUnbound;
+procedure TDLCrEnumCastBindTest.IncClassCastBindsType;
 begin
-  CheckClassUnbound('inc');
+  CheckClassCast('inc');
 end;
 
 initialization

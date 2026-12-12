@@ -84,8 +84,9 @@ function CheckAll([string]$Phase) {
   }
   foreach ($n in @(,@('NEG-CLASS', 'TLibClass'))) {
     $r = @(CastAt $n[0] $n[1])
-    Check "$Phase $($n[0]) $($n[1]) stays unbound" (($r.Count -ge 1) -and (@($r | Where-Object { $null -ne $_.symbol_id }).Count -eq 0)) `
-      ("rows=$($r.Count) tq=" + $(if ($r.Count) { $r[0].tq } else { '' }))
+    # 1.69 EXT169-RES-A HARDCAST-TYPE: a class cast binds the class (identity only, no call edge); it no longer stays unbound.
+    Check "$Phase $($n[0]) $($n[1]) binds the class, no call edge" (($r.Count -eq 1) -and $r[0].tq -eq 'uEcLib.TLibClass' -and [int]$r[0].edges -eq 0) `
+      ("rows=$($r.Count) tq=" + $(if ($r.Count) { "$($r[0].tq) edges=$($r[0].edges)" } else { '' }))
   }
 }
 
