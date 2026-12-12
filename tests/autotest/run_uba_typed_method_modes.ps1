@@ -134,7 +134,7 @@ function THolder.Get: TFiller; begin Result := FFiller; end;
 end.
 '@
 
-  # TDup is a homonym: two classes of that name, and their Fill AGREE. A homonym still answers unknown.
+  # TDup is a homonym: two classes of that name, and their Fill AGREE. Since 1.69 (READ169) the unit's uses decide it: uUtUse uses only uUtDupA, so chomonym1 is a trigger.
   foreach ($u in 'uUtDupA', 'uUtDupB') {
     Write-Ascii (Join-Path $src "$u.pas") (@'
 unit {0};
@@ -392,8 +392,8 @@ end.
 '@
 
   $triggers = @('tdirect1', 'toutparam1', 'tinherited1', 'tdotted1', 'tcallrecv1', 'tagree1', 'tarity1', 'trecfield1',
-                'tnamedarr1', 'ttwovar1', 'tintf1', 'trecrecv1', 'tinif1', 'tcasefold1', 'tarity3', 'tforward1')
-  $controls = @('cconst1', 'cbyval1', 'cdiffer1', 'chidden1', 'chelper1', 'chomonym1', 'cnosuch1', 'cunknown1',
+                'tnamedarr1', 'ttwovar1', 'tintf1', 'trecrecv1', 'tinif1', 'tcasefold1', 'tarity3', 'tforward1', 'chomonym1')
+  $controls = @('cconst1', 'cbyval1', 'cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1',
                 'cfieldcall1', 'cother1', 'cselfidx1', 'cderef1', 'cptridx1', 'cclsfield1', 'cnested1', 'calso1', 'cbare1', 'cdflt1')
 
   function Reported([string]$Text) {

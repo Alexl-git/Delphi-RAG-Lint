@@ -82,6 +82,7 @@ uses
   DLT.Area.Idx1682 in 'areas\idx1682\DLT.Area.Idx1682.pas',
   DLT.Area.Idx169 in 'areas\idx169\DLT.Area.Idx169.pas',
   DLT.Area.Fp1682 in 'areas\fp1682\DLT.Area.Fp1682.pas',
+  DLT.Area.V169read169rules in 'areas\v169read169rules\DLT.Area.V169read169rules.pas',
   DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas',
   DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas',
   DLT.Area.T3s2 in 'areas\t3s2\DLT.Area.T3s2.pas',
