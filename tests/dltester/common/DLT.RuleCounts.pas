@@ -11,12 +11,12 @@ unit DLT.RuleCounts;
 interface
 
 const
-  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607.</summary>
-  RULES_EXPECT_TOTAL = 607;
+  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607; 1.69 CONSTSTR-RULE: 608.</summary>
+  RULES_EXPECT_TOTAL = 608;
   /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
   RULES_EXPECT_FIXABLE = 161;
-  /// <summary>Rules with default_enabled = true. 1.68.1: 474.</summary>
-  RULES_EXPECT_ON = 474;
+  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475.</summary>
+  RULES_EXPECT_ON = 475;
 
 implementation
 

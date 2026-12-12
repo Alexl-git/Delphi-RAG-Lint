@@ -266,6 +266,7 @@ uses
   , DRagLint.V167.RCF1
   , DRagLint.V167.DataModule
   , DRagLint.V168.SCA
+  , DRagLint.V169.ConstStr
   ;
 
 type
@@ -422,7 +423,9 @@ begin
     // v167 lanes (1.67.0-alpha): same provider mechanism. DATAMOD is project-wide only (no per-file entry points).
     Lane('DATAMOD',  TV167DataModuleRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV167DataModuleRules.CheckProject),
     // v168 lane SCAGAPS (1.68): the StaticCodeAnalyser gap rules (encoding, param names, inherited twice).
-    Lane('SCAGAPS',  TV168SCARules.Catalog, TV168SCARules.CheckFile, TV168SCARules.CheckDfm, TV168SCARules.CheckRawBytes, TV168SCARules.CheckProject)];
+    Lane('SCAGAPS',  TV168SCARules.Catalog, TV168SCARules.CheckFile, TV168SCARules.CheckDfm, TV168SCARules.CheckRawBytes, TV168SCARules.CheckProject),
+    // v169 lane CONSTSTR-RULE: const-string-param-mutated.
+    Lane('CONSTSTR', TV169ConstStrRules.Catalog, TV169ConstStrRules.CheckFile, TV169ConstStrRules.CheckDfm, TV169ConstStrRules.CheckRawBytes, TV169ConstStrRules.CheckProject)];
 end;
 
 procedure BuildDecls;

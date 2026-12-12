@@ -1443,17 +1443,21 @@
     "hash": "8348ec457286c911142ee12d1f1c596e81aaac11e05604adba8c74c19501de8a",
     "version": "1.68.0-alpha"
   },
+  "features/v169-const-string-param-mutated.md": {
+    "hash": "97be8f906fc47aa2f766425304bd22535e0de5ebe87cd0f96090374ca7e83bea",
+    "version": "1.68.3-alpha"
+  },
   "features/vscode-extension.md": {
     "hash": "7a1901961f4d964e4d4e6e33c846968ccead30f54e9e98b0056f9db878d5f544",
     "version": "1.66.0-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "a394855147ace4d4ea9fdd192afd820f58cedc597c094f0d3f0341d850c739ff",
-    "version": "1.67.0-alpha"
+    "hash": "3f11e668c913ac9e5e8e3019bba9d3a831c13bfe255a7816e9ae51ac4e871711",
+    "version": "1.68.3-alpha"
   },
   "features/weak-tls-version.md": {
-    "hash": "81146a0f8b4fd5c91d6efeb4a17e6878082acaa0c2b14ecb38e0950adf5ee8fb",
-    "version": "1.67.0-alpha"
+    "hash": "5d5cdfffd17f9c153276df32d59588200eed21bd35f54c2c1d295c05d9cba243",
+    "version": "1.68.3-alpha"
   },
   "features/wiki-blocks-authoring.md": {
     "hash": "7c12c61b2a160448044acba9a1e700c53922c9e03198884932d198abe193f0db",

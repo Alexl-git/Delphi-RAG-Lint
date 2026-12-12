@@ -61,6 +61,7 @@
   "consecutive-declaration-section": {},
   "const-casing": {},
   "const-group-enum": {},
+  "const-string-param-mutated": {"cwe": ["CWE-416"]},
   "constant-condition": {"cwe": ["CWE-570", "CWE-571"], "misra": ["MISRA-C-2012-R14.3"]},
   "constant-index-out-of-range": {"cwe": ["CWE-787", "CWE-125"], "cert": ["ARR30-C"], "misra": ["MISRA-C-2012-R18.1"], "weak": ["MISRA-C-2012-R18.1"]},
   "constant-return": {},
