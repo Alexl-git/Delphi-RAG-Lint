@@ -107,6 +107,7 @@ type
     Tolerances : Boolean       ;
     SearchPaths: TArray<string>;
     CollectConditionals: Boolean; // 1.67 COND-EXT: fill TPPReport.Conditionals
+    CollectIncludeRegions: Boolean; // 1.69 PP-INC: fill TPPReport.IncludeRegions (off = no change)
   end;
 
   /// <summary>N-06: one ACTIVE, RESOLVED {$I}/{$INCLUDE} site met by a

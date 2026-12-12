@@ -84,6 +84,23 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
+      /// <summary>1.69 INC-QNAME (parser half): parses an include file (.inc) as the text it is
+      /// inside its host unit -- every declaration it holds is qualified under the host
+      /// (uInc.IncProc, uInc.IncConst, not IncProc / IncConst) and stamped with the host's section.</summary>
+      /// <param name="ASource">The include's bytes, as for Parse.</param>
+      /// <param name="AFilePath">The include's own path (rows stay on this file).</param>
+      /// <param name="AHostUnit">The host unit's name as its `unit` line gives it; '' = Parse exactly.</param>
+      /// <param name="AHostSection">'interface' or 'implementation': the section of the host the
+      /// {$I} stands in; '' leaves the section unset, as Parse does.</param>
+      /// <returns>The same shapes Parse returns, qualified under AHostUnit.</returns>
+      /// <exception cref="ETreeSitterException">As Parse.</exception>
+      /// <remarks>Thread-safe like Parse (no field written; the host travels per call). The
+      /// host-unit symbol is NOT emitted and top-level rows keep ParentIdx -1: parenting them to the
+      /// host's skUnit row, pairing an interface half in one include with an implementation half in
+      /// another, and choosing the host of an .inc included by several units are the caller's
+      /// (Core.Indexer, EXT169-STORE). An .inc that is a whole unit (has its own `unit` line) keeps
+      /// that unit's name.</remarks>
+      function ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string): TParseResult;
   end;
 
 /// <returns><!-- drag-lint:auto type -->PTSLanguage</returns>
@@ -960,16 +977,48 @@ const
   MAX_SPEC_PATH_DEPTH = 16;
   { E-PARSER-NOREFS: the receiver of inherited X. The resolver starts X's lookup at the
     PARENT of the enclosing class, so a nearer X (a nested routine, the class's own) never
-    answers. A bare inherited; writes no name and gets no row. }
+    answers. A bare inherited; names the enclosing method (EnclosingMethodLeaf). }
   RECEIVER_INHERITED = 'inherited';
+
+{ 1.69 INHERITED-EDGE: the leaf name of the method whose body holds ANode -- 'Bar' for the
+  body of `procedure TIeDerived.Bar` -- read from the header of the NEAREST defProc. '' when
+  that routine is not a method (no dot: a free or a nested routine) or an anonymous method
+  comes first: a bare inherited there names nothing this pass can vouch for. }
+function EnclosingMethodLeaf(const ANode: TTSNode; const AState: TWalkState): string;
+begin
+  Result:= '';
+  var Up:= ANode.Parent;
+  while not Up.IsNull and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'lambda') do Up:= Up.Parent;
+  if Up.IsNull or (Up.NodeType <> 'defProc') then Exit;
+  var Hdr:= Up.ChildByField('header');
+  if Hdr.IsNull then Exit;
+  var NameNode:= Hdr.ChildByField('name');
+  if NameNode.IsNull then Exit;
+  var Full:= NodeText(NameNode, AState.Source);
+  var Dot:= Full.LastDelimiter('.');
+  if Dot < 0 then Exit;
+  Result:= Full.Substring(Dot + 1).Trim;
+end;
 
 { E-PARSER-NOREFS: the ref of inherited X. A call in statement position or with
   arguments; in an expression the tree cannot tell a method from a property, so a
-  member-access, the kind Obj.X gets there. Parent is asked only on this node. }
+  member-access, the kind Obj.X gets there. Parent is asked only on this node.
+  1.69 INHERITED-EDGE: a BARE inherited; (statement position, no name) is a call of the
+  enclosing method's own name on the parent class: one call ref, name = that method's leaf,
+  receiver 'inherited', at the inherited keyword. No call_arg_counts row: a bare inherited
+  forwards the method's own parameters, so a 0 would be a wrong arity, and an absent row is
+  the "unknown" every arity reader already accepts. }
 procedure EmitInheritedReference(const ANode: TTSNode; const AState: TWalkState);
 begin
   var NameNode:= FindNamedChildOfType(ANode, 'identifier');
-  if NameNode.IsNull then Exit;
+  if NameNode.IsNull then
+  begin
+    var Up:= ANode.Parent;
+    if Up.IsNull or (Up.NodeType <> 'statement') then Exit;
+    var Leaf:= EnclosingMethodLeaf(ANode, AState);
+    if Leaf <> '' then AState.EmitRef(REF_KIND_CALL, Leaf, ANode, RECEIVER_INHERITED);
+    Exit;
+  end;
   var Up:= ANode.Parent;
   var IsCall:= (not Up.IsNull) and ((Up.NodeType = 'statement') or ((Up.NodeType = 'exprCall') and (Up.ChildByField('entity').StartByte = ANode.StartByte)));
   if IsCall then
@@ -6542,6 +6591,11 @@ begin
 end;
 
 function TDelphi13Parser.Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
+begin
+  Result:= ParseAsInclude(ASource, AFilePath, '', '');
+end;
+
+function TDelphi13Parser.ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string): TParseResult;
 var
   Parser: TTSParser ;
   Tree  : TTSTree   ;
@@ -6583,7 +6637,11 @@ begin
     State.FileStem:= ChangeFileExt(ExtractFileName(AFilePath), ''); { 150 EX3: headerless program name }
     Root:= Tree.RootNode;
     if Root.HasError then CollectParseErrors(Root, AFilePath, Result.Diagnostics, 10, 0);
-    Walk(Root, State, -1, '');
+    { 1.69 INC-QNAME: an include walked as part of its host -- the host's name is the parent
+      qualified name of every top-level declaration, and its section the one they sit in. A
+      unit-headed file ignores the host (WalkUnit qualifies under its own unit line). }
+    if AHostSection <> '' then State.CurrentSection:= AHostSection;
+    Walk(Root, State, -1, AHostUnit);
     { 1.56 EXT-A1: B1 rows and the C-1 constant filter read the finished symbol list. }
     EmitNoReturnExtras(State);
     Result.SymbolExtras   := State.Extras.ToArray;

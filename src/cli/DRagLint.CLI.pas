@@ -344,7 +344,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..108] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..109] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -397,6 +397,7 @@ const
     (Name: 'DRAGLINT_NO_SCOPED_RECEIVER_CLOSURE';     Purpose: '1|on|yes|true switches off the scoped receiver closure of the resolve pass (A/B)'),
     (Name: 'DRAGLINT_NO_SCOPED_RESOLVE';              Purpose: 'any value switches the scoped resolve pass off (whole-database A/B)'),
     (Name: 'DRAGLINT_NO_SYMBOL_ID_REUSE';             Purpose: '1|on|yes|true: index writes a re-parsed file the 1.52 way, delete + insert, new symbol ids (A/B)'),
+    (Name: 'DRAGLINT_NO_USER_DEFAULTS';               Purpose: 'set and not 0: read no .drag-lint.json found above the CWD (as --no-user-defaults; also the marker file drag-lint.no-user-defaults beside the exe)'),
     (Name: 'DRAGLINT_PEER_TRACE';                     Purpose: 'path of a file that receives a trace of every sibling remap (unset = no trace)'),
     (Name: 'DRAGLINT_PLUGIN_LOG_DIR';                 Purpose: 'IDE plugin: redirects every plugin log to this folder (test drivers)'),
     (Name: 'DRAGLINT_PP_TABLE';                      Purpose: '0 = ifdef-undefined ignores the stored directive table'),
@@ -625,6 +626,11 @@ begin
   Writeln('  ascii: 7-bit only; each non-ASCII UTF-16 code unit is written \uXXXX (lower-case hex,');
   Writeln('         a surrogate pair outside the BMP) -- the JSON escape, so --json decodes exactly.');
   Writeln('  utf8 / utf16: UTF-8 / UTF-16LE, no BOM. Files a verb writes (--output) obey it too; ascii runs that lose characters warn once on stderr.');
+  Writeln('');
+  Writeln('User defaults (every verb):');
+  Writeln('  --no-user-defaults   read no .drag-lint.json found by walking up from the CWD (no "(loaded defaults from ...)");');
+  Writeln('                       same as env DRAGLINT_NO_USER_DEFAULTS=1, a file drag-lint.no-user-defaults beside the exe,');
+  Writeln('                       or "settings": {"ignoreLocalConfig": true} in the engine''s own drag-lint.json. For engine copies.');
   WriteEnvironmentHelp;
 end; // procedure
 
@@ -1040,6 +1046,9 @@ begin
   Result.MinVisibility      := '';        // proptree: --min-visibility unset = emit ALL leaves (back-compat)
   Result.FromBlockFile      := '';        // convert-reemit: --from-block <file>
   if ParamCount > 0 then Result.Command:= ParamStr(1); { LoadConfigDefaults keys on the verb }
+  { 1.69 EXT169-CFG: --no-user-defaults is applied BEFORE the defaults file is looked for, and through
+    the environment, so TManifestIO.Load, LoadConfigDefaults and every index --all worker see it. }
+  if HasSwitch('--no-user-defaults') then SetEnvironmentVariable(TManifestIO.NO_USER_DEFAULTS_ENV, '1');
   { `ask`, `protocol` and `mcp-config` parse their own flags (DRagLint.Charts.AskVerb, DRagLint.Core.ProtocolReg,
     DRagLint.MCP.ClientConfig) and print nothing else: no defaults note on stderr }
   { 1.52.2: the no-config warning (TManifestIO.Load) stays off where stderr must stay clean. }
@@ -1246,6 +1255,7 @@ begin
     else if A = '--dry-run' then Result.DryRun:= True
     else if A = '--diff' then Result.ShowDiff:= True
     else if A = '--quiet'   then Result.Quiet := True
+    else if A = '--no-user-defaults' then { applied at the top of ParseArgs (environment), nothing to record }
     else if A = '--output-encoding' then { = OUTPUT_ENCODING_SWITCH; spelled out for the docs-sync flag scan }
     begin
       var OutEnc: TOutputEncoding;
@@ -2633,30 +2643,45 @@ begin
 end;
 
 /// <summary>The build an `index --all` section preprocesses with: the active build of the
-/// FIRST .dproj root of a closure section (manifest order), the built-ins build otherwise.</summary>
+/// FIRST .dproj root of a closure section (manifest order), else of its first .dpr root, the
+/// built-ins build otherwise.</summary>
 /// <param name="AItem">The plan section.</param>
 /// <param name="ABuildConfig">--build-config; '' = the project's own active config.</param>
 /// <returns>The resolved build (Dproj = '' for library / folder sections and for a closure
-/// section that lists no .dproj).</returns>
+/// section that lists neither a .dproj nor a .dpr).</returns>
 /// <remarks>1.68.2 lane IDX: a multi-root closure section (DragLint-Cli = drag-lint.dproj +
 /// ChartsTests.dpr) used to get the built-ins build, i.e. the manifest's defaultPlatform (Win32)
 /// and no cfg limb, while `index --project drag-lint.dproj` on the SAME database resolved the
 /// .dproj's Win64 Debug build. The two fingerprints differed, so every switch between the entry
 /// points re-parsed the whole database. Taking the first .dproj root makes `index --all` stamp
 /// exactly what `index --project &lt;that .dproj&gt;` stamps; the other roots are preprocessed with
-/// that project's defines (a database carries ONE build).</remarks>
+/// that project's defines (a database carries ONE build).
+/// 1.69 EXT169-CFG: a closure section that lists NO .dproj takes its FIRST .dpr root the same
+/// way. `index --project X.dpr` resolves the build of X.dpr itself (cfg=release, and the
+/// platform of a .dproj beside it), while `index --all` used the built-ins (no cfg limb,
+/// manifest defaultPlatform): all six .dpr-root sections of the shipped manifest re-parsed on
+/// every switch (measured 2026-12-11 with --dry-run on both entry points).</remarks>
 function SectionIndexBuild(const AItem: TPlanSection; const ABuildConfig: string): TActiveBuild;
 var
   Dproj: string;
 begin
   Dproj:= '';
   if AItem.Mode = smClosure then
+  begin
     for var Root: string in AItem.Roots do
       if SameText(ExtractFileExt(Root), '.dproj') then
       begin
         Dproj:= Root;
         Break;
       end;
+    if Dproj = '' then
+      for var Root: string in AItem.Roots do
+        if SameText(ExtractFileExt(Root), '.dpr') then
+        begin
+          Dproj:= Root;
+          Break;
+        end;
+  end;
   Result:= ResolveIndexBuild(Dproj, AItem.Platform, ABuildConfig);
 end;
 
@@ -4193,7 +4218,8 @@ begin
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
     // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
-    // multi-root sections too, so `index --project` agrees); every other section
+    // multi-root sections too, so `index --project` agrees; 1.69: else its first .dpr
+    // root, as `index --project X.dpr` does); every other section
     // uses the platform built-ins (library sections carry their platform; folder
     // sections and a project naming none are Win32 -- ruling a3).
 

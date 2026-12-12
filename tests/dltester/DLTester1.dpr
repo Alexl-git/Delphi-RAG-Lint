@@ -80,6 +80,7 @@ uses
   DLT.Area.Tails167 in 'areas\tails167\DLT.Area.Tails167.pas',
   DLT.Area.Fp168 in 'areas\fp168\DLT.Area.Fp168.pas',
   DLT.Area.Idx1682 in 'areas\idx1682\DLT.Area.Idx1682.pas',
+  DLT.Area.Idx169 in 'areas\idx169\DLT.Area.Idx169.pas',
   DLT.Area.Fp1682 in 'areas\fp1682\DLT.Area.Fp1682.pas',
   DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas',
   DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas',
@@ -203,7 +204,11 @@ uses
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
   DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
   DLT.Area.V1683Pipe in 'areas\v1683pipe\DLT.Area.V1683Pipe.pas',
-  DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas';
+  DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas',
+  DLT.Area.V169alias in 'areas\v169alias\DLT.Area.V169alias.pas',
+  DLT.Area.V169store in 'areas\v169store\DLT.Area.V169store.pas',
+  DLT.Area.V169parse in 'areas\v169parse\DLT.Area.V169parse.pas',
+  DLT.Area.V169resa in 'areas\v169resa\DLT.Area.V169resa.pas';
 
 const
   EXIT_FAILED = 1;

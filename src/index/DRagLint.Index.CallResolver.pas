@@ -1026,7 +1026,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalTypeText(const ADecl: TSymbol): string;
-    /// <summary>1.43: decides the type of the untyped inline var ADecl from its initializer.</summary>
+    /// <summary>1.43: decides the type of the untyped inline var ADecl from its initializer. 1.69 EXT169-RES-A: a
+    /// lone value initializer (`var R := AObj;` -- parameter, local, field, unit var in scope) gives that value's
+    /// declared type when the text names the same type at the inline var.</summary>
     /// <param name="ADecl">A local_var with an empty signature.</param>
     /// <returns>The type text; '' on every decline, including a stale or unreadable file.</returns>
     /// <remarks>
@@ -3826,6 +3828,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalCastTypeAt(const ACallRef: TReference): Int64;
+    /// <summary>1.69 EXT169-RES-A (HARDCAST-TYPE): the UNIT-LEVEL or imported project type a bare
+    /// one-argument call `TShape(pObj)` names -- the hard cast LocalCastTypeAt leaves to the unit.</summary>
+    /// <param name="ACallRef">The bare call ref; FileId, EnclosingSymbolId and NameText are consulted.</param>
+    /// <returns>The type's symbol id (record, alias / pointer / array, interface, class); 0 when a routine on
+    /// the lexical chain, the enclosing class chain, a project routine of the name or a with scope could own
+    /// the name, or the name resolves to no such type (enums stay the enum-cast stream's).</returns>
+    /// <remarks>Run by ResolveOne after LocalCastTypeAt, same rung. Not thread-safe: the pass's one resolver.</remarks>
+    function UnitCastTypeAt(const ACallRef: TReference): Int64;
     /// <summary>True when ATypeText names a PROCEDURAL type: written inline
     /// (`function: Integer`, `reference to ...`, `TFunc&lt;...&gt;`), or a type
     /// alias in this index whose declaration is one.</summary>
@@ -11437,6 +11447,27 @@ begin
   end;
 end;
 
+function TCallResolver.UnitCastTypeAt(const ACallRef: TReference): Int64;
+const
+  UNIT_CAST_KINDS: TSymbolKindSet = [skRecord, skTypeAlias, skInterface, skClass]; { LocalCastTypeAt's kinds }
+var
+  ClassId : Int64           ;
+  WithType: Int64           ;
+  WithKind: TWithMemberKind ;
+begin
+  Result:= 0;
+  var Lc: string:= LowerCase(ACallRef.NameText);
+  if (not FNameToCands.ContainsKey(Lc)) or FNameToRoutines.ContainsKey(Lc) or FNameToUnitValues.ContainsKey(Lc) then Exit;
+  if RoutineDeclaresName(ACallRef, ACallRef.NameText) then Exit;
+  if EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
+  if WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) <> wvNone then Exit;
+  var TypeId: Int64:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
+  if TypeId <= 0 then Exit;
+  var TypeSym: TSymbol:= SymbolById(TypeId);
+  { Another routine's local type is out of scope here (LocalCastTypeAt owns the in-scope ones). }
+  if (TypeSym.Kind in UNIT_CAST_KINDS) and (SymbolById(TypeSym.ParentId).Kind not in METHOD_KINDS) then Result:= TypeId;
+end;
+
 { 2026-09-23 (resolver 1.8.0-alpha) -- ENG-16's rung 4b and D13's write pass.
 
   Both follow the posture of the enum and parenless passes above: an answer the
@@ -12860,6 +12891,14 @@ begin
     begin
       Site.StartLine:= ADecl.StartLine;
       Site.StartCol := AssignAt + Length(':=');
+      { 1.69 EXT169-RES-A (L-OPAQUE (a) / FACTS-REF-3): `var R := AObj;` -- a lone VALUE in scope (parameter,
+        local, field, unit var) gives its declared type, when that text names the same type here; it shadows a
+        library function of the name. Declined for the variable itself (LocalTypeText's '' guard). }
+      var ValDecl: TSymbol;
+      var ValText: string:= ValueDeclaredText(Site, Lone, False, ValDecl);
+      if (ValDecl.Id > 0) and (ValDecl.Id <> ADecl.Id) and (ValText <> '')
+         and TypeTextSameAt(ValText, ValDecl.FileId, ValDecl.ParentId, ADecl.FileId, ADecl.ParentId) then
+        Exit(ValText);
       Result:= LibraryFunctionResultText(Site, Lone);
     end;
     Exit;
@@ -12883,8 +12922,12 @@ begin
   if Result = '' then
   begin
     var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
+    { 1.69 EXT169-RES-A (FACTS-REF-3): a declared result naming a PROJECT type, not only a collection (RECV2's
+      slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
+      A library result by name (`F(..): TObject`) stays declined: no member of it is decidable here. }
     if (Text <> '') and TypeTextSameAt(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
-       and (CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '') then
+       and ((ResolveTypeNameToSymbol(Text, ADecl.FileId) > 0)
+            or (CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '')) then
       Result:= Text;
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
@@ -13925,9 +13968,27 @@ begin
     if SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) then
     begin
       Target:= LocalCastTypeAt(ACallRef);
+      { 1.69 EXT169-RES-A (HARDCAST-TYPE): the same hard cast to a UNIT-LEVEL or imported type (`TShape(pObj)`,
+        `PInt(pP)^`, `TOther(pObj)`), when nothing nearer can own the name -- see UnitCastTypeAt. }
+      if Target = 0 then Target:= UnitCastTypeAt(ACallRef);
       if Target > 0 then
       begin
         Result.TargetSymbolId:= Target;
+        Result.Confidence    := 'certain';
+        Result.ValueOnly     := True;
+        Exit;
+      end;
+    end;
+    { 1.69 EXT169-RES-A (PROCVAR-TYPES): `GHook();` / `FHook;` -- a bare call whose name the scope chain answers
+      with a VALUE (local, parameter, field, unit var) calls the procedural variable: identity only, the value is
+      the target (RefStaticType types it from its declaration), no call_edges row. }
+    if SameText(ACallRef.Kind, REF_KIND_CALL) then
+    begin
+      var ValDecl: TSymbol;
+      ValueDeclaredText(ACallRef, ACallRef.NameText, False, ValDecl);
+      if (ValDecl.Id > 0) and (ValDecl.Kind in [skLocalVar, skParam, skField, skVarDecl]) then
+      begin
+        Result.TargetSymbolId:= ValDecl.Id;
         Result.Confidence    := 'certain';
         Result.ValueOnly     := True;
         Exit;
@@ -14280,6 +14341,15 @@ begin
       AType.TypeQName:= SymbolById(AType.TypeSymbolId).QualifiedName;
       AType.Via      := 'cast';
     end;
+  end
+  else if SameText(ARef.Kind, REF_KIND_CALL) and HasLibraryStore and not ProjectDeclaresBare(ARef, ARef.NameText)
+          and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WithType, WithKind) = wvNone) then
+  begin
+    { 1.69 EXT169-RES-A (W2-5): `TLibCast(pLib)` -- an unbound bare call naming a LIBRARY type is a hard cast to
+      it: typed by the oracle's type-name binding (site uses, scope, with: ResolveLibraryTypeUse's rules), by name. }
+    var LibKind: string;
+    AType.TypeQName:= ResolveLibraryTypeUse(ARef, LibKind);
+    if AType.TypeQName <> '' then AType.Via:= 'cast';
   end;
   Result:= AType.TypeQName <> '';
 end;

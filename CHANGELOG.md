@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.69.0-alpha -- unreleased
+
+- FIX (EXT169-CFG): a manifest section whose only root is a `.dpr` (DragLint-Tests, DragLint-CorpusScan, DragLintGraph-Tests, OCRPDF-App, DragLint-ConvRulesEditor, DragLint-ConvRulesTests) now gets the same build under `index --all` as under `index --project X.dpr`, so switching between them no longer re-parses the DB. Those six DBs re-parse once with the 1.69 block.
+- NEW (EXT169-CFG): `--no-user-defaults` / env `DRAGLINT_NO_USER_DEFAULTS=1` / a `drag-lint.no-user-defaults` file beside the exe: the engine reads no `.drag-lint.json` above the working directory (engine copies, lanes, A/B runs).
+
 ## v1.68.3-alpha -- 2026-12-11
 
 Tail release on top of 1.68.2-alpha. No re-parse is needed: the extractor and resolver are unchanged.

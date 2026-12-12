@@ -250,6 +250,13 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > Non-ANSI characters in paths are stored in the index intact (they were `?`
 > before 2026-10-26).
 
+> **User defaults (1.69).** `--no-user-defaults` (every verb) makes the engine read no
+> `.drag-lint.json` found by walking up from the working directory -- no `"db"`, `"project"`
+> or `"docs"` default and no `(loaded defaults from ...)` note. The same is switched on by the
+> environment variable `DRAGLINT_NO_USER_DEFAULTS=1` (inherited by `index --all` workers), by
+> a file named `drag-lint.no-user-defaults` beside the exe (a copy-local marker for engine
+> copies), or by `"settings": {"ignoreLocalConfig": true}` in the engine's own `drag-lint.json`.
+
 > **Exit codes of the read-only verbs follow grep -- `1` is an ANSWER.** `0` = answered with
 > results; `1` = answered, EMPTY or NOT FOUND (`query`, `query find-callers` -- `--json` prints
 > `[]` --, `ancestors`, `descendants`, `context`, `call-path`, `reverse-calltree`); `2` = usage

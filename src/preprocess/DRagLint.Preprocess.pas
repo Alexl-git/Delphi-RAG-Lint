@@ -150,6 +150,23 @@ type
     Active   : Boolean;
   end;
 
+  /// <summary>1.69 PP-INC: one branch of a conditional region INSIDE an include the run entered,
+  /// evaluated in THIS host's context (the host's defines as they stood at the {$I}).</summary>
+  /// <remarks>
+  /// Region holds the branch exactly as TPPRegion describes it, its lines counted in the
+  /// INCLUDE file (1-based), its Region / Parent numbers per include entry (each entry numbers
+  /// from 0). Path is the resolved include path; Entry the 0-based ordinal of the entry among the
+  /// run's include directives (TPPReport.Probes order), so one .inc entered twice -- or under two
+  /// hosts -- keeps separate, possibly different, answers. Nested includes report their own rows.
+  /// Collected only with TPPOptions.CollectIncludeRegions; the host's own TPPReport.Regions are
+  /// unchanged by it. The store keys these rows by host (EXT169-STORE: pp_regions host column).
+  /// </remarks>
+  TPPIncludeRegion = record
+    Path  : string   ;
+    Entry : Integer  ;
+    Region: TPPRegion;
+  end;
+
   /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -166,6 +183,12 @@ type
     Regions   : TArray<TPPRegion>;        // 149 EX2: top-level file only, source order of the branches
     Conditionals: TArray<TPPConditional>; // 1.67 COND-EXT: sorted by Symbol; only with TPPOptions.CollectConditionals
     ActiveFp    : string;                 // 1.67 COND-EXT: PreprocessReport only -- PPActiveCodeFingerprint of the result
+    // 1.69 COND-SEL-INACT: resolved paths of the includes the run only SCANNED for their directives
+    // (named in an inactive branch or past the depth cap, and every include those name), first-seen
+    // order, each once; only with TPPOptions.CollectConditionals. An include also entered actively
+    // elsewhere in the run is in Probes too -- a reader takes active over scanned.
+    ScannedIncludes: TArray<string>;
+    IncludeRegions : TArray<TPPIncludeRegion>; // 1.69 PP-INC: only with TPPOptions.CollectIncludeRegions
   end;
 
 /// <summary>Runs the compiler-directive preprocessor over AUtf8 under the given
@@ -356,6 +379,7 @@ uses
   System.Classes,               // 1.67 COND-EXT: EStreamError (ScanIncludeConditionals)
   System.IOUtils,
   System.Hash,                  // 1.67 COND-EXT: PPActiveCodeFingerprint
+  DRagLint.Core.Encoding,       // 1.69 COND-EXT-ENC: an include decoded like its host (IncludeBytesUtf8)
   DRagLint.Preprocess.Lexer,
   DRagLint.Preprocess.Expr,
   DRagLint.Preprocess.Profile,  // dl:unit DRagLint.Preprocess.Profile accepted -- the one constant that says what the newest target is (YADF6)
@@ -407,6 +431,15 @@ type
     // 1.67 COND-EXT: lowercased paths of includes whose directives are already in Conds
     // (read or scanned this run); an inactive include met again is not read twice.
     IncSeen   : TDictionary<string, Boolean>;
+    // 1.69 COND-SEL-INACT: resolved paths ScanIncludeConditionals read (scanned, not entered),
+    // first-seen order; nil = not collected (created with Conds).
+    Scanned   : TList<string>;
+    // 1.69 PP-INC: branches inside entered includes; nil = not collected.
+    IncRegions: TList<TPPIncludeRegion>;
+    // 1.69 PP-INC: of the include THIS PreprocessInto level walks ('' at depth 0) and its entry
+    // ordinal (TPPReport.Probes index); set on the copy ApplyIncludeDefines hands down.
+    IncPath   : string;
+    IncEntry  : Integer;
   end;
 
 const
@@ -694,6 +727,21 @@ begin
   end;
 end;
 
+// 1.69 COND-EXT-ENC: an include's bytes decoded like a host's -- UTF-8 when they are valid UTF-8
+// (a UTF-8 BOM is one, U+FEFF, and stays so the BOM blanking keeps its offsets), else
+// EnsureUtf8Bytes (ANSI / UTF-16 -> UTF-8) with the UTF-8 BOM put back when the raw bytes had
+// one. Before, a GBK or CP1252 include raised EEncodingError in PreprocessInto and turned the
+// HOST's whole preprocess into the raw-text fallback (first branch of every IF parsed).
+function IncludeBytesUtf8(const ARaw: TBytes): TBytes;
+const
+  BOM_UTF8: array[0..2] of Byte = ($EF, $BB, $BF);
+begin
+  if IsValidUtf8(ARaw) then Exit(ARaw);
+  Result:= EnsureUtf8Bytes(ARaw);
+  if (Length(ARaw) >= Length(BOM_UTF8)) and (ARaw[0] = BOM_UTF8[0]) and (ARaw[1] = BOM_UTF8[1]) and (ARaw[2] = BOM_UTF8[2]) then
+    Result:= TBytes.Create(BOM_UTF8[0], BOM_UTF8[1], BOM_UTF8[2]) + Result;
+end;
+
 // 1.67 COND-EXT: an include the run does NOT enter (it stands in an inactive branch, or past
 // the depth cap) still belongs to the header, or the header would depend on the profile:
 // read its directives only -- and those of every include it names, whatever their branch --
@@ -709,8 +757,9 @@ begin
   Resolved:= ResolveInclude(AName, ABaseDir, ANearSearch, ASearchPaths);
   if (Resolved = '') or ACtx.IncSeen.ContainsKey(LowerCase(Resolved)) then Exit;
   ACtx.IncSeen.Add(LowerCase(Resolved), True);
+  if ACtx.Scanned <> nil then ACtx.Scanned.Add(Resolved); // 1.69 COND-SEL-INACT
   try
-    Text:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(Resolved));
+    Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TFile.ReadAllBytes(Resolved)));
   except  // dl:ok try-except-swallowed@bbcb -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
     on E: EStreamError do Exit;
     on E: EEncodingError do Exit;
@@ -772,11 +821,14 @@ var
   Stack : TArray<TIfState>  ;
   RegOpen   : TArray<Integer>; // 149 EX2: open branch rows (indices into ACtx.Regions), innermost last
   NextRegion: Integer        ; // 149 EX2: Region number of the next opening directive
+  Regs      : TList<TPPRegion>; // 1.69 PP-INC: where this level's branches go (nil = not tracked)
+  OwnRegs   : Boolean        ; // 1.69 PP-INC: Regs is this level's own list (an entered include)
 
-  // 149 EX2 (F6): branches are recorded for the top-level file only, when wanted.
+  // 149 EX2 (F6): branches are recorded for the top-level file, when wanted; 1.69 PP-INC: and
+  // for an entered include when the run collects include regions (Regs set at entry).
   function TrackRegions: Boolean;
   begin
-    Result:= (ADepth = 0) and (ACtx.Regions <> nil);
+    Result:= Regs <> nil;
   end;
 
   // 149 EX2: close the innermost open branch at the directive on 1-based ALine.
@@ -785,9 +837,9 @@ var
     R: TPPRegion;
   begin
     if Length(RegOpen) = 0 then Exit;
-    R:= ACtx.Regions[RegOpen[High(RegOpen)]];
+    R:= Regs[RegOpen[High(RegOpen)]];
     R.EndLine:= ALine;
-    ACtx.Regions[RegOpen[High(RegOpen)]]:= R;
+    Regs[RegOpen[High(RegOpen)]]:= R;
     SetLength(RegOpen, Length(RegOpen) - 1);
   end;
 
@@ -803,13 +855,13 @@ var
     begin
       R.Region := NextRegion;
       Inc(NextRegion);
-      R.Parent := if Length(RegOpen) > 0 then ACtx.Regions[RegOpen[High(RegOpen)]].Region else -1;
+      R.Parent := if Length(RegOpen) > 0 then Regs[RegOpen[High(RegOpen)]].Region else -1;
       R.Nesting:= Length(RegOpen);
     end
     else
     begin
       if Length(RegOpen) = 0 then Exit; // stray ELSE / ELSEIF: no region to extend
-      Prev:= ACtx.Regions[RegOpen[High(RegOpen)]];
+      Prev:= Regs[RegOpen[High(RegOpen)]];
       CloseBranch(AChunk.Line + 1);
       R.Region := Prev.Region;
       R.Branch := Prev.Branch + 1;
@@ -820,7 +872,7 @@ var
     R.Condition:= Trim(AChunk.Args);
     R.StartLine:= AChunk.Line + 1;
     R.Active   := AActive;
-    RegOpen:= RegOpen + [ACtx.Regions.Add(R)];
+    RegOpen:= RegOpen + [Regs.Add(R)];
   end;
 
   // Every stack frame Active? (preprocess.js effectivelyActive: stack.every).
@@ -932,7 +984,7 @@ var
     // 1.67 COND-EXT: the recursion below notes this include's directives (and scans its
     // inactive includes), so a later inactive directive naming it need not read it again.
     if ACtx.IncSeen <> nil then ACtx.IncSeen.AddOrSetValue(LowerCase(Resolved), True);
-    SubBytes:= TFile.ReadAllBytes(Resolved);
+    SubBytes:= IncludeBytesUtf8(TFile.ReadAllBytes(Resolved)); // 1.69 COND-EXT-ENC
     SetLength(SubOut, Length(SubBytes)); // throwaway (child text is discarded)
     SubPos:= 0;
     // N-06: reserve the site BEFORE recursing so a nested site lands after its
@@ -954,9 +1006,13 @@ var
     // child's {$DEFINE}/{$UNDEF} are visible to the parent's later {$IFDEF}. The
     // child's BaseDir is the resolved include's own directory, and NearSearch is
     // threaded through so a nested {$I} resolves nearest-first from there too.
+    // 1.69 PP-INC: the child level learns which include it walks (a copy: the lists are shared).
+    var SubCtx: TPPRunCtx:= ACtx;
+    SubCtx.IncPath := Resolved;
+    SubCtx.IncEntry:= if ACtx.Probes <> nil then ACtx.Probes.Count - 1 else -1;
     PreprocessInto(
       SubBytes, ADefines, ANumeric, ASwitches, AIncludeMode,
-      TPath.GetDirectoryName(Resolved), ANearSearch, ASearchPaths, ADepth + 1, ASites, ACtx, SubOut, SubPos);
+      TPath.GetDirectoryName(Resolved), ANearSearch, ASearchPaths, ADepth + 1, ASites, SubCtx, SubOut, SubPos);
     if SiteIdx >= 0 then
     begin
       Site:= ASites[SiteIdx];
@@ -992,6 +1048,13 @@ begin
   // as the authoritative byte source for all copying/blanking below.
   Src:= TEncoding.UTF8.GetString(Bytes);
   Chunks:= LexDirectives(Src);
+
+  // 1.69 PP-INC: the top level records into ACtx.Regions as before; an entered include into a
+  // list of its own, handed to ACtx.IncRegions (keyed by path + entry) when the level ends.
+  OwnRegs:= (ADepth > 0) and (ACtx.IncRegions <> nil) and (ACtx.IncPath <> '');
+  Regs:= if ADepth = 0 then ACtx.Regions else nil;
+  if OwnRegs then Regs:= TList<TPPRegion>.Create;
+  try
 
   // The base frame: active, branch taken, no outer-false (preprocess.js:50).
   SetLength(Stack, 1);
@@ -1121,6 +1184,18 @@ begin
       if B = LF_BYTE then Inc(LastLine);
     while Length(RegOpen) > 0 do CloseBranch(LastLine);
   end;
+  if OwnRegs then
+    for var R: TPPRegion in Regs do
+    begin
+      var IR: TPPIncludeRegion;
+      IR.Path  := ACtx.IncPath;
+      IR.Entry := ACtx.IncEntry;
+      IR.Region:= R;
+      ACtx.IncRegions.Add(IR);
+    end;
+  finally
+    if OwnRegs then Regs.Free;
+  end;
 end;
 
 // N-06: the shared body of both TPPOptions overloads; ASites may be nil (no
@@ -1154,7 +1229,10 @@ begin
   begin
     Ctx.Conds  := TDictionary<string, Integer>.Create;
     Ctx.IncSeen:= TDictionary<string, Boolean>.Create;
+    Ctx.Scanned:= TList<string>.Create; // 1.69 COND-SEL-INACT
   end;
+  if AOptions.CollectIncludeRegions then Ctx.IncRegions:= TList<TPPIncludeRegion>.Create; // 1.69 PP-INC
+  Ctx.IncEntry:= -1;
   Src:= PPUnitSource;
   try
     { Lane INC3: an IF name resolves in the constants declared earlier in the
@@ -1223,7 +1301,11 @@ begin
     AReport.Regions   := Ctx.Regions.ToArray; // 149 EX2
     AReport.Probes    := Ctx.Probes.ToArray;  // INCR18
     if Ctx.Conds <> nil then AReport.Conditionals:= ConditionalsOf(Ctx.Conds); // 1.67 COND-EXT
+    if Ctx.Scanned <> nil then AReport.ScannedIncludes:= Ctx.Scanned.ToArray;   // 1.69 COND-SEL-INACT
+    if Ctx.IncRegions <> nil then AReport.IncludeRegions:= Ctx.IncRegions.ToArray; // 1.69 PP-INC
   finally
+    Ctx.IncRegions.Free; // 1.69 PP-INC (nil when not collected)
+    Ctx.Scanned.Free;    // 1.69 COND-SEL-INACT (nil when not collected)
     // The two closures share one frame that holds Lookup: clear every
     // reference or the frame keeps itself alive.
     Ctx.Scanner.OnEvalConst:= nil;
