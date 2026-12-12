@@ -59,7 +59,7 @@ uses
   DLT.T5as4.Common;
 
 const
-  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4;
+  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4 + 1 + 2;   // 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1
   EXPECTED_DOC_BUILTINS = 9;
 
 procedure TDLT5as4DocrulesCatalogTest.SetupFixture;

@@ -429,6 +429,7 @@ $KnownNoField = [ordered]@{
   '--no-manifest'      = '1.66 repo ORM verbs: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineFlag (ORMT2-B, switch)'
   '--fix-callers'      = '1.66 repo upgrade-orm-headers: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineFlag (ORMT2-D, switch)'
   '--tests-dir'        = '1.66 repo gen-orm-tests: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineValue (ORMT2-C)'
+  '--no-user-defaults' = '1.69 EXT169-CFG: process-wide switch read from ParamStr before the manifest is loaded (no user .drag-lint.json defaults)'
   '--via-modules'      = '1.67 repo regen-build: CLI.RepoRegen reads pArgs by hand into TRegenOptions.ViaModules (PIPEMOD-FB, switch)'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })

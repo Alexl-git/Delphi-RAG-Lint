@@ -100,7 +100,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > (inherited by `index --all` workers), a file `drag-lint.no-user-defaults` beside the exe, or
 > `"settings": {"ignoreLocalConfig": true}` in the engine's own `drag-lint.json` make the engine
 > read no `.drag-lint.json` above the working directory. Use one of them for every engine copy
-> (lanes, A/B runs) so `C:\Projects\.drag-lint.json` cannot choose its `--db`.
+> (lanes, A/B runs) so a `.drag-lint.json` in a parent folder cannot choose its `--db`.
 >
 > **The same applies to a `--db` that exists but is at an OLD SCHEMA** (exit 2,
 > reason and both migrate commands on stderr). A stale index cannot answer, so it

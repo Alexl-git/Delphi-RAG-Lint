@@ -33,6 +33,7 @@ type
 implementation
 
 uses
+  DLT.WorkDir,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -104,8 +105,7 @@ const
 
 procedure TDLV169ConstStrParamMutatedTest.SetupFixture;
 begin
-  FDir:= TPath.Combine(TPath.GetTempPath, 'dlt-v169conststr-' + TGUID.NewGuid.ToString.Substring(1, 8));
-  TDirectory.CreateDirectory(FDir);
+  FDir:= TDLWorkDir.New('v169conststr');
   FFile:= TPath.Combine(FDir, 'uFx.pas');
   var LText: TStringBuilder:= TStringBuilder.Create;
   var LHits: TList<Integer>:= TList<Integer>.Create;
@@ -125,7 +125,7 @@ end;
 
 procedure TDLV169ConstStrParamMutatedTest.TearDownFixture;
 begin
-  if TDirectory.Exists(FDir) then TDirectory.Delete(FDir, True);
+  TDLWorkDir.Drop(FDir);
 end;
 
 { The start lines of the RULE findings in a `lint --json` output (a bare array of finding objects). }
