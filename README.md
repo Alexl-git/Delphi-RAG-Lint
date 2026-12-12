@@ -1141,7 +1141,7 @@ Win64 build.
 
 #### Lint
 
-**607 rules across 22 categories -- 471 built-in + 136 external `.scm`, 474
+**610 rules across 22 categories -- 474 built-in + 136 external `.scm`, 475
 enabled by default, 161 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1424,11 +1424,11 @@ CLI-only verbs).
 | `run_compile_check` | Spawn dcc/msbuild against a file or project; return H/W/E/F diagnostics as JSON |
 | `check_init` | Is a unit variable or field set before it is used: SET, NEVER-SET or MAY-BE-UNSET (scaffold answer in 1.52 until the happens-before solver lands) |
 
-### Lint rule pack (607 rules)
+### Lint rule pack (610 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v1.68.0-alpha: **607 rules across 22 categories -- 471
-built-in and 136 external `.scm`, 474 enabled by default, and 161 with an
+external `.scm`). As of v1.68.0-alpha: **610 rules across 22 categories -- 474
+built-in and 136 external `.scm`, 475 enabled by default, and 161 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

@@ -72,7 +72,7 @@ type
     [Test] procedure PC_X3_TaintOnLocalAlias;
     /// <summary>X4: taint-html-output fires on the inline-alias line.</summary>
     /// <remarks>RED in this lane alone: the ref rows are there (X2), but the walker types the receiver from the
-    /// local's declared type, and ar R := ARequestInfo has none until EXT169-RES-A's inline-init typing
+    /// local's declared type, and var R := ARequestInfo has none until EXT169-RES-A's inline-init typing
     /// (TCallResolver.DecideInlineInitType, rows L-OPAQUE (a) + FACTS-REF-3) lands on lane/v169-ext.</remarks>
     [Test] procedure PC_X4_TaintOnInlineAlias;
   end;
