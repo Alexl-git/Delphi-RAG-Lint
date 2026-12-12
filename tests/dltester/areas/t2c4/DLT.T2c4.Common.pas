@@ -96,7 +96,10 @@ type
     FBytes: TList<TBytes>;
     FCwd: string;
     FOutOnly: Boolean;
+    FTag: string;
   public
+    /// <summary>The tag the folder was made with.</summary>
+    property Tag: string read FTag;
     /// <summary>Makes the scratch folder.</summary>
     /// <param name="pTag">Readable tag.</param>
     constructor Create(const pTag: string);
@@ -572,6 +575,7 @@ end;
 constructor TC4Fx.Create(const pTag: string);
 begin
   inherited Create;
+  FTag:= pTag;
   FWork:= TDLWorkDir.New(pTag);
   FKeep:= TObjectList<TJSONValue>.Create(True);
   FNames:= TList<string>.Create;
