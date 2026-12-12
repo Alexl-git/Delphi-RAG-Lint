@@ -1,0 +1,119 @@
+unit UUba;
+
+interface
+
+uses UUbaTypes;
+
+type
+  TLocal = (lA, lB, lC);
+
+function LocalMissing(pK: TLocal): Integer;
+function FillVal(out pV: Integer): Boolean;
+function ViaCall(pS: TSpec): Integer;
+function Covered(pS: TSpec): Integer;
+function OneArmOpen(pS: TSpec): Integer;
+function InsideIf(pS: TSpec; pB: Boolean): Integer;
+function WithElse(pS: TSpec): Integer;
+function IntCase(pIx: Integer): Integer;
+
+implementation
+
+uses System.SysUtils;
+
+function Covered(pS: TSpec): Integer;
+var
+  LCov: Integer;
+begin
+  case pS of
+    spUpper: raise Exception.Create('upper');
+    spLower: Exit(0);
+    spDouble: LCov:= 2;
+  end;
+  Result:= LCov + 1; // A1
+end;
+
+function OneArmOpen(pS: TSpec): Integer;
+var
+  LOpen: Integer;
+begin
+  Result:= 0;
+  case pS of
+    spUpper: LOpen:= 1;
+    spLower: Result:= 5;
+    spDouble: LOpen:= 2;
+  end;
+  Result:= LOpen + 1; // A2
+end;
+
+function InsideIf(pS: TSpec; pB: Boolean): Integer;
+var
+  LIf: Integer;
+begin
+  if pB then
+    case pS of
+      spUpper: LIf:= 1;
+      spLower: LIf:= 3;
+      spDouble: LIf:= 2;
+    end;
+  Result:= LIf + 1; // A3
+end;
+
+function WithElse(pS: TSpec): Integer;
+var
+  LElse: Integer;
+begin
+  case pS of
+    spUpper: LElse:= 1;
+  else
+    LElse:= 4;
+  end;
+  Result:= LElse + 1; // A4
+end;
+
+function FillVal(out pV: Integer): Boolean;
+begin
+  pV:= 3;
+  Result:= True;
+end;
+
+function ViaCall(pS: TSpec): Integer;
+var
+  LCall: Integer;
+begin
+  case pS of
+    spUpper:
+    begin
+      if not FillVal(LCall) then Exit(0);
+    end;
+    spLower:
+    begin
+      if not FillVal(LCall) then Exit(1);
+    end;
+    spDouble: Exit(2);
+  end;
+  Result:= LCall + 1; // A7
+end;
+
+function LocalMissing(pK: TLocal): Integer;
+var
+  LLoc: Integer;
+begin
+  case pK of
+    lA: LLoc:= 1;
+    lB: LLoc:= 2;
+  end;
+  Result:= LLoc + 1; // A6
+end;
+
+function IntCase(pIx: Integer): Integer;
+var
+  LInt: Integer;
+begin
+  case pIx of
+    0: LInt:= 1;
+    1, 2: LInt:= 2;
+  end;
+  Result:= LInt + 1; // A5
+end;
+
+end.

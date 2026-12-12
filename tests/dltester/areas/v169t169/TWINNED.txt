@@ -1,0 +1,2 @@
+run_v168_FP168_MISC_A.ps1	TWINNED	DLT.V169t169.MiscA	DELETED 1.69 TEST169 (28 checks; AGREE 28/28 PASS/PASS same engine; RED: A1 marker moved -> A1 fails)
+run_v168_FP151_5_cmdguard.ps1	TWINNED	DLT.V169t169.CmdGuard	DELETED 1.69 TEST169 (10 checks; AGREE 10/10 PASS/PASS same engine; RED: guard removed -> T1 line 32 fails)

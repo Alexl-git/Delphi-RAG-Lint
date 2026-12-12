@@ -1,0 +1,40 @@
+unit UMgv;
+
+interface
+
+type
+  TCache = class
+  end;
+
+var
+  GCache: TCache = nil; // B1
+  GShared: Integer; // B2
+
+function Cache: TCache;
+procedure SetShared(pV: Integer);
+procedure ResetShared;
+
+implementation
+
+function Cache: TCache;
+begin
+  if GCache = nil then GCache:= TCache.Create;
+  Result:= GCache;
+end;
+
+procedure SetShared(pV: Integer);
+begin
+  GShared:= pV;
+end;
+
+procedure ResetShared;
+begin
+  GShared:= 0;
+end;
+
+initialization
+
+finalization
+  GCache.Free;
+  GCache:= nil;
+end.
