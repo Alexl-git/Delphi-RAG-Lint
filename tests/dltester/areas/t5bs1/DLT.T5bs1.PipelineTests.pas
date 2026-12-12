@@ -1,7 +1,7 @@
 unit DLT.T5bs1.PipelineTests;
 
 /// <summary>Twin of tests\ergonomics\run_pipeline_tests.ps1: SARIF output (version 2.1.0, CERT taxonomy and relationship for used-before-assignment), --fail-on exit codes, severity override and disable through --config, baseline round trip, and the lint-all --json stdout contract (pure JSON array, no scanning banner; the banner still goes out in text mode).</summary>
-/// <remarks>17 Checks -> 17 tests. The fixture is read in place; the runner's pipeline_sev.json / pipeline_dis.json / pipeline.baseline.json and the JSON scratch DB live in the scratch folder (the runner wrote the configs beside itself). The runner resolves its engine from DRAGLINT_TEST_EXE (else third_party\dll-win64): the AGREE run sets it to the same engine as the twin. Spawned engine. Category t5bs1.</remarks>
+/// <remarks>17 Checks -> 17 tests. The fixture is read in place; the runner's pipeline_sev.json / pipeline_dis.json / pipeline.baseline.json and the JSON scratch DB live in the scratch folder (the runner wrote the configs beside itself). The runner resolves its engine from DRAGLINT_TEST_EXE (else third_party\dll-win64): the AGREE run sets it to the same engine as the twin. Engine calls go through TDLEngineHost (1.69 INPROC-HOST pilot): in-process unless DLTESTER_HOST_ROUTE=spawn. Category t5bs1.</remarks>
 
 interface
 
@@ -35,8 +35,9 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  DLT.EngineHost,
   DLT.Paths,
-  DLT.T3s1.Common;
+  DLT.Process;
 
 const
   IDS: array[0..16] of string = ('sarif parses', 'sarif version 2.1.0', 'sarif has used-before-assignment',
@@ -44,6 +45,12 @@ const
     'severity bump => fail-on error trips', 'summary line parses in both runs', 'disabled rule drops finding', 'un-disabled run still has it', 'disable removes exactly one finding',
     'baseline suppresses known finding', 'lint-all --json stdout parses with no preamble', 'lint-all --json stdout starts at the array', 'lint-all --json stdout has no scanning banner',
     'lint-all banner is still printed (text mode)');
+
+/// <summary>INPROC-HOST pilot (1.69): one engine call in the fixture's scratch folder through TDLEngineHost -- in-process for lint / index / lint-all, where this twin spawned 12 engines.</summary>
+function Go(pFx: TC4Fx; const pArgs: array of string): TDLProcResult;
+begin
+  Result:= TDLEngineHost.Go(pArgs, (if pFx.Cwd = '' then pFx.Work else pFx.Cwd));
+end;
 
 /// <summary>The last "N finding(s)" summary line of a text run, -1 when none.</summary>
 function FindingCount(const pText: string): Integer;
@@ -59,7 +66,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t5bs1pipeline');
   try
     var Fixture: string:= TDLPaths.Repo('tests\ergonomics\pipeline_fixture.pas');
-    var Sarif: string:= TT3.Go(Fx, ['lint', Fixture, '--format', 'sarif']).StdOut;
+    var Sarif: string:= Go(Fx, ['lint', Fixture, '--format', 'sarif']).StdOut;
     var J: TJSONValue:= TJSONObject.ParseJSONValue(Sarif);
     try
       FRec.Add(IDS[0], J <> nil);
@@ -84,35 +91,35 @@ begin
     finally
       J.Free;
     end;
-    var EcErr: Integer:= TT3.Go(Fx, ['lint', Fixture, '--fail-on', 'error']).ExitCode;
-    var EcWarn: Integer:= TT3.Go(Fx, ['lint', Fixture, '--fail-on', 'warning']).ExitCode;
-    var EcNone: Integer:= TT3.Go(Fx, ['lint', Fixture, '--fail-on', 'none']).ExitCode;
+    var EcErr: Integer:= Go(Fx, ['lint', Fixture, '--fail-on', 'error']).ExitCode;
+    var EcWarn: Integer:= Go(Fx, ['lint', Fixture, '--fail-on', 'warning']).ExitCode;
+    var EcNone: Integer:= Go(Fx, ['lint', Fixture, '--fail-on', 'none']).ExitCode;
     FRec.Add(IDS[4], EcErr = 0, IntToStr(EcErr));
     FRec.Add(IDS[5], EcWarn = 1, IntToStr(EcWarn));
     FRec.Add(IDS[6], EcNone = 0, IntToStr(EcNone));
     Fx.Put('pipeline_sev.json', '{ "severity": { "used-before-assignment": "error" } }');
-    FRec.Add(IDS[7], TT3.Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_sev.json'), '--fail-on', 'error']).ExitCode = 1);
+    FRec.Add(IDS[7], Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_sev.json'), '--fail-on', 'error']).ExitCode = 1);
     Fx.Put('pipeline_dis.json', '{ "disabled": ["used-before-assignment"] }');
-    var All: string:= TT3.Go(Fx, ['lint', Fixture]).StdOut;
-    var Dis: string:= TT3.Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_dis.json')]).StdOut;
+    var All: string:= Go(Fx, ['lint', Fixture]).StdOut;
+    var Dis: string:= Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_dis.json')]).StdOut;
     FRec.Add(IDS[8], (FindingCount(All) >= 0) and (FindingCount(Dis) >= 0));
     FRec.Add(IDS[9], not Dis.Contains('used-before-assignment'));
     FRec.Add(IDS[10], All.Contains('used-before-assignment'));
     FRec.Add(IDS[11], (FindingCount(All) >= 1) and (FindingCount(Dis) = FindingCount(All) - 1), IntToStr(FindingCount(All)) + ' vs ' + IntToStr(FindingCount(Dis)));
     var Base: string:= Fx.P('pipeline.baseline.json');
-    TT3.Go(Fx, ['lint', Fixture, '--write-baseline', Base]);
-    var Known: string:= TT3.Go(Fx, ['lint', Fixture, '--baseline', Base]).StdOut;
+    Go(Fx, ['lint', Fixture, '--write-baseline', Base]);
+    var Known: string:= Go(Fx, ['lint', Fixture, '--baseline', Base]).StdOut;
     FRec.Add(IDS[12], FindingCount(Known) = 0, IntToStr(FindingCount(Known)));
     Fx.Put('json\pipeline_fixture.pas', TFile.ReadAllText(Fixture, TEncoding.ASCII));
     var Db: string:= Fx.P('json\pipeline.sqlite');
-    TT3.Go(Fx, ['index', Fx.P('json'), '--db', Db]);
-    var Raw: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--json']).StdOut;
+    Go(Fx, ['index', Fx.P('json'), '--db', Db]);
+    var Raw: string:= Go(Fx, ['lint-all', '--db', Db, '--json']).StdOut;
     var Jr: TJSONValue:= TJSONObject.ParseJSONValue(Raw);
     FRec.Add(IDS[13], Jr <> nil);
     Jr.Free;
     FRec.Add(IDS[14], Raw.TrimLeft.StartsWith('['));
     FRec.Add(IDS[15], not Raw.Contains('lint-all: scanning'));
-    var Txt: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--output', Fx.P('json\lint-report.txt')]).Both;
+    var Txt: string:= Go(Fx, ['lint-all', '--db', Db, '--output', Fx.P('json\lint-report.txt')]).Both;
     FRec.Add(IDS[16], Txt.Contains('lint-all: scanning'));
   finally
     Fx.Free;
