@@ -96,6 +96,12 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > Non-ANSI characters in paths are stored in the index intact (they were `?`
 > before 2026-10-26).
 >
+> User defaults (1.69): `--no-user-defaults` (every verb), env `DRAGLINT_NO_USER_DEFAULTS=1`
+> (inherited by `index --all` workers), a file `drag-lint.no-user-defaults` beside the exe, or
+> `"settings": {"ignoreLocalConfig": true}` in the engine's own `drag-lint.json` make the engine
+> read no `.drag-lint.json` above the working directory. Use one of them for every engine copy
+> (lanes, A/B runs) so `C:\Projects\.drag-lint.json` cannot choose its `--db`.
+>
 > **The same applies to a `--db` that exists but is at an OLD SCHEMA** (exit 2,
 > reason and both migrate commands on stderr). A stale index cannot answer, so it
 > is refused rather than skipped -- reindex it (`index --project <x.dproj> --db
