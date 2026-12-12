@@ -261,7 +261,9 @@ type
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
-      FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
+      FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
+      FHasDfmPasSymbol       : Integer      ; { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
+      FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
@@ -4121,9 +4123,28 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasV163Tables: Boolean;
+      /// <summary>1.69 EXT169-STORE: True when this database has the three alias tables
+      /// (V169_ALIAS_TABLES); probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: PutExtFacts then writes no alias
+      /// row.</returns>
+      function HasV169AliasTables: Boolean;
+      /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): True when dfm_objects has pas_symbol_id;
+      /// probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: LinkDfmObjects then does nothing.</returns>
+      function HasDfmPasSymbol: Boolean;
+      /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): rewrites dfm_objects.pas_symbol_id for the whole
+      /// table -- the root object (depth 0) to the class named by its class_name (the one in the
+      /// .dfm's sibling .pas first, then the lowest id), every other object to the field of the same
+      /// name on that class, else on its nearest resolved ancestor (type_ancestors ordinal); NULL
+      /// when nothing matches.</summary>
+      /// <remarks>Called at the end of ResolveDispatch, after the ancestry pass wrote type_ancestors;
+      /// one transaction; names compare case-insensitively. Project symbols only (a library form
+      /// class gives NULL).</remarks>
+      procedure LinkDfmObjects;
       /// <summary>1.56: REPLACES the file's rows of symbol_extras, ds_field_accesses, loop_facts and
       /// call_literal_args with AFacts, inside the open file transaction; 1.63: also string_exprs,
-      /// member_string_writes and call_arg_counts.</summary>
+      /// member_string_writes and call_arg_counts; 1.69: also alias_slots, alias_events and the depth-0
+      /// rows of alias_summaries (a row whose SymbolId is not positive is skipped).</summary>
       /// <param name="AToken">The open file tx; supplies file_id.</param>
       /// <param name="AFacts">The file's facts; an empty array clears that table for the file. A row's
       /// Ordinal / FileId are ignored: the ordinal written is the row's index in its array -- except
@@ -7205,6 +7226,8 @@ begin
   FHasV156Facts       := -1; { 1.56 EXT-S: the five probes below are lazy, and Migrate forgets them }
   FHasV163Tables      := -1; { 1.63 EXT163-EMIT: same rule }
   FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
+  FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
+  FHasDfmPasSymbol    := -1;
   FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
   FHasConceptTables   := -1;
@@ -7431,7 +7454,22 @@ const
   EXT_SEL_CAC   = 14; { the file's call_arg_counts positions before the write }
   EXT_DEL_CAC   = 15; { one stale call_arg_counts row }
   EXT_INS_CAC   = 16;
-  EXT_SE_COLS   = 'file_id, ordinal, part_index, symbol_id, line, col, shape, part_line, part_col, part_kind, ' +
+  { 1.69 EXT169-STORE: alias_slots / alias_events / alias_summaries (key file, ordinal; the
+    summaries' depth > 0 rows have no ordinal and are never trimmed here) }
+  EXT_TRIM_ASL  = 17;
+  EXT_INS_ASL   = 18;
+  EXT_TRIM_AEV  = 19;
+  EXT_INS_AEV   = 20;
+  EXT_TRIM_ASM  = 21;
+  EXT_INS_ASM   = 22;
+  EXT_ASL_COLS  = 'file_id, ordinal, symbol_id, set_no, slot_kind, slot_name, slot_index, slot_sym, ref_kind, ' +
+    'type_text, line, col';
+  EXT_ASL_PARAMS = ':fid, :ord, :sid, :sn, :sk, :snm, :six, :ssy, :rfk, :tyt, :ln, :col';
+  EXT_AEV_COLS  = 'file_id, ordinal, symbol_id, set_no, ev_kind, via_kind, line, col, callee, arg_index, cond';
+  EXT_AEV_PARAMS = ':fid, :ord, :sid, :sn, :evk, :vik, :ln, :col, :cle, :ai, :cnd';
+  EXT_ASM_COLS  = 'file_id, ordinal, symbol_id, slot_kind, slot_index, effect, target, depth, cond, via_symbol_id';
+  EXT_ASM_PARAMS = ':fid, :ord, :sid, :sk, :six, :eff, :tgt, :dpt, :cnd, :via';
+  EXT_SE_COLS  = 'file_id, ordinal, part_index, symbol_id, line, col, shape, part_line, part_col, part_kind, ' +
     'part_text, param_index, fmt_arg_index';
   EXT_SE_PARAMS = ':fid, :ord, :pi, :sid, :ln, :col, :shp, :pl, :pc, :pk, :pt, :px, :fx';
   EXT_MSW_COLS  = 'file_id, ordinal, symbol_id, line, col, target_text, name_text, receiver_text, value, complete, ' +
@@ -7496,6 +7534,12 @@ begin
     EXT_SEL_CAC  : Result:= 'SELECT call_line, call_col FROM call_arg_counts WHERE file_id = :fid';
     EXT_DEL_CAC  : Result:= 'DELETE FROM call_arg_counts WHERE file_id = :fid AND call_line = :cl AND call_col = :cc';
     EXT_INS_CAC  : Result:= ExtUpsertSql('call_arg_counts', 'file_id, call_line, call_col', EXT_CAC_COLS, EXT_CAC_PARAMS);
+    EXT_TRIM_ASL : Result:= 'DELETE FROM alias_slots WHERE file_id = :fid AND ordinal >= :n';
+    EXT_INS_ASL  : Result:= ExtUpsertSql('alias_slots', EXT_FILE_ORD, EXT_ASL_COLS, EXT_ASL_PARAMS);
+    EXT_TRIM_AEV : Result:= 'DELETE FROM alias_events WHERE file_id = :fid AND ordinal >= :n';
+    EXT_INS_AEV  : Result:= ExtUpsertSql('alias_events', EXT_FILE_ORD, EXT_AEV_COLS, EXT_AEV_PARAMS);
+    EXT_TRIM_ASM : Result:= 'DELETE FROM alias_summaries WHERE file_id = :fid AND ordinal >= :n';
+    EXT_INS_ASM  : Result:= ExtUpsertSql('alias_summaries', EXT_FILE_ORD, EXT_ASM_COLS, EXT_ASM_PARAMS);
   else
     raise EArgumentOutOfRangeException.CreateFmt('PutExtFacts: no statement %d', [AIdx]);
   end;
@@ -7503,8 +7547,9 @@ end;
 
 const
   { Parameters bound as text; every other ExtFactsSql parameter is an integer. }
-  EXT_TEXT_PARAMS: array[0..21] of string = ('pm', 'md', 'shp', 'dst', 'ftx', 'fnm', 'nk', 'ntx', 'acc', 'rk', 'rn',
-    'wc', 'knd', 'cn', 'rcv', 'lk', 'val', 'pk', 'pt', 'tt', 'nt', 'vph');
+  EXT_TEXT_PARAMS: array[0..30] of string = ('pm', 'md', 'shp', 'dst', 'ftx', 'fnm', 'nk', 'ntx', 'acc', 'rk', 'rn',
+    'wc', 'knd', 'cn', 'rcv', 'lk', 'val', 'pk', 'pt', 'tt', 'nt', 'vph',
+    'sk', 'snm', 'rfk', 'tyt', 'evk', 'vik', 'cle', 'eff', 'tgt');
   DS_FIELD_ACCESSES_COLS = 'file_id, symbol_id, ordinal, mode, line, col, shape, dataset_text, field_text, field_name, ' +
     'name_kind, name_text, accessor, root_kind, root_name, root_index, with_ctx, rhs_start_line, rhs_start_col, ' +
     'rhs_end_line, rhs_end_col, stmt_line, stmt_col';
@@ -7598,6 +7643,47 @@ function TSQLiteSymbolStore.HasV163Tables: Boolean;
 begin
   if FHasV163Tables < 0 then FHasV163Tables:= if AllTablesExist(V163_FILE_FACT_TABLES) then 1 else 0;
   Result:= FHasV163Tables = 1;
+end;
+
+function TSQLiteSymbolStore.HasV169AliasTables: Boolean;
+begin
+  if FHasV169Alias < 0 then FHasV169Alias:= if AllTablesExist(V169_ALIAS_TABLES) then 1 else 0;
+  Result:= FHasV169Alias = 1;
+end;
+
+function TSQLiteSymbolStore.HasDfmPasSymbol: Boolean;
+begin
+  if FHasDfmPasSymbol < 0 then FHasDfmPasSymbol:= if ColumnExists('dfm_objects', 'pas_symbol_id') then 1 else 0;
+  Result:= FHasDfmPasSymbol = 1;
+end;
+
+procedure TSQLiteSymbolStore.LinkDfmObjects;
+const
+  { the root object: the class its class_name names, the .dfm's sibling .pas first }
+  SQL_ROOT = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT s.id FROM symbols s JOIN files sf ON sf.id = s.file_id ' +
+    'JOIN files df ON df.id = dfm_objects.file_id WHERE s.kind = ''class'' AND s.name = dfm_objects.class_name COLLATE NOCASE ' +
+    'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, s.id LIMIT 1) ' +
+    'WHERE depth = 0';
+  { a child: the field of its name on the root class, else on the nearest resolved ancestor }
+  SQL_CHILD = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT f.id FROM dfm_objects r JOIN symbols f ' +
+    'ON f.kind = ''field'' AND f.name = dfm_objects.name COLLATE NOCASE ' +
+    'WHERE r.file_id = dfm_objects.file_id AND r.depth = 0 AND r.pas_symbol_id IS NOT NULL AND (f.parent_id = r.pas_symbol_id ' +
+    'OR f.parent_id IN (SELECT t.ancestor_symbol_id FROM type_ancestors t WHERE t.symbol_id = r.pas_symbol_id)) ' +
+    'ORDER BY COALESCE((SELECT -1 WHERE f.parent_id = r.pas_symbol_id), (SELECT MIN(t.ordinal) FROM type_ancestors t ' +
+    'WHERE t.symbol_id = r.pas_symbol_id AND t.ancestor_symbol_id = f.parent_id)), f.id LIMIT 1) ' +
+    'WHERE depth > 0';
+begin
+  if FReadOnly or not HasDfmPasSymbol then Exit;
+  FConn.StartTransaction;
+  try
+    FConn.ExecSQL('UPDATE dfm_objects SET pas_symbol_id = NULL WHERE pas_symbol_id IS NOT NULL');
+    FConn.ExecSQL(SQL_ROOT);
+    FConn.ExecSQL(SQL_CHILD);
+    FConn.Commit;
+  except
+    FConn.Rollback;
+    raise;
+  end;
 end;
 
 function TSQLiteSymbolStore.HasIndirectEdges: Boolean;
@@ -7849,6 +7935,102 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     end;
   end;
 
+  { 1.69 EXT169-STORE: NULL for 0 (an optional symbol id: slot_sym, via_symbol_id). }
+  procedure BindOptSid(AQ: TFDQuery; const AName: string; ASymbolId: Int64);
+  begin
+    if ASymbolId > 0 then AQ.ParamByName(AName).AsLargeInt:= ASymbolId
+    else AQ.ParamByName(AName).Clear;
+  end;
+
+  { 1.69 EXT169-STORE: alias_slots, upsert on (file, ordinal), tail trimmed. A row with no routine
+    id (SymbolId <= 0: the test seam) is skipped; the ordinal counts the rows written. }
+  procedure PutAliasSlots;
+  var
+    N : Integer;
+    VQ: TFDQuery;
+  begin
+    N := 0;
+    VQ:= Prepared(EXT_INS_ASL);
+    for var S: TAliasSlotRow in AFacts.AliasSlots do
+    begin
+      if S.SymbolId <= 0 then Continue;
+      VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
+      VQ.ParamByName('ord').AsLargeInt  := N;
+      VQ.ParamByName('sid').AsLargeInt  := S.SymbolId;
+      VQ.ParamByName('sn' ).AsLargeInt  := S.SetNo;
+      VQ.ParamByName('sk' ).AsWideString:= S.SlotKind;
+      VQ.ParamByName('snm').AsWideString:= S.SlotName;
+      VQ.ParamByName('six').AsLargeInt  := S.SlotIndex;
+      BindOptSid(VQ, 'ssy', S.SlotSym);
+      VQ.ParamByName('rfk').AsWideString:= S.RefKind;
+      VQ.ParamByName('tyt').AsWideString:= S.TypeText;
+      VQ.ParamByName('ln' ).AsLargeInt  := S.Line;
+      VQ.ParamByName('col').AsLargeInt  := S.Col;
+      VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-11 EXT169-STORE: one prepared upsert per alias_slots row inside the open file transaction -- the PutExtFacts pattern
+      Tally(VQ);
+      Inc(N);
+    end;
+    TrimTail(EXT_TRIM_ASL, N);
+  end;
+
+  { 1.69 EXT169-STORE: alias_events, same scheme as PutAliasSlots. }
+  procedure PutAliasEvents;
+  var
+    N : Integer;
+    VQ: TFDQuery;
+  begin
+    N := 0;
+    VQ:= Prepared(EXT_INS_AEV);
+    for var E: TAliasEventRow in AFacts.AliasEvents do
+    begin
+      if E.SymbolId <= 0 then Continue;
+      VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
+      VQ.ParamByName('ord').AsLargeInt  := N;
+      VQ.ParamByName('sid').AsLargeInt  := E.SymbolId;
+      VQ.ParamByName('sn' ).AsLargeInt  := E.SetNo;
+      VQ.ParamByName('evk').AsWideString:= E.EvKind;
+      VQ.ParamByName('vik').AsWideString:= E.ViaKind;
+      VQ.ParamByName('ln' ).AsLargeInt  := E.Line;
+      VQ.ParamByName('col').AsLargeInt  := E.Col;
+      VQ.ParamByName('cle').AsWideString:= E.Callee;
+      VQ.ParamByName('ai' ).AsLargeInt  := E.ArgIndex;
+      VQ.ParamByName('cnd').AsLargeInt  := Ord(E.Cond);
+      VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-11 EXT169-STORE: one prepared upsert per alias_events row inside the open file transaction -- the PutExtFacts pattern
+      Tally(VQ);
+      Inc(N);
+    end;
+    TrimTail(EXT_TRIM_AEV, N);
+  end;
+
+  { 1.69 EXT169-STORE: the depth-0 alias_summaries rows; a depth > 0 row in AFacts is a producer
+    error (the resolve stage owns them) and is skipped like a row with no routine id. }
+  procedure PutAliasSummaries;
+  var
+    N : Integer;
+    VQ: TFDQuery;
+  begin
+    N := 0;
+    VQ:= Prepared(EXT_INS_ASM);
+    for var M: TAliasSummaryRow in AFacts.AliasSummaries do
+    begin
+      if (M.SymbolId <= 0) or (M.Depth <> 0) then Continue;
+      VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
+      VQ.ParamByName('ord').AsLargeInt  := N;
+      VQ.ParamByName('sid').AsLargeInt  := M.SymbolId;
+      VQ.ParamByName('sk' ).AsWideString:= M.SlotKind;
+      VQ.ParamByName('six').AsLargeInt  := M.SlotIndex;
+      VQ.ParamByName('eff').AsWideString:= M.Effect;
+      VQ.ParamByName('tgt').AsWideString:= M.Target;
+      VQ.ParamByName('dpt').AsLargeInt  := M.Depth;
+      VQ.ParamByName('cnd').AsLargeInt  := Ord(M.Cond);
+      BindOptSid(VQ, 'via', M.ViaSymbolId);
+      VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-11 EXT169-STORE: one prepared upsert per alias_summaries row inside the open file transaction -- the PutExtFacts pattern
+      Tally(VQ);
+      Inc(N);
+    end;
+    TrimTail(EXT_TRIM_ASM, N);
+  end;
+
 var
   I     : Integer;
   Q     : TFDQuery;
@@ -7986,6 +8168,12 @@ begin
     PutStringExprs;
     PutMemberStringWrites;
     PutCallArgCounts;
+  end;
+  if HasV169AliasTables then
+  begin
+    PutAliasSlots;
+    PutAliasEvents;
+    PutAliasSummaries;
   end;
 end;
 
@@ -9728,6 +9916,7 @@ begin
     { 1.56 B5 (lane EXT-C2): the indirect-call edges are derived from the edges just committed. }
     if TIndexPassHooks.IndirectEdgesRegistered and HasIndirectEdges then
       ReplaceIndirectEdges(TIndexPassHooks.CollectIndirectEdges(Self, AExtraStores));
+    LinkDfmObjects; { 1.69 EXT169-STORE DFMOBJ-FIELD: type_ancestors is final here }
     C:= Res.Counters;
     ResolveLog(Format('dispatch: overrides=%d implements=%d classref-args=%d delegates=%d declined: no-base=%d external=%d ' +
       'no-impl=%d generic=%d indirect=%d stale=%d unread=%d  [%.1fs]',
@@ -11006,6 +11195,13 @@ begin
   for I:= Low(SCHEMA_DDL_V167) to High(SCHEMA_DDL_V167) do TryExec(SCHEMA_DDL_V167[I]);
   FHasCondFacts       := -1;
   FHasProjectCopies   := -1;
+  { 1.69 EXT169-STORE (G-57): alias_slots, alias_events, alias_summaries. ADDITIVE and probed
+    (HasV169AliasTables); SCHEMA_VERSION moves at the bump (EXT169-PIN). }
+  for I:= Low(SCHEMA_DDL_V169_ALIAS) to High(SCHEMA_DDL_V169_ALIAS) do TryExec(SCHEMA_DDL_V169_ALIAS[I]);
+  FHasV169Alias       := -1;
+  { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
+  for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
+  FHasDfmPasSymbol    := -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
@@ -12798,7 +12994,7 @@ end;
   tests\autotest\run_v153_symid_fk_classes.ps1 parses this list and FAILS on a
   column that holds a symbol id and is not in it (spec A10). }
 const
-  SYMBOL_ID_COLUMN_CLASSES: array [0..43] of string = (
+  SYMBOL_ID_COLUMN_CLASSES: array [0..49] of string = (
     'attributes.symbol_id=E',                  { PutFileFacts, per file }
     'comment_facts.anchor_symbol_id=E',        { PutFileFacts, per file }
     'data_flows.symbol_id=E',                  { PutDataFlows; PersistGlobalArgWrites rebuilds its kinds whole }
@@ -12839,6 +13035,12 @@ const
     'call_literal_args.symbol_id=E',           { 1.56: PutExtFacts, per file }
     'string_exprs.symbol_id=E',                { 1.63: PutExtFacts, per file }
     'member_string_writes.symbol_id=E',        { 1.63: PutExtFacts, per file }
+    'alias_slots.symbol_id=E',                 { 1.69: PutExtFacts, per file (upsert on file, ordinal) }
+    'alias_slots.slot_sym=E',                  { 1.69: PutExtFacts, per file; the file's own symbols }
+    'alias_events.symbol_id=E',                { 1.69: PutExtFacts, per file }
+    'alias_summaries.symbol_id=E',             { 1.69: depth 0 by PutExtFacts per file; depth > 0 by the alias-summaries stage }
+    'alias_summaries.via_symbol_id=D',         { 1.69: only on depth > 0 rows, recomputed by the alias-summaries stage }
+    'dfm_objects.pas_symbol_id=D',             { 1.69 DFMOBJ-FIELD: LinkDfmObjects rewrites the whole column every ResolveDispatch }
     'indirect_edges.caller_symbol_id=D',       { 1.56: ReplaceIndirectEdges, whole rebuild after ResolveDispatch }
     'indirect_edges.target_symbol_id=D',
     'concept_links.symbol_id=D',               { 1.56 CONCEPT: the derived part, recomputed by DRagLint.Index.RepoCopy }

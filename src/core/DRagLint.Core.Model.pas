@@ -2636,8 +2636,94 @@ type
     Confidence: string ;
   end;
 
-  /// <summary>Every 1.56 / 1.63 per-file fact of one file, written in one call by ISymbolStore.PutExtFacts
-  /// (which REPLACES the file's rows in all seven tables, also when an array is empty).</summary>
+  /// <summary>One alias_slots row (1.69 G-57, lane EXT169-ALIAS design D1): a place inside one
+  /// routine that can hold a class or interface reference, and the may-alias set it belongs to.</summary>
+  /// <remarks>
+  /// Produced by DRagLint.Index.AliasFacts (routine-facts hook 'alias-facts'), written by
+  /// ISymbolStore.PutExtFacts in the file transaction. Slot kinds, ref kinds: ALIAS_SLOT_* /
+  /// ALIAS_REF_* in DRagLint.Index.AliasFacts. A set never spans routines (SetNo is local to SymbolId).
+  /// </remarks>
+  TAliasSlotRow = record
+    /// <summary>symbols.id of the enclosing routine (must be &gt; 0 to be written).</summary>
+    SymbolId : Int64  ;
+    /// <summary>1..n inside the routine, order of first appearance.</summary>
+    SetNo    : Integer;
+    /// <summary>local / param / result / self / field / global / member / alloc / callres.</summary>
+    SlotKind : string ;
+    /// <summary>As written; alloc = class name, callres = callee leaf name, member = 'X.F'.</summary>
+    SlotName : string ;
+    /// <summary>param: 0-based declared position (Self excluded); else -1.</summary>
+    SlotIndex: Integer;
+    /// <summary>symbols.id of the local / param / field / global; 0 = unknown (stored NULL).</summary>
+    SlotSym  : Int64  ;
+    /// <summary>obj / intf / other, from the declared type text (the reader decides refcounting).</summary>
+    RefKind  : string ;
+    /// <summary>Declared type as written (alloc: the class name).</summary>
+    TypeText : string ;
+    /// <summary>Site line (alloc / callres / member) or declaration line.</summary>
+    Line     : Integer;
+    /// <summary>Column of Line.</summary>
+    Col      : Integer;
+  end;
+
+  /// <summary>One alias_events row (1.69 G-57): something that happens to a may-alias set at a
+  /// position -- to_intf, free, intf_nil, arg, recv, store_field, store_global, return.</summary>
+  /// <remarks>
+  /// arg / recv / free sit on the callee / member name (the refs and call_edges join position);
+  /// to_intf, intf_nil, store_* and return sit on the assignment target. Written by
+  /// ISymbolStore.PutExtFacts.
+  /// </remarks>
+  TAliasEventRow = record
+    /// <summary>symbols.id of the enclosing routine (must be &gt; 0 to be written).</summary>
+    SymbolId: Int64  ;
+    /// <summary>The set (TAliasSlotRow.SetNo of the same routine).</summary>
+    SetNo   : Integer;
+    /// <summary>One of the ALIAS_EV_* kinds.</summary>
+    EvKind  : string ;
+    /// <summary>obj / intf / other: the handle the event goes through.</summary>
+    ViaKind : string ;
+    /// <summary>Line of the event (refs join key).</summary>
+    Line    : Integer;
+    /// <summary>Column of the event (refs join key).</summary>
+    Col     : Integer;
+    /// <summary>arg / recv / free: callee or member name; store_*: the stored-into name; else ''.</summary>
+    Callee  : string ;
+    /// <summary>arg: 0-based argument position; else -1.</summary>
+    ArgIndex: Integer;
+    /// <summary>True inside a branch / loop / except (explainability only).</summary>
+    Cond    : Boolean;
+  end;
+
+  /// <summary>One alias_summaries row (1.69 G-57): what a routine does to a parameter / Self /
+  /// Result -- frees, stores_intf, stores_obj, returns.</summary>
+  /// <remarks>
+  /// Depth 0 rows are parse-time facts (the routine's own body; PutExtFacts writes them per file).
+  /// Depth &gt; 0 rows belong to the alias-summaries resolve stage (lane design D4), which writes them
+  /// with no ordinal, so PutExtFacts never trims them. Target: 'field:F', 'global:G', 'result',
+  /// 'param:j' or ''.
+  /// </remarks>
+  TAliasSummaryRow = record
+    /// <summary>symbols.id of the routine the summary describes (must be &gt; 0 to be written).</summary>
+    SymbolId   : Int64  ;
+    /// <summary>param / self / result.</summary>
+    SlotKind   : string ;
+    /// <summary>param position; else -1.</summary>
+    SlotIndex  : Integer;
+    /// <summary>One of the ALIAS_EFF_* effects.</summary>
+    Effect     : string ;
+    /// <summary>Where the reference goes; '' when nowhere in particular.</summary>
+    Target     : string ;
+    /// <summary>0 = the routine's own body; k = through k call levels.</summary>
+    Depth      : Integer;
+    /// <summary>True when the effect is conditional.</summary>
+    Cond       : Boolean;
+    /// <summary>First callee on the path when Depth &gt; 0; 0 = none (stored NULL).</summary>
+    ViaSymbolId: Int64  ;
+  end;
+
+  /// <summary>Every 1.56 / 1.63 / 1.69 per-file fact of one file, written in one call by
+  /// ISymbolStore.PutExtFacts (which REPLACES the file's rows in all ten tables, also when an array is
+  /// empty).</summary>
   /// <remarks>
   /// Filled by the indexer: SymbolExtras and CallLiteralArgs start from the parser's
   /// TParseResult arrays; the routine-facts hooks (TIndexer.RegisterRoutineFactsHook) append to any of
@@ -2663,6 +2749,12 @@ type
     MemberStringWrites: TArray<TMemberStringWriteRow>;
     /// <summary>1.63 call_arg_counts rows (X6-5).</summary>
     CallArgCounts     : TArray<TCallArgCountRow>     ;
+    /// <summary>1.69 alias_slots rows (G-57); appended by the 'alias-facts' hook.</summary>
+    AliasSlots        : TArray<TAliasSlotRow>        ;
+    /// <summary>1.69 alias_events rows (G-57).</summary>
+    AliasEvents       : TArray<TAliasEventRow>       ;
+    /// <summary>1.69 alias_summaries rows of depth 0 (G-57).</summary>
+    AliasSummaries    : TArray<TAliasSummaryRow>     ;
   end;
   /// <summary>One hop of a finding's path (taint: source -> hops -> sink), serialised as an element of
   /// the `path` array in `lint --format json` and as a SARIF threadFlow location.</summary>

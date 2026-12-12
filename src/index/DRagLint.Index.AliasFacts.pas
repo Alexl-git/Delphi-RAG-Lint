@@ -13,9 +13,8 @@ unit DRagLint.Index.AliasFacts;
 /// call result is its own slot and an argument is an event (composition across routines is the
 /// reader's job, through the callee's summary). `with` bodies and a program's main block emit
 /// nothing; lambdas fold into the enclosing routine.
-/// The unit registers the routine-facts hook 'alias-facts' in its initialization (D1). Until
-/// EXT169-STORE lands TExtFileFacts.Alias*, the hook computes the rows and drops them (counted in
-/// Stats). DRAGLINT_NO_ALIAS=1 turns the hook off (gate A/B base, test-only).
+/// The unit registers the routine-facts hook 'alias-facts' in its initialization (D1); the hook
+/// appends to TExtFileFacts.Alias* (EXT169-STORE), counted in Stats. DRAGLINT_NO_ALIAS=1 turns the hook off (gate A/B base, test-only).
 /// This unit is under src\index, so the extractor version guard hashes it.
 /// All .pas source: strict 7-bit ASCII, CRLF, no BOM.
 /// </remarks>
@@ -62,53 +61,7 @@ const
   ALIAS_EVENT_CAP = 8000;
 
 type
-  /// <summary>One alias_slots row (column = field, PREP design section 3).</summary>
-  /// <remarks>Declared here until EXT169-STORE moves it verbatim to DRagLint.Core.Model (lane design
-  /// D1). SlotSym 0 = NULL (the walker does not know symbols ids of locals in this slice).</remarks>
-  TAliasSlotRow = record
-    SymbolId : Int64;
-    SetNo    : Integer;
-    SlotKind : string;
-    SlotName : string;
-    SlotIndex: Integer;
-    SlotSym  : Int64;
-    RefKind  : string;
-    TypeText : string;
-    Line     : Integer;
-    Col      : Integer;
-  end;
-
-  /// <summary>One alias_events row. Line / Col: arg, recv and free events sit on the CALLEE /
-  /// member name (the refs and call_edges join position); to_intf, intf_nil, store_* and return
-  /// events sit on the assignment target. Callee: the callee / member name for arg / recv / free,
-  /// the stored-into field / global name for store_*.</summary>
-  /// <remarks>Declared here until EXT169-STORE moves it to DRagLint.Core.Model (D1).</remarks>
-  TAliasEventRow = record
-    SymbolId: Int64;
-    SetNo   : Integer;
-    EvKind  : string;
-    ViaKind : string;
-    Line    : Integer;
-    Col     : Integer;
-    Callee  : string;
-    ArgIndex: Integer;
-    Cond    : Boolean;
-  end;
-
-  /// <summary>One alias_summaries row. Parse time writes Depth 0 only (D2); Target is 'field:F',
-  /// 'global:G', 'result', 'param:j' or ''.</summary>
-  /// <remarks>Declared here until EXT169-STORE moves it to DRagLint.Core.Model (D1).
-  /// ViaSymbolId 0 = NULL.</remarks>
-  TAliasSummaryRow = record
-    SymbolId   : Int64;
-    SlotKind   : string;
-    SlotIndex  : Integer;
-    Effect     : string;
-    Target     : string;
-    Depth      : Integer;
-    Cond       : Boolean;
-    ViaSymbolId: Int64;
-  end;
+  { TAliasSlotRow / TAliasEventRow / TAliasSummaryRow live in DRagLint.Core.Model (EXT169-STORE, D1). }
 
   /// <summary>The alias facts of one routine.</summary>
   TAliasRoutineRows = record
@@ -159,7 +112,7 @@ type
       /// <summary>The routine-facts hook (registered as 'alias-facts').</summary>
       /// <param name="ACtx">The routine as the indexer hands it to every hook.</param>
       /// <param name="AFlows">Not changed.</param>
-      /// <param name="AFacts">Not changed until EXT169-STORE adds the Alias* arrays (D1).</param>
+      /// <param name="AFacts">Receives the routine's rows (AliasSlots / AliasEvents / AliasSummaries, D1).</param>
       /// <remarks>Returns at once for a main block or when DRAGLINT_NO_ALIAS=1.</remarks>
       class procedure IndexHook(const ACtx: TRoutineFactsCtx; var AFlows: TArray<TDataFlowRow>;
         var AFacts: TExtFileFacts); static;
@@ -1201,9 +1154,11 @@ class procedure TAliasFacts.IndexHook(const ACtx: TRoutineFactsCtx; var AFlows: 
   var AFacts: TExtFileFacts);
 begin
   if ACtx.IsMainBlock or (GetEnvironmentVariable(ENV_NO_ALIAS) = '1') then Exit;
-  { D1: until EXT169-STORE adds AFacts.AliasSlots / AliasEvents / AliasSummaries the rows are
-    computed (Stats) and dropped; the merge into lane/v169-ext appends them here. }
-  CollectRoutine(ACtx.Sym.QualifiedName, ACtx.Sym.Id, ACtx.Proc, ACtx.Src, ACtx.FilePath);
+  { D1: the rows go to the file's TExtFileFacts; PutExtFacts writes them in the file tx. }
+  var Rows: TAliasRoutineRows:= CollectRoutine(ACtx.Sym.QualifiedName, ACtx.Sym.Id, ACtx.Proc, ACtx.Src, ACtx.FilePath);
+  AFacts.AliasSlots    := AFacts.AliasSlots     + Rows.Slots;
+  AFacts.AliasEvents   := AFacts.AliasEvents    + Rows.Events;
+  AFacts.AliasSummaries:= AFacts.AliasSummaries + Rows.Summaries;
 end;
 
 class function TAliasFacts.Stats: TAliasStats;

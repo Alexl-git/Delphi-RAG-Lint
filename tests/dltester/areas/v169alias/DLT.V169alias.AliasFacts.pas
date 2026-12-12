@@ -12,6 +12,7 @@ interface
 
 uses
   DUnitX.TestFramework,
+  DRagLint.Core.Model,
   DRagLint.Index.AliasFacts;
 
 type
