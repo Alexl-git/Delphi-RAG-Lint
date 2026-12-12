@@ -1806,8 +1806,6 @@ tests/autotest/run_v168_EXT_OVLOCAL.ps1	release	default: fast (no timing on reco
 tests/autotest/run_v168_EXT_PARSE2.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_PROCVAR.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT168_STORE_notx.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v168_FP151_5_cmdguard.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v168_FP168_MISC_A.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_GAPS168_dbtaint.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_HBLOGIN.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_LIBSHARE.ps1	release	default: fast (9.7 s)	9.7

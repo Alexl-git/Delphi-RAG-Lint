@@ -9,9 +9,14 @@
 #   4. the lint config reads "schema_rules" -> "local_naming_match" and refuses a malformed value.
 #   5. DRAGLINT_VERSION is at least 1.54.
 param(
-  [string]$Exe = "third_party\dll-win64\drag-lint.exe",
+  [string]$Exe = '',
   [string]$Repo = ""
 )
+# 1.69 TEST169 W2-4: engine = -Exe, else $env:DRAGLINT_EXE, else THIS tree's third_party\dll-win64; an engine-less worktree is refused.
+if (-not $Exe) { $Exe = $env:DRAGLINT_EXE }
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe' }
+if (-not [IO.Path]::IsPathRooted($Exe) -and -not (Test-Path -LiteralPath $Exe)) { $Exe = Join-Path $PSScriptRoot "..\..\$Exe" }
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe> / set DRAGLINT_EXE" -ForegroundColor Red; exit 2 }
 $ErrorActionPreference = "Stop"
 $repo = if ($Repo -ne "") { (Resolve-Path $Repo).Path } else { (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path }
 Set-Location $repo

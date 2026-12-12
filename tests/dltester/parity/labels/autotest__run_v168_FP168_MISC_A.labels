@@ -1,0 +1,28 @@
+A1. case without else, every arm assigns or leaves: hint naming the case	runtime	1	
+A2. control: an arm that does not assign keeps the warning	runtime	1	
+A3. control: a case inside an if does not lie on every path	runtime	1	
+A4. control: case with an else assigning	runtime	1	
+A7. the arm fills the local through an out argument of its if-condition (uPLANLIST.PAS:2756 shape): hint	runtime	1	
+A6. control: an enum THIS unit declares, a member missing	runtime	1	
+A5. control: a case over INTEGER labels (ItemIndex: -1 is a real value) keeps the warning	runtime	1	
+B1. interface var written only by its accessor (lazy singleton): hint naming Cache	runtime	1	
+B2. control: written by two routines	runtime	1	
+B3. pin: the IDE form variable of a form unit is not reported (1.51.1 R8)	runtime	1	
+C1. `if X is T then T(X).P:= ..` on a var parameter of type T fires	runtime	1	
+C2. `T(X).P:= ..` on a var parameter fires	runtime	1	
+D1. captured local read in an anonymous method after the try (uJobList2 shape): silent	runtime	1	
+D2. control: captured local never read	runtime	1	
+D3. `try pList.Free; except end;` in a finally: hint (best-effort cleanup)	runtime	1	
+D4. empty handler around if/Free/nil teardown: hint	runtime	1	
+D5. control: empty handler around real work	runtime	1	
+D6. control (ruling R22): a FIELD capture still fires	runtime	1	
+E1. Loaded without override hides the LIBRARY ancestor's virtual: warning	runtime	1	
+E2. control: override	runtime	1	
+E3. no library: the library ancestor cannot be read	runtime	1	
+E4. control: a project ancestor still fires without the library	runtime	1	
+E5. lint-all agrees: the library hide (E1) and the project hide (E4), not the override (E2)	runtime	1	
+F1. a const of a unit another (unindexed) project lists is not reported	runtime	1	
+F2. control: a unit nobody else lists still fires	runtime	1	
+F3. control: a project under _backup is not scanned (UOwn above still fires)	runtime	1	
+F5. control: a project whose folder holds an index (named otherwise) is not a scanned peer (UOwn still fires)	runtime	1	
+F4. one summary note names the withheld checks and the scanned project	runtime	1	

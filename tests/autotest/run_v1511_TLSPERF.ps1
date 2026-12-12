@@ -4,11 +4,16 @@
 # (b) behaviour: the tls-verification-disabled* fixtures of tests\lint stay green.
 # Missing inputs SKIP (exit 77, battery-safe): the Source/DB are large and never guessed.
 param(
-  [string]$Exe = 'third_party\dll-win64\drag-lint.exe',
+  [string]$Exe = '',
   [string]$Source = '',
   [string]$DbPath = $env:DL_V1511_DB,
   [double]$MaxSeconds = 10
 )
+# 1.69 TEST169 W2-4: engine = -Exe, else $env:DRAGLINT_EXE, else THIS tree's third_party\dll-win64; an engine-less worktree is refused.
+if (-not $Exe) { $Exe = $env:DRAGLINT_EXE }
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe' }
+if (-not [IO.Path]::IsPathRooted($Exe) -and -not (Test-Path -LiteralPath $Exe)) { $Exe = Join-Path $PSScriptRoot "..\..\$Exe" }
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe> / set DRAGLINT_EXE" -ForegroundColor Red; exit 2 }
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not [IO.Path]::IsPathRooted($Exe)) { $Exe = Join-Path $repo $Exe }

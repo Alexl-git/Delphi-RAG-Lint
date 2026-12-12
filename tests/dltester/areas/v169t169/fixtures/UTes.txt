@@ -1,0 +1,107 @@
+unit UTes;
+
+interface
+
+uses System.SysUtils, System.Classes;
+
+type
+  THolder = class
+  private
+    FLastError: string;
+    FBuf: TStringList;
+  public
+    procedure FieldCapture;
+    procedure Teardown;
+  end;
+
+procedure LambdaRead;
+procedure NeverRead;
+procedure CloseInFinally(pList: TStringList);
+procedure RealWork;
+procedure Apply(const pErr: string);
+procedure DoWork;
+
+implementation
+
+procedure Apply(const pErr: string);
+begin
+  Writeln(pErr);
+end;
+
+procedure DoWork;
+begin
+  Writeln('w');
+end;
+
+procedure LambdaRead;
+begin
+  TThread.CreateAnonymousThread(procedure
+    var
+      LErr: string;
+    begin
+      try
+        DoWork;
+      except // D1
+        on E: Exception do
+        begin
+          LErr:= E.Message;
+        end;
+      end;
+      TThread.Queue(nil, procedure
+        begin
+          Apply(LErr);
+        end);
+    end).Start;
+end;
+
+procedure NeverRead;
+var
+  LErr: string;
+begin
+  try
+    DoWork;
+  except // D2
+    on E: Exception do
+      LErr:= E.Message;
+  end;
+end;
+
+procedure CloseInFinally(pList: TStringList);
+begin
+  try
+    DoWork;
+  finally
+    try pList.Free; except end; // D3
+  end;
+end;
+
+procedure THolder.Teardown;
+begin
+  try
+    if FBuf <> nil then
+      FBuf.Free;
+    FBuf:= nil; // D4 (the except is the next line: a comment in an empty handler documents it)
+  except
+  end;
+end;
+
+procedure RealWork;
+begin
+  try
+    DoWork; // D5 (the except is the next line)
+  except
+  end;
+end;
+
+procedure THolder.FieldCapture;
+begin
+  try
+    DoWork;
+  except // D6
+    on E: Exception do
+      FLastError:= E.Message;
+  end;
+  if FLastError <> '' then Writeln('failed');
+end;
+
+end.

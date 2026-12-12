@@ -1,0 +1,10 @@
+fixture index built	runtime	1	
+fixture names 3 GUARDED and 2 UNGUARDED lines	runtime	1	
+T1 line 32 (guarded): one finding, severity hint	runtime	1	
+T3 line 32 message names the FileExists guard	runtime	1	
+T1 line 38 (guarded): one finding, severity hint	runtime	1	
+T3 line 38 message names the FileExists guard	runtime	1	
+T1 line 58 (guarded): one finding, severity hint	runtime	1	
+T3 line 58 message names the FileExists guard	runtime	1	
+T2 line 46 (positive control, unguarded): one finding, severity error	runtime	1	
+T2 line 52 (positive control, unguarded): one finding, severity error	runtime	1	

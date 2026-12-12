@@ -27,9 +27,14 @@
   Usage: pwsh -File tests\autotest\run_v152_PTW.ps1 [-Exe <drag-lint.exe>] [-RsVars <rsvars.bat>]
 #>
 param(
-  [string]$Exe    = "third_party\dll-win64\drag-lint.exe",
+  [string]$Exe    = '',
   [string]$RsVars = "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 )
+# 1.69 TEST169 W2-4: engine = -Exe, else $env:DRAGLINT_EXE, else THIS tree's third_party\dll-win64; an engine-less worktree is refused.
+if (-not $Exe) { $Exe = $env:DRAGLINT_EXE }
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe' }
+if (-not [IO.Path]::IsPathRooted($Exe) -and -not (Test-Path -LiteralPath $Exe)) { $Exe = Join-Path $PSScriptRoot "..\..\$Exe" }
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe> / set DRAGLINT_EXE" -ForegroundColor Red; exit 2 }
 $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $repo
