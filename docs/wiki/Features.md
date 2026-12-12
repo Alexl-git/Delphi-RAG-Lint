@@ -148,11 +148,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**608 rules. 161 have an auto-fix. 475 are on by default.** 472 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**610 rules. 161 have an auto-fix. 475 are on by default.** 474 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 210 | 48 |
+| bug-patterns | 212 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
@@ -174,7 +174,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 44 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **608** | **161** |
+| **Total** | **610** | **161** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -226,6 +226,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Global set in initialization and never freed (lint rule)](global-set-in-initialization-never-freed) | `lint-all` |  |
 | [Heavy work in an initialization section (lint rule)](heavy-initialization) | `lint-all` |  |
 | [Identifier case mismatch (lint rule)](identifier-case-mismatch) | `lint-all` |  |
+| [Implicit ANSI conversion and inconsistent lock rules](v169-rch1-rules) | `lint`; `lint` |  |
 | [Index-backed form and call rules](v167-rc-g4) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
@@ -249,7 +250,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 608 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 610 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -415,6 +416,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Reverse Call Tree (who calls this, N-deep)](Reverse-Call-Tree-who-calls-this-N-deep) | drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...; `reverse-calltree` |  |
 | [sbom](sbom) | `sbom` |  |
 | [Scan TODOs / FIXMEs](Scan-TODOs-FIXMEs) | drag-lint > Code Quality > Scan TODOs / FIXMEs...; `todos` |  |
+| [Show as Graph](Show-as-Graph) | drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)...; drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)...; drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors...; drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)...; drag-lint > Generate & Export > Show Graph (unit dependencies)...; View > Tool Windows > drag-lint > Call Graph > Show as Graph; `butterfly`; `cycles` | experimental |
 | [Show in Call Graph](Show-in-Call-Graph) | Structure form: Show in Call Graph; `reverse-calltree` |  |
 | [Show Wiring (Spring4D DI + DFM events)](Show-Wiring-Spring4D-DI-DFM-events) | drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)...; `wiring` |  |
 | [site](site) | `site` |  |
@@ -477,6 +479,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [drag-lint](drag-lint) | View > Tool Windows > drag-lint |  |
 | [Editor right-click submenu](editor-context-menu) | Editor: drag-lint |  |
 | [Engine heartbeat: the IDE tells a busy engine from a stuck one](heartbeat) | procedure: `docs\wiki\heartbeat.md` |  |
+| [Engine isolation from user defaults (--no-user-defaults)](no-user-defaults) | `rules` |  |
 | [Exception facts in the editor](editor-exception-facts) | `lsp`; `lsp textDocument/hover`; `lsp textDocument/codeLens`; `lsp draglint/callerCounts`; `lsp workspace/executeCommand`; `mcp get_exception_facts` |  |
 | [Help line (DL page)](ide-help-line) | View > Tool Windows > drag-lint; drag-lint > Help > Help on a feature...; drag-lint > Help > All features (web) |  |
 | [IDE Menu Reference](IDE-Menu-Reference) | procedure: `docs\wiki\IDE-Menu-Reference.md`; drag-lint > Help > IDE Menu Reference |  |

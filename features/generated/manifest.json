@@ -5848,8 +5848,9 @@
       "audience": "both",
       "verified": {
         "date": "2026-12-11",
-        "by": "alexanderl",
-        "build": "1.68.3-alpha"
+        "by": "ENGINE",
+        "build": "1.68.3-alpha",
+        "surfaceHash": "a2b3c2e4221d9938581b47011c8ea589da069ee3c009a9a83ef513fc78bf132a"
       }
     },
     {
@@ -12669,7 +12670,7 @@
         {
           "type": "cli",
           "verb": "butterfly",
-          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)",
+          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
           "flags": [
             {
               "name": "--qname",
@@ -12695,7 +12696,7 @@
             }
           ],
           "helpOrder": 96,
-          "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)"]
+          "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
         },
         {
           "type": "ide-menu",
@@ -12741,7 +12742,7 @@
         {
           "type": "cli",
           "verb": "reverse-calltree",
-          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
+          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
           "flags": [
             {
               "name": "--qname",
@@ -12769,7 +12770,7 @@
             }
           ],
           "helpOrder": 90,
-          "help": ["  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)"]
+          "help": ["  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)"]
         }
       ],
       "audience": "both",
@@ -12914,7 +12915,7 @@
         {
           "type": "cli",
           "verb": "cycles",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
+          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
               "name": "--db",
@@ -12999,7 +13000,7 @@
             }
           ],
           "helpOrder": 77,
-          "help": ["  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types)"]
+          "help": ["  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types)"]
         }
       ],
       "audience": "both",
@@ -13561,7 +13562,7 @@
         {
           "type": "cli",
           "verb": "graph",
-          "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>]",
+          "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]",
           "flags": [
             {
               "name": "--db",
@@ -13580,7 +13581,7 @@
             }
           ],
           "helpOrder": 33,
-          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>]"]
+          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]"]
         }
       ],
       "audience": "both",
@@ -13946,7 +13947,7 @@
           "type": "cli",
           "verb": "implementors",
           "example": "drag-lint implementors --target IJob.Execute --db app.sqlite",
-          "usage": "drag-lint implementors --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>]",
+          "usage": "drag-lint implementors --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>] [--render <folder>]",
           "flags": [
             {
               "name": "--target",
@@ -13982,7 +13983,7 @@
             }
           ],
           "helpOrder": 41,
-          "help": ["  drag-lint implementors       --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>]", "                               (interface report: who implements an interface -- lists / via a derived interface / inherited / delegated; which method answers an interface method in each class, resolution clauses included;", "                               the call/read/write sites of an interface member, attributed to it (RB-5); a class: its interfaces and what answers each member; a class method: the members it answers + --uses the sites reaching it.", "                               --json = implementors/1 {target,implementors[],unanswered[],sites[],sites_total,library_implementors,notes[]}; exit 0 answered, 1 no such target, 2 usage/ambiguous; --qname is accepted for --target; chart: ask implementors)", "  drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags]   (alias of the implementors verb; --name is accepted for --target)"]
+          "help": ["  drag-lint implementors       --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>] [--render <folder>]", "                               (interface report: who implements an interface -- lists / via a derived interface / inherited / delegated; which method answers an interface method in each class, resolution clauses included;", "                               the call/read/write sites of an interface member, attributed to it (RB-5); a class: its interfaces and what answers each member; a class method: the members it answers + --uses the sites reaching it.", "                               --json = implementors/1 {target,implementors[],unanswered[],sites[],sites_total,library_implementors,notes[]}; exit 0 answered, 1 no such target, 2 usage/ambiguous; --qname is accepted for --target; chart: ask implementors)", "  drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags]   (alias of the implementors verb; --name is accepted for --target)"]
         },
         {
           "type": "cli",
@@ -14206,7 +14207,7 @@
         {
           "type": "cli",
           "verb": "reverse-calltree",
-          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
+          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
           "flags": [
             {
               "name": "--qname",
@@ -14279,7 +14280,7 @@
         {
           "type": "cli",
           "verb": "reverse-calltree",
-          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
+          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
           "flags": [
             {
               "name": "--qname",
@@ -14486,6 +14487,61 @@
       }
     },
     {
+      "id": "show-as-graph",
+      "title": "Show as Graph",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "1.69.0-alpha",
+      "summary": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture",
+      "intro": "Read this when a call graph, a call tree, an implementors list or the circular uses are easier to see as a picture. The Call Graph tab has a Show as Graph button and right-click items; the Uses & Dependencies menu draws the others. The engine draws: parallel call sites merge into one edge x2, nodes read Class.Method with the unit below, colours follow the unit and the routine you asked about is outlined in dark red.",
+      "wikiPage": "Show-as-Graph",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)..."
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)..."
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors..."
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)..."
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Generate & Export > Show Graph (unit dependencies)..."
+        },
+        {
+          "type": "tool-window",
+          "path": "View > Tool Windows > drag-lint > Call Graph > Show as Graph"
+        },
+        {
+          "type": "cli",
+          "verb": "butterfly",
+          "example": "drag-lint butterfly --qname <X> --depth 2 --render <folder> --db <db>"
+        },
+        {
+          "type": "cli",
+          "verb": "cycles",
+          "example": "drag-lint cycles --db <db> --format dot"
+        }
+      ],
+      "audience": "both",
+      "requires": ["index", "graphviz"],
+      "related": ["butterfly", "call-graph-butterfly", "circular-uses-report-cycles-fix-plan", "export-graph-dot", "interface-implementors"],
+      "verified": {
+        "date": "2026-12-11",
+        "by": "alexanderl",
+        "build": "1.68.3-alpha"
+      }
+    },
+    {
       "id": "show-in-call-graph",
       "title": "Show in Call Graph",
       "group": "graphs-reports",
@@ -14505,7 +14561,7 @@
         {
           "type": "cli",
           "verb": "reverse-calltree",
-          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
+          "usage": "drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)",
           "flags": [
             {
               "name": "--qname",
@@ -16300,6 +16356,30 @@
         "by": "ENGINE",
         "build": "1.42.0-alpha",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+      }
+    },
+    {
+      "id": "no-user-defaults",
+      "title": "Engine isolation from user defaults (--no-user-defaults)",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.68.2-alpha",
+      "summary": "Engine reads no .drag-lint.json above the working directory: --no-user-defaults, env DRAGLINT_NO_USER_DEFAULTS=1 or a marker file beside the exe",
+      "intro": "Read this when you run a COPY of the engine (a test lane, an A/B run, a pinned converter engine) under a folder that holds a user .drag-lint.json: its db key would count as an explicit --db. Any one of the switch, the environment variable, the drag-lint.no-user-defaults file beside the exe or settings.ignoreLocalConfig turns the walk-up off.",
+      "wikiPage": "no-user-defaults",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "rules",
+          "example": "drag-lint rules --no-user-defaults"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-11",
+        "by": "alexanderl",
+        "build": "1.68.2-alpha"
       }
     },
     {
