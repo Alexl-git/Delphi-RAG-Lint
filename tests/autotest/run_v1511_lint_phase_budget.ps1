@@ -5,12 +5,17 @@
 # [lint-phase] table, FAILs when a phase or the total exceeds its budget. Positive control: with a 0.0001 s phase budget
 # the same table must FAIL, proving the check can fail. Missing inputs SKIP (exit 77).
 param(
-  [string]$Exe = 'third_party\dll-win64\drag-lint.exe',
+  [string]$Exe = '',
   [string]$Source = '',
   [string]$DbPath = $env:DL_V1511_DB,
   [double]$MaxPhaseSeconds = 15,
   [double]$MaxTotalSeconds = 60
 )
+# 1.69 TEST169 W2-4: engine = -Exe, else $env:DRAGLINT_EXE, else THIS tree's third_party\dll-win64; an engine-less worktree is refused.
+if (-not $Exe) { $Exe = $env:DRAGLINT_EXE }
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe' }
+if (-not [IO.Path]::IsPathRooted($Exe) -and -not (Test-Path -LiteralPath $Exe)) { $Exe = Join-Path $PSScriptRoot "..\..\$Exe" }
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe> / set DRAGLINT_EXE" -ForegroundColor Red; exit 2 }
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not [IO.Path]::IsPathRooted($Exe)) { $Exe = Join-Path $repo $Exe }
