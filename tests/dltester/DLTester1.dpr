@@ -206,7 +206,8 @@ uses
   DLT.Area.V1683lsp in 'areas\v1683lsp\DLT.Area.V1683lsp.pas',
   DLT.Area.V169alias in 'areas\v169alias\DLT.Area.V169alias.pas',
   DLT.Area.V169alias in 'areas\v169alias\DLT.Area.V169alias.pas',
-  DLT.Area.V169store in 'areas\v169store\DLT.Area.V169store.pas';
+  DLT.Area.V169store in 'areas\v169store\DLT.Area.V169store.pas',
+  DLT.Area.V169parse in 'areas\v169parse\DLT.Area.V169parse.pas';
 
 const
   EXIT_FAILED = 1;
