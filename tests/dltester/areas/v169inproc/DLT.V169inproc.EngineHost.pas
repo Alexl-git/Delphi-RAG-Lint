@@ -26,14 +26,16 @@ type
     /// and an argument with a double quote are NOT in-process safe.</summary>
     [Test]
     procedure AllowlistRefusesProcessVerbs;
-    /// <summary>A safe verb runs in this process (InProcCount +1, SpawnCount +0) unless the
+    /// <summary>With DLTESTER_HOST_ROUTE=inproc a safe verb runs in this process (InProcCount +1, SpawnCount +0) unless the
     /// engine mode is exe, where TDLEngine.Run itself spawns.</summary>
     [Test]
     procedure SafeVerbRunsInProcess;
+    /// <summary>Body of SafeVerbRunsInProcess (route variable already set).</summary>
+    procedure RunSafeVerbInProcess;
     /// <summary>An unsafe verb (--version) spawns (SpawnCount +1, InProcCount +0) and exits 0.</summary>
     [Test]
     procedure UnsafeVerbSpawns;
-    /// <summary>DLTESTER_HOST_ROUTE=spawn sends even a safe verb to a spawned engine.</summary>
+    /// <summary>The DEFAULT route (variable unset) and DLTESTER_HOST_ROUTE=spawn both send even a safe verb to a spawned engine.</summary>
     [Test]
     procedure RouteOverrideSpawns;
     /// <summary>`lint pipeline_fixture.pas --json` gives the same exit code and the same stdout in both routes.</summary>
@@ -83,7 +85,16 @@ end;
 
 procedure TDLV169EngineHostTest.SafeVerbRunsInProcess;
 begin
-  SetEnvironmentVariable(ROUTE_VAR, nil);
+  SetEnvironmentVariable(ROUTE_VAR, 'inproc');
+  try
+    RunSafeVerbInProcess;
+  finally
+    SetEnvironmentVariable(ROUTE_VAR, nil);
+  end;
+end;
+
+procedure TDLV169EngineHostTest.RunSafeVerbInProcess;
+begin
   var Ip0: Int64:= TDLEngine.InProcCount;
   var Sp0: Int64:= TDLProcess.SpawnCount;
   var R: TDLProcResult:= TDLEngineHost.Go(['lint', Fixture], TDLWorkDir.New('v169inproc'));
@@ -110,15 +121,18 @@ end;
 
 procedure TDLV169EngineHostTest.RouteOverrideSpawns;
 begin
-  SetEnvironmentVariable(ROUTE_VAR, 'spawn');
-  try
-    var Ip0: Int64:= TDLEngine.InProcCount;
-    var Sp0: Int64:= TDLProcess.SpawnCount;
-    TDLEngineHost.Go(['lint', Fixture], TDLWorkDir.New('v169inproc'));
-    Assert.AreEqual<Int64>(1, TDLProcess.SpawnCount - Sp0, 'spawned');
-    Assert.AreEqual<Int64>(0, TDLEngine.InProcCount - Ip0, 'not in-process');
-  finally
-    SetEnvironmentVariable(ROUTE_VAR, nil);
+  for var V: string in ['', 'spawn'] do
+  begin
+    SetEnvironmentVariable(ROUTE_VAR, (if V = '' then nil else PChar(V)));
+    try
+      var Ip0: Int64:= TDLEngine.InProcCount;
+      var Sp0: Int64:= TDLProcess.SpawnCount;
+      TDLEngineHost.Go(['lint', Fixture], TDLWorkDir.New('v169inproc'));
+      Assert.AreEqual<Int64>(1, TDLProcess.SpawnCount - Sp0, 'spawned (route=' + V + ')');
+      Assert.AreEqual<Int64>(0, TDLEngine.InProcCount - Ip0, 'not in-process (route=' + V + ')');
+    finally
+      SetEnvironmentVariable(ROUTE_VAR, nil);
+    end;
   end;
 end;
 
@@ -132,7 +146,13 @@ begin
   finally
     SetEnvironmentVariable(ROUTE_VAR, nil);
   end;
-  var InProc: TDLProcResult:= TDLEngineHost.Go(['lint', Fixture, '--json'], Dir);
+  var InProc: TDLProcResult;
+  SetEnvironmentVariable(ROUTE_VAR, 'inproc');
+  try
+    InProc:= TDLEngineHost.Go(['lint', Fixture, '--json'], Dir);
+  finally
+    SetEnvironmentVariable(ROUTE_VAR, nil);
+  end;
   Assert.AreEqual(Spawned.ExitCode, InProc.ExitCode, 'exit code');
   Assert.IsTrue(InProc.StdOut.Contains('used-before-assignment'), 'positive control: the finding is there');
   Assert.AreEqual(Spawned.StdOut.Trim, InProc.StdOut.Trim, 'stdout');
