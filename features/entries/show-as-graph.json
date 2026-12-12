@@ -1,0 +1,55 @@
+{
+  "id": "show-as-graph",
+  "title": "Show as Graph",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "1.69.0-alpha",
+  "summary": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture",
+  "intro": "Read this when a call graph, a call tree, an implementors list or the circular uses are easier to see as a picture. The Call Graph tab has a Show as Graph button and right-click items; the Uses & Dependencies menu draws the others. The engine draws: parallel call sites merge into one edge x2, nodes read Class.Method with the unit below, colours follow the unit and the routine you asked about is outlined in dark red.",
+  "wikiPage": "Show-as-Graph",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)..."
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)..."
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors..."
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)..."
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Generate & Export > Show Graph (unit dependencies)..."
+    },
+    {
+      "type": "tool-window",
+      "path": "View > Tool Windows > drag-lint > Call Graph > Show as Graph"
+    },
+    {
+      "type": "cli",
+      "verb": "butterfly",
+      "example": "drag-lint butterfly --qname <X> --depth 2 --render <folder> --db <db>"
+    },
+    {
+      "type": "cli",
+      "verb": "cycles",
+      "example": "drag-lint cycles --db <db> --format dot"
+    }
+  ],
+  "audience": "both",
+  "requires": ["index", "graphviz"],
+  "related": ["butterfly", "call-graph-butterfly", "circular-uses-report-cycles-fix-plan", "export-graph-dot", "interface-implementors"],
+  "verified": {
+    "date": "2026-12-11",
+    "by": "alexanderl",
+    "build": "1.68.3-alpha"
+  }
+}

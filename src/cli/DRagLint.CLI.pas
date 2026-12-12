@@ -292,6 +292,8 @@ uses
   , DRagLint.Report    .CycleHubSurface // cycles --plan --hub-surface (spec 2026-11-08-hub-scc-phased P2)
   , DRagLint.Report    .CyclePlan // dl:unit DRagLint.Report.CyclePlan accepted -- the report's line formats travel with the playbook that predicts them, so the predicted output cannot drift from what cycles prints
   , DRagLint.CLI       .CycleFix
+  , DRagLint.Report    .DotGraph  // cycles --format dot (1.69 SHOW-GRAPH)
+  , DRagLint.CLI       .GraphRender // cycles --render (1.69 SHOW-GRAPH)
   , DRagLint.Convert   .PropTree
   , DRagLint.Convert   .UnitRules
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
@@ -1323,6 +1325,7 @@ begin
     end
     else if ((A = '--output') or (A = '--out') or (A = '--report')) and (i < ParamCount) then begin Inc(i); Result.Output:= ParamStr(i); end
     else if (A = '--output-dir') and (i < ParamCount) then begin Inc(i); Result.OutputDir:= ParamStr(i); end
+    else if (A = '--render') and (i < ParamCount) then begin Inc(i); Result.RenderDir:= ParamStr(i); end
     else if A = '--include-external' then Result.IncludeExternal:= True
     else if A = '--all-sources'      then Result.AllSources     := True
     // NOTE: --edges is parsed once, near --resolve-uses/--causes (originally
@@ -25640,7 +25643,41 @@ begin
         end; // try
       end;
     end // if
-    else if SameText(AArgs.Format, 'json') then
+    else if SameText(AArgs.Format, 'dot') or (AArgs.RenderDir <> '') then
+    begin
+      { 1.69 SHOW-GRAPH: each cycle is a ring (a cluster); an INTERFACE uses edge -- the edge the fix plan moves to the
+        implementation section, which breaks the cycle -- is red and bold; an implementation edge is drawn plain }
+      var G: TDotGraph:= TDotGraph.Create('DragLintCycles');
+      try
+        for i:= 0 to Sccs.Count - 1 do
+        begin
+          var Comp:= Sccs[i];
+          G.AddCluster(Format('cycle %d (%d units)', [i + 1, Length(Comp)]), Comp);
+          for var A in Comp do
+          begin
+            var NeighborsL: TList<string>;
+            if not Adj.TryGetValue(A, NeighborsL) then Continue;
+            for var B in NeighborsL do
+            begin
+              var InComp:= False;
+              for var C in Comp do if C = B then InComp:= True;
+              if (A = B) or not InComp then Continue;
+              var IsIntf:= IntfEdges.ContainsKey(A + '->' + B);
+              G.AddEdge(A, B, '', (if IsIntf then 'interface' else 'implementation'), IsIntf);
+            end;
+          end;
+        end;
+        if AArgs.RenderDir <> '' then FixCode:= RenderGraphBundle(G.Render, AArgs.RenderDir, 'Circular Uses')
+        else if AArgs.Output <> '' then
+        begin
+          WriteOutputFile(AArgs.Output, G.Render);
+          Writeln('Wrote ', AArgs.Output);
+        end
+        else Write(G.Render);
+      finally
+        G.Free;
+      end;
+    end    else if SameText(AArgs.Format, 'json') then
     begin
       JArr:= TJSONArray.Create;
       try

@@ -109,6 +109,7 @@ type
     Format          : string        ;
     Output          : string        ;
     OutputDir       : string        ;
+    RenderDir       : string        ; // --render <folder>: graph verbs lay their DOT out into a chart bundle (1.69 SHOW-GRAPH)
     Limit           : Integer       ;
     LimitGiven      : Boolean       ; // --limit was on the command line (sql: `--limit 0` = every row)
     MaxRows        : Integer       ; // --max-rows N: per-section row cap of `overview`

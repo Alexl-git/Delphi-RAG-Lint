@@ -579,6 +579,8 @@ uses
   DRagLint.Index.Coverage in '..\index\DRagLint.Index.Coverage.pas',
   DRagLint.Report.Deps in '..\report\DRagLint.Report.Deps.pas',
   DRagLint.Report.RCallTree in '..\report\DRagLint.Report.RCallTree.pas',
+  DRagLint.Report.DotGraph in '..\report\DRagLint.Report.DotGraph.pas',
+  DRagLint.CLI.GraphRender in 'DRagLint.CLI.GraphRender.pas',
   DRagLint.Report.CyclePlan in '..\report\DRagLint.Report.CyclePlan.pas',
   DRagLint.Report.CycleHub in '..\report\DRagLint.Report.CycleHub.pas',
   DRagLint.Report.CycleHubSurface in '..\report\DRagLint.Report.CycleHubSurface.pas',
