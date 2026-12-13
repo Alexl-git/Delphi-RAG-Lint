@@ -848,6 +848,38 @@ const
     'ALTER TABLE dfm_objects ADD COLUMN pas_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL',
     'CREATE INDEX IF NOT EXISTS idx_dfm_objects_pas ON dfm_objects(pas_symbol_id) WHERE pas_symbol_id IS NOT NULL');
 
+  /// <summary>1.69 EXT169-STORE2 (contract row CLASSREF-LIB): the classref_args columns. class_qname /
+  /// param_qname name the class passed and the callee's `class of` parameter, so one that lives in a
+  /// LIBRARY store (no symbols row here) is stored by name with a NULL id; every row
+  /// TSQLiteSymbolStore.WriteClassRefArgs writes carries class_qname.</summary>
+  /// <remarks>Never referenced from SCHEMA_DDL: Migrate creates classref_args with these columns and
+  /// rebuilds an older table through SCHEMA_DDL_V169_CLASSREF_REBUILD. Derived (ResolveDispatch wipes
+  /// and rewrites it every run). The two FK child columns keep their indexes (Migrate, after this).</remarks>
+  CLASSREF_ARGS_COLUMNS =
+    '  ref_id          INTEGER NOT NULL REFERENCES refs(id) ON DELETE CASCADE,' +
+    '  arg_index       INTEGER NOT NULL,' +
+    '  param_symbol_id INTEGER REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  class_symbol_id INTEGER REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  confidence      TEXT NOT NULL,' +
+    '  class_qname     TEXT,' +
+    '  param_qname     TEXT,' +
+    '  PRIMARY KEY (ref_id, arg_index)';
+
+  /// <summary>1.69 CLASSREF-LIB: rebuilds a pre-1.69 classref_args (NOT NULL ids, no names) into the
+  /// CLASSREF_ARGS_COLUMNS shape -- SQLite cannot drop a NOT NULL in place. Keeps every row and names
+  /// it from symbols.</summary>
+  /// <remarks>Run by Migrate in ONE transaction, only while classref_args lacks class_qname
+  /// (idempotent); the indexes the DROP takes with it are re-created by Migrate right after.</remarks>
+  SCHEMA_DDL_V169_CLASSREF_REBUILD: array[0..4] of string = (
+    'DROP TABLE IF EXISTS classref_args_v169',
+    'CREATE TABLE classref_args_v169 (' + CLASSREF_ARGS_COLUMNS + ')',
+    'INSERT INTO classref_args_v169(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence, class_qname, ' +
+      'param_qname) SELECT ca.ref_id, ca.arg_index, ca.param_symbol_id, ca.class_symbol_id, ca.confidence, ' +
+      '(SELECT s.qualified_name FROM symbols s WHERE s.id = ca.class_symbol_id), ' +
+      '(SELECT s.qualified_name FROM symbols s WHERE s.id = ca.param_symbol_id) FROM classref_args ca',
+    'DROP TABLE classref_args',
+    'ALTER TABLE classref_args_v169 RENAME TO classref_args');
+
   /// <summary>1.69 EXT169-STORE: the alias tables ISymbolStore.PutExtFacts replaces (the writer
   /// probes for all of them; a store without them writes none of their rows).</summary>
   V169_ALIAS_TABLES: array[0..2] of string = ('alias_slots', 'alias_events', 'alias_summaries');

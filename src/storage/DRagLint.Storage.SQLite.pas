@@ -24,6 +24,9 @@ uses
     DRagLint.Index.CallResolver's own interface uses only Core.Model and
     Core.Interfaces and never reaches back here. }
   , DRagLint.Index.CallResolver
+  { 1.69 CLASSREF-LIB: PROMOTED from the implementation uses -- WriteClassRefArgs takes TClassRefArg.
+    Cycle-free: DispatchResolver's interface uses only Core.Interfaces. }
+  , DRagLint.Index.DispatchResolver
   ;
 
 type
@@ -262,7 +265,8 @@ type
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
-      FHasDfmPasSymbol       : Integer      ; { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
+      FHasDfmPasSymbol       : Integer      ;
+      FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
@@ -4132,6 +4136,11 @@ type
       /// probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: LinkDfmObjects then does nothing.</returns>
       function HasDfmPasSymbol: Boolean;
+      /// <summary>1.69 CLASSREF-LIB: True when classref_args has class_qname (the 1.69 shape);
+      /// probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has migrated: WriteClassRefArgs then writes the
+      /// old shape.</returns>
+      function HasClassRefQName: Boolean;
       /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): rewrites dfm_objects.pas_symbol_id for the whole
       /// table -- the root object (depth 0) to the class named by its class_name (the one in the
       /// .dfm's sibling .pas first, then the lowest id), every other object to the field of the same
@@ -5965,6 +5974,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveDispatch(const AExtraStores: TArray<ISymbolStore>);
+      /// <summary>Inserts classref_args rows: ResolveDispatch's writer, after it cleared the table.</summary>
+      /// <param name="AArgs">The rows. ClassId / ParamId 0 = the class / parameter lives in a library
+      /// store: the row is stored by ClassQName / ParamQName with a NULL id. A name left '' is taken
+      /// from symbols by the id (1.69 CLASSREF-LIB: every row carries class_qname).</param>
+      /// <remarks>The caller owns the transaction. A row with neither ClassId nor ClassQName is
+      /// skipped. On a DB whose classref_args predates the names (Migrate not run), rows without
+      /// both ids are skipped and the names are not written.</remarks>
+      procedure WriteClassRefArgs(const AArgs: TArray<TClassRefArg>);
       /// <summary>True when this database has the dispatch_edges / classref_args
       /// tables (created by Migrate since 2026-10-26). Readers answer as before
       /// without them.</summary>
@@ -7084,7 +7101,6 @@ uses
     ResolveCallTargets) moved to the INTERFACE uses on 2026-09-23 -- see the
     note there. Listing it in both sections is a duplicate-uses error. }
   , DRagLint.Core.ForwardStub   { C2.5: FoldForwardStubs -- a forward stub is not a class }
-  , DRagLint.Index.DispatchResolver { 2026-10-26: ResolveDispatch }
   , FireDAC.Stan.Error          { F2: EFDDBEngineException -- ExecAdditiveDDL's one tolerated failure }
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: BeatStep / BeatProgress from the resolve pass }
   , DRagLint.Preprocess { 1.52.3 INCRPP-LIMITS: PPResolveInclude re-asks a near-search include rule }
@@ -7228,6 +7244,7 @@ begin
   FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
   FHasDfmPasSymbol    := -1;
+  FHasClassRefQName   := -1;
   FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
   FHasConceptTables   := -1;
@@ -7649,6 +7666,12 @@ function TSQLiteSymbolStore.HasV169AliasTables: Boolean;
 begin
   if FHasV169Alias < 0 then FHasV169Alias:= if AllTablesExist(V169_ALIAS_TABLES) then 1 else 0;
   Result:= FHasV169Alias = 1;
+end;
+
+function TSQLiteSymbolStore.HasClassRefQName: Boolean;
+begin
+  if FHasClassRefQName < 0 then FHasClassRefQName:= if ColumnExists('classref_args', 'class_qname') then 1 else 0;
+  Result:= FHasClassRefQName = 1;
 end;
 
 function TSQLiteSymbolStore.HasDfmPasSymbol: Boolean;
@@ -9867,17 +9890,14 @@ procedure TSQLiteSymbolStore.ResolveDispatch(const AExtraStores: TArray<ISymbolS
 var
   Res: TDispatchResolver;
   QE : TFDQuery;
-  QA : TFDQuery;
   T0 : Int64;
   E  : TDispatchEdge;
-  A  : TClassRefArg;
   C  : TDispatchCounters;
 begin
   if FReadOnly or not HasDispatchEdges then Exit;
   T0 := TStopwatch.GetTimeStamp;
   Res:= TDispatchResolver.Create(Self, FConn, AExtraStores);
   QE := TFDQuery.Create(nil);
-  QA := TFDQuery.Create(nil);
   try
     { ITEM 12: the transaction opens BEFORE Res.Run reads the symbol ids it will write
       (BEGIN IMMEDIATE via ConnectWriter); a second writer re-issuing ids in between made
@@ -9887,8 +9907,6 @@ begin
     Res.Run;
     QE.Connection:= FConn;
     QE.SQL.Text  := 'INSERT INTO dispatch_edges(base_symbol_id, impl_symbol_id, kind, confidence) VALUES (:b, :i, :k, :c)';
-    QA.Connection:= FConn;
-    QA.SQL.Text  := 'INSERT INTO classref_args(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence) VALUES (:r, :a, :p, :k, :c)';
       FConn.ExecSQL('DELETE FROM dispatch_edges');  // dl:ok sql-update-delete-without-where@f993 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       FConn.ExecSQL('DELETE FROM classref_args');  // dl:ok sql-update-delete-without-where@34d7 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       for E in Res.Edges do
@@ -9899,15 +9917,7 @@ begin
         QE.ParamByName('c').AsWideString:= E.Confidence;
         QE.ExecSQL;
       end;
-      for A in Res.Args do
-      begin
-        QA.ParamByName('r').AsLargeInt  := A.RefId;
-        QA.ParamByName('a').AsInteger   := A.ArgIndex;
-        QA.ParamByName('p').AsLargeInt  := A.ParamId;
-        QA.ParamByName('k').AsLargeInt  := A.ClassId;
-        QA.ParamByName('c').AsWideString:= A.Confidence;
-        QA.ExecSQL;
-      end;
+      WriteClassRefArgs(Res.Args.ToArray);
       FConn.Commit;
     except
       FConn.Rollback;
@@ -9923,9 +9933,77 @@ begin
       [C.Overrides, C.Implements, C.ClassRefArgs, C.Delegates, C.NoBase, C.External, C.NoImpl, C.Generic, C.Indirect, C.Stale,
        C.Unread, ResolveSecs(T0)]));
   finally
-    QA.Free;
     QE.Free;
     Res.Free;
+  end;
+end;
+
+{ 1.69 CLASSREF-LIB: the contract lives on the declaration. }
+procedure TSQLiteSymbolStore.WriteClassRefArgs(const AArgs: TArray<TClassRefArg>);
+const
+  INS_LEGACY = 'INSERT INTO classref_args(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence) ' +
+               'VALUES (:r, :a, :p, :k, :c)';
+  { A name left '' is the id's qualified name (p2 / k2: the same id, a parameter of its own). }
+  INS_NAMED  = 'INSERT INTO classref_args(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence, ' +
+               'param_qname, class_qname) VALUES (:r, :a, :p, :k, :c, ' +
+               'COALESCE(:pq, (SELECT qualified_name FROM symbols WHERE id = :p2)), ' +
+               'COALESCE(:kq, (SELECT qualified_name FROM symbols WHERE id = :k2)))';
+var
+  QA   : TFDQuery;
+  A    : TClassRefArg;
+  Named: Boolean;
+
+  { A typed parameter, so a NULL (Clear) needs no type FireDAC could infer; nil when the SQL has none. }
+  function Param(const AName: string; AType: TFieldType): TFDParam;
+  begin
+    Result:= QA.Params.FindParam(AName);
+    if Result <> nil then Result.DataType:= AType;
+  end;
+
+  procedure BindId(AParam: TFDParam; AId: Int64);
+  begin
+    if AParam = nil then Exit;
+    if AId > 0 then AParam.AsLargeInt:= AId else AParam.Clear;
+  end;
+
+  procedure BindName(AParam: TFDParam; const AValue: string);
+  begin
+    if AParam = nil then Exit;
+    if AValue <> '' then AParam.AsWideString:= AValue else AParam.Clear;
+  end;
+
+begin
+  Named:= HasClassRefQName;
+  QA   := TFDQuery.Create(nil);
+  try
+    QA.Connection:= FConn;
+    QA.SQL.Text  := if Named then INS_NAMED else INS_LEGACY;
+    var PRef  : TFDParam:= Param('r', ftLargeint);
+    var PArg  : TFDParam:= Param('a', ftInteger);
+    var PConf : TFDParam:= Param('c', ftWideString);
+    var PPar  : TFDParam:= Param('p', ftLargeint);
+    var PCls  : TFDParam:= Param('k', ftLargeint);
+    var PPar2 : TFDParam:= Param('p2', ftLargeint);
+    var PCls2 : TFDParam:= Param('k2', ftLargeint);
+    var PParQ : TFDParam:= Param('pq', ftWideString);
+    var PClsQ : TFDParam:= Param('kq', ftWideString);
+    for A in AArgs do
+    begin
+      if (A.ClassId <= 0) and (A.ClassQName = '') then Continue;
+      if not Named and ((A.ClassId <= 0) or (A.ParamId <= 0)) then Continue;
+      PRef.AsLargeInt  := A.RefId;
+      PArg.AsInteger   := A.ArgIndex;
+      PConf.AsWideString:= A.Confidence;
+      BindId(PPar, A.ParamId);
+      BindId(PCls, A.ClassId);
+      BindId(PPar2, A.ParamId);
+      BindId(PCls2, A.ClassId);
+      BindName(PParQ, A.ParamQName);
+      BindName(PClsQ, A.ClassQName);
+      QA.ExecSQL;  // dl:ok query-in-loop@ea45 -- REVIEWED 2026-12-12 EXT169-STORE2: one prepared INSERT per row, the dispatch_edges / UpsertCallEdge discipline; the rows come from memory, there is no set to INSERT ... SELECT from
+    end;
+  finally
+    QA.Free;
   end;
 end;
 
@@ -10917,13 +10995,23 @@ begin
           '  confidence     TEXT NOT NULL,' +
           '  PRIMARY KEY (base_symbol_id, impl_symbol_id))');
   TryExec('CREATE INDEX IF NOT EXISTS idx_dispatch_edges_impl ON dispatch_edges(impl_symbol_id)');
-  TryExec('CREATE TABLE IF NOT EXISTS classref_args (' +
-          '  ref_id          INTEGER NOT NULL REFERENCES refs(id) ON DELETE CASCADE,' +
-          '  arg_index       INTEGER NOT NULL,' +
-          '  param_symbol_id INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
-          '  class_symbol_id INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
-          '  confidence      TEXT NOT NULL,' +
-          '  PRIMARY KEY (ref_id, arg_index))');
+  TryExec('CREATE TABLE IF NOT EXISTS classref_args (' + CLASSREF_ARGS_COLUMNS + ')');
+  { 1.69 CLASSREF-LIB: an older classref_args (NOT NULL ids, no names) is rebuilt in place, rows kept,
+    in one transaction; the probe makes it idempotent. The indexes follow. }
+  if not ColumnExists('classref_args', 'class_qname') then
+  begin
+    var OwnTx: Boolean:= not FConn.InTransaction;
+    if OwnTx then FConn.StartTransaction;
+    try
+      for I:= Low(SCHEMA_DDL_V169_CLASSREF_REBUILD) to High(SCHEMA_DDL_V169_CLASSREF_REBUILD) do
+        FConn.ExecSQL(SCHEMA_DDL_V169_CLASSREF_REBUILD[I]);
+      if OwnTx then FConn.Commit;
+    except
+      if OwnTx then FConn.Rollback;
+      raise;
+    end;
+  end;
+  FHasClassRefQName:= -1;
   TryExec('CREATE INDEX IF NOT EXISTS idx_classref_args_class ON classref_args(class_symbol_id)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_classref_args_param ON classref_args(param_symbol_id)');
   { B9 F1 (1.44, lane facts): the static type of a reference, written by ResolveRefTypes.
