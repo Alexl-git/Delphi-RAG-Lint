@@ -253,6 +253,7 @@ uses
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',
   DRagLint.V169.RcH1 in '..\lint\v169\DRagLint.V169.RcH1.pas',
   DRagLint.V169.RcH2 in '..\lint\v169\DRagLint.V169.RcH2.pas',
+  DRagLint.V169.AliasRules in '..\lint\v169\DRagLint.V169.AliasRules.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

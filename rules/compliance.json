@@ -293,6 +293,7 @@
   "integer-division-to-float": {"cwe": ["CWE-681"]},
   "interface-holder-of-non-refcounted": {"cwe": ["CWE-416"]},
   "interface-object-mixing": {"cwe": ["CWE-416"]},
+  "interface-object-mixing-across-routines": {"cwe": ["CWE-416"]},
   "interface-reference-cycle": {"cwe": ["CWE-401"]},
   "interface-without-guid": {},
   "interfaced-object-nil-leak": {"cwe": ["CWE-401"], "cert": ["MEM31-C"]},
