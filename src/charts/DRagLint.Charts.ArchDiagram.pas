@@ -950,7 +950,7 @@ begin
   var Title:= 'Layers of ' + pModel.DbName;
   var SingleZone:= if Length(pModel.Zones) <= 1 then '<p>Every unit sits in one folder, so there are no layers to draw.</p>' else '';
   Result:=
-    '<!DOCTYPE html>' + CRLF + '<html lang="en"><head><meta charset="utf-8"><title>' + Esc(Title) + '</title>' + CRLF +
+    '<!DOCTYPE html>' + CRLF + '<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''"><title>' + Esc(Title) + '</title>' + CRLF +
     '<style>' + CRLF + PAGE_STYLE + CRLF + '</style></head><body>' + CRLF +
     '<header><h1>' + Esc(Title) + '</h1>' + CRLF +
     Format('<p>%d units in %d folders, %d layers, %d arrows: %d back-edges, %d in tangles. %d uses entries to units outside the index are left out.</p>',
@@ -961,7 +961,7 @@ begin
     '<p class="key">' + KeySample('forward', 'uses (down)') + KeySample('back', 'back-edge: the smaller direction of a pair') + KeySample('tangle', 'inside a cycle') + 'A forward arrow a longer path also implies is faint until its folder is picked. Number on an arrow = <code>uses</code> entries.</p></header>' + CRLF +
     '<main><div id="w">' + CRLF + DiagramSvg(pModel) + '</div>' + CRLF +
     '<aside id="panel"><p>Click a folder for its units and arrows, or an arrow for the <code>uses</code> lines behind it. Click the background to clear.</p></aside></main>' + CRLF +
-    '<script type="application/json" id="graph">' + ArchModelJson(pModel).Replace('<', '<') + '</script>' + CRLF +
+    '<script type="application/json" id="graph">' + ArchModelJson(pModel).Replace('<', '\u003c') + '</script>' + CRLF +
     '<script>' + CRLF + PAGE_SCRIPT + CRLF + '</script>' + CRLF + '</body></html>' + CRLF;
 end;
 

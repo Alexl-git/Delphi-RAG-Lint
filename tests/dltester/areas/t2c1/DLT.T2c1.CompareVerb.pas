@@ -141,7 +141,7 @@ const
   TARGET = 'Unit1.TFoo.FName';
   DOT_ENV = 'DRAGLINT_DOT';
   WITHHELD = 'chart image withheld: the SVG contains content that is not allowed (';
-  CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:">';
+  CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:; form-action ''none''; base-uri ''none''">';
   ASK_ENV = 'DRAGLINT_ASK_REPORT';
   EXIT_USAGE = 2;
   EXIT_STALE = 3;

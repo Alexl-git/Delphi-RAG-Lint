@@ -129,7 +129,7 @@ var
     Tab:= TStringBuilder.Create;
     try
       for Row in AEdges do Tab.Append('<li><code>').Append(TNetEncoding.HTML.Encode(Row)).AppendLine('</code></li>');
-      Result:= '<!DOCTYPE html>' + sLineBreak + '<html><head><meta charset="utf-8"><title>drag-lint graph</title></head><body>' + sLineBreak
+      Result:= '<!DOCTYPE html>' + sLineBreak + '<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''"><title>drag-lint graph</title></head><body>' + sLineBreak
         + '<h1>drag-lint unit graph</h1><p>' + IntToStr(AEdges.Count) + ' edges (from, to, weight).</p><ul>' + sLineBreak
         + Tab.ToString + '</ul>' + sLineBreak + GraphTextNodesHtml(TextNodes, TextEdges) + '<script type="application/json" id="graph">' + Doc.Replace('<', '\u003c') + '</script>' + sLineBreak + '</body></html>';
     finally
