@@ -246,6 +246,7 @@ uses
   , FeatureGen.Wiki
   , FeatureGen.Site
   , FeatureGen.DocsCheck
+  , FeatureGen.RegexCache
   ;
 
 const
@@ -1663,7 +1664,7 @@ begin
   lT := JS(pS, 'type');
   if SameText(lT, 'ide-menu') or SameText(lT, 'tool-window') then
   begin
-    lParts := TRegEx.Split(JS(pS, 'path'), '\s+>\s+');
+    lParts := CachedRegEx('\s+>\s+').Split(JS(pS, 'path'));
     Result := CaptionKey(lParts[High(lParts)]);
   end
   else if SameText(lT, 'ide-context') or SameText(lT, 'ide-about') then
@@ -1711,7 +1712,7 @@ begin
       Continue;
     if RegistryPathMatch(MenuPathKey(lRow.Path), pRegPaths) or InCI(lRow.Caption, pCtx.ExemptCaptions) then
       Continue;
-    lSid := TRegEx.Replace(LowerCase(lRow.Caption), '[^a-z0-9]+', '-').Trim(['-']);
+    lSid := CachedRegEx('[^a-z0-9]+').Replace(LowerCase(lRow.Caption), '-').Trim(['-']);
     Fail('B', 'every live IDE menu item is registered -- unregistered: ''' + lRow.Path + ''''#10
       + '   ^ no ide-menu surface matches this path (exact, or the same submenu and a leaf prefix of >= 12 characters; nearest registered: '
       + JoinS(NearestCandidates(MenuPathKey(lRow.Path), pRegPaths), ' | ')
@@ -2205,11 +2206,11 @@ begin
   try
     for lL in lLines do
     begin
-      if TRegEx.IsMatch(lL, '^#{1,6}\s') then
+      if CachedRegEx('^#{1,6}\s').IsMatch(lL) then
       begin
         if lIn then
           Break;
-        lIn := SameText(TRegEx.Replace(lL, '^#{1,6}\s+', '').Trim, pHeading);
+        lIn := SameText(CachedRegEx('^#{1,6}\s+').Replace(lL, '').Trim, pHeading);
         Continue;
       end;
       if lIn then
@@ -2282,7 +2283,7 @@ begin
   lId := JS(pEntry, 'id');
   if HasSurfaceOf(pEntry, ['ide-menu', 'ide-context']) then
   begin
-    lM := TRegEx.Match(lSection, NO_IDE_PATTERN);
+    lM := CachedRegEx(NO_IDE_PATTERN).Match(lSection);
     if lM.Success then
       Result := Result + [lId + ': wiki "' + IDE_SECTION + '" says ''' + lM.Value
         + ''' but the entry has an ide-menu / ide-context surface -- rewrite the section from the surfaces (G-1)'];
@@ -2300,7 +2301,7 @@ begin
         lOnMenu := True;
     if lOnMenu then
       Continue;
-    if TRegEx.IsMatch(lSection, '(?i)' + MENU_ROOT + '\s*>\s*(?:[^>\r\n]*>\s*)*' + TRegEx.Escape(lCap)) then
+    if CachedRegEx('(?i)' + MENU_ROOT + '\s*>\s*(?:[^>\r\n]*>\s*)*' + TRegEx.Escape(lCap)).IsMatch(lSection) then
       Result := Result + [lId + ': wiki "' + IDE_SECTION + '" writes the About-window button ''' + lCap
         + ''' as a menu path "drag-lint > ..." -- it is a button in the drag-lint About window (G-2)'];
   end;
@@ -2367,7 +2368,7 @@ begin
     lTexts[High(lTexts)].Text := pWikiText;
   end;
   for lT in lTexts do
-    for lM in TRegEx.Matches(lT.Text, ANCHOR_PATTERN) do
+    for lM in CachedRegEx(ANCHOR_PATTERN).Matches(lT.Text) do
     begin
       lFromWiki := lT.Where = 'wiki page';
       lUnit := lM.Groups[1].Value;
@@ -2399,7 +2400,7 @@ begin
       lShort := lRoutine.Substring(lRoutine.LastIndexOf('.') + 1);
       // an entry string is judged whole; a wiki page only around the anchor (a page names many routines)
       lScope := (if lFromWiki then Copy(lT.Text, Max(1, lM.Index - ANCHOR_SCOPE), Length(lAnchor) + 2 * ANCHOR_SCOPE) else lT.Text);
-      if (lShort <> '') and TRegEx.IsMatch(lScope, '(?i)\b' + TRegEx.Escape(lShort) + '\b') then
+      if (lShort <> '') and CachedRegEx('(?i)\b' + TRegEx.Escape(lShort) + '\b').IsMatch(lScope) then
         Continue;
       Result := Result + [lId + ': ' + lT.Where + ' anchor ''' + lAnchor + ''' drifts: line ' + IntToStr(lLine) + ' is in '
         + (if lRoutine = '' then '(no routine)' else lRoutine) + ' now, and the text does not name it -- replace the line anchor with the routine name (G-3)'];
@@ -2424,7 +2425,7 @@ var
   lS: TArray<TJSONValue>;
 begin
   Result := False;
-  lM := TRegEx.Match(pWhere, '^surfaces\[(\d+)\]\.caption$');
+  lM := CachedRegEx('^surfaces\[(\d+)\]\.caption$').Match(pWhere);
   if not lM.Success then
     Exit;
   lIdx := StrToInt(lM.Groups[1].Value);
@@ -2442,8 +2443,8 @@ var
 begin
   Result := nil;
   // a blank line or a heading ends a quote (PARA_MARK); a single line break is a wrap
-  lText := TRegEx.Replace(pText, '\r?\n[ \t]*(\r?\n|#)', ' ' + PARA_MARK + ' ');
-  lText := TRegEx.Replace(lText, '\s+', ' ');
+  lText := CachedRegEx('\r?\n[ \t]*(\r?\n|#)').Replace(pText, ' ' + PARA_MARK + ' ');
+  lText := CachedRegEx('\s+').Replace(lText, ' ');
   lLow := LowerCase(lText);
   lPaths := [MENU_ROOT];
   for lRow in pNodes do
@@ -2468,12 +2469,12 @@ begin
     lFrom := lAt + Length(lBest);
     // " > X": an item the live menu does not have; " (X)" closing the quote: a caption suffix the live one lacks
     // (" (Ctrl+Alt+F); it is ..." is an aside, not part of the caption)
-    if not (lRest.StartsWith(MENU_PATH_SEP) or TRegEx.IsMatch(lRest, '^ \([^)]*\)(?:$|[*`"''' + PARA_MARK + ']|\.(?: |$))')) then
+    if not (lRest.StartsWith(MENU_PATH_SEP) or CachedRegEx('^ \([^)]*\)(?:$|[*`"''' + PARA_MARK + ']|\.(?: |$))').IsMatch(lRest)) then
       Continue;
     if HasDynamicUnder(MenuPathKey(lBest), pNodes) or (lRest.StartsWith(MENU_PATH_SEP) and IsMenuItemPath(lBest, pNodes)) then
       Continue;
     lQuote := Copy(lText, lAt, Length(lBest) + QUOTE_SHOWN);
-    lQuote := TRegEx.Replace(lQuote, '[*`"' + PARA_MARK + '].*$', '');
+    lQuote := CachedRegEx('[*`"' + PARA_MARK + '].*$').Replace(lQuote, '');
     Result := Result + [pId + ': ' + pWhere + ' quotes menu path ''' + lQuote.Trim + ''' -- the live menu has ''' + lBest
       + ''' and nothing more of it; update the caption (G-4)'];
   until False;
@@ -2490,7 +2491,7 @@ var
   var
     lM: TMatch;
   begin
-    for lM in TRegEx.Matches(lText, '(?i)(?<![\d.])(\d+)' + pPattern) do
+    for lM in CachedRegEx('(?i)(?<![\d.])(\d+)' + pPattern).Matches(lText) do
       if StrToIntDef(lM.Groups[1].Value, -1) <> pWant then
         Result := Result + [Format('%s: %s says ''%s'' but rules --json has %d %s (G-6)', [pId, pWhere, lM.Value.Trim, pWant, pFact])];
   end;
@@ -2511,7 +2512,7 @@ begin
     if SameText(JS(lRule, 'fixable'), 'true') then
       Inc(lFix);
   end;
-  lText := TRegEx.Replace(pText, '\s+', ' ');
+  lText := CachedRegEx('\s+').Replace(pText, ' ');
   Probe('(?: rules\b|-rule\b)', 'rules', lTotal);
   Probe(' (?:on|enabled) by default', 'rules on by default', lOn);
   Probe(' categor(?:y|ies)\b', 'categories', lCats);
@@ -2924,7 +2925,7 @@ var
     lPair: TPair<string, string>;
   begin
     for lPair in lAliasOf do
-      if TRegEx.IsMatch(pText, '(?<![A-Za-z0-9-])' + TRegEx.Escape(lPair.Key) + '(?![A-Za-z0-9-])') then
+      if CachedRegEx('(?<![A-Za-z0-9-])' + TRegEx.Escape(lPair.Key) + '(?![A-Za-z0-9-])').IsMatch(pText) then
         lOut.Add(Format('%s: %s names the alias %s; write the canonical %s%s', [lE.Id, pWhat, lPair.Key, lPair.Value, POLICY]));
   end;
 
