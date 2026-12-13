@@ -442,12 +442,14 @@ type
     /// site file uses (or System).</summary>
     /// <param name="AName">The bare class name of the argument.</param>
     /// <param name="ASiteFile">The file of the call site; its unit_uses rows decide visibility.</param>
+    /// <param name="ASiteLine">The call's line: only a uses clause ABOVE it is visible (an interface-section
+    /// site does not see the implementation uses), as for the library-read stream (SiteUsesInOrder).</param>
     /// <param name="AConf">Out: DISPATCH_CONF_CERTAIN for one visible class; DISPATCH_CONF_AMBIGUOUS
     /// when several used units declare one (the unit used LAST wins, as Delphi's scope rule does).</param>
     /// <returns>The library class's qualified name; '' when no library store is open or no used unit
     /// declares a class of that name.</returns>
     /// <remarks>Read only; no row is written here (ResolveClassRefArgs stores it by name).</remarks>
-    function  LibraryClassByName(const AName: string; ASiteFile: Int64; out AConf: string): string;
+    function  LibraryClassByName(const AName: string; ASiteFile: Int64; ASiteLine: Integer; out AConf: string): string;
     /// <summary>1.69 CLASSREF-LIB (contract X3): class-reference arguments of calls to a LIBRARY routine
     /// (refs.external_target, no call edge) -- one row per class-ref parameter whose argument is a bare
     /// class name, stored by name (ParamId 0, ParamQName the library parameter).</summary>
@@ -1170,7 +1172,8 @@ begin
   end;
 end;
 
-function TDispatchResolver.LibraryClassByName(const AName: string; ASiteFile: Int64; out AConf: string): string;
+function TDispatchResolver.LibraryClassByName(const AName: string; ASiteFile: Int64; ASiteLine: Integer;
+  out AConf: string): string;
 var
   Q      : TFDQuery;
   Uses_  : TList<string>;
@@ -1184,10 +1187,13 @@ begin
   Q    := TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text  := 'SELECT unit_name FROM unit_uses WHERE file_id = :f ORDER BY id';
+    { REV-EXT: the uses clauses above the site (a uses line from an include counts at its include line) }
+    Q.SQL.Text  := 'SELECT unit_name FROM unit_uses WHERE file_id = :f AND COALESCE(include_line, start_line) < :l ORDER BY id';
     Q.ParamByName('f').AsLargeInt:= ASiteFile;
+    Q.ParamByName('l').AsInteger := ASiteLine;
     Q.Open;
     Uses_.Add('system');
+    Uses_.Add('sysinit');
     while not Q.Eof do
     begin
       Uses_.Add(LowerCase(Q.Fields[0].AsString));
@@ -1359,7 +1365,7 @@ begin
               if IsBareName(ArgText) then ClsId:= ClassByName(LastSegment(ArgText), FileId, Conf);
               { 1.69 CLASSREF-LIB: no project class of the name -> the library's, stored by name }
               if (ClsId = 0) and IsBareName(ArgText) then
-                ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, Conf);
+                ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf);
               if (ClsId = 0) and (ClsQName = '') then
               begin
                 Inc(FCounters.Indirect);
@@ -1487,7 +1493,7 @@ begin
             if IsBareName(ArgText) then
             begin
               ClsId:= ClassByName(LastSegment(ArgText), FileId, Conf);
-              if ClsId = 0 then ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, Conf);
+              if ClsId = 0 then ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf);
             end;
             if (ClsId = 0) and (ClsQName = '') then
             begin
