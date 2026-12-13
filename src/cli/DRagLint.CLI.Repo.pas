@@ -100,6 +100,7 @@ uses
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
   DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
+  DRagLint.CLI.RepoReconcile, { v169 TT-RECON-ENG: reconcile } // dl:unit DRagLint.CLI.RepoReconcile accepted -- the sub-verb predicate is the dispatch table of the repo verb RepoReconcile implements
   DRagLint.FieldRepo.OrmRun;
 
 const
@@ -116,7 +117,7 @@ const
   { positions in the --save-form value list of RepoOrmVerb }
   SAVE_FORM_LEGACY  = 0;
   SAVE_FORM_CURRENT = 1;
-  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
+  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, paths, gen-const, check-const, read-dfm, reconcile, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
@@ -605,6 +606,7 @@ begin
   if IsRepoFibConsumerSub(pSub) then Exit(RunRepoFibConsumerVerb(Path, pOutFile)); // v163 RG-FIB: gen-fib-consumer
   if IsRepoSchemaSub(pSub) then Exit(RunRepoSchemaVerb(pSub, Path, pConnection, pJson)); // 1.53 FR-SCHEMA: seed-fb, refresh-schema
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
+  if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
   if IsRepoDfmWriteSub(pSub) then Exit(RunRepoDfmWriteVerb(pSub, Path, pJson)); // 1.54 TT-DFMWRITE
   if IsRepoHandlersSub(pSub) then Exit(RunRepoHandlersVerb(pSub, Path, pJson)); // 1.54 TT-HANDLERS
   if IsRepoWikiSub(pSub) then Exit(RunRepoWikiVerb(pSub, Path, pJson)); // 1.56 WIKIGEN
@@ -647,7 +649,7 @@ end;
 
 function IsLaneSub(const pSub: string): Boolean;
 begin
-  Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
+  Result:= IsRepoDfmSub(pSub) or IsRepoReconcileSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
     or IsRepoWikiSub(pSub);
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }

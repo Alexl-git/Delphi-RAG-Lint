@@ -74,6 +74,9 @@ type
     /// field (STRING_SIZE), events and the properties of Stated (an aggregate keeps Visible); the Origin of a data field
     /// (its binding, not a property: 1.67 TT-1 part B). '' = none.</summary>
     Props: string;
+    /// <summary>1-based line of the field's object header in the DFM text (a binary DFM: of its text form); 0 =
+    /// unknown. The source line `repo reconcile` reports (1.69 TT-RECON-ENG).</summary>
+    Line: Integer;
   end;
 
   /// <summary>One dataset component.</summary>
@@ -139,6 +142,10 @@ type
     /// DFM order, CRLF between lines, the indentation of the first line removed from every line; a value over several
     /// lines (collection, string list, continued string) is whole. '' = none. The format of TFrGridColumn.Properties.</summary>
     Properties: string;
+    /// <summary>The column's own Caption as written (decoded); '' = not stated (the grid shows the field's label).</summary>
+    Caption: string;
+    /// <summary>1-based line of the column's object header in the DFM text; 0 = unknown (1.69 TT-RECON-ENG).</summary>
+    Line: Integer;
   end;
 
   /// <summary>One data-aware cxGrid view.</summary>
@@ -323,6 +330,7 @@ const
   AGGREGATE_CLASS = 'TAggregateField';
   PROP_FIELD_NAME = 'FieldName';
   PROP_EDITOR_CLASS = 'PropertiesClassName';
+  PROP_CAPTION = 'Caption';
   EDITOR_PREFIX = 'Properties.';
   VALUE_TRUE = 'True';
   PROP_LOOKUP_CACHE = 'LookupCache';
@@ -710,6 +718,7 @@ begin
   Result.Typed := TypedPairs(pRows, pObject);
   Result.Events := ReadEvents(pRows, pObject, False);
   Result.Props := FieldPropLines(pRows, pObject);
+  Result.Line := pRows.Objects[pObject].StartLine;
 end;
 
 { True when object pObject is a persistent field; pKnown = its parent has a known dataset class. }
@@ -766,6 +775,8 @@ begin
   Result.Events := ReadEvents(pRows, pObject, True);
   Result.PropertiesClassName := Trim(pRows.Prop(pObject, PROP_EDITOR_CLASS));
   Result.Properties := EditorLines(pRows, pObject);
+  Result.Caption := pRows.Prop(pObject, PROP_CAPTION);
+  Result.Line := pRows.Objects[pObject].StartLine;
 end;
 
 { The grid streams its columns in item order; a stated Index is applied as the loader does, to the columns read so far. }

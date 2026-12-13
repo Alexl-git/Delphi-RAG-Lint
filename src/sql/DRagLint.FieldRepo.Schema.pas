@@ -24,8 +24,9 @@ const
   /// Field Repository slice 2) the table DL_GRID_CONTAINERS and seven columns: DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE /
   /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT; version 8 (1.63, contract C3,
   /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists; version 9 (1.67,
-  /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES.</summary>
-  REPO_SCHEMA_VERSION = 9;
+  /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES; version 10 (1.69, TT-RECON-ENG,
+  /// REPO_SCHEMA_VERSION_PROVENANCE) the table DL_FIELD_PROVENANCE.</summary>
+  REPO_SCHEMA_VERSION = 10;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -198,6 +199,27 @@ const
   REPO_COL_DFM_PATH = 'DFM_PATH';
   REPO_COL_LINKED_FROM = 'LINKED_FROM';
   REPO_COL_FIELD_DEFS = 'FIELD_DEFS';
+  /// <summary>Schema 10 (1.69, TT-RECON-ENG, spec SPEC-TT-RECON sec. 6): DL_FIELD_PROVENANCE. A reader compares
+  /// RepoSchemaVersion with it before it names that table; a 9 file migrates by CREATE TABLE only.</summary>
+  REPO_SCHEMA_VERSION_PROVENANCE = 10;
+  /// <summary>Name of the provenance table (schema 10): one row per reconciled (field, property) -- the winner `repo
+  /// reconcile --apply` wrote, where it came from and who decided. A row makes the repository THE source of that
+  /// property (owner ruling OQ15).</summary>
+  REPO_TABLE_FIELD_PROVENANCE = 'DL_FIELD_PROVENANCE';
+  /// <summary>DL_FIELD_PROVENANCE columns: the key (TABLE_NAME, FIELD_NAME, PROPERTY = a DL_FIELDS_INFO column or
+  /// `FIELD_PROPS:<Name>`), the value written, its origin kind (dataset | grid | owner | keep) and origin text, the votes
+  /// of the winner and the number of alternatives offered, who decided (owner | preselect | single), when (UTC, ISO
+  /// 8601), the value before and the report plan the pick answered.</summary>
+  REPO_COL_PROPERTY = 'PROPERTY';
+  REPO_COL_PROV_VALUE = 'VALUE';
+  REPO_COL_ORIGIN_KIND = 'ORIGIN_KIND';
+  REPO_COL_ORIGIN = 'ORIGIN';
+  REPO_COL_VOTES = 'VOTES';
+  REPO_COL_ALTERNATIVES = 'ALTERNATIVES';
+  REPO_COL_DECIDED_BY = 'DECIDED_BY';
+  REPO_COL_DECIDED_AT_UTC = 'DECIDED_AT_UTC';
+  REPO_COL_PREVIOUS_VALUE = 'PREVIOUS_VALUE';
+  REPO_COL_PLAN = 'PLAN';
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -618,12 +640,16 @@ const
   RELATION_KIND_LEN = 15;
   ENUM_CODE_LEN = 20;
   ENUM_POLICY_LEN = 20;
+  { column widths of the schema-10 additions }
+  ORIGIN_KIND_LEN = 12;
+  UTC_STAMP_LEN = 24;
+  PLAN_HASH_LEN = 40;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..16] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..17] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
     REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
-    REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES);
+    REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES, REPO_TABLE_FIELD_PROVENANCE);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -896,6 +922,24 @@ begin
     Txt(REPO_COL_FIELD_DEFS)]);
 end;
 
+{ Schema 10 (TT-RECON-ENG): the reconciled winner of one (field, property) and where it came from. }
+function FieldProvenanceTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_FIELD_PROVENANCE, '', [
+    Str('TABLE_NAME', TABLE_NAME_LEN, True, 1),
+    Str('FIELD_NAME', TABLE_NAME_LEN, True, 2),
+    Str(REPO_COL_PROPERTY, TABLE_NAME_LEN, True, 3),
+    Txt(REPO_COL_PROV_VALUE),
+    Str(REPO_COL_ORIGIN_KIND, ORIGIN_KIND_LEN, True),
+    Str(REPO_COL_ORIGIN, CAPTION_LEN),
+    Int(REPO_COL_VOTES),
+    Int(REPO_COL_ALTERNATIVES),
+    Str(REPO_COL_DECIDED_BY, ORIGIN_KIND_LEN, True),
+    Str(REPO_COL_DECIDED_AT_UTC, UTC_STAMP_LEN, True),
+    Txt(REPO_COL_PREVIOUS_VALUE),
+    Str(REPO_COL_PLAN, PLAN_HASH_LEN)]);
+end;
+
 function LayoutEventsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_LAYOUT_EVENTS, '', [
@@ -1012,6 +1056,8 @@ begin
     Result := Result + [TablesInfoTable, IndicesTable, IndexSegmentsTable, EnumTypesTable];
   if pVersion >= REPO_SCHEMA_VERSION_HOMES then
     Result := Result + [DatasetHomesTable];
+  if pVersion >= REPO_SCHEMA_VERSION_PROVENANCE then
+    Result := Result + [FieldProvenanceTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;
