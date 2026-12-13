@@ -409,6 +409,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Impact / Blast Radius (symbol)](Impact-Blast-Radius-symbol) | drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...; `impact` |  |
 | [import-coverage](import-coverage) | `import-coverage` | internal |
 | [Interface Implementors Report](interface-implementors) | `implementors`; `query implementors`; `mcp get_implementors`; `lsp textDocument/implementation`; `lsp textDocument/codeLens` |  |
+| [map-report](map-report) | `map-report` |  |
 | [metrics](metrics) | `metrics` |  |
 | [Migrate saved reports](migrate-reports) | `migrate-reports` |  |
 | [Overview (first-turn summary)](Overview-first-turn) | `overview` |  |

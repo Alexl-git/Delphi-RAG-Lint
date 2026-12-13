@@ -14031,6 +14031,56 @@
       }
     },
     {
+      "id": "map-report",
+      "title": "map-report",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.69.0-alpha",
+      "summary": "Lists the units a Delphi linker map links, biggest first, with bytes, share of the image and segment count",
+      "intro": "Read this when you want to know what your executable is made of. map-report reads the detailed linker map (DCC_MapFile=3) and shows each linked unit with the bytes of all its segments, so the units that cost the most are on top. It needs no index and no project, and the same reader marks linked units for sbom --map.",
+      "wikiPage": "map-report",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "map-report",
+          "usage": "drag-lint map-report --map <file.map> [--top N] [--json]",
+          "flags": [
+            {
+              "name": "--map",
+              "arg": "<file.map>"
+            },
+            {
+              "name": "--top",
+              "arg": "N"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint map-report         --map <file.map> [--top N] [--json]", "                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)", "                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the \"Detailed map of segments\" section is refused.", "                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema \"map-report/1\", map, total_bytes,", "                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.", "                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which units make up the size of my executable?",
+          "command": "drag-lint map-report --map <App.map> --top 30"
+        },
+        {
+          "ask": "How do I get the numbers into another tool?",
+          "command": "drag-lint map-report --map <App.map> --json   (schema map-report/1: units[{unit, bytes, segments}], never cut)"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-12",
+        "by": "alexanderl",
+        "build": "1.68.3-alpha"
+      }
+    },
+    {
       "id": "metrics",
       "title": "metrics",
       "group": "graphs-reports",
