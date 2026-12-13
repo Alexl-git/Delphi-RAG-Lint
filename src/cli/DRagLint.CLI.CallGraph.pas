@@ -248,7 +248,8 @@ uses
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
-  DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender;
+  DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
+  DRagLint.Query.CallPath;
 
 /// <summary>One Mermaid flowchart edge of a call tree (1.69 CHART-CONF, GDK-3): a solid arrow for an EXTRACTED
 /// edge, a dotted arrow labelled "inferred N" for an INFERRED one (DotEdgeConfidence).</summary>
@@ -640,43 +641,19 @@ end; // function
 /// <param name="AName">The endpoint name (bare or qualified).</param>
 /// <returns>All matching symbol ids (may be empty).</returns>
 function ResolveEndpointIds(const AStore: ISymbolStore; const AName: string): TArray<Int64>;
-var
-  Syms: TArray<TSymbol>;
-  S   : TSymbol        ;
-  L   : TList<Int64>   ;
 begin
-  L:= TList<Int64>.Create;
-  try
-    Syms:= AStore.FindSymbolsByExactName(AName);
-    if Length(Syms) = 0 then Syms:= AStore.FindSymbolsByQualifiedName(AName);
-    for S in Syms do
-      if not L.Contains(S.Id) then L.Add(S.Id);
-    Result:= L.ToArray;
-  finally
-    L.Free;
-  end; // try
+  Result:= ResolveCallPathEndpoint(AStore, AName); { 1.69 GRAPHIFY-5: one resolver, shared with MCP shortest_path }
 end; // function
 
 function DoCallPath(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@7d64 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
-  Store   : ISymbolStore              ;
-  FromIds : TArray<Int64>             ;
-  ToIds   : TArray<Int64>             ;
-  ToSet   : TDictionary<Int64,Boolean>;
-  Visited : TDictionary<Int64,Boolean>;
-  Parent  : TDictionary<Int64,Int64>  ;
-  Depths  : TDictionary<Int64,Integer>;
-  Frontier: TQueue<Int64>             ;
-  Cur     : Int64                     ;
-  Hit     : Int64                     ;
-  Found   : Boolean                   ;
-  Edges   : TArray<TCallEdge>         ;
-  E       : TCallEdge                 ;
-  PathIds : TList<Int64>              ;
-  QNames  : TList<string>             ;
-  Walk    : Int64                     ;
-  ToB     : string                    ;
-  i       : Integer                   ;
+  Store   : ISymbolStore ;
+  FromIds : TArray<Int64>;
+  ToIds   : TArray<Int64>;
+  PathIds : TArray<Int64>;
+  QNames  : TList<string>;
+  ToB     : string       ;
+  i       : Integer      ;
 begin
   ToB:= AArgs.RenameTo; // --to reuses RenameTo (rename + call-path never co-run)
   if (AArgs.CallFrom = '') or (ToB = '') then
@@ -706,103 +683,29 @@ begin
     Exit(2);
   end;
 
-  var Cap: Integer:= AArgs.MaxDepth;
-  if Cap <= 0 then Cap:= 20;  // dl:ok magic-literal@6ad6 -- REVIEWED 2026-11-22 SLZ-S02: magic-literal 20 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+  { 1.69 GRAPHIFY-5: the walk lives in DRagLint.Query.CallPath, shared with the MCP shortest_path tool.
+    1.68: address edges are walked unless --calls-only. }
+  var Cap: Integer:= if AArgs.MaxDepth <= 0 then CALL_PATH_DEFAULT_DEPTH else AArgs.MaxDepth;
+  PathIds:= FindShortestCallPath(Store, FromIds, ToIds, Cap, AArgs.CallsOnly);
 
-  ToSet   := TDictionary<Int64,Boolean>.Create;
-  Visited := TDictionary<Int64,Boolean>.Create;
-  Parent  := TDictionary<Int64,Int64>.Create;
-  Depths  := TDictionary<Int64,Integer>.Create;
-  Frontier:= TQueue<Int64>.Create;
-  PathIds := TList<Int64>.Create;
-  QNames  := TList<string>.Create;
+  if Length(PathIds) = 0 then
+  begin
+    if AArgs.AsJson then
+    begin
+      var JNo:= TJSONObject.Create;
+      try
+        JNo.AddPair('found', TJSONBool.Create(False));
+        JNo.AddPair('path' , TJSONArray.Create);
+        Writeln(JNo.Format(2));
+      finally JNo.Free; end;
+    end
+    else Writeln(Format('no path from %s to %s (within max-depth %d)', [AArgs.CallFrom, ToB, Cap]));
+    Exit(1); // "not found" is a valid answer, signalled by exit 1
+  end;
+
+  QNames:= TList<string>.Create;
   try
-    for Hit in ToIds do ToSet.AddOrSetValue(Hit, True);
-
-    // Seed the BFS with every id A resolves to (multi-source). A source that is
-    // itself a target = the trivial length-0 path.
-    Found:= False;
-    Hit:= 0;
-    for Cur in FromIds do
-      if not Visited.ContainsKey(Cur) then
-      begin
-        Visited.Add(Cur, True);
-        Depths.AddOrSetValue(Cur, 0);
-        Frontier.Enqueue(Cur);
-        if ToSet.ContainsKey(Cur) and not Found then
-        begin
-          Found:= True;
-          Hit:= Cur;
-        end;
-      end;
-
-    while (not Found) and (Frontier.Count > 0) do
-    begin
-      Cur:= Frontier.Dequeue;
-      var D: Integer:= Depths[Cur];
-      if D >= Cap then Continue; // depth cap: do not expand past the cap
-      Edges:= Store.GetCallEdgesFromSymbol(Cur);
-      Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly); { 1.68: address edges are walked unless --calls-only }
-      for E in Edges do
-      begin
-        if E.TargetSymbolId <= 0 then Continue;
-        if Visited.ContainsKey(E.TargetSymbolId) then Continue; // cycle/revisit guard
-        Visited.Add(E.TargetSymbolId, True);
-        Parent.AddOrSetValue(E.TargetSymbolId, Cur);
-        Depths.AddOrSetValue(E.TargetSymbolId, D + 1);
-        if ToSet.ContainsKey(E.TargetSymbolId) then
-        begin
-          Found:= True;
-          Hit:= E.TargetSymbolId;
-          Break;
-        end;
-        Frontier.Enqueue(E.TargetSymbolId);
-      end; // for E
-      { RB-5 P1: control also flows from an interface method into the methods
-        that implement it (dispatch_edges 'implements'), one step per hop. }
-      if not Found then
-        for var DL in Store.FindDispatchLinks(Cur, False) do
-        begin
-          if DL.Kind <> 'implements' then Continue;
-          if Visited.ContainsKey(DL.OtherId) then Continue;
-          Visited.Add(DL.OtherId, True);
-          Parent.AddOrSetValue(DL.OtherId, Cur);
-          Depths.AddOrSetValue(DL.OtherId, D + 1);
-          if ToSet.ContainsKey(DL.OtherId) then
-          begin
-            Found:= True;
-            Hit  := DL.OtherId;
-            Break;
-          end;
-          Frontier.Enqueue(DL.OtherId);
-        end; // for DL
-    end; // while
-
-    if not Found then
-    begin
-      if AArgs.AsJson then
-      begin
-        var JNo:= TJSONObject.Create;
-        try
-          JNo.AddPair('found', TJSONBool.Create(False));
-          JNo.AddPair('path' , TJSONArray.Create);
-          Writeln(JNo.Format(2));
-        finally JNo.Free; end;
-      end
-      else Writeln(Format('no path from %s to %s (within max-depth %d)', [AArgs.CallFrom, ToB, Cap]));
-      Exit(1); // "not found" is a valid answer, signalled by exit 1
-    end;
-
-    // Reconstruct: walk parent links from Hit back to a seed (no parent entry).
-    Walk:= Hit;
-    while True do
-    begin
-      PathIds.Add(Walk);
-      if not Parent.TryGetValue(Walk, Walk) then Break; // reached a BFS seed
-    end;
-    PathIds.Reverse; // parent-walk is target->source; flip to source->target
-
-    for i:= 0 to PathIds.Count - 1 do
+    for i:= 0 to High(PathIds) do
       QNames.Add(Store.GetSymbolById(PathIds[i]).QualifiedName);
 
     if AArgs.AsJson then
@@ -816,28 +719,12 @@ begin
         Writeln(JOut.Format(2));
       finally JOut.Free; end;
     end
-    else
-    begin
-      var Line: string:= '';
-      for i:= 0 to QNames.Count - 1 do
-      begin
-        if i > 0 then Line:= Line + ' -> ';  // dl:ok concat-in-loop@46fd -- REVIEWED 2026-11-22 SLZ-S02: concat-in-loop builds one short display string over a small bounded list; the quadratic copy is immaterial at that size
-        Line:= Line + QNames[i];  // dl:ok concat-in-loop@26c5 -- REVIEWED 2026-11-22 SLZ-S02: concat-in-loop builds one short display string over a small bounded list; the quadratic copy is immaterial at that size
-      end;
-      Writeln(Line);
-    end;
+    else Writeln(string.Join(' -> ', QNames.ToArray));
     Result:= 0;
   finally
-    ToSet.Free;
-    Visited.Free;
-    Parent.Free;
-    Depths.Free;
-    Frontier.Free;
-    PathIds.Free;
     QNames.Free;
   end; // try
 end; // function
-
 /// <summary>v14 (D5 T11): renders one node of the callgraph text tree (indented
 /// 2 spaces per level) and recurses to --depth in the chosen direction. Cycle
 /// policy is GLOBAL-VISITED: a symbol is expanded at most once across the whole

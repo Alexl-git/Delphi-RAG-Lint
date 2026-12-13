@@ -47,6 +47,10 @@
     },
     {
       "type": "mcp",
+      "tool": "shortest_path"
+    },
+    {
+      "type": "mcp",
       "tool": "get_implementors"
     },
     {
