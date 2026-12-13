@@ -282,7 +282,7 @@ begin
     Brk('one stub file deleted', 'src\sql\DRagLint.FieldRepo.Lineage.pas', 'delete', '', '', 'file:DRagLint.FieldRepo.Lineage'),
     Brk('one stub renamed inside', 'src\charts\DRagLint.Charts.Q.Sequence.pas', 'regex', '^unit\s+DRagLint\.Charts\.Q\.Sequence', 'unit DRagLint.Charts.Q.SequenceX', 'unit-name:DRagLint.Charts.Q.Sequence'),
     Brk('one verb dispatch line removed', CliRel, 'drop', 'Args\.Command = ''metrics''', '', 'cli-dispatch:metrics x0'),
-    Brk('one verb out of the self-parsing list', CliRel, 'text', '''metrics'', ''sbom'', ''happens-before''', '''metrics'', ''happens-before''', 'cli-selfparsing:sbom'),
+    Brk('one verb out of the self-parsing list', CliRel, 'text', '''metrics'', ''sbom'', ''map-report''', '''metrics'', ''map-report''', 'cli-selfparsing:sbom'),
     Brk('one verb unit out of the uses clause', CliRel, 'drop', '^\s*,\s*DRagLint\.CLI\.HappensBefore\b', '', 'cli-uses:HappensBefore'),
     Brk('one verb function renamed', 'src\cli\DRagLint.CLI.Metrics.pas', 'text', 'function RunMetricsVerb: Integer;', 'function RunMetricsVerbX: Integer;', 'verb-function:RunMetricsVerb'),
     Brk('the --changed-since arm removed', CliRel, 'text', '(A = ''--changed-since'')', '(A = ''--changed-sinceX'')', 'cli-flag-arm:--changed-since'),
