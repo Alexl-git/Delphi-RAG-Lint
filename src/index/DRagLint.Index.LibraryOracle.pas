@@ -143,6 +143,8 @@ type
     FAliases      : TDictionary<string, TArray<TLibCand>>;
     FOwnUses      : TArray<string>;
     FDeclUses     : TArray<string>;
+    FSiteUses     : TArray<string>;
+    FWideTypes    : TDictionary<string, TArray<TLibCand>>; { 1.69: WIDE_TYPE_KINDS candidates by lower-cased name }
     FNamespaces   : TArray<string>;
     FLastKind     : string;
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
@@ -428,6 +430,26 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SpelledAs(const ACands: TArray<TLibCand>; const ASpelling: string): TArray<TLibCand>; static;
+    /// <summary>1.69 150-RB2-c: the candidate whose unit comes LAST in SiteUses (the compiler's
+    /// rule for a name several used units declare).</summary>
+    /// <param name="ACands">Every candidate of the name, all spellings.</param>
+    /// <param name="AHit">The winner when the result is 1, else Default.</param>
+    /// <returns>0 when SiteUses is nil or lists none of the candidates' units; 1 when one candidate
+    /// is the last used; 2+ when several share that last unit (not decidable here).</returns>
+    function LastUsedOfSite(const ACands: TArray<TLibCand>; out AHit: TLibCand): Integer;
+    /// <summary>1.69 149-RB2 (b): True when AValue (an enum value row) belongs to an enum declared at
+    /// unit level of AStem -- `stem.TEnum.Value`, one segment between unit and value.</summary>
+    /// <param name="AStem">The declaring file's unit stem, lower-cased.</param>
+    /// <param name="AValue">The enum value symbol.</param>
+    /// <returns>False for a value of an enum nested in a type or routine.</returns>
+    class function UnitLevelEnumValue(const AStem: string; const AValue: TSymbol): Boolean; static;
+    /// <summary>1.69 149-RB2 (b): the enum value AMember of the library ENUM AChain names --
+    /// `TAlignK.akTop` (a visible enum) or `LibEnum.TAlignK.akNone` (the enum of exactly that unit).</summary>
+    /// <param name="AChain">The receiver text: the enum's name, optionally unit-qualified.</param>
+    /// <param name="AMember">The value name.</param>
+    /// <param name="AVisible">The units the site sees (with System / SysInit).</param>
+    /// <returns>The value's qualified name; '' when no single visible enum declares it.</returns>
+    function EnumMember(const AChain, AMember: string; const AVisible: TArray<string>): string;
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="ACand"><!-- drag-lint:auto type -->out TLibCand</param>
@@ -696,6 +718,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitRoutine(const AChain, AMember: string; const AUses: TArray<string>; out AQName: string): Integer;
+    /// <summary>1.69 149-RB2 (b): UnitRoutine's twin for values -- the visible unit-level var, const or
+    /// enum value AMember of exactly the unit AChain names (`LibEnum.LIB_MAX`, `LibEnum.akTop`).</summary>
+    /// <param name="AChain">The unit name as written (dotted or not).</param>
+    /// <param name="AMember">The value name.</param>
+    /// <param name="AUses">The units the site sees.</param>
+    /// <param name="AQName">The value's qualified name when the result is 1.</param>
+    /// <returns>How many such values (0, 1, or 2+ = ambiguous).</returns>
+    function UnitValue(const AChain, AMember: string; const AUses: TArray<string>; out AQName: string): Integer;
     /// <param name="ACand"><!-- drag-lint:auto type -->var TLibCand</param>
     /// <param name="APending"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AHelperUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
@@ -1038,7 +1068,8 @@ type
     /// </remarks>
     procedure SetShadow(const AProjectStore: ISymbolStore);
     /// <summary>1.67 COND-ORACLE: the PROJECT symbol id behind the last non-empty answer of Bind /
-    /// BindHead / BindBare when it came from a project copy (SetShadow); 0 otherwise.</summary>
+    /// BindHead / BindBare (and, since 1.69, BindBareRead's inherited-member answer) when it came from a
+    /// project copy (SetShadow); 0 otherwise.</summary>
     /// <remarks>Read it right after the call whose answer it describes; each of those calls resets
     /// it. The answer's qualified name is the copy's; a resolve pass that writes edges into the
     /// project index binds this id instead of the name (TCallResolver.AdoptCopyAnswer).</remarks>
@@ -1148,6 +1179,8 @@ type
     /// <param name="ADeclUses">The uses visible at the site in source order (System, SysInit,
     /// the interface uses, then the implementation uses written above it), lower-cased; nil =
     /// not known.</param>
+    /// <param name="AUnit">1.69 B1018-B-31: the unit the site qualifies the name with
+    /// (`LibTy.TLibCls` -> 'LibTy'); only a declaration of that unit counts. '' = unqualified.</param>
     /// <returns>The qualified name; '' when no store is open, no declaration of the name is
     /// visible, or several are and the tie rules of Pick do not split them.</returns>
     /// <remarks>
@@ -1155,8 +1188,9 @@ type
     /// unit it does not use, or in the implementation section of one it does (1.67 TYU1B), is
     /// not what it names. Among several visible ones the file's own uses
     /// decide (OwnUses), then the unit used LAST in ADeclUses wins, as the compiler does. A type
-    /// alias of a class, record or interface answers its target; an enum, set, pointer or simple
-    /// type is not answered. A project copy (SetShadow) takes part in the pick in place of the
+    /// alias of a class, record or interface answers its target. Since 1.69 (B1018-B-31), when no
+    /// class, record or interface of the name is visible, an enum or a `type` row (set, subrange,
+    /// `type string`, plain alias) answers itself, by the same visibility and tie rules. A project copy (SetShadow) takes part in the pick in place of the
     /// library file it shadows; its qualified name is the library unit's. Never counted into
     /// Stats.
     /// <!-- drag-lint:auto BEGIN -->
@@ -1172,7 +1206,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindTypeName(const AName: string; ASiteGeneric: Integer;
-      const AUsesUnits, ADeclUses: TArray<string>): string;
+      const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string = ''): string;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -1248,6 +1282,16 @@ type
     /// WITHOUT generic arguments names only a non-generic declaration (`TList` is never
     /// TList&lt;T&gt;). Not thread-safe: one resolver thread owns the oracle.</remarks>
     property DeclUses: TArray<string> read FDeclUses write FDeclUses;
+    /// <summary>1.69 150-RB2-c: the uses VISIBLE at a bare value or routine site (lower-cased: System,
+    /// SysInit, the interface uses, then the implementation uses written above the site, in source
+    /// order), set by the resolver around one BindBare / BindBareRead and cleared after it; nil = not
+    /// known.</summary>
+    /// <remarks>When set, a name two or more used library units declare is decided the way the
+    /// compiler does: the unit used LAST wins, whatever the spelling at the site (identifiers are
+    /// case-insensitive, so `IDYES` after `uses LibWin, LibGfx` is LibGfx.idYes). A visible library
+    /// TYPE of the name still declines a value read, and a name no listed unit declares falls back to
+    /// the own-uses / spelling rules. Not thread-safe: one resolver thread owns the oracle.</remarks>
+    property SiteUses: TArray<string> read FSiteUses write FSiteUses;
     /// <summary>150-RS1 (4): the project's unit scope names (DCC_Namespace, lower-cased), set once
     /// by the resolver; nil = not known.</summary>
     /// <remarks>A bare uses entry (`Forms`) names `scope.Forms` only for a listed scope: a library
@@ -1327,7 +1371,10 @@ const
   OK_CALL   : TOracleKindSet = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
   OK_ACCESS : TOracleKindSet = [skProcedure, skFunction, skMethod, skConstructor, skDestructor, skProperty, skField];
   TYPE_KINDS: TOracleKindSet = [skClass, skInterface, skRecord];
-  VALUE_KINDS: TOracleKindSet = [skVarDecl, skConstDecl];
+  VALUE_KINDS: TOracleKindSet = [skVarDecl, skConstDecl, skEnumValue]; { 1.69 149-RB2 (b): + a unit-level enum's values }
+  { 1.69 B1018-B-31: what a type_use may name besides TYPE_KINDS -- an enum, and a `type` row (set, subrange,
+    `type string`, plain alias), taken as itself (not followed). }
+  WIDE_TYPE_KINDS: TOracleKindSet = [skEnum, skTypeAlias];
   ROUTINE_KINDS: TOracleKindSet = [skProcedure, skFunction];
   { What a pending segment / an inherited head may be: a value or a parenless function. }
   STEP_KINDS: TOracleKindSet = [skField, skProperty, skMethod, skFunction];
@@ -1523,10 +1570,12 @@ begin
   FShadow       := TDictionary<string, Boolean>.Create;
   FAdmits       := TDictionary<string, Boolean>.Create;
   FCopies       := TDictionary<string, TArray<TSymbol>>.Create;
+  FWideTypes    := TDictionary<string, TArray<TLibCand>>.Create;
 end;
 
 destructor TLibraryOracle.Destroy;
 begin
+  FWideTypes.Free;
   FCopies.Free;
   FAdmits.Free;
   FShadow.Free;
@@ -1665,8 +1714,11 @@ begin
         if not SameText(S.Name, AName) then Continue;
         { 1.67 COND-ORACLE: a copied file answers from the overlay only (SetShadow). }
         if not Admits(Si, S.FileId) then Continue;
-        { Unit level only: a nested `TOuter.TDataSet` is not what `TDataSet` names. }
-        if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name) then Continue;
+        { Unit level only: a nested `TOuter.TDataSet` is not what `TDataSet` names. 1.69 149-RB2 (b): an
+          enum VALUE of a unit-level enum is unit level too (`akTop` of `LibEnum.TAlignK`). }
+        if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name)
+           and not ((S.Kind = skEnumValue) and (skEnumValue in AKinds) and UnitLevelEnumValue(UnitStemOf(Si, S.FileId), S)) then
+          Continue;
         if S.Kind in AKinds then Add(Si, S, S.Name)
         else if AFollowAlias and (S.Kind = skTypeAlias) then
           for var A: TTypeAncestor in Ancestors(Si, S.Id) do
@@ -1704,6 +1756,54 @@ begin
   Result:= [];
   for var C: TLibCand in ACands do
     if C.Spelling = ASpelling then Result:= Result + [C];
+end;
+
+function TLibraryOracle.LastUsedOfSite(const ACands: TArray<TLibCand>; out AHit: TLibCand): Integer;
+begin
+  Result:= 0;
+  AHit  := Default(TLibCand);
+  var Best: Integer:= -1;
+  for var C: TLibCand in ACands do
+    for var U:= High(FSiteUses) downto 0 do
+      if InUses(C.UnitStem, [FSiteUses[U]]) then
+      begin
+        if U > Best then
+        begin
+          Best  := U;
+          Result:= 1;
+          AHit  := C;
+        end
+        else if U = Best then Inc(Result);
+        Break;
+      end;
+  if Result <> 1 then AHit:= Default(TLibCand);
+end;
+
+class function TLibraryOracle.UnitLevelEnumValue(const AStem: string; const AValue: TSymbol): Boolean;
+begin
+  var Q  : string:= LowerCase(AValue.QualifiedName);
+  var Pre: string:= AStem + '.';
+  Result:= Q.StartsWith(Pre) and Q.EndsWith('.' + LowerCase(AValue.Name))
+           and (Copy(Q, Length(Pre) + 1, MaxInt).CountChar('.') = 1);
+end;
+
+function TLibraryOracle.EnumMember(const AChain, AMember: string; const AVisible: TArray<string>): string;
+var
+  E  : TLibCand;
+  Why: string  ;
+begin
+  Result:= '';
+  var Segs  : TArray<string>:= AChain.Split(['.']);
+  var Leaf  : string:= Trim(Segs[High(Segs)]);
+  var Prefix: string:= LowerCase(string.Join('.', Segs, 0, High(Segs)));
+  var Cands : TArray<TLibCand>:= [];
+  for var C: TLibCand in Cached(FWideTypes, Leaf, WIDE_TYPE_KINDS, False) do
+    if (C.Kind = skEnum)
+       and (if Prefix = '' then InUses(C.UnitStem, AVisible) else (C.UnitStem = Prefix) or C.UnitStem.EndsWith('.' + Prefix)) then
+      Cands:= Cands + [C];
+  if not Pick(Cands, AVisible, E, Why, nil, Leaf) then Exit;
+  for var S: TSymbol in FStores[E.Store].FindSymbolsByNameAnyCase(AMember) do
+    if (S.Kind = skEnumValue) and SameText(S.QualifiedName, E.QName + '.' + S.Name) then Exit(S.QualifiedName);
 end;
 
 function TLibraryOracle.Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>;
@@ -2196,6 +2296,20 @@ begin
     end;
 end;
 
+function TLibraryOracle.UnitValue(const AChain, AMember: string; const AUses: TArray<string>;
+  out AQName: string): Integer;
+begin
+  Result:= 0;
+  AQName:= '';
+  var Lc: string:= LowerCase(AChain);
+  for var V: TLibCand in VisibleOf(Cached(FValues, AMember, VALUE_KINDS, False), AUses) do
+    if (V.UnitStem = Lc) or V.UnitStem.EndsWith('.' + Lc) then
+    begin
+      Inc(Result);
+      AQName:= V.QName;
+    end;
+end;
+
 function TLibraryOracle.HelpersDeclare(const AStore: ISymbolStore; const AStoreTag, ATypeName, AMember: string): Boolean;
 var
   CacheKey: string;
@@ -2496,10 +2610,16 @@ begin
     Result:= AgreedMember(ATypeText, AMember, AKind, AUsesUnits + ['system', 'sysinit']);
     if Result <> '' then AReason:= '';
   end;
+  { 1.69 149-RB2 (b): a receiver typed by a library ENUM name -- `TAlignK.akTop`. }
+  if (Result = '') and (AKind = ekMemberAccess) and (APending = '') and (Length(FStores) > 0) then
+  begin
+    Result:= EnumMember(ATypeText, AMember, AUsesUnits + ['system', 'sysinit']);
+    if Result <> '' then AReason:= '';
+  end;
   Result:= Count(Result, AReason);
 end;
 
-function TLibraryOracle.BindHead(const AChain, AMember: string; AKind: TExternalKind;  // dl:ok too-many-exit-points@7128 -- (item 4, lane R4R): the exits are Delphi's name-lookup ORDER for an untyped head -- inherited member, library type, library global, unit-qualified type -- each answering and leaving, plus the three declines inside the first rung that must stop the walk (a nearer member hides a farther meaning). One exit would thread a found flag through four rungs whose order is the contract.
+function TLibraryOracle.BindHead(const AChain, AMember: string; AKind: TExternalKind;  // dl:ok too-many-exit-points@ceaf -- REVIEWED 2026-12-12 EXT169-RES-B: (item 4, lane R4R; 1.69 149-RB2 b) the exits are Delphi's name-lookup ORDER for an untyped head -- inherited member, unit routine / unit value, library type, library enum value, library global, unit-qualified type -- each answering and leaving, plus the declines that must stop the walk
   const AUsesUnits: TArray<string>; const AScopeType: string; out AReason: string;
   out ATypeText: string): string;
 var
@@ -2549,6 +2669,8 @@ begin
   begin
     var Routine: string;
     var Routines: Integer:= UnitRoutine(AChain, AMember, Visible, Routine);
+    { 1.69 149-RB2 (b): `LibEnum.LIB_MAX`, `LibEnum.akTop` -- a unit-level value of exactly that unit. }
+    if (Routines = 0) and (AKind = ekMemberAccess) then Routines:= UnitValue(AChain, AMember, Visible, Routine);
     if Routines > 1 then Exit(Count('', R_AMBIGUOUS));
     if Routines = 1 then Exit(Count(Routine, ''));
   end;
@@ -2560,6 +2682,12 @@ begin
   end
   else
     Values:= SeenValues; // a type in an unused unit does not hide what the file can see
+  { 2b. 1.69 149-RB2 (b): the chain names a library ENUM -- `TAlignK.akTop`, `LibEnum.TAlignK.akNone`. }
+  if (AKind = ekMemberAccess) and (Length(SeenValues) = 0) then
+  begin
+    var EnumValue: string:= EnumMember(AChain, AMember, Visible);
+    if EnumValue <> '' then Exit(Count(EnumValue, ''));
+  end;
   { 3. A library unit-level var / const: `Application`, `CodeSite`. }
   if Length(Values) > 0 then
   begin
@@ -2637,6 +2765,8 @@ begin
     site spells the name decide first -- the answer the exact-case lookup gave -- and every
     spelling only when they give none (`power(...)` -> System.Math.Power). }
   var All  : TArray<TLibCand>:= Cached(FRoutines, AName, ROUTINE_KINDS, False);
+  { 1.69 150-RB2-c: the unit used last at the site wins, whatever the spelling (SiteUses). }
+  if LastUsedOfSite(All, C) = 1 then Exit(Count(C.QName, ''));
   var Exact: TArray<TLibCand>:= SpelledAs(All, AName);
   Hits:= 0;
   if Length(Exact) > 0 then Hits:= Decide(Exact, Visible, Result);
@@ -2683,8 +2813,11 @@ begin
   var Types: TArray<TLibCand>:= Cached(FTypes, AName, TYPE_KINDS, True);
   var Named: TArray<TLibCand>:= Cached(FRoutines, AName, ROUTINE_KINDS, False) + Cached(FValues, AName, VALUE_KINDS, False);
   { 1.67 STORE-CASE: the declarations spelled as the site spells the name decide first -- the
-    answer the exact-case lookup gave (`IDYES` stays Winapi.Windows.IDYES beside
-    System.UITypes.idYes) -- and every spelling only when they give none. }
+    answer the exact-case lookup gave -- and every spelling only when they give none. Since 1.69
+    (150-RB2-c) this tier only decides when SiteUses is unknown or names none of the units. }
+  { 1.69 150-RB2-c: with the site's uses known, the unit used last wins over every spelling -- unless
+    a visible library TYPE of the name makes it a type reference. }
+  if (Length(VisibleOf(Types, Visible)) = 0) and (LastUsedOfSite(Named, ACand) = 1) then Exit(1);
   var ExactTypes: TArray<TLibCand>:= SpelledAs(Types, AName);
   var ExactNamed: TArray<TLibCand>:= SpelledAs(Named, AName);
   var ExactCount: Integer:= Length(ExactTypes) + Length(ExactNamed);
@@ -2702,15 +2835,19 @@ var
   Hit: TSymbol ;
   Why: string  ;
 begin
-  Result     := '';
-  AKind      := Default(TSymbolKind);
-  ASignatures:= [];
+  Result      := '';
+  AKind       := Default(TSymbolKind);
+  ASignatures := [];
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then Exit;
   { The enclosing class's library ancestor first, as BindBare does: an inherited member is
-    nearer than any unit-level name. }
+    nearer than any unit-level name. 1.69 COND-ORACLE-REST: a member of a project COPY is noted
+    (LastLocalId), as BindBare notes it. }
+  var HitStore: Integer;
   if (AScopeType <> '') and PickType(AScopeType, AUsesUnits + ['system', 'sysinit'], C, Why)
-     and DeclaringMember(C, AName, Hit) then
+     and DeclaringMember(C, AName, Hit, HitStore) then
   begin
+    NoteLocal(HitStore, Hit);
     AKind      := Hit.Kind;
     ASignatures:= [Hit.Signature];
     Exit(Hit.QualifiedName);
@@ -2730,24 +2867,35 @@ begin
   Result:= C.QName;end;
 
 function TLibraryOracle.BindTypeName(const AName: string; ASiteGeneric: Integer;
-  const AUsesUnits, ADeclUses: TArray<string>): string;
+  const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string): string;
 var
-  C  : TLibCand;
-  Why: string  ;
+  C      : TLibCand;
+  Why    : string  ;
+  Visible: TArray<string>;
+
+  function Admissible(const AAll: TArray<TLibCand>): TArray<TLibCand>;
+  begin
+    Result:= [];
+    var UnitLc: string:= LowerCase(AUnit);
+    for var K: TLibCand in AAll do
+    begin
+      if not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
+      if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
+      var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
+      { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
+      if SameText(Decl.Section, 'implementation') then Continue;
+      var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
+      if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Result:= Result + [K];
+    end;
+  end;
+
 begin
   Result:= '';
   if Length(FStores) = 0 then Exit;
-  var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
-  var Cands  : TArray<TLibCand>:= [];
-  for var K: TLibCand in Cached(FTypes, AName, TYPE_KINDS, True) do
-  begin
-    if not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
-    var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
-    { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
-    if SameText(Decl.Section, 'implementation') then Continue;
-    var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
-    if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Cands:= Cands + [K];
-  end;
+  Visible:= AUsesUnits + ['system', 'sysinit'];
+  var Cands: TArray<TLibCand>:= Admissible(Cached(FTypes, AName, TYPE_KINDS, True));
+  { 1.69 B1018-B-31: no class / record / interface of the name -- an enum, set, subrange or alias type. }
+  if Length(Cands) = 0 then Cands:= Admissible(Cached(FWideTypes, AName, WIDE_TYPE_KINDS, False));
   if Pick(Cands, Visible, C, Why, ADeclUses, AName) then Result:= C.QName;
 end;
 
