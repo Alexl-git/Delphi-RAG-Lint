@@ -24,6 +24,10 @@ type
     SiteFile: string;            // absolute source path of this node's own file (the call-site file); '' for root
     SiteLine: Integer;           // 1-based call-site line; 0 for root
     Cycle   : Boolean;           // True: already expanded elsewhere; Callers left empty
+    /// <summary>1.69 CHART-CONF: the index confidence of the edge between this node and its parent, verbatim
+    /// (call_edges.confidence 'certain' | 'ambiguous'; FindResolvedCallers' Confidence); '' for the root and for
+    /// an access row without one. DotEdgeConfidence maps it to EXTRACTED / INFERRED + a score.</summary>
+    Confidence: string;
     Callers : TArray<TRCallNode>;
   end;
 
@@ -124,6 +128,7 @@ var
     Callers: TArray<TResolvedCaller>;
     C      : TResolvedCaller;
     Kids   : TList<TRCallNode>;
+    Kid    : TRCallNode;
     Sym    : TSymbol;
     CPos   : Integer;
   begin
@@ -161,8 +166,10 @@ var
       begin
         if C.EnclosingSymbolId <= 0 then Continue;
         if AOpts.CallsOnly and (C.EdgeKind <> '') then Continue;
-        Kids.Add(Expand(C.EnclosingSymbolId, ADepth - 1, ALevel + 1,
-          Format('%s:%d', [C.Location, C.CallSiteLine])));
+        Kid := Expand(C.EnclosingSymbolId, ADepth - 1, ALevel + 1,
+          Format('%s:%d', [C.Location, C.CallSiteLine]));
+        Kid.Confidence := C.Confidence;
+        Kids.Add(Kid);
       end;
       Result.Callers := Kids.ToArray;
     finally
@@ -192,6 +199,7 @@ var
     Edges : TArray<TCallEdge>;
     E     : TCallEdge;
     Kids  : TList<TRCallNode>;
+    Kid   : TRCallNode;
     Sym    : TSymbol;
     SeenChild: TDictionary<Int64, Boolean>;
   begin
@@ -225,7 +233,9 @@ var
         if AOpts.CallsOnly and (E.EdgeKind <> '') then Continue;
         if SeenChild.ContainsKey(E.TargetSymbolId) then Continue; { dedup sibling edges }
         SeenChild.Add(E.TargetSymbolId, True);
-        Kids.Add(Expand(E.TargetSymbolId, ADepth - 1, ALevel + 1));
+        Kid := Expand(E.TargetSymbolId, ADepth - 1, ALevel + 1);
+        Kid.Confidence := E.Confidence;
+        Kids.Add(Kid);
       end;
       Result.Callers := Kids.ToArray;
     finally

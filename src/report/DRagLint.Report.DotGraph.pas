@@ -31,6 +31,14 @@ type
   /// without a unit gets the neutral fill. The legend (one swatch per unit) is drawn when two or more units are
   /// present, as one row at the bottom of the picture (the graph label). The root keeps its unit colour and gets a thick dark-red border.</para>
   /// <para>Highlighted edges (cycles: the edge the fix breaks) are red and bold; the flag is sticky.</para>
+  /// <para>Provenance (1.69 CHART-CONF, GDK-3): every edge is EXTRACTED (a resolved fact in the index) or INFERRED
+  /// (name-only / heuristic) with a confidence, mapped from the index confidence word by DotEdgeConfidence. An
+  /// extracted edge stays the plain solid arrow and carries the graph-level edge tooltip "EXTRACTED 1.00"; an
+  /// inferred edge is dashed and lighter, its label ends with "inferred 0.50" (after any text and "xN") and its
+  /// tooltip says INFERRED. Merging: one extracted site makes the pair extracted (a proven target upgrades the
+  /// guess); otherwise the pair keeps the highest score of its sites. AddWeightedEdge edges are extracted. The legend
+  /// row gains an "Edges:" part (solid = extracted, dashed = inferred) whenever an inferred edge is drawn, even with
+  /// fewer than two units.</para>
   /// <para>Not thread-safe. Owns its lists; no reference to the caller's data is kept.</para>
   /// </remarks>
   TDotGraph = class
@@ -47,6 +55,8 @@ type
         Text: string;
         Weight: Integer;
         Highlight: Boolean;
+        Extracted: Boolean;
+        Score: Double;
       end;
       TDotCluster = record
         Caption: string;
@@ -89,8 +99,10 @@ type
     /// <param name="pSite">The call site ("Unit:line"); '' = no site information.</param>
     /// <param name="pText">A fixed edge text (implementors: "implements"); shown before the "xN" count.</param>
     /// <param name="pHighlight">True = draw this edge red and bold (sticky).</param>
+    /// <param name="pConfidence">The index confidence word of this site ('certain', 'ambiguous', 'name-only', ...);
+    /// '' = a fact the caller drew itself (extracted). See DotEdgeConfidence.</param>
     procedure AddEdge(const pFrom, pTo: string; const pSite: string = ''; const pText: string = '';
-      pHighlight: Boolean = False);
+      pHighlight: Boolean = False; const pConfidence: string = '');
     /// <summary>Adds the edge pFrom -> pTo with an explicit count (replaces the site count).</summary>
     /// <param name="pFrom">The source node ID.</param>
     /// <param name="pTo">The target node ID.</param>
@@ -124,6 +136,21 @@ function DotQuote(const pText: string): string;  // dl:ok unused-public-symbol@d
 /// <param name="pId">The qualified name (DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild).</param>
 /// <param name="pUnit">Its unit (DRagLint.FieldRepo.DfmWrite); '' = none.</param>
 /// <returns>TDfmDocument.InsertChild; the ID unchanged when the unit is empty or not its prefix.</returns>
+/// <summary>Maps an index confidence word to edge provenance and a score (1.69 CHART-CONF, GDK-3).</summary>
+/// <param name="pConfidence">'' | 'certain' | 'exact' | 'resolved' | 'external' = EXTRACTED 1.0 (a resolved fact:
+/// call_edges / dispatch_edges / classref_args 'certain', indirect_edges 'resolved', a find-callers Resolution
+/// 'exact' or 'external', or an edge the caller drew from facts); 'ambiguous' = INFERRED 0.5 (the resolver kept
+/// a guess among several candidates); 'name-only' = INFERRED 0.25 (matched by name alone); any other word =
+/// INFERRED 0.5. Case-insensitive.</param>
+/// <param name="pInferred">Out: True for INFERRED.</param>
+/// <returns>The score in 0..1.</returns>
+function DotEdgeConfidence(const pConfidence: string; out pInferred: Boolean): Double;
+
+/// <summary>The provenance word of an edge.</summary>
+/// <param name="pInferred">True for an inferred edge.</param>
+/// <returns>'INFERRED' or 'EXTRACTED'.</returns>
+function DotProvenanceName(pInferred: Boolean): string;
+
 function DotShortLabel(const pId, pUnit: string): string;  // dl:ok unused-public-symbol@ff66 -- REVIEWED 2026-12-12 FIX-INT1: public for the white-box tests (DLTester v169showgraph DotWriter, tests\charts ChartsTests.Adapters), which the engine index does not hold
 
 implementation
@@ -146,6 +173,16 @@ const
   KEY_SEP = #1;
   /// <summary>The DOT line-break escape inside a label.</summary>
   DOT_NEWLINE = '\n';
+  /// <summary>Score of an extracted edge (a resolved fact).</summary>
+  SCORE_EXTRACTED = 1.0;
+  /// <summary>Score of an ambiguous guess among several resolver candidates.</summary>
+  SCORE_AMBIGUOUS = 0.5;
+  /// <summary>Score of a match by name alone.</summary>
+  SCORE_NAME_ONLY = 0.25;
+  /// <summary>Ink of an inferred edge (lighter than the default #888888).</summary>
+  INFERRED_INK = '#bbbbbb';
+  /// <summary>Label ink of an inferred edge.</summary>
+  INFERRED_FONT = '#999999';
 
 /// <summary>Escapes backslash and double quote for a DOT string body (no quotes added).</summary>
 function DotEscape(const pText: string): string;
@@ -169,6 +206,23 @@ begin
   Result:= pId;
   if (pUnit <> '') and (Length(pId) > Length(pUnit) + 1) and pId.StartsWith(pUnit + '.', True) then
     Result:= pId.Substring(Length(pUnit) + 1);
+end;
+
+function DotEdgeConfidence(const pConfidence: string; out pInferred: Boolean): Double;
+begin
+  if (pConfidence = '') or SameText(pConfidence, 'certain') or SameText(pConfidence, 'exact')
+    or SameText(pConfidence, 'resolved') or SameText(pConfidence, 'external') then
+  begin
+    pInferred:= False;
+    Exit(SCORE_EXTRACTED);
+  end;
+  pInferred:= True;
+  Result:= if SameText(pConfidence, 'name-only') then SCORE_NAME_ONLY else SCORE_AMBIGUOUS;
+end;
+
+function DotProvenanceName(pInferred: Boolean): string;
+begin
+  Result:= if pInferred then 'INFERRED' else 'EXTRACTED';
 end;
 
 { TDotGraph }
@@ -251,11 +305,13 @@ begin
   FEdgeIndex.Add(Key, Result);
 end;
 
-procedure TDotGraph.AddEdge(const pFrom, pTo, pSite, pText: string; pHighlight: Boolean);
+procedure TDotGraph.AddEdge(const pFrom, pTo, pSite, pText: string; pHighlight: Boolean; const pConfidence: string);
 var
   Ix: Integer;
   E: TDotEdge;
   SiteKey: string;
+  Score: Double;
+  Inferred: Boolean;
 begin
   Ix:= EnsureEdge(pFrom, pTo);
   E:= FEdges[Ix];
@@ -271,6 +327,9 @@ begin
   if E.Weight = 0 then E.Weight:= 1;  { a pair without sites counts once }
   if (E.Text = '') and (pText <> '') then E.Text:= pText;
   E.Highlight:= E.Highlight or pHighlight;
+  Score:= DotEdgeConfidence(pConfidence, Inferred);
+  if not Inferred then E.Extracted:= True;
+  if Score > E.Score then E.Score:= Score;
   FEdges[Ix]:= E;
 end;
 
@@ -282,6 +341,8 @@ begin
   Ix:= EnsureEdge(pFrom, pTo);
   E:= FEdges[Ix];
   E.Weight:= if pWeight < 1 then 1 else pWeight;
+  E.Extracted:= True;
+  E.Score:= SCORE_EXTRACTED;
   FEdges[Ix]:= E;
 end;
 
@@ -291,8 +352,8 @@ var
 begin
   for Kid in pNode.Callers do
   begin
-    if pCalleeTree then AddEdge(pNode.QName, Kid.QName, Kid.Site)
-    else AddEdge(Kid.QName, pNode.QName, Kid.Site);
+    if pCalleeTree then AddEdge(pNode.QName, Kid.QName, Kid.Site, '', False, Kid.Confidence)
+    else AddEdge(Kid.QName, pNode.QName, Kid.Site, '', False, Kid.Confidence);
     if not Kid.Cycle then AddTree(Kid, pCalleeTree);
   end;
 end;
@@ -331,6 +392,11 @@ function TDotGraph.Render: string;
 var
   Sb: TStringBuilder;
 
+  function ScoreText(pScore: Double): string;
+  begin
+    Result:= FormatFloat('0.00', pScore, TFormatSettings.Invariant);
+  end;
+
   procedure EmitNode(const pNode: TDotNode);
   var
     Caption, Lbl, Attrs: string;
@@ -353,11 +419,19 @@ var
   begin
     Text:= pEdge.Text;
     if pEdge.Weight >= COUNT_LABEL_MIN then Text:= (Text + ' x' + IntToStr(pEdge.Weight)).TrimLeft;
+    if not pEdge.Extracted then Text:= (Text + ' inferred ' + ScoreText(pEdge.Score)).TrimLeft;
     Attrs:= TList<string>.Create;
     try
       if Text <> '' then Attrs.Add('label=' + DotQuote(Text));
       if pEdge.Weight >= COUNT_LABEL_MIN then Attrs.Add('weight=' + IntToStr(pEdge.Weight));
-      if pEdge.Highlight then Attrs.Add(Format('color="%s", penwidth=2.5, style=bold', [HIGHLIGHT_INK]));
+      if pEdge.Highlight then
+        Attrs.Add(Format('color="%s", penwidth=2.5, style=%s',
+          [HIGHLIGHT_INK, if pEdge.Extracted then 'bold' else '"dashed,bold"']))
+      else if not pEdge.Extracted then
+        Attrs.Add(Format('style=dashed, color="%s", fontcolor="%s"', [INFERRED_INK, INFERRED_FONT]));
+      if not pEdge.Extracted then
+        Attrs.Add(Format('tooltip="%s %s (name-only / heuristic)"',
+          [DotProvenanceName(True), ScoreText(pEdge.Score)]));
       Sb.Append('  ').Append(DotQuote(pEdge.FromId)).Append(' -> ').Append(DotQuote(pEdge.ToId));
       if Attrs.Count > 0 then Sb.Append(' [').Append(string.Join(', ', Attrs.ToArray)).Append(']');
       Sb.AppendLine(';');
@@ -369,6 +443,7 @@ var
 var
   RootIx, I: Integer;
   E: TDotEdge;
+  AnyInferred: Boolean;
   C: TDotCluster;
   Id: string;
 begin
@@ -378,7 +453,7 @@ begin
     Sb.Append('digraph ').Append(FName).AppendLine(' {');
     Sb.Append('  rankdir=').Append(FRankDir).AppendLine(';');
     Sb.AppendLine('  node [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=10];');
-    Sb.AppendLine('  edge [color="#888888", fontname="Segoe UI", fontsize=9];');
+    Sb.AppendLine('  edge [color="#888888", fontname="Segoe UI", fontsize=9, tooltip="EXTRACTED 1.00 (resolved in the index)"];');
     RootIx:= -1;
     if FRootId <> '' then FNodeIndex.TryGetValue(FRootId, RootIx);
     if RootIx >= 0 then EmitNode(FNodes[RootIx]);
@@ -394,14 +469,23 @@ begin
       Sb.AppendLine('  }');
     end;
     for E in FEdges do EmitEdge(E);
-    if FUnits.Count >= LEGEND_MIN_UNITS then
+    AnyInferred:= False;
+    for E in FEdges do AnyInferred:= AnyInferred or not E.Extracted;
+    if (FUnits.Count >= LEGEND_MIN_UNITS) or AnyInferred then
     begin
       { owner 2026-12-13: the legend is ONE compact row at the bottom -- the graph's own HTML-like label (labelloc=b);
         a cluster would be laid out beside the graph (rank=sink is the RIGHT edge of an LR layout) }
       Sb.AppendLine('  labelloc="b"; labeljust="l"; fontsize=9;');
-      Sb.Append('  label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="3" CELLPADDING="3"><TR><TD BORDER="0">Units:</TD>');
-      for var UnitName in FUnits do
-        Sb.AppendFormat('<TD BGCOLOR="%s">%s</TD>', [UnitColour(UnitName), HtmlEscape(UnitName)]);
+      Sb.Append('  label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="3" CELLPADDING="3"><TR>');
+      if FUnits.Count >= LEGEND_MIN_UNITS then
+      begin
+        Sb.Append('<TD BORDER="0">Units:</TD>');
+        for var UnitName in FUnits do
+          Sb.AppendFormat('<TD BGCOLOR="%s">%s</TD>', [UnitColour(UnitName), HtmlEscape(UnitName)]);
+      end;
+      if AnyInferred then
+        Sb.Append('<TD BORDER="0">Edges:</TD><TD>solid = extracted (resolved in the index)</TD>')
+          .Append('<TD>dashed = inferred N (name-only / heuristic; N = confidence)</TD>');
       Sb.AppendLine('</TR></TABLE>>;');
     end;
     Sb.AppendLine('}');

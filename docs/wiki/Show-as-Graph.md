@@ -32,6 +32,25 @@ says how to install Graphviz.
 * **Circular uses.** Each cycle is drawn as a dashed ring. Only the edge the fix plan breaks is red and labelled
   `fix breaks this` -- the edge `cycles --plan` / `--fix` cuts (see [Circular Uses Report](Circular-Uses-Report-cycles-fix-plan)).
   Every other edge of the cycle is plain. When a group's plan moves several interface uses, each of them is red.
+* **How sure each edge is (EXTRACTED / INFERRED).** A solid arrow is EXTRACTED: the index resolved that call to
+  exactly this routine (confidence 1.00; hover the arrow). A dashed, lighter arrow labelled `inferred 0.50` is
+  INFERRED: the resolver had to guess, for example between overloads it could not tell apart; `inferred 0.25` is a
+  match by name alone. When one call site of a pair is resolved and another is a guess, the edge is drawn as resolved.
+  The legend row adds `Edges: solid = extracted, dashed = inferred` whenever the picture has a guessed edge. The unit
+  graph, implementors and circular uses draw resolved facts only, so all their edges are solid.
+
+| Index confidence (`call_edges.confidence` and friends) | Edge |
+|---|---|
+| `certain`, `resolved`, `exact`, `external`, or none | EXTRACTED 1.00 |
+| `ambiguous` | INFERRED 0.50 |
+| `name-only` | INFERRED 0.25 |
+| any other word | INFERRED 0.50 |
+
+`butterfly --format json` and `reverse-calltree --format json` carry the same facts on every node below the root
+(the edge into it): `"provenance": "EXTRACTED"` or `"INFERRED"`, `"confidence": 1.0` / `0.5` / `0.25`, and
+`"index_confidence"`, the word stored in the index. `--format mermaid` draws an inferred edge as a dotted arrow
+`-.->|inferred 0.50|`. The Charts butterfly and who-calls pictures mark an inferred edge the same way (who-calls
+uses a dotted line, because dashed already means a cycle there).
 
 ## From the CLI
 
