@@ -3130,7 +3130,7 @@ begin
   Inc(GProfDocScan, ProfNow - TProf);
   { 151 ST: the dfm_properties / comment_facts rows, written by PutFileFacts below. The
     producers (lanes Y2 / W1) decide by path and text; a binary .dfm gets AText ''. }
-  if SameText(ExtractFileExt(AFilePath), '.dfm') then
+  if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then { 1.69 FWREC-3: a text .fmx too }
     ParseRes.DfmProperties:= ExtractDfmPropertyRows(AFilePath, SourceText, ParseRes.DfmObjects);
   ParseRes.CommentFacts:= ExtractCommentFacts(AFilePath, SourceText, ParseRes.Symbols);
   try
@@ -3250,7 +3250,7 @@ begin
           indexed without the preprocessor, or not a host unit, loses both). }
         FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
-        if SameText(ExtractFileExt(AFilePath), '.dfm') then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
+        if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,
           C-1 call literal arguments); the routine-facts hooks below append; PutExtFacts writes them
           once, before the commit. }

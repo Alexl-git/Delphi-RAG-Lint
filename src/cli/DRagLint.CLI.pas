@@ -2907,6 +2907,8 @@ begin
       begin
         Dfm:= TPath.ChangeExtension(F, '.dfm');
         if TFile.Exists(Dfm) then AddOnce(Dfm);
+        Dfm:= TPath.ChangeExtension(F, '.fmx'); { 1.69 FWREC-3: an FMX form unit's form file }
+        if TFile.Exists(Dfm) then AddOnce(Dfm);
       end;
     end;
 

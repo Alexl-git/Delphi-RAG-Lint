@@ -265,6 +265,7 @@ type
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
+      FHasFormFileId         : Integer      ; { 1.69 EXT169-STORE2 FWREC-3: -1 unprobed, 0 absent, 1 present -- see HasFormFileId }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
@@ -4150,6 +4151,17 @@ type
       /// one transaction; names compare case-insensitively. Project symbols only (a library form
       /// class gives NULL).</remarks>
       procedure LinkDfmObjects;
+      /// <summary>1.69 EXT169-STORE2 (FWREC-3): True when files has form_file_id; probed once,
+      /// forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: LinkFormFiles then does nothing.</returns>
+      function HasFormFileId: Boolean;
+      /// <summary>1.69 EXT169-STORE2 (FWREC-3): rewrites files.form_file_id for the whole table --
+      /// every .pas row to the files row of its form file (same directory and base name, the .dfm
+      /// first, else the .fmx), every other row to NULL.</summary>
+      /// <remarks>Called at the end of ResolveDispatch. Paths compare case-insensitively; only rows
+      /// whose value changes are written, in one transaction. A form file is paired whether or not it
+      /// parsed (a binary .dfm has a files row too); one the index does not hold gives NULL.</remarks>
+      procedure LinkFormFiles;
       /// <summary>1.56: REPLACES the file's rows of symbol_extras, ds_field_accesses, loop_facts and
       /// call_literal_args with AFacts, inside the open file transaction; 1.63: also string_exprs,
       /// member_string_writes and call_arg_counts; 1.69: also alias_slots, alias_events and the depth-0
@@ -7245,6 +7257,7 @@ begin
   FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
   FHasDfmPasSymbol    := -1;
+  FHasFormFileId      := -1;
   FHasClassRefQName   := -1;
   FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
@@ -7707,6 +7720,73 @@ begin
   except
     FConn.Rollback;
     raise;
+  end;
+end;
+
+function TSQLiteSymbolStore.HasFormFileId: Boolean;
+begin
+  if FHasFormFileId < 0 then FHasFormFileId:= if ColumnExists('files', 'form_file_id') then 1 else 0;
+  Result:= FHasFormFileId = 1;
+end;
+
+procedure TSQLiteSymbolStore.LinkFormFiles;
+const
+  FORM_EXTS: array[0..1] of string = ('.dfm', '.fmx'); { the pairing order: a VCL form first }
+type
+  TFileRow = record
+    Id  : Int64;
+    Path: string;
+    Form: Int64; { 0 = NULL }
+  end;
+var
+  Q     : TFDQuery;
+  Rows  : TList<TFileRow>;
+  ByPath: TDictionary<string, Int64>;
+  Row   : TFileRow;
+  Want  : Int64;
+begin
+  if FReadOnly or not HasFormFileId then Exit;
+  Q:= TFDQuery.Create(nil);
+  Rows:= TList<TFileRow>.Create;
+  ByPath:= TDictionary<string, Int64>.Create;
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT id, path, COALESCE(form_file_id, 0) FROM files');
+    while not Q.Eof do
+    begin
+      Row.Id  := Q.Fields[0].AsLargeInt;
+      Row.Path:= Q.Fields[1].AsString;
+      Row.Form:= Q.Fields[2].AsLargeInt;
+      Rows.Add(Row);
+      ByPath.AddOrSetValue(LowerCase(Row.Path), Row.Id);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.SQL.Text:= 'UPDATE files SET form_file_id = NULLIF(:f, 0) WHERE id = :id';
+    var PForm: TFDParam:= Q.ParamByName('f');
+    var PId  : TFDParam:= Q.ParamByName('id');
+    FConn.StartTransaction;
+    try
+      for Row in Rows do
+      begin
+        Want:= 0;
+        if SameText(ExtractFileExt(Row.Path), '.pas') then
+          for var Ext: string in FORM_EXTS do
+            if ByPath.TryGetValue(LowerCase(ChangeFileExt(Row.Path, Ext)), Want) then Break;
+        if Want = Row.Form then Continue;
+        PForm.AsLargeInt:= Want;
+        PId.AsLargeInt  := Row.Id;
+        Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-12 EXT169-STORE2: one prepared UPDATE per CHANGED row only (a steady re-index writes none); a set-based UPDATE needs a case-insensitive path self-join, O(files^2) without an index on LOWER(path)
+      end;
+      FConn.Commit;
+    except
+      FConn.Rollback;
+      raise;
+    end;
+  finally
+    ByPath.Free;
+    Rows.Free;
+    Q.Free;
   end;
 end;
 
@@ -9928,6 +10008,7 @@ begin
     if TIndexPassHooks.IndirectEdgesRegistered and HasIndirectEdges then
       ReplaceIndirectEdges(TIndexPassHooks.CollectIndirectEdges(Self, AExtraStores));
     LinkDfmObjects; { 1.69 EXT169-STORE DFMOBJ-FIELD: type_ancestors is final here }
+    LinkFormFiles;  { 1.69 EXT169-STORE2 FWREC-3: every file of the run has its files row now }
     C:= Res.Counters;
     ResolveLog(Format('dispatch: overrides=%d implements=%d classref-args=%d delegates=%d declined: no-base=%d external=%d ' +
       'no-impl=%d generic=%d indirect=%d stale=%d unread=%d  [%.1fs]',
@@ -11291,6 +11372,9 @@ begin
   { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
   for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
   FHasDfmPasSymbol    := -1;
+  { 1.69 EXT169-STORE2 (FWREC-3): files.form_file_id, probed by HasFormFileId. }
+  for I:= Low(SCHEMA_DDL_V169_FORM) to High(SCHEMA_DDL_V169_FORM) do TryExec(SCHEMA_DDL_V169_FORM[I]);
+  FHasFormFileId      := -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);

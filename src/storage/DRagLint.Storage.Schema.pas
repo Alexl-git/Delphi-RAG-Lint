@@ -848,6 +848,18 @@ const
     'ALTER TABLE dfm_objects ADD COLUMN pas_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL',
     'CREATE INDEX IF NOT EXISTS idx_dfm_objects_pas ON dfm_objects(pas_symbol_id) WHERE pas_symbol_id IS NOT NULL');
 
+  /// <summary>1.69 EXT169-STORE2 (contract row FWREC-3): files.form_file_id -- the files.id of the
+  /// form file a .pas unit pairs with (same directory and base name: the .dfm first, else the .fmx);
+  /// NULL for a unit without one and for every other file. A binary form file is paired too (it has
+  /// a files row, only no objects).</summary>
+  /// <remarks>Run by Migrate through TryExec (a duplicate column is tolerated). Derived, cross-file:
+  /// written by TSQLiteSymbolStore.LinkFormFiles at the end of ResolveDispatch, every run, whole
+  /// table (a form file indexed after its unit is paired the same run). ADDITIVE: readers probe
+  /// (HasFormFileId); SCHEMA_VERSION moves once, in the EXT169-PIN bump commit.</remarks>
+  SCHEMA_DDL_V169_FORM: array[0..1] of string = (
+    'ALTER TABLE files ADD COLUMN form_file_id INTEGER REFERENCES files(id) ON DELETE SET NULL',
+    'CREATE INDEX IF NOT EXISTS idx_files_form ON files(form_file_id) WHERE form_file_id IS NOT NULL');
+
   /// <summary>1.69 EXT169-STORE2 (contract row CLASSREF-LIB): the classref_args columns. class_qname /
   /// param_qname name the class passed and the callee's `class of` parameter, so one that lives in a
   /// LIBRARY store (no symbols row here) is stored by name with a NULL id; every row
