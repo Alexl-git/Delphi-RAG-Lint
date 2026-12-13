@@ -6,8 +6,9 @@ unit DLT.V169store.E4w;
 /// <remarks>Contract: C:\TEMP\claude\lanes\v168\EXT169-PREP\CONTRACT.txt row E4W (runner
 /// run_v169_EXT_E4W.ps1, checks P1-P7 / X1-X4). Fixture tests\fixtures\v169\e4w: lib\E4Lib.pas indexed
 /// as a library DB, proj\ indexed with --library-db. P1-P3 are the positive controls (reads and the
-/// typed-receiver write stay bound). X3 (Self.Tag := 4) needs the Self receiver in
-/// TCallResolver.ResolveLibraryRead, which is lane RES's. The H1 rule (a pass without a library store
+/// typed-receiver write stay bound). X3 (Self.Tag := 4, EXT169-PIN): a `Self.` receiver reaches the
+/// enclosing class's library ancestor members like an unqualified name does, and ONLY them (a library
+/// unit-level name behind `Self.` stays unbound). The H1 rule (a pass without a library store
 /// keeps the last library targets) holds by construction: ResolveLibraryReadRefs exits before its
 /// clear. No test here: a no-library re-index that re-parses E4Leaf drops its read targets as well,
 /// so a fixture-level H1 check is order/timing dependent. Category v169store.</remarks>
@@ -36,9 +37,9 @@ type
     [Test] procedure P1_P3_Controls;
     /// <summary>X1/X2/X4: implicit-Self writes of a library (grand-)ancestor member are bound.</summary>
     [Test] procedure X1_X2_X4_ImplicitSelfWrites;
-    /// <summary>X3: Self.Tag := 4 -- the Self receiver is RES's (CallResolver.ResolveLibraryRead).</summary>
-    [Test] [Ignore('EXT169-RES: TCallResolver.ResolveLibraryRead declines a Self receiver')]
-    procedure X3_SelfDotWrite;
+    /// <summary>X3: Self.Tag := 4 binds the library ancestor property; Self.LibGlobal := 8 (a library
+    /// unit-level variable, no member of that name) stays unbound.</summary>
+    [Test] procedure X3_SelfDotWrite;
   end;
 
 implementation
@@ -66,6 +67,7 @@ const
   L_X1        = 40;
   L_X2        = 41;
   L_X3        = 42;
+  L_X3_GLOBAL = 43;
 
 procedure TDLV169StoreE4wTest.SetupFixture;
 var
@@ -113,7 +115,8 @@ end;
 
 procedure TDLV169StoreE4wTest.X3_SelfDotWrite;
 begin
-  Assert.AreEqual(TAG, Ext('write', 'Tag', L_X3));
+  Assert.AreEqual(TAG, Ext('write', 'Tag', L_X3), 'X3 Self.Tag := 4');
+  Assert.AreEqual('<null>', Ext('write', 'LibGlobal', L_X3_GLOBAL), 'Self.LibGlobal: a unit-level name is no member');
 end;
 
 initialization

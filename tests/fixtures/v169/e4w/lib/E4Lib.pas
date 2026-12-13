@@ -13,6 +13,9 @@ type
     property Tag: Integer read FTag write FTag;
   end;
 
+var
+  LibGlobal: Integer;
+
 implementation
 
 procedure TLibBase.LibProc;

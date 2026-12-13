@@ -40,6 +40,7 @@ begin
   Tag := 2;
   FLibField := 3;
   Self.Tag := 4;
+  Self.LibGlobal := 8;
 end;
 
 end.
