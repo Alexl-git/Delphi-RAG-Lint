@@ -2,7 +2,7 @@ unit DRagLint.Lint.TaintRules;
 
 /// <summary>Interprocedural taint rules (taint-sql-injection, taint-command-injection,
 /// taint-path-traversal, taint-deserialization, taint-html-output, taint-log, and v167
-/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection): from every
+/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection, and v169 SONAR-3 taint-ssrf): from every
 /// catalogued SINK site, walk the data_flows facts
 /// backwards across routines, fields, globals and the library store until a catalogued
 /// SOURCE, a sanitizer or a dead end; one finding per (sink site, source site) with its
@@ -109,6 +109,9 @@ const
   /// <summary>Rule id (v167 RC-G5, #68): tainted data reaches a regular-expression PATTERN -- TRegEx.Create, the static TRegEx.IsMatch / Match / Matches / Replace / Split pattern argument, TPerlRegEx.RegEx (warning, CWE-1333); OFF by default.</summary>
   /// <remarks>The input argument is never a sink; TRegEx.Escape / TPerlRegEx.EscapeRegExChars sanitize (category regex).</remarks>
   TAINT_RULE_REGEX    = 'taint-regex-injection';
+  /// <summary>Rule id (v169 SONAR-3, SQ-10 family 1): tainted data reaches the URL of an outgoing HTTP request -- TIdHTTP.Get / Post / Put / Head / Options / Patch, THTTPClient.Get / Post / Put / Head / Options / Patch / Trace / GetRange / GetRequest and TNetHTTPClient.* (warning, CWE-918 server-side request forgery); OFF by default.</summary>
+  /// <remarks>Only the URL argument is a sink, never the body or a header. The Delete verbs are not catalogued (the bare name also matches System.Delete on an unresolved receiver). A fixed URL never fires; an allow-list check is not recognised (no catalogued sanitizer), so a vetted URL needs a dl:ok review.</remarks>
+  TAINT_RULE_SSRF     = 'taint-ssrf';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
@@ -121,6 +124,8 @@ const
   TAINT_CAT_REDIRECT = 'redirect';
   /// <summary>Sanitizer category of TAINT_RULE_REGEX (v167 RC-G5).</summary>
   TAINT_CAT_REGEX    = 'regex';
+  /// <summary>Sanitizer category of TAINT_RULE_SSRF (v169 SONAR-3).</summary>
+  TAINT_CAT_SSRF     = 'ssrf';
   /// <summary>Sanitizer category of TAINT_RULE_SQL.</summary>
   TAINT_CAT_SQL   = 'sql';
   /// <summary>Sanitizer category of TAINT_RULE_CMD.</summary>
@@ -448,6 +453,7 @@ const
   CWE_TEXT_FMT      = 'CWE-134 uncontrolled format string';
   CWE_TEXT_REDIRECT = 'CWE-601 open redirect';
   CWE_TEXT_REGEX    = 'CWE-1333 regular-expression injection';
+  CWE_TEXT_SSRF     = 'CWE-918 server-side request forgery';
 
 var
   GMissingNoted: Boolean = False;
@@ -688,6 +694,7 @@ begin
   else if SameText(ARule, TAINT_RULE_FMT) then Result:= TAINT_CAT_FMT
   else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= TAINT_CAT_REDIRECT
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= TAINT_CAT_REGEX
+  else if SameText(ARule, TAINT_RULE_SSRF) then Result:= TAINT_CAT_SSRF
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -701,6 +708,7 @@ begin
   else if SameText(ARule, TAINT_RULE_FMT) then Result:= CWE_TEXT_FMT
   else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= CWE_TEXT_REDIRECT
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= CWE_TEXT_REGEX
+  else if SameText(ARule, TAINT_RULE_SSRF) then Result:= CWE_TEXT_SSRF
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -720,12 +728,13 @@ begin
   else if SameText(ACwe, 'CWE-134') then Result:= CWE_TEXT_FMT
   else if SameText(ACwe, 'CWE-601') then Result:= CWE_TEXT_REDIRECT
   else if SameText(ACwe, 'CWE-1333') then Result:= CWE_TEXT_REGEX
+  else if SameText(ACwe, 'CWE-918') then Result:= CWE_TEXT_SSRF
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
-  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX])
+  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF])
            then SEV_WARNING else SEV_ERROR;
 end;
 
@@ -846,7 +855,7 @@ begin
       Src.TrustedArgs:= JStrs(O, 'trusted_args');
       for Cat in Src.Categories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
-                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX]) then
+                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -872,7 +881,7 @@ begin
       Snk.TypeName      := JStr(O, 'type', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
-                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX]) then
+                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;

@@ -4,8 +4,8 @@ Lists the full lint rule catalog: every rule drag-lint can check, with its
 category, and its default enabled/fixable status. Reach for it to see what a
 lint run can find, or to filter by category.
 
-The catalog currently holds 610 rules -- 475 enabled by default, 161 marked
-fixable -- across 22 categories. Of the 610, 474 are built-in and 136 are
+The catalog currently holds 611 rules -- 475 enabled by default, 161 marked
+fixable -- across 22 categories. Of the 611, 475 are built-in and 136 are
 external `.scm` rule files.
 
 ## Running it from the CLI

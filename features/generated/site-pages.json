@@ -348,7 +348,7 @@
     "version": "1.35.1-alpha"
   },
   "features/drag-lint-options.md": {
-    "hash": "7e76b22c058415affb908d38513a1e289e376ba981e034806fe55175210dbfa8",
+    "hash": "1d3fcde99c5e2c739c882929f3b56c0d281389e34e2f1edebc688f0dc5eaf41e",
     "version": "1.68.3-alpha"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -492,7 +492,7 @@
     "version": "1.64.0-alpha"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "76125b7c1b54296808111198a44c68937a3be4ed7bfd9d1fc803040b7814a5bb",
+    "hash": "f37622d47811ec4f1446444db1ecd6405d56ff79d66c5ac414534113e7d10404",
     "version": "1.68.3-alpha"
   },
   "features/fix-all-reliability.md": {
@@ -500,7 +500,7 @@
     "version": "1.64.0-alpha"
   },
   "features/fix-it.md": {
-    "hash": "71dc06aa5f735dc8071e47a82588f6612212bf48e990a08387f2a6652b331043",
+    "hash": "4809c3a07577777097e78f5f32c46ad351b88da84f08025a65937297e6d836e5",
     "version": "1.68.3-alpha"
   },
   "features/flow-out-arg-rules.md": {
@@ -692,11 +692,11 @@
     "version": "1.66.0-alpha"
   },
   "features/lint-rules-167.md": {
-    "hash": "8503880a37d1597db3958826b6fc27a08dcb64a421a6569c621c25192f4d4280",
+    "hash": "a9193d33521aaf3eb85a988780718a5995ce14fdf4340ca7838f71bb19f03b10",
     "version": "1.68.3-alpha"
   },
   "features/lint-rules.md": {
-    "hash": "787657a1c8528d2690c1699dec146e39ef3184195b2e4a434ead834f0ca2fb7a",
+    "hash": "a36520a92ee0fdeb272a7427fef286226f43ba1e96fdc3aca1a15339bbdb6db1",
     "version": "1.68.3-alpha"
   },
   "features/lint-tree.md": {
@@ -748,12 +748,12 @@
     "version": "1.66.0-alpha"
   },
   "features/metrics-halstead.md": {
-    "hash": "cfb8f697c67b50eb624ba343f174d0d119c44b703a80c20594eb7412e3071efe",
-    "version": "1.66.0-alpha"
+    "hash": "346201bea9434abfa9dab7e69a987ba655afd67316cb1436525b6389f1e5e11a",
+    "version": "1.68.3-alpha"
   },
   "features/metrics.md": {
-    "hash": "49e2812aa33dea830d02a3cb59ca7884313cab6a0f4208ce2b1f2c2079f7858b",
-    "version": "1.66.0-alpha"
+    "hash": "a89d5d50972c0628d5e4ded04f6e9e7122fc819128b171ff6db3c7f4afb0b585",
+    "version": "1.68.3-alpha"
   },
   "features/migrate-dbs.md": {
     "hash": "f16bd6532c9a93bd6b0cb1560cf672ba3908c521ab04fc8005b80616d4ac1849",
@@ -1024,7 +1024,7 @@
     "version": "1.66.0-alpha"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "a581c96d25dc200520ff37f22876759692188055954743cb06e79c4a3021c621",
+    "hash": "9f3cc3b467ef76957149374d7500b71538c4288a8f37e0ffae576e4f0ce5265d",
     "version": "1.68.3-alpha"
   },
   "features/safe-delete.md": {
@@ -1060,7 +1060,7 @@
     "version": "1.67.0-alpha"
   },
   "features/show-as-graph.md": {
-    "hash": "af3160707901d65cc80dd4f118f5681924db5befa9305388ae50a37113d04fa3",
+    "hash": "717f1f2208fb9a222237bdd4376afa920ee782d8a69a72804e1beb2865f71266",
     "version": "1.68.3-alpha"
   },
   "features/show-completion.md": {
@@ -1116,7 +1116,7 @@
     "version": "1.66.0-alpha"
   },
   "features/structure-live-metrics.md": {
-    "hash": "720b4be000a9ad76a62ad610c7b8dc21e4ee78f3507abb38f5fda3d4535f6969",
+    "hash": "13c0f8b140b32cb4a148d6abe021fc83c4d423dc28a8de8e089d792469c2c093",
     "version": "1.68.3-alpha"
   },
   "features/structure-new-only.md": {
@@ -1459,16 +1459,20 @@
     "hash": "f66a79a56a022dc7c2fee1a137fe6cb58dc91e8589caf39ff155f23cd6e5f893",
     "version": "1.68.3-alpha"
   },
+  "features/v169-sonar-3.md": {
+    "hash": "7d1020ce2edcd8f967848c83fc2dc6421398e664fdcfafb40afdc9b6f89bdca5",
+    "version": "1.68.3-alpha"
+  },
   "features/vscode-extension.md": {
     "hash": "b7736ac81e1203f3ea228652f4859fa341fae7a16b6ad5991178d93876e94533",
     "version": "1.68.3-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "396779d5f241dc6017b374ba053b02483dcbdb0396f13e11189748035c8d540f",
+    "hash": "d075b9d25326a131ef7778db8a49188d011a0afe5ba535cd10da0085d32e1cc8",
     "version": "1.68.3-alpha"
   },
   "features/weak-tls-version.md": {
-    "hash": "47eabde7f0973a3cd34a3c16f138dcbbc51f8a2cfcae5195e2aac7e237e5ed66",
+    "hash": "e817bb65406ab5e97e6fb22236510f971dd2086af770eac18f8e5485d2c669db",
     "version": "1.68.3-alpha"
   },
   "features/wiki-blocks-authoring.md": {

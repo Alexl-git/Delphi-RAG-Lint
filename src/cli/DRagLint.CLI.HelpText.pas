@@ -263,7 +263,7 @@ begin
   Writeln('                               --project <.dproj|.dpr>: report ONLY on the units that project compiles');
   Writeln('                               (its compile closure + their .dfm siblings). Use it when one folder holds');
   Writeln('                               several projects, or when the DB spans more than the project you are reviewing.');
-  Writeln('                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection (taint-log and the three v167 ids OFF by default; name them with --rule) (store-backed): walk the index''s data_flows');
+  Writeln('                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) (store-backed): walk the index''s data_flows');
   Writeln('                               facts from a catalogued source to a sink; catalogues rules\taint-sources|sinks|propagators.json, extended by the');
   Writeln('                               "taint" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds');
   Writeln('                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.');
@@ -609,7 +609,7 @@ begin
   Writeln('  drag-lint repo write-dfm      --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid / layout items bound to it as linked unchecked changes; every byte outside a change stays, the new text is ' +
     'checked by Delphi''s own reader first, each changed file gets a backup; what cannot be settled is BLOCKED with the reason; the repository is only read; no --apply = dry run; a --select file needs the # plan line of its dry run; a binary DFM is refused; the project setting fieldrepo.bde (full | readonly | none, read per form: --project, else the _D-RAG at or above the form, else at or above the repository) closes BDE datasets and the plan names the policy and its source; exit 1 plan / write failure, a changed plan or a bad fieldrepo.bde value, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67).');
   Writeln('  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; read-only; exit 1 repository missing, 2 usage or unknown table)');
-  Writeln('  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]');
+  Writeln('  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]');
   Writeln('                               size and complexity rows from the index (read-only): a total, then folders, units, classes and');
   Writeln('                               routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out.');
   Writeln('                               fan: routine = distinct callers / callees; class = heirs in the index / declared ancestors;');
@@ -623,6 +623,7 @@ begin
   Writeln('                               --trend compares the last two snapshots: total deltas, and each unit added / removed / changed.');
   Writeln('                               --trend with fewer than two snapshots is refused and says how many the file holds. --save --trend = save, then compare.');
   Writeln('                               --halstead (1.63, opt-in) adds per routine Halstead volume / difficulty / effort and a 0..100 maintainability index (json halstead_*, maintainability(_min); text column mi).');
+  Writeln('                               --duplication (1.69, opt-in) scans the sources of the included units with the duplicate-code engine at its default 150 tokens and adds the duplicated-lines percentage (json member duplication {min_tokens, files_scanned, lines, duplicated_lines, duplicated_percent, duplicated_blocks, duplicated_files}; one text line).');
   Writeln('                               json: schema "metrics/1", db, indexed_at_unix, total{row}, folders[], units[], classes[], routines[] (row = level, name,');
   Writeln('                               parent, kind, file, line, symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,');
   Writeln('                               body_loc_max, lines, comment_lines, params, fan_in, fan_out; null fan = not measured),');
@@ -1231,7 +1232,7 @@ begin
     Writeln('                               --project <.dproj|.dpr>: report ONLY on the units that project compiles');
     Writeln('                               (its compile closure + their .dfm siblings). Use it when one folder holds');
     Writeln('                               several projects, or when the DB spans more than the project you are reviewing.');
-    Writeln('                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection (taint-log and the three v167 ids OFF by default; name them with --rule) (store-backed): walk the index''s data_flows');
+    Writeln('                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) (store-backed): walk the index''s data_flows');
     Writeln('                               facts from a catalogued source to a sink; catalogues rules\taint-sources|sinks|propagators.json, extended by the');
     Writeln('                               "taint" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds');
     Writeln('                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.');
@@ -1951,7 +1952,7 @@ begin
   end;
   if pVerb = 'metrics' then
   begin
-    Writeln('  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]');
+    Writeln('  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]');
     Writeln('                               size and complexity rows from the index (read-only): a total, then folders, units, classes and');
     Writeln('                               routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out.');
     Writeln('                               fan: routine = distinct callers / callees; class = heirs in the index / declared ancestors;');
@@ -1965,6 +1966,7 @@ begin
     Writeln('                               --trend compares the last two snapshots: total deltas, and each unit added / removed / changed.');
     Writeln('                               --trend with fewer than two snapshots is refused and says how many the file holds. --save --trend = save, then compare.');
     Writeln('                               --halstead (1.63, opt-in) adds per routine Halstead volume / difficulty / effort and a 0..100 maintainability index (json halstead_*, maintainability(_min); text column mi).');
+    Writeln('                               --duplication (1.69, opt-in) scans the sources of the included units with the duplicate-code engine at its default 150 tokens and adds the duplicated-lines percentage (json member duplication {min_tokens, files_scanned, lines, duplicated_lines, duplicated_percent, duplicated_blocks, duplicated_files}; one text line).');
     Writeln('                               json: schema "metrics/1", db, indexed_at_unix, total{row}, folders[], units[], classes[], routines[] (row = level, name,');
     Writeln('                               parent, kind, file, line, symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,');
     Writeln('                               body_loc_max, lines, comment_lines, params, fan_in, fan_out; null fan = not measured),');
