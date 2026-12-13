@@ -110,14 +110,15 @@ begin
     var Unp: string:= Fx.P('reach-unproved.csv');
     var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Dir, '--db', Db]);
     FRec.Add('index forms-reach exits 0', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
-    { --root: the .dpr auto-creates TfrmMain then TfrmAuto; root auto-detection takes the LAST form CreateForm
-      (a bootstrap-procedure heuristic), the VCL main form is the first -- outside this lane, so the root is named. }
-    var Fc: TDLProcResult:= TT3.Go(Fx, ['forms-csv', '--project', Dir + '\FormsReach.dproj', '--db', Db, '--output', Out, '--unproved', Unp, '--root', 'TfrmMain']);
+    { No --root: the .dpr auto-creates TfrmMain then TfrmAuto; the VCL main form is the FIRST form CreateForm of the main block. }
+    var Fc: TDLProcResult:= TT3.Go(Fx, ['forms-csv', '--project', Dir + '\FormsReach.dproj', '--db', Db, '--output', Out, '--unproved', Unp]);
     FRec.Add('forms-csv --unproved exits 0', Fc.ExitCode = 0, 'exit=' + IntToStr(Fc.ExitCode) + ' ' + Fc.StdErr);
     var Csv: TT7Csv:= TT7Csv.Create(TextOf(Out));
     try
       FRec.Add('header keeps the 14 columns and appends the 3 proof columns', Csv.Header = OLD_HEADER + NEW_COLS, Csv.Header);
       FRec.Add('footer stays in the Notes column', TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v\d+ \|'), Csv.Footer);
+      FRec.Add('root auto-detected as the first CreateForm (frmMain is the main form)', Csv.CellIs('frmMain', 'How to open', 'Main form (opens at startup)'), '[' + Csv.Got('frmMain', 'How to open') + ']');
+      FRec.Add('frmAuto is reached from frmMain, not taken as the root', Csv.CellIs('frmAuto', 'How to open', 'Open Auto'), '[' + Csv.Got('frmAuto', 'How to open') + ']');
       FRec.Add('5 data rows', Csv.RowCount = FORMS_REACH, 'got ' + IntToStr(Csv.RowCount));
       CheckProved(FRec, Csv, 'frmMain', ['Application.CreateForm(TfrmMain', 'FormsReach.dpr:']);
       CheckProved(FRec, Csv, 'frmDirect', ['TfrmMain.btnDirectClick', 'FR.Main.pas:']);
@@ -181,6 +182,8 @@ initialization
     'forms-csv --unproved exits 0',
     'header keeps the 14 columns and appends the 3 proof columns',
     'footer stays in the Notes column',
+    'root auto-detected as the first CreateForm (frmMain is the main form)',
+    'frmAuto is reached from frmMain, not taken as the root',
     '5 data rows',
     'frmMain is PROVED', 'frmMain proved path names its evidence', 'frmMain has no unproved reason',
     'frmDirect is PROVED', 'frmDirect proved path names its evidence', 'frmDirect has no unproved reason',

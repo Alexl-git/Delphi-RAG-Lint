@@ -14,7 +14,7 @@ drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [-
 project's index database (repeat `--db` to add an index that holds launch
 code living outside the project, e.g. COMMON); `--output` sets the output CSV
 path (without it the CSV goes to stdout); `--root` sets the root form to start
-from (default: the last form the `.dpr` creates before `Application.Run`). `--unproved` (1.69) writes the UNPROVED list -- `Form,Unit,Unproved reason,Evidence`, one row per form whose launch is not proved -- and stderr always ends with `forms-csv: launch proof: N proved, M unproved`.
+from (default: the first form the `.dpr`'s main block creates with `Application.CreateForm` before `Application.Run` -- the VCL main form; before 1.69 it was the last). `--unproved` (1.69) writes the UNPROVED list -- `Form,Unit,Unproved reason,Evidence`, one row per form whose launch is not proved -- and stderr always ends with `forms-csv: launch proof: N proved, M unproved`.
 
 ## Reaching it in the IDE
 drag-lint > Reports > Forms for testers (CSV)... (it was a stand-alone item on the drag-lint menu before 2026-10-05)

@@ -1629,12 +1629,16 @@ begin
   end; // try
 end; // function
 
-/// <summary>Determines the root form class from the sibling .dpr: scans lines
-/// in order, remembers the last Application.CreateForm(Tclass) whose class is a
-/// form node, and stops at the first line containing Application.Run. Returns
-/// the last remembered form-node class, which for a typical .dpr like
-/// "CreateForm(TdmStyles,...); CreateForm(TfrmMAIN,...); Application.Run;"
-/// yields TfrmMAIN and ignores bootstrap procedures that precede the main block.
+/// <summary>Determines the root form class from the sibling .dpr the way the VCL
+/// does: TApplication.CreateForm makes the FIRST form it creates the main form.
+/// Scans lines in order up to the first line containing Application.Run and
+/// returns the first Application.CreateForm(Tclass) whose class is a form node
+/// (a data module is not one) inside the block that runs it: a column-0 'begin',
+/// 'procedure' or 'function' line starts a new block and forgets what an earlier
+/// one created, so a bootstrap procedure above the main block never wins.
+/// "CreateForm(TdmStyles,...); CreateForm(TfrmMAIN,...); CreateForm(TfrmAux,...); Application.Run;"
+/// yields TfrmMAIN (FORMS-REACH-1 1.69; it was the LAST form before).
+/// Application.MainFormOnTaskbar does not change which form is the main form.
 /// Fallback when no match: the form node with the highest out-degree in AEdges
 /// (the navigation hub).</summary>
 /// <param name="AProjectFile">Path to the .dproj; .dpr is derived from it.</param>
@@ -1667,6 +1671,8 @@ begin
   Best:= '';
   for L in Lines do
   begin
+    // A new top-level block: what an earlier routine created is not the main form.
+    if TRegEx.IsMatch(L, '^(begin|procedure|function)\b', [roIgnoreCase]) then Best:= '';
     // Determine scan limit: if this line also contains Application.Run, only
     // consider CreateForm calls that appear BEFORE the Application.Run position.
     var RunPos:= Pos('Application.Run', L);
@@ -1689,7 +1695,7 @@ begin
       var TokenEnd:= FragEnd;
       while (TokenEnd <= Length(Frag)) and CharInSet(Frag[TokenEnd], ['A'..'Z','a'..'z','0'..'9','_']) do Inc(TokenEnd);
       Cls:= Copy(Frag, FragEnd, TokenEnd - FragEnd);
-      if AClassToNode.ContainsKey(Cls) then Best:= Cls; // remember last form-node CreateForm before Run
+      if (Best = '') and AClassToNode.ContainsKey(Cls) then Best:= Cls; // the FIRST form-node CreateForm of the block is the main form
     end; // while
     // After scanning CreateForms on this line: if it contains Application.Run, stop.
     if IsRunLine then
