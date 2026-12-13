@@ -1,4 +1,4 @@
-unit DLT.Area.Idx169;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-11 EXT169-CFG: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.Idx169;
 
 /// <summary>Area manifest "idx169": tests of the 1.69 lane EXT169-CFG (index --all vs index
 /// --project fingerprint agreement on .dpr-root sections; --no-user-defaults engine isolation).</summary>

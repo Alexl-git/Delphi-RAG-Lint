@@ -153,10 +153,8 @@ class function TT3.Go(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boole
 begin
   var Cwd: string:= (if pFx.Cwd = '' then pFx.Work else pFx.Cwd);
   var Which: string:= (if pHermetic then HermeticExe else Exe);
-  if MatchText(pFx.Tag, SPAWN_TAGS) then
-    Result:= TDLProcess.Run(Which, pArgs, Cwd, pTimeoutMs)
-  else
-    Result:= TDLEngineHost.Go(Which, pArgs, Cwd, pTimeoutMs);
+  Result:= if MatchText(pFx.Tag, SPAWN_TAGS) then TDLProcess.Run(Which, pArgs, Cwd, pTimeoutMs)
+           else TDLEngineHost.Go(Which, pArgs, Cwd, pTimeoutMs);
 end;
 
 class function TT3.Profiled(pFx: TC4Fx; const pArgs: array of string): string;

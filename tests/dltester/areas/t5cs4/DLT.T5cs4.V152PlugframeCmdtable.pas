@@ -70,6 +70,8 @@ const
   MENU_LINE = '\bAddWrappedItem\(|\bAddSeparator\(|\bAddSectionHeader\(|\.Caption\s*:=';
   HOOK_FACTORY_LINE = 'Result:= AddWrappedItem(AParent, ACaption, AClick);';
   PROGRESS_FORM_LINE = 'Form.Caption:= ''drag-lint Call Graph'';';
+  { 1.69 SHOW-GRAPH: the 6 Show as Graph menu lines (featuregen show-graph), added after the base commit. }
+  SHOW_GRAPH_LINE = '\bSubShowGraph\b|\bInvokeExportGraphAsGraph\b';
 
 procedure Check(pCond: Boolean; const pWhat: string);
 begin
@@ -95,7 +97,7 @@ begin
     if C4Rx(L, MENU_LINE) then
     begin
       var T: string:= L.Trim;
-      if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE)) then
+      if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE) or C4Rx(T, SHOW_GRAPH_LINE)) then
         Continue;
       Result:= Result + [T];
     end;

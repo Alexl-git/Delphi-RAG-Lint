@@ -1325,7 +1325,7 @@ begin
     end
     else if ((A = '--output') or (A = '--out') or (A = '--report')) and (i < ParamCount) then begin Inc(i); Result.Output:= ParamStr(i); end
     else if (A = '--output-dir') and (i < ParamCount) then begin Inc(i); Result.OutputDir:= ParamStr(i); end
-    else if (A = '--render') and (i < ParamCount) then begin Inc(i); Result.RenderDir:= ParamStr(i); end
+    else if (A = '--render') and (i < ParamCount) then begin Inc(i); Result.RenderDir:= ParamStr(i); end  // dl:ok multiple-statements-per-line@01f8 -- REVIEWED 2026-12-12 FIX-INT1: one line per flag, the shape of every other row of this parser table
     else if A = '--include-external' then Result.IncludeExternal:= True
     else if A = '--all-sources'      then Result.AllSources     := True
     // NOTE: --edges is parsed once, near --resolve-uses/--causes (originally

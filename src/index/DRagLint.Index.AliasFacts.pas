@@ -23,7 +23,7 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.Core.Model,  // dl:ok uses-global-census@744f -- TDataFlowRow / TExtFileFacts are the hook contract
+  DRagLint.Core.Model,
   DRagLint.Core.Indexer,
   TreeSitter;
 
@@ -232,7 +232,8 @@ type
   end;
 
   { One routine's walk. }
-  TAliasWalk = class
+  TAliasWalk = class  // dl:ok high-response@18ee -- REVIEWED 2026-12-12 FIX-INT1: one tree walk over every statement / expression shape the G-57 alias facts read; splitting it would pass the walk state between classes without making a shape easier to test (each is covered in DLTester v169alias)
+
   strict private
     FSrc     : TBytes;
     FTypes   : TFileTypes;
@@ -613,7 +614,7 @@ begin
   Result:= ANode;
   while not Result.IsNull do
   begin
-    if Result.NodeType = NT_PARENS then Result:= Result.NamedChild(0)  // dl:ok prefer-case@9ede -- REVIEWED 2026-12-10 EXT169-ALIAS: node types are strings, Delphi has no case over strings
+    if Result.NodeType = NT_PARENS then Result:= Result.NamedChild(0)
     else if Result.NodeType = NT_BINARY then
     begin
       Op:= Result.ChildByField(FLD_OPERATOR);

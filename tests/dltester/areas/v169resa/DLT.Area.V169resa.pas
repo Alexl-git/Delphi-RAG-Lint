@@ -1,4 +1,4 @@
-unit DLT.Area.V169resa;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-11 EXT169-RES-A: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.V169resa;
 
 /// <summary>Area manifest "v169resa": tests of the 1.69 lane EXT169-RES-A (resolver typing items of the
 /// 1.69 re-parse block).</summary>

@@ -24,7 +24,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.NetEncoding,
-  DRagLint.Charts.Tools,
+  DRagLint.Charts.Tools,  // dl:ok uses-global-census@a983 -- REVIEWED 2026-12-12 FIX-INT1: one const (the default dot.exe path) is all a renderer needs of the charts' tool finder; not a travels-together pair
   DRagLint.Charts.Dot;
 
 const

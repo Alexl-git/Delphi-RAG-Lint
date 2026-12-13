@@ -93,7 +93,7 @@ begin
   end;
 end;
 
-procedure TDLV169EngineHostTest.RunSafeVerbInProcess;
+procedure TDLV169EngineHostTest.RunSafeVerbInProcess;  // dl:ok method-could-be-static@5ac0 -- REVIEWED 2026-12-12 FIX-INT1: a DUnitX [Test] method, which the framework calls on the fixture instance
 begin
   var Ip0: Int64:= TDLEngine.InProcCount;
   var Sp0: Int64:= TDLProcess.SpawnCount;
@@ -168,12 +168,12 @@ begin
   TDLEngine.SetEngineHome(TPath.Combine(Home, 'drag-lint.exe'));
   var R: TDLRunResult;
   try
-    R:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));
+    R:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));  // dl:ok hardcoded-absolute-path@9777 -- REVIEWED 2026-12-12 FIX-INT1: a project that must NOT exist; the test reads only where the config came from
   finally
     TDLEngine.SetEngineHome('');
   end;
   Assert.IsTrue(R.Both.ToLower.Contains(Cfg.ToLower), 'in-process CLI read the config beside the engine exe: ' + R.Both);
-  var Back: TDLRunResult:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));
+  var Back: TDLRunResult:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));  // dl:ok hardcoded-absolute-path@3461 -- REVIEWED 2026-12-12 FIX-INT1: a project that must NOT exist; the test reads only where the config came from
   Assert.IsFalse(Back.Both.ToLower.Contains(Cfg.ToLower), 'engine home restored after the call');
 end;
 initialization

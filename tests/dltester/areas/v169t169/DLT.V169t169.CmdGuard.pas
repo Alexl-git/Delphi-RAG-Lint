@@ -96,7 +96,7 @@ begin
     var Lines: TArray<string>:= TFile.ReadAllLines(Unit1);
     var Grd: TArray<Integer>:= MarkerLines(Lines, '//\s*GUARDED');
     var Ung: TArray<Integer>:= MarkerLines(Lines, '//\s*UNGUARDED');
-    FRec.Add(Ids[1], (Length(Grd) = 3) and (Length(Ung) = 2), Format('grd=%d ung=%d', [Length(Grd), Length(Ung)]));
+    FRec.Add(Ids[1], (Length(Grd) = 3) and (Length(Ung) = 2), Format('grd=%d ung=%d', [Length(Grd), Length(Ung)]));  // dl:ok magic-literal@d19b -- REVIEWED 2026-12-12 FIX-INT1: the fixture's planted marker counts, ported verbatim from the runner check
     var K: Integer:= 2;
     for var N: Integer in Grd do
     begin

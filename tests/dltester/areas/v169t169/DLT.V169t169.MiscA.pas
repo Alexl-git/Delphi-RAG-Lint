@@ -87,7 +87,7 @@ begin
   for var I: Integer:= 0 to High(Lines) do
     if TRegEx.IsMatch(Lines[I], pRe, [roIgnoreCase]) then
       Exit(I + 1);
-  raise Exception.CreateFmt('no line matches %s in %s', [pRe, pPath]);
+  raise Exception.CreateFmt('no line matches %s in %s', [pRe, pPath]);  // dl:ok raise-bare-exception@07bb -- REVIEWED 2026-12-12 FIX-INT1: a broken fixture aborts the test; DUnitX reports any exception the same way, nobody catches it
 end;
 
 /// <summary>Copies one fixture text into the scratch folder (LF to CRLF as the runner's WriteAscii does).</summary>
@@ -174,7 +174,7 @@ begin
     var TesPas: string:= Fx.P('tes\UTes.pas');
     var D: string:= Run(Fx, ['lint', TesPas, '--db', Fx.P('out\tes.sqlite'), '--library-db', 'none', '--rule', 'try-except-swallowed']);
     var Ld: array[1..6] of Integer;
-    for var K: Integer:= 1 to 6 do
+    for var K: Integer:= 1 to 6 do  // dl:ok magic-literal@fd34 -- REVIEWED 2026-12-12 FIX-INT1: the fixture's six planted // D1..D6 sites, the bound of Ld above
       Ld[K]:= LineOf(TesPas, '// D' + K.ToString + '\b');
     Inc(Ld[4]);
     Inc(Ld[5]);
