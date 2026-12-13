@@ -413,6 +413,7 @@ uses
   DRagLint.Charts.Q.Risk in '..\charts\DRagLint.Charts.Q.Risk.pas', { v156 G51 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',
   DRagLint.CLI.HappensBefore in 'DRagLint.CLI.HappensBefore.pas',
+  DRagLint.CLI.MapReport in 'DRagLint.CLI.MapReport.pas',
   DRagLint.CLI.ChangedSince in 'DRagLint.CLI.ChangedSince.pas',
   DRagLint.Fix.V152.XCONST in '..\lint\fixers\DRagLint.Fix.V152.XCONST.pas',
   DRagLint.Fix.V152.PTW in '..\lint\fixers\DRagLint.Fix.V152.PTW.pas',

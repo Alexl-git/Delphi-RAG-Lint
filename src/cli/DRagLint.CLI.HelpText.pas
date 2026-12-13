@@ -775,6 +775,12 @@ begin
   Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
   Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
   Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
+  Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
+  Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
+  Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
+  Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
+  Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
+  Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
   Writeln('       see wiki page: bookmarks');
   Writeln('  drag-lint bookmarks-restore --from <sidecar.json> [--apply] [--json|--format json] (puts the anchors a bookmarks-strip removed back, byte-identical when the file is unchanged; a file with an anchor it cannot place is left untouched; dry run without --apply; exit 4 = some unplaced)');
@@ -2120,6 +2126,16 @@ begin
     Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
     Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
     Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'map-report' then
+  begin
+    Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
+    Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
+    Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
+    Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
+    Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
+    Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
     Exit;
   end;
   Result := False;

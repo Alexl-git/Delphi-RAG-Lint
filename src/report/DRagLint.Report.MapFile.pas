@@ -1,6 +1,6 @@
 unit DRagLint.Report.MapFile;
 
-{ drag-lint 1.56 -- lane SBOM-2: the linker .map reader behind `sbom --map`.
+{ drag-lint 1.56 -- lane SBOM-2: the linker .map reader behind `sbom --map`; 1.69 MAPREPORT (G-49b) adds the per-unit size\n  (ReadLinkerMapSizes) that the `map-report` verb prints.
   Reads the "Detailed map of segments" section of a Delphi linker map (DCC_MapFile=3, dcc -GD): one line per
   unit and segment,
 
@@ -19,6 +19,30 @@ const
   /// <summary>The heading of the section this reader needs; a map without it is refused.</summary>
   MAP_DETAIL_HEADING = 'Detailed map of segments';
 
+type
+  /// <summary>One linked unit of a detailed linker map: its name, the bytes its segments occupy and how many
+  /// segments of non-zero length it has.</summary>
+  TMapUnitSize = record
+    /// <summary>The unit name, as the map spells it (first spelling seen).</summary>
+    UnitName: string;
+    /// <summary>The sum of the lengths of all this unit's segments (code, icode, data, bss, tls).</summary>
+    Bytes: Int64;
+    /// <summary>How many segment lines of non-zero length the unit has.</summary>
+    Segments: Integer;
+  end;
+
+  /// <summary>The units of one detailed linker map, in the order the map first names them.</summary>
+  TMapUnitSizes = TArray<TMapUnitSize>;
+
+/// <summary>Reads the linked units of a detailed linker map with their size.</summary>
+/// <param name="pPath">The .map file. Read-only; the file is decoded as ANSI.</param>
+/// <param name="pSizes">Receives one row per linked unit (names compared without case), in map order.
+/// Empty on failure.</param>
+/// <param name="pError">Empty on success; else why the map cannot be used (same texts as ReadLinkerMap).</param>
+/// <returns>True when the map has a detailed section that names at least one linked unit.</returns>
+/// <remarks>Pure: one file in, one list out. A segment of length zero adds neither bytes nor a segment count; a
+/// unit with only such segments is not listed.</remarks>
+function ReadLinkerMapSizes(const pPath: string; out pSizes: TMapUnitSizes; out pError: string): Boolean;
 /// <summary>Reads the units a detailed linker map links.</summary>
 /// <param name="pPath">The .map file. Read-only; any bytes are accepted (the file is decoded as ANSI).</param>
 /// <param name="pUnits">Receives the linked unit names, one per line, no duplicates, compared without case.
@@ -43,7 +67,7 @@ function ReadLinkerMap(const pPath: string; const pUnits: TStrings; out pError: 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils;
+  System.SysUtils, System.IOUtils, System.Generics.Collections, System.Generics.Defaults;
 
 const
   CUnitToken = 'M=';
@@ -70,15 +94,17 @@ begin
       Exit(LToken.Substring(Length(CUnitToken)));
 end;
 
-function ReadLinkerMap(const pPath: string; const pUnits: TStrings; out pError: string): Boolean;
+function ReadLinkerMapSizes(const pPath: string; out pSizes: TMapUnitSizes; out pError: string): Boolean;
 var
   LLines: TArray<string>;
   LLine, LUnit: string;
   LLength: Int64;
   LInDetail: Boolean;
+  LIndex: TDictionary<string, Integer>;
+  LAt: Integer;
 begin
   pError:= '';
-  pUnits.Clear;
+  pSizes:= nil;
   if not FileExists(pPath) then
   begin
     pError:= 'map file not found: ' + pPath;
@@ -86,25 +112,50 @@ begin
   end;
   LLines:= TFile.ReadAllLines(pPath, TEncoding.ANSI);
   LInDetail:= False;
-  for LLine in LLines do
-  begin
-    if not LInDetail then
+  LIndex:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+  try
+    for LLine in LLines do
     begin
-      LInDetail:= LLine.Trim = MAP_DETAIL_HEADING;
-      Continue;
+      if not LInDetail then
+      begin
+        LInDetail:= LLine.Trim = MAP_DETAIL_HEADING;
+        Continue;
+      end;
+      if LLine.Contains(CPublicsMarker) or LLine.StartsWith(CLineNumbersMarker) then
+        Break;
+      LUnit:= UnitOfSegmentLine(LLine, LLength);
+      if (LUnit = '') or (LLength <= 0) then
+        Continue;
+      if not LIndex.TryGetValue(LUnit, LAt) then
+      begin
+        LAt:= Length(pSizes);  // dl:ok index-possibly-out-of-range@4045 -- LAt is the dictionary value or Length(pSizes) before the SetLength that adds the row, so it always indexes a row ReadLinkerMapSizes itself created
+        SetLength(pSizes, LAt + 1);
+        pSizes[LAt]:= Default(TMapUnitSize);
+        pSizes[LAt].UnitName:= LUnit;
+        LIndex.Add(LUnit, LAt);
+      end;
+      Inc(pSizes[LAt].Bytes, LLength);
+      Inc(pSizes[LAt].Segments);
     end;
-    if LLine.Contains(CPublicsMarker) or LLine.StartsWith(CLineNumbersMarker) then
-      Break;
-    LUnit:= UnitOfSegmentLine(LLine, LLength);
-    if (LUnit <> '') and (LLength > 0) and (pUnits.IndexOf(LUnit) < 0) then
-      pUnits.Add(LUnit);
+  finally
+    LIndex.Free;
   end;
   if not LInDetail then
     pError:= pPath + ' is not a detailed linker map: it has no "' + MAP_DETAIL_HEADING +
       '" section (link with DCC_MapFile=3 / dcc -GD)'
-  else if pUnits.Count = 0 then
+  else if Length(pSizes) = 0 then
     pError:= pPath + ' names no linked unit in its "' + MAP_DETAIL_HEADING + '" section';
   Result:= pError = '';
 end;
 
+function ReadLinkerMap(const pPath: string; const pUnits: TStrings; out pError: string): Boolean;
+var
+  LSizes: TMapUnitSizes;
+  LRow: TMapUnitSize;
+begin
+  pUnits.Clear;
+  Result:= ReadLinkerMapSizes(pPath, LSizes, pError);
+  for LRow in LSizes do
+    pUnits.Add(LRow.UnitName);
+end;
 end.

@@ -585,6 +585,7 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Risk.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
+        <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.ChangedSince.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.XCONST.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.PTW.pas"/>

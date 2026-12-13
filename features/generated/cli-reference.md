@@ -1608,6 +1608,22 @@ drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed l
 
 Described in [manifest where / migrate (installed layout v2)](../../docs/wiki/installed-layout-v2.md).
 
+### map-report
+
+Lists the units a Delphi linker map links, biggest first, with bytes, share of the image and segment count.
+
+```text
+drag-lint map-report --map <file.map> [--top N] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--map` | `<file.map>` |  |  |
+| `--top` | `N` |  |  |
+| `--json` |  |  |  |
+
+Described in [map-report](../../docs/wiki/map-report.md).
+
 ### mcp-config
 
 Adds drag-lint serve to Claude Code, VS Code and Cursor MCP config: merged, backed up, idempotent, removable.
