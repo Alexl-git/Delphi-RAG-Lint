@@ -1,0 +1,7 @@
+{
+  "id": "cleartext-protocol",
+  "severity": "warning",
+  "category": "security",
+  "message": "Clear-text protocol (CWE-319) -- FTP and Telnet send credentials and data unencrypted; use SFTP / FTPS (TIdFTP with UseTLS) or SSH.",
+  "warn_capture": "warn"
+}

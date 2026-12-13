@@ -1,0 +1,7 @@
+{
+  "id": "process-bare-exe-name",
+  "severity": "warning",
+  "category": "security",
+  "message": "Process started by a bare executable name (CWE-426) -- the PATH and the current directory are searched, so a planted program can run instead; pass a full path.",
+  "warn_capture": "warn"
+}
