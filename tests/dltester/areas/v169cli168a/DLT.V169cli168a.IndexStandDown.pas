@@ -57,7 +57,7 @@ const
   REPLY_TIMEOUT_MS = 8000;           { a hung reply fails the request well before the run's own timeout }
   ANSWER_LIMIT_MS = 2000;            { the brief's bound for both answers }
   STAND_DOWN_ARG = #9'2000';          { shutdown's graceful deadline, ms }
-  INTO_FACTS_MS = 20000;              { pipe seen -> parse (~7 s) is over, facts (~39 s) runs }
+  INTO_FACTS_MS = 11000;              { pipe seen -> parse (~7 s) is over, facts (~15 s since PERF-DATAFLOW's reverse-postorder solver, was ~39 s) runs }
   SENDER_GIVE_UP_MS = 240000;
   SPAWN_TIMEOUT_MS = 300000;
   BURST_THREADS = 2;
