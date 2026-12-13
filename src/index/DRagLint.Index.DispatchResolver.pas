@@ -61,6 +61,10 @@ type
     ParamId   : Int64;
     ClassId   : Int64;
     Confidence: string;
+    { 1.69 CLASSREF-LIB: the names, for a class or a callee parameter that lives in a LIBRARY store
+      (its id is then 0 and the row is stored by name). '' = take the name of the id from symbols. }
+    ClassQName: string;
+    ParamQName: string;
   end;
 
   /// <summary>Rows written and every decline, by reason, for the ResolveLog line.</summary>

@@ -24,6 +24,9 @@ uses
     DRagLint.Index.CallResolver's own interface uses only Core.Model and
     Core.Interfaces and never reaches back here. }
   , DRagLint.Index.CallResolver
+  { 1.69 CLASSREF-LIB: PROMOTED from the implementation uses -- WriteClassRefArgs takes TClassRefArg.
+    Cycle-free: DispatchResolver's interface uses only Core.Interfaces. }
+  , DRagLint.Index.DispatchResolver
   ;
 
 type
@@ -262,7 +265,12 @@ type
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
-      FHasDfmPasSymbol       : Integer      ; { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
+      FHasFormFileId         : Integer      ; { 1.69 EXT169-STORE2 FWREC-3: -1 unprobed, 0 absent, 1 present -- see HasFormFileId }
+      FHasInactiveIncludes   : Integer      ; { 1.69 EXT169-STORE2 COND-SEL-INACT: -1 unprobed, 0 absent, 1 present -- see HasInactiveIncludes }
+      FProjectScoped         : Boolean      ; { 1.69 EXT169-STORE2 FWREC-2: see ProjectScoped }
+      FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
+      FHasDfmPasSymbol       : Integer      ;
+      FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
@@ -4132,6 +4140,11 @@ type
       /// probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: LinkDfmObjects then does nothing.</returns>
       function HasDfmPasSymbol: Boolean;
+      /// <summary>1.69 CLASSREF-LIB: True when classref_args has class_qname (the 1.69 shape);
+      /// probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has migrated: WriteClassRefArgs then writes the
+      /// old shape.</returns>
+      function HasClassRefQName: Boolean;
       /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): rewrites dfm_objects.pas_symbol_id for the whole
       /// table -- the root object (depth 0) to the class named by its class_name (the one in the
       /// .dfm's sibling .pas first, then the lowest id), every other object to the field of the same
@@ -4141,6 +4154,33 @@ type
       /// one transaction; names compare case-insensitively. Project symbols only (a library form
       /// class gives NULL).</remarks>
       procedure LinkDfmObjects;
+      /// <summary>1.69 EXT169-STORE2 (FWREC-3): True when files has form_file_id; probed once,
+      /// forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: LinkFormFiles then does nothing.</returns>
+      function HasFormFileId: Boolean;
+      /// <summary>1.69 EXT169-STORE2 (COND-SEL-INACT): True when file_includes_inactive exists; probed
+      /// once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: PutInactiveIncludes then writes nothing.</returns>
+      function HasInactiveIncludes: Boolean;
+      /// <summary>1.69 EXT169-STORE2 (FWREC-3): rewrites files.form_file_id for the whole table --
+      /// every .pas row to the files row of its form file (same directory and base name, the .dfm
+      /// first, else the .fmx), every other row to NULL.</summary>
+      /// <remarks>Called at the end of ResolveDispatch. Paths compare case-insensitively; only rows
+      /// whose value changes are written, in one transaction. A form file is paired whether or not it
+      /// parsed (a binary .dfm has a files row too); one the index does not hold gives NULL.
+      /// FWREC-2: also rewrites files.framework -- a .dfm / .fmx row and a unit paired with one: 'VCL' /
+      /// 'FMX'; else, in a PROJECT index (ProjectScoped, or meta scan_type = project) whose project_settings name ONE
+      /// FrameworkType of VCL / FMX, a .pas / .dpr / .dpk / .inc row takes that value; else NULL. Never
+      /// inferred from uses clauses.</remarks>
+      /// <summary>1.69 EXT169-STORE2 (FWREC-2): True when files has framework; probed once,
+      /// forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: LinkFormFiles then does nothing.</returns>
+      function HasFileFramework: Boolean;
+      /// <summary>1.69 EXT169-STORE2 (FWREC-2): True when THIS run indexes a project scope (set by the
+      /// index command before the scan); LinkFormFiles then applies the project framework fallback even
+      /// before the scan_type meta stamp of a first project index lands. False = read the stamp.</summary>
+      property ProjectScoped: Boolean read FProjectScoped write FProjectScoped;
+      procedure LinkFormFiles;
       /// <summary>1.56: REPLACES the file's rows of symbol_extras, ds_field_accesses, loop_facts and
       /// call_literal_args with AFacts, inside the open file transaction; 1.63: also string_exprs,
       /// member_string_writes and call_arg_counts; 1.69: also alias_slots, alias_events and the depth-0
@@ -4836,6 +4876,10 @@ type
       /// </remarks>
       procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
         const AProfileDigest, AActiveFp: string);
+      /// <summary>1.69 COND-SEL-INACT: implements ISymbolStore.PutInactiveIncludes.</summary>
+      /// <param name="AToken">The open file transaction of the host.</param>
+      /// <param name="APaths">The host's inactive (scanned-only) include paths, first-seen order.</param>
+      procedure PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
       /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileConditionals.</summary>
       /// <param name="AFileId">files.id of the file.</param>
       /// <returns>The header rows ordered by symbol; empty when none or not recorded.</returns>
@@ -5160,6 +5204,25 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncludeTopLevelSymbols: TArray<TSymbol>;
+      /// <summary>1.69 INC-QNAME: implements ISymbolStore.GetIncludeHostUnit.</summary>
+      /// <param name="AHostPath">The host file.</param>
+      /// <param name="AIncPath">The include file (full path).</param>
+      /// <param name="AUnitId">Out: the host's root symbol id.</param>
+      /// <param name="AUnitName">Out: its qualified name.</param>
+      /// <param name="ASection">Out: the host section of the directive.</param>
+      /// <returns>True when the host has a root symbol and a depth-0 code site of the include.</returns>
+      function GetIncludeHostUnit(const AHostPath, AIncPath: string; out AUnitId: Int64;
+        out AUnitName, ASection: string): Boolean;
+      /// <summary>1.69 INC-QNAME: implements ISymbolStore.PairIncludeImplHalf.</summary>
+      /// <param name="AHostUnitId">The host's unit symbol id.</param>
+      /// <param name="AImplFileId">The include holding the body.</param>
+      /// <param name="AQualifiedName">The routine's qualified name.</param>
+      /// <param name="AKind">The routine's kind text.</param>
+      /// <param name="AImplStart">First body line.</param>
+      /// <param name="AImplEnd">Last body line.</param>
+      /// <returns>The paired declaration's id, or 0.</returns>
+      function PairIncludeImplHalf(AHostUnitId, AImplFileId: Int64; const AQualifiedName, AKind: string;
+        AImplStart, AImplEnd: Integer): Int64;
       /// <summary>data_flows rows whose destination is at (AFileId, ALine, ACol).</summary>
       /// <param name="AFileId">files.id.</param>
       /// <param name="ALine">dst_line.</param>
@@ -5965,6 +6028,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveDispatch(const AExtraStores: TArray<ISymbolStore>);
+      /// <summary>Inserts classref_args rows: ResolveDispatch's writer, after it cleared the table.</summary>
+      /// <param name="AArgs">The rows. ClassId / ParamId 0 = the class / parameter lives in a library
+      /// store: the row is stored by ClassQName / ParamQName with a NULL id. A name left '' is taken
+      /// from symbols by the id (1.69 CLASSREF-LIB: every row carries class_qname).</param>
+      /// <remarks>The caller owns the transaction. A row with neither ClassId nor ClassQName is
+      /// skipped. On a DB whose classref_args predates the names (Migrate not run), rows without
+      /// both ids are skipped and the names are not written.</remarks>
+      procedure WriteClassRefArgs(const AArgs: TArray<TClassRefArg>);
       /// <summary>True when this database has the dispatch_edges / classref_args
       /// tables (created by Migrate since 2026-10-26). Readers answer as before
       /// without them.</summary>
@@ -7084,10 +7155,10 @@ uses
     ResolveCallTargets) moved to the INTERFACE uses on 2026-09-23 -- see the
     note there. Listing it in both sections is a duplicate-uses error. }
   , DRagLint.Core.ForwardStub   { C2.5: FoldForwardStubs -- a forward stub is not a class }
-  , DRagLint.Index.DispatchResolver { 2026-10-26: ResolveDispatch }
   , FireDAC.Stan.Error          { F2: EFDDBEngineException -- ExecAdditiveDDL's one tolerated failure }
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: BeatStep / BeatProgress from the resolve pass }
   , DRagLint.Preprocess { 1.52.3 INCRPP-LIMITS: PPResolveInclude re-asks a near-search include rule }
+  , DRagLint.Index.LibraryOracle { 1.69 E4W: EXTERNAL_KIND_VALUE -- a library write keeps only a value target }
   ;
 
 var
@@ -7228,6 +7299,10 @@ begin
   FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
   FHasDfmPasSymbol    := -1;
+  FHasFormFileId      := -1;
+  FHasInactiveIncludes:= -1;
+  FHasFileFramework   := -1;
+  FHasClassRefQName   := -1;
   FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
   FHasConceptTables   := -1;
@@ -7651,6 +7726,12 @@ begin
   Result:= FHasV169Alias = 1;
 end;
 
+function TSQLiteSymbolStore.HasClassRefQName: Boolean;
+begin
+  if FHasClassRefQName < 0 then FHasClassRefQName:= if ColumnExists('classref_args', 'class_qname') then 1 else 0;
+  Result:= FHasClassRefQName = 1;
+end;
+
 function TSQLiteSymbolStore.HasDfmPasSymbol: Boolean;
 begin
   if FHasDfmPasSymbol < 0 then FHasDfmPasSymbol:= if ColumnExists('dfm_objects', 'pas_symbol_id') then 1 else 0;
@@ -7683,6 +7764,111 @@ begin
   except
     FConn.Rollback;
     raise;
+  end;
+end;
+
+function TSQLiteSymbolStore.HasFormFileId: Boolean;
+begin
+  if FHasFormFileId < 0 then FHasFormFileId:= if ColumnExists('files', 'form_file_id') then 1 else 0;
+  Result:= FHasFormFileId = 1;
+end;
+
+function TSQLiteSymbolStore.HasFileFramework: Boolean;
+begin
+  if FHasFileFramework < 0 then FHasFileFramework:= if ColumnExists('files', 'framework') then 1 else 0;
+  Result:= FHasFileFramework = 1;
+end;
+
+procedure TSQLiteSymbolStore.LinkFormFiles;
+const
+  FORM_EXTS: array[0..1] of string = ('.dfm', '.fmx'); { the pairing order: a VCL form first }
+  FORM_FWS : array[0..1] of string = ('VCL', 'FMX');   { the framework of each FORM_EXTS entry }
+  { the Delphi sources a project index gives the project's framework when they have no form }
+  PROJECT_FW_EXTS: array[0..3] of string = ('.pas', '.dpr', '.dpk', '.inc');
+  SQL_PROJECT_FW = 'SELECT DISTINCT UPPER(TRIM(value)) FROM project_settings WHERE setting = ''FrameworkType'' ' +
+    'AND UPPER(TRIM(value)) IN (''VCL'', ''FMX'')';
+type
+  TFileRow = record
+    Id  : Int64;
+    Path: string;
+    Form: Int64;  { 0 = NULL }
+    Fw  : string; { '' = NULL }
+  end;
+var
+  Q       : TFDQuery;
+  Rows    : TList<TFileRow>;
+  ByPath  : TDictionary<string, Int64>;
+  Row     : TFileRow;
+  Want    : Int64;
+  WantFw  : string;
+  ProjFw  : string;
+  Ext     : string;
+begin
+  if FReadOnly or not HasFormFileId or not HasFileFramework then Exit;
+  Q:= TFDQuery.Create(nil);
+  Rows:= TList<TFileRow>.Create;
+  ByPath:= TDictionary<string, Int64>.Create;
+  try
+    Q.Connection:= FConn;
+    { FWREC-2: a PROJECT index gives its one framework (VCL / FMX) to the formless Delphi sources;
+      a folder index has no project a file provably belongs to, so no fallback there. }
+    ProjFw:= '';
+    if (FProjectScoped or SameText(GetMetaValue('scan_type'), 'project')) and TableExists('project_settings') then
+    begin
+      Q.Open(SQL_PROJECT_FW);
+      if not Q.Eof then ProjFw:= Q.Fields[0].AsString;
+      Q.Next;
+      if not Q.Eof then ProjFw:= ''; { two frameworks in one project index: no fallback }
+      Q.Close;
+    end;
+    Q.Open('SELECT id, path, COALESCE(form_file_id, 0), COALESCE(framework, '''') FROM files');
+    while not Q.Eof do
+    begin
+      Row.Id  := Q.Fields[0].AsLargeInt;
+      Row.Path:= Q.Fields[1].AsString;
+      Row.Form:= Q.Fields[2].AsLargeInt;
+      Row.Fw  := Q.Fields[3].AsString;
+      Rows.Add(Row);
+      ByPath.AddOrSetValue(LowerCase(Row.Path), Row.Id);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.SQL.Text:= 'UPDATE files SET form_file_id = NULLIF(:f, 0), framework = NULLIF(:w, '''') WHERE id = :id';
+    var PForm: TFDParam:= Q.ParamByName('f');
+    var PFw  : TFDParam:= Q.ParamByName('w');
+    var PId  : TFDParam:= Q.ParamByName('id');
+    FConn.StartTransaction;
+    try
+      for Row in Rows do
+      begin
+        Want:= 0;
+        WantFw:= '';
+        Ext:= ExtractFileExt(Row.Path);
+        var FormIdx: Integer:= IndexText(Ext, FORM_EXTS);
+        if FormIdx >= 0 then WantFw:= FORM_FWS[FormIdx] { a form file: its own kind }
+        else if SameText(Ext, '.pas') then
+          for var I: Integer:= Low(FORM_EXTS) to High(FORM_EXTS) do
+            if ByPath.TryGetValue(LowerCase(ChangeFileExt(Row.Path, FORM_EXTS[I])), Want) then
+            begin
+              WantFw:= FORM_FWS[I];
+              Break;
+            end;
+        if (WantFw = '') and (IndexText(Ext, PROJECT_FW_EXTS) >= 0) then WantFw:= ProjFw;
+        if (Want = Row.Form) and (WantFw = Row.Fw) then Continue;
+        PForm.AsLargeInt:= Want;
+        PFw.AsWideString:= WantFw;
+        PId.AsLargeInt  := Row.Id;
+        Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-12 EXT169-STORE2: one prepared UPDATE per CHANGED row only (a steady re-index writes none); a set-based UPDATE needs a case-insensitive path self-join, O(files^2) without an index on LOWER(path)
+      end;
+      FConn.Commit;
+    except
+      FConn.Rollback;
+      raise;
+    end;
+  finally
+    ByPath.Free;
+    Rows.Free;
+    Q.Free;
   end;
 end;
 
@@ -9059,6 +9245,37 @@ begin
   end;
 end;
 
+function TSQLiteSymbolStore.HasInactiveIncludes: Boolean;
+begin
+  if FHasInactiveIncludes < 0 then FHasInactiveIncludes:= if TableExists('file_includes_inactive') then 1 else 0;
+  Result:= FHasInactiveIncludes = 1;
+end;
+
+procedure TSQLiteSymbolStore.PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
+var
+  Ins: TFDQuery;
+begin
+  if not HasInactiveIncludes then Exit;
+  FConn.ExecSQL('DELETE FROM file_includes_inactive WHERE file_id = ?', [AToken.FileId]);
+  if Length(APaths) = 0 then Exit;
+  Ins:= TFDQuery.Create(nil);
+  try
+    Ins.Connection:= FConn;
+    Ins.SQL.Text:= 'INSERT INTO file_includes_inactive(file_id, ordinal, inc_path) VALUES (:fid, :ord, :p)';
+    var PFid: TFDParam:= Ins.ParamByName('fid');
+    var POrd: TFDParam:= Ins.ParamByName('ord');
+    var PPath: TFDParam:= Ins.ParamByName('p');
+    for var I: Integer:= 0 to High(APaths) do
+    begin
+      PFid.AsLargeInt  := AToken.FileId;
+      POrd.AsInteger   := I;
+      PPath.AsWideString:= APaths[I];
+      Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one INSERT per row inside the open file tx, the store's write pattern (PutCondFacts, PutFileFacts)
+    end;
+  finally
+    Ins.Free;
+  end;
+end;
 function TSQLiteSymbolStore.HasCondFacts: Boolean;
 begin
   if FHasCondFacts < 0 then FHasCondFacts:= if AllTablesExist(V167_COND_FACT_TABLES) then 1 else 0;
@@ -9570,6 +9787,67 @@ begin
   end;
 end;
 
+{ 1.69 INC-QNAME: the host unit of a depth-0 code include. }
+function TSQLiteSymbolStore.GetIncludeHostUnit(const AHostPath, AIncPath: string; out AUnitId: Int64;
+  out AUnitName, ASection: string): Boolean;
+var
+  Q: TFDQuery;
+begin
+  AUnitId  := 0;
+  AUnitName:= '';
+  ASection := '';
+  Result:= False;
+  if (AHostPath = '') or (AIncPath = '') or not HasFileFacts then Exit;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT u.id, u.qualified_name, fi.section FROM files h ' +
+                   'JOIN file_includes fi ON fi.file_id = h.id AND LOWER(fi.inc_path) = LOWER(:i) ' +
+                   '  AND fi.depth = 0 AND fi.in_uses = 0 ' +
+                   'JOIN symbols u ON u.file_id = h.id AND u.parent_id IS NULL ' +
+                   '  AND u.kind IN (''unit'', ''program'', ''package'') ' +
+                   'WHERE LOWER(h.path) = LOWER(:h) ORDER BY fi.ordinal, u.id LIMIT 1';
+    Q.ParamByName('i').AsString:= AIncPath;
+    Q.ParamByName('h').AsString:= AHostPath;
+    Q.Open;
+    if Q.IsEmpty then Exit;
+    AUnitId  := Q.Fields[0].AsLargeInt;
+    AUnitName:= Q.Fields[1].AsString;
+    ASection := Q.Fields[2].AsString;
+    Result:= (AUnitId > 0) and (AUnitName <> '');
+  finally
+    Q.Free;
+  end;
+end;
+
+{ 1.69 INC-QNAME: the interface half of a routine whose body sits in an implementation include
+  receives the body's lines -- one symbol for the pair, as in a single file. }
+function TSQLiteSymbolStore.PairIncludeImplHalf(AHostUnitId, AImplFileId: Int64; const AQualifiedName,
+  AKind: string; AImplStart, AImplEnd: Integer): Int64;
+var
+  Q: TFDQuery;
+begin
+  Result:= 0;
+  if (AHostUnitId <= 0) or (AQualifiedName = '') or (AImplStart <= 0) then Exit;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT id FROM symbols WHERE parent_id = :u AND file_id <> :f AND kind = :k ' +
+                   '  AND section = ''interface'' AND LOWER(qualified_name) = LOWER(:q) LIMIT 2';
+    Q.ParamByName('u').AsLargeInt:= AHostUnitId;
+    Q.ParamByName('f').AsLargeInt:= AImplFileId;
+    Q.ParamByName('k').AsString  := AKind;
+    Q.ParamByName('q').AsString  := AQualifiedName;
+    Q.Open;
+    if Q.RecordCount <> 1 then Exit; { none, or an overload set: no guess }
+    Result:= Q.Fields[0].AsLargeInt;
+  finally
+    Q.Free;
+  end;
+  FConn.ExecSQL('UPDATE symbols SET impl_start_line = :s, impl_end_line = :e WHERE id = :id',
+    [AImplStart, AImplEnd, Result]);
+end;
+
 { 152c RINC: a uses-list fragment = an include whose every site stands in a uses clause. }
 function TSQLiteSymbolStore.IncludeIsUsesFragment(const AIncPath: string): Boolean;
 var
@@ -9867,17 +10145,14 @@ procedure TSQLiteSymbolStore.ResolveDispatch(const AExtraStores: TArray<ISymbolS
 var
   Res: TDispatchResolver;
   QE : TFDQuery;
-  QA : TFDQuery;
   T0 : Int64;
   E  : TDispatchEdge;
-  A  : TClassRefArg;
   C  : TDispatchCounters;
 begin
   if FReadOnly or not HasDispatchEdges then Exit;
   T0 := TStopwatch.GetTimeStamp;
   Res:= TDispatchResolver.Create(Self, FConn, AExtraStores);
   QE := TFDQuery.Create(nil);
-  QA := TFDQuery.Create(nil);
   try
     { ITEM 12: the transaction opens BEFORE Res.Run reads the symbol ids it will write
       (BEGIN IMMEDIATE via ConnectWriter); a second writer re-issuing ids in between made
@@ -9887,8 +10162,6 @@ begin
     Res.Run;
     QE.Connection:= FConn;
     QE.SQL.Text  := 'INSERT INTO dispatch_edges(base_symbol_id, impl_symbol_id, kind, confidence) VALUES (:b, :i, :k, :c)';
-    QA.Connection:= FConn;
-    QA.SQL.Text  := 'INSERT INTO classref_args(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence) VALUES (:r, :a, :p, :k, :c)';
       FConn.ExecSQL('DELETE FROM dispatch_edges');  // dl:ok sql-update-delete-without-where@f993 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       FConn.ExecSQL('DELETE FROM classref_args');  // dl:ok sql-update-delete-without-where@34d7 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       for E in Res.Edges do
@@ -9899,15 +10172,7 @@ begin
         QE.ParamByName('c').AsWideString:= E.Confidence;
         QE.ExecSQL;
       end;
-      for A in Res.Args do
-      begin
-        QA.ParamByName('r').AsLargeInt  := A.RefId;
-        QA.ParamByName('a').AsInteger   := A.ArgIndex;
-        QA.ParamByName('p').AsLargeInt  := A.ParamId;
-        QA.ParamByName('k').AsLargeInt  := A.ClassId;
-        QA.ParamByName('c').AsWideString:= A.Confidence;
-        QA.ExecSQL;
-      end;
+      WriteClassRefArgs(Res.Args.ToArray);
       FConn.Commit;
     except
       FConn.Rollback;
@@ -9917,15 +10182,84 @@ begin
     if TIndexPassHooks.IndirectEdgesRegistered and HasIndirectEdges then
       ReplaceIndirectEdges(TIndexPassHooks.CollectIndirectEdges(Self, AExtraStores));
     LinkDfmObjects; { 1.69 EXT169-STORE DFMOBJ-FIELD: type_ancestors is final here }
+    LinkFormFiles;  { 1.69 EXT169-STORE2 FWREC-3: every file of the run has its files row now }
     C:= Res.Counters;
     ResolveLog(Format('dispatch: overrides=%d implements=%d classref-args=%d delegates=%d declined: no-base=%d external=%d ' +
       'no-impl=%d generic=%d indirect=%d stale=%d unread=%d  [%.1fs]',
       [C.Overrides, C.Implements, C.ClassRefArgs, C.Delegates, C.NoBase, C.External, C.NoImpl, C.Generic, C.Indirect, C.Stale,
        C.Unread, ResolveSecs(T0)]));
   finally
-    QA.Free;
     QE.Free;
     Res.Free;
+  end;
+end;
+
+{ 1.69 CLASSREF-LIB: the contract lives on the declaration. }
+procedure TSQLiteSymbolStore.WriteClassRefArgs(const AArgs: TArray<TClassRefArg>);
+const
+  INS_LEGACY = 'INSERT INTO classref_args(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence) ' +
+               'VALUES (:r, :a, :p, :k, :c)';
+  { A name left '' is the id's qualified name (p2 / k2: the same id, a parameter of its own). }
+  INS_NAMED  = 'INSERT INTO classref_args(ref_id, arg_index, param_symbol_id, class_symbol_id, confidence, ' +
+               'param_qname, class_qname) VALUES (:r, :a, :p, :k, :c, ' +
+               'COALESCE(:pq, (SELECT qualified_name FROM symbols WHERE id = :p2)), ' +
+               'COALESCE(:kq, (SELECT qualified_name FROM symbols WHERE id = :k2)))';
+var
+  QA   : TFDQuery;
+  A    : TClassRefArg;
+  Named: Boolean;
+
+  { A typed parameter, so a NULL (Clear) needs no type FireDAC could infer; nil when the SQL has none. }
+  function Param(const AName: string; AType: TFieldType): TFDParam;
+  begin
+    Result:= QA.Params.FindParam(AName);
+    if Result <> nil then Result.DataType:= AType;
+  end;
+
+  procedure BindId(AParam: TFDParam; AId: Int64);
+  begin
+    if AParam = nil then Exit;
+    if AId > 0 then AParam.AsLargeInt:= AId else AParam.Clear;
+  end;
+
+  procedure BindName(AParam: TFDParam; const AValue: string);
+  begin
+    if AParam = nil then Exit;
+    if AValue <> '' then AParam.AsWideString:= AValue else AParam.Clear;
+  end;
+
+begin
+  Named:= HasClassRefQName;
+  QA   := TFDQuery.Create(nil);
+  try
+    QA.Connection:= FConn;
+    QA.SQL.Text  := if Named then INS_NAMED else INS_LEGACY;
+    var PRef  : TFDParam:= Param('r', ftLargeint);
+    var PArg  : TFDParam:= Param('a', ftInteger);
+    var PConf : TFDParam:= Param('c', ftWideString);
+    var PPar  : TFDParam:= Param('p', ftLargeint);
+    var PCls  : TFDParam:= Param('k', ftLargeint);
+    var PPar2 : TFDParam:= Param('p2', ftLargeint);
+    var PCls2 : TFDParam:= Param('k2', ftLargeint);
+    var PParQ : TFDParam:= Param('pq', ftWideString);
+    var PClsQ : TFDParam:= Param('kq', ftWideString);
+    for A in AArgs do
+    begin
+      if (A.ClassId <= 0) and (A.ClassQName = '') then Continue;
+      if not Named and ((A.ClassId <= 0) or (A.ParamId <= 0)) then Continue;
+      PRef.AsLargeInt  := A.RefId;
+      PArg.AsInteger   := A.ArgIndex;
+      PConf.AsWideString:= A.Confidence;
+      BindId(PPar, A.ParamId);
+      BindId(PCls, A.ClassId);
+      BindId(PPar2, A.ParamId);
+      BindId(PCls2, A.ClassId);
+      BindName(PParQ, A.ParamQName);
+      BindName(PClsQ, A.ClassQName);
+      QA.ExecSQL;  // dl:ok query-in-loop@ea45 -- REVIEWED 2026-12-12 EXT169-STORE2: one prepared INSERT per row, the dispatch_edges / UpsertCallEdge discipline; the rows come from memory, there is no set to INSERT ... SELECT from
+    end;
+  finally
+    QA.Free;
   end;
 end;
 
@@ -10917,13 +11251,23 @@ begin
           '  confidence     TEXT NOT NULL,' +
           '  PRIMARY KEY (base_symbol_id, impl_symbol_id))');
   TryExec('CREATE INDEX IF NOT EXISTS idx_dispatch_edges_impl ON dispatch_edges(impl_symbol_id)');
-  TryExec('CREATE TABLE IF NOT EXISTS classref_args (' +
-          '  ref_id          INTEGER NOT NULL REFERENCES refs(id) ON DELETE CASCADE,' +
-          '  arg_index       INTEGER NOT NULL,' +
-          '  param_symbol_id INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
-          '  class_symbol_id INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +
-          '  confidence      TEXT NOT NULL,' +
-          '  PRIMARY KEY (ref_id, arg_index))');
+  TryExec('CREATE TABLE IF NOT EXISTS classref_args (' + CLASSREF_ARGS_COLUMNS + ')');
+  { 1.69 CLASSREF-LIB: an older classref_args (NOT NULL ids, no names) is rebuilt in place, rows kept,
+    in one transaction; the probe makes it idempotent. The indexes follow. }
+  if not ColumnExists('classref_args', 'class_qname') then
+  begin
+    var OwnTx: Boolean:= not FConn.InTransaction;
+    if OwnTx then FConn.StartTransaction;
+    try
+      for I:= Low(SCHEMA_DDL_V169_CLASSREF_REBUILD) to High(SCHEMA_DDL_V169_CLASSREF_REBUILD) do
+        FConn.ExecSQL(SCHEMA_DDL_V169_CLASSREF_REBUILD[I]);
+      if OwnTx then FConn.Commit;
+    except
+      if OwnTx then FConn.Rollback;
+      raise;
+    end;
+  end;
+  FHasClassRefQName:= -1;
   TryExec('CREATE INDEX IF NOT EXISTS idx_classref_args_class ON classref_args(class_symbol_id)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_classref_args_param ON classref_args(param_symbol_id)');
   { B9 F1 (1.44, lane facts): the static type of a reference, written by ResolveRefTypes.
@@ -11202,6 +11546,13 @@ begin
   { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
   for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
   FHasDfmPasSymbol    := -1;
+  { 1.69 EXT169-STORE2 (FWREC-3): files.form_file_id, probed by HasFormFileId. }
+  for I:= Low(SCHEMA_DDL_V169_FORM) to High(SCHEMA_DDL_V169_FORM) do TryExec(SCHEMA_DDL_V169_FORM[I]);
+  FHasFormFileId      := -1;
+  FHasFileFramework   := -1;
+  { 1.69 EXT169-STORE2 (COND-SEL-INACT): file_includes_inactive, probed by HasInactiveIncludes. }
+  for I:= Low(SCHEMA_DDL_V169_INACT_INC) to High(SCHEMA_DDL_V169_INACT_INC) do TryExec(SCHEMA_DDL_V169_INACT_INC[I]);
+  FHasInactiveIncludes:= -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
@@ -12149,7 +12500,8 @@ const
 // missing or newer than APath's last parse. 1.52.3: also an entry of APath's
 // ancestor-file list (ANCESTOR_FILES_META_KEY, INCR-BASEFIELD), read by the same
 // query, and a near-search rule (UNRESOLVED_NEAR_MARK, INCRPP-LIMITS) whose include
-// the resolver now finds.
+// the resolver now finds. 1.69 COND-SEL-INACT: also an include of APath's
+// file_includes_inactive rows (reached only through an inactive branch).
 function RecordedIncludesChanged(AConn: TFDConnection; const APath: string): Boolean;
 var
   Q: TFDQuery;
@@ -12172,13 +12524,30 @@ begin
     except
       { no schema_meta table (a pre-schema_meta DB): nothing was recorded }
     end;
-    if (not Q.Active) or Q.IsEmpty then Exit;
-    while not Q.Eof do
+    while Q.Active and not Q.Eof do
     begin
       List    := List + FILE_INCLUDES_SEP + Q.Fields[0].AsString;
       ParsedAt:= Q.Fields[1].AsLargeInt;
       Q.Next;
     end;
+    { 1.69 COND-SEL-INACT: an include the host reaches only through an inactive branch -- its
+      directives still feed the host's conditional header (file_conditionals). }
+    Q.Close;
+    Q.SQL.Text:= 'SELECT i.inc_path, f.parsed_at FROM file_includes_inactive i JOIN files f ON f.id = i.file_id ' +
+                 'WHERE f.path = :p OR LOWER(f.path) = LOWER(:p)';
+    Q.ParamByName('p').AsWideString:= NormalizeStoredPath(APath);
+    try
+      Q.Open;
+    except
+      { no file_includes_inactive table (a pre-1.69 DB): nothing was recorded }
+    end;
+    while Q.Active and not Q.Eof do
+    begin
+      List    := List + FILE_INCLUDES_SEP + Q.Fields[0].AsString;
+      ParsedAt:= Q.Fields[1].AsLargeInt;
+      Q.Next;
+    end;
+    if List = '' then Exit;
   finally
     Q.Free;
   end;
@@ -24229,12 +24598,15 @@ const
     that a bare name can reach from ANY file -- a type, a unit-level value or routine, an enum
     value: such a name is the project's, whatever declined it. A member, parameter or local of
     the name counts only where the site can see it, which the resolver decides per site
-    (ORM3 declares a property APPLICATION on four classes; `Application` elsewhere is the VCL's). }
-  LIBREAD_UNIVERSE = 'refs.kind = ''read'' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
+    (ORM3 declares a property APPLICATION on four classes; `Application` elsewhere is the VCL's).
+    1.69 E4W: an unbound `write` too -- the implicit-Self write of a library ancestor member
+    (Tag := 2 in a TForm descendant); a write keeps only a VALUE target (see the loop). }
+  LIBREAD_UNIVERSE = 'refs.kind IN (''read'', ''write'') AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
                      '(SELECT name FROM symbols WHERE name IS NOT NULL AND kind NOT IN (''property'', ''field'', ' +
                      '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component''))';
-  { What this stream wrote on an earlier pass: no other writer puts a target on a `read`. }
-  LIBREAD_WRITTEN  = 'refs.kind = ''read'' AND refs.external_target IS NOT NULL';
+  { What this stream wrote on an earlier pass: no other writer puts a target on a `read` or a `write`
+    (the resolve stream's kinds are calls and member accesses). }
+  LIBREAD_WRITTEN  = 'refs.kind IN (''read'', ''write'') AND refs.external_target IS NOT NULL';
 var
   Suffix : string    ;
   Q      : TFDQuery  ;
@@ -24244,6 +24616,7 @@ var
   XKind  : string    ;
   Seen   : Int64     ;
   FldId  : TField    ;
+  FldKind: TField    ;
   FldFile: TField    ;
   FldName: TField    ;
   FldEncl: TField    ;
@@ -24269,10 +24642,11 @@ begin
     Upd.ParamByName('id').DataType:= ftLargeint;
     Upd.Prepare;
     Q.Connection:= FConn;
-    Q.SQL.Text  := 'SELECT refs.id, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
+    Q.SQL.Text  := 'SELECT refs.id, refs.kind, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
                    'refs.start_line, refs.start_col FROM refs WHERE ' + LIBREAD_UNIVERSE + Suffix;
     BeatStreamOpen(FConn, Q, 'resolve library-reads');
     FldId  := Q.FieldByName('id'                 );
+    FldKind:= Q.FieldByName('kind'               );
     FldFile:= Q.FieldByName('file_id'            );
     FldName:= Q.FieldByName('name_text'          );
     FldEncl:= Q.FieldByName('enclosing_symbol_id');
@@ -24283,12 +24657,15 @@ begin
       Ref          := Default(TReference);
       Ref.Id       := FldId  .AsLargeInt;
       Ref.FileId   := FldFile.AsLargeInt;
-      Ref.Kind     := 'read';
+      Ref.Kind     := FldKind.AsString;
       Ref.NameText := FldName.AsString;
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
       Target:= AResolver.ResolveLibraryRead(Ref, XKind);
+      { a write stores into a variable, field or property: a routine target (a call, a proc value)
+        is not what the site does }
+      if (Ref.Kind = 'write') and (XKind <> EXTERNAL_KIND_VALUE) then Target:= '';
       if Target <> '' then
       begin
         Upd.ParamByName('x' ).AsWideString:= Target;

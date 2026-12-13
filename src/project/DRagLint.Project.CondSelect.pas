@@ -164,6 +164,7 @@ type
     FUsesOf     : TUsesOf      ; // file id -> the unit names its uses clauses name
     FReached    : TIdSet       ;
     FHasIncludes: Boolean      ; // file_includes exists (schema v24+)
+    FHasInactiveIncludes: Boolean;  // 1.69 COND-SEL-INACT: file_includes_inactive exists
   public
     constructor Create(const APath: string; const AStore: ISymbolStore);
     destructor Destroy; override;
@@ -177,6 +178,8 @@ type
     property UsesOf     : TUsesOf       read FUsesOf;
     property Reached    : TIdSet        read FReached;
     property HasIncludes: Boolean       read FHasIncludes;
+    /// <summary>1.69 COND-SEL-INACT: True when the library DB has file_includes_inactive.</summary>
+    property HasInactiveIncludes: Boolean read FHasInactiveIncludes;
   end;
 
   // One candidate's library facts (section 2.2).
@@ -428,7 +431,7 @@ procedure TLibDb.LoadGraph;
 const
   PAS_FILES    = 'SELECT id, path FROM files WHERE lower(path) LIKE ''%.pas''';
   ALL_USES     = 'SELECT file_id, lower(unit_name) FROM unit_uses';
-  HAS_INCLUDES = 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = ''file_includes''';
+  HAS_INCLUDES = 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :t';
 var
   Q: TFDQuery;
   L: TList<string>;
@@ -460,8 +463,13 @@ begin
     end;
     Q.Close;
     Q.SQL.Text:= HAS_INCLUDES;
+    Q.ParamByName('t').AsString:= 'file_includes';
     Q.Open;
     FHasIncludes:= Q.Fields[0].AsInteger > 0;
+    Q.Close;
+    Q.ParamByName('t').AsString:= 'file_includes_inactive';
+    Q.Open;
+    FHasInactiveIncludes:= Q.Fields[0].AsInteger > 0;
   finally
     Q.Free;
   end;
@@ -610,11 +618,14 @@ begin
   end;
 end;
 
-// The include files the library's parse of AUnit read (file_includes), sorted;
-// nil on a library without the table (pre-1.49).
+// The include files the library's parse of AUnit read (file_includes; 1.69 COND-SEL-INACT: and
+// the ones it only scanned through an inactive branch, file_includes_inactive), sorted; nil on a
+// library without file_includes (pre-1.49).
 function LibraryIncludesOf(const AUnit: TLibUnit): TArray<string>;
 const
   INCLUDES_OF = 'SELECT DISTINCT inc_path FROM file_includes WHERE file_id = :id ORDER BY inc_path';
+  WITH_INACT  = 'SELECT inc_path FROM file_includes WHERE file_id = :id ' +
+    'UNION SELECT inc_path FROM file_includes_inactive WHERE file_id = :id ORDER BY inc_path';
 var
   Q: TFDQuery;
 begin
@@ -623,7 +634,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= AUnit.Lib.Conn;
-    Q.SQL.Text:= INCLUDES_OF;
+    Q.SQL.Text:= if AUnit.Lib.HasInactiveIncludes then WITH_INACT else INCLUDES_OF;
     Q.ParamByName('id').AsLargeInt:= AUnit.Id;
     Q.Open;
     while not Q.Eof do

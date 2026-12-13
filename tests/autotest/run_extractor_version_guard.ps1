@@ -152,6 +152,9 @@ $emitRoutines = @('UpsertSymbol','UpsertReference','UpsertDiBinding','UpsertStri
                   'PutExtFacts',   # 2026-11-26 1.56 EXT-S: symbol_extras / ds_field_accesses / loop_facts / call_literal_args rows (file tx)
                   'PutIncVariants',   # 2026-11-17 152 EXTINC: inc_variants rows, one per distinct inclusion context of an .inc (file tx)
                   'PutCondFacts',   # 2026-12-04 1.67 COND-EXT: file_conditionals / file_build rows of a host unit (file tx)
+                  'PutInactiveIncludes',   # 2026-12-13 1.69 COND-SEL-INACT: file_includes_inactive rows of a host unit (file tx)
+                  'PairIncludeImplHalf',   # 2026-12-13 1.69 INC-QNAME: an include's routine body written onto its interface declaration (file tx)
+                  'GetIncludeHostUnit',    # 2026-12-13 1.69 INC-QNAME: a reader the PARSE depends on -- the host unit an include is qualified / parented under
                   # v163 EXT-PIN.3 (2026-12-01): helpers that decide what the writers above STORE, though
                   # their names are not Upsert*/Put*/Insert*/Write* (so the drift check never saw them):
                   'ExtFactsSql','ExtUpsertSql',          # the SQL text PutExtFacts runs (columns, upsert keys)

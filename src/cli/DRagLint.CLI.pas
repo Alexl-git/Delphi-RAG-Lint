@@ -2907,6 +2907,8 @@ begin
       begin
         Dfm:= TPath.ChangeExtension(F, '.dfm');
         if TFile.Exists(Dfm) then AddOnce(Dfm);
+        Dfm:= TPath.ChangeExtension(F, '.fmx'); { 1.69 FWREC-3: an FMX form unit's form file }
+        if TFile.Exists(Dfm) then AddOnce(Dfm);
       end;
     end;
 
@@ -4158,6 +4160,7 @@ begin
   try
     if not AcquireIndexLock(AItem.DbPath) then Exit(False); { #17: another run owns this database }
     Store:= TSQLiteSymbolStore.Create(AItem.DbPath);
+    (Store as TSQLiteSymbolStore).ProjectScoped:= AItem.Mode = smClosure; { 1.69 FWREC-2: see LinkFormFiles }
     { Ruling 1: never downgrade. Before Migrate, so a refusal leaves the file
       byte-identical; False here is reported by the section roll-up like any
       other failed section, and the OLD fingerprint stays in place. }
@@ -7016,6 +7019,8 @@ begin
   var IsProjectScopedTarget: Boolean:=
     (AArgs.ProjectPath <> '') or
     MatchText(ExtractFileExt(AArgs.Path), ['.dpr', '.dproj', '.dpk']);
+  { 1.69 FWREC-2: the framework fallback (LinkFormFiles) needs the scope BEFORE the scan_type stamp below lands. }
+  (Store as TSQLiteSymbolStore).ProjectScoped:= IsProjectScopedTarget;
 
   { Library-first resolve: say BEFORE the walk whether the platform library is ready; wait or refuse on
     request. A dry run prints the state and never waits or refuses. }

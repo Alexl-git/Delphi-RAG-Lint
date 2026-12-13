@@ -964,6 +964,9 @@ const
   /// <summary>150 EX3: project_settings.setting of the unit-scope rows (the .dproj
   /// DCC_Namespace list).</summary>
   PROJECT_SETTING_DCC_NAMESPACE = 'DCC_Namespace';
+  /// <summary>1.69 FWREC-2: project_settings.setting of the framework row (the .dproj
+  /// FrameworkType, one row, ordinal 0).</summary>
+  PROJECT_SETTING_FRAMEWORK_TYPE = 'FrameworkType';
 
 implementation
 
@@ -974,6 +977,7 @@ uses
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
+  , DRagLint.Parser.Delphi13       { 1.69 INC-QNAME: TDelphi13Parser.ParseAsInclude }
   , DRagLint.Index.CommentFacts    { 151 ST: comment_facts producer (lane W1) }
   , DRagLint.Core.ControlChannel   { 1.40 heartbeat: BeatProgress per indexed file }
   , DRagLint.Core.LintBudget       { 1.52 BUDGET: IsNearParseLimit / ParseLimitWarning }
@@ -1085,6 +1089,33 @@ end;
 /// bare `uses Forms` can be read as Vcl.Forms vs FMX.Forms by the project's own scope order.
 /// Reads the file system; thread-safe.
 /// </remarks>
+/// <summary>1.69 FWREC-2: the first non-empty &lt;FrameworkType&gt; a .dproj names (any
+/// PropertyGroup), trimmed, as written (VCL, FMX, None).</summary>
+/// <param name="ADprojPath">Path of the .dproj; a missing or unreadable file is no error.</param>
+/// <returns>One value, or empty when the file is absent, unreadable or names none.</returns>
+/// <remarks>Stored per .dpr / .dpk (project_settings, setting FrameworkType); the files.framework
+/// fallback of a project index reads it. Reads the file system; thread-safe.</remarks>
+function ReadDprojFrameworkType(const ADprojPath: string): TArray<string>;
+var
+  Text: string;
+begin
+  Result:= nil;
+  if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
+  try
+    Text:= TFile.ReadAllText(ADprojPath);
+  except  // dl:ok try-except-swallowed@4ff4 -- REVIEWED 2026-12-12 EXT169-STORE2: same contract as ReadDprojUnitScopes: an unreadable .dproj is no framework row, never an index failure
+    on EInOutError do Exit;
+    on EFOpenError do Exit;
+    on EEncodingError do Exit;
+  end;
+  for var M: TMatch in TRegEx.Matches(Text, '<FrameworkType\b[^>]*>([^<]*)</FrameworkType>', [roIgnoreCase]) do
+    if Trim(M.Groups[1].Value) <> '' then
+    begin
+      Result:= [Trim(M.Groups[1].Value)];
+      Exit;
+    end;
+end;
+
 function ReadDprojUnitScopes(const ADprojPath: string): TArray<string>;
 var
   Text: string;
@@ -1226,6 +1257,24 @@ begin
   begin
     Result[I].Symbol:= AConds[I].Symbol;
     Result[I].Roles := AConds[I].Roles;
+  end;
+end;
+
+// 1.69 COND-SEL-INACT: the scanned-only includes of a preprocess run (TPPReport.ScannedIncludes)
+// that the run did not also enter (a resolved Probes path): the host's file_includes_inactive rows.
+function InactiveIncludes(const AScanned: TArray<string>; const AProbes: TArray<TPPIncludeProbe>): TArray<string>;
+begin
+  Result:= nil;
+  for var Path: string in AScanned do
+  begin
+    var Entered: Boolean:= False;
+    for var Probe: TPPIncludeProbe in AProbes do
+      if (Probe.Path <> '') and SameText(TPath.GetFullPath(Probe.Path), TPath.GetFullPath(Path)) then
+      begin
+        Entered:= True;
+        Break;
+      end;
+    if not Entered then Result:= Result + [Path];
   end;
 end;
 
@@ -2504,9 +2553,29 @@ begin
   end;
 end;
 
+{ 1.69 INC-QNAME: an include whose host unit is known is walked as part of that unit (its
+  top-level declarations qualified under AHostUnit, in AHostSection); anything else parses alone. }
+function ParseInHost(const AParser: IParser; const ABytes: TBytes; const AFilePath, AHostUnit,
+  AHostSection: string): TParseResult;
+begin
+  var InHost: Boolean:= (AHostUnit <> '') and (AParser as TObject is TDelphi13Parser);
+  Result:= if InHost then TDelphi13Parser(AParser as TObject).ParseAsInclude(ABytes, AFilePath, AHostUnit, AHostSection)
+           else AParser.Parse(ABytes, AFilePath);
+end;
+
+{ 1.69 INC-QNAME: how many top-level routines of one parse carry AQualifiedName -- an overload
+  set (more than one) is never paired by name. }
+function CountTopLevelNamed(const ASymbols: TArray<TSymbol>; const AQualifiedName: string): Integer;
+begin
+  Result:= 0;
+  for var S: TSymbol in ASymbols do
+    if (S.ParentId < 0) and (S.Kind in [skProcedure, skFunction]) and SameText(S.QualifiedName, AQualifiedName) then
+      Inc(Result);
+end;
+
 { 1.52 EXTINC: parses the include in its 2nd..Nth define context and merges every parse into
-  AParseRes (the parse of the first context). }
-procedure ParseIncVariants(const AParser: IParser; const AFilePath: string;
+  AParseRes (the parse of the first context). 1.69 INC-QNAME: every context under the same host. }
+procedure ParseIncVariants(const AParser: IParser; const AFilePath, AHostUnit, AHostSection: string;
   const AVars: TArray<TIncVariantCtx>; var AParseRes: TParseResult);
 var
   Parses: TArray<TParseResult>;
@@ -2514,8 +2583,29 @@ begin
   SetLength(Parses, Length(AVars));
   Parses[0]:= AParseRes;
   for var K: Integer:= 1 to High(AVars) do
-    Parses[K]:= AParser.Parse(EnsureUtf8Bytes(AVars[K].Bytes), AFilePath);
+    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection);
   MergeIncVariantParses(Parses, AParseRes);
+end;
+
+{ 1.69 INC-QNAME: every distinct host of the include's contexts, in path order (case-insensitive). }
+function IncVariantHosts(const AVars: TArray<TIncVariantCtx>): TArray<string>;
+var
+  L: TList<string>;
+begin
+  L:= TList<string>.Create;
+  try
+    for var V: TIncVariantCtx in AVars do
+      for var H: string in V.Hosts do
+        if L.IndexOf(LowerCase(H)) < 0 then L.Add(LowerCase(H));
+    L.Sort(TComparer<string>.Construct(
+      function(const A, B: string): Integer
+      begin
+        Result:= CompareText(A, B);
+      end));
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
 end;
 
 { 1.52 EXTINC: the inc_variants rows of an include -- one per (host, 1-based variant). }
@@ -2808,6 +2898,7 @@ var
   PpRegions    : TArray<TPPRegion>          ; { 149 EX2: the file's conditional branches (pp_regions) }
   CondRows      : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
   ActiveFp      : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
+  InactIncs     : TArray<string>             ; { 1.69 COND-SEL-INACT: the host's scanned-only includes (file_includes_inactive) }
   IncInUses     : TArray<Boolean>            ; { 149 EX2: per IncSites entry, True = stands in a uses list }
   Token         : TFileTxToken               ;
   Sym           : TSymbol                    ;
@@ -3031,8 +3122,9 @@ begin
       PpRegions := PpRep.Regions;
       if PpOpts.CollectConditionals then { 1.67 COND-EXT: host units only (SPEC-COND-INDEX 1.1 / 1.2) }
       begin
-        CondRows:= ConditionalRows(PpRep.Conditionals);
-        ActiveFp:= PpRep.ActiveFp;
+        CondRows := ConditionalRows(PpRep.Conditionals);
+        ActiveFp := PpRep.ActiveFp;
+        InactIncs:= InactiveIncludes(PpRep.ScannedIncludes, PpRep.Probes);
       end;
     except
       on E: Exception do
@@ -3044,6 +3136,7 @@ begin
         PpRegions := nil;
         CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
         ActiveFp  := '';
+        InactIncs := nil;
       end;
     end;
   end
@@ -3072,8 +3165,22 @@ begin
     RememberIncludeSites(AFilePath, IncSites, nil, nil, False);
   Inc(GProfPre, ProfNow - TPre);
   var TProf: Int64:= ProfNow;
-  ParseRes:= Parser.Parse(ParseBytes, AFilePath);
-  if Length(IncVars) > 1 then ParseIncVariants(Parser, AFilePath, IncVars, ParseRes); { 1.52 EXTINC }
+  { 1.69 INC-QNAME: an include parsed in its host's context belongs to the host unit -- the first
+    host by path when several include it. Its top-level rows are parented to that unit only when it
+    is the ONLY host (several hosts keep the 1.52 EXTINC per-host binding of parentless rows). }
+  var IncHostUnit: string:= '';
+  var IncHostSection: string:= '';
+  var IncHostUnitId: Int64:= 0;
+  var IncParentId: Int64:= 0;
+  if Length(IncVars) > 0 then
+  begin
+    var IncHosts: TArray<string>:= IncVariantHosts(IncVars);
+    if FStore.GetIncludeHostUnit(IncHosts[0], TPath.GetFullPath(AFilePath), IncHostUnitId, IncHostUnit,
+      IncHostSection) and (Length(IncHosts) = 1) then IncParentId:= IncHostUnitId;
+  end;
+  ParseRes:= ParseInHost(Parser, ParseBytes, AFilePath, IncHostUnit, IncHostSection);
+  if Length(IncVars) > 1 then
+    ParseIncVariants(Parser, AFilePath, IncHostUnit, IncHostSection, IncVars, ParseRes); { 1.52 EXTINC }
   // 149 EX2 (F6): the conditional branches the preprocess walked, as pp_regions rows.
   SetLength(ParseRes.PpRegions, Length(PpRegions));
   for I:= 0 to High(PpRegions) do
@@ -3130,13 +3237,14 @@ begin
   Inc(GProfDocScan, ProfNow - TProf);
   { 151 ST: the dfm_properties / comment_facts rows, written by PutFileFacts below. The
     producers (lanes Y2 / W1) decide by path and text; a binary .dfm gets AText ''. }
-  if SameText(ExtractFileExt(AFilePath), '.dfm') then
+  if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then { 1.69 FWREC-3: a text .fmx too }
     ParseRes.DfmProperties:= ExtractDfmPropertyRows(AFilePath, SourceText, ParseRes.DfmObjects);
   ParseRes.CommentFacts:= ExtractCommentFacts(AFilePath, SourceText, ParseRes.Symbols);
   try
     TProf:= ProfNow;
     Token:= FStore.OpenFileTx(AFilePath, Mtime, Sha, Parser.LanguageName);
     IdxToId:= TDictionary<Integer, Int64>.Create;
+    var IncPaired: TList<Integer>:= TList<Integer>.Create; { 1.69 INC-QNAME: body halves paired }
     DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
     DfCallees:= nil;
     try
@@ -3168,8 +3276,28 @@ begin
           { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id, and every
             later reader of IdxToId already skips an index without one. }
           if IsIncPlaceholderAt(IncSpots, Sym.Name, Sym.StartLine, Sym.StartCol) then Continue;
+          { 1.69 INC-QNAME: the body of an interface routine of the host is that routine (one symbol,
+            its body lines written onto the declaration); its header params are the declaration's. }
+          if (IncParentId > 0) and (Sym.ParentId >= 0) and (Sym.Kind = skParam)
+             and IncPaired.Contains(Integer(Sym.ParentId)) then Continue;
+          var IsImplTop: Boolean:= (IncParentId > 0) and (Sym.ParentId < 0) and SameText(IncHostSection, 'implementation');
+          if IsImplTop and (Sym.Kind in [skProcedure, skFunction]) and (Sym.ImplStartLine > 0)
+             and (CountTopLevelNamed(ParseRes.Symbols, Sym.QualifiedName) = 1) then
+          begin
+            NewSymId:= FStore.PairIncludeImplHalf(IncParentId, Token.FileId, Sym.QualifiedName, Sym.Kind.ToText,
+              Sym.ImplStartLine, Sym.ImplEndLine);
+            if NewSymId > 0 then
+            begin
+              IdxToId.Add(I, NewSymId);
+              IncPaired.Add(I);
+              Continue;
+            end;
+          end;
           // Translate in-array parent index to actual DB id
           Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
+          { 1.69 INC-QNAME: a top-level declaration of a single-host include is a member of the host unit. }
+          if (Sym.ParentId < 0) and (IncParentId > 0) and (Sym.Kind not in [skUnit, skProgram, skPackage]) then
+            Sym.ParentId:= IncParentId;
           NewSymId:= FStore.UpsertSymbol(Token, Sym);
           IdxToId.Add(I, NewSymId);
           if I < Length(ParseRes.SymIncVariants) then FStore.TagSymbolIncVariant(Token, NewSymId, ParseRes.SymIncVariants[I]);
@@ -3249,8 +3377,10 @@ begin
         { 1.67 COND-EXT: the conditional header + active-code fingerprint, replaced every parse (a file
           indexed without the preprocessor, or not a host unit, loses both). }
         FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
+        { 1.69 COND-SEL-INACT: the includes only an inactive branch names, replaced every parse. }
+        FStore.PutInactiveIncludes(Token, InactIncs);
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
-        if SameText(ExtractFileExt(AFilePath), '.dfm') then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
+        if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,
           C-1 call literal arguments); the routine-facts hooks below append; PutExtFacts writes them
           once, before the commit. }
@@ -3264,6 +3394,9 @@ begin
           .dproj's DCC_Namespace), replaced every parse of the .dpr / .dpk. }
         if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
           FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, ReadDprojUnitScopes(ChangeFileExt(AFilePath, '.dproj')));
+        { 1.69 FWREC-2: and its framework (the sibling .dproj's FrameworkType). }
+        if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
+          FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, ReadDprojFrameworkType(ChangeFileExt(AFilePath, '.dproj')));
         // v10: text-content index. Resolve each literal's enclosing symbol by line,
         // then persist. Per-file delete keeps re-index idempotent (FTS cascades via triggers).
         Inc(GProfUses, ProfNow - TProf);
@@ -3543,6 +3676,7 @@ begin
       DfCallees.Free; { lane ARGOUT }
       ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
       IdxToId.Free;
+      IncPaired.Free;
       // v(ADP3 T4e): flush the progress stream once per file, so an abnormal
       // termination cannot swallow COMPLETED lines from the tail of this log.
       //
