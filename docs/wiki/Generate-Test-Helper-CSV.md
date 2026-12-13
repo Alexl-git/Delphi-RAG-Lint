@@ -25,7 +25,7 @@ An index IS required. The project's DB lives at
 `drag-lint resolve-dbs --project <X.dproj>` if unsure. The form `.dfm` files
 are also read directly (text `.dfm` only) to work out menu and tab paths.
 
-## Columns (algorithm v10)
+## Columns (algorithm v11)
 
 | Column | Meaning |
 |---|---|
@@ -45,7 +45,7 @@ are also read directly (text `.dfm` only) to work out menu and tab paths.
 | `Notes` | `found by: index` (resolved call graph + `.dfm`) or `found by: text scan` (the fallback for chains the call graph cannot follow, e.g. interface dispatch or proc-variable hooks), plus explanations, the `modal from ...` / `modal unknown: ...` note, and any `also:` list. An unresolved form shows `no caller found (index or text scan)`, or the note the project declares for it as a popup form (below). |
 | `Launch proof` | (1.69) `PROVED` -- every link of a launch chain from program start is a fact the index states; `UNPROVED` otherwise. |
 | `Proved launch path` | (1.69) For a `PROVED` form: the root's `Application.CreateForm(...)` in the `.dpr` with its line, then each hop `TfrmX.Handler -> Opening.Routine @ File.pas:line creates TfrmY` (or `shows the instance from <dpr>:line Application.CreateForm(...)` when the hop shows a global the `.dpr` creates), joined by ` >> `. Proved hops are index edges through plain calls whose launch line names the class: `TfrmY.Create`, a factory whose body creates it, a class method of the form, or the form's global instance created in the `.dpr`. |
-| `Unproved reason` | (1.69) Why the launch is not proved, naming the site: `metaclass hand-over` (the class passed to a `class of` parameter), `dispatch hop` (virtual / interface dispatch on the chain), the class referenced as a value (class variable, registry), a text-scan-only edge, a global instance no `Application.CreateForm` creates, no chain from the root, a popup declared in `drag-lint-project.json`, or no launch site at all. A later slice (FORMS-REACH-2) is to prove the polymorphic cases; today they stay UNPROVED. |
+| `Unproved reason` | (1.69) Why the launch is not proved, naming the site: `metaclass hand-over` (the class passed to a `class of` parameter), `dispatch hop` (virtual / interface dispatch on the chain), the class referenced as a value (class variable, registry), a text-scan-only edge, a global instance no `Application.CreateForm` creates, no chain from the root, a popup declared in `drag-lint-project.json`, or no launch site at all. Since algorithm v11 (FORMS-REACH-2) a polymorphic launch the index settles is PROVED: a dispatch hop whose bases each have ONE implementation / override (certain edges, an overridden virtual base abstract, the launcher not overridden), and a class literal handed to a `class of` parameter directly or through a local. What stays UNPROVED names the missing fact: several implementations (count and names), a virtual base with a body, an uncertain hand-over (e.g. a local assigned under a condition), a class held in a field or registry. |
 
 ## Popup forms (project config)
 
@@ -93,5 +93,5 @@ Launch proof cells (from the test fixture `tests\fixtures\v169\forms-reach`, `--
 ```
 frmReport: "PROVED","FormsReach.dpr:14 Application.CreateForm(TfrmMain, frmMain) >> TfrmMain.btnReportClick -> FR.Factory.NewReport @ FR.Factory.pas:16 creates TfrmReport",
 frmAuto:   "PROVED","FormsReach.dpr:14 Application.CreateForm(TfrmMain, frmMain) >> TfrmMain.btnAutoClick @ FR.Main.pas:57 shows the instance from FormsReach.dpr:15 Application.CreateForm(TfrmAuto, frmAuto)",
-frmMeta:   "UNPROVED",,"metaclass hand-over: TfrmMeta is passed as a class reference at FR.Main.pas:62 and created by TfrmMain.OpenChild at FR.Main.pas:42 -- polymorphic launch, proof deferred to FORMS-REACH-2"
+frmMeta:   "PROVED","FormsReach.dpr:14 Application.CreateForm(TfrmMain, frmMain) >> TfrmMain.btnMetaClick (TfrmMeta handed over at FR.Main.pas:62) -> TfrmMain.OpenChild @ FR.Main.pas:42 creates TfrmMeta",
 ```

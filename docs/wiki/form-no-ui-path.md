@@ -11,7 +11,7 @@ drag-lint lint-all --db <project.sqlite> --disable form-no-ui-path
 Without `--project` the rule uses the one `.dpr` among the files `lint-all` walks; with none, or more than one, it stays silent.
 
 ## How it decides
-The rule does not trace navigation itself. It runs the same walker as `drag-lint forms-csv` (algorithm v10: menu, ribbon, toolbar, tab and code-added items, index first, text scan as the fallback) and reads back every row whose **Confidence** is `unresolved`:
+The rule does not trace navigation itself. It runs the same walker as `drag-lint forms-csv` (algorithm v11: menu, ribbon, toolbar, tab and code-added items, index first, text scan as the fallback) and reads back every row whose **Confidence** is `unresolved`:
 - `no caller found` -- nothing in the project opens the form;
 - `found by: ...` -- some form opens it, but no chain of such forms starts at the main form (an orphan opening another orphan).
 

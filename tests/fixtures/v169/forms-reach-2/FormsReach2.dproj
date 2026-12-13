@@ -1,0 +1,16 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>FormsReach2.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="FR2.Main.pas"><Form>frmMain</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Openers.pas"/>
+    <DCCReference Include="FR2.Sole.pas"><Form>frmSole</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Multi.pas"><Form>frmMulti</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Abs.pas"><Form>frmAbs</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Meta.pas"><Form>frmMeta2</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Var.pas"><Form>frmVar</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Cond.pas"><Form>frmCond</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR2.Field.pas"><Form>frmField</Form><FormType>dfm</FormType></DCCReference>
+  </ItemGroup>
+</Project>

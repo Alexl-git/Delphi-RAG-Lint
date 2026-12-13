@@ -2,7 +2,7 @@ autotest__run_forms_csv_v10	<*> <*>	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	e
 autotest__run_forms_csv_v10	index fixture exits 0	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=index fixture exits 0
 autotest__run_forms_csv_v10	forms-csv exits 0	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=forms-csv exits 0
 autotest__run_forms_csv_v10	header is row 1	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=header is row 1
-autotest__run_forms_csv_v10	footer names algorithm v10	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=footer names algorithm v10
+autotest__run_forms_csv_v10	footer names algorithm v10 or later	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=footer names algorithm v10 or later
 autotest__run_forms_csv_v10	4 data rows	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=4 data rows
 autotest__run_forms_csv_v10	frmA Notes found by: index	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=frmA Notes found by: index
 autotest__run_forms_csv_v10	frmA Notes names the dispatch hop	TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check	exe	case=frmA Notes names the dispatch hop

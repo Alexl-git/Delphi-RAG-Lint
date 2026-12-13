@@ -1,6 +1,6 @@
 unit DLT.T4fs7.FormsCsvV10;
 
-/// <summary>Twin of run_forms_csv_v10.ps1: forms-csv v10 guard: polymorphic launches (dispatch-forms fixture) -- frmA opened by an override reached through dispatch_edges ("via DF.Base.IPlan.EditForm (interface dispatch)"), frmC opened through a class-reference argument (OpenChild(TfrmC)), frmD passed through a variable stays unresolved; every cell comes from a parsed csv.</summary>
+/// <summary>Twin of run_forms_csv_v10.ps1: forms-csv v10 guard: polymorphic launches (dispatch-forms fixture) -- frmA opened by an override reached through dispatch_edges ("via DF.Base.IPlan.EditForm (interface dispatch)"), frmC opened through a class-reference argument (OpenChild(TfrmC)), frmD passed through a local (LCls:= TfrmD) is traced since v11 (FORMS-REACH-2, data_flows); every cell comes from a parsed csv.</summary>
 /// <remarks>Same 20 checks as the runner (1:1). The repo fixture tests\fixtures\dispatch-forms is copied into a scratch folder (with the _D-RAG project json the runner writes), indexed into a scratch DB, forms-csv spawned with --output; the csv is parsed by TT7Csv (a missing row reads '<no row>' and fails). No real DB is involved: the runner was blocked only by its fixture's _D-RAG folder name. Category t4fs7.</remarks>
 
 interface
@@ -56,7 +56,7 @@ begin
     var Csv: TT7Csv:= TT7Csv.Create(TFile.ReadAllText(Out, TEncoding.UTF8));
     try
       FRec.Add('header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason', Csv.Header);
-      FRec.Add('footer names algorithm v10', TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v10 \|'), Csv.Footer);
+      FRec.Add('footer names algorithm v10 or later', TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v1\d \|'), Csv.Footer);
       FRec.Add('4 data rows', Csv.RowCount = 4, 'got ' + IntToStr(Csv.RowCount));  // dl:ok magic-literal@9717 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var NA: string:= Csv.Got('frmA', 'Notes');
       FRec.Add('frmA Notes found by: index', TRegEx.IsMatch(NA, '(^|; )found by: index(;|$)'), '[' + NA + ']');
@@ -73,8 +73,8 @@ begin
       FRec.Add('frmC Opened by', Csv.CellIs('frmC', 'Opened by', 'TfrmMain.OpenChild'), 'want [TfrmMain.OpenChild] got [' + Csv.Got('frmC', 'Opened by') + ']');
       FRec.Add('frmC Modal', Csv.CellIs('frmC', 'Modal', 'No'), 'want [No] got [' + Csv.Got('frmC', 'Modal') + ']');
       FRec.Add('frmC Confidence', Csv.CellIs('frmC', 'Confidence', 'traced'), 'want [traced] got [' + Csv.Got('frmC', 'Confidence') + ']');
-      FRec.Add('frmD Confidence', Csv.CellIs('frmD', 'Confidence', 'unresolved'), 'want [unresolved] got [' + Csv.Got('frmD', 'Confidence') + ']');
-      FRec.Add('frmD Handler', Csv.CellIs('frmD', 'Handler', ''), 'want [] got [' + Csv.Got('frmD', 'Handler') + ']');
+      FRec.Add('frmD Confidence', Csv.CellIs('frmD', 'Confidence', 'traced'), 'want [traced] got [' + Csv.Got('frmD', 'Confidence') + ']');
+      FRec.Add('frmD Handler', Csv.CellIs('frmD', 'Handler', 'TfrmMain.btnOpenVarClick'), 'want [TfrmMain.btnOpenVarClick] got [' + Csv.Got('frmD', 'Handler') + ']');
     finally
       Csv.Free;
     end;
@@ -97,7 +97,7 @@ initialization
   TC4Registry.Add('T1FormsCsvV10Check', ['index fixture exits 0',
     'forms-csv exits 0',
     'header is row 1',
-    'footer names algorithm v10',
+    'footer names algorithm v10 or later',
     '4 data rows',
     'frmA Notes found by: index',
     'frmA Notes names the dispatch hop',

@@ -230,6 +230,7 @@ uses
   DLT.Area.V169ttrecon in 'areas\v169ttrecon\DLT.Area.V169ttrecon.pas',
   DLT.Area.V169ttreconview in 'areas\v169ttreconview\DLT.Area.V169ttreconview.pas',
   DLT.Area.V169FormsReach1 in 'areas\v169formsreach1\DLT.Area.V169FormsReach1.pas',
+  DLT.Area.V169FormsReach2 in 'areas\v169formsreach2\DLT.Area.V169FormsReach2.pas',
   DLT.Area.V169perfdataflow in 'areas\v169perfdataflow\DLT.Area.V169perfdataflow.pas',
   DLT.Area.V169ChartReport in 'areas\v169chartreport\DLT.Area.V169ChartReport.pas',
   DLT.Area.V169cli168a in 'areas\v169cli168a\DLT.Area.V169cli168a.pas',

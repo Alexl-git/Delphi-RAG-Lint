@@ -5,12 +5,17 @@ unit DRagLint.Report.FormsReach;
 /// <remarks>
 /// A path is PROVED when every link is a fact the index states, never an inference:
 /// the root form is created by an Application.CreateForm of the .dpr; every hop is an index edge
-/// (not the text scan) reached through plain calls (no virtual / interface dispatch hop), and
+/// (not the text scan) reached through plain calls or SETTLED dispatch hops, and
 /// its launch line either names the form class (TfrmX.Create, a factory whose body creates it, a
-/// class method of the form) or shows the form's global instance that an Application.CreateForm
-/// of the .dpr creates. A metaclass hand-over (the class passed as a `class of` argument), a
-/// dispatch hop and a class held in a variable or registry are polymorphic launches: slice 1
-/// reports them UNPROVED with the reason and leaves the proof to FORMS-REACH-2.
+/// class method of the form, or a `class of` parameter the caller hands a class literal the index
+/// resolved with certainty) or shows the form's global instance that an Application.CreateForm
+/// of the .dpr creates. FORMS-REACH-2 (algo v11): a dispatch hop is settled when the index has
+/// exactly one implementation / override below each base on the climb, every edge is certain,
+/// an overridden virtual base is abstract and the launcher itself is not overridden
+/// (DRagLint.FormsMap TNavBuilder.DispatchCallers decides it; the hop carries ViaProof / ViaGap).
+/// Still UNPROVED, with the missing fact named: a dispatch with several implementations (the
+/// index does not bind the receiver), a class held in a variable or registry (no class-value
+/// facts), an uncertain hand-over.
 /// Engine only; single-shot per forms-csv run; not thread-safe.
 /// </remarks>
 
@@ -61,6 +66,14 @@ type
     Kind    : TReachSiteKind;
     /// <summary>Dispatch hop on the call chain ('via X (interface dispatch)'); '' for plain calls.</summary>
     Via     : string;
+    /// <summary>FORMS-REACH-2: when Via is set, the index fact that settles every dispatch hop on the chain
+    /// ('sole implementation of IFoo.Bar: TFoo.Bar'); '' = the dispatch is not settled.</summary>
+    ViaProof: string;
+    /// <summary>FORMS-REACH-2: when Via is set and ViaProof is '', why the index cannot settle it.</summary>
+    ViaGap  : string;
+    /// <summary>FORMS-REACH-2, rskClassRef: True when the hand-over call passes a class literal the index resolved
+    /// with certainty (classref_args confidence 'certain').</summary>
+    HandCertain: Boolean;
     /// <summary>rskClassRef only: file of the call that hands the class over.</summary>
     HandPath: string;
     /// <summary>rskClassRef only: 1-based line of that call (0 when unknown).</summary>
@@ -187,7 +200,6 @@ uses
 
 const
   LINK_SEP = ' >> ';
-  SLICE2 = 'proof deferred to FORMS-REACH-2';
   CREATE_FORM_RX = '\bApplication\s*\.\s*CreateForm\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)';
 
 function CsvCell(const S: string): string;
@@ -327,13 +339,16 @@ begin
     rskText:
       Exit('launch found by the text scan only at ' + Site(AHop.SitePath, AHop.SiteLine) + ' (' + AHop.OpenedBy + '); no index fact proves it');
     rskClassRef:
-      Exit('metaclass hand-over: ' + AHop.ToClass + ' is passed as a class reference at ' + Site(AHop.HandPath, AHop.HandLine) +
-        ' and created by ' + AHop.OpenedBy + ' at ' + Site(AHop.SitePath, AHop.SiteLine) + ' -- polymorphic launch, ' + SLICE2);
+      if not AHop.HandCertain or (AHop.HandLine <= 0) then
+        Exit('metaclass hand-over: ' + AHop.ToClass + ' is passed as a class reference at ' + Site(AHop.HandPath, AHop.HandLine) +
+          ' and created by ' + AHop.OpenedBy + ' at ' + Site(AHop.SitePath, AHop.SiteLine) +
+          ' -- polymorphic launch; the index does not resolve that argument to the class with certainty');
   else
     Result:= ''; // rskDirect, rskInstance: decided below
   end;
-  if AHop.Via <> '' then
-    Exit('dispatch hop: ' + AHop.Handler + ' reaches ' + AHop.OpenedBy + ' ' + AHop.Via + ' -- polymorphic launch, ' + SLICE2);
+  if (AHop.Via <> '') and (AHop.ViaProof = '') then
+    Exit('dispatch hop: ' + AHop.Handler + ' reaches ' + AHop.OpenedBy + ' ' + AHop.Via + ' -- polymorphic launch the index does not settle' +
+      (if AHop.ViaGap <> '' then ': ' + AHop.ViaGap else ''));
   if (AHop.Kind = rskInstance) and (CreateFormIndex(AHop.ToClass) < 0) then
     Exit('shown through its global instance at ' + Site(AHop.SitePath, AHop.SiteLine) + ' but no Application.CreateForm(' + AHop.ToClass +
       ') in ' + (if FDprName <> '' then FDprName else 'the .dpr') + ' creates it');
@@ -342,6 +357,8 @@ end;
 function TFormsReach.HopText(const AHop: TReachHop): string;
 begin
   Result:= AHop.Handler;
+  if AHop.Via <> '' then Result:= Result + ' (' + AHop.Via + '; ' + AHop.ViaProof + ')';
+  if AHop.Kind = rskClassRef then Result:= Result + ' (' + AHop.ToClass + ' handed over at ' + Site(AHop.HandPath, AHop.HandLine) + ')';
   if not SameText(AHop.OpenedBy, AHop.Handler) and (AHop.OpenedBy <> '') then Result:= Result + ' -> ' + AHop.OpenedBy;
   Result:= Result + ' @ ' + Site(AHop.SitePath, AHop.SiteLine);
   var Created:= if AHop.Kind = rskInstance then CreateFormText(CreateFormIndex(AHop.ToClass)) else '';
@@ -416,7 +433,8 @@ begin
   end;
   if AValueRef <> '' then
   begin
-    Result.Reason  := 'class referenced as a value at ' + AValueRef + ' (metaclass hand-over, class variable or registry) -- polymorphic launch, ' + SLICE2;
+    Result.Reason  := 'class referenced as a value at ' + AValueRef + ' (class variable, registry or an unresolved hand-over) -- ' +
+      'polymorphic launch; the index holds no fact that ties that value to a Create';
     Result.Evidence:= AValueRef;
     Exit;
   end;
