@@ -229,7 +229,8 @@ uses
   DLT.Area.V169FormsReach1 in 'areas\v169formsreach1\DLT.Area.V169FormsReach1.pas',
   DLT.Area.V169perfdataflow in 'areas\v169perfdataflow\DLT.Area.V169perfdataflow.pas',
   DLT.Area.V169ChartReport in 'areas\v169chartreport\DLT.Area.V169ChartReport.pas',
-  DLT.Area.V169cli168a in 'areas\v169cli168a\DLT.Area.V169cli168a.pas';
+  DLT.Area.V169cli168a in 'areas\v169cli168a\DLT.Area.V169cli168a.pas',
+  DLT.Area.V169TriageFix in 'areas\v169triagefix\DLT.Area.V169TriageFix.pas';
 
 const
   EXIT_FAILED = 1;

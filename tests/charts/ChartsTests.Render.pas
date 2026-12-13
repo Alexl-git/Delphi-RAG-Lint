@@ -94,7 +94,7 @@ const
     '<meta http-equiv="refresh" content="0;url=https://example.invalid/">',
     '</g></svg>PHISH-TRAILER<g>');
   TRAILER_TEXT = 'phish-trailer';
-  CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:">';
+  CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:; form-action ''none''; base-uri ''none''">';
 
 { The fixture folder: $DRAGLINT_REPO_ROOT, else the first ancestor of the current
   directory that holds it. '' when not found. }
