@@ -964,6 +964,9 @@ const
   /// <summary>150 EX3: project_settings.setting of the unit-scope rows (the .dproj
   /// DCC_Namespace list).</summary>
   PROJECT_SETTING_DCC_NAMESPACE = 'DCC_Namespace';
+  /// <summary>1.69 FWREC-2: project_settings.setting of the framework row (the .dproj
+  /// FrameworkType, one row, ordinal 0).</summary>
+  PROJECT_SETTING_FRAMEWORK_TYPE = 'FrameworkType';
 
 implementation
 
@@ -1085,6 +1088,33 @@ end;
 /// bare `uses Forms` can be read as Vcl.Forms vs FMX.Forms by the project's own scope order.
 /// Reads the file system; thread-safe.
 /// </remarks>
+/// <summary>1.69 FWREC-2: the first non-empty &lt;FrameworkType&gt; a .dproj names (any
+/// PropertyGroup), trimmed, as written (VCL, FMX, None).</summary>
+/// <param name="ADprojPath">Path of the .dproj; a missing or unreadable file is no error.</param>
+/// <returns>One value, or empty when the file is absent, unreadable or names none.</returns>
+/// <remarks>Stored per .dpr / .dpk (project_settings, setting FrameworkType); the files.framework
+/// fallback of a project index reads it. Reads the file system; thread-safe.</remarks>
+function ReadDprojFrameworkType(const ADprojPath: string): TArray<string>;
+var
+  Text: string;
+begin
+  Result:= nil;
+  if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
+  try
+    Text:= TFile.ReadAllText(ADprojPath);
+  except  // dl:ok try-except-swallowed@4ff4 -- REVIEWED 2026-12-12 EXT169-STORE2: same contract as ReadDprojUnitScopes: an unreadable .dproj is no framework row, never an index failure
+    on EInOutError do Exit;
+    on EFOpenError do Exit;
+    on EEncodingError do Exit;
+  end;
+  for var M: TMatch in TRegEx.Matches(Text, '<FrameworkType\b[^>]*>([^<]*)</FrameworkType>', [roIgnoreCase]) do
+    if Trim(M.Groups[1].Value) <> '' then
+    begin
+      Result:= [Trim(M.Groups[1].Value)];
+      Exit;
+    end;
+end;
+
 function ReadDprojUnitScopes(const ADprojPath: string): TArray<string>;
 var
   Text: string;
@@ -3264,6 +3294,9 @@ begin
           .dproj's DCC_Namespace), replaced every parse of the .dpr / .dpk. }
         if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
           FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, ReadDprojUnitScopes(ChangeFileExt(AFilePath, '.dproj')));
+        { 1.69 FWREC-2: and its framework (the sibling .dproj's FrameworkType). }
+        if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
+          FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, ReadDprojFrameworkType(ChangeFileExt(AFilePath, '.dproj')));
         // v10: text-content index. Resolve each literal's enclosing symbol by line,
         // then persist. Per-file delete keeps re-index idempotent (FTS cascades via triggers).
         Inc(GProfUses, ProfNow - TProf);

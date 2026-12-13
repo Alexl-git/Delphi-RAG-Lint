@@ -266,6 +266,8 @@ type
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
       FHasFormFileId         : Integer      ; { 1.69 EXT169-STORE2 FWREC-3: -1 unprobed, 0 absent, 1 present -- see HasFormFileId }
+      FProjectScoped         : Boolean      ; { 1.69 EXT169-STORE2 FWREC-2: see ProjectScoped }
+      FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
@@ -4160,7 +4162,19 @@ type
       /// first, else the .fmx), every other row to NULL.</summary>
       /// <remarks>Called at the end of ResolveDispatch. Paths compare case-insensitively; only rows
       /// whose value changes are written, in one transaction. A form file is paired whether or not it
-      /// parsed (a binary .dfm has a files row too); one the index does not hold gives NULL.</remarks>
+      /// parsed (a binary .dfm has a files row too); one the index does not hold gives NULL.
+      /// FWREC-2: also rewrites files.framework -- a .dfm / .fmx row and a unit paired with one: 'VCL' /
+      /// 'FMX'; else, in a PROJECT index (ProjectScoped, or meta scan_type = project) whose project_settings name ONE
+      /// FrameworkType of VCL / FMX, a .pas / .dpr / .dpk / .inc row takes that value; else NULL. Never
+      /// inferred from uses clauses.</remarks>
+      /// <summary>1.69 EXT169-STORE2 (FWREC-2): True when files has framework; probed once,
+      /// forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: LinkFormFiles then does nothing.</returns>
+      function HasFileFramework: Boolean;
+      /// <summary>1.69 EXT169-STORE2 (FWREC-2): True when THIS run indexes a project scope (set by the
+      /// index command before the scan); LinkFormFiles then applies the project framework fallback even
+      /// before the scan_type meta stamp of a first project index lands. False = read the stamp.</summary>
+      property ProjectScoped: Boolean read FProjectScoped write FProjectScoped;
       procedure LinkFormFiles;
       /// <summary>1.56: REPLACES the file's rows of symbol_extras, ds_field_accesses, loop_facts and
       /// call_literal_args with AFacts, inside the open file transaction; 1.63: also string_exprs,
@@ -7258,6 +7272,7 @@ begin
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
   FHasDfmPasSymbol    := -1;
   FHasFormFileId      := -1;
+  FHasFileFramework   := -1;
   FHasClassRefQName   := -1;
   FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
@@ -7729,52 +7744,90 @@ begin
   Result:= FHasFormFileId = 1;
 end;
 
+function TSQLiteSymbolStore.HasFileFramework: Boolean;
+begin
+  if FHasFileFramework < 0 then FHasFileFramework:= if ColumnExists('files', 'framework') then 1 else 0;
+  Result:= FHasFileFramework = 1;
+end;
+
 procedure TSQLiteSymbolStore.LinkFormFiles;
 const
   FORM_EXTS: array[0..1] of string = ('.dfm', '.fmx'); { the pairing order: a VCL form first }
+  FORM_FWS : array[0..1] of string = ('VCL', 'FMX');   { the framework of each FORM_EXTS entry }
+  { the Delphi sources a project index gives the project's framework when they have no form }
+  PROJECT_FW_EXTS: array[0..3] of string = ('.pas', '.dpr', '.dpk', '.inc');
+  SQL_PROJECT_FW = 'SELECT DISTINCT UPPER(TRIM(value)) FROM project_settings WHERE setting = ''FrameworkType'' ' +
+    'AND UPPER(TRIM(value)) IN (''VCL'', ''FMX'')';
 type
   TFileRow = record
     Id  : Int64;
     Path: string;
-    Form: Int64; { 0 = NULL }
+    Form: Int64;  { 0 = NULL }
+    Fw  : string; { '' = NULL }
   end;
 var
-  Q     : TFDQuery;
-  Rows  : TList<TFileRow>;
-  ByPath: TDictionary<string, Int64>;
-  Row   : TFileRow;
-  Want  : Int64;
+  Q       : TFDQuery;
+  Rows    : TList<TFileRow>;
+  ByPath  : TDictionary<string, Int64>;
+  Row     : TFileRow;
+  Want    : Int64;
+  WantFw  : string;
+  ProjFw  : string;
+  Ext     : string;
 begin
-  if FReadOnly or not HasFormFileId then Exit;
+  if FReadOnly or not HasFormFileId or not HasFileFramework then Exit;
   Q:= TFDQuery.Create(nil);
   Rows:= TList<TFileRow>.Create;
   ByPath:= TDictionary<string, Int64>.Create;
   try
     Q.Connection:= FConn;
-    Q.Open('SELECT id, path, COALESCE(form_file_id, 0) FROM files');
+    { FWREC-2: a PROJECT index gives its one framework (VCL / FMX) to the formless Delphi sources;
+      a folder index has no project a file provably belongs to, so no fallback there. }
+    ProjFw:= '';
+    if (FProjectScoped or SameText(GetMetaValue('scan_type'), 'project')) and TableExists('project_settings') then
+    begin
+      Q.Open(SQL_PROJECT_FW);
+      if not Q.Eof then ProjFw:= Q.Fields[0].AsString;
+      Q.Next;
+      if not Q.Eof then ProjFw:= ''; { two frameworks in one project index: no fallback }
+      Q.Close;
+    end;
+    Q.Open('SELECT id, path, COALESCE(form_file_id, 0), COALESCE(framework, '''') FROM files');
     while not Q.Eof do
     begin
       Row.Id  := Q.Fields[0].AsLargeInt;
       Row.Path:= Q.Fields[1].AsString;
       Row.Form:= Q.Fields[2].AsLargeInt;
+      Row.Fw  := Q.Fields[3].AsString;
       Rows.Add(Row);
       ByPath.AddOrSetValue(LowerCase(Row.Path), Row.Id);
       Q.Next;
     end;
     Q.Close;
-    Q.SQL.Text:= 'UPDATE files SET form_file_id = NULLIF(:f, 0) WHERE id = :id';
+    Q.SQL.Text:= 'UPDATE files SET form_file_id = NULLIF(:f, 0), framework = NULLIF(:w, '''') WHERE id = :id';
     var PForm: TFDParam:= Q.ParamByName('f');
+    var PFw  : TFDParam:= Q.ParamByName('w');
     var PId  : TFDParam:= Q.ParamByName('id');
     FConn.StartTransaction;
     try
       for Row in Rows do
       begin
         Want:= 0;
-        if SameText(ExtractFileExt(Row.Path), '.pas') then
-          for var Ext: string in FORM_EXTS do
-            if ByPath.TryGetValue(LowerCase(ChangeFileExt(Row.Path, Ext)), Want) then Break;
-        if Want = Row.Form then Continue;
+        WantFw:= '';
+        Ext:= ExtractFileExt(Row.Path);
+        var FormIdx: Integer:= IndexText(Ext, FORM_EXTS);
+        if FormIdx >= 0 then WantFw:= FORM_FWS[FormIdx] { a form file: its own kind }
+        else if SameText(Ext, '.pas') then
+          for var I: Integer:= Low(FORM_EXTS) to High(FORM_EXTS) do
+            if ByPath.TryGetValue(LowerCase(ChangeFileExt(Row.Path, FORM_EXTS[I])), Want) then
+            begin
+              WantFw:= FORM_FWS[I];
+              Break;
+            end;
+        if (WantFw = '') and (IndexText(Ext, PROJECT_FW_EXTS) >= 0) then WantFw:= ProjFw;
+        if (Want = Row.Form) and (WantFw = Row.Fw) then Continue;
         PForm.AsLargeInt:= Want;
+        PFw.AsWideString:= WantFw;
         PId.AsLargeInt  := Row.Id;
         Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-12 EXT169-STORE2: one prepared UPDATE per CHANGED row only (a steady re-index writes none); a set-based UPDATE needs a case-insensitive path self-join, O(files^2) without an index on LOWER(path)
       end;
@@ -11375,6 +11428,7 @@ begin
   { 1.69 EXT169-STORE2 (FWREC-3): files.form_file_id, probed by HasFormFileId. }
   for I:= Low(SCHEMA_DDL_V169_FORM) to High(SCHEMA_DDL_V169_FORM) do TryExec(SCHEMA_DDL_V169_FORM[I]);
   FHasFormFileId      := -1;
+  FHasFileFramework   := -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);

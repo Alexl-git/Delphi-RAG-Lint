@@ -1,0 +1,11 @@
+object FwFmxForm: TFwFmxForm
+  Left = 0
+  Top = 0
+  Caption = 'FwFmxForm'
+  object Button1: TButton
+    Position.X = 8.000000000000000000
+    Position.Y = 8.000000000000000000
+    Text = 'Button1'
+    OnClick = Button1Click
+  end
+end
