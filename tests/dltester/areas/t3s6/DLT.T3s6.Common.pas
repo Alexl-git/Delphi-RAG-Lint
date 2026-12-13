@@ -92,7 +92,7 @@ end;
 
 class function TT3s6.V6Header: string;
 begin
-  Result:= '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes';
+  Result:= '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason';
 end;
 
 class function TT3s6.SplitLine(const pLine: string): TArray<string>;

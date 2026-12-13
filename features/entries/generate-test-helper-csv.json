@@ -6,18 +6,18 @@
   "status": "shipped",
   "since": "0.44.0-alpha",
   "summary": "A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form",
-  "intro": "Hand a tester one spreadsheet that says how to reach every form: drag-lint > Reports > Forms for testers (CSV)... or `drag-lint forms-csv --project <dproj> --db <db>`. Each row gives the menu, ribbon or tab path, the control, the handler, the modal flag and the preconditions per hop; popup forms the index cannot trace go under popupForms in drag-lint-project.json. Needs the project index.",
+  "intro": "Hand a tester one spreadsheet that says how to reach every form: drag-lint > Reports > Forms for testers (CSV)... or `drag-lint forms-csv --project <dproj> --db <db>`. Each row gives the menu, ribbon or tab path, the control, the handler, the modal flag, the preconditions per hop and (1.69) the launch proof: PROVED with the chain from the .dpr's Application.CreateForm, or UNPROVED with the reason (--unproved writes that list); popup forms the index cannot trace go under popupForms in drag-lint-project.json. Needs the project index.",
   "wikiPage": "Generate-Test-Helper-CSV",
   "surfaces": [
     {
       "type": "ide-menu",
       "path": "drag-lint > Reports > Forms for testers (CSV)...",
-      "steps": ["Open the project in RAD Studio (its index must be fresh)", "drag-lint > Reports > Forms for testers (CSV)...", "Open the CSV: one row per form, with the menu, ribbon or tab path that reaches it"]
+      "steps": ["Open the project in RAD Studio (its index must be fresh)", "drag-lint > Reports > Forms for testers (CSV)...", "Open the CSV: one row per form, with the menu, ribbon or tab path that reaches it", "Read the last three columns: Launch proof (PROVED / UNPROVED), Proved launch path, Unproved reason"]
     },
     {
       "type": "cli",
       "verb": "forms-csv",
-      "usage": "drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence)",
+      "usage": "drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>] (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence, launch proof PROVED/UNPROVED with path or reason; --unproved writes the UNPROVED list)",
       "flags": [
         {
           "name": "--project",
@@ -34,10 +34,14 @@
         {
           "name": "--root",
           "arg": "<TfrmMAIN>"
+        },
+        {
+          "name": "--unproved",
+          "arg": "<f.csv>"
         }
       ],
       "helpOrder": 104,
-      "help": ["  drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>]   (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence)"]
+      "help": ["  drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>]   (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence, launch proof PROVED/UNPROVED with path or reason; --unproved writes the UNPROVED list)"]
     }
   ],
   "audience": "both",
@@ -50,6 +54,10 @@
     {
       "ask": "Start the paths from a different main form",
       "command": "drag-lint forms-csv --project <X.dproj> --db <file.sqlite> --root <TfrmMAIN>"
+    },
+    {
+      "ask": "Which forms have a proved launch path from program start, and why are the others not proved?",
+      "command": "drag-lint forms-csv --project <X.dproj> --db <file.sqlite> --output <forms.csv> --unproved <unproved.csv>"
     }
   ],
   "lastVerified": {
@@ -58,9 +66,9 @@
     "build": "1.26.1-alpha"
   },
   "verified": {
-    "date": "2026-10-21",
-    "by": "CHARTS",
-    "build": "1.33.0-alpha",
-    "surfaceHash": "5726cad68640b75d9afd14830fcc11049ad2d51ddfba88bb6b6ff0c2d2aac24c"
+    "date": "2026-12-12",
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "cf05e618ae243dc5436364817f7cf309da43eda041453ab9fa05df5436a5bed4"
   }
 }

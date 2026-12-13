@@ -29,6 +29,7 @@ uses
   , Data.DB
   , FireDAC .Comp   .Client
   , FireDAC .Stan   .Param
+  , DRagLint.Report.FormsReach
   ;
 
 type
@@ -116,6 +117,17 @@ function GenerateFormsCsv(const ADbPath, AProjectFile, ARootForm: string): strin
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, ARootForm: string): string; overload;
+
+/// <summary>FORMS-REACH-1: the same CSV as GenerateFormsCsv(ADbPaths, ...), and the launch-proof
+/// summary beside it. Every row ends with Launch proof (PROVED / UNPROVED), Proved launch path and
+/// Unproved reason (DRagLint.Report.FormsReach decides them).</summary>
+/// <param name="ADbPaths">1+ SQLite index paths; [0] authoritative, rest search-scope.</param>
+/// <param name="AProjectFile">Project (.dpr/.dproj) whose units scope the inventory; its .dpr gives the Application.CreateForm facts.</param>
+/// <param name="ARootForm">Root form class; '' = auto-detect.</param>
+/// <param name="AReach">Proved / unproved counts and the --unproved list (UNPROVED_CSV_HEADER + one row per unproved form).</param>
+/// <returns>ANSI CSV text incl. the provenance footer.</returns>
+/// <exception cref="Exception">If ADbPaths is empty or the index cannot be opened.</exception>
+function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, ARootForm: string; out AReach: TFormsReachResult): string; overload;
 
 /// <summary>Same CSV as GenerateFormsCsv(ADbPath, ...) but opens the index READ-ONLY and never runs Migrate, so it cannot write the DB. For lint rules (form-no-ui-path): a lint must not modify the index.</summary>
 /// <param name="ADbPath">The project index; must already be at a readable schema.</param>
@@ -1617,12 +1629,16 @@ begin
   end; // try
 end; // function
 
-/// <summary>Determines the root form class from the sibling .dpr: scans lines
-/// in order, remembers the last Application.CreateForm(Tclass) whose class is a
-/// form node, and stops at the first line containing Application.Run. Returns
-/// the last remembered form-node class, which for a typical .dpr like
-/// "CreateForm(TdmStyles,...); CreateForm(TfrmMAIN,...); Application.Run;"
-/// yields TfrmMAIN and ignores bootstrap procedures that precede the main block.
+/// <summary>Determines the root form class from the sibling .dpr the way the VCL
+/// does: TApplication.CreateForm makes the FIRST form it creates the main form.
+/// Scans lines in order up to the first line containing Application.Run and
+/// returns the first Application.CreateForm(Tclass) whose class is a form node
+/// (a data module is not one) inside the block that runs it: a column-0 'begin',
+/// 'procedure' or 'function' line starts a new block and forgets what an earlier
+/// one created, so a bootstrap procedure above the main block never wins.
+/// "CreateForm(TdmStyles,...); CreateForm(TfrmMAIN,...); CreateForm(TfrmAux,...); Application.Run;"
+/// yields TfrmMAIN (FORMS-REACH-1 1.69; it was the LAST form before).
+/// Application.MainFormOnTaskbar does not change which form is the main form.
 /// Fallback when no match: the form node with the highest out-degree in AEdges
 /// (the navigation hub).</summary>
 /// <param name="AProjectFile">Path to the .dproj; .dpr is derived from it.</param>
@@ -1655,6 +1671,8 @@ begin
   Best:= '';
   for L in Lines do
   begin
+    // A new top-level block: what an earlier routine created is not the main form.
+    if TRegEx.IsMatch(L, '^(begin|procedure|function)\b', [roIgnoreCase]) then Best:= '';
     // Determine scan limit: if this line also contains Application.Run, only
     // consider CreateForm calls that appear BEFORE the Application.Run position.
     var RunPos:= Pos('Application.Run', L);
@@ -1677,7 +1695,7 @@ begin
       var TokenEnd:= FragEnd;
       while (TokenEnd <= Length(Frag)) and CharInSet(Frag[TokenEnd], ['A'..'Z','a'..'z','0'..'9','_']) do Inc(TokenEnd);
       Cls:= Copy(Frag, FragEnd, TokenEnd - FragEnd);
-      if AClassToNode.ContainsKey(Cls) then Best:= Cls; // remember last form-node CreateForm before Run
+      if (Best = '') and AClassToNode.ContainsKey(Cls) then Best:= Cls; // the FIRST form-node CreateForm of the block is the main form
     end; // while
     // After scanning CreateForms on this line: if it contains Application.Run, stop.
     if IsRunLine then
@@ -1742,6 +1760,13 @@ type
     Note     : string;
     ModalNote: string; // R1: where a dfm-derived Modal came from, or why it is '?'
     Ways     : TArray<TNavWay>;
+    // FORMS-REACH-1: the facts the launch proof reads (DRagLint.Report.FormsReach)
+    Kind     : TReachSiteKind; // how the launch line names the form; rskUnknown = never proved
+    SitePath : string;         // file of the Create/Show line
+    SiteLine : Integer;        // its 1-based line
+    Via      : string;         // dispatch hop on the call chain, '' = plain calls
+    HandPath : string;         // rskClassRef: file of the call that hands the class over
+    HandLine : Integer;        // rskClassRef: its line
   end;
 
   /// <summary>v6: a routine symbol with what the report needs from it.</summary>
@@ -1765,6 +1790,9 @@ type
     ModalNote: string;
     StartId  : Int64;        // v10: the routine the upward walk starts from when it is not Info
                              // (a classref_args site: Info is the callee, StartId the caller); 0 = Info.Id
+    Kind     : TReachSiteKind; // FORMS-REACH-1: how Line names the form
+    HandPath : string;         // FORMS-REACH-1, classref: file of the hand-over call
+    HandLine : Integer;        // FORMS-REACH-1, classref: its line
   end;
 
   /// <summary>v10: a routine reached through dispatch_edges, and the hop that reached it.</summary>
@@ -2593,6 +2621,12 @@ var
     Result.Method   := METHOD_INDEX;
     Result.Ways     := AWays;
     Result.Hint     := BeforeYouStart(AStore, AH, ASite.Info, ASite.Line, Visited[AH.Id]);
+    Result.Via      := Result.Note; // the dispatch hop, before any later note is added
+    Result.Kind     := ASite.Kind;
+    Result.SitePath := ASite.Info.Path;
+    Result.SiteLine := ASite.Line;
+    Result.HandPath := ASite.HandPath;
+    Result.HandLine := ASite.HandLine;
   end;
 
 begin
@@ -2726,6 +2760,10 @@ begin
       Seen.Add(StartId, True);
       Site.Info   := Callee;
       Site.StartId:= StartId;
+      Site.Kind   := rskClassRef;
+      var Caller:= Routine(AStore, StartId);
+      Site.HandPath:= Caller.Path;
+      Site.HandLine:= if Caller.Id <> 0 then CallLine(Caller, Callee.Name) else 0;
       Site.Modal  := BodyModal(Callee);
       if Site.Modal = '?' then Site.Modal:= DfmModal(AY, Site.ModalNote);
       ASites.Add(Site);
@@ -2790,6 +2828,9 @@ begin
       Site:= Default(TLaunchSite);
       Site.Info:= L;
       Site.Line:= SL;
+      // FORMS-REACH-1: a class method of the form and a constructor name the class;
+      // a show through the form's name is a show of its global instance.
+      Site.Kind:= if (CM.Id <> 0) or IsLaunchLine(Line, AY.FormClass) then rskDirect else rskInstance;
       if CM.Id <> 0 then
       begin
         Site.Modal:= BodyModal(CM);
@@ -2862,6 +2903,9 @@ begin
   E.OpenedBy := T.OpenedBy;
   E.Modal    := T.Modal;
   E.Method   := METHOD_TEXT;
+  E.Kind     := rskText; // FORMS-REACH-1: no index fact behind it
+  E.SitePath := T.LaunchPath;
+  E.SiteLine := T.LaunchLine;
   // R1: the text scan read modality from the launch line alone; read it from
   // the launching routine the way the index pass does, and give the edge the
   // same Before-you-start content.
@@ -3004,11 +3048,35 @@ begin
   end;
 end;
 
+/// <summary>FORMS-REACH-1: one forms-csv edge as a launch-proof hop.</summary>
+function ReachHop(const AEdge: TNavEdge): TReachHop;
+begin
+  Result:= Default(TReachHop);
+  Result.Handler := AEdge.FromClass + '.' + AEdge.Handler;
+  Result.OpenedBy:= AEdge.OpenedBy;
+  Result.ToClass := AEdge.ToClass;
+  Result.SitePath:= AEdge.SitePath;
+  Result.SiteLine:= AEdge.SiteLine;
+  Result.Kind    := AEdge.Kind;
+  Result.Via     := AEdge.Via;
+  Result.HandPath:= AEdge.HandPath;
+  Result.HandLine:= AEdge.HandLine;
+end;
+
+/// <summary>FORMS-REACH-1: the hops of an edge-index chain.</summary>
+function ReachHops(AEdges: TList<TNavEdge>; const APath: TArray<Integer>): TArray<TReachHop>;
+begin
+  Result:= nil;
+  for var I in APath do Result:= Result + [ReachHop(AEdges[I])];
+end;
+
 /// <summary>Shared body of GenerateFormsCsv, operating on already-constructed
 /// stores. APrimary is project-scoped (form enumeration + PAS lines); AExtras
 /// are searched only when resolving callers. Caller owns lifetime of both
-/// APrimary and AExtras (this function never constructs/frees a store).</summary>
-function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@a520, cognitive-complexity@d870, too-many-locals@dba7 -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity
+/// APrimary and AExtras (this function never constructs/frees a store).
+/// FORMS-REACH-1: every row ends with the launch-proof cells (REACH_CSV_COLUMNS);
+/// AReach returns the proved / unproved counts and the --unproved list.</summary>
+function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@0b34, cognitive-complexity@96a4, too-many-locals@2c11 -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity; REVIEWED FORMS-REACH-1 2026-12-12: restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
 var
   Nodes      : TList<TFormNode>              ;
   Sb         : TStringBuilder                ;
@@ -3044,6 +3112,8 @@ var
   Hints      : TStringList                   ;
   Popups     : TDictionary<string, string>   ;
   CodeMenus  : TMenuTree                     ;
+  Reach      : TFormsReach                   ; // FORMS-REACH-1
+  Provable   : TList<TNavEdge>               ; // FORMS-REACH-1: edges a launch proof may use
 begin
   Sb:= TStringBuilder.Create;
   try
@@ -3063,6 +3133,8 @@ begin
       Hints  := nil;
       Popups := nil;
       CodeMenus:= nil;
+      Reach    := nil;
+      Provable := nil;
       try
         Hints := TStringList.Create;  // dl:ok create-inside-try@3da8 -- Hints and Popups are set to nil before the try, so a raising constructor leaves nil and the finally's Free is a no-op
         Popups:= LoadPopupForms(AProjectFile);
@@ -3091,7 +3163,14 @@ begin
         finally
           Qver.Free;
         end;
-        Sb.Append('#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes').Append(#13#10);
+        Sb.Append('#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,')
+          .Append(REACH_CSV_COLUMNS).Append(#13#10);
+        { FORMS-REACH-1: the edges a proof may use, and the root's own verdict. }
+        Reach   := TFormsReach.Create(AProjectFile);
+        Provable:= TList<TNavEdge>.Create;
+        for E in Builder.Edges do
+          if Reach.HopRefusal(ReachHop(E)) = '' then Provable.Add(E);
+        var RootProof:= Reach.ProveRoot(RootClass);
         Idx:= 0;
         { v4 Layer 0 (spec D0) db-scope guardrail counter: forms with a known
           caller that could not be walked back to the root. }
@@ -3225,9 +3304,30 @@ begin
             .Append(OtherWays).Append(',')
             .Append(CsvText(Conf)).Append(',')
             .Append(',') // Tester result: left blank for the tester
-            .Append(CsvText(Notes))
-            .Append(#13#10);
+            .Append(CsvText(Notes)).Append(',');
+          { FORMS-REACH-1: launch proof. A chain of provable edges from a proved
+            root proves it; otherwise the first reason that applies. }
+          var Proof: TReachVerdict;
+          if SameText(N.FormClass, RootClass) then Proof:= RootProof
+          else
+          begin
+            var ProofPath:= if RootProof.Proved then FindNavPath(Provable, ClassToNode, RootClass, N.FormClass, False) else nil;
+            if Length(ProofPath) > 0 then Proof:= Reach.ProvePath(ReachHops(Provable, ProofPath))
+            else
+            begin
+              var Shown: TArray<TReachHop>:= if Conf <> CONF_UNRESOLVED then ReachHops(Builder.Edges, Path) else nil;
+              var Best: TReachHop:= if HasEdge then ReachHop(E) else Default(TReachHop);
+              var HasBest:= HasEdge and (Conf = CONF_UNRESOLVED);
+              var Popup: string;
+              if not Popups.TryGetValue(LowerCase(N.FormName), Popup) then Popup:= '';
+              var ValueRef:= if (Length(Shown) = 0) and not HasBest and (Popup = '') then FirstForeignRef(Stores, N.FormClass, N.PasPath, nil) else '';  // dl:ok query-in-loop@4e0d -- REVIEWED FORMS-REACH-1 2026-12-12: runs only for a form with no launch edge at all (ORM3 CLIENT: 4 of 58), one indexed lookup each
+              Proof:= Reach.Unproved(N.FormClass, Shown, Best, HasBest, RootClass, ValueRef, Popup);
+            end;
+          end;
+          Reach.Tally(N.FormName, N.UnitName, Proof);
+          Sb.Append(TFormsReach.Cells(Proof)).Append(#13#10);
         end; // for
+        AReach:= Reach.Summary;
         { v4 Layer 0 (spec D0) guardrail: announce, on stderr only, when forms
           have an indexed caller that could not be walked back to the root --
           usually a db-scope problem (the launch bodies live in a unit outside
@@ -3245,6 +3345,8 @@ begin
           .Append(#13#10);
         Result:= Sb.ToString;
       finally
+        Provable.Free;
+        Reach.Free;
         CodeMenus.Free;
         Popups.Free;
         Hints.Free;
@@ -3273,6 +3375,13 @@ end; // function
 /// <returns>ANSI CSV text incl. the FORMS_CSV_ALGORITHM provenance footer.</returns>
 function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, ARootForm: string): string;
 var
+  Reach: TFormsReachResult;
+begin
+  Result:= GenerateFormsCsv(ADbPaths, AProjectFile, ARootForm, Reach);
+end;
+
+function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, ARootForm: string; out AReach: TFormsReachResult): string;
+var
   Primary: TSQLiteSymbolStore;
   Extras : TArray<TSQLiteSymbolStore>;
   I      : Integer;
@@ -3284,7 +3393,7 @@ begin
     for I:= 1 to High(ADbPaths) do
       Extras:= Extras + [TSQLiteSymbolStore.CreateReadable(ADbPaths[I], {AReadOnly=}False)];
     try
-      Result:= GenerateFormsCsvCore(Primary, Extras, AProjectFile, ARootForm, ADbPaths[0]);
+      Result:= GenerateFormsCsvCore(Primary, Extras, AProjectFile, ARootForm, ADbPaths[0], AReach);
     finally
       for var St in Extras do St.Free;
     end;
@@ -3301,10 +3410,11 @@ end;
 function GenerateFormsCsvReadOnly(const ADbPath, AProjectFile, ARootForm: string): string;
 var
   Primary: TSQLiteSymbolStore;
+  Reach  : TFormsReachResult;
 begin
   Primary:= TSQLiteSymbolStore.CreateReadable(ADbPath, {AReadOnly=}True);
   try
-    Result:= GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, {AReadOnly=}True);
+    Result:= GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, Reach, {AReadOnly=}True);
   finally
     Primary.Free;
   end;

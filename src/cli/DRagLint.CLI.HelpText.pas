@@ -516,7 +516,7 @@ begin
   Writeln('  drag-lint workspace index  [--config <.drag-lint-workspace.json>]');
   Writeln('  drag-lint workspace status [--config <.drag-lint-workspace.json>]');
   Writeln('  drag-lint workspace add <projfile> [--config <.drag-lint-workspace.json>]');
-  Writeln('  drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>]   (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence)');
+  Writeln('  drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>]   (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence, launch proof PROVED/UNPROVED with path or reason; --unproved writes the UNPROVED list)');
   Writeln('  drag-lint register-project <file.dproj> [--name <Section>] [--apply] [--json]   (add a NEW project to the manifest so index --all and the IDE can see it; dry-run without --apply)');
   Writeln('  drag-lint resolve-dbs [--platform win32|win64] [--config <path>] [--json]   (print the consumer DB list query/lsp/serve would use)');
   Writeln('  drag-lint resolve-dbs --project <file.dproj> [--repo <file>] [--config <path>] [--json]   (print the ONE db that owns this project -- the WRITE target; names the field repository it finds, or --repo <file> when given)');
@@ -1802,7 +1802,7 @@ begin
   end;
   if pVerb = 'forms-csv' then
   begin
-    Writeln('  drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>]   (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence)');
+    Writeln('  drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>]   (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence, launch proof PROVED/UNPROVED with path or reason; --unproved writes the UNPROVED list)');
     Exit;
   end;
   if pVerb = 'register-project' then

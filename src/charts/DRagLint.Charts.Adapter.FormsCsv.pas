@@ -36,7 +36,8 @@ const
 /// <summary>Tells a forms CSV from any other text.</summary>
 /// <param name="pText">The whole text; a leading UTF-8 BOM (U+FEFF) is ignored.</param>
 /// <returns>True when the first line, trimmed, equals FORMS_CSV_HEADER ordinally
-/// (case-sensitive); False otherwise, an empty text included.</returns>
+/// (case-sensitive) or starts with FORMS_CSV_HEADER + ',' (columns appended after Notes,
+/// e.g. the 1.69 launch-proof columns); False otherwise, an empty text included.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.DetectFormat (DRagLint.Charts.Adapters.pas)</para>
@@ -117,7 +118,10 @@ begin
   var EndPos:= 1;
   while (EndPos <= Length(Text)) and (Text[EndPos] <> CR) and (Text[EndPos] <> LF) do
     Inc(EndPos);
-  Result:= (string.CompareOrdinal(Trim(Copy(Text, 1, EndPos - 1)), FORMS_CSV_HEADER) = 0);
+  var First:= Trim(Copy(Text, 1, EndPos - 1));
+  // FORMS-REACH-1 appends columns after Notes: the 14 known columns stay a prefix
+  Result:= (string.CompareOrdinal(First, FORMS_CSV_HEADER) = 0) or
+    (string.CompareOrdinal(Copy(First, 1, Length(FORMS_CSV_HEADER) + 1), FORMS_CSV_HEADER + COMMA) = 0);
 end;
 
 { Quoted-CSV records of the whole text. A record ends at a CR, LF or CRLF outside quotes. }

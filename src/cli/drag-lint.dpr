@@ -589,6 +589,7 @@ uses
   DRagLint.Report.CycleHubSurface in '..\report\DRagLint.Report.CycleHubSurface.pas',
   DRagLint.Report.CycleEdge in '..\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
+  DRagLint.Report.FormsReach in '..\report\DRagLint.Report.FormsReach.pas',
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.Analysis.Liveness in '..\analysis\DRagLint.Analysis.Liveness.pas',
   DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',

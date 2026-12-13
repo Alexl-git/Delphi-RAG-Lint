@@ -225,7 +225,8 @@ uses
   DLT.Area.V169t169 in 'areas\v169t169\DLT.Area.V169t169.pas',
   DLT.Area.V169Orm168 in 'areas\v169orm168\DLT.Area.V169Orm168.pas',
   DLT.Area.V169ttrecon in 'areas\v169ttrecon\DLT.Area.V169ttrecon.pas',
-  DLT.Area.V169ttreconview in 'areas\v169ttreconview\DLT.Area.V169ttreconview.pas';
+  DLT.Area.V169ttreconview in 'areas\v169ttreconview\DLT.Area.V169ttreconview.pas',
+  DLT.Area.V169FormsReach1 in 'areas\v169formsreach1\DLT.Area.V169FormsReach1.pas';
 
 const
   EXIT_FAILED = 1;
