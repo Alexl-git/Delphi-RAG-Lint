@@ -175,6 +175,13 @@ a kill only as the last resort:
      closed (no `-wal`/`-shm` sidecar), the resolver stamp is cleared so the
      resume re-derives every edge, and the process exits **4** (stood down, did
      not finish). The same command resumes.
+     Since 1.69 (L-CTRLPIPE) it also stops INSIDE a long file (per routine of the
+     facts analysis and inside the data-flow fixpoint: that file's savepoint is
+     rolled back, it leaves no row) and inside the post-walk calls stage (per
+     1024 refs: the pass's transaction is rolled back, readers keep the previous
+     edges) -- so `stop-now` is answered within about a second instead of `busy`
+     for the length of the file or the stage. `status` was always answered at
+     once: the channel's listener thread serves it without the indexer.
    * `lint-all` stops between files, prints the findings so far marked PARTIAL
      on stderr, exits **4**; project-wide rules did not run.
    * `sql` does not listen: one guarded SELECT, a kill is harmless.

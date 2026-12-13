@@ -592,8 +592,8 @@
     "version": "1.67.0-alpha"
   },
   "features/ide-release.md": {
-    "hash": "4e84590d68d0172b0500dce60a6138f5f8a6f58071cdec358d358bdf1233538a",
-    "version": "1.65.0-alpha"
+    "hash": "7403c8e3e3ec5d4543dcb306c2f7d69639d06eee0027ee3418f5ac71eac83f7b",
+    "version": "1.68.3-alpha"
   },
   "features/identifier-case-mismatch.md": {
     "hash": "7ca948cedfa4c2c84382080e48a801de4a10ecdd540b3df582e05ce9e116b8cf",
@@ -656,7 +656,7 @@
     "version": "1.66.0-alpha"
   },
   "features/library-fresh-rebuild.md": {
-    "hash": "adad89222c094ef8213f23d022eb059c84305533561b0651175ab09e2ed93aa6",
+    "hash": "6b4dfa977772c09903f5c1df092455aacc99e6b888199dbe817bf769aca22167",
     "version": "1.68.3-alpha"
   },
   "features/link-orm.md": {
@@ -728,7 +728,7 @@
     "version": "1.66.0-alpha"
   },
   "features/maintenance.md": {
-    "hash": "ac04c622ab396049d68a8ca147554acbd21fa0aac8d12a7b070ad62c4239ba25",
+    "hash": "8f45918eb52bbd7f66434dc9842b290945f2d2282022b0b76955de65325c1ec5",
     "version": "1.68.3-alpha"
   },
   "features/mcp-config-writer.md": {
@@ -1060,7 +1060,7 @@
     "version": "1.67.0-alpha"
   },
   "features/show-as-graph.md": {
-    "hash": "af3160707901d65cc80dd4f118f5681924db5befa9305388ae50a37113d04fa3",
+    "hash": "717f1f2208fb9a222237bdd4376afa920ee782d8a69a72804e1beb2865f71266",
     "version": "1.68.3-alpha"
   },
   "features/show-completion.md": {
@@ -1088,8 +1088,8 @@
     "version": "1.68.3-alpha"
   },
   "features/shutdown.md": {
-    "hash": "292fb00e7ca8e500535e418422842cc0087f1c894b1fa69c663adcef089a2326",
-    "version": "1.66.0-alpha"
+    "hash": "71d65a7321a5a963b0a16545adc68c6d349f94c311642af0392eeb71c9978228",
+    "version": "1.68.3-alpha"
   },
   "features/site.md": {
     "hash": "0200da1313f06c9e4021561f949ee30abaffcab48cf44612a8b2cfd696c86fd9",

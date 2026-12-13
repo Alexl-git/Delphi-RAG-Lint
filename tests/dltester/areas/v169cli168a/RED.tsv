@@ -1,0 +1,2 @@
+TDLTV169Cli168aIndexStandDownTest.T1StandDownInsideALongFile	engine 1.68.3-alpha (before L-CTRLPIPE), shutdown 20 s into DRagLint.CLI.pas	stand-down answered exiting within 2000 ms: 2024 ms, busy<TAB>51676<TAB>not idle
+TDLTV169Cli168aIndexStandDownTest.T2StandDownInsideTheCallsStage	engine 1.68.3-alpha (before L-CTRLPIPE), shutdown when the beat names the calls stage	stand-down answered exiting within 2000 ms: 1997 ms, busy<TAB>43640<TAB>not idle

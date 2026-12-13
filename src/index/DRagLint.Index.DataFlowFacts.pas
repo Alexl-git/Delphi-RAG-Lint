@@ -684,6 +684,7 @@ uses
   , DRagLint.Analysis.Cfg
   , DRagLint.Analysis.DataFlow
   , DRagLint.Analysis.Flow.Lattices
+  , DRagLint.Core.ControlChannel { 1.69 L-CTRLPIPE: RaiseIfBatchStandDownTaken in the solver's transfer }
   ;
 
 type
@@ -2435,6 +2436,9 @@ var
   V       : TExprVal;
   SaveRec : Boolean;
 begin
+  { 1.69 L-CTRLPIPE: one routine's fixpoint can run 24 s (ParseArgs of DRagLint.CLI.pas); a taken stand-down
+    leaves it here and IndexFileBody rolls the file back. }
+  RaiseIfBatchStandDownTaken;
   if not AIn.Reached then Exit(AIn);
   Result:= CopyVal(AIn);
   for Name in ABlock.EntryDefs do
@@ -2507,6 +2511,7 @@ begin
   ASt:= Boundary;
   for Pass:= 1 to DF_FLAT_PASSES do
   begin
+    RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE }
     Prev:= CopyVal(ASt);
     FlatWalk(ASt, FBody);
     if Same(Prev, ASt) then Break;
@@ -2728,6 +2733,7 @@ begin
       C.Run;
       Result:= C.Rows;
     except
+      on EStandDownTaken do raise; { 1.69 L-CTRLPIPE: not a skipped routine -- the file's handler rolls back }
       on E: Exception do
       begin
         Writeln(ErrOutput, Format('data_flows: %s (line %d) skipped: %s: %s', [ASym.Name, ASym.ImplStartLine, E.ClassName, E.Message]));

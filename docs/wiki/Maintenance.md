@@ -424,7 +424,8 @@ Our 1.67 run used one job per platform. Notes:
   `drag-lint.exe` for 15 minutes (`--status` shows the hold, `--resume` ends
   it), then `drag-lint stop-now --wait 30` asks running engines to close their
   stores. `--dry-run` lists them first. A run that is stopped this way ends
-  between files and the same command resumes it.
+  within about a second (between files, or -- 1.69 -- inside a file or the calls
+  stage with that work rolled back) and the same command resumes it.
 * Do not run two commands for the SAME platform: they would share one database.
 
 ---

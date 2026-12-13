@@ -121,6 +121,7 @@ const
 /// means: kill the build it waits on, roll every written file back and exit 1
 /// with "cancelled -- rolled back" (not 0: the run did not finish).</para>
 /// <para>WIDENED 2026-10-28 (DEC-13 reopened, owner): <c>index</c> (single root, `--project`, `--all`) and `lint-all` listen too, started by the Do* verb through BatchChannelOpen. A stand-down is taken BETWEEN FILES (index: the storage layer's file-transaction gate, so no file row is ever half written) or between files of the lint scan (lint-all stops and prints the findings so far). Exit code CONTROL_EXIT_STOOD_DOWN.</para>
+/// <para>1.69 L-CTRLPIPE: an <c>index</c> run also takes the stand-down INSIDE one file's analysis (per routine; the file's savepoint rolls back, it leaves no row) and inside the calls stage (per 1024 refs; the pass's transaction rolls back, the resolver stamp is cleared) -- RaiseIfBatchStandDownTaken, BatchStandDownExit. Before, `stop-now` answered `busy` there for the length of the file or the stage.</para>
 /// <para>WIDENED 2026-10-30 (1.39.1, known issue of 1.39.0): <c>warm-rule-cache</c> listens, started by DRagLint.CLI.DoWarmRuleCache. A warm only reads and its result is disposable, so a stand-down is taken AT ONCE by a watcher thread (no safe point to wait for) and the process exits CONTROL_EXIT_STOOD_DOWN; shutdown and an index of the same database stop it, and the engine image is free again.</para>
 /// <para>WIDENED 2026-11-07 (E-NARROW-CHANNEL, wave 146): <c>narrow-param</c>, <c>redundant-cast</c> (lint --fix --fix-rule redundant-cast), <c>create-enum-helper</c> and (148) <c>extract-interface</c> / <c>lazy-init</c> listen on an <c>--apply</c> run, opened by the Do* verb through DRagLint.Refactor.CompileGate.OpenGateStandDown. A stand-down is taken while the gate waits on a build: the build tree is killed, the written files are rolled back and the run ends Refusal = cancelled (exit 1).</para>
 /// <para>WIDENED 2026-11-18 (1.52, BK-GATE B21): <c>extract-method</c> listens on an <c>--apply</c> run through the compile gate (OpenGateStandDown in DRagLint.CLI.DoExtractMethod); a stand-down kills the after-build, rolls the edit back and exits 1.</para>
@@ -799,6 +800,36 @@ function BatchChannelOpen(const ACommand: string; const ADbs: TArray<string>; co
 /// </remarks>
 function BatchStandDownTaken: Boolean;
 
+type
+  /// <summary>1.69 L-CTRLPIPE: carries a TAKEN batch stand-down out of deep work (inside one file's
+  /// analysis, inside the calls stage) to the handler that rolls that work's transaction back.</summary>
+  /// <remarks>Raised only by RaiseIfBatchStandDownTaken. A handler that sees it must roll back what it
+  /// wrote and re-raise (or end the run through BatchStandDownExit) -- never count it as a failure.</remarks>
+  EStandDownTaken = class(Exception);
+
+  /// <summary>The host's close-and-exit for a taken stand-down; AStore is the writer store.</summary>
+  TBatchStandDownExit = reference to procedure(AStore: TObject);
+
+var
+  /// <summary>1.69 L-CTRLPIPE: the batch host's "close this store and end the run" -- the store has no
+  /// transaction open when it is called. Installed by the CLI's index stand-down gate; nil elsewhere.</summary>
+  GBatchStandDownExit: TBatchStandDownExit;
+
+/// <summary>A safe point INSIDE a transaction: raises EStandDownTaken when this run's batch channel has a
+/// stand-down request (taking it).</summary>
+/// <exception cref="EStandDownTaken">A stand-down was taken; the caller's handler rolls back.</exception>
+/// <remarks>Raises only on the main thread of a host that installed GBatchStandDownExit (index) with a batch
+/// channel open; everywhere else (LSP, lint-all, data, reconcile heal, a worker thread) it never raises, so a
+/// poll site costs two checks. 1.69 L-CTRLPIPE: an indexing engine takes `stop-now` within a poll
+/// interval instead of answering `busy` until the next file.</remarks>
+procedure RaiseIfBatchStandDownTaken;
+
+/// <summary>Ends the run on a taken stand-down after the caller rolled its transaction back.</summary>
+/// <param name="AStore">The writer store (TSQLiteSymbolStore); no transaction open on it.</param>
+/// <remarks>Calls GBatchStandDownExit, which does not return (Halt(CONTROL_EXIT_STOOD_DOWN)). Returns only
+/// when no exit is installed -- the caller then re-raises.</remarks>
+procedure BatchStandDownExit(AStore: TObject);
+
 /// <summary>Releases the batch channel; when a request was taken, answers `exiting` first.</summary>
 /// <remarks>
 /// Call AFTER every store is closed. Safe when no channel is open.
@@ -940,6 +971,20 @@ begin
   if GBatchChannel = nil then Exit(False);
   if not GBatchTaken then GBatchTaken:= GBatchChannel.StandDownRequested;
   Result:= GBatchTaken;
+end;
+
+procedure RaiseIfBatchStandDownTaken;
+begin
+  { Opt-in: only a host that installed GBatchStandDownExit (index) can roll back and end the run; lint-all and
+    data keep their own safe points. Main thread only: a worker never owns the writer's transaction. }
+  if not Assigned(GBatchStandDownExit) or (GBatchChannel = nil) or (GetCurrentThreadId <> MainThreadID) then Exit;
+  if BatchStandDownTaken then
+    raise EStandDownTaken.Create('maintenance stand-down taken');
+end;
+
+procedure BatchStandDownExit(AStore: TObject);
+begin
+  if Assigned(GBatchStandDownExit) then GBatchStandDownExit(AStore);
 end;
 
 procedure BatchChannelClose;

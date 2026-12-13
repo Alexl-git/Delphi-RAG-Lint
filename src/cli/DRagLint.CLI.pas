@@ -3452,14 +3452,26 @@ end;
 /// readers keep the previous complete edges until one COMMIT, and a pass that raises rolls the clear
 /// back too. NOT by wrapping the pass in the store's batch: that made its transaction a SAVEPOINT and
 /// every row write quadratic (see ISymbolStore.ResolveCallTargets). Guards
-/// tests\autotest\run_index_halfread_guard.ps1 (HR1/HR2), run_calls_pass_no_savepoint_guard.ps1.</remarks>
+/// tests\autotest\run_index_halfread_guard.ps1 (HR1/HR2), run_calls_pass_no_savepoint_guard.ps1.
+/// <para>1.69 L-CTRLPIPE: a maintenance stand-down taken inside the pass (EStandDownTaken, after the pass's
+/// rollback) ends the run here through BatchStandDownExit -- exit CONTROL_EXIT_STOOD_DOWN, previous edges
+/// kept, resolver stamp cleared. Test: DLTester area v169cli168a T2.</para></remarks>
 procedure ResolveCallsClearingFirst(const AStore: ISymbolStore; AClearFirst: Boolean;
   const ALibs: TArray<ISymbolStore>);
 begin
   { Test seam (run_index_kill_resolve_guard.ps1): holds every run here, so a real kill lands before the pass commits. }
   var StartDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_CALLS_START_DELAY_MS'), 0);
   if StartDelayMs > 0 then TThread.Sleep(StartDelayMs);
-  AStore.ResolveCallTargets(ALibs, AClearFirst);
+  try
+    AStore.ResolveCallTargets(ALibs, AClearFirst);
+  except
+    on EStandDownTaken do
+    begin
+      { 1.69 L-CTRLPIPE: the pass rolled its transaction back; close the store and end the run (exit 4). }
+      BatchStandDownExit(AStore as TObject);
+      raise;
+    end;
+  end;
 end;
 
 /// <summary>Runs the post-walk LINK stages, in their one valid order:
@@ -4901,6 +4913,30 @@ begin
   if Result then ReportManifestRefusal(AVerb, AManifest.LoadError);
 end;
 
+/// <summary>Closes the index store of a run whose stand-down was taken and ends the process (DEC-13).</summary>
+/// <param name="AStore">The writer store; no transaction may be open on it.</param>
+/// <param name="ALine">The stderr line that says where the run stopped.</param>
+/// <remarks>Clears the resolver stamp (the next run re-derives every edge), CloseForStandDown (the open file
+/// batch commits, the deferred text indexes are finished, the WAL is checkpointed), answers `exiting` and
+/// Halts with CONTROL_EXIT_STOOD_DOWN. Never returns.</remarks>
+procedure StandDownIndexStore(AStore: TObject; const ALine: string);
+begin
+  Writeln(ErrOutput, ALine);
+  if AStore is TSQLiteSymbolStore then
+  begin
+    try
+      TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
+    except
+      { best effort: the stamp only makes the next run re-resolve }
+    end;
+    TSQLiteSymbolStore(AStore).CloseForStandDown;
+  end;
+  Flush(Output);
+  Flush(ErrOutput);
+  BatchChannelClose;
+  Halt(CONTROL_EXIT_STOOD_DOWN);  // dl:ok halt-in-library@dcbb -- REVIEWED 2026-11-19 SLZ-MARK: control-channel stand-down must end the process after the flush
+end;
+
 /// <summary>Installs the between-files stand-down gate on the storage layer (DEC-13).</summary>
 /// <remarks>Once the batch channel's request is taken, the next file the walk is about to
 /// open stops the run: the resolver stamp is cleared (the next run re-derives every edge,
@@ -4926,20 +4962,13 @@ begin
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
       if not BatchStandDownTaken then Exit;
-      Writeln(ErrOutput, 'index: stopped by a maintenance stand-down between files; the database is consistent. Re-run the same command to resume.');
-      if AStore is TSQLiteSymbolStore then
-      begin
-        try
-          TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
-        except
-          { best effort: the stamp only makes the next run re-resolve }
-        end;
-        TSQLiteSymbolStore(AStore).CloseForStandDown;
-      end;
-      Flush(Output);
-      Flush(ErrOutput);
-      BatchChannelClose;
-      Halt(CONTROL_EXIT_STOOD_DOWN);  // dl:ok halt-in-library@dcbb -- REVIEWED 2026-11-19 SLZ-MARK: control-channel stand-down must end the process after the flush
+      StandDownIndexStore(AStore, 'index: stopped by a maintenance stand-down between files; the database is consistent. Re-run the same command to resume.');
+    end;
+  { 1.69 L-CTRLPIPE: the same close for a stand-down taken INSIDE a file or the calls stage, once the
+    caller rolled its transaction back (DRagLint.Core.ControlChannel.BatchStandDownExit). }
+  GBatchStandDownExit:= procedure(AStore: TObject)
+    begin
+      StandDownIndexStore(AStore, 'index: stopped by a maintenance stand-down inside a file or the calls stage (that work was rolled back); the database is consistent. Re-run the same command to resume.');
     end;
 end;
 
@@ -31609,6 +31638,7 @@ begin
         Result:= if Args.IndexAll then DoIndexAll(Args) else DoIndex(Args);
       finally
         GFileTxGate:= nil;
+        GBatchStandDownExit:= nil; { 1.69 L-CTRLPIPE: the in-work safe points are an index run's only }
         BatchChannelClose; { DEC-13: every store is closed by now }
       end
     end
