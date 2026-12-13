@@ -256,7 +256,7 @@ The engine never guesses; every kind it can give:
   write into a record-typed member are refused), `construction`, `class-method` (an instance
   method the consumer calls inside `with ... as TX do` is carried as an interface method, its
   signature copied verbatim and dispatch to an override unchanged; a class method or a method
-  taken as a pointer is refused), `overloaded-routine`, `signature-in-cycle`, `class-ref`,
+  taken as a pointer is refused -- `OnX := M` inside the `with` body with M a method of the `with` target; an event property of the class assigned a consumer method or nil there, `OnX := Handler`, is carried with a setter and the handler still binds to the consumer, pinned 1.69 by DLTester area `v169cyc`), `overloaded-routine`, `signature-in-cycle`, `class-ref`,
   `type-decl` (a declaration of the class type other than a routine local `V: TX;` alone on
   its line -- since 1.42 such a local is retyped to the interface when every use of it is
   `V := X as TX`, `V := nil`, `Assigned(V)`, a compare with nil or `V.M` with M a member the
@@ -273,7 +273,7 @@ The engine never guesses; every kind it can give:
   reused, a different one gets the lowest free suffix), `no-iinterface`, `ref-counted`, `receiver-unknown`, `cast-unseen`
   (no IInterface ancestor outside the cycle; the walk continues past one declared inside it),
   `exception-semantics` (since 1.47 only when the name of the helper below is taken: a consumer that handles EInvalidCast and casts with an unguarded `as` gets `function As<Surface>(const pX: TObject): I<Surface>` before the routine that casts -- nil for nil, else the interface, else `raise EInvalidCast.CreateRes(@SInvalidCast)`, the class and message the failed class cast raised; every `X as TX` of that consumer goes through it; since 1.49 an `as` whose receiver's static type is unknown -- `GetOwner as TX` -- goes through the same helper instead of refusing `receiver-unknown`, handler or not; a hard cast `TX(X).M` under an EInvalidCast handler becomes `(X as I).M` and the plan states that behaviour change), `ancestry-unknown`, `with-member`, `unresolved-qualified-type`,
-  `type-unresolved`, `leaf-uses-cycle`.
+  `type-unresolved` (no index tells which unit declares a member's type: in practice a unit the compiler finds only as a `.dcu`; a System-unit type such as `TArray<T>`, `UInt32` or `TDate` needs no uses entry and is not refused since 1.69), `leaf-uses-cycle`.
 
 ### Four shapes that are cut since 1.43
 
