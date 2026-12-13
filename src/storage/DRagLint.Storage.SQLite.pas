@@ -7104,6 +7104,7 @@ uses
   , FireDAC.Stan.Error          { F2: EFDDBEngineException -- ExecAdditiveDDL's one tolerated failure }
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: BeatStep / BeatProgress from the resolve pass }
   , DRagLint.Preprocess { 1.52.3 INCRPP-LIMITS: PPResolveInclude re-asks a near-search include rule }
+  , DRagLint.Index.LibraryOracle { 1.69 E4W: EXTERNAL_KIND_VALUE -- a library write keeps only a value target }
   ;
 
 var
@@ -24317,12 +24318,15 @@ const
     that a bare name can reach from ANY file -- a type, a unit-level value or routine, an enum
     value: such a name is the project's, whatever declined it. A member, parameter or local of
     the name counts only where the site can see it, which the resolver decides per site
-    (ORM3 declares a property APPLICATION on four classes; `Application` elsewhere is the VCL's). }
-  LIBREAD_UNIVERSE = 'refs.kind = ''read'' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
+    (ORM3 declares a property APPLICATION on four classes; `Application` elsewhere is the VCL's).
+    1.69 E4W: an unbound `write` too -- the implicit-Self write of a library ancestor member
+    (Tag := 2 in a TForm descendant); a write keeps only a VALUE target (see the loop). }
+  LIBREAD_UNIVERSE = 'refs.kind IN (''read'', ''write'') AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
                      '(SELECT name FROM symbols WHERE name IS NOT NULL AND kind NOT IN (''property'', ''field'', ' +
                      '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component''))';
-  { What this stream wrote on an earlier pass: no other writer puts a target on a `read`. }
-  LIBREAD_WRITTEN  = 'refs.kind = ''read'' AND refs.external_target IS NOT NULL';
+  { What this stream wrote on an earlier pass: no other writer puts a target on a `read` or a `write`
+    (the resolve stream's kinds are calls and member accesses). }
+  LIBREAD_WRITTEN  = 'refs.kind IN (''read'', ''write'') AND refs.external_target IS NOT NULL';
 var
   Suffix : string    ;
   Q      : TFDQuery  ;
@@ -24332,6 +24336,7 @@ var
   XKind  : string    ;
   Seen   : Int64     ;
   FldId  : TField    ;
+  FldKind: TField    ;
   FldFile: TField    ;
   FldName: TField    ;
   FldEncl: TField    ;
@@ -24357,10 +24362,11 @@ begin
     Upd.ParamByName('id').DataType:= ftLargeint;
     Upd.Prepare;
     Q.Connection:= FConn;
-    Q.SQL.Text  := 'SELECT refs.id, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
+    Q.SQL.Text  := 'SELECT refs.id, refs.kind, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
                    'refs.start_line, refs.start_col FROM refs WHERE ' + LIBREAD_UNIVERSE + Suffix;
     BeatStreamOpen(FConn, Q, 'resolve library-reads');
     FldId  := Q.FieldByName('id'                 );
+    FldKind:= Q.FieldByName('kind'               );
     FldFile:= Q.FieldByName('file_id'            );
     FldName:= Q.FieldByName('name_text'          );
     FldEncl:= Q.FieldByName('enclosing_symbol_id');
@@ -24371,12 +24377,15 @@ begin
       Ref          := Default(TReference);
       Ref.Id       := FldId  .AsLargeInt;
       Ref.FileId   := FldFile.AsLargeInt;
-      Ref.Kind     := 'read';
+      Ref.Kind     := FldKind.AsString;
       Ref.NameText := FldName.AsString;
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
       Target:= AResolver.ResolveLibraryRead(Ref, XKind);
+      { a write stores into a variable, field or property: a routine target (a call, a proc value)
+        is not what the site does }
+      if (Ref.Kind = 'write') and (XKind <> EXTERNAL_KIND_VALUE) then Target:= '';
       if Target <> '' then
       begin
         Upd.ParamByName('x' ).AsWideString:= Target;
