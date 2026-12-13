@@ -5,6 +5,16 @@ breaking changes** until v2.0.
 
 ## v1.69.0-alpha -- unreleased
 
+### Re-parse required (EXT169-PIN)
+
+- INDEX (RE-PARSE REQUIRED, EXT169-PIN): EXTRACTOR + RESOLVER 1.69.0-alpha, index schema 30 -- every index (project and library) re-parses once, fresh, on its first index run after this release; heavy CPU for a while on large projects and the libraries. One bump for the whole 1.69 re-parse block. Older indexes (schema 23-29) still open for reading. What changes in the index:
+  - ALIAS (G-57): alias facts per routine -- `alias_slots`, `alias_events`, `alias_summaries` (which locals, fields and parameters hold the same object, whether an object is turned into an interface, freed, stored or returned).
+  - STORE: `dfm_objects.pas_symbol_id` links each form object to its published field / form class (DFMOBJ-FIELD); `files.form_file_id` pairs a unit with its `.dfm` / `.fmx` and `.fmx` files get the form store branches (FWREC-3); `files.framework` (`VCL` / `FMX` / NULL) and `project_settings` FrameworkType (FWREC-2); `classref_args` stores a library class or a library callee parameter by name (CLASSREF-LIB); an implicit-Self or `Self.` write of a library ancestor member is bound (E4W); an include's declarations belong to its host unit and an interface / implementation pair split over two includes is one symbol, its body read from the include (`symbols.impl_file_id`, INC-QNAME); an include reached only through an inactive branch re-parses its host when edited (`file_includes_inactive`, COND-SEL-INACT).
+  - PARSE: inherited calls get their edge (INHERITED-EDGE); parameter chains through locals and inline vars reach the taint walk (PARAMCHAIN-LOCAL); an include in another encoding is decoded like a host (COND-EXT-ENC); the include parse in its host's context (INC-QNAME).
+  - RES-A (typing): an inline var typed from a lone value initializer (L-OPAQUE (a), FACTS-REF-3); library hard casts (W2-5, HARDCAST-TYPE); calls through procedural variables (PROCVAR-TYPES).
+  - RES-B (library / copies): a bare name visible from several used units binds to the unit used LAST, as the Delphi compiler scopes it (150-RB2-c); library enum values and residues (149-RB2, B1018-B-31); project copies of library units and Spring `Pointer<T>` (COPY-CONF, COPY-PTR, COND-ORACLE-REST).
+  - CFG: a manifest section whose only root is a `.dpr` is built like a `.dproj` section (same fingerprint under `index --all` and `index --project`).
+  - PERF-DATAFLOW: the data-flow solver sweeps blocks in reverse postorder (was FIFO; a long looped else-if chain was quadratic).
 - FIX (EXT169-CFG): a manifest section whose only root is a `.dpr` (DragLint-Tests, DragLint-CorpusScan, DragLintGraph-Tests, OCRPDF-App, DragLint-ConvRulesEditor, DragLint-ConvRulesTests) now gets the same build under `index --all` as under `index --project X.dpr`, so switching between them no longer re-parses the DB. Those six DBs re-parse once with the 1.69 block.
 - NEW (EXT169-CFG): `--no-user-defaults` / env `DRAGLINT_NO_USER_DEFAULTS=1` / a `drag-lint.no-user-defaults` file beside the exe: the engine reads no `.drag-lint.json` above the working directory (engine copies, lanes, A/B runs).
 

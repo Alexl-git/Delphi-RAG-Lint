@@ -181,7 +181,7 @@ function Get-ConstSpans([string]$Path) {
   }
   ,$out
 }
-$notEmit      = @('UpsertCallEdge','WriteExternalStores','WriteRefHostBindings','PutProjectCopies')   # PutProjectCopies (1.67 COND-EXT) = project_copies, written by the project-copy stage after the walk from a library comparison, never by the indexer's parse (its DDL is hashed through Storage.Schema); resolver surface (resolver-surface.txt); WriteExternalStores = schema_meta.external_stores, written by the resolve pass (R2, 2026-10-28); WriteRefHostBindings = ref_host_bindings, written after the calls pass from Resolver.HostBindings (INC2 B10, 1.51.1)
+$notEmit      = @('UpsertCallEdge','WriteExternalStores','WriteRefHostBindings','PutProjectCopies','WriteClassRefArgs')   # WriteClassRefArgs (1.69 EXT169-PIN) = classref_args, written only by ResolveDispatch after the walk (resolver surface, resolver-surface.txt); PutProjectCopies (1.67 COND-EXT) = project_copies, written by the project-copy stage after the walk from a library comparison, never by the indexer's parse (its DDL is hashed through Storage.Schema); resolver surface (resolver-surface.txt); WriteExternalStores = schema_meta.external_stores, written by the resolve pass (R2, 2026-10-28); WriteRefHostBindings = ref_host_bindings, written after the calls pass from Resolver.HostBindings (INC2 B10, 1.51.1)
 $HdrRx  = [regex]'^(?i)(function|procedure|constructor|destructor)\s+([A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)'
 $ImplRx = [regex]'^(?i)implementation\s*$'
 function Get-TopLevelRoutines([string]$Path) {

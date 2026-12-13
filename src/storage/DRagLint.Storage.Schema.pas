@@ -72,7 +72,12 @@ const
     additions are ADDITIVE and probed: call_edges.edge_kind (ALTERed by Migrate, HasCallEdgeKind),
     the conditional-index tables (project_copies and the per-host define-set facts, COND-EXT). So
     SCHEMA_READ_MIN stays 23: a 23..28 index still opens for reading. }
-  SCHEMA_VERSION = 29;
+  { 1.69 EXT169-PIN (2026-12-13): 29 -> 30 in the ONE 1.69 bump commit, the 1.56 rule above. The 1.69
+    additions are ADDITIVE and probed or rebuilt in place by Migrate: alias_slots / alias_events /
+    alias_summaries, dfm_objects.pas_symbol_id, files.form_file_id / framework, file_includes_inactive,
+    classref_args class_qname / param_qname (nullable ids, rebuilt), symbols.impl_file_id. So
+    SCHEMA_READ_MIN stays 23: a 23..29 index still opens for reading. }
+  SCHEMA_VERSION = 30;
 
   /// <summary>The oldest stored schema_version this engine READS without migrating
   /// (150 SC, docs\superpowers\specs\2026-11-09-schema-read-compat.md).</summary>
