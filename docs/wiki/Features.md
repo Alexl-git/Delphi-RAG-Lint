@@ -397,6 +397,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Circular Dependency Report (worked example)](Circular-Dependency-Report) | procedure: `docs\wiki\Circular-Dependency-Report.md`; drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)... |  |
 | [Circular Uses Report (cycles + fix plan)](Circular-Uses-Report-cycles-fix-plan) | drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...; `cycles` |  |
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
+| [Codebase health report](report) | `report` | experimental |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
 | [Cycles fix through recipe R3 (hub surface, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles` |  |
 | [datamodule report](datamodule-report) | `datamodule`; `datamodule`; `ask` |  |
