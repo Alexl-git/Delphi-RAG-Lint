@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.69.0-alpha",
   "summary": "repo reconcile: every value forms and grids state per field property, with sources and votes; majority preselected; picks written with provenance",
-  "intro": "Read this when the forms of an application disagree about a field's caption, format, precision or event code and you want the field repository to hold ONE value, chosen by you, with a record of where it came from.",
+  "intro": "Read this when the forms of an application disagree about a field's caption, format, precision or event code and you want the field repository to hold ONE value, chosen by you, with a record of where it came from. In the field repository editor (dl-field-repo.exe) the Reconcile tab shows the same rows and alternatives: pick by double-click, accept the preselects in bulk, Save picks.",
   "wikiPage": "repo-reconcile",
   "surfaces": [
     {

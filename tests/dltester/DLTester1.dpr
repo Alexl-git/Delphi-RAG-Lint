@@ -216,7 +216,8 @@ uses
   DLT.Area.V169conststr in 'areas\v169conststr\DLT.Area.V169conststr.pas',
   DLT.Area.V169ShowGraph in 'areas\v169showgraph\DLT.Area.V169ShowGraph.pas',
   DLT.Area.V169t169 in 'areas\v169t169\DLT.Area.V169t169.pas',
-  DLT.Area.V169ttrecon in 'areas\v169ttrecon\DLT.Area.V169ttrecon.pas';
+  DLT.Area.V169ttrecon in 'areas\v169ttrecon\DLT.Area.V169ttrecon.pas',
+  DLT.Area.V169ttreconview in 'areas\v169ttreconview\DLT.Area.V169ttreconview.pas';
 
 const
   EXIT_FAILED = 1;

@@ -84,7 +84,33 @@ on schema 4 and later.
 which rows are printed; the plan hash always covers every row, so a picks file answers the report whatever was
 filtered. `--json` prints one object (schema `reconcile/1`): `rule`, `totals` (by status, by property, sources),
 `fields[].rows[].alternatives[].sources[]`, `warnings`; event rows also have `identical` and a line `diff` per
-alternative. The TableTools repository editor's Reconcile view reads it.
+alternative. The field repository editor's Reconcile tab reads it (next section).
 
 Exit codes: 0 ok; 1 a repository, DFM or index failure, or `--apply` on a repository older than schema 10; 2 usage, a
 bad or stale picks file, or a pick the report cannot take.
+
+## The Reconcile tab (dl-field-repo.exe)
+
+The field repository editor (`dl-field-repo.exe`, DevExpress grid; `dl-field-repo-std.exe`, plain grid) has a last tab
+**Reconcile** over the same verb; it runs no SQL of its own.
+
+```
+dl-field-repo.exe --repo <file.dlrepo> --dfm <a.dfm>[;<b.dfm>...] --reconcile
+dl-field-repo.exe --repo <file.dlrepo> --db <project index.sqlite> --reconcile [--engine <drag-lint.exe>]
+```
+
+`--reconcile` opens on the tab and runs the report; without it, use **DFMs...** or **Index...** on the tab. The engine
+is `drag-lint.exe` beside the editor unless `--engine` names another (else the tab asks for it once).
+
+* Upper grid: one row per field and property (Table, Field, Property, Class, Status, Current, **Winner**, Choice,
+  #Alt, #Sources, Silent, Provenance, Why). Winner is the engine's preselect until you pick.
+* Lower grid: the alternatives of the focused row, the preselect focused (Value, Votes, dataset / grid votes,
+  Preselected, Is current, Is field name, Sources `D <dfm> <form> <dataset>.<field>:<line>` / `G ... <view>.<column>:<line>`).
+* Pick: double-click an alternative, or **Use value**, or Space; **Type a value...** (choice `=value`), **Keep current**,
+  **Clear pick**; in bulk **Accept all preselected** / **Accept all fill**. Keyboard: Up/Down rows, Left/Right
+  alternatives, Space pick, Ctrl+S save.
+* The banner counts rows, rows still to decide and picks, and shows the focused row's winner and how it was chosen.
+* **Save picks** writes the picks file and runs `--apply --select` (backup first, one transaction), then shows the new
+  report: picked rows are agree and leave the default listing. Unsaved edits on the table tabs refuse the save.
+* **Show agree** lists the agree rows too (`--include-agree`). The tab has no filters, grouping or status colours, no
+  event-body diff, and does not open a DFM at a source line.

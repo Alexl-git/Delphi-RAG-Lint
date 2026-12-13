@@ -5,7 +5,8 @@ unit DRagLint.FieldRepoEd.Form;
   One tab per editable repository table (DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES,
   DL_ERROR_MESSAGES; DL_META is bookkeeping and is not edited here). Each tab is a grid over a
   cached-updates query, so edits stay in memory until "Save changes". The whole window is built
-  in code (no .dfm). The grid control itself comes from DRagLint.FieldRepoEd.Grid. }
+  in code (no .dfm). The grid control itself comes from DRagLint.FieldRepoEd.Grid.
+  1.69 TT-RECON-VIEW: a last tab "Reconcile" (DRagLint.FieldRepoEd.Reconcile) over `repo reconcile`. }
 
 interface
 
@@ -19,7 +20,8 @@ uses
   Data.DB,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
-  DRagLint.FieldRepoEd.Grid;
+  DRagLint.FieldRepoEd.Grid,
+  DRagLint.FieldRepoEd.Reconcile;
 
 type
   /// <summary>One tab: a repository table, its query and its grid.</summary>
@@ -31,14 +33,23 @@ type
 
   /// <summary>The editor window over one open repository.</summary>
   /// <remarks>Owns the repository connection and every tab. Main thread only.</remarks>
-  TRepoEditorForm = class(TForm)
+  TRepoEditorForm = class(TForm)  // dl:ok high-response@3d10 -- REVIEWED 2026-12-12 TT-RECON-VIEW: the editor window wires every tab, button and the Reconcile view; behaviour lives in the units it calls
   private
     FConnection: TFDConnection;
     FFileName: string;
     FPages: TPageControl;
     FStatus: TLabel;
     FTabs: TArray<TRepoTab>;
+    FReconcile: TReconcileView;
+    FReconcileSheet: TTabSheet;
+    FEngineExe: string;
+    FReconcileDfms: TArray<string>;
+    FReconcileDb: string;
     procedure BuildChrome;
+    procedure AddReconcileTab;
+    procedure FormKeyDown(pSender: TObject; var pKey: Word; pShift: TShiftState);
+    procedure ReconcileBeforeApply(pSender: TObject);
+    procedure ReconcileApplied(pSender: TObject);
     procedure ClearTabs;
     procedure AddTab(const pTable: TRepoTable);
     procedure SetStatus(const pText: string);
@@ -64,12 +75,23 @@ type
     procedure SaveChanges;
     /// <summary>Discards unsaved edits and re-reads every tab from the file.</summary>
     procedure ReloadAll;
-    /// <summary>Number of tabs (4 for an open repository, 0 before OpenRepo).</summary>
+    /// <summary>Activates the Reconcile tab and, when DFMs or an index are set, runs the report.</summary>
+    /// <remarks>Call after OpenRepo. An engine failure shows in the tab's banner, not as an exception.</remarks>
+    procedure ShowReconcile;
+    /// <summary>Number of table tabs (4 for an open repository, 0 before OpenRepo); the Reconcile tab is not one.</summary>
     property TabCount: Integer read GetTabCount;
     /// <summary>Tab by zero-based index.</summary>
     property Tabs[pIndex: Integer]: TRepoTab read GetTabs;
     /// <summary>The open connection (nil before OpenRepo).</summary>
     property Connection: TFDConnection read FConnection;
+    /// <summary>The Reconcile view (nil before OpenRepo).</summary>
+    property Reconcile: TReconcileView read FReconcile;
+    /// <summary>drag-lint.exe the Reconcile view runs; set before OpenRepo.</summary>
+    property EngineExe: string read FEngineExe write FEngineExe;
+    /// <summary>DFM files the Reconcile view reads; set before OpenRepo.</summary>
+    property ReconcileDfms: TArray<string> read FReconcileDfms write FReconcileDfms;
+    /// <summary>Project index whose DFMs the Reconcile view reads (when ReconcileDfms is empty); set before OpenRepo.</summary>
+    property ReconcileDb: string read FReconcileDb write FReconcileDb;
   end;
 
 implementation
@@ -112,6 +134,8 @@ begin
   Width := FORM_WIDTH;
   Height := FORM_HEIGHT;
   Position := poScreenCenter;
+  KeyPreview := True;
+  OnKeyDown := FormKeyDown;
   BuildChrome;
 end;
 
@@ -164,6 +188,8 @@ begin
   for I := FPages.PageCount - 1 downto 0 do
     FPages.Pages[I].Free;
   FTabs := nil;
+  FReconcile := nil;  // freed with its sheet
+  FReconcileSheet := nil;
 end;
 
 procedure TRepoEditorForm.AddTab(const pTable: TRepoTable);
@@ -210,8 +236,55 @@ begin
   for Table in RepoTablesFor(RepoSchemaVersion(FConnection)) do
     if IsEditableTable(Table) then
       AddTab(Table);
+  AddReconcileTab;
   Caption := CAPTION_TEXT + ' - ' + pFileName;
   SetStatus(Format('%d tables', [Length(FTabs)]));
+end;
+
+procedure TRepoEditorForm.AddReconcileTab;
+begin
+  FReconcileSheet := TTabSheet.Create(FPages);
+  FReconcileSheet.PageControl := FPages;
+  FReconcileSheet.Caption := 'Reconcile';
+  FReconcile := TReconcileView.CreateOn(FReconcileSheet, FFileName);
+  FReconcile.Engine := FEngineExe;
+  FReconcile.Dfms := FReconcileDfms;
+  FReconcile.IndexDb := FReconcileDb;
+  FReconcile.OnBeforeApply := ReconcileBeforeApply;
+  FReconcile.OnApplied := ReconcileApplied;
+end;
+
+procedure TRepoEditorForm.ShowReconcile;
+begin
+  if FReconcileSheet = nil then
+    Exit;
+  FPages.ActivePage := FReconcileSheet;
+  if (Length(FReconcileDfms) > 0) or (FReconcileDb <> '') then
+    FReconcile.RunReport;
+end;
+
+{ The engine writes the repository in its own process: unsaved table edits would be lost or would overwrite the
+  picks, and an open table cursor can hold a read lock -- refuse, then close every table query until the apply ends. }
+procedure TRepoEditorForm.ReconcileBeforeApply(pSender: TObject);
+var
+  Tab: TRepoTab;
+begin
+  for Tab in FTabs do
+    if (Tab.Query.State in dsEditModes) or Tab.Query.UpdatesPending then
+      raise ERepoError.CreateFmt('%s has unsaved edits: Save changes or Reload first', [Tab.Table.Name]);
+  for Tab in FTabs do
+    Tab.Query.Close;
+end;
+
+procedure TRepoEditorForm.ReconcileApplied(pSender: TObject);
+begin
+  ReloadAll;
+end;
+
+procedure TRepoEditorForm.FormKeyDown(pSender: TObject; var pKey: Word; pShift: TShiftState);
+begin
+  if (FReconcile <> nil) and (FPages.ActivePage = FReconcileSheet) then
+    FReconcile.HandleKey(pKey, pShift);
 end;
 
 procedure TRepoEditorForm.SaveChanges;

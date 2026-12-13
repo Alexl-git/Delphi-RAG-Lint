@@ -31,7 +31,12 @@ type
 {$ELSE}
     FGrid: TDBGrid;
 {$ENDIF}
+    FOnDblClick: TNotifyEvent;
+    procedure GridDblClick(pSender: TObject);
   public
+    /// <summary>Hides the column of a field (no-op when the grid has no such column).</summary>
+    /// <param name="pFieldName">Field name of the bound dataset.</param>
+    procedure HideColumn(const pFieldName: string);
     /// <summary>Number of columns the grid shows for the bound dataset.</summary>
     /// <returns>Column count; the dataset must be active so the columns exist.</returns>
     function ColumnCount: Integer;
@@ -40,6 +45,8 @@ type
     function RowCount: Integer;
     /// <summary>The visible grid control (aligned client in its parent).</summary>
     property Control: TWinControl read FControl;
+    /// <summary>Fired on a double-click on a data row of the grid.</summary>
+    property OnDblClick: TNotifyEvent read FOnDblClick write FOnDblClick;
   end;
 
 /// <summary>Creates a grid in pParent bound to pSource and creates its columns.</summary>
@@ -48,6 +55,16 @@ type
 /// <param name="pSource">Data source of an ACTIVE dataset (columns come from its fields).</param>
 /// <returns>The grid wrapper, owned by pOwner.</returns>
 function CreateRepoGrid(pOwner: TComponent; pParent: TWinControl;
+  pSource: TDataSource): TRepoGrid;
+
+/// <summary>Creates a READ-ONLY grid in pParent bound to pSource: whole-row focus, no editing, no column sorting (the
+/// rows keep the dataset's order).</summary>
+/// <param name="pOwner">Component that owns the grid wrapper and the control.</param>
+/// <param name="pParent">Parent control; the grid is aligned alClient.</param>
+/// <param name="pSource">Data source of an ACTIVE dataset (columns come from its fields).</param>
+/// <returns>The grid wrapper, owned by pOwner.</returns>
+/// <remarks>Used by the Reconcile view (lane TT-RECON-VIEW, 1.69): a value is picked, never typed into a cell.</remarks>
+function CreateRepoViewGrid(pOwner: TComponent; pParent: TWinControl;
   pSource: TDataSource): TRepoGrid;
 
 /// <summary>Name of the grid control this build uses.</summary>
@@ -71,6 +88,31 @@ begin
   Result := 'TDBGrid';
 {$ENDIF}
 end;
+
+procedure TRepoGrid.GridDblClick(pSender: TObject);  // dl:ok unused-parameter@c5bf -- REVIEWED 2026-12-12 TT-RECON-VIEW: TNotifyEvent signature; the wrapper re-fires with itself as sender
+begin
+  if Assigned(FOnDblClick) then
+    FOnDblClick(Self);
+end;
+
+procedure TRepoGrid.HideColumn(const pFieldName: string);
+{$IFDEF DL_DEVEX}
+var
+  Col: TcxGridDBColumn;
+begin
+  Col := FView.GetColumnByFieldName(pFieldName);
+  if Col <> nil then
+    Col.Visible := False;
+end;
+{$ELSE}
+var
+  I: Integer;
+begin
+  for I := 0 to FGrid.Columns.Count - 1 do
+    if SameText(FGrid.Columns[I].FieldName, pFieldName) then
+      FGrid.Columns[I].Visible := False;
+end;
+{$ENDIF}
 
 function TRepoGrid.ColumnCount: Integer;
 begin
@@ -124,6 +166,27 @@ begin
     dgRowLines, dgTabs, dgAlwaysShowSelection, dgConfirmDelete];
   Result.FGrid.Columns.RebuildColumns;
   Result.FControl := Result.FGrid;
+{$ENDIF}
+end;
+
+function CreateRepoViewGrid(pOwner: TComponent; pParent: TWinControl;
+  pSource: TDataSource): TRepoGrid;
+begin
+  Result := CreateRepoGrid(pOwner, pParent, pSource);
+{$IFDEF DL_DEVEX}
+  Result.FView.OptionsData.Editing := False;
+  Result.FView.OptionsData.Appending := False;
+  Result.FView.OptionsData.Deleting := False;
+  Result.FView.OptionsData.Inserting := False;
+  Result.FView.OptionsSelection.CellSelect := False;
+  Result.FView.OptionsCustomize.ColumnSorting := False;
+  Result.FView.OptionsCustomize.ColumnFiltering := False;
+  Result.FView.OptionsView.GroupByBox := False;
+  Result.FView.OnDblClick := Result.GridDblClick;
+{$ELSE}
+  Result.FGrid.ReadOnly := True;
+  Result.FGrid.Options := Result.FGrid.Options - [dgEditing] + [dgRowSelect];
+  Result.FGrid.OnDblClick := Result.GridDblClick;
 {$ENDIF}
 end;
 
