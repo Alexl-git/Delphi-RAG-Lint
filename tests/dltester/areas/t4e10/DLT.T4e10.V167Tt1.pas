@@ -1,6 +1,6 @@
 unit DLT.T4e10.V167Tt1;
 
-/// <summary>Twin of run_v167_TT1.ps1: lane TT-1 (1.67), fields of datasets with no Firebird table get a DATASET HOME in the field repository (schema 9, DL_DATASET_HOMES, TABLE_NAME '@Form.Dataset'), plus part B (every other stated property of a data field goes to FIELD_PROPS). Fixture tests\fixtures\tt-r1 copied into scratch folders; checks T1-T13 and B1-B3 on `repo read-dfm / write-dfm / gen-calc / gen-orm / gen-dataservice / gen-const / alter-table / migrate / backup / restore / check`.</summary>
+/// <summary>Twin of run_v167_TT1.ps1: lane TT-1 (1.67), fields of datasets with no Firebird table get a DATASET HOME in the field repository (schema 10, DL_DATASET_HOMES, TABLE_NAME '@Form.Dataset'), plus part B (every other stated property of a data field goes to FIELD_PROPS). Fixture tests\fixtures\tt-r1 copied into scratch folders; checks T1-T13 and B1-B3 on `repo read-dfm / write-dfm / gen-calc / gen-orm / gen-dataservice / gen-const / alter-table / migrate / backup / restore / check`.</summary>
 /// <remarks>ENGDCC: T6b (DfmLoadCheck.exe, dcc64) and T7b (the form with the generated region, dcc64) compile through TT4e10.GatedBat (one TT4eDcc.Slot each); rsvars missing -> those two pass as SKIP. The runner's -SkipCompile switch is not twinned. 30 checks -> 30 tests. Category t4e10.</remarks>
 
 interface
@@ -158,17 +158,17 @@ begin
       var M0: TTtRes:= TTt.Eng(Fx, ['repo', 'migrate', '--repo', S8]);
       var M1: TTtRes:= TTt.Eng(Fx, ['repo', 'migrate', '--repo', S8, '--apply']);
       var After: string:= Backup(S8);
-      var Same: string:= TRegEx.Replace(TRegEx.Replace(Before, '^#DLREPO 8', '#DLREPO 9', [roMultiLine]), '^META_VALUE=8(\r?)$', 'META_VALUE=9$1',
-        [roMultiLine]) + '#end DL_DATASET_HOMES 0'#13#10;
-      FRec.Add('T4a', (M0.Code = 0) and C4Rx(M0.Out, 'v8 -> v9: create DL_DATASET_HOMES, ALIGNMENT -2 to NULL in 0 rows, user_version 9'), M0.Out);
-      FRec.Add('T4b', (M1.Code = 0) and C4Rx(TTt.Eng(Fx, ['repo', 'info', '--repo', S8]).Out, 'schema_version: 9') and (After = Same),
+      var Same: string:= TRegEx.Replace(TRegEx.Replace(Before, '^#DLREPO 8', '#DLREPO 10', [roMultiLine]), '^META_VALUE=8(\r?)$', 'META_VALUE=10$1',
+        [roMultiLine]) + '#end DL_DATASET_HOMES 0'#13#10 + '#end DL_FIELD_PROVENANCE 0'#13#10;
+      FRec.Add('T4a', (M0.Code = 0) and C4Rx(M0.Out, 'v8 -> v10: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, ALIGNMENT -2 to NULL in 0 rows, user_version 10'), M0.Out);
+      FRec.Add('T4b', (M1.Code = 0) and C4Rx(TTt.Eng(Fx, ['repo', 'info', '--repo', S8]).Out, 'schema_version: 10') and (After = Same),
         M1.Out + #10 + '---' + #10 + After);
       var Rt: string:= TPath.Combine(F1, 'rt.dlrepo');
       var Bkf: string:= Fx.P('rt.txt');
       TFile.WriteAllText(Bkf, Backup(X), TEncoding.ASCII);
       TTt.Eng(Fx, ['repo', 'restore', '--repo', Rt, '--in', Bkf]);
       var BkText: string:= TTt.Txt(Bkf);
-      FRec.Add('T4c', BkText.StartsWith('#DLREPO 9') and BkText.Contains('[DL_DATASET_HOMES @frmTt1.memX]') and (Backup(Rt) = BkText), BkText);
+      FRec.Add('T4c', BkText.StartsWith('#DLREPO 10') and BkText.Contains('[DL_DATASET_HOMES @frmTt1.memX]') and (Backup(Rt) = BkText), BkText);
 
       // ---- write-dfm ----
       var D6: string:= TPath.Combine(Forms('w6'), 'uTt1.dfm');
