@@ -1261,7 +1261,8 @@ begin
       LOut.Clear;
       Check('HT2 dry run (v169 ORM168, OQ14: warn, never refuse): the table is planned and the WARNING line names the file, the type and update-orm',
         (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: WARNING') and LOut.Text.Contains('TLotStatusCode') and
-        LOut.Text.Contains('update-orm') and not LOut.Text.Contains('REFUSED') and LOut.Text.Contains('changed ' + LIntf), LOut.Text);
+        LOut.Text.Contains('update-orm') and not LOut.Text.Contains('REFUSED') and LOut.Text.Contains('changed ' + LIntf) and
+        LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped, 1 warned'), LOut.Text);
       LOut.Clear;
       LOpt.Apply := True;
       LOpt.Backup := True;
