@@ -228,7 +228,7 @@ const
   // v6: index-first edges (refs + call_edges) with the text scan as fallback, a
   // .dfm-tree location per control (menu / bar / ribbon / tab path), and the
   // tester columns (Click, Handler, Opened by, Modal, Confidence ...).
-  FORMS_CSV_ALGORITHM = '10'; // bump when the edge or path algorithm, or a cell's meaning, changes
+  FORMS_CSV_ALGORITHM = '11'; // bump when the edge or path algorithm, or a cell's meaning, changes
 
   POPUP_FORMS_KEY  = 'popupForms'; // R1: key in <project>\_D-RAG\drag-lint-project.json
   POPUP_NOTE_DEFAULT = 'opened as a popup (declared in drag-lint-project.json)';
@@ -1765,8 +1765,11 @@ type
     SitePath : string;         // file of the Create/Show line
     SiteLine : Integer;        // its 1-based line
     Via      : string;         // dispatch hop on the call chain, '' = plain calls
+    ViaProof : string;         // FORMS-REACH-2: the fact settling every dispatch hop on the chain; '' = not settled
+    ViaGap   : string;         // FORMS-REACH-2: why it is not settled
     HandPath : string;         // rskClassRef: file of the call that hands the class over
     HandLine : Integer;        // rskClassRef: its line
+    HandCertain: Boolean;      // FORMS-REACH-2, rskClassRef: classref_args resolved the class with certainty
   end;
 
   /// <summary>v6: a routine symbol with what the report needs from it.</summary>
@@ -1793,12 +1796,15 @@ type
     Kind     : TReachSiteKind; // FORMS-REACH-1: how Line names the form
     HandPath : string;         // FORMS-REACH-1, classref: file of the hand-over call
     HandLine : Integer;        // FORMS-REACH-1, classref: its line
+    HandCertain: Boolean;      // FORMS-REACH-2, classref: classref_args confidence 'certain'
   end;
 
   /// <summary>v10: a routine reached through dispatch_edges, and the hop that reached it.</summary>
   TDispatchCaller = record
-    Id  : Int64;
-    Note: string; // 'via <base qualified name> (virtual|interface dispatch)'
+    Id   : Int64;
+    Note : string; // 'via <base qualified name> (virtual|interface dispatch)'
+    Proof: string; // FORMS-REACH-2: 'sole implementation|override of <base>: <impl>' when the index settles the hop; ''
+    Gap  : string; // FORMS-REACH-2: why it is not settled; '' when Proof is set
   end;
 
   /// <summary>v6 edge builder: index-first (refs + call_edges + the .dfm tree),
@@ -2065,35 +2071,103 @@ end;
 /// that reach AId only through dynamic dispatch. Climbs dispatch_edges from AId
 /// to every base it overrides or implements (transitively, bounded) and returns
 /// the direct callers of each base, tagged with that base. Empty on a database
-/// without the dispatch tables.</summary>
+/// without the dispatch tables.
+/// FORMS-REACH-2: each caller also says whether the index SETTLES the dispatch
+/// (Proof) or why not (Gap). A hop from base B down to the routine below it is
+/// settled when its edge is 'certain', B has exactly ONE implementation /
+/// override in the index, and an overridden B is abstract (a virtual B with a
+/// body may run itself). AId itself must not be overridden. Every hop of the
+/// climb must be settled; the first gap wins.</summary>
 class function TNavBuilder.DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
 const
   MAX_BASE_HOPS = 8;
+  CONF_CERTAIN  = 'certain';
+  KIND_IMPL     = 'implements';
 var
   QB   : TFDQuery;
   QC   : TFDQuery;
+  QN   : TFDQuery;
   Todo : TQueue<Int64>;
   Seen : TDictionary<Int64, Boolean>;
+  Proof: TDictionary<Int64, string>; // FORMS-REACH-2: node -> settled chain text ('' at AId)
+  Gap  : TDictionary<Int64, string>; // FORMS-REACH-2: node -> why the climb to it is not settled
   Cur  : Int64;
   Item : TDispatchCaller;
   Hops : Integer;
-  FldB, FldK, FldQ, FldE: TField;
+  FldB, FldK, FldQ, FldE, FldC, FldI: TField;
+
+  { Number of dispatch targets directly below ABase, their names, and whether ABase is abstract. }
+  function Below(ABase: Int64; out ANames: string; out AAbstract: Boolean): Integer;
+  begin
+    QN.ParamByName('b').AsLargeInt := ABase;
+    QN.ParamByName('b2').AsLargeInt:= ABase;
+    QN.Open;
+    try
+      Result   := QN.FieldByName('n').AsInteger;
+      ANames   := QN.FieldByName('l').AsString;
+      AAbstract:= ContainsText(' ' + QN.FieldByName('dir').AsString + ' ', ' abstract ');
+    finally
+      QN.Close;
+    end;
+  end;
+
+  { FORMS-REACH-2: settles the hop from base B (edge kind AKind, confidence AConf) down to Cur. }
+  procedure Settle(B: Int64; const AKind, AConf, ABaseName, AImplName: string);
+  var
+    Names: string;
+    IsAbs: Boolean;
+    N    : Integer;
+  begin
+    var Prior, Below0: string;
+    if not Gap.TryGetValue(Cur, Prior) then Prior:= '';
+    if not Proof.TryGetValue(Cur, Below0) then Below0:= '';
+    if Prior = '' then
+    begin
+      N:= Below(B, Names, IsAbs);
+      if not SameText(AConf, CONF_CERTAIN) then
+        Prior:= 'the dispatch edge from ' + ABaseName + ' to ' + AImplName + ' is ' + AConf
+      else if N <> 1 then
+        Prior:= ABaseName + ' has ' + IntToStr(N) + (if AKind = KIND_IMPL then ' implementations' else ' overrides') + ' (' + Names + ')'
+      else if (AKind <> KIND_IMPL) and not IsAbs then
+        Prior:= ABaseName + ' has a body of its own (not abstract), so the call may run it instead of ' + AImplName;
+      if Prior = '' then
+        Proof.Add(B, 'sole ' + (if AKind = KIND_IMPL then 'implementation' else 'override') + ' of ' + ABaseName +
+          (if IsAbs then ' (abstract)' else '') + ': ' + AImplName + (if Below0 <> '' then '; ' + Below0 else ''));
+    end;
+    Gap.Add(B, Prior);
+    if Prior <> '' then Proof.Add(B, '');
+  end;
+
 begin
   Result:= [];
   if not AStore.HasDispatchEdges then Exit;
-  QB  := TFDQuery.Create(nil);
-  QC  := TFDQuery.Create(nil);
-  Todo:= TQueue<Int64>.Create;
-  Seen:= TDictionary<Int64, Boolean>.Create;
+  QB   := TFDQuery.Create(nil);
+  QC   := TFDQuery.Create(nil);
+  QN   := TFDQuery.Create(nil);
+  Todo := TQueue<Int64>.Create;
+  Seen := TDictionary<Int64, Boolean>.Create;
+  Proof:= TDictionary<Int64, string>.Create;
+  Gap  := TDictionary<Int64, string>.Create;
   try
     QB.Connection:= AStore.GetConnection;
-    QB.SQL.Text  := 'SELECT d.base_symbol_id AS b, d.kind AS k, s.qualified_name AS q FROM dispatch_edges d ' +
-                    'JOIN symbols s ON s.id = d.base_symbol_id WHERE d.impl_symbol_id = :i';
+    QB.SQL.Text  := 'SELECT d.base_symbol_id AS b, d.kind AS k, d.confidence AS c, s.qualified_name AS q, i.qualified_name AS iq ' +
+                    'FROM dispatch_edges d JOIN symbols s ON s.id = d.base_symbol_id JOIN symbols i ON i.id = d.impl_symbol_id ' +
+                    'WHERE d.impl_symbol_id = :i';
     QC.Connection:= AStore.GetConnection;
     QC.SQL.Text  := 'SELECT DISTINCT r.enclosing_symbol_id AS e FROM call_edges ce JOIN refs r ON r.id = ce.ref_id ' +
                     'WHERE ce.target_symbol_id = :t AND r.enclosing_symbol_id IS NOT NULL';
+    QN.Connection:= AStore.GetConnection;
+    QN.SQL.Text  := 'SELECT COUNT(*) AS n, GROUP_CONCAT(s.qualified_name, '', '') AS l, ' +
+                    '(SELECT directives FROM symbols WHERE id = :b2) AS dir ' +
+                    'FROM dispatch_edges d JOIN symbols s ON s.id = d.impl_symbol_id WHERE d.base_symbol_id = :b';
     Todo.Enqueue(AId);
     Seen.Add(AId, True);
+    { the launcher itself: an override below it could run instead }
+    var Names: string;
+    var IsAbs: Boolean;
+    var Over:= Below(AId, Names, IsAbs);
+    Proof.Add(AId, '');
+    Gap.Add(AId, if Over > 0 then 'the launcher is overridden (' + Names + ')' else '');
     Hops:= 0;
     while (Todo.Count > 0) and (Hops < MAX_BASE_HOPS) do
     begin
@@ -2104,6 +2178,8 @@ begin
       FldB:= QB.FieldByName('b'); // dl:ok field-by-name-in-loop@da4d -- once per Open: the query is re-opened per base, and Open rebuilds its fields
       FldK:= QB.FieldByName('k');
       FldQ:= QB.FieldByName('q');
+      FldC:= QB.FieldByName('c');
+      FldI:= QB.FieldByName('iq');
       while not QB.Eof do
       begin
         var B:= FldB.AsLargeInt;
@@ -2111,8 +2187,11 @@ begin
         begin
           Seen.Add(B, True);
           Todo.Enqueue(B);
-          Item.Note:= 'via ' + FldQ.AsString +
-            (if FldK.AsString = 'implements' then ' (interface dispatch)' else ' (virtual dispatch)');
+          Settle(B, FldK.AsString, FldC.AsString, FldQ.AsString, FldI.AsString);
+          Item.Note := 'via ' + FldQ.AsString +
+            (if FldK.AsString = KIND_IMPL then ' (interface dispatch)' else ' (virtual dispatch)');
+          Item.Proof:= Proof[B];
+          Item.Gap  := Gap[B];
           QC.ParamByName('t').AsLargeInt:= B;
           QC.Open;
           FldE:= QC.FieldByName('e');
@@ -2129,8 +2208,11 @@ begin
       QB.Close;
     end;
   finally
+    Gap.Free;
+    Proof.Free;
     Seen.Free;
     Todo.Free;
+    QN.Free;
     QC.Free;
     QB.Free;
   end;
@@ -2590,6 +2672,7 @@ end;
 procedure TNavBuilder.TraceLaunch(AStore: TSQLiteSymbolStore; const AY: TFormNode; const ASite: TLaunchSite);
 type
   TItem = record Id: Int64; Depth: Integer; end;
+  TVia = record Note, Proof, Gap: string; end; // FORMS-REACH-2: the dispatch hops on a path and whether the index settles them
 var
   Queue    : TQueue<TItem>;
   Visited  : TDictionary<Int64, string>; // routine id -> the name its body calls next on the path ('' for the opener)
@@ -2605,13 +2688,21 @@ var
   E        : TNavEdge;
   C        : Int64;
   DC       : TDispatchCaller;
-  ViaNote  : TDictionary<Int64, string>; // v10: routine id -> the dispatch hop on its path ('' = none)
+  ViaNote  : TDictionary<Int64, TVia>; // v10: routine id -> the dispatch hops on its path (absent = none)
+  Via      : TVia;
+  OldVia   : TVia;
   StartId  : Int64;
 
   function MakeEdge(const AH: TRoutineInfo; const AWays: TArray<TNavWay>): TNavEdge;
   begin
     Result:= Default(TNavEdge);
-    if not ViaNote.TryGetValue(AH.Id, Result.Note) then Result.Note:= '';
+    var V: TVia;
+    if ViaNote.TryGetValue(AH.Id, V) then
+    begin
+      Result.Note    := V.Note;
+      Result.ViaProof:= V.Proof;
+      Result.ViaGap  := V.Gap;
+    end;
     Result.FromClass:= AH.Owner;
     Result.ToClass  := AY.FormClass;
     Result.Handler  := AH.Name;
@@ -2627,12 +2718,13 @@ var
     Result.SiteLine := ASite.Line;
     Result.HandPath := ASite.HandPath;
     Result.HandLine := ASite.HandLine;
+    Result.HandCertain:= ASite.HandCertain;
   end;
 
 begin
   Queue  := TQueue<TItem>.Create;
   Visited:= TDictionary<Int64, string>.Create;
-  ViaNote:= TDictionary<Int64, string>.Create;
+  ViaNote:= TDictionary<Int64, TVia>.Create;
   try
     HaveCand:= False;
     Traced  := False;
@@ -2691,7 +2783,17 @@ begin
         if not Visited.ContainsKey(DC.Id) then
         begin
           Visited.Add(DC.Id, S.Name);
-          ViaNote.Add(DC.Id, DC.Note);
+          Via.Note := DC.Note;
+          Via.Proof:= DC.Proof;
+          Via.Gap  := DC.Gap;
+          if ViaNote.TryGetValue(Cur.Id, OldVia) then
+          begin
+            { FORMS-REACH-2: a second dispatch hop on the path; both must be settled }
+            Via.Note := DC.Note + '; ' + OldVia.Note;
+            Via.Gap  := if DC.Gap <> '' then DC.Gap else OldVia.Gap;
+            Via.Proof:= if Via.Gap = '' then DC.Proof + '; ' + OldVia.Proof else '';
+          end;
+          ViaNote.Add(DC.Id, Via);
           Nxt.Id   := DC.Id;
           Nxt.Depth:= Cur.Depth + 1;
           Queue.Enqueue(Nxt);
@@ -2716,7 +2818,12 @@ end;
 /// passes AY's class to a `class of` parameter of a routine whose body does
 /// `Param.Create`. Info is that callee (it holds the Create/Show line); the
 /// walk starts at the call site's enclosing routine (StartId), so a launcher
-/// shared by many forms is attributed per call site, never to all its callers.</summary>
+/// shared by many forms is attributed per call site, never to all its callers.
+/// FORMS-REACH-2: also the class handed over through a LOCAL (`LCls:= TfrmX;
+/// Open(LCls)`), read from data_flows: an arg whose value comes from a ref to
+/// AY's class through a local. It is certain only when that is the ONLY,
+/// unconditional value reaching the arg and the ref resolves to AY's class
+/// symbol; a classref_args row is certain when its confidence says so.</summary>
 procedure TNavBuilder.ClassRefSitesFor(AStore: TSQLiteSymbolStore; const AY: TFormNode; ASites: TList<TLaunchSite>);
 var
   Q    : TFDQuery;
@@ -2731,20 +2838,41 @@ begin
   Seen:= TDictionary<Int64, Boolean>.Create;
   try
     Q.Connection:= AStore.GetConnection;
-    Q.SQL.Text  :=
-      'SELECT DISTINCT r.enclosing_symbol_id AS e, ce.target_symbol_id AS t, p.name AS pn ' +
+    var Sql:=
+      'SELECT DISTINCT r.enclosing_symbol_id AS e, ce.target_symbol_id AS t, p.name AS pn, ca.confidence AS cf ' +
       'FROM classref_args ca JOIN refs r ON r.id = ca.ref_id JOIN call_edges ce ON ce.ref_id = ca.ref_id ' +
       'JOIN symbols p ON p.id = ca.param_symbol_id JOIN symbols k ON k.id = ca.class_symbol_id ' +
       'WHERE k.name = :cls COLLATE NOCASE AND r.enclosing_symbol_id IS NOT NULL';
-    Q.ParamByName('cls').AsWideString:= AY.FormClass;
+    if AStore.HasDataFlows then
+      { FORMS-REACH-2: a ref resolved to AY's class flows through a local into the
+        arg of a call; the arg's index picks the callee's parameter. }
+      Sql:= Sql + ' UNION ' +
+        'SELECT DISTINCT d.symbol_id AS e, ce.target_symbol_id AS t, p.name AS pn, ' +
+        '  CASE WHEN d.cond = 0 AND (SELECT COUNT(*) FROM data_flows d2 WHERE d2.symbol_id = d.symbol_id AND d2.dst_kind = ''arg'' ' +
+        '    AND d2.dst_line = d.dst_line AND d2.dst_col = d.dst_col AND d2.dst_index = d.dst_index) = 1 ' +
+        '  THEN ''certain'' ELSE ''ambiguous'' END AS cf ' +
+        'FROM refs rr JOIN symbols kc ON kc.id = rr.symbol_id AND kc.kind = ''class'' ' +
+        'JOIN data_flows d ON d.symbol_id = rr.enclosing_symbol_id AND d.dst_kind = ''arg'' AND d.src_kind = ''ref'' AND d.via_local = 1 ' +
+        '  AND d.src_line = rr.start_line AND d.src_name = rr.name_text COLLATE NOCASE ' +
+        'JOIN refs r ON r.enclosing_symbol_id = d.symbol_id AND r.start_line = d.dst_line AND r.name_text = d.dst_name COLLATE NOCASE ' +
+        'JOIN call_edges ce ON ce.ref_id = r.id ' +
+        'JOIN symbols p ON p.parent_id = ce.target_symbol_id AND p.kind = ''param'' AND (SELECT COUNT(*) FROM symbols p3 ' +
+        '  WHERE p3.parent_id = p.parent_id AND p3.kind = ''param'' AND (p3.start_line < p.start_line ' +
+        '  OR (p3.start_line = p.start_line AND p3.start_col < p.start_col))) = d.dst_index ' +
+        'WHERE rr.name_text = :cls2 COLLATE NOCASE';
+    Q.SQL.Text:= Sql;
+    Q.ParamByName('cls').AsWideString := AY.FormClass;
+    if AStore.HasDataFlows then Q.ParamByName('cls2').AsWideString:= AY.FormClass;
     Q.Open;
     FldE:= Q.FieldByName('e');
     FldP:= Q.FieldByName('pn');
     FldT:= Q.FieldByName('t');
+    var FldCf:= Q.FieldByName('cf');
     while not Q.Eof do
     begin
       var StartId:= FldE.AsLargeInt;
       var Param  := FldP.AsString;
+      var Certain:= SameText(FldCf.AsString, 'certain');
       Callee:= Routine(AStore, FldT.AsLargeInt);
       Q.Next;
       if (Callee.Id = 0) or (Callee.ImplStart < 1) or Seen.ContainsKey(StartId) then Continue;
@@ -2761,6 +2889,7 @@ begin
       Site.Info   := Callee;
       Site.StartId:= StartId;
       Site.Kind   := rskClassRef;
+      Site.HandCertain:= Certain;
       var Caller:= Routine(AStore, StartId);
       Site.HandPath:= Caller.Path;
       Site.HandLine:= if Caller.Id <> 0 then CallLine(Caller, Callee.Name) else 0;
@@ -3061,6 +3190,9 @@ begin
   Result.Via     := AEdge.Via;
   Result.HandPath:= AEdge.HandPath;
   Result.HandLine:= AEdge.HandLine;
+  Result.ViaProof:= AEdge.ViaProof;
+  Result.ViaGap  := AEdge.ViaGap;
+  Result.HandCertain:= AEdge.HandCertain;
 end;
 
 /// <summary>FORMS-REACH-1: the hops of an edge-index chain.</summary>

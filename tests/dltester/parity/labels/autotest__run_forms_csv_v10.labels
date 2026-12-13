@@ -3,7 +3,7 @@
 index fixture exits 0	static+runtime	1	
 forms-csv exits 0	static+runtime	1	
 header is row 1	static+runtime	1	
-footer names algorithm v10	static+runtime	1	
+footer names algorithm v10 or later	static+runtime	1	
 4 data rows	static+runtime	1	
 frmA Notes found by: index	static+runtime	1	
 frmA Notes names the dispatch hop	static+runtime	1	
