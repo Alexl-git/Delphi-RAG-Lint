@@ -813,7 +813,7 @@ type
 var
   /// <summary>1.69 L-CTRLPIPE: the batch host's "close this store and end the run" -- the store has no
   /// transaction open when it is called. Installed by the CLI's index stand-down gate; nil elsewhere.</summary>
-  GBatchStandDownExit: TBatchStandDownExit;
+  GBatchStandDownExit: TBatchStandDownExit;  // dl:ok mutable-global-variable@fdca -- REVIEWED 2026-12-13 CLI168-A: host hook like Storage.GFileTxGate -- set once on the main thread by InstallIndexStandDownGate, reset in RunCommand's finally
 
 /// <summary>A safe point INSIDE a transaction: raises EStandDownTaken when this run's batch channel has a
 /// stand-down request (taking it).</summary>
