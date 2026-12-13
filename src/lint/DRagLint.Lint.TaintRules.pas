@@ -625,9 +625,13 @@ type
                           const ASlot: string; AOutIdx: Integer): TSummary;
     function  SlotSummary(AStore: Integer; const T: TSymbol; const ASlot: string; AOutIdx: Integer): TSummary;
     function  CallersParam(const X: TSymbol; AIdx: Integer): TSummary;
-    function  FieldSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
+    function  FieldSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
     function  IsInheritedField(AStore: Integer; const X: TSymbol; const AName: string): Boolean;
-    function  GlobalSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
+    function  GlobalSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
+    class function  LocalWrite(const X: TSymbol; const ARead, AWrite: TDataFlowRow): Boolean; static;
+    function  WriterSummary(AStore: Integer; const X, AWriter: TSymbol; const ARead, AWrite: TDataFlowRow): TSummary;
+    function  WritersKey(const ABase: string; const X: TSymbol; const ARead: TDataFlowRow;
+                         const AWriters: TArray<TDataFlowRow>): string;
     function  Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
     function  Implementations(AStore: Integer; const T: TSymbol): TArray<TSymbol>;
     function  BaseMethods(const X: TSymbol): TArray<TSymbol>;
@@ -2334,8 +2338,9 @@ begin
         Merge(Result, Sub, True);
         if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub);
       end
-      else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, Row), False)
-      else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, Row), False);
+      { TAINT-CS 1.69: with params -- X's own earlier write hands X's parameters back (WriterSummary) }
+      else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, X, Row), True)
+      else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, X, Row), True);
   finally
     Dec(FEvalDepth);
   end;
@@ -2359,7 +2364,7 @@ begin
   begin
     var FRow:= ARow;
     FRow.SrcKind:= DF_SRC_FIELD;
-    Exit(FieldSummary(AStore, FRow));
+    Exit(FieldSummary(AStore, X, FRow));
   end;
   R:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
   { a. a catalogued source }
@@ -2632,35 +2637,71 @@ begin
     end;
 end;
 
-{ A src 'field' row: every writer of that field in the owner, its ancestors and
-  descendants (object-insensitive by design). }
-function TTaintWalker.FieldSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
-var
-  Key   : string;
-  Cyc   : Integer;
-  Owners: TArray<Int64>;
-  Cls   : TSymbol;
-  Anc   : TTypeAncestor;
-  Dn    : string;
-  C     : TSymbol;
-  W     : TDataFlowRow;
-  WS    : TSymbol;
-  Hop   : TLintLocation;
+{ TAINT-CS 1.69 (G-66 slice 1): AWrite is reader X's OWN write of the name, on a line before
+  the read ARead -- the value read is the one X stored in this invocation. A global read row
+  carries no source position (src_line 0): its statement line (DstLine) stands in. }
+class function TTaintWalker.LocalWrite(const X: TSymbol; const ARead, AWrite: TDataFlowRow): Boolean;
 begin
-  Key:= Format('%s|field|%d|%d|%s', [FCat, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]);
+  var ReadLine: Integer:= if ARead.SrcLine > 0 then ARead.SrcLine else ARead.DstLine;
+  Result:= (AWrite.SymbolId = X.Id) and (AWrite.FileId = ARead.FileId) and (AWrite.DstLine < ReadLine);
+end;
+
+{ What one writer row AWrite (in routine AWriter) stores into the field / global X reads at ARead.
+  A local write (LocalWrite) keeps X's parameters as Params, so the caller of X's slot maps them
+  onto the arguments at ITS call site (CallSummary); any other writer's parameters stand for
+  every caller of AWriter (Top), as before 1.69. Hits come back without the hop (the caller adds it). }
+function TTaintWalker.WriterSummary(AStore: Integer; const X, AWriter: TSymbol; const ARead, AWrite: TDataFlowRow): TSummary;
+begin
+  if LocalWrite(X, ARead, AWrite) then Result:= EvalRows(AStore, X, [AWrite])  // dl:ok ifthen-to-if-expression@fe56 -- REVIEWED 2026-12-13: v169 TAINT-CS: the if-expression form fails to compile here (E2010, record-returning call in the else branch)
+  else Result:= Top(AStore, AWriter, EvalRows(AStore, AWriter, [AWrite]));
+end;
+
+{ The memo key of a field / global read: ABase (shared by every reader) unless reader X wrote
+  the name itself before the read -- then the answer depends on X and the read line. }
+function TTaintWalker.WritersKey(const ABase: string; const X: TSymbol; const ARead: TDataFlowRow;
+                                 const AWriters: TArray<TDataFlowRow>): string;
+var
+  W: TDataFlowRow;
+begin
+  Result:= ABase;
+  for W in AWriters do
+    if (W.ValClass = '') and LocalWrite(X, ARead, W) then
+      Exit(Format('%s|cs|%d|%d|%d', [ABase, X.Id, ARead.SrcLine, ARead.DstLine]));
+end;
+
+{ A src 'field' row read inside X: every writer of that field in the owner, its ancestors and
+  descendants (object-insensitive by design); X's own earlier write per call site (WriterSummary). }
+function TTaintWalker.FieldSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
+var
+  Key    : string;
+  Cyc    : Integer;
+  Owners : TArray<Int64>;
+  Writers: TArray<TDataFlowRow>;
+  Cls    : TSymbol;
+  Anc    : TTypeAncestor;
+  Dn     : string;
+  C      : TSymbol;
+  W      : TDataFlowRow;
+  WS     : TSymbol;
+  Hop    : TLintLocation;
+  Sub    : TSummary;
+  Q      : Integer;
+begin
+  Owners:= [ARow.OwnerId];
+  Cls:= Sym(AStore, ARow.OwnerId);
+  if Cls.Id > 0 then
+  begin
+    for Anc in AncestorsOf(AStore, Cls.Id) do
+      if Anc.Resolved and (Anc.SymbolId > 0) then Owners:= Owners + [Anc.SymbolId];
+    for Dn in DescendantNamesOf(AStore, Cls.Name) do
+      for C in SymbolsNamed(AStore, LastSeg(Dn)) do
+        if C.Kind = skClass then Owners:= Owners + [C.Id];
+  end;
+  Writers:= FieldWritersOf(AStore, Owners, ARow.SrcName);
+  Key:= WritersKey(Format('%s|field|%d|%d|%s', [FCat, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
-    Owners:= [ARow.OwnerId];
-    Cls:= Sym(AStore, ARow.OwnerId);
-    if Cls.Id > 0 then
-    begin
-      for Anc in AncestorsOf(AStore, Cls.Id) do
-        if Anc.Resolved and (Anc.SymbolId > 0) then Owners:= Owners + [Anc.SymbolId];
-      for Dn in DescendantNamesOf(AStore, Cls.Name) do
-        for C in SymbolsNamed(AStore, LastSeg(Dn)) do
-          if C.Kind = skClass then Owners:= Owners + [C.Id];
-    end;
-    for W in FieldWritersOf(AStore, Owners, ARow.SrcName) do
+    for W in Writers do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2668,7 +2709,10 @@ begin
       WS:= Sym(AStore, W.SymbolId);
       Hop:= Loc(AStore, WS, W.FileId, W.DstLine, W.DstCol,
         Format('via field %s.%s written in %s', [Cls.Name, ARow.SrcName, ShortName(AStore, WS)]));
-      MergeHop(Result, Top(AStore, WS, EvalRows(AStore, WS, [W])), Hop, False, 1);
+      Sub:= WriterSummary(AStore, X, WS, ARow, W);
+      MergeHop(Result, Sub, Hop, False, 1);
+      { a field hop ends any field tag of the parameter (as through a call) }
+      for Q in Sub.Params do AddParamTag(Result, Q, '', True);
     end;
   finally
     Leave(Key, Result, Cyc);
@@ -2698,25 +2742,30 @@ begin
     end;
 end;
 
-{ A src 'global' row: every writer of that unit variable. A writer in another file
-  is weak when more than one unit declares a variable of that name. }
-function TTaintWalker.GlobalSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
+{ A src 'global' row read inside X: every writer of that unit variable; X's own earlier write
+  per call site (WriterSummary). A writer in another file is weak when more than one unit
+  declares a variable of that name. }
+function TTaintWalker.GlobalSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
 var
-  Key  : string;
-  Cyc  : Integer;
-  Decls: Integer;
-  S    : TSymbol;
-  W    : TDataFlowRow;
-  WS   : TSymbol;
-  Hop  : TLintLocation;
+  Key    : string;
+  Cyc    : Integer;
+  Decls  : Integer;
+  Writers: TArray<TDataFlowRow>;
+  S      : TSymbol;
+  W      : TDataFlowRow;
+  WS     : TSymbol;
+  Hop    : TLintLocation;
+  Sub    : TSummary;
+  Q      : Integer;
 begin
-  Key:= Format('%s|global|%d|%s', [FCat, AStore, LowerCase(ARow.SrcName)]);
+  Writers:= GlobalWritersOf(AStore, ARow.SrcName);
+  Key:= WritersKey(Format('%s|global|%d|%s', [FCat, AStore, LowerCase(ARow.SrcName)]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;
     for S in SymbolsNamed(AStore, ARow.SrcName) do
       if S.Kind = skVarDecl then Inc(Decls);
-    for W in GlobalWritersOf(AStore, ARow.SrcName) do
+    for W in Writers do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2724,7 +2773,9 @@ begin
       WS:= Sym(AStore, W.SymbolId);
       Hop:= Loc(AStore, WS, W.FileId, W.DstLine, W.DstCol,
         Format('via global %s written in %s', [ARow.SrcName, ShortName(AStore, WS)]));
-      MergeHop(Result, Top(AStore, WS, EvalRows(AStore, WS, [W])), Hop, (W.FileId <> ARow.FileId) and (Decls > 1), 1);
+      Sub:= WriterSummary(AStore, X, WS, ARow, W);
+      MergeHop(Result, Sub, Hop, (W.FileId <> ARow.FileId) and (Decls > 1), 1);
+      for Q in Sub.Params do AddParamTag(Result, Q, '', True);
     end;
   finally
     Leave(Key, Result, Cyc);

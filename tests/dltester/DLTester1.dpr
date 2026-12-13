@@ -214,6 +214,7 @@ uses
   DLT.Area.V169resa in 'areas\v169resa\DLT.Area.V169resa.pas',
   DLT.Area.V169inproc in 'areas\v169inproc\DLT.Area.V169inproc.pas',
   DLT.Area.V169conststr in 'areas\v169conststr\DLT.Area.V169conststr.pas',
+  DLT.Area.V169taintcs in 'areas\v169taintcs\DLT.Area.V169taintcs.pas',
   DLT.Area.V169ShowGraph in 'areas\v169showgraph\DLT.Area.V169ShowGraph.pas',
   DLT.Area.V169t169 in 'areas\v169t169\DLT.Area.V169t169.pas';
 
