@@ -1367,4 +1367,6 @@
 # superseded (hash-only): 1.69.0-alpha|288c6a9196a9ee532f0a92e9b55eda5c9bc4d580d725ad5770e6b04e2e501118
 # 2026-12-13 v169 EXT169-PIN (REV-EXT): hash-only re-pin under the same unreleased 1.69.0 bump -- src\index DispatchResolver.LibraryClassByName sees only the uses clauses above the site (+ SysInit).
 # superseded (hash-only): 1.69.0-alpha|10880209aa5df2282a94cf763471ba305fa912fcec69fd9867bf140399182afe
-1.69.0-alpha|34456b871e446ffc33647cc0334dac60f39be0767909870f9c3c20fd11b8d8fb
+# 2026-12-13 v169 EXT169-PIN (lint): hash-only re-pin under the same unreleased 1.69.0 bump -- DispatchResolver lint fixes (not in, dead local, SiteUses rename); no behaviour change.
+# superseded (hash-only): 1.69.0-alpha|34456b871e446ffc33647cc0334dac60f39be0767909870f9c3c20fd11b8d8fb
+1.69.0-alpha|99ca0348449366cb1c470f61f69342b6e2a57cf47c840b7e523957afd12f2350
