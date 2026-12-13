@@ -519,6 +519,7 @@
   "taint-path-traversal": {"type": "security", "owasp": ["A01:2021"]},
   "taint-regex-injection": {"type": "security", "owasp": ["A05:2021"]},
   "taint-sql-injection": {"type": "security", "owasp": ["A03:2021"]},
+  "taint-ssrf": {"type": "security", "owasp": ["A10:2021"]},
   "task-captures-modified-local": {"type": "reliability"},
   "task-exception-unobserved": {"type": "reliability"},
   "thread-configured-after-start": {"type": "reliability"},
