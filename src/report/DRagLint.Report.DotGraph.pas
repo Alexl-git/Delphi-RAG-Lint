@@ -29,7 +29,7 @@ type
   /// AddWeightedEdge sets an explicit count instead (graph's reference counts).</para>
   /// <para>Colours: one fill per unit in order of first appearance, from a fixed 12-colour palette (wraps); a node
   /// without a unit gets the neutral fill. The legend (one swatch per unit) is drawn when two or more units are
-  /// present. The root keeps its unit colour and gets a thick dark-red border.</para>
+  /// present, as one row at the bottom of the picture (the graph label). The root keeps its unit colour and gets a thick dark-red border.</para>
   /// <para>Highlighted edges (cycles: the edge the fix breaks) are red and bold; the flag is sticky.</para>
   /// <para>Not thread-safe. Owns its lists; no reference to the caller's data is kept.</para>
   /// </remarks>
@@ -151,6 +151,12 @@ const
 function DotEscape(const pText: string): string;
 begin
   Result:= pText.Replace('\', '\\').Replace('"', '\"');
+end;
+
+/// <summary>Escapes &amp;, &lt; and &gt; for an HTML-like DOT label.</summary>
+function HtmlEscape(const pText: string): string;
+begin
+  Result:= pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;');
 end;
 
 function DotQuote(const pText: string): string;
@@ -390,12 +396,13 @@ begin
     for E in FEdges do EmitEdge(E);
     if FUnits.Count >= LEGEND_MIN_UNITS then
     begin
-      Sb.AppendLine('  subgraph cluster_legend {');
-      Sb.AppendLine('    label="Units"; style="rounded,dashed"; color="#999999"; fontsize=9;');
-      for I:= 0 to FUnits.Count - 1 do
-        Sb.AppendFormat('    "legend_%d" [label=%s, fillcolor="%s", tooltip=%s];', [I + 1, DotQuote(FUnits[I]),
-          UnitColour(FUnits[I]), DotQuote(FUnits[I])]).AppendLine;
-      Sb.AppendLine('  }');
+      { owner 2026-12-13: the legend is ONE compact row at the bottom -- the graph's own HTML-like label (labelloc=b);
+        a cluster would be laid out beside the graph (rank=sink is the RIGHT edge of an LR layout) }
+      Sb.AppendLine('  labelloc="b"; labeljust="l"; fontsize=9;');
+      Sb.Append('  label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="3" CELLPADDING="3"><TR><TD BORDER="0">Units:</TD>');
+      for var UnitName in FUnits do
+        Sb.AppendFormat('<TD BGCOLOR="%s">%s</TD>', [UnitColour(UnitName), HtmlEscape(UnitName)]);
+      Sb.AppendLine('</TR></TABLE>>;');
     end;
     Sb.AppendLine('}');
     Result:= Sb.ToString;

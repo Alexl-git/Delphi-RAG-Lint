@@ -27,11 +27,11 @@ says how to install Graphviz.
 * **One edge per caller and callee.** When a routine calls the target from two places, the edge is drawn once and
   labelled `x2` (three places: `x3`). The unit graph labels each edge with its reference count the same way.
 * **Short names.** A node reads `TClass.Method`; the unit is the second line. Hover a node for the full name.
-* **Colours by unit.** Every unit has its own colour; the legend in the corner names them (from two units on).
+* **Colours by unit.** Every unit has its own colour; the legend -- one row at the bottom of the picture -- names them (from two units on).
 * **The root** -- the routine (or interface) you asked about -- has a thick dark-red outline.
-* **Circular uses.** Each cycle is drawn as a dashed ring. An edge in red is an interface-section uses: moving it to
-  the implementation section is what breaks the cycle (see [Circular Uses Report](Circular-Uses-Report-cycles-fix-plan)).
-  Plain edges are implementation-section uses.
+* **Circular uses.** Each cycle is drawn as a dashed ring. Only the edge the fix plan breaks is red and labelled
+  `fix breaks this` -- the edge `cycles --plan` / `--fix` cuts (see [Circular Uses Report](Circular-Uses-Report-cycles-fix-plan)).
+  Every other edge of the cycle is plain. When a group's plan moves several interface uses, each of them is red.
 
 ## From the CLI
 

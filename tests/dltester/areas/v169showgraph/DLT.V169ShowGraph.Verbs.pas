@@ -168,8 +168,50 @@ begin
 
       end.
       ''');
-  FDb:= TPath.Combine(FWork, 'g.sqlite');
-  TDLEngine.Run(['index', Src, '--db', FDb, '--library-db', LIB_NONE, '--quiet'], FWork);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Src, 'cycc.pas'), '''
+      unit cycc;
+
+      interface
+
+      procedure RunC;
+
+      implementation
+
+      uses
+        cycd;
+
+      procedure RunC;
+      begin
+        DoD;
+      end;
+
+      end.
+      ''');
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Src, 'cycd.pas'), '''
+      unit cycd;
+
+      interface
+
+      procedure DoD;
+      procedure Helper;
+
+      implementation
+
+      uses
+        cycc;
+
+      procedure DoD;
+      begin
+      end;
+
+      procedure Helper;
+      begin
+        RunC;
+      end;
+
+      end.
+      ''');
+  FDb:= TPath.Combine(FWork, 'g.sqlite');  TDLEngine.Run(['index', Src, '--db', FDb, '--library-db', LIB_NONE, '--quiet'], FWork);
 end;
 
 procedure TDLV169ShowGraphVerbsTest.TearDownFixture;
@@ -193,7 +235,7 @@ begin
   Assert.IsTrue(S.Contains('label="TCaller.Run\ngcaller"'), S);
   Assert.IsTrue(S.Contains('"' + ROOT_Q + '" [label="TWorker.Leaf\ngbase", tooltip="' + ROOT_Q + '"'), S);
   Assert.IsTrue(S.Contains('color="#8b0000", penwidth=3'), 'root highlighted: ' + S);
-  Assert.IsTrue(S.Contains('subgraph cluster_legend'), S);
+  Assert.IsTrue(S.Contains('labelloc="b"'), 'legend at the bottom: ' + S);
 end;
 
 procedure TDLV169ShowGraphVerbsTest.ReverseCallTreeMergesAndLabels;
@@ -223,8 +265,11 @@ procedure TDLV169ShowGraphVerbsTest.CyclesDotRingAndHighlight;
 begin
   var S:= Dot(['cycles', '--db', FDb, '--format', 'dot']);
   Assert.IsTrue(S.Contains('subgraph cluster_ring_1 {'), S);
-  Assert.IsTrue(S.Contains('"cyca" -> "cycb" [label="interface", color="#d62728", penwidth=2.5, style=bold];'), S);
-  Assert.IsTrue(S.Contains('"cycb" -> "cyca" [label="implementation"];'), 'unhighlighted control: ' + S);
+  { owner 2026-12-13 (Q1): ONLY the edge the fix plan breaks is red and labelled; the other cycle edges are plain }
+  Assert.IsTrue(S.Contains('"cyca" -> "cycb" [label="fix breaks this", color="#d62728", penwidth=2.5, style=bold];'), S);
+  Assert.IsTrue(S.Contains('"cycb" -> "cyca";'), 'unchosen edge plain, no label: ' + S);
+  Assert.AreEqual<Integer>(2, Length(S.Split(['#d62728'])) - 1, 'exactly one red edge per ring (2 rings): ' + S);
+  Assert.IsTrue(S.Contains('subgraph cluster_ring_2 {'), 'the implementation-only cycle is ring 2: ' + S);
   Assert.IsFalse(S.Contains('"gcaller"'), 'only cycle members are drawn: ' + S);
 end;
 
