@@ -12,7 +12,7 @@ unit DLT.V169Orm168.GenLint;
 interface
 
 uses
-  DUnitX.TestFramework;
+  System.SysUtils, DUnitX.TestFramework;
 
 type
   /// <summary>Raised by the fixture setup when the generate / lint step cannot run.</summary>
@@ -62,7 +62,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.Classes,
   System.IOUtils,
   System.JSON,
