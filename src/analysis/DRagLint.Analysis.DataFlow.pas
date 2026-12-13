@@ -263,8 +263,33 @@ function DataFlowLatticeStats: TArray<TDataFlowLatticeStat>;
 /// <para>Pure</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues,
+procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues,  // dl:ok unused-public-symbol -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: same E2506 rule as DataFlowSweepOrder (see this declaration's remarks); the generic Solve is its only caller
   AJoins, ATransfers, AComparisons, ASolveTicks, ATransferTicks: Int64);
+
+/// <summary>The order TDataFlowSolver.Solve sweeps the blocks in: reverse postorder of a depth-first
+/// walk from the boundary block along the flow direction, then every block that walk did not reach (in
+/// index order, each followed by what it alone reaches, again in reverse postorder).</summary>
+/// <param name="ACfg">The CFG to order; must not be nil.</param>
+/// <param name="AForward">True: walk from EntryIdx along Succ; False: from ExitIdx along Pred.</param>
+/// <returns>A permutation of 0 .. ACfg.BlockCount - 1.</returns>
+/// <remarks>
+/// 1.69 PERF-DATAFLOW. In this order every block's forward-edge predecessors come before it, so one
+/// sweep carries a change through the whole acyclic part and only back edges cost another sweep. The
+/// FIFO queue it replaces re-visited each nested join of an N-arm else-if chain once per arm (O(N^2):
+/// DRagLint.CLI.ParseArgs made 377k visits on 1123 blocks).
+/// EXTRACTOR CONTRACT: this order is part of what the index stores. For a strictly monotone analysis the
+/// fixpoint does not depend on the visit order, but TTaintReach (DRagLint.Index.DataFlowFacts, the
+/// data_flows rows) is not: it numbers source tokens in first-visit order (which rows survive the
+/// per-routine DF_ROW_CAP follows that numbering) and its MUST sets are order-sensitive (1.69 measured one
+/// row's `cond` flip in DRagLint.FieldRepo.RegenBuild.PumpTableJournaled). The FIFO answer was
+/// visit-order dependent; this one is deterministic (a pure function of the CFG: index order, Succ / Pred
+/// list order). Any change to this order -- or to how Solve sweeps it -- is an extraction change: bump
+/// DRAGLINT_EXTRACTOR_VERSION (the extractor version guard hashes this unit). Pinned by DLTester area
+/// v169perfdataflow.
+/// Iterative (an explicit stack), so a deep CFG cannot overflow the call stack. Declared in the interface
+/// for the same E2506 reason as DataFlowRecordSolve.
+/// </remarks>
+function DataFlowSweepOrder(const ACfg: TCfg; AForward: Boolean): TArray<Integer>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: called only by the generic TDataFlowSolver.Solve, which E2506 forbids from touching an implementation-section routine; the interface is its only possible home
 
 implementation
 
@@ -365,11 +390,70 @@ begin
   GWorstBlocks := ABlocks; end;
 end;
 
+function DataFlowSweepOrder(const ACfg: TCfg; AForward: Boolean): TArray<Integer>;
+var
+  N, R, Root, Top, B, S, Filled: Integer;
+  Seen: TArray<Boolean>;
+  StackB, StackI: TArray<Integer>;
+  Post: TArray<Integer>;
+  PostN: Integer;
+  Adj: TList<Integer>;
+begin
+  N:= ACfg.BlockCount;
+  SetLength(Result, N);
+  SetLength(Seen, N);
+  SetLength(StackB, N);
+  SetLength(StackI, N);
+  SetLength(Post, N);
+  Filled:= 0;
+  for R:= -1 to N - 1 do
+  begin
+    { R = -1 is the boundary block; then every block not reached yet, in index order }
+    Root:= if R < 0 then (if AForward then ACfg.EntryIdx else ACfg.ExitIdx) else R;
+    if (Root < 0) or (Root >= N) or Seen[Root] then Continue;
+    { Top and PostN stay below N: Seen admits each block to the stack, and so to Post, at most once }
+    PostN:= 0;  // dl:ok index-possibly-out-of-range@74b1 -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: Post has N slots and Seen admits each block once, so PostN < N at every write
+    Top:= 0;  // dl:ok index-possibly-out-of-range@a5a3 -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: StackB / StackI have N slots and Seen pushes each block once, so Top < N
+    StackB[0]:= Root;
+    StackI[0]:= 0;
+    Seen[Root]:= True;
+    while Top >= 0 do
+    begin
+      B:= StackB[Top];
+      Adj:= if AForward then ACfg.Blocks[B].Succ else ACfg.Blocks[B].Pred;
+      if StackI[Top] < Adj.Count then
+      begin
+        S:= Adj[StackI[Top]];
+        Inc(StackI[Top]);
+        if (S >= 0) and (S < N) and not Seen[S] then
+        begin
+          Seen[S]:= True;
+          Inc(Top);  // dl:ok index-possibly-out-of-range@f820 -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: S was not Seen, so this is its one push; at most N blocks are ever on the stack
+          StackB[Top]:= S;
+          StackI[Top]:= 0;
+        end;
+      end
+      else
+      begin
+        Post[PostN]:= B;
+        Inc(PostN);
+        Dec(Top);
+      end;
+    end;
+    { this tree's reverse postorder goes after every earlier tree's }
+    for B:= PostN - 1 downto 0 do
+    begin
+      Result[Filled]:= Post[B];
+      Inc(Filled);
+    end;
+  end;
+end;
+
 class function TDataFlowSolver<TValue>.Solve(const ACfg: TCfg;
   const AAnalysis: IDataFlowAnalysis<TValue>; out AIn, AOut: TArray<TValue>): Boolean;
 var
-  N, B, P, I: Integer;
-  Work: TQueue<Integer>;
+  N, B, P, I, R, Pending: Integer;
+  Order: TArray<Integer>;
   InQueue: TArray<Boolean>;
   Acc, NewVal: TValue;
   Fwd: Boolean;
@@ -402,14 +486,21 @@ begin
   for B := 0 to N - 1 do begin AIn[B] := AAnalysis.Bottom;
   AOut[B] := AAnalysis.Bottom; end;
 
-  Work := TQueue<Integer>.Create;
+  { 1.69 PERF-DATAFLOW: sweep the blocks in DataFlowSweepOrder until none is pending (a FIFO queue
+    here was O(N^2) visits on a long else-if chain in a loop). InQueue = pending. }
+  Order := DataFlowSweepOrder(ACfg, Fwd);
+  Pending := N;
+  R := 0;  // dl:ok index-possibly-out-of-range@2bc1 -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: R starts at 0 and only ever becomes (R + 1) mod N, so it stays in 0 .. N - 1 (the loop runs only while Pending > 0, i.e. N > 0)
   try
-    for B := 0 to N - 1 do begin Work.Enqueue(B);
-    InQueue[B] := True; end;
-    while Work.Count > 0 do
+    for B := 0 to N - 1 do InQueue[B] := True;
+    { one cursor that wraps: a back edge's target is met on the next lap, so this is the repeated sweep }
+    while Pending > 0 do
     begin
-      B := Work.Dequeue;
+      B := Order[R];  // dl:ok index-possibly-out-of-range@8805 -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: Order is a permutation of 0 .. N - 1 (DataFlowSweepOrder), so B indexes every per-block array
+      R := (R + 1) mod N;
+      if not InQueue[B] then Continue;
       InQueue[B] := False;
+      Dec(Pending);
       Inc(LocalVisits);
       { gather predecessors (forward) or successors (backward) }
       if Fwd then Adj := ACfg.Blocks[B].Pred else Adj := ACfg.Blocks[B].Succ;  // dl:ok ifthen-to-if-expression@ca8f -- fixer d8ebefa10 declines this site (a shape dcc rejects as an if-expression, e.g. TValue / array branches); hand rewrite deferred -- SLZ-S10 2026-11-22
@@ -417,7 +508,7 @@ begin
       else Acc := AAnalysis.Bottom;
       for I := 0 to Adj.Count - 1 do
       begin
-        P := Adj[I];
+        P := Adj[I];  // dl:ok index-possibly-out-of-range@49d2 -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: a CFG edge list holds block indexes only (TCfgBuilder), so P is in 0 .. N - 1; pre-existing line, reached by the rule now the loop around it changed
         Inc(LocalJoins);
         if Fwd then Acc := AAnalysis.Join(Acc, AOut[P])  // dl:ok ifthen-to-if-expression@21e5 -- fixer d8ebefa10 declines this site (a shape dcc rejects as an if-expression, e.g. TValue / array branches); hand rewrite deferred -- SLZ-S10 2026-11-22
         else Acc := AAnalysis.Join(Acc, AIn[P]);
@@ -435,8 +526,8 @@ begin
           AOut[B] := NewVal;
           for I := 0 to ACfg.Blocks[B].Succ.Count - 1 do
             if not InQueue[ACfg.Blocks[B].Succ[I]] then
-            begin Work.Enqueue(ACfg.Blocks[B].Succ[I]);
-            InQueue[ACfg.Blocks[B].Succ[I]] := True;
+            begin InQueue[ACfg.Blocks[B].Succ[I]] := True;
+            Inc(Pending);
             Inc(LocalReenq); end;
         end;
       end
@@ -453,15 +544,14 @@ begin
           AIn[B] := NewVal;
           for I := 0 to ACfg.Blocks[B].Pred.Count - 1 do
             if not InQueue[ACfg.Blocks[B].Pred[I]] then
-            begin Work.Enqueue(ACfg.Blocks[B].Pred[I]);
-            InQueue[ACfg.Blocks[B].Pred[I]] := True;
+            begin InQueue[ACfg.Blocks[B].Pred[I]] := True;
+            Inc(Pending);
             Inc(LocalReenq); end;
         end;
       end;
     end;
     Result := True;
   finally
-    Work.Free;
     { In the finally, so an exception mid-solve still records the work done. }
     DataFlowRecordSolve(LatticeName, N, LocalVisits, LocalReenq, LocalJoins,
       LocalTransfers, LocalEquals, TStopwatch.GetTimeStamp - T0, LocalTransferTicks);
