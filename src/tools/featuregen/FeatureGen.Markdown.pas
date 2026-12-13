@@ -65,6 +65,7 @@ uses
   System.Classes
   , System.RegularExpressions
   , FeatureGen.Output
+  , FeatureGen.RegexCache
   ;
 
 const
@@ -227,11 +228,11 @@ function TBodyWork.Segment(const pText: string): string;
 var
   lM: TMatch;
 begin
-  lM := TRegEx.Match(pText, RE_HTML);
+  lM := CachedRegEx(RE_HTML).Match(pText);
   if lM.Success then
     raise Fail('raw HTML tag "' + lM.Value + '" outside code');
-  Result := TRegEx.Replace(pText, RE_IMAGE, ImageMatch);
-  Result := TRegEx.Replace(Result, RE_LINK, Link);
+  Result := CachedRegEx(RE_IMAGE).Replace(pText, ImageMatch);
+  Result := CachedRegEx(RE_LINK).Replace(Result, Link);
 end;
 
 function TransformLine(pWork: TBodyWork; const pLine: string): string;
@@ -243,7 +244,7 @@ var
 begin
   Result := '';
   lPos := 1;
-  lSpans := TRegEx.Matches(pLine, '`[^`]*`');
+  lSpans := CachedRegEx('`[^`]*`').Matches(pLine);
   SetLength(lCode, 0);
   for lM in lSpans do
   begin
@@ -293,14 +294,14 @@ begin
       if (not lTitleDone) and (Trim(lLine) <> '') then
       begin
         lTitleDone := True;
-        if TRegEx.IsMatch(lLine, '^\s*#\s') then
+        if CachedRegEx('^\s*#\s').IsMatch(lLine) then
           Continue;
       end;
-      if TRegEx.IsMatch(lLine, '^\s*```') then
+      if CachedRegEx('^\s*```').IsMatch(lLine) then
       begin
         if not lInFence then
         begin
-          lRest := Trim(TRegEx.Replace(lLine, '^\s*`+', ''));
+          lRest := Trim(CachedRegEx('^\s*`+').Replace(lLine, ''));
           if lRest = '' then
             lLine := TrimRight(lLine) + pFenceLang;
         end;
@@ -313,7 +314,7 @@ begin
         lOut.Add(lLine);
         Continue;
       end;
-      if TRegEx.IsMatch(lLine, '^#{1,5}\s') then
+      if CachedRegEx('^#{1,5}\s').IsMatch(lLine) then
         lLine := '#' + lLine;
       lOut.Add(TransformLine(lWork, lLine));
     end;

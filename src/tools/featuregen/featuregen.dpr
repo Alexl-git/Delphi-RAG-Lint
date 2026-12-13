@@ -13,6 +13,7 @@ uses
   , System.IOUtils
   , System.RegularExpressions
   , Winapi.Windows
+  , FeatureGen.RegexCache in 'FeatureGen.RegexCache.pas'
   , FeatureGen.Json in 'FeatureGen.Json.pas'
   , FeatureGen.Model in 'FeatureGen.Model.pas'
   , FeatureGen.Output in 'FeatureGen.Output.pas'
