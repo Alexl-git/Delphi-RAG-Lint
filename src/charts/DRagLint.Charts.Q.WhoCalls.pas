@@ -67,7 +67,7 @@ uses
   System.SysUtils, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Report.RCallTree, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
-  DRagLint.Charts.Dot, DRagLint.Charts.PsSort;
+  DRagLint.Charts.Dot, DRagLint.Charts.PsSort, DRagLint.Report.DotGraph;
 
 const
   CALLER_BORDER = '#3B5BDB';
@@ -97,6 +97,8 @@ type
     Idx, Line, Level, Parent: Integer;
     QName, Site, FilePath: string;
     Cycle: Boolean;
+    /// <summary>1.69 CHART-CONF: the index confidence word of the edge to the parent row (TRCallNode.Confidence).</summary>
+    Confidence: string;
   end;
 
   /// <summary>One Group-Object group of rows: its key (the first row's), level, unit and rows.</summary>
@@ -212,6 +214,22 @@ begin
   end;
 end;
 
+/// <summary>The extra DOT attributes of an INFERRED arrow (1.69 CHART-CONF, GDK-3): dotted (dashed already means a
+/// cycle here), an "inferred N" label and an INFERRED tooltip; '' for an EXTRACTED arrow, so resolved charts are
+/// unchanged.</summary>
+/// <param name="pConfidence">The index confidence word (DotEdgeConfidence).</param>
+/// <param name="pCycle">True when the arrow is already dashed as a cycle (no second style).</param>
+/// <returns>', ...' attributes or ''.</returns>
+function InferredAttrs(const pConfidence: string; pCycle: Boolean): string;
+var
+  Inferred: Boolean;
+begin
+  var Score:= FormatFloat('0.00', DotEdgeConfidence(pConfidence, Inferred), TFormatSettings.Invariant);
+  if not Inferred then Exit('');
+  Result:= Format('%s, label="inferred %s", tooltip="%s %s (name-only / heuristic)"',
+    [if pCycle then '' else ', style=dotted', Score, DotProvenanceName(True), Score]);
+end;
+
 /// <summary>Flattens a caller tree node's children into rows (Expand-Callers).</summary>
 /// <param name="pNode">The node whose callers are added.</param>
 /// <param name="pParent">The ordinal of pNode's row; -1 for the root (the focus).</param>
@@ -230,6 +248,7 @@ begin
     R.Line:= K.SiteLine;
     R.Level:= pLevel;
     R.Cycle:= K.Cycle;
+    R.Confidence:= K.Confidence;
     R.Parent:= pParent;
     pRows.Add(R);
     if not K.Cycle then
@@ -425,7 +444,8 @@ begin
         { the arrow means "calls": a caller row calls its parent; walking callees the parent calls the row }
         var EdgeFrom:= if pCallees then Parent else Mine;
         var EdgeTo:= if pCallees then Mine else Parent;
-        Sb.AppendLine(Format('  %s -> %s [color="%s"%s];', [EdgeFrom, EdgeTo, RoleBorder, if R.Cycle then ', style=dashed' else '']));
+        Sb.AppendLine(Format('  %s -> %s [color="%s"%s%s];', [EdgeFrom, EdgeTo, RoleBorder,
+          if R.Cycle then ', style=dashed' else '', InferredAttrs(R.Confidence, R.Cycle)]));
       end;
       Sb.AppendLine('}');
 

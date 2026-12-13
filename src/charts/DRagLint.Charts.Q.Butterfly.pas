@@ -42,7 +42,7 @@ uses
   System.SysUtils, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Report.RCallTree, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
-  DRagLint.Charts.Dot;
+  DRagLint.Charts.Dot, DRagLint.Report.DotGraph;
 
 const
   CALLER_BORDER = '#3B5BDB';
@@ -70,6 +70,16 @@ type
     QName, FilePath: string;
     Line, Level: Integer;
     ParentQ: string;
+    /// <summary>The index confidence word of the edge ParentQ -- QName (TRCallNode.Confidence).</summary>
+    Confidence: string;
+  end;
+
+  /// <summary>One drawn arrow (1.69 CHART-CONF, GDK-3): its ports, ink and provenance. Extracted when ANY call
+  /// behind the pair is a resolved fact; otherwise inferred with the highest score of its calls.</summary>
+  TBfEdge = record
+    FromPort, ToPort, Ink: string;
+    Extracted: Boolean;
+    Score: Double;
   end;
 
   /// <summary>One Group-Object group of rows: its key (the first row's), level, unit and rows.</summary>
@@ -131,6 +141,7 @@ begin
     N.Line:= K.SiteLine;
     N.Level:= pLevel;
     N.ParentQ:= pParentQ;
+    N.Confidence:= K.Confidence;
     pAcc.Add(N);
     if not K.Cycle then
       Flatten(K, K.QName, pLevel + 1, pAcc);
@@ -256,6 +267,51 @@ begin
   pSb.AppendLine('  }');
 end;
 
+/// <summary>Adds the arrow pFrom -> pTo, or folds one more call into it (1.69 CHART-CONF).</summary>
+/// <param name="pEdges">The arrows in first-seen order; must not be nil.</param>
+/// <param name="pIndex">Port pair -> index into pEdges; must not be nil.</param>
+/// <param name="pFrom">The source port.</param>
+/// <param name="pTo">The target port.</param>
+/// <param name="pInk">The side's ink (first call wins).</param>
+/// <param name="pConfidence">The call's index confidence word (DotEdgeConfidence).</param>
+/// <returns>True when the pair is new.</returns>
+function AddBfEdge(pEdges: TList<TBfEdge>; pIndex: TDictionary<string, Integer>;
+  const pFrom, pTo, pInk, pConfidence: string): Boolean;
+var
+  Ix: Integer;
+  E: TBfEdge;
+  Inferred: Boolean;
+begin
+  Result:= not pIndex.TryGetValue(pFrom + '>' + pTo, Ix);
+  if Result then
+  begin
+    E:= Default(TBfEdge);
+    E.FromPort:= pFrom;
+    E.ToPort:= pTo;
+    E.Ink:= pInk;
+    Ix:= pEdges.Add(E);
+    pIndex.Add(pFrom + '>' + pTo, Ix);
+  end;
+  E:= pEdges[Ix];
+  var Score:= DotEdgeConfidence(pConfidence, Inferred);
+  if not Inferred then E.Extracted:= True;
+  if Score > E.Score then E.Score:= Score;
+  pEdges[Ix]:= E;
+end;
+
+/// <summary>The DOT line of one arrow: the plain coloured arrow when extracted, else dashed with an
+/// "inferred N" label and an INFERRED tooltip.</summary>
+/// <param name="pEdge">The arrow.</param>
+/// <returns>The indented line, no line break.</returns>
+function BfEdgeLine(const pEdge: TBfEdge): string;
+begin
+  if pEdge.Extracted then
+    Exit(Format('  %s -> %s [color="%s"];', [pEdge.FromPort, pEdge.ToPort, pEdge.Ink]));
+  var Score:= FormatFloat('0.00', pEdge.Score, TFormatSettings.Invariant);
+  Result:= Format('  %s -> %s [color="%s", style=dashed, label="inferred %s", tooltip="%s %s (name-only / heuristic)"];',
+    [pEdge.FromPort, pEdge.ToPort, pEdge.Ink, Score, DotProvenanceName(True), Score]);
+end;
+
 /// <summary>Answers butterfly for pArgs.Target (Emit-Butterfly.ps1).</summary>
 /// <param name="pArgs">The question; Target is a routine, Depth the hops walked on each side.</param>
 /// <param name="pOutDir">The bundle folder the layout files go to.</param>
@@ -271,7 +327,8 @@ begin
   var CallerNodes:= TList<TBfNode>.Create;
   var CalleeNodes:= TList<TBfNode>.Create;
   var PortMap:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
-  var EdgeSeen:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  var EdgeSeen:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+  var Edges:= TList<TBfEdge>.Create;
   var Callers: TList<TBfNode>:= nil;
   var Callees: TList<TBfNode>:= nil;
   var Groups:= TObjectList<TBfGroup>.Create(True);
@@ -323,24 +380,22 @@ begin
       begin
         var EdgeFrom:= PortOf(PortMap, SIDE_IN, N.QName, FocusQ);
         var EdgeTo:= PortOf(PortMap, SIDE_IN, N.ParentQ, FocusQ);
-        if (EdgeFrom = '') or (EdgeTo = '') or EdgeSeen.ContainsKey(EdgeFrom + '>' + EdgeTo) then
+        if (EdgeFrom = '') or (EdgeTo = '') then
           Continue;
-        EdgeSeen.Add(EdgeFrom + '>' + EdgeTo, True);
-        if EdgeTo = FOCUS_PORT then
+        if AddBfEdge(Edges, EdgeSeen, EdgeFrom, EdgeTo, CALLER_BORDER, N.Confidence) and (EdgeTo = FOCUS_PORT) then
           Inc(FocusIn);
-        Sb.AppendLine(Format('  %s -> %s [color="%s"];', [EdgeFrom, EdgeTo, CALLER_BORDER]));
       end;
       for var N in CalleeNodes do
       begin
         var EdgeFrom:= PortOf(PortMap, SIDE_OUT, N.ParentQ, FocusQ);
         var EdgeTo:= PortOf(PortMap, SIDE_OUT, N.QName, FocusQ);
-        if (EdgeFrom = '') or (EdgeTo = '') or EdgeSeen.ContainsKey(EdgeFrom + '>' + EdgeTo) then
+        if (EdgeFrom = '') or (EdgeTo = '') then
           Continue;
-        EdgeSeen.Add(EdgeFrom + '>' + EdgeTo, True);
-        if EdgeFrom = FOCUS_PORT then
+        if AddBfEdge(Edges, EdgeSeen, EdgeFrom, EdgeTo, CALLEE_BORDER, N.Confidence) and (EdgeFrom = FOCUS_PORT) then
           Inc(FocusOut);
-        Sb.AppendLine(Format('  %s -> %s [color="%s"];', [EdgeFrom, EdgeTo, CALLEE_BORDER]));
       end;
+      for var E in Edges do
+        Sb.AppendLine(BfEdgeLine(E));
       Sb.AppendLine('}');
 
       var Msgs: TArray<string>;
@@ -364,6 +419,7 @@ begin
     end;
   finally
     Groups.Free;
+    Edges.Free;
     EdgeSeen.Free;
     PortMap.Free;
     Callees.Free;

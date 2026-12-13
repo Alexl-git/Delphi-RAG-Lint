@@ -250,6 +250,55 @@ uses
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender;
 
+/// <summary>One Mermaid flowchart edge of a call tree (1.69 CHART-CONF, GDK-3): a solid arrow for an EXTRACTED
+/// edge, a dotted arrow labelled "inferred N" for an INFERRED one (DotEdgeConfidence).</summary>
+/// <param name="AFrom">The sanitised source ID.</param>
+/// <param name="ATo">The sanitised target ID.</param>
+/// <param name="AConfidence">The index confidence word of the edge (TRCallNode.Confidence).</param>
+/// <returns>The indented edge line, no line break.</returns>
+function MermaidEdge(const AFrom, ATo, AConfidence: string): string;
+var
+  Inferred: Boolean;
+  Score: Double;
+begin
+  Score:= DotEdgeConfidence(AConfidence, Inferred);
+  Result:= if Inferred then
+    Format('  %s -.->|inferred %s| %s', [AFrom, FormatFloat('0.00', Score, TFormatSettings.Invariant), ATo])
+  else Format('  %s --> %s', [AFrom, ATo]);
+end;
+
+/// <summary>One call-tree node as JSON (reverse-calltree/1 and both butterfly wings), recursing into its
+/// children. 1.69 CHART-CONF (GDK-3): every non-root node carries the provenance of the edge into it --
+/// "provenance" EXTRACTED (a resolved fact) or INFERRED (name-only / heuristic), "confidence" (the
+/// DotEdgeConfidence score) and "index_confidence" (the word stored in the index).</summary>
+/// <param name="ANode">The node.</param>
+/// <param name="AIsRoot">True for the tree root: no edge leads into it, so no provenance keys.</param>
+/// <returns>A new object; the caller owns it.</returns>
+function RCallNodeJson(const ANode: TRCallNode; AIsRoot: Boolean): TJSONObject;
+var
+  JKids: TJSONArray;
+  Kid  : TRCallNode;
+  Inferred: Boolean;
+  Score: Double;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('qname', ANode.QName);
+  Result.AddPair('site' , ANode.Site );
+  Result.AddPair('file' , ANode.SiteFile);
+  Result.AddPair('line' , TJSONNumber.Create(ANode.SiteLine));
+  Result.AddPair('cycle', TJSONBool.Create(ANode.Cycle));
+  if not AIsRoot then
+  begin
+    Score:= DotEdgeConfidence(ANode.Confidence, Inferred);
+    Result.AddPair('provenance', DotProvenanceName(Inferred));
+    Result.AddPair('confidence', TJSONNumber.Create(Score));
+    Result.AddPair('index_confidence', ANode.Confidence);
+  end;
+  JKids:= TJSONArray.Create;
+  for Kid in ANode.Callers do JKids.AddElement(RCallNodeJson(Kid, False));
+  Result.AddPair('callers', JKids);
+end;
+
 /// <summary>The unit lookup of the shared DOT writer over one store: the file base name of the first symbol
 /// with that qualified name; '' when the store does not declare it (a library routine).</summary>
 /// <param name="AStore">The open store; the returned function keeps a reference.</param>
@@ -1039,21 +1088,6 @@ var
       RenderNodeText(Kid, AIndent + '  ', ALines);
   end; // procedure
 
-  function BuildNodeJson(const ANode: TRCallNode): TJSONObject;
-  var
-    JKids: TJSONArray;
-    Kid  : TRCallNode ;
-  begin
-    Result:= TJSONObject.Create;
-    Result.AddPair('qname', ANode.QName);
-    Result.AddPair('site' , ANode.Site );
-    Result.AddPair('file' , ANode.SiteFile);
-    Result.AddPair('line' , TJSONNumber.Create(ANode.SiteLine));
-    Result.AddPair('cycle', TJSONBool.Create(ANode.Cycle));
-    JKids:= TJSONArray.Create;
-    for Kid in ANode.Callers do JKids.AddElement(BuildNodeJson(Kid));
-    Result.AddPair('callers', JKids);
-  end; // function
 
   function BuildSummaryJson(const ASummary: TRCallSummary): TJSONObject;
   begin
@@ -1068,7 +1102,7 @@ var
   begin
     Result:= TJSONObject.Create;
     Result.AddPair('schema' , 'reverse-calltree/1'    );
-    Result.AddPair('root'   , BuildNodeJson(ATree.Root));
+    Result.AddPair('root'   , RCallNodeJson(ATree.Root, True));
     Result.AddPair('summary', BuildSummaryJson(ATree.Summary));
   end; // function
 
@@ -1096,7 +1130,7 @@ var
         Dest:= ANode.QName;
       end;
       if AIsDot then ABuf.AppendLine(Format('  "%s" -> "%s";', [From, Dest]))
-      else ABuf.AppendLine(Format('  %s --> %s', [SanitizeId(From), SanitizeId(Dest)]));
+      else ABuf.AppendLine(MermaidEdge(SanitizeId(From), SanitizeId(Dest), Kid.Confidence));
       if not Kid.Cycle then RenderNodeChart(Kid, ABuf, AIsDot, ACalleeTree);
     end;
   end; // procedure
@@ -1290,21 +1324,6 @@ var
       RenderNodeText(Kid, AIndent + '  ', ALines);
   end; // procedure
 
-  function BuildNodeJson(const ANode: TRCallNode): TJSONObject;
-  var
-    JKids: TJSONArray;
-    Kid  : TRCallNode ;
-  begin
-    Result:= TJSONObject.Create;
-    Result.AddPair('qname', ANode.QName);
-    Result.AddPair('site' , ANode.Site );
-    Result.AddPair('file' , ANode.SiteFile);
-    Result.AddPair('line' , TJSONNumber.Create(ANode.SiteLine));
-    Result.AddPair('cycle', TJSONBool.Create(ANode.Cycle));
-    JKids:= TJSONArray.Create;
-    for Kid in ANode.Callers do JKids.AddElement(BuildNodeJson(Kid));
-    Result.AddPair('callers', JKids);
-  end; // function
 
   function BuildSummaryJson(const ASummary: TRCallSummary): TJSONObject;
   begin
@@ -1319,7 +1338,7 @@ var
   begin
     Result:= TJSONObject.Create;
     Result.AddPair('schema' , 'reverse-calltree/1'    );
-    Result.AddPair('root'   , BuildNodeJson(ATree.Root));
+    Result.AddPair('root'   , RCallNodeJson(ATree.Root, True));
     Result.AddPair('summary', BuildSummaryJson(ATree.Summary));
   end; // function
 
@@ -1341,8 +1360,8 @@ var
       end
       else
       begin
-        if AReverseEdges then ABuf.AppendLine(Format('  %s --> %s', [SanitizeId(ANode.QName), SanitizeId(Kid.QName)]))
-        else ABuf.AppendLine(Format('  %s --> %s', [SanitizeId(Kid.QName), SanitizeId(ANode.QName)]));
+        if AReverseEdges then ABuf.AppendLine(MermaidEdge(SanitizeId(ANode.QName), SanitizeId(Kid.QName), Kid.Confidence))
+        else ABuf.AppendLine(MermaidEdge(SanitizeId(Kid.QName), SanitizeId(ANode.QName), Kid.Confidence));
       end;
       if not Kid.Cycle then RenderNodeChart(Kid, ABuf, AIsDot, AReverseEdges);
     end;
