@@ -3732,6 +3732,35 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetIncludeTopLevelSymbols: TArray<TSymbol>;
+    /// <summary>1.69 INC-QNAME: the unit an include belongs to when AHostPath includes it as code
+    /// at depth 0 -- the host's root symbol and the host section of the directive.</summary>
+    /// <param name="AHostPath">The host file (.pas / .dpr / .dpk), already indexed.</param>
+    /// <param name="AIncPath">The include file, as file_includes.inc_path holds it (full path).</param>
+    /// <param name="AUnitId">Out: the host's unit / program / package symbol id.</param>
+    /// <param name="AUnitName">Out: that symbol's qualified name.</param>
+    /// <param name="ASection">Out: 'interface', 'implementation' or '' (file_includes.section).</param>
+    /// <returns>False when the host has no root symbol or no code site of the include at depth 0
+    /// (a uses-list fragment, a nested include, a host not indexed yet).</returns>
+    /// <remarks>Read by TIndexer.IndexFileBody before an include is parsed in its host's
+    /// context. Case-insensitive on both paths; the first site (file_includes.ordinal) wins.</remarks>
+    function GetIncludeHostUnit(const AHostPath, AIncPath: string; out AUnitId: Int64;
+      out AUnitName, ASection: string): Boolean;
+    /// <summary>1.69 INC-QNAME: pairs the implementation half of a routine (a body in an include of
+    /// the implementation section) with its interface half declared in another file of the same
+    /// host, by writing the body's lines onto the declaration.</summary>
+    /// <param name="AHostUnitId">The host's unit symbol id (the declaration's parent).</param>
+    /// <param name="AImplFileId">The include holding the body; a declaration in it is not a match.</param>
+    /// <param name="AQualifiedName">The routine's qualified name (case-insensitive).</param>
+    /// <param name="AKind">The routine's kind text ('procedure' / 'function').</param>
+    /// <param name="AImplStart">First line of the body (in the include AImplFileId).</param>
+    /// <param name="AImplEnd">Last line of the body.</param>
+    /// <returns>The declaration's symbol id, or 0 when there is not exactly ONE interface
+    /// declaration of that name and kind under AHostUnitId (nothing is written then).</returns>
+    /// <remarks>Called inside the include's file tx. The declaration's impl_start_line /
+    /// impl_end_line then count lines of the include, not of its own file: the one symbol of an
+    /// interface / implementation pair split over two files.</remarks>
+    function PairIncludeImplHalf(AHostUnitId, AImplFileId: Int64; const AQualifiedName, AKind: string;
+      AImplStart, AImplEnd: Integer): Int64;
     /// <summary>1.52 EXTINC (owner ruling B9i, schema 27): replaces the inc_variants rows of the
     /// include file in AToken with ARows -- which host includes it in which define context.</summary>
     /// <param name="AToken">The include's open file tx; supplies file_id.</param>

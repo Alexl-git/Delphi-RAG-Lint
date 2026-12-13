@@ -2547,6 +2547,7 @@ begin
     for var S in Syms do
     begin
       if not OwnerOf(S, C.Owner) then Continue;
+      if FIncIds.ContainsKey(C.Owner.FileId) then Continue; { 1.69 INC-QNAME: an include row parented to its host -- below }
       C.Actual:= S;
       C.Stem  := StemOfFid(C.Owner.FileId);
       L.Add(C);
@@ -2558,7 +2559,10 @@ begin
       for var S in Syms do
       begin
         C.Owner:= if (S.Kind = skEnumValue) and (S.ParentId > 0) then GetSym(S.ParentId) else S;
-        if (C.Owner.ParentId > 0) or (C.Owner.Kind in [skLocalVar, skParam, skUnit, skProgram, skPackage]) or
+        { 1.69 INC-QNAME: a single-host include's top-level row is parented to the host's unit row }
+        var TopLevel: Boolean:= (C.Owner.ParentId <= 0)
+          or (GetSym(C.Owner.ParentId).Kind in [skUnit, skProgram, skPackage]);
+        if not TopLevel or (C.Owner.Kind in [skLocalVar, skParam, skUnit, skProgram, skPackage]) or
           not FIncIds.ContainsKey(C.Owner.FileId) then Continue;
         for var Site in IncludeHostsOf(C.Owner.FileId) do
         begin

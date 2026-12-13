@@ -977,6 +977,7 @@ uses
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
+  , DRagLint.Parser.Delphi13       { 1.69 INC-QNAME: TDelphi13Parser.ParseAsInclude }
   , DRagLint.Index.CommentFacts    { 151 ST: comment_facts producer (lane W1) }
   , DRagLint.Core.ControlChannel   { 1.40 heartbeat: BeatProgress per indexed file }
   , DRagLint.Core.LintBudget       { 1.52 BUDGET: IsNearParseLimit / ParseLimitWarning }
@@ -2552,9 +2553,29 @@ begin
   end;
 end;
 
+{ 1.69 INC-QNAME: an include whose host unit is known is walked as part of that unit (its
+  top-level declarations qualified under AHostUnit, in AHostSection); anything else parses alone. }
+function ParseInHost(const AParser: IParser; const ABytes: TBytes; const AFilePath, AHostUnit,
+  AHostSection: string): TParseResult;
+begin
+  var InHost: Boolean:= (AHostUnit <> '') and (AParser as TObject is TDelphi13Parser);
+  Result:= if InHost then TDelphi13Parser(AParser as TObject).ParseAsInclude(ABytes, AFilePath, AHostUnit, AHostSection)
+           else AParser.Parse(ABytes, AFilePath);
+end;
+
+{ 1.69 INC-QNAME: how many top-level routines of one parse carry AQualifiedName -- an overload
+  set (more than one) is never paired by name. }
+function CountTopLevelNamed(const ASymbols: TArray<TSymbol>; const AQualifiedName: string): Integer;
+begin
+  Result:= 0;
+  for var S: TSymbol in ASymbols do
+    if (S.ParentId < 0) and (S.Kind in [skProcedure, skFunction]) and SameText(S.QualifiedName, AQualifiedName) then
+      Inc(Result);
+end;
+
 { 1.52 EXTINC: parses the include in its 2nd..Nth define context and merges every parse into
-  AParseRes (the parse of the first context). }
-procedure ParseIncVariants(const AParser: IParser; const AFilePath: string;
+  AParseRes (the parse of the first context). 1.69 INC-QNAME: every context under the same host. }
+procedure ParseIncVariants(const AParser: IParser; const AFilePath, AHostUnit, AHostSection: string;
   const AVars: TArray<TIncVariantCtx>; var AParseRes: TParseResult);
 var
   Parses: TArray<TParseResult>;
@@ -2562,8 +2583,29 @@ begin
   SetLength(Parses, Length(AVars));
   Parses[0]:= AParseRes;
   for var K: Integer:= 1 to High(AVars) do
-    Parses[K]:= AParser.Parse(EnsureUtf8Bytes(AVars[K].Bytes), AFilePath);
+    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection);
   MergeIncVariantParses(Parses, AParseRes);
+end;
+
+{ 1.69 INC-QNAME: every distinct host of the include's contexts, in path order (case-insensitive). }
+function IncVariantHosts(const AVars: TArray<TIncVariantCtx>): TArray<string>;
+var
+  L: TList<string>;
+begin
+  L:= TList<string>.Create;
+  try
+    for var V: TIncVariantCtx in AVars do
+      for var H: string in V.Hosts do
+        if L.IndexOf(LowerCase(H)) < 0 then L.Add(LowerCase(H));
+    L.Sort(TComparer<string>.Construct(
+      function(const A, B: string): Integer
+      begin
+        Result:= CompareText(A, B);
+      end));
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
 end;
 
 { 1.52 EXTINC: the inc_variants rows of an include -- one per (host, 1-based variant). }
@@ -3123,8 +3165,22 @@ begin
     RememberIncludeSites(AFilePath, IncSites, nil, nil, False);
   Inc(GProfPre, ProfNow - TPre);
   var TProf: Int64:= ProfNow;
-  ParseRes:= Parser.Parse(ParseBytes, AFilePath);
-  if Length(IncVars) > 1 then ParseIncVariants(Parser, AFilePath, IncVars, ParseRes); { 1.52 EXTINC }
+  { 1.69 INC-QNAME: an include parsed in its host's context belongs to the host unit -- the first
+    host by path when several include it. Its top-level rows are parented to that unit only when it
+    is the ONLY host (several hosts keep the 1.52 EXTINC per-host binding of parentless rows). }
+  var IncHostUnit: string:= '';
+  var IncHostSection: string:= '';
+  var IncHostUnitId: Int64:= 0;
+  var IncParentId: Int64:= 0;
+  if Length(IncVars) > 0 then
+  begin
+    var IncHosts: TArray<string>:= IncVariantHosts(IncVars);
+    if FStore.GetIncludeHostUnit(IncHosts[0], TPath.GetFullPath(AFilePath), IncHostUnitId, IncHostUnit,
+      IncHostSection) and (Length(IncHosts) = 1) then IncParentId:= IncHostUnitId;
+  end;
+  ParseRes:= ParseInHost(Parser, ParseBytes, AFilePath, IncHostUnit, IncHostSection);
+  if Length(IncVars) > 1 then
+    ParseIncVariants(Parser, AFilePath, IncHostUnit, IncHostSection, IncVars, ParseRes); { 1.52 EXTINC }
   // 149 EX2 (F6): the conditional branches the preprocess walked, as pp_regions rows.
   SetLength(ParseRes.PpRegions, Length(PpRegions));
   for I:= 0 to High(PpRegions) do
@@ -3188,6 +3244,7 @@ begin
     TProf:= ProfNow;
     Token:= FStore.OpenFileTx(AFilePath, Mtime, Sha, Parser.LanguageName);
     IdxToId:= TDictionary<Integer, Int64>.Create;
+    var IncPaired: TList<Integer>:= TList<Integer>.Create; { 1.69 INC-QNAME: body halves paired }
     DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
     DfCallees:= nil;
     try
@@ -3219,8 +3276,28 @@ begin
           { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id, and every
             later reader of IdxToId already skips an index without one. }
           if IsIncPlaceholderAt(IncSpots, Sym.Name, Sym.StartLine, Sym.StartCol) then Continue;
+          { 1.69 INC-QNAME: the body of an interface routine of the host is that routine (one symbol,
+            its body lines written onto the declaration); its header params are the declaration's. }
+          if (IncParentId > 0) and (Sym.ParentId >= 0) and (Sym.Kind = skParam)
+             and IncPaired.Contains(Integer(Sym.ParentId)) then Continue;
+          var IsImplTop: Boolean:= (IncParentId > 0) and (Sym.ParentId < 0) and SameText(IncHostSection, 'implementation');
+          if IsImplTop and (Sym.Kind in [skProcedure, skFunction]) and (Sym.ImplStartLine > 0)
+             and (CountTopLevelNamed(ParseRes.Symbols, Sym.QualifiedName) = 1) then
+          begin
+            NewSymId:= FStore.PairIncludeImplHalf(IncParentId, Token.FileId, Sym.QualifiedName, Sym.Kind.ToText,
+              Sym.ImplStartLine, Sym.ImplEndLine);
+            if NewSymId > 0 then
+            begin
+              IdxToId.Add(I, NewSymId);
+              IncPaired.Add(I);
+              Continue;
+            end;
+          end;
           // Translate in-array parent index to actual DB id
           Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
+          { 1.69 INC-QNAME: a top-level declaration of a single-host include is a member of the host unit. }
+          if (Sym.ParentId < 0) and (IncParentId > 0) and (Sym.Kind not in [skUnit, skProgram, skPackage]) then
+            Sym.ParentId:= IncParentId;
           NewSymId:= FStore.UpsertSymbol(Token, Sym);
           IdxToId.Add(I, NewSymId);
           if I < Length(ParseRes.SymIncVariants) then FStore.TagSymbolIncVariant(Token, NewSymId, ParseRes.SymIncVariants[I]);
@@ -3599,6 +3676,7 @@ begin
       DfCallees.Free; { lane ARGOUT }
       ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
       IdxToId.Free;
+      IncPaired.Free;
       // v(ADP3 T4e): flush the progress stream once per file, so an abnormal
       // termination cannot swallow COMPLETED lines from the tail of this log.
       //

@@ -5204,6 +5204,25 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncludeTopLevelSymbols: TArray<TSymbol>;
+      /// <summary>1.69 INC-QNAME: implements ISymbolStore.GetIncludeHostUnit.</summary>
+      /// <param name="AHostPath">The host file.</param>
+      /// <param name="AIncPath">The include file (full path).</param>
+      /// <param name="AUnitId">Out: the host's root symbol id.</param>
+      /// <param name="AUnitName">Out: its qualified name.</param>
+      /// <param name="ASection">Out: the host section of the directive.</param>
+      /// <returns>True when the host has a root symbol and a depth-0 code site of the include.</returns>
+      function GetIncludeHostUnit(const AHostPath, AIncPath: string; out AUnitId: Int64;
+        out AUnitName, ASection: string): Boolean;
+      /// <summary>1.69 INC-QNAME: implements ISymbolStore.PairIncludeImplHalf.</summary>
+      /// <param name="AHostUnitId">The host's unit symbol id.</param>
+      /// <param name="AImplFileId">The include holding the body.</param>
+      /// <param name="AQualifiedName">The routine's qualified name.</param>
+      /// <param name="AKind">The routine's kind text.</param>
+      /// <param name="AImplStart">First body line.</param>
+      /// <param name="AImplEnd">Last body line.</param>
+      /// <returns>The paired declaration's id, or 0.</returns>
+      function PairIncludeImplHalf(AHostUnitId, AImplFileId: Int64; const AQualifiedName, AKind: string;
+        AImplStart, AImplEnd: Integer): Int64;
       /// <summary>data_flows rows whose destination is at (AFileId, ALine, ACol).</summary>
       /// <param name="AFileId">files.id.</param>
       /// <param name="ALine">dst_line.</param>
@@ -9766,6 +9785,67 @@ begin
     Q.Free;
     L.Free;
   end;
+end;
+
+{ 1.69 INC-QNAME: the host unit of a depth-0 code include. }
+function TSQLiteSymbolStore.GetIncludeHostUnit(const AHostPath, AIncPath: string; out AUnitId: Int64;
+  out AUnitName, ASection: string): Boolean;
+var
+  Q: TFDQuery;
+begin
+  AUnitId  := 0;
+  AUnitName:= '';
+  ASection := '';
+  Result:= False;
+  if (AHostPath = '') or (AIncPath = '') or not HasFileFacts then Exit;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT u.id, u.qualified_name, fi.section FROM files h ' +
+                   'JOIN file_includes fi ON fi.file_id = h.id AND LOWER(fi.inc_path) = LOWER(:i) ' +
+                   '  AND fi.depth = 0 AND fi.in_uses = 0 ' +
+                   'JOIN symbols u ON u.file_id = h.id AND u.parent_id IS NULL ' +
+                   '  AND u.kind IN (''unit'', ''program'', ''package'') ' +
+                   'WHERE LOWER(h.path) = LOWER(:h) ORDER BY fi.ordinal, u.id LIMIT 1';
+    Q.ParamByName('i').AsString:= AIncPath;
+    Q.ParamByName('h').AsString:= AHostPath;
+    Q.Open;
+    if Q.IsEmpty then Exit;
+    AUnitId  := Q.Fields[0].AsLargeInt;
+    AUnitName:= Q.Fields[1].AsString;
+    ASection := Q.Fields[2].AsString;
+    Result:= (AUnitId > 0) and (AUnitName <> '');
+  finally
+    Q.Free;
+  end;
+end;
+
+{ 1.69 INC-QNAME: the interface half of a routine whose body sits in an implementation include
+  receives the body's lines -- one symbol for the pair, as in a single file. }
+function TSQLiteSymbolStore.PairIncludeImplHalf(AHostUnitId, AImplFileId: Int64; const AQualifiedName,
+  AKind: string; AImplStart, AImplEnd: Integer): Int64;
+var
+  Q: TFDQuery;
+begin
+  Result:= 0;
+  if (AHostUnitId <= 0) or (AQualifiedName = '') or (AImplStart <= 0) then Exit;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT id FROM symbols WHERE parent_id = :u AND file_id <> :f AND kind = :k ' +
+                   '  AND section = ''interface'' AND LOWER(qualified_name) = LOWER(:q) LIMIT 2';
+    Q.ParamByName('u').AsLargeInt:= AHostUnitId;
+    Q.ParamByName('f').AsLargeInt:= AImplFileId;
+    Q.ParamByName('k').AsString  := AKind;
+    Q.ParamByName('q').AsString  := AQualifiedName;
+    Q.Open;
+    if Q.RecordCount <> 1 then Exit; { none, or an overload set: no guess }
+    Result:= Q.Fields[0].AsLargeInt;
+  finally
+    Q.Free;
+  end;
+  FConn.ExecSQL('UPDATE symbols SET impl_start_line = :s, impl_end_line = :e WHERE id = :id',
+    [AImplStart, AImplEnd, Result]);
 end;
 
 { 152c RINC: a uses-list fragment = an include whose every site stands in a uses clause. }
