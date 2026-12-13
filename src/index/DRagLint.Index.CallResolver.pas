@@ -4824,6 +4824,25 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
+    /// <summary>1.69 150-RB2-c: the units visible at a ref's site in source order -- System, SysInit,
+    /// the interface uses, then the implementation uses written above the site (lower-cased).</summary>
+    /// <param name="ARef">The site; FileId and StartLine read.</param>
+    /// <returns>The list TLibraryOracle.SiteUses / BindTypeName's ADeclUses expect.</returns>
+    /// <remarks>Caches the file's unit_uses rows in FDeclFileUses.</remarks>
+    function SiteUsesInOrder(const ARef: TReference): TArray<string>;
+    /// <summary>1.69 COND-ORACLE-REST: the field or property a bare read inherits through the LIBRARY
+    /// ancestor of AClassId when the oracle finds it in a COND-SEL project copy.</summary>
+    /// <param name="ARef">The bare `read` ref (FileId, NameText).</param>
+    /// <param name="AClassId">The enclosing project class whose own chain declares no member of the name.</param>
+    /// <returns>The copy's symbol; Default when there is no library ancestor, the oracle answers from the
+    /// library itself, or the answer is not a field or property.</returns>
+    function CopyInheritedMember(const ARef: TReference; AClassId: Int64): TSymbol;
+    /// <summary>1.69 COND-ORACLE-REST: `D[0]`, D of a LIBRARY descendant of a COND-SEL copied class -- when the
+    /// oracle's answer just written into AEdge came from the copy (LastLocalId, a property), that property is
+    /// this index's symbol: clears AEdge's library name and sets FIndexDefaultOwner.</summary>
+    /// <param name="AEdge">The index-access edge right after BindExternally answered it.</param>
+    /// <returns>The copy's default property id; 0 (AEdge untouched) otherwise.</returns>
+    function CopyDefaultProperty(var AEdge: TCallEdge): Int64;
     /// <summary>1.51.1 B02 / B04: binds a bare `read` ref no project stream bound to the LIBRARY
     /// declaration its name stands for.</summary>
     /// <param name="ARef">A `read` ref with no receiver; Id, FileId, NameText, EnclosingSymbolId,
@@ -7345,7 +7364,11 @@ begin
       end;
       if not LetsThrough then Break; { no `overload`, no `override`: this level hides all that is deeper }
     end;
-    if (Kept.Count = AMatches.Count - AFrom) or not FitsSite(Kept) then Exit;
+    { 1.69 COPY-CONF: when only Shadowed() dropped candidates (no level was cut off), each dropped one has
+      the parameter list of a kept nearer twin -- it cannot fit the site better, so the kept set stands even
+      when it refuses the site's arity (TFeature.Create(AOwner, 1, 2) beside a COND-SEL copy's
+      TComponent.Create). A cut-off deeper level may still hold an overload that fits: keep it then. }
+    if (Kept.Count = AMatches.Count - AFrom) or ((I < AMatches.Count) and not FitsSite(Kept)) then Exit;
     AMatches.DeleteRange(AFrom, AMatches.Count - AFrom);
     AMatches.AddRange(Kept);
     Result:= True;
@@ -9761,6 +9784,10 @@ begin
   begin
     EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
     M:= NearestClassMember(ClassId, ARef.NameText);
+    { 3b. 1.69 COND-ORACLE-REST: the chain leaves the project at a LIBRARY ancestor whose own ancestor is a
+      COND-SEL project copy (TMine -> library TODerived -> copied TOThing): the oracle's inherited member,
+      when it is the copy's field or property, is this index's symbol. }
+    if M.Id <= 0 then M:= CopyInheritedMember(ARef, ClassId);
     if M.Id <= 0 then AReason:= 'not-found'
     else if (M.Kind not in [skProperty, skField]) then AReason:= 'hidden'
     else WType:= ClassId;
@@ -11611,6 +11638,13 @@ begin
       Inc(FEnumStats.Bound);
       Exit;
     end;
+  end;
+  { 3c'. 1.69 149-RB2 (a): a class / record CONST read through its type -- `TBox.Limit`, `uVals.TBox.Limit`,
+    `TRec.R_MAX`. Identity + use edge, like an enum value (the caller's ValueUseEdge: receiver = the type). }
+  if (AReceiverTypeId > 0) and (SymbolById(AReceiverTypeId).Kind in [skClass, skRecord]) then
+  begin
+    Result:= FindChildOfKind(AReceiverTypeId, ACallRef.NameText, [skConstDecl], True).Id;
+    if Result > 0 then Exit;
   end;
   { 3d. Not an enum value of that receiver: a unit-level var or const. }
   Result:= LookupUnitQualifiedValue(ACallRef, AReceiver, AReceiverTypeId);
@@ -13784,6 +13818,9 @@ begin
           FOracle.OwnUses:= nil;
         end;
         if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind;
+        { 1.69 COND-ORACLE-REST: `D[0]`, D of a LIBRARY descendant of a COND-SEL copied class -- the oracle found
+          the default property in the copy (LastLocalId): that is this index's symbol, not the library name. }
+        PropId:= CopyDefaultProperty(AEdge);
       end;
     end;
     if PropId <= 0 then Exit;
@@ -14574,7 +14611,13 @@ begin
        or EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
     { 149 RB2 item 3: FileUsesUnits is the .dpr's uses followed by the file's own; the oracle
       decides on the file's own first (a unit does not see what the program uses). }
-    Exit(FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)));
+    { 1.69 150-RB2-c: a tie between used units is decided by the uses order at the site. }
+    FOracle.SiteUses:= SiteUsesInOrder(ACallRef);
+    try
+      Exit(FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)));
+    finally
+      FOracle.SiteUses:= nil;
+    end;
   end;
   Kind:= if SameText(ACallRef.Kind, 'member-access') or SameText(ACallRef.Kind, REF_KIND_PROP_SPEC)
            or SameText(ACallRef.Kind, REF_KIND_REC_FIELD) or SameText(ACallRef.Kind, REF_KIND_INDEX_ACCESS) then ekMemberAccess else ekCall;
@@ -14818,14 +14861,21 @@ begin
   Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '') and (Rcv = '');
   Open:= Open and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WType, WKind) = wvNone);
   if Open and not ProjectDeclaresBare(ARef, ARef.NameText) then
-    Result:= FOracle.BindBareRead(ARef.NameText, FileUsesUnits(ARef.FileId),
-      LibraryScopeType(ARef.EnclosingSymbolId), Kind, Sigs, FileOwnUses(ARef.FileId));
+  begin
+    FOracle.SiteUses:= SiteUsesInOrder(ARef); { 1.69 150-RB2-c: the unit used last at the site wins }
+    try
+      Result:= FOracle.BindBareRead(ARef.NameText, FileUsesUnits(ARef.FileId),
+        LibraryScopeType(ARef.EnclosingSymbolId), Kind, Sigs, FileOwnUses(ARef.FileId));
+    finally
+      FOracle.SiteUses:= nil;
+    end;
+  end;
   if Result = '' then
   begin
     Inc(FLibReadStats.Declined);
     Exit;
   end;
-  if Kind in [skVarDecl, skConstDecl, skField, skProperty] then
+  if Kind in [skVarDecl, skConstDecl, skEnumValue, skField, skProperty] then { 1.69 149-RB2 (b): + enum value }
   begin
     AExternalKind:= EXTERNAL_KIND_VALUE;
     Inc(FLibReadStats.Values);
@@ -14905,39 +14955,71 @@ var
     Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
   end;
 
-  { The uses visible at the site in source order: System, SysInit, the interface uses, then
-    the implementation uses written above it (BindExternally's declaration-site rule). }
-  function UsesAtSite: TArray<string>;
-  var
-    FileUses: TArray<TUnitUse>;
-  begin
-    Result:= ['system', 'sysinit'];
-    if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
-    begin
-      FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
-      FDeclFileUses.Add(ARef.FileId, FileUses);
-    end;
-    var Impl: TArray<string>:= [];
-    for var U: TUnitUse in FileUses do
-      if U.Section <> uusImplementation then Result:= Result + [LowerCase(U.UnitName)]
-      else if (U.OriginPath = '') and (U.StartLine < ARef.StartLine) then Impl:= Impl + [LowerCase(U.UnitName)];
-    Result:= Result + Impl;
-  end;
-
 begin
   Result       := '';
   AExternalKind:= '';
   Lines        := nil;
   var Open: Boolean:= (Length(FExtraStores) > 0) and not MultiHostRef(ARef) and IsValidIdent(ARef.NameText);
-  Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '') and (Rcv = '');
-  if not Open or ProjectDeclaresTypeAtSite(ARef) or DeclaredInScope then Exit;
+  { 1.69 B1018-B-31: `LibTy.TLibCls` (BareReadSite: 'qualified') -- a unit-qualified name asks that unit only;
+    a project type of the name does not hide it (the project stream binds a qualifier naming a project unit
+    before this). }
+  if Open then
+  begin
+    var Why: string:= BareReadSite(ARef, Lines, Rcv);
+    Open:= ((Why = '') and (Rcv = '')) or ((Why = 'qualified') and IsIdentChain([Rcv]));
+  end;
+  if not Open or ((Rcv = '') and (ProjectDeclaresTypeAtSite(ARef) or DeclaredInScope)) then Exit;
   FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
   try
-    Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), UsesAtSite);
+    Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), SiteUsesInOrder(ARef), Rcv);
   finally
     FOracle.OwnUses:= nil;
   end;
   if Result <> '' then AExternalKind:= EXTERNAL_KIND_TYPE;
+end;
+
+function TCallResolver.CopyInheritedMember(const ARef: TReference; AClassId: Int64): TSymbol;
+var
+  Kind: TSymbolKind;
+  Sigs: TArray<string>;
+begin
+  Result:= Default(TSymbol);
+  if (AClassId <= 0) or (FCopyFiles.Count = 0) or (Length(FExtraStores) = 0) then Exit;
+  var Anc: string:= FirstUnresolvedAncestorName(AClassId);
+  if Anc = '' then Exit;
+  if FOracle.BindBareRead(ARef.NameText, FileUsesUnits(ARef.FileId), Anc, Kind, Sigs, FileOwnUses(ARef.FileId)) = '' then Exit;
+  if FOracle.LastLocalId <= 0 then Exit;
+  var Hit: TSymbol:= SymbolById(FOracle.LastLocalId);
+  if Hit.Kind in [skField, skProperty] then Result:= Hit;
+end;
+
+function TCallResolver.CopyDefaultProperty(var AEdge: TCallEdge): Int64;
+begin
+  Result:= 0;
+  if (AEdge.ExternalTarget = '') or (FOracle.LastKind <> '') or (FOracle.LastLocalId <= 0) then Exit;
+  var Prop: TSymbol:= SymbolById(FOracle.LastLocalId);
+  if Prop.Kind <> skProperty then Exit;
+  Result              := Prop.Id;
+  FIndexDefaultOwner  := Prop.ParentId;
+  AEdge.ExternalTarget:= '';
+  AEdge.ExternalKind  := '';
+end;
+
+function TCallResolver.SiteUsesInOrder(const ARef: TReference): TArray<string>;
+var
+  FileUses: TArray<TUnitUse>;
+begin
+  Result:= ['system', 'sysinit'];
+  if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
+  begin
+    FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
+    FDeclFileUses.Add(ARef.FileId, FileUses);
+  end;
+  var Impl: TArray<string>:= [];
+  for var U: TUnitUse in FileUses do
+    if U.Section <> uusImplementation then Result:= Result + [LowerCase(U.UnitName)]
+    else if (U.OriginPath = '') and (U.StartLine < ARef.StartLine) then Impl:= Impl + [LowerCase(U.UnitName)];
+  Result:= Result + Impl;
 end;
 function TCallResolver.LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
