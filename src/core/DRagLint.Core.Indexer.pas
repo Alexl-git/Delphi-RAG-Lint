@@ -1259,6 +1259,24 @@ begin
   end;
 end;
 
+// 1.69 COND-SEL-INACT: the scanned-only includes of a preprocess run (TPPReport.ScannedIncludes)
+// that the run did not also enter (a resolved Probes path): the host's file_includes_inactive rows.
+function InactiveIncludes(const AScanned: TArray<string>; const AProbes: TArray<TPPIncludeProbe>): TArray<string>;
+begin
+  Result:= nil;
+  for var Path: string in AScanned do
+  begin
+    var Entered: Boolean:= False;
+    for var Probe: TPPIncludeProbe in AProbes do
+      if (Probe.Path <> '') and SameText(TPath.GetFullPath(Probe.Path), TPath.GetFullPath(Path)) then
+      begin
+        Entered:= True;
+        Break;
+      end;
+    if not Entered then Result:= Result + [Path];
+  end;
+end;
+
 { ---- 1.56 lane EXT-S: routine-facts hooks + the store self-check ---------------- }
 
 class procedure TIndexer.RegisterRoutineFactsHook(const AName: string; AHook: TRoutineFactsHook);
@@ -2838,6 +2856,7 @@ var
   PpRegions    : TArray<TPPRegion>          ; { 149 EX2: the file's conditional branches (pp_regions) }
   CondRows      : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
   ActiveFp      : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
+  InactIncs     : TArray<string>             ; { 1.69 COND-SEL-INACT: the host's scanned-only includes (file_includes_inactive) }
   IncInUses     : TArray<Boolean>            ; { 149 EX2: per IncSites entry, True = stands in a uses list }
   Token         : TFileTxToken               ;
   Sym           : TSymbol                    ;
@@ -3061,8 +3080,9 @@ begin
       PpRegions := PpRep.Regions;
       if PpOpts.CollectConditionals then { 1.67 COND-EXT: host units only (SPEC-COND-INDEX 1.1 / 1.2) }
       begin
-        CondRows:= ConditionalRows(PpRep.Conditionals);
-        ActiveFp:= PpRep.ActiveFp;
+        CondRows := ConditionalRows(PpRep.Conditionals);
+        ActiveFp := PpRep.ActiveFp;
+        InactIncs:= InactiveIncludes(PpRep.ScannedIncludes, PpRep.Probes);
       end;
     except
       on E: Exception do
@@ -3074,6 +3094,7 @@ begin
         PpRegions := nil;
         CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
         ActiveFp  := '';
+        InactIncs := nil;
       end;
     end;
   end
@@ -3279,6 +3300,8 @@ begin
         { 1.67 COND-EXT: the conditional header + active-code fingerprint, replaced every parse (a file
           indexed without the preprocessor, or not a host unit, loses both). }
         FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
+        { 1.69 COND-SEL-INACT: the includes only an inactive branch names, replaced every parse. }
+        FStore.PutInactiveIncludes(Token, InactIncs);
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
         if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,

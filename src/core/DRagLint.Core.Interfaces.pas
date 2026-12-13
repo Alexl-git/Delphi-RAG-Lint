@@ -3499,6 +3499,17 @@ type
     /// </remarks>
     procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
       const AProfileDigest, AActiveFp: string);
+    /// <summary>1.69 COND-SEL-INACT: replaces one host's file_includes_inactive rows -- the includes
+    /// its preprocess only scanned for their directives (reached through an inactive branch or past
+    /// the depth cap) and never entered. Called once per indexed file, inside its file tx.</summary>
+    /// <param name="AToken">The open file tx; supplies file_id.</param>
+    /// <param name="APaths">Resolved include paths in first-seen order, none also entered actively
+    /// (those are file_includes rows); empty deletes the host's rows.</param>
+    /// <remarks>The old rows are deleted first, also when APaths is empty. A no-op on a store without
+    /// the table (pre-1.69). Read by the incremental re-parse check (IncludeOriginsChanged) and the
+    /// COND-SEL library staleness check; never by the active-include readers (GetIncludeSites and
+    /// the rest read file_includes only). Part of the extractor guard's emit list.</remarks>
+    procedure PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
     /// <summary>1.67 COND-EXT: one file's conditional header, ordered by symbol.</summary>
     /// <param name="AFileId">files.id of the file.</param>
     /// <returns>Empty when the file tests nothing, was indexed without the

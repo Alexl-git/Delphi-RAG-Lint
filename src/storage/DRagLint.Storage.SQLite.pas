@@ -266,6 +266,7 @@ type
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
       FHasFormFileId         : Integer      ; { 1.69 EXT169-STORE2 FWREC-3: -1 unprobed, 0 absent, 1 present -- see HasFormFileId }
+      FHasInactiveIncludes   : Integer      ; { 1.69 EXT169-STORE2 COND-SEL-INACT: -1 unprobed, 0 absent, 1 present -- see HasInactiveIncludes }
       FProjectScoped         : Boolean      ; { 1.69 EXT169-STORE2 FWREC-2: see ProjectScoped }
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
@@ -4157,6 +4158,10 @@ type
       /// forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: LinkFormFiles then does nothing.</returns>
       function HasFormFileId: Boolean;
+      /// <summary>1.69 EXT169-STORE2 (COND-SEL-INACT): True when file_includes_inactive exists; probed
+      /// once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: PutInactiveIncludes then writes nothing.</returns>
+      function HasInactiveIncludes: Boolean;
       /// <summary>1.69 EXT169-STORE2 (FWREC-3): rewrites files.form_file_id for the whole table --
       /// every .pas row to the files row of its form file (same directory and base name, the .dfm
       /// first, else the .fmx), every other row to NULL.</summary>
@@ -4871,6 +4876,10 @@ type
       /// </remarks>
       procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
         const AProfileDigest, AActiveFp: string);
+      /// <summary>1.69 COND-SEL-INACT: implements ISymbolStore.PutInactiveIncludes.</summary>
+      /// <param name="AToken">The open file transaction of the host.</param>
+      /// <param name="APaths">The host's inactive (scanned-only) include paths, first-seen order.</param>
+      procedure PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
       /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileConditionals.</summary>
       /// <param name="AFileId">files.id of the file.</param>
       /// <returns>The header rows ordered by symbol; empty when none or not recorded.</returns>
@@ -7272,6 +7281,7 @@ begin
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
   FHasDfmPasSymbol    := -1;
   FHasFormFileId      := -1;
+  FHasInactiveIncludes:= -1;
   FHasFileFramework   := -1;
   FHasClassRefQName   := -1;
   FHasProjectCopies   := -1;
@@ -9216,6 +9226,37 @@ begin
   end;
 end;
 
+function TSQLiteSymbolStore.HasInactiveIncludes: Boolean;
+begin
+  if FHasInactiveIncludes < 0 then FHasInactiveIncludes:= if TableExists('file_includes_inactive') then 1 else 0;
+  Result:= FHasInactiveIncludes = 1;
+end;
+
+procedure TSQLiteSymbolStore.PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
+var
+  Ins: TFDQuery;
+begin
+  if not HasInactiveIncludes then Exit;
+  FConn.ExecSQL('DELETE FROM file_includes_inactive WHERE file_id = ?', [AToken.FileId]);
+  if Length(APaths) = 0 then Exit;
+  Ins:= TFDQuery.Create(nil);
+  try
+    Ins.Connection:= FConn;
+    Ins.SQL.Text:= 'INSERT INTO file_includes_inactive(file_id, ordinal, inc_path) VALUES (:fid, :ord, :p)';
+    var PFid: TFDParam:= Ins.ParamByName('fid');
+    var POrd: TFDParam:= Ins.ParamByName('ord');
+    var PPath: TFDParam:= Ins.ParamByName('p');
+    for var I: Integer:= 0 to High(APaths) do
+    begin
+      PFid.AsLargeInt  := AToken.FileId;
+      POrd.AsInteger   := I;
+      PPath.AsWideString:= APaths[I];
+      Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one INSERT per row inside the open file tx, the store's write pattern (PutCondFacts, PutFileFacts)
+    end;
+  finally
+    Ins.Free;
+  end;
+end;
 function TSQLiteSymbolStore.HasCondFacts: Boolean;
 begin
   if FHasCondFacts < 0 then FHasCondFacts:= if AllTablesExist(V167_COND_FACT_TABLES) then 1 else 0;
@@ -11429,6 +11470,9 @@ begin
   for I:= Low(SCHEMA_DDL_V169_FORM) to High(SCHEMA_DDL_V169_FORM) do TryExec(SCHEMA_DDL_V169_FORM[I]);
   FHasFormFileId      := -1;
   FHasFileFramework   := -1;
+  { 1.69 EXT169-STORE2 (COND-SEL-INACT): file_includes_inactive, probed by HasInactiveIncludes. }
+  for I:= Low(SCHEMA_DDL_V169_INACT_INC) to High(SCHEMA_DDL_V169_INACT_INC) do TryExec(SCHEMA_DDL_V169_INACT_INC[I]);
+  FHasInactiveIncludes:= -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
@@ -12376,7 +12420,8 @@ const
 // missing or newer than APath's last parse. 1.52.3: also an entry of APath's
 // ancestor-file list (ANCESTOR_FILES_META_KEY, INCR-BASEFIELD), read by the same
 // query, and a near-search rule (UNRESOLVED_NEAR_MARK, INCRPP-LIMITS) whose include
-// the resolver now finds.
+// the resolver now finds. 1.69 COND-SEL-INACT: also an include of APath's
+// file_includes_inactive rows (reached only through an inactive branch).
 function RecordedIncludesChanged(AConn: TFDConnection; const APath: string): Boolean;
 var
   Q: TFDQuery;
@@ -12399,13 +12444,30 @@ begin
     except
       { no schema_meta table (a pre-schema_meta DB): nothing was recorded }
     end;
-    if (not Q.Active) or Q.IsEmpty then Exit;
-    while not Q.Eof do
+    while Q.Active and not Q.Eof do
     begin
       List    := List + FILE_INCLUDES_SEP + Q.Fields[0].AsString;
       ParsedAt:= Q.Fields[1].AsLargeInt;
       Q.Next;
     end;
+    { 1.69 COND-SEL-INACT: an include the host reaches only through an inactive branch -- its
+      directives still feed the host's conditional header (file_conditionals). }
+    Q.Close;
+    Q.SQL.Text:= 'SELECT i.inc_path, f.parsed_at FROM file_includes_inactive i JOIN files f ON f.id = i.file_id ' +
+                 'WHERE f.path = :p OR LOWER(f.path) = LOWER(:p)';
+    Q.ParamByName('p').AsWideString:= NormalizeStoredPath(APath);
+    try
+      Q.Open;
+    except
+      { no file_includes_inactive table (a pre-1.69 DB): nothing was recorded }
+    end;
+    while Q.Active and not Q.Eof do
+    begin
+      List    := List + FILE_INCLUDES_SEP + Q.Fields[0].AsString;
+      ParsedAt:= Q.Fields[1].AsLargeInt;
+      Q.Next;
+    end;
+    if List = '' then Exit;
   finally
     Q.Free;
   end;

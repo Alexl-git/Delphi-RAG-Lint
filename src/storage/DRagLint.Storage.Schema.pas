@@ -862,6 +862,28 @@ const
     'CREATE INDEX IF NOT EXISTS idx_files_form ON files(form_file_id) WHERE form_file_id IS NOT NULL',
     'ALTER TABLE files ADD COLUMN framework TEXT');
 
+  /// <summary>1.69 EXT169-STORE2 (contract row COND-SEL-INACT): file_includes_inactive -- the
+  /// includes a host unit's preprocess only SCANNED for their directives (named in an inactive
+  /// branch or past the include depth cap, and every include those name; TPPReport.ScannedIncludes)
+  /// and never entered: one row per resolved path, in first-seen order. An include also entered
+  /// actively is not repeated here (file_includes has it).</summary>
+  /// <remarks>A SIBLING table, not a flag column on file_includes: about ten readers of file_includes
+  /// (GetIncludeSites, GetIncludeHosts, GetIncVariantHosts, IncludeIsUsesFragment,
+  /// GetIncludeTopLevelSymbols, the resolve-scope and touched-include queries, CondSelect.LoadGraph)
+  /// mean "an include whose text the host compiles"; a flag would have to be filtered in each, and a
+  /// missed one leaks a dead include into it. Readers that want EVERY input of the host's preprocess
+  /// (RecordedIncludesChanged, CondSelect.LibraryIncludesOf) union the two. Written by
+  /// ISymbolStore.PutInactiveIncludes (file tx; the host's rows are replaced every parse). Run by
+  /// Migrate through TryExec; ADDITIVE and probed (HasInactiveIncludes); SCHEMA_VERSION moves once,
+  /// in the EXT169-PIN bump commit.</remarks>
+  SCHEMA_DDL_V169_INACT_INC: array[0..1] of string = (
+    'CREATE TABLE IF NOT EXISTS file_includes_inactive (' +
+    '  file_id  INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  ordinal  INTEGER NOT NULL,' +
+    '  inc_path TEXT    NOT NULL,' +
+    '  PRIMARY KEY (file_id, ordinal)) WITHOUT ROWID',
+    'CREATE INDEX IF NOT EXISTS idx_file_includes_inactive_path ON file_includes_inactive(inc_path COLLATE NOCASE)');
+
   /// <summary>1.69 EXT169-STORE2 (contract row CLASSREF-LIB): the classref_args columns. class_qname /
   /// param_qname name the class passed and the callee's `class of` parameter, so one that lives in a
   /// LIBRARY store (no symbols row here) is stored by name with a NULL id; every row

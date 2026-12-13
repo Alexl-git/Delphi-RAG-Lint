@@ -287,7 +287,8 @@ $OptionalCols = @{ 'data_flows' = @('x.val_class'); 'symbol_facts' = @('x.must_w
 # active fingerprint) are per-file derived facts a conditional-define change must reproduce.
 $FileGeneric = @('file_includes', 'dfm_nav_nodes', 'dfm_nav_props', 'dfm_properties', 'pp_regions', 'pp_directives',
                  'project_settings', 'call_arg_counts',   # 1.63 X6-5
-                 'file_conditionals', 'file_build')
+                 'file_conditionals', 'file_build',
+                 'file_includes_inactive')   # 1.69 COND-SEL-INACT
 # Tables that hold no per-file rows on the corpora this is used for; compared generically (every
 # column except ids and *_at) so a non-empty one is not skipped.
 $Generic = @('fb_columns', 'fb_datasets', 'fb_enum_values', 'fb_field_info', 'fb_relations', 'orm_links',
