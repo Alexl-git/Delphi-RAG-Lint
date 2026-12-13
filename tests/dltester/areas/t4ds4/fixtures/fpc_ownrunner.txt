@@ -58,6 +58,8 @@ bidi-control	tests\autotest\run_v151_TXT_chars.ps1
 invisible-char	tests\autotest\run_v151_TXT_chars.ps1
 control-char	tests\autotest\run_v151_TXT_chars.ps1
 file-header	tests\autotest\run_v151_TXT_chars.ps1
+source-utf8-without-bom	tests\autotest\run_v151_TXT_chars.ps1
+source-non-ascii	tests\autotest\run_v151_TXT_chars.ps1
 inherited-form-handler-without-inherited	tests\autotest\run_v151_DFMA_form_rules.ps1
 form-access-before-create	tests\autotest\run_v151_DFMA_form_rules.ps1
 form-autocreate-and-manual	tests\autotest\run_v151_DFMA_form_rules.ps1
