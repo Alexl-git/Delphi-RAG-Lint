@@ -1,0 +1,102 @@
+# report -- codebase health
+
+`drag-lint report --db <db>` summarises the health of a project's OWN code in one bounded call: the routines and
+units everything leans on (god nodes, god units) and the calls that cross folders against the grain (surprising
+connections). Library code is cut out first and counted, so it never crowds the list. Since 1.69.
+
+```
+drag-lint report --db <db> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]
+```
+
+* `--limit N` -- rows per section (default 10). A cut section ends with `-- K omitted by cap N; rerun with --limit M`.
+* `--json` / `--format json` -- schema `report/1` (below).
+* `--format dot` -- the folder map as Graphviz DOT, drawn by the shared report DOT writer (the one butterfly, graph
+  and cycles use): one box per folder, one edge per folder pair labelled `xN` (call edges), surprising pairs red.
+* `--render <folder>` -- Graphviz lays the folder map out into a chart bundle (index.html, graph.svg, graph.png),
+  prints `BUNDLE <folder>`; exit 3 and `DOT <file>` without Graphviz (see [Show as Graph](Show-as-Graph)).
+* Exit 0 = report written; 2 = no `--db`, the file is missing, or another `--format`.
+
+## What is measured -- the graph
+
+* **Nodes**: the routines of OWN code -- symbols of kind function, procedure, method, constructor, destructor,
+  initialization, finalization.
+* **Edges**: distinct resolved calls (the index's `call_edges`, address-taken routines included) from the routine
+  that contains the call to the routine called, both own. A routine calling itself is not an edge; two call sites
+  of the same pair are one edge.
+* **Own code** = the units the project file names: every `uses X in 'path'` of the .dpr / .dpk, plus the project
+  file. That is Delphi's own definition of a project member; a unit found on the search path is library.
+  A file under a `Program Files` folder (EurekaLog lists its units in a .dpr) or under a `third_party`,
+  `thirdparty` or `vendor` folder (vendored source such as drag-lint's tree-sitter binding) is library even when
+  the project file names it. An index with no project file (a directory index) counts every file outside those
+  folders as own.
+* **Library stubs** never become nodes or edges. The `excluded` line counts them: library files, the routines in
+  them, the own-to-library call pairs, and the own call sites whose target is not indexed at all (RTL/VCL without a
+  library index). This is graphify's "stubs kept out of god nodes" rule (GDK-2).
+
+## God nodes
+
+* **Degree** of a routine = distinct callers + distinct callees.
+* **Threshold** = max(10, ceil(mean + 3 x sd)) of the degrees of the CONNECTED routines (degree >= 1).
+  Call-graph degrees are long-tailed, so mean + 3 sd marks the outliers of THIS project (about the top 1 %)
+  instead of a fixed number that is too low for a big project and too high for a small one. The floor of 10 keeps a
+  tiny project from calling a routine with four callers a god. The line prints the mean and sd it used.
+* **Role**, so you know what kind of risk it is:
+  * `hub` -- at least 3 distinct callers AND 3 distinct callees: a change ripples both ways.
+  * `widely-used` -- fewer than 3 callees: a utility; changing its contract touches every caller.
+  * `orchestrator` -- fewer than 3 callers, many callees: a god routine that knows too much (a dispatch table, a
+    `RunCommand`, an `Assign` that copies every field).
+* Rows: degree, in, out, role, name, file:line; highest degree first, then by name.
+
+## God units
+
+The routine edges folded to unit -> unit (calls inside one unit dropped). A unit's degree = distinct units that
+call into it + distinct units it calls. Same threshold rule and roles, over the unit degrees.
+
+## Surprising connections
+
+Folders are the clusters: a unit's folder relative to the common root of the own files (`.` = the root). For every
+folder pair A -> B with n call edges A -> B and r call edges B -> A:
+
+* **against-flow** -- r >= 10 x n: the traffic between the two folders is one-way and these n calls run the
+  other way. A shared layer calling up into its client, a core unit calling the CLI. Every one of the n edges is a
+  row, with "(n / r)".
+* **rare-link** -- n + r <= 2, both folders have at least 5 connected routines, and neither folder contains the
+  other: two sizeable, otherwise unrelated folders touch at one or two call sites. Often a misplaced helper, or a
+  dependency nobody meant to add.
+
+Rows: against-flow first (largest r first), then rare links (largest folder sizes first); ties by folder, caller,
+callee. A pair between a folder and its own subfolder is never a rare link (nesting is a relation).
+
+## Measured (1.69, copies of the real DBs)
+
+| DB | own files | routines | edges | god nodes (threshold) | god units (threshold) | surprising |
+|---|---|---|---|---|---|---|
+| drag-lint | 725 | 20134 | 41646 | 163 (>= 26) | 12 (>= 49) | 113 (32 against-flow, 81 rare-link) |
+| ORM3 CLIENT | 594 | 17100 | 17868 | 78 (>= 40) | 6 (>= 60) | 79 (all against-flow) |
+
+Read against the code: ORM3's top surprise is `COMMON -> CLIENT (14 / 3214)` -- `Glbload.InitStatConstTables`
+(COMMON\GLBLOAD.PAS) calls `ZETable.LoadZConst` and eight more CLIENT routines, and `uFieldsInfoCache.LoadFrom`
+calls the pipe client's `ExecuteCommand`: shared code calling up into its client. Its top god node is
+`TPipeClientConnection.GetConnected` (600 callers, widely-used: the `Connected` property). drag-lint's top god node
+is `DRagLint.V151.Dispatch.BuildLanes` (352 callees, orchestrator: the lint lane table). Without the third_party
+rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` accessors.
+
+## JSON (`report/1`)
+
+```
+{ "schema": "report/1",
+  "scope":    { "own_files", "routines", "edges", "rule", "root" },
+  "excluded": { "library_files", "library_routines", "calls_into_library", "external_calls" },
+  "god_nodes": { "threshold", "mean", "sd", "connected", "total", "omitted",
+                 "rows": [ { "name", "unit", "path", "line", "fan_in", "fan_out", "degree", "role" } ] },
+  "god_units": { same shape },
+  "surprising": { "total", "omitted",
+                  "rows": [ { "reason", "from_cluster", "to_cluster", "caller", "callee", "path", "line",
+                              "pair_calls", "reverse_calls" } ] } }
+```
+
+## See also
+
+[overview](Overview-first-turn) (the first-turn index summary), [cycles](Circular-Uses-Report-cycles-fix-plan), [arch-diagram](arch-diagram),
+[Show as Graph](Show-as-Graph). Source: `src\report\DRagLint.Report.Health.pas` (metrics),
+`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester area `v169chartreport`.

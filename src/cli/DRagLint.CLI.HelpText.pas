@@ -775,6 +775,7 @@ begin
   Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
   Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
   Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
+  Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
   Writeln('       see wiki page: bookmarks');
   Writeln('  drag-lint bookmarks-restore --from <sidecar.json> [--apply] [--json|--format json] (puts the anchors a bookmarks-strip removed back, byte-identical when the file is unchanged; a file with an anchor it cannot place is left untouched; dry run without --apply; exit 4 = some unplaced)');
@@ -2120,6 +2121,11 @@ begin
     Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
     Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
     Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'report' then
+  begin
+    Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
     Exit;
   end;
   Result := False;

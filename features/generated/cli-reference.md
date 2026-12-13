@@ -2235,6 +2235,25 @@ Described in:
 * [Dataset homes for tables without a database table](../../docs/wiki/tt1-dataset-homes.md)
 * [Field repository wiki pages](../../docs/wiki/repo-gen-wiki.md)
 
+### report
+
+Summarises the health of a project's own code: god nodes, god units and surprising cross-folder connections, library stubs excluded.
+
+```text
+drag-lint report --db <db> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<db>` |  |  |
+| `--limit` | `N` |  |  |
+| `--format` | `text\|json\|dot` |  |  |
+| `--json` |  |  |  |
+| `--output` | `<file>` |  |  |
+| `--render` | `<folder>` |  |  |
+
+Described in [Codebase health report](../../docs/wiki/report.md).
+
 ### resolve-dbs
 
 Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line.

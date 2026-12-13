@@ -294,6 +294,7 @@ uses
   , DRagLint.CLI       .CycleFix
   , DRagLint.Report    .DotGraph  // cycles --format dot (1.69 SHOW-GRAPH)
   , DRagLint.CLI       .GraphRender // cycles --render (1.69 SHOW-GRAPH)
+  , DRagLint.Report    .HealthStore // report verb (1.69 CHART-REPORT)
   , DRagLint.Convert   .PropTree
   , DRagLint.Convert   .UnitRules
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
@@ -31415,6 +31416,28 @@ begin
   Writeln('library:  ', if LibDir = '' then '(the manifest''s outDir decides)' else LibDir);
 end;
 
+{ `drag-lint report` (1.69 CHART-REPORT, GDK-2): the codebase health summary -- god nodes, god units, surprising
+  connections, library stubs excluded (DRagLint.Report.Health*). --render lays the folder map out with Graphviz. }
+function DoHealthReport(const AArgs: TArgs): Integer;
+var
+  Text, Err, Fmt: string;
+begin
+  Fmt:= if AArgs.RenderDir <> '' then 'dot' else if AArgs.AsJson then 'json' else AArgs.Format;
+  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err);
+  if Result <> 0 then
+  begin
+    Writeln(Err);
+    Exit;
+  end;
+  if AArgs.RenderDir <> '' then Result:= RenderGraphBundle(Text, AArgs.RenderDir, 'Codebase Health')
+  else if AArgs.Output <> '' then
+  begin
+    WriteOutputFile(AArgs.Output, Text);
+    Writeln('Wrote ', AArgs.Output);
+  end
+  else Write(Text);
+end;
+
 { The whole command line run; Run below adds the closed-stdout verdict.
   pCommand receives the parsed verb (empty when ParseArgs never returned). }
 function RunCommand(var pCommand: string): Integer;
@@ -31627,6 +31650,7 @@ begin
     else if Args.Command = 'top'               then Result:= DoTop             (Args)
     else if Args.Command = 'gain'              then Result:= DoGain            (Args)
     else if Args.Command = 'overview'          then Result:= RunOverview       (Args.DbPath, Args.MaxRows, Args.AsJson)
+    else if Args.Command = 'report'            then Result:= DoHealthReport    (Args)
     else if Args.Command = 'import-log'        then Result:= DoImportLog       (Args)
     else if Args.Command = 'graph'             then Result:= DoGraph           (Args)
     else if Args.Command = 'arch-diagram'      then Result:= DoArchDiagram     (Args)

@@ -585,6 +585,8 @@ uses
   DRagLint.Report.CycleHub in '..\report\DRagLint.Report.CycleHub.pas',
   DRagLint.Report.CycleHubSurface in '..\report\DRagLint.Report.CycleHubSurface.pas',
   DRagLint.Report.CycleEdge in '..\report\DRagLint.Report.CycleEdge.pas',
+  DRagLint.Report.Health in '..\report\DRagLint.Report.Health.pas',
+  DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.Analysis.Liveness in '..\analysis\DRagLint.Analysis.Liveness.pas',
