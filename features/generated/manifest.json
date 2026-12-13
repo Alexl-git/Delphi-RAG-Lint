@@ -5191,7 +5191,7 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection (taint-log and the three v167 ids OFF by default; name them with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -7137,6 +7137,35 @@
         "by": "ENGINE",
         "build": "1.51.0-alpha",
         "surfaceHash": "c86e88b99bad3d1352c6b7e19e7394f26a185b860c009bb97ac366379a830ab4"
+      }
+    },
+    {
+      "id": "v169-sonar-3",
+      "title": "metrics duplication percentage, taint-ssrf",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.69.0-alpha",
+      "summary": "metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients",
+      "intro": "Two SonarQube gaps closed: the duplication percentage Sonar shows per project, and server-side request forgery through the Indy and System.Net HTTP clients.",
+      "wikiPage": "v169-sonar-3",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "metrics",
+          "example": "drag-lint metrics --db <db> --duplication"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule taint-ssrf"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-12",
+        "by": "alexanderl",
+        "build": "1.68.3-alpha"
       }
     },
     {
@@ -14102,7 +14131,7 @@
         {
           "type": "cli",
           "verb": "metrics",
-          "usage": "drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]",
+          "usage": "drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]",
           "flags": [
             {
               "name": "--db",
@@ -14130,11 +14159,14 @@
               "name": "--halstead"
             },
             {
+              "name": "--duplication"
+            },
+            {
               "name": "--json"
             }
           ],
           "helpOrder": 123,
-          "help": ["  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]", "                               size and complexity rows from the index (read-only): a total, then folders, units, classes and", "                               routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out.", "                               fan: routine = distinct callers / callees; class = heirs in the index / declared ancestors;", "                               unit = units using it / units it uses; folder = the same across the folder boundary.", "                               A folder row covers the units directly in it. Nothing is estimated: a routine without stored facts has no row.", "                               Then two sections: repeated parameter groups (3+ parameters shared by 3+ differently named routines)", "                               and one implementor / one descendant (interfaces and classes with exactly one heir inside this index).", "                               Text shows the --top rows (default 20, 0 = all) with the highest cyclomatic value; --json is never cut.", "                               --level picks the row tables; --in keeps the files under a path (fan still counted over the index).", "                               --save appends a snapshot (total + unit rows) to <db>.metrics.jsonl beside the index; the index is not written.", "                               --trend compares the last two snapshots: total deltas, and each unit added / removed / changed.", "                               --trend with fewer than two snapshots is refused and says how many the file holds. --save --trend = save, then compare.", "                               --halstead (1.63, opt-in) adds per routine Halstead volume / difficulty / effort and a 0..100 maintainability index (json halstead_*, maintainability(_min); text column mi).", "                               json: schema \"metrics/1\", db, indexed_at_unix, total{row}, folders[], units[], classes[], routines[] (row = level, name,", "                               parent, kind, file, line, symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,", "                               body_loc_max, lines, comment_lines, params, fan_in, fan_out; null fan = not measured),", "                               param_groups[{params[], routines[{name, file, line}]}], single_heirs[{kind, name, file, line, heir, heir_file, heir_line}].", "                               --trend --json: schema \"metrics-trend/1\", snapshots, from, to, total{number: {from, to, delta}},", "                               units[{status added|removed|changed, name, file, numbers}], units_unchanged.", "                               Exit 0 = answered; 1 = history file unreadable / not writable; 2 = no --db, missing or unreadable index,", "                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag."]
+          "help": ["  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]", "                               size and complexity rows from the index (read-only): a total, then folders, units, classes and", "                               routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out.", "                               fan: routine = distinct callers / callees; class = heirs in the index / declared ancestors;", "                               unit = units using it / units it uses; folder = the same across the folder boundary.", "                               A folder row covers the units directly in it. Nothing is estimated: a routine without stored facts has no row.", "                               Then two sections: repeated parameter groups (3+ parameters shared by 3+ differently named routines)", "                               and one implementor / one descendant (interfaces and classes with exactly one heir inside this index).", "                               Text shows the --top rows (default 20, 0 = all) with the highest cyclomatic value; --json is never cut.", "                               --level picks the row tables; --in keeps the files under a path (fan still counted over the index).", "                               --save appends a snapshot (total + unit rows) to <db>.metrics.jsonl beside the index; the index is not written.", "                               --trend compares the last two snapshots: total deltas, and each unit added / removed / changed.", "                               --trend with fewer than two snapshots is refused and says how many the file holds. --save --trend = save, then compare.", "                               --halstead (1.63, opt-in) adds per routine Halstead volume / difficulty / effort and a 0..100 maintainability index (json halstead_*, maintainability(_min); text column mi).", "                               --duplication (1.69, opt-in) scans the sources of the included units with the duplicate-code engine at its default 150 tokens and adds the duplicated-lines percentage (json member duplication {min_tokens, files_scanned, lines, duplicated_lines, duplicated_percent, duplicated_blocks, duplicated_files}; one text line).", "                               json: schema \"metrics/1\", db, indexed_at_unix, total{row}, folders[], units[], classes[], routines[] (row = level, name,", "                               parent, kind, file, line, symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,", "                               body_loc_max, lines, comment_lines, params, fan_in, fan_out; null fan = not measured),", "                               param_groups[{params[], routines[{name, file, line}]}], single_heirs[{kind, name, file, line, heir, heir_file, heir_line}].", "                               --trend --json: schema \"metrics-trend/1\", snapshots, from, to, total{number: {from, to, delta}},", "                               units[{status added|removed|changed, name, file, numbers}], units_unchanged.", "                               Exit 0 = answered; 1 = history file unreadable / not writable; 2 = no --db, missing or unreadable index,", "                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -31981,6 +32013,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "taint-sql-injection"
+      },
+      {
+        "id": "rule.taint-ssrf",
+        "title": "taint-ssrf",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Tainted data reaches the URL of an outgoing HTTP request -- a catalogued source (request field, command line, file, database column) flow... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule taint-ssrf"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "taint-ssrf"
       },
       {
         "id": "rule.task-captures-modified-local",

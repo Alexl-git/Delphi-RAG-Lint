@@ -32,7 +32,7 @@ either (a stale owning index is reported `index=stale`, not reindexed). With
 [Multi-Project-Rename](Multi-Project-Rename)).
 
 Only rules marked fixable can be auto-fixed. `drag-lint rules --json`
-reports a `fixable` field per rule; 160 of the 610 rules are fixable.
+reports a `fixable` field per rule; 160 of the 611 rules are fixable.
 
 ## Unused units (`unused-unit-in-uses`)
 

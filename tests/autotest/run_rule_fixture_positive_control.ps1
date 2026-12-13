@@ -86,6 +86,8 @@ $Allowlist += @('side-effect-in-short-circuit', 'property-getter-with-effect', '
 $Allowlist += @('ui-access-in-thread-typed')
 # quit-from-thread -> tests\lint-project\quit-from-thread\run_quit_from_thread.ps1 (same walk as ui-access-in-thread-typed, needs a library DB; 1.47 wave 148 lane PQ)
 $Allowlist += @('quit-from-thread')
+# taint-ssrf -> DLTester area v169sonar3 (tests\dltester\areas\v169sonar3\DLT.V169sonar3.Ssrf.pas: 7 positives, 6 near-miss negatives, OFF by default; 1.69 SONAR-3)
+$Allowlist += @('taint-ssrf')
 # ui-call-reachable-in-console-or-service -> DLTester area uireach (tests\dltester\areas\uireach, 27 tests: REACH / HOST / DIRECT hits + controls; lint-all-only index walk, 1.67 IB-D)
 $Allowlist += @('ui-call-reachable-in-console-or-service')
 # by-value-arg-before-assignment: folded into used-before-assignment in 1.52 EX1 (guard tests\autotest\run_v152_BK-OWNGATED.ps1); id removed.

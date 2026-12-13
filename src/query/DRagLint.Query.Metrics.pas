@@ -221,6 +221,30 @@ type
     /// <remarks>Opt-in since lane METRICS-PERF: the parse of every file is the cost (`metrics --halstead`
     /// on 610 files is several times a plain run).</remarks>
     Halstead: Boolean;
+    /// <summary>SQ-7, opt-in: scan the sources of the included units with the duplicate-code engine and fill
+    /// TMetricsReport.Duplication (duplicated lines / blocks / files and the percentage of the unit lines).</summary>
+    /// <remarks>False (the default) costs no parse. The scan uses DUPLICATE_CODE_MIN_TOKENS, the default
+    /// of the duplicate-code rule, so the blocks counted are the findings lint-all reports at defaults.</remarks>
+    Duplication: Boolean;
+  end;
+
+  /// <summary>The duplication figures of a metrics run that asked for them (SQ-7).</summary>
+  /// <remarks>Plain value record; Measured = False means the run did not ask and every number is 0.</remarks>
+  TDuplicationFigures = record
+    /// <summary>True when TMetricsOptions.Duplication was set.</summary>
+    Measured: Boolean;
+    /// <summary>Clone pairs (blocks) found.</summary>
+    Blocks: Integer;
+    /// <summary>Distinct duplicated source lines.</summary>
+    DuplicatedLines: Integer;
+    /// <summary>Files holding at least one duplicated line.</summary>
+    DuplicatedFiles: Integer;
+    /// <summary>Files scanned.</summary>
+    FilesScanned: Integer;
+    /// <summary>Lines of the scanned units (the denominator).</summary>
+    Lines: Integer;
+    /// <summary>100 * DuplicatedLines / Lines; 0 when Lines = 0.</summary>
+    Percent: Double;
   end;
 
   /// <summary>The answer of LoadMetrics.</summary>
@@ -249,6 +273,8 @@ type
     /// <summary>The options asked for Halstead (TMetricsOptions.Halstead): the rows carry measured
     /// Halstead members and the JSON / text writers show them.</summary>
     HalsteadMeasured: Boolean;
+    /// <summary>SQ-7: filled only when TMetricsOptions.Duplication was set.</summary>
+    Duplication: TDuplicationFigures;
   end;
 
 /// <summary>The options of a plain run: every file, PARAM_GROUP_MIN_ROUTINES.</summary>
@@ -355,10 +381,13 @@ implementation
 uses
   System.Classes, System.Generics.Collections, System.Generics.Defaults, System.Math,
   FireDAC.Stan.Option, FireDAC.Comp.Client,
-  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead, DRagLint.Core.Model;
+  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead, DRagLint.Core.Model,
+  DRagLint.Diagnostics.CloneChecks;
 
 const
   LEVEL_NAMES: array[TMetricLevel] of string = ('routine', 'class', 'unit', 'folder', 'total');
+  PERCENT_DIGITS = -2; { duplicated_percent keeps two decimals }
+  PERCENT_SCALE = 100.0;
   KIND_FILE = 'file';
   KIND_FOLDER = 'folder';
   KIND_TOTAL = 'total';
@@ -462,6 +491,7 @@ begin
   Result.PathPrefix:= '';
   Result.ParamGroupMinRoutines:= PARAM_GROUP_MIN_ROUTINES;
   Result.Halstead:= False;
+  Result.Duplication:= False;
 end;
 
 function MetricLevelName(pLevel: TMetricLevel): string;
@@ -576,6 +606,18 @@ begin
   end;
 end;
 
+function DuplicationJson(const pFigures: TDuplicationFigures): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('min_tokens', TJSONNumber.Create(DUPLICATE_CODE_MIN_TOKENS));
+  Result.AddPair('files_scanned', TJSONNumber.Create(pFigures.FilesScanned));
+  Result.AddPair('lines', TJSONNumber.Create(pFigures.Lines));
+  Result.AddPair('duplicated_lines', TJSONNumber.Create(pFigures.DuplicatedLines));
+  Result.AddPair('duplicated_percent', TJSONNumber.Create(RoundTo(pFigures.Percent, PERCENT_DIGITS)));
+  Result.AddPair('duplicated_blocks', TJSONNumber.Create(pFigures.Blocks));
+  Result.AddPair('duplicated_files', TJSONNumber.Create(pFigures.DuplicatedFiles));
+end;
+
 function MetricsToJson(const pReport: TMetricsReport; pLevels: TMetricLevels): TJSONObject;
 begin
   Result:= TJSONObject.Create;
@@ -593,6 +635,8 @@ begin
     Result.AddPair('routines', RowsJson(pReport.Routines, pReport.HalsteadMeasured));
   Result.AddPair('param_groups', ParamGroupsJson(pReport.ParamGroups));
   Result.AddPair('single_heirs', SingleHeirsJson(pReport.SingleHeirs));
+  if pReport.Duplication.Measured then
+    Result.AddPair('duplication', DuplicationJson(pReport.Duplication));
 end;
 
 function NewRow(pLevel: TMetricLevel; const pKind: string): TMetricRow;
@@ -1417,6 +1461,33 @@ begin
   TArray.Sort<TSingleHeir>(Result, TComparer<TSingleHeir>.Construct(CompareSingleHeirs));
 end;
 
+{ SQ-7: the duplicate-code engine over the .pas files of the included units that still exist on disk. }
+function MeasureDuplication(const pUnits: TArray<TMetricRow>): TDuplicationFigures;
+var
+  LFiles: TArray<string>;
+  LStats: TCloneStats;
+begin
+  Result:= Default(TDuplicationFigures);
+  Result.Measured:= True;
+  for var LUnit: TMetricRow in pUnits do
+    if (LUnit.FilePath <> '') and SameText(ExtractFileExt(LUnit.FilePath), '.pas') and FileExists(LUnit.FilePath) then
+    begin
+      LFiles:= LFiles + [LUnit.FilePath];
+      Inc(Result.Lines, LUnit.Lines);
+    end;
+  Result.FilesScanned:= Length(LFiles);
+  try
+    LStats:= TCloneChecker.Measure(LFiles);
+  finally
+    TAstParseCache.Clear;
+  end;
+  Result.Blocks:= LStats.Blocks;
+  Result.DuplicatedLines:= LStats.DuplicatedLines;
+  Result.DuplicatedFiles:= LStats.DuplicatedFiles;
+  if Result.Lines > 0 then
+    Result.Percent:= PERCENT_SCALE * Result.DuplicatedLines / Result.Lines;
+end;
+
 function TMetricsLoader.Run(const pDbPath: string): TMetricsReport;
 var
   Q: TFDQuery;
@@ -1467,6 +1538,8 @@ begin
   TArray.Sort<TMetricRow>(Result.Units, TComparer<TMetricRow>.Construct(CompareByName));
   Result.ParamGroups:= BuildParamGroups;
   Result.SingleHeirs:= BuildSingleHeirs;
+  if FOptions.Duplication then
+    Result.Duplication:= MeasureDuplication(Result.Units);
 end;
 
 function LoadMetrics(const pDbPath: string; const pOptions: TMetricsOptions): TMetricsReport;

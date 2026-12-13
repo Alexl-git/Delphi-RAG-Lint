@@ -39,6 +39,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.CLI.HelpText,
+  DRagLint.Diagnostics.CloneChecks, // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- the text line prints the DUPLICATE_CODE_MIN_TOKENS the scan used
   DRagLint.Query.Metrics; // dl:unit DRagLint.Query.Metrics accepted -- metric_not_measured and the two param-group thresholds are what the verb prints and passes on; the metrics unit owns them
 
 const
@@ -55,17 +56,17 @@ const
   CTrendMinSnapshots = 2;
   CLevelAll = 'all';
   CUsageLine = 'usage: drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] ' +
-    '[--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]';
+    '[--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]';
 
 type
   /// <summary>The flags metrics accepts.</summary>
-  TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding, mfHalstead);
+  TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding, mfHalstead, mfDuplication);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's
   /// accepted-flag set.</summary>
   METRICS_FLAG_NAMES: array[TMetricsFlag] of string = ('--db', '--level', '--in', '--top', '--save',
-    '--trend', '--json', '--help', '--output-encoding', '--halstead');
+    '--trend', '--json', '--help', '--output-encoding', '--halstead', '--duplication');
   /// <summary>The flags that take the next token as their value.</summary>
   METRICS_VALUE_FLAGS = [mfDb, mfLevel, mfIn, mfTop, mfOutputEncoding];
   { The numbers a snapshot keeps per row and a trend compares, by JSON member name. }
@@ -85,6 +86,8 @@ type
     ShowHelp  : Boolean;
     { G-53, opt-in: parse the sources for Halstead / maintainability (JSON members, text mi column). }
     Halstead  : Boolean;
+    { SQ-7, opt-in: scan the sources with the duplicate-code engine (JSON duplication object, one text line). }
+    Duplication: Boolean;
   end;
 
 function Usage(const pWhy: string; pAsJson: Boolean): Integer;
@@ -189,6 +192,7 @@ begin
       mfHelp : pOpts.ShowHelp:= True;
       mfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
       mfHalstead: pOpts.Halstead:= True;
+      mfDuplication: pOpts.Duplication:= True;
     end;
     Inc(I);
   end;
@@ -300,6 +304,11 @@ begin
     Writeln(Format('maintainability index (0..100): mean %s, lowest %s over %d measured routine(s); Halstead volume %s',
       [MaintainabilityText(pReport.Total), FormatFloat('0.0', pReport.Total.MaintainabilityMin, TFormatSettings.Invariant),
       pReport.Total.HalsteadRoutines, FormatFloat('0', pReport.Total.HalsteadVolume, TFormatSettings.Invariant)]));
+  if pReport.Duplication.Measured then
+    Writeln(Format('duplication: %s%% of %d line(s) in %d file(s): %d duplicated line(s) in %d block(s) over %d file(s) (min %d tokens)',
+      [FormatFloat('0.0', pReport.Duplication.Percent, TFormatSettings.Invariant), pReport.Duplication.Lines,
+      pReport.Duplication.FilesScanned, pReport.Duplication.DuplicatedLines, pReport.Duplication.Blocks,
+      pReport.Duplication.DuplicatedFiles, DUPLICATE_CODE_MIN_TOKENS]));
   if mlFolder in pOpts.Levels then
     WriteTable('folders', pReport.Folders, pOpts.Top, pReport.HalsteadMeasured);
   if mlUnit in pOpts.Levels then
@@ -614,6 +623,7 @@ begin
   LOptions:= DefaultMetricsOptions;
   LOptions.PathPrefix:= pOpts.PathPrefix;
   LOptions.Halstead:= pOpts.Halstead;
+  LOptions.Duplication:= pOpts.Duplication;
   try
     LReport:= LoadMetrics(pOpts.DbPath, LOptions);
   except

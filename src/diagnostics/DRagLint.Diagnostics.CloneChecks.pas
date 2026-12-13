@@ -20,6 +20,19 @@ const
   DUPLICATE_CODE_MIN_TOKENS = 150;
 
 type
+  /// <summary>What TCloneChecker.Measure counts (v169 SONAR-3 SQ-7).</summary>
+  /// <remarks>Plain value record. Blocks = clone pairs (the same pairs duplicate-code reports);
+  /// DuplicatedLines = distinct source lines that lie inside at least one side of a pair;
+  /// DuplicatedFiles = files with at least one such line.</remarks>
+  TCloneStats = record
+    /// <summary>Clone pairs found.</summary>
+    Blocks: Integer;
+    /// <summary>Distinct duplicated source lines over all scanned files.</summary>
+    DuplicatedLines: Integer;
+    /// <summary>Files holding at least one duplicated line.</summary>
+    DuplicatedFiles: Integer;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
@@ -58,6 +71,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const AFiles: TArray<string>; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TArray<TLintFinding>;
+    /// <summary>The duplication counts of the same scan CheckProject runs (metrics --duplication).</summary>
+    /// <param name="AFiles">All .pas files to scan.</param>
+    /// <param name="AMinTokens">Minimum clone length in normalized tokens.</param>
+    /// <returns>Pairs, distinct duplicated lines and files with duplication; all 0 when nothing is cloned.</returns>
+    /// <remarks>Same engine and thresholds as CheckProject, so the count agrees with the duplicate-code findings. Not thread-safe.</remarks>
+    class function Measure(const AFiles: TArray<string>; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TCloneStats;
   end;
 
 implementation
@@ -81,6 +100,8 @@ const
     anything a "pattern". }
   PERIODIC_COVER_PCT = 60;
   MIN_REPEATS        = 3 ;
+  { Measure: a duplicated line is keyed by (file index shl CLONE_FILE_SHIFT) + line. }
+  CLONE_FILE_SHIFT   = 32;
 
 type
   TTok = record
@@ -125,7 +146,7 @@ begin
          or (ANodeType = 'literalFloat');
 end;
 
-function RunEngine(const AFiles: TArray<string>; AMinTokens: Integer): TArray<TLintFinding>;
+function RunEngine(const AFiles: TArray<string>; AMinTokens: Integer; AStats: TDictionary<Int64, Boolean> = nil): TArray<TLintFinding>;
 var
   Toks      : TList<TTok>;
   Interner  : TDictionary<string, Integer>;
@@ -303,6 +324,14 @@ var
            AFiles[Other.FileI] + '|' + IntToStr(Other.Line);
     if Seen.ContainsKey(Key) then Exit;
     Seen.Add(Key, True);
+    if AStats <> nil then
+    begin
+      { SQ-7: the lines of both sides; key = file index * 2^32 + line, the pair count rides under key -1 }
+      for var LIdx: Integer in [a, b] do
+        for var LLine: Integer:= Toks[LIdx].Line to Toks[LIdx + Len - 1].Line do
+          AStats.AddOrSetValue((Int64(Toks[LIdx].FileI) shl CLONE_FILE_SHIFT) + LLine, True);
+      AStats.AddOrSetValue(-Int64(Seen.Count), True);
+    end;
 
     F := Default(TLintFinding);
     F.RuleId    := 'duplicate-code';
@@ -536,6 +565,32 @@ end;
 class function TCloneChecker.CheckProject(const AFiles: TArray<string>; AMinTokens: Integer): TArray<TLintFinding>;
 begin
   Result := RunEngine(AFiles, AMinTokens);
+end;
+
+class function TCloneChecker.Measure(const AFiles: TArray<string>; AMinTokens: Integer): TCloneStats;
+var
+  LLines: TDictionary<Int64, Boolean>;
+  LFiles: TDictionary<Int64, Boolean>;
+  LKey: Int64;
+begin
+  Result:= Default(TCloneStats);
+  LLines:= TDictionary<Int64, Boolean>.Create;
+  LFiles:= TDictionary<Int64, Boolean>.Create;
+  try
+    RunEngine(AFiles, AMinTokens, LLines);
+    for LKey in LLines.Keys do
+      if LKey < 0 then
+        Inc(Result.Blocks)
+      else
+      begin
+        Inc(Result.DuplicatedLines);
+        LFiles.AddOrSetValue(LKey shr CLONE_FILE_SHIFT, True);
+      end;
+    Result.DuplicatedFiles:= LFiles.Count;
+  finally
+    LFiles.Free;
+    LLines.Free;
+  end;
 end;
 
 end.

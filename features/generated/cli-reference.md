@@ -1516,6 +1516,7 @@ Described in:
 * [Index-backed form and call rules](../../docs/wiki/v167-rc-g4.md)
 * [Taint sinks: format string, open redirect, regex injection](../../docs/wiki/v167-rc-g5.md)
 * [Faster lint-all project phase](../../docs/wiki/lint-all-project-phase-speed.md)
+* [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 
 ### lint-project
 
@@ -1693,7 +1694,7 @@ Described in [Code-built menu tree and registry drift](../../docs/wiki/Menu-Tree
 Size and complexity rows from the index per routine, class, unit and folder, repeated parameter groups, single implementors, and a saved trend.
 
 ```text
-drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]
+drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1705,6 +1706,7 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 | `--save` |  |  |  |
 | `--trend` |  |  |  |
 | `--halstead` |  |  |  |
+| `--duplication` |  |  |  |
 | `--json` |  |  |  |
 
 Described in:
@@ -1712,6 +1714,7 @@ Described in:
 * [metrics](../../docs/wiki/metrics.md)
 * [Halstead counts and maintainability index (metrics)](../../docs/wiki/smell-rules-g60-and-halstead.md)
 * [Live routine metrics (Structure form)](../../docs/wiki/Structure-Live-Metrics.md)
+* [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 
 ### migrate-dbs
 
