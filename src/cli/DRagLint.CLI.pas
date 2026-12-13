@@ -27887,6 +27887,28 @@ begin
   ARaw:= Copy(ARaw, 1, P - 1) + ANewText + Copy(ARaw, LineEnd, MaxInt);
 end;
 
+{ True when line AFixLine (1-based) lies inside a `uses` clause: scanning upward, a line
+  that starts with the word `uses` is reached before any line that ends a statement.
+
+  Every entry of a uses clause is its OWN finding (unused-unit-in-uses and the unit-level
+  rules anchor on the entry's line), so the clause is a list of independent items, never
+  one wrapped statement whose end carries a superseded marker (INBOX
+  allow-fixline-deletes-neighbour-marker: `allow` on one entry deleted the markers of the
+  entries below it, @0001 manifest markers included). The upward walk is capped like the
+  downward one in FindSupersededMarker. }
+function IsInUsesClause(const AWinLines: TArray<string>; AFixLine: Integer): Boolean;
+const
+  MAX_USES_SPAN_LINES = 400;
+begin
+  Result:= False;
+  for var L: Integer:= Min(AFixLine, Length(AWinLines)) downto Max(1, AFixLine - MAX_USES_SPAN_LINES) do
+  begin
+    var Norm: string:= Trim(TReviewMarkers.NormalizeLine(AWinLines[L - 1]));
+    if SameText(Norm, 'uses') or Norm.StartsWith('uses ', True) then Exit(True);
+    if (L < AFixLine) and Norm.EndsWith(';') then Exit;
+  end;
+end;
+
 function FindSupersededMarker(const AWinLines: TArray<string>; AFixLine: Integer;
   const AFixRule, AAnchorLine: string; out ASupLine: Integer; out ASupNew: string): Boolean;
 const
@@ -27901,6 +27923,8 @@ begin
   { A statement that ENDS on the anchor line has no continuation to search, and
     the marker (if any) is already on the line being rewritten. }
   if Trim(TReviewMarkers.NormalizeLine(AAnchorLine)).EndsWith(';') then Exit;
+  { An entry of a uses clause is an independent finding, not a wrapped statement. }
+  if IsInUsesClause(AWinLines, AFixLine) then Exit;
 
   for var SL: Integer:= AFixLine + 1 to Min(AFixLine + MAX_STATEMENT_SPAN_LINES, Length(AWinLines)) do
   begin
