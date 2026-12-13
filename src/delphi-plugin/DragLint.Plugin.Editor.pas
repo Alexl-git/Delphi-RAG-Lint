@@ -5596,7 +5596,7 @@ begin
   Dir:= TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint-show-graph'), FormatDateTime('yyyymmdd-hhnnss-zzz', Now));
   Cmd:= Format('"%s" %s --render "%s"', [DLExe64, AVerbTail, Dir]);
   DLT('menu', 'show-as-graph: ' + Cmd);
-  RunGraphStage(IfThen(AStage = '', ATitle, ATitle + ' -- ' + AStage), Cmd, ADb,
+  RunGraphStage(if AStage = '' then ATitle else ATitle + ' -- ' + AStage, Cmd, ADb,
     procedure(AExit: Integer; const AOut: string)
     begin
       if AExit = 0 then
