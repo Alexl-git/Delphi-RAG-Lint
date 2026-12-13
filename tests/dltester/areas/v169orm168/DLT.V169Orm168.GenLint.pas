@@ -67,6 +67,7 @@ uses
   System.JSON,
   System.RegularExpressions,
   DLT.Process,
+  DLT.WorkDir,
   DLT.Paths;
 
 const
@@ -76,12 +77,12 @@ const
   LINTBAD_RX = '\\LintBad\.pas$';  // dl:ok hardcoded-absolute-path@d086 -- REVIEWED 2026-12-12 v169 ORM168: a regular expression over lint file_path values, not a filesystem path
   REASONED_RULE = 'component-palette-icon';
   MS_PER_MIN = 60000;
+  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
   LINT_TIMEOUT_MS = 10 * MS_PER_MIN;
   MSG_LEN = 300;
   FIELD_COUNT = 5;
   IX_SEVERITY = 3;
   IX_MESSAGE = 4;
-  GUID_TAIL = 8;
 
 function RunEngine(const pArgs: array of string; const pOutFile: string = ''): TDLProcResult;
 begin
@@ -97,6 +98,9 @@ begin
   for var Line: string in RunEngine(['resolve-dbs', '--platform', 'Win64']).StdOut.Split([#10]) do
     if Line.Trim.ToLower.Contains('library-win64') and Line.Trim.ToLower.EndsWith('.sqlite') then
       Exit(Line.Trim);
+  { a private engine copy with its own drag-lint.json lists no DB: the platform library lives at its fixed path }
+  if TFile.Exists(LIBRARY_FALLBACK) then
+    Result:= LIBRARY_FALLBACK;
 end;
 
 procedure CopyAll(const pFrom, pMask, pTo: string; const pSkip: string);
@@ -109,8 +113,10 @@ end;
 { index + lint-all of one folder; the result is the lint JSON array rendered as "file|rule|line" rows }
 function LintFolder(const pDir, pLib: string): TArray<string>;
 begin
-  RunEngine(['index', '--project', TPath.Combine(pDir, 'OrmGenAssignRun.dpr'), '--db', TPath.Combine(pDir, 'lint.sqlite'),
+  var Ix: TDLProcResult:= RunEngine(['index', '--project', TPath.Combine(pDir, 'OrmGenAssignRun.dpr'), '--db', TPath.Combine(pDir, 'lint.sqlite'),
     '--library-db', pLib]);
+  if not TFile.Exists(TPath.Combine(pDir, 'lint.sqlite')) then
+    raise EOrmGenLintSetup.Create('index made no db (exit ' + IntToStr(Ix.ExitCode) + '): ' + Copy(Ix.Both, 1, MSG_LEN));
   var R: TDLProcResult:= RunEngine(['lint-all', '--db', TPath.Combine(pDir, 'lint.sqlite'), '--library-db', pLib,
     '--enable', ENABLE_RULES, '--json']);
   var Arr: TJSONArray:= TJSONObject.ParseJSONValue(R.StdOut) as TJSONArray;
@@ -149,7 +155,7 @@ end;
 
 procedure TDLV169Orm168GenLint.SetupFixture;
 begin
-  FWork:= TPath.Combine(TPath.GetTempPath, 'dlt-v169orm168-' + TGUID.NewGuid.ToString.Substring(1, GUID_TAIL));
+  FWork:= TDLWorkDir.New('v169orm168');
   try
     var Exe: string:= TDLPaths.Repo('tests\fieldrepo\OrmGenTests.exe');
     if not TFile.Exists(Exe) then
