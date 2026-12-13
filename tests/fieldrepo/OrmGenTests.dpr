@@ -1235,6 +1235,7 @@ var
   LOpt: TOrmVerbOptions;
   LOut: TStringList;
   LRaised: string;
+  LPlanLen: Integer;
 begin
   LFile := TPath.Combine(GDir, 'hand.dlrepo');
   if not DeleteFile(LFile) and TFile.Exists(LFile) then
@@ -1258,23 +1259,30 @@ begin
         (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('3 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
       TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
       LOut.Clear;
-      Check('HT2 dry run: the table is refused; the line names the file, the type and update-orm',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: REFUSED') and LOut.Text.Contains('TLotStatusCode') and
-        LOut.Text.Contains('update-orm') and LOut[LOut.Count - 1].Contains('0 new, 0 changed, 0 unchanged, 1 skipped'), LOut.Text);
+      Check('HT2 dry run (v169 ORM168, OQ14: warn, never refuse): the table is planned and the WARNING line names the file, the type and update-orm',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: WARNING') and LOut.Text.Contains('TLotStatusCode') and
+        LOut.Text.Contains('update-orm') and not LOut.Text.Contains('REFUSED') and LOut.Text.Contains('changed ' + LIntf) and
+        LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped, 1 warned'), LOut.Text);
       LOut.Clear;
       LOpt.Apply := True;
-      Check('HT3 apply: exit 1 and the hand-written unit is left byte for byte',
-        (RunOrmGenVerb(LOpt, LOut) = 1) and (ReadOld(LIntf) = I_HAND) and not TFile.Exists(TPath.Combine(LDir, 'uLOTS.PAS')), LOut.Text);
+      LOpt.Backup := True;
+      Check('HT3 apply: exit 0, both units written, the hand-written unit is kept as .BCK1 byte for byte',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and (ReadOld(LIntf) <> I_HAND) and (ReadOld(LIntf + '.BCK1') = I_HAND) and
+        TFile.Exists(TPath.Combine(LDir, 'uLOTS.PAS')), LOut.Text);
+      TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
       LRaised := '';
+      LPlanLen := 0;
       try
-        PlanGenOrm(LConn, LDir, ['LOTS'], FixedGuid);
+        LPlanLen := Length(PlanGenOrm(LConn, LDir, ['LOTS'], FixedGuid));
       except
         on E: EOrmGenError do
           LRaised := E.Message;
       end;
-      Check('HT4 without a skip list PlanGenOrm raises EOrmGenError with the same reason',
-        LRaised.Contains('REFUSED') and LRaised.Contains('TLotStatusCode'), LRaised);
-      { positive control: a hand-written type the generated code does not name is no reason to refuse }
+      Check('HT4 without a skip list PlanGenOrm does not raise: the pair is planned (the warning is dropped)',
+        (LRaised = '') and (LPlanLen >= 2), LRaised);      { positive control: a hand-written type the generated code does not name is no reason to refuse }
+      { HT3 wrote both units and the stream helper: remove them so HT5 sees the folder as before }
+      TFile.Delete(TPath.Combine(LDir, 'uLOTS.PAS'));
+      TFile.Delete(TPath.Combine(LDir, 'uMicStreamFields.PAS'));
       TFile.WriteAllText(LIntf, I_OTHER, TEncoding.ASCII);
       LOut.Clear;
       LOpt.Apply := False;

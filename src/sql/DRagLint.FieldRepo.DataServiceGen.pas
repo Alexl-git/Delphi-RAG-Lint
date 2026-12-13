@@ -450,7 +450,8 @@ const
 var
   C: TOrmFileChange;
   Counts: array [TOrmChangeKind] of Integer;
-  S, Tail: string;
+  S, Tail, WarnTail: string;
+  Warned: Integer;
   Run: TOrmRunInfo;
 begin
   if pOptions.Json then
@@ -481,8 +482,18 @@ begin
           pOut.Add('  caller ' + S);
       end;
   end;
+  Warned:= 0;
   for S in pSkipped do
-    pOut.Add('skipped ' + S);
+  begin
+    { v169 ORM168: a WARNING line (gen-orm, hand-written type outside the regions) is not a skipped unit }
+    if S.Contains(': WARNING, ') then
+    begin
+      Inc(Warned);
+      pOut.Add('warning ' + S);
+    end
+    else
+      pOut.Add('skipped ' + S);
+  end;
   if not pOptions.Apply then
     for C in pPlan do
       if C.Kind <> ockUnchanged then
@@ -494,8 +505,9 @@ begin
         pOut.Add('add to project: ' + C.FileName);
   Run:= Default(TOrmRunInfo);
   Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
-  pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped; %s',
-    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count, Tail]));
+  WarnTail:= if Warned > 0 then Format(', %d warned', [Warned]) else '';
+  pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped%s; %s',
+    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned, WarnTail, Tail]));
   AddOrmRunLine(Run, pOut);
 end;
 
