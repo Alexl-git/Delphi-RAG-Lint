@@ -43,9 +43,13 @@ type
     /// <summary>M1: Migrate rebuilds a pre-1.69 classref_args (NOT NULL ids, no names) in place,
     /// keeps its rows, names them from symbols, and a second Migrate changes nothing.</summary>
     [Test] procedure M1_MigrateRebuildsOldShape;
-    /// <summary>R1: the index pass itself stores CrReg(TCrLibThing) by name -- RES-B's binding.</summary>
-    [Test] [Ignore('EXT169-RES-B: DispatchResolver.ClassByName binds project classes only (library fallback through LibraryOracle not on this base)')]
-    procedure R1_IndexPassBindsLibraryClass;
+    /// <summary>R1 (EXT169-PIN): the index pass itself stores CrReg(TCrLibThing) by name -- a class the
+    /// project does not declare binds to the one library class of that name in a unit the site uses.</summary>
+    [Test] procedure R1_IndexPassBindsLibraryClass;
+    /// <summary>R2 (EXT169-PIN, contract X3): a LIBRARY callee -- CrLibRegister(TCrLibThing) and
+    /// CrLibRegister(TCrProjThing) -- gets rows by name: no param id, param_qname of the library parameter,
+    /// the library class by name or the project class by id.</summary>
+    [Test] procedure R2_IndexPassLibraryCallee;
   end;
 
 implementation
@@ -66,6 +70,7 @@ const
   FIXTURE = 'tests\fixtures\v169\classref_lib';
   LINE_LIB_CLASS  = 24;  { CrReg(TCrLibThing) }
   LINE_LIB_CALLEE = 26;  { CrLibRegister(TCrLibThing) }
+  LINE_LIB_CALLEE_PROJ = 25;  { CrLibRegister(TCrProjThing) }
   { the CrReg(TCrProjThing) row, line 23 }
   PROJ_ROW = 'SELECT %s FROM classref_args ca JOIN refs r ON r.id = ca.ref_id ' +
              'WHERE r.name_text = ''CrReg'' AND r.start_line = 23 AND ca.arg_index = 0';
@@ -146,6 +151,8 @@ begin
   Assert.IsTrue((A.RefId > 0) and (A.ParamId > 0) and (B.RefId > 0), 'instrument: fixture ids found');
   Obj.GetConnection.StartTransaction;
   try
+    { the index pass stores the CrReg row itself since R1 (EXT169-PIN): drop it so the writer's own row is read }
+    Obj.GetConnection.ExecSQL(Format('DELETE FROM classref_args WHERE ref_id IN (%d, %d)', [A.RefId, B.RefId]));
     Obj.WriteClassRefArgs([A, B]);
     Obj.GetConnection.Commit;
   except
@@ -208,7 +215,23 @@ end;
 procedure TDLV169StoreClassRefLibTest.R1_IndexPassBindsLibraryClass;
 begin
   Assert.AreEqual('uCrLib.TCrLibThing', Scalar(FDb, 'SELECT ca.class_qname FROM classref_args ca ' +
-    'JOIN refs r ON r.id = ca.ref_id WHERE r.name_text = ''CrReg'' AND r.start_line = ' + IntToStr(LINE_LIB_CLASS)));
+    'JOIN refs r ON r.id = ca.ref_id WHERE r.name_text = ''CrReg'' AND r.start_line = ' + IntToStr(LINE_LIB_CLASS)),
+    'R1 class_qname');
+  Assert.AreEqual('<null>|uCrProj.CrReg.AClass', Scalar(FDb, 'SELECT COALESCE(ca.class_symbol_id, ''<null>'') || ''|'' || ' +
+    'p.qualified_name FROM classref_args ca JOIN refs r ON r.id = ca.ref_id JOIN symbols p ON p.id = ca.param_symbol_id ' +
+    'WHERE r.name_text = ''CrReg'' AND r.start_line = ' + IntToStr(LINE_LIB_CLASS)), 'R1 row: no class id, project param');
+end;
+
+procedure TDLV169StoreClassRefLibTest.R2_IndexPassLibraryCallee;
+const
+  ROW = 'SELECT COALESCE(ca.param_symbol_id, ''<null>'') || ''|'' || COALESCE(ca.param_qname, ''<null>'') || ''|'' || ' +
+        'COALESCE(k.qualified_name, ca.class_qname, ''<null>'') FROM classref_args ca JOIN refs r ON r.id = ca.ref_id ' +
+        'LEFT JOIN symbols k ON k.id = ca.class_symbol_id WHERE r.name_text = ''CrLibRegister'' AND r.start_line = %d';
+begin
+  Assert.AreEqual('<null>|uCrLib.CrLibRegister.AClass|uCrLib.TCrLibThing',
+    Scalar(FDb, Format(ROW, [LINE_LIB_CALLEE])), 'R2 library callee, library class');
+  Assert.AreEqual('<null>|uCrLib.CrLibRegister.AClass|uCrProj.TCrProjThing',
+    Scalar(FDb, Format(ROW, [LINE_LIB_CALLEE_PROJ])), 'R2 library callee, project class');
 end;
 
 initialization
