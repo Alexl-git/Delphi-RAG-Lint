@@ -173,3 +173,6 @@ datamodule-too-large	tests\autotest\run_v167_DATAMOD2.ps1
 datamodule-component-unused	tests\autotest\run_v167_DATAMOD2.ps1
 datamodule-ui-unit-in-uses	tests\autotest\run_v167_DATAMOD2.ps1
 dataset-shared-by-unrelated-forms	tests\autotest\run_v167_DATAMOD2.ps1
+const-string-param-mutated	tests\dltester\areas\v169conststr\DLT.V169conststr.ConstStrParamMutated.pas
+implicit-ansi-string-conversion	tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas
+inconsistent-lock-protection	tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas

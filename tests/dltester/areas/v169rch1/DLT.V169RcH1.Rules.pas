@@ -79,6 +79,8 @@ begin
     if not TT6Rcg.Has(pGot, L) then Result:= Result + [L];
 end;
 
+// positive-control: implicit-ansi-string-conversion
+// positive-control: inconsistent-lock-protection
 procedure TDLV169RcH1RulesTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;

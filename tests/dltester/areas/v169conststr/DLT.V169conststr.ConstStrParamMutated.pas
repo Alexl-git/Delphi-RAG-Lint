@@ -152,6 +152,7 @@ begin
   for var N: Integer in pLines do Result:= Result + N.ToString + ' ';
 end;
 
+// positive-control: const-string-param-mutated
 procedure TDLV169ConstStrParamMutatedTest.H1_ReportsExactlyTheHitLines;
 begin
   var R: TDLRunResult:= TDLEngine.Run(['lint', FFile, '--rule', RULE, '--json'], FDir);
