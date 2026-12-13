@@ -12038,7 +12038,11 @@ begin
   FQUpdateSymbol:= NewQuery(
     'UPDATE symbols SET file_id = :fid, parent_id = :pid, kind = :kind, name = :name, qualified_name = :qname, ' +
     '  signature = :sig, modifiers = :mods, section = :sec, heritage = :her, is_virtual = :virt, is_helper = :ish, ' +
-    '  start_line = :sl, start_col = :sc, end_line = :el, end_col = :ec, impl_start_line = :isl, impl_end_line = :iel, ' +
+    { 1.69 EXT169-PIN (REV-EXT): a row re-emitted with no own body keeps an include pairing (impl_file_id) }
+    '  start_line = :sl, start_col = :sc, end_line = :el, end_col = :ec, ' +
+    '  impl_start_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_start_line ELSE :isl END, ' +
+    '  impl_end_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_end_line ELSE :iel END, ' +
+    '  impl_file_id = CASE WHEN :isl = 0 THEN impl_file_id ELSE NULL END, ' +
     '  prop_access = :pa, directives = :dirs, vis_explicit = :vexp, generic_params = :gp, is_class_method = :iscm ' +
     'WHERE id = :id AND (file_id IS NOT :fid OR parent_id IS NOT :pid OR kind IS NOT :kind OR name IS NOT :name OR ' +
     '  qualified_name IS NOT :qname OR signature IS NOT :sig OR modifiers IS NOT :mods OR section IS NOT :sec OR ' +
@@ -14433,6 +14437,11 @@ begin
     { 1.53.0 GH18 SYMBOL-ID REUSE: snapshot the file's rows into the claim map BEFORE
       NoteScopeRemoval, which reads the map to defer the name collection to the commit. }
     FreeAndNil(FClaims);
+    { 1.69 EXT169-PIN (REV-EXT): this file's re-parse re-pairs its include bodies (PairIncludeImplHalf);
+      a pairing it no longer makes (routine renamed / removed) must not survive on the host declaration. }
+    if ColumnExists('symbols', 'impl_file_id') then
+      FConn.ExecSQL('UPDATE symbols SET impl_start_line = 0, impl_end_line = 0, impl_file_id = NULL ' +
+        'WHERE impl_file_id = :f', [Result.FileId]);
     if not SymbolIdReuseOff then LoadSymbolClaims(Result.FileId);
     NoteScopeRemoval(Result.FileId);
 
@@ -14525,7 +14534,11 @@ begin
             FQUpdateSymbolPos:= TFDQuery.Create(nil);
             FQUpdateSymbolPos.Connection:= FConn;
             FQUpdateSymbolPos.SQL.Text:= 'UPDATE symbols SET start_line = :sl, start_col = :sc, end_line = :el, ' +
-              'end_col = :ec, impl_start_line = :isl, impl_end_line = :iel WHERE id = :id';
+              'end_col = :ec, ' +
+              { 1.69 EXT169-PIN (REV-EXT): no own body -> an include pairing (impl_file_id) stays }
+              'impl_start_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_start_line ELSE :isl END, ' +
+              'impl_end_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_end_line ELSE :iel END, ' +
+              'impl_file_id = CASE WHEN :isl = 0 THEN impl_file_id ELSE NULL END WHERE id = :id';
           end;
           FQUpdateSymbolPos.ParamByName('sl' ).AsInteger := ASymbol.StartLine;
           FQUpdateSymbolPos.ParamByName('sc' ).AsInteger := ASymbol.StartCol;

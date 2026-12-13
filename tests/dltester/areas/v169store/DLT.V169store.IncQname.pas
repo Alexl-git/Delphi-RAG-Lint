@@ -55,6 +55,11 @@ type
     /// impl_file_id = incImpl.inc, and GetSymbolSlice (context bundle, slice verb, MCP) shows the body
     /// from incImpl.inc, never a stale-anchor refusal read off uInc.pas.</summary>
     [Test] procedure X7_BodyReadFromItsFile;
+    /// <summary>X8 (REV-EXT): an edit of the HOST alone keeps the pairing (impl lines + impl_file_id).</summary>
+    [Test] procedure X8_HostEditKeepsPair;
+    /// <summary>X9 (REV-EXT): renaming the routine in incImpl.inc drops the old pairing -- the declaration
+    /// keeps no impl lines into the include.</summary>
+    [Test] procedure X9_IncludeRenameUnpairs;
   end;
 
 implementation
@@ -182,6 +187,36 @@ begin
   end;
   Assert.IsFalse(Kinds.Contains('stale-anchor'), 'X7: no stale-anchor chunk: ' + Kinds);
   Assert.IsTrue(Body.Contains('Writeln(''inc'')'), 'X7: the body of incImpl.inc: [' + Body + '] chunks: ' + Kinds);
+end;
+
+const
+  SQL_PAIR = 'SELECT s.impl_start_line, COALESCE(f.path, ''<none>'') FROM symbols s LEFT JOIN files f ON f.id = s.impl_file_id ' +
+             'WHERE s.qualified_name = ''uInc.IncProc'' AND s.kind = ''procedure''';
+
+procedure TDLV169StoreIncQnameTest.X8_HostEditKeepsPair;
+var
+  Work, Db, Path: string;
+begin
+  IndexCopy(FDir, 'hostedit', Work, Db);
+  Path:= TPath.Combine(Work, 'uInc.pas');
+  TFile.AppendAllText(Path, '{ edited }'#13#10, TEncoding.ASCII);
+  TFile.SetLastWriteTime(Path, Now + EDIT_SECS / SecsPerDay);
+  IndexCopy(FDir, 'hostedit', Work, Db);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(Db, True);
+  Assert.AreEqual('1:incImpl.inc', V169Rows(Store, Work, SQL_PAIR), 'X8: pairing after a host-only edit');
+end;
+
+procedure TDLV169StoreIncQnameTest.X9_IncludeRenameUnpairs;
+var
+  Work, Db, Path: string;
+begin
+  IndexCopy(FDir, 'increname', Work, Db);
+  Path:= TPath.Combine(Work, 'incImpl.inc');
+  TFile.WriteAllText(Path, 'procedure IncProcRenamed;'#13#10'begin'#13#10'end;'#13#10, TEncoding.ASCII);
+  TFile.SetLastWriteTime(Path, Now + EDIT_SECS / SecsPerDay);
+  IndexCopy(FDir, 'increname', Work, Db);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(Db, True);
+  Assert.AreEqual('0:<none>', V169Rows(Store, Work, SQL_PAIR), 'X9: no stale pairing after the rename');
 end;
 
 initialization

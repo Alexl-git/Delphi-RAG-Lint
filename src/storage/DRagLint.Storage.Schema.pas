@@ -853,11 +853,14 @@ const
   /// impl_end_line count in when it is NOT the row's own file (a body in an implementation include paired
   /// with its interface declaration, TSQLiteSymbolStore.PairIncludeImplHalf); NULL = the row's own file.
   /// Every reader that slices a body takes the file from TSymbol.ImplFileId first.</remarks>
-  SCHEMA_DDL_V169_ALTER: array[0..3] of string = (
+  SCHEMA_DDL_V169_ALTER: array[0..4] of string = (
     'ALTER TABLE dfm_objects ADD COLUMN pas_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL',
     'CREATE INDEX IF NOT EXISTS idx_dfm_objects_pas ON dfm_objects(pas_symbol_id) WHERE pas_symbol_id IS NOT NULL',
     'ALTER TABLE symbols ADD COLUMN impl_file_id INTEGER REFERENCES files(id) ON DELETE SET NULL',
-    'CREATE INDEX IF NOT EXISTS idx_symbols_impl_file ON symbols(impl_file_id) WHERE impl_file_id IS NOT NULL');
+    'CREATE INDEX IF NOT EXISTS idx_symbols_impl_file ON symbols(impl_file_id) WHERE impl_file_id IS NOT NULL',
+    { REV-EXT: a deleted include takes its pairing along -- no impl lines left counting in a file that is gone }
+    'CREATE TRIGGER IF NOT EXISTS symbols_impl_unpair BEFORE DELETE ON files BEGIN ' +
+    '  UPDATE symbols SET impl_start_line = 0, impl_end_line = 0, impl_file_id = NULL WHERE impl_file_id = OLD.id; END');
 
   /// <summary>1.69 EXT169-STORE2 (contract row FWREC-3): files.form_file_id -- the files.id of the
   /// form file a .pas unit pairs with (same directory and base name: the .dfm first, else the .fmx);
