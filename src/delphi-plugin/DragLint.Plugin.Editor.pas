@@ -5583,17 +5583,20 @@ const
 /// <param name="ATitle">The progress caption and the chart tab title.</param>
 /// <param name="AVerbTail">The verb and its flags without the exe and without --render.</param>
 /// <param name="ADb">The index the verb reads (held for the run).</param>
-/// <remarks>Main thread only. Exit 0: the Chart window when ChartPanelAvailable, else graph.png via the shell.
+/// <param name="AStage">What the engine is doing, appended to the progress caption only ('' = none); e.g.
+/// 'building cycle plan...' for Circular Uses, whose fix planner runs first (64 s on the DL index).</param>
+/// <remarks>Main thread only. The run is asynchronous (the IDE stays responsive; the progress window has
+/// Cancel). Exit 0: the Chart window when ChartPanelAvailable, else graph.png via the shell.
 /// Exit 3 (no Graphviz): graph.dot opens in the editor and a message says how to install Graphviz. Anything
 /// else: a message with the engine's output.</remarks>
-procedure DLShowAsGraph(const ATitle, AVerbTail, ADb: string);
+procedure DLShowAsGraph(const ATitle, AVerbTail, ADb: string; const AStage: string = '');
 var
   Dir, Cmd: string;
 begin
   Dir:= TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint-show-graph'), FormatDateTime('yyyymmdd-hhnnss-zzz', Now));
   Cmd:= Format('"%s" %s --render "%s"', [DLExe64, AVerbTail, Dir]);
   DLT('menu', 'show-as-graph: ' + Cmd);
-  RunGraphStage(ATitle, Cmd, ADb,
+  RunGraphStage(IfThen(AStage = '', ATitle, ATitle + ' -- ' + AStage), Cmd, ADb,
     procedure(AExit: Integer; const AOut: string)
     begin
       if AExit = 0 then
@@ -5687,7 +5690,7 @@ begin
     ShowMessage('drag-lint: no active project index (DB) found.');
     Exit;
   end;
-  DLShowAsGraph('Circular Uses', Format('cycles --db "%s"', [Db]), Db);
+  DLShowAsGraph('Circular Uses', Format('cycles --db "%s"', [Db]), Db, 'building cycle plan...');
 end;
 
 /// <summary>Generate &amp; Export &gt; Show Graph (unit dependencies)...: graph --render.</summary>
