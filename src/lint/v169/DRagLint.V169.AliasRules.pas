@@ -278,6 +278,8 @@ begin
     if LCut = 0 then Continue;
     var LEffect: string:= Copy(LPair, 1, LCut - 1);
     var LTarget: string:= Copy(LPair, LCut + 1, MaxInt);
+    { only 'frees' and 'stores_intf' are mixing signals; every other effect (stores_obj, returns, the
+      EXT169-ALIAS2 'escapes' of Self, any later one) is ignored on purpose }
     if LEffect = EFF_FREES then
       ASet.Frees.Add(Side(LLine, LCol, Format('%s (line %d) frees it', [LCallee, LLine]), True))
     else if LEffect = EFF_STORES_INTF then

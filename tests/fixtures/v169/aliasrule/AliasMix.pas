@@ -13,6 +13,7 @@ type
   TWork = class(TInterfacedObject, IWork)
   public
     procedure Run;
+    procedure Register;
   end;
 
   { implements IWork without reference counting: mixing is harmless }
@@ -43,11 +44,20 @@ procedure SameRoutineOnly;
 procedure NotCounted(pH: THolder);
 procedure TwoInstances(pH: THolder);
 procedure ObjectStoreOnly(pH: THolder);
+procedure SelfEscapeOnly;
+
+var
+  GWorks: TList;
 
 implementation
 
 procedure TWork.Run;
 begin
+end;
+
+procedure TWork.Register;
+begin
+  GWorks.Add(Self);
 end;
 
 function TNoRef.QueryInterface(const IID: TGUID; out Obj): HResult;
@@ -155,6 +165,15 @@ begin
   vObj := TWork.Create;
   pH.KeepObj(vObj);
   Kill(vObj); // NEAR-MISS: stored as an object, never as an interface
+end;
+
+procedure SelfEscapeOnly;
+var
+  vObj: TWork;
+begin
+  vObj := TWork.Create;
+  vObj.Register;
+  vObj.Free; // NEAR-MISS: Register lets Self escape (EXT169-ALIAS2 'escapes'), no interface reference
 end;
 
 end.

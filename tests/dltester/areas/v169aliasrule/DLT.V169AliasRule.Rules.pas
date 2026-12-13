@@ -102,6 +102,9 @@ begin
       TT6Rcg.Show(Missing(Fire, Got)) + ' got: ' + TT6Rcg.Show(Got));
     FRec.Add(RULE_MIX + ': nothing else reports (NEAR-MISS lines silent)', Length(Missing(Got, Fire)) = 0, 'extra: ' +
       TT6Rcg.Show(Missing(Got, Fire)));
+    var SelfEsc: TArray<Integer>:= MarkedLines(Fil, 'lets Self escape');
+    FRec.Add(RULE_MIX + ': a Self escape alone does not fire', (Length(SelfEsc) = 1) and not TT6Rcg.Has(Got, SelfEsc[0]),
+      'marked: ' + TT6Rcg.Show(SelfEsc) + ' got: ' + TT6Rcg.Show(Got));
     FRec.Add(RULE_MIX + ': OFF by default (lint --db, no config, reports 0)', Length(TT6Rcg.LinesOf(All, RULE_MIX)) = 0);
     var NoDb: TArray<Integer>:= TT6Rcg.LinesOf(TT6Rcg.Findings(Fx, Fil, Cfg), RULE_MIX);
     FRec.Add(RULE_MIX + ': without --db reports 0 (the alias facts come from the index)', Length(NoDb) = 0, 'got: ' +
@@ -128,6 +131,7 @@ initialization
     'interface-object-mixing-across-routines: fixture has FIRE and NEAR-MISS lines',
     'interface-object-mixing-across-routines: every FIRE line reports',
     'interface-object-mixing-across-routines: nothing else reports (NEAR-MISS lines silent)',
+    'interface-object-mixing-across-routines: a Self escape alone does not fire',
     'interface-object-mixing-across-routines: OFF by default (lint --db, no config, reports 0)',
     'interface-object-mixing-across-routines: without --db reports 0 (the alias facts come from the index)',
     'rules lists interface-object-mixing-across-routines (bug-patterns, warning, enabled=false)']);
