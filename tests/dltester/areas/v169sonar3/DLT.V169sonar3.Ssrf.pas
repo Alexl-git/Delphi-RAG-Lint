@@ -67,6 +67,7 @@ uses
   DLT.T3s1.Common,
   DLT.T4bs4.Common;
 
+// positive-control: taint-ssrf
 const
   RULE = 'taint-ssrf';
 

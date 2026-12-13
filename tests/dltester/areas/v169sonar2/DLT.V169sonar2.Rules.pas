@@ -124,6 +124,9 @@ begin
       Result:= Result + IntToStr(I + 1) + ',';
 end;
 
+// positive-control: empty-db-password
+// positive-control: process-bare-exe-name
+// positive-control: cleartext-protocol
 procedure TDLTV169Sonar2Test.EmptyDbPasswordFiresOnMarkedLines;
 begin
   Assert.AreEqual(FireLines('empty-db-password'), FindLines('empty-db-password', 'empty-db-password'));
