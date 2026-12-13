@@ -22591,6 +22591,26 @@
         "wikiAnchor": "cleartext-credential-storage"
       },
       {
+        "id": "rule.cleartext-protocol",
+        "title": "cleartext-protocol",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Clear-text protocol (CWE-319) -- FTP and Telnet send credentials and data unencrypted; use SFTP / FTPS (TIdFTP with UseTLS) or SSH (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule cleartext-protocol"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "cleartext-protocol"
+      },
+      {
         "id": "rule.cleartext-transport",
         "title": "cleartext-transport",
         "group": "linting",
@@ -25209,6 +25229,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "empty-conditional"
+      },
+      {
+        "id": "rule.empty-db-password",
+        "title": "empty-db-password",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Empty database password (CWE-258) -- the connection logs in with no secret; read the password from configuration or a secret store (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule empty-db-password"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "empty-db-password"
       },
       {
         "id": "rule.empty-declaration-section",
@@ -29749,6 +29789,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "primitive-obsession"
+      },
+      {
+        "id": "rule.process-bare-exe-name",
+        "title": "process-bare-exe-name",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Process started by a bare executable name (CWE-426) -- the PATH and the current directory are searched, so a planted program can run inst... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule process-bare-exe-name"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "process-bare-exe-name"
       },
       {
         "id": "rule.processmessages-in-handler",

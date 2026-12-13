@@ -596,6 +596,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [class-too-large](rules#class-too-large) -- complexity, info
 * [classname-string-compare](rules#classname-string-compare) -- bug-patterns, warning, fixable
 * [cleartext-credential-storage](rules#cleartext-credential-storage) -- security, warning
+* [cleartext-protocol](rules#cleartext-protocol) -- security, warning
 * [cleartext-transport](rules#cleartext-transport) -- security, warning
 * [closure-captures-loop-local](rules#closure-captures-loop-local) -- bug-patterns, warning
 * [code-after-exit](rules#code-after-exit) -- bug-patterns, warning, fixable
@@ -727,6 +728,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [empty-argument-list](rules#empty-argument-list) -- structure, hint, fixable
 * [empty-case-branch](rules#empty-case-branch) -- bug-patterns, info
 * [empty-conditional](rules#empty-conditional) -- bug-patterns, warning, fixable
+* [empty-db-password](rules#empty-db-password) -- security, warning
 * [empty-declaration-section](rules#empty-declaration-section) -- structure, hint, fixable
 * [empty-except](rules#empty-except) -- bug-patterns, warning
 * [empty-finally](rules#empty-finally) -- bug-patterns, warning, fixable
@@ -954,6 +956,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [pp-unresolved-if](rules#pp-unresolved-if) -- bug-patterns, hint
 * [prefer-case](rules#prefer-case) -- refactoring, hint
 * [primitive-obsession](rules#primitive-obsession) -- refactoring, hint
+* [process-bare-exe-name](rules#process-bare-exe-name) -- security, warning
 * [processmessages-in-handler](rules#processmessages-in-handler) -- bug-patterns, info
 * [processmessages-in-loop](rules#processmessages-in-loop) -- bug-patterns, warning
 * [property-accessor-name](rules#property-accessor-name) -- naming, info, fixable
