@@ -557,6 +557,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Project settings](project-settings) | `settings list`; `settings get`; `settings set`; `settings unset`; `settings`; procedure: `docs\wiki\project-settings.md` |  |
 | [Read a form into the field repository](repo-read-dfm) | `repo read-dfm` |  |
 | [Read grid columns into the field repository](repo-read-grid) | `repo read-grid` |  |
+| [Reconcile field properties across forms](repo-reconcile) | `repo reconcile`; `repo migrate` |  |
 | [resolve-uses](Maintenance) | `resolve-uses` | internal |
 | [selftest](Maintenance) | `selftest` | internal |
 | [sql](sql) | `sql` |  |

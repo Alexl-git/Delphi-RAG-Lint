@@ -1,0 +1,84 @@
+{
+  "id": "tt-recon-reconcile",
+  "title": "Reconcile field properties across forms",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.69.0-alpha",
+  "summary": "repo reconcile: every value forms and grids state per field property, with sources and votes; majority preselected; picks written with provenance",
+  "intro": "Read this when the forms of an application disagree about a field's caption, format, precision or event code and you want the field repository to hold ONE value, chosen by you, with a record of where it came from. In the field repository editor (dl-field-repo.exe) the Reconcile tab shows the same rows and alternatives: pick by double-click, accept the preselects in bulk, Save picks.",
+  "wikiPage": "repo-reconcile",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "reconcile",
+      "example": "drag-lint repo reconcile --project-dfms --db <index> --project <App.dproj> --json",
+      "usage": "drag-lint repo reconcile (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) (--repo <file> | --project <project file>) [--table <T>[,...]] [--property <P>[,...]] [--only-status <status>[,...]] [--include-agree] [--absent-votes] [--apply --select <picks file>] [--json]",
+      "flags": [
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>[;...]"
+        },
+        {
+          "name": "--project-dfms"
+        },
+        {
+          "name": "--db",
+          "arg": "<project index>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--table",
+          "arg": "<T>[,...]"
+        },
+        {
+          "name": "--property",
+          "arg": "<P>[,...]"
+        },
+        {
+          "name": "--only-status",
+          "arg": "<status>[,...]"
+        },
+        {
+          "name": "--include-agree"
+        },
+        {
+          "name": "--absent-votes"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--select",
+          "arg": "<picks file>"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 116,
+      "help": ["  drag-lint repo reconcile      (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) (--repo <file> | --project <project file>) [--table <T>[,...]] [--property <P>[,...]] [--only-status <status>[,...]] [--include-agree] [--absent-votes] [--apply --select <picks file>] [--json]   (1.69: every value the forms state for a repository field, per field x property -- DISPLAY_LABEL / DISPLAY_FORMAT / EDIT_FORMAT / DISPLAY_WIDTH / ALIGNMENT, each FIELD_PROPS line (FIELD_PROPS:Precision), lookup wiring, event and calc bodies with a line diff -- with every source (dataset field, or grid column Caption / Properties.DisplayFormat / EditFormat / EditMask / Alignment.Horz: DFM, form, dataset or view, component, line), the votes, the current repository value and a status: agree, fill, drift, conflict (majority preselected), tie (nothing preselected), schemaDrift (STRING_SIZE, never picked), formLocal (Tag, VISIBLE, never preselected); a caption equal to the field name ranks last; the repository value and absence are no votes (--absent-votes: the silent dataset fields vote for the class default); --apply --select writes the picks (KEY<TAB>id | =value | keep | preselect after the report's # plan line) into DL_FIELDS_INFO and DL_FIELD_PROVENANCE (schema 10; a text backup first) and read-dfm then keeps a differing DFM value of a reconciled property unchecked; exit 1 read / repository failure or schema < 10 on --apply, 2 usage, a bad or stale picks file)"]
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "migrate",
+      "example": "drag-lint repo migrate --project <App.dproj> --apply"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-12",
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "26a62616e7d3eeaffa9a538f4d2df84bad39387f3fc14545ef2eb96ccb00854f"
+  }
+}

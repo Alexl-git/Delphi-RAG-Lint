@@ -2131,6 +2131,7 @@ drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW 
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo reconcile (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) (--repo <file> | --project <project file>) [--table <T>[,...]] [--property <P>[,...]] [--only-status <status>[,...]] [--include-agree] [--absent-votes] [--apply --select <picks file>] [--json]
 drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]
 ```
 
@@ -2222,6 +2223,10 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--run` | `<run id\|run folder\|manifest>` |  |  |
 | `--names` | `<FIELD,...>\|all` |  |  |
 | `--columns` | `<names>` |  |  |
+| `--property` | `<P>[,...]` |  |  |
+| `--only-status` | `<status>[,...]` |  |  |
+| `--include-agree` |  |  |  |
+| `--absent-votes` |  |  |  |
 | `--per-field` |  |  |  |
 
 Described in:
@@ -2251,6 +2256,7 @@ Described in:
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
 * [Write grid columns from the field repository](../../docs/wiki/repo-write-grid.md)
+* [Reconcile field properties across forms](../../docs/wiki/repo-reconcile.md)
 * [Dataset homes for tables without a database table](../../docs/wiki/tt1-dataset-homes.md)
 * [Field repository wiki pages](../../docs/wiki/repo-gen-wiki.md)
 

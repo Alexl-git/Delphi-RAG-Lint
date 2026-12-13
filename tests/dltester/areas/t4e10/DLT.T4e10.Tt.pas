@@ -62,9 +62,9 @@ type
     /// <param name="pPath">File.</param>
     /// <returns>The text.</returns>
     class function Txt(const pPath: string): string;
-    /// <summary>The runners' Schema8: a schema-8 copy of the EMPTY repository pFrom (SQL backup, version set to 8, schema-9 table dropped, restored).</summary>
+    /// <summary>The runners' Schema8: a schema-8 copy of the EMPTY repository pFrom (SQL backup, version set to 8, schema-9 and schema-10 tables dropped, restored).</summary>
     /// <param name="pFx">Scratch folder owner.</param>
-    /// <param name="pFrom">Empty schema-9 repository.</param>
+    /// <param name="pFrom">Empty schema-10 repository.</param>
     /// <param name="pTo">Target repository.</param>
     /// <returns>The restore result.</returns>
     class function Schema8(pFx: TT4e10Fx; const pFrom, pTo: string): TTtRes;
@@ -139,10 +139,12 @@ begin
   var F: string:= pFx.P('s8-' + TGUID.NewGuid.ToString.Replace('{', '').Replace('}', '').Replace('-', '') + '.sql');
   Eng(pFx, ['repo', 'backup', '--repo', pFrom, '--format', 'sql', '--output', F]);
   var T: string:= Txt(F);
-  T:= TRegEx.Replace(T, '^-- DLREPO-SQL 9', '-- DLREPO-SQL 8', [roMultiLine]);
+  T:= TRegEx.Replace(T, '^-- DLREPO-SQL 10', '-- DLREPO-SQL 8', [roMultiLine]);
   T:= TRegEx.Replace(T, '^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '', [roMultiLine]);
   T:= TRegEx.Replace(T, '^-- end DL_DATASET_HOMES 0\r?\n', '', [roMultiLine]);
-  T:= T.Replace('VALUES (''schema_version'', ''9'')', 'VALUES (''schema_version'', ''8'')');
+  T:= TRegEx.Replace(T, '^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '', [roMultiLine]);
+  T:= TRegEx.Replace(T, '^-- end DL_FIELD_PROVENANCE 0\r?\n', '', [roMultiLine]);
+  T:= T.Replace('VALUES (''schema_version'', ''10'')', 'VALUES (''schema_version'', ''8'')');
   TFile.WriteAllText(F, T, TEncoding.ASCII);
   Result:= Eng(pFx, ['repo', 'restore', '--repo', pTo, '--in', F, '--format', 'sql']);
 end;
