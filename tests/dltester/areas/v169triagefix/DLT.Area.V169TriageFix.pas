@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V169TriageFix.Html;
+  DLT.V169TriageFix.Html,
+  DLT.V169TriageFix.Context;
 
 end.

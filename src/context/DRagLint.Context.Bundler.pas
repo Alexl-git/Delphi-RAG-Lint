@@ -408,7 +408,9 @@ begin
       if AIsConstructor and (AOwnerLeaf <> '') then
       begin
         Recv:= ReceiverLeaf(R.ReceiverText);
-        if not ((Recv = '') or SameText(Recv, 'Self') or SameText(Recv, 'inherited') or SameText(Recv, AOwnerLeaf)) then
+        // 1.69 TRIAGE-FIX P1026-E10: an UNBOUND `inherited Create` is never a call of THIS target -- it names the
+        // ancestor's constructor (a descendant's is BOUND to the target and kept by the bound branch above).
+        if not ((Recv = '') or SameText(Recv, 'Self') or SameText(Recv, AOwnerLeaf)) then
           Continue;
       end;
       Result:= Result + [R];
