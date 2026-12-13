@@ -77,7 +77,7 @@ const
   LINTBAD_RX = '\\LintBad\.pas$';  // dl:ok hardcoded-absolute-path@d086 -- REVIEWED 2026-12-12 v169 ORM168: a regular expression over lint file_path values, not a filesystem path
   REASONED_RULE = 'component-palette-icon';
   MS_PER_MIN = 60000;
-  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
+  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-13 INT-ROLL2: the platform library DB lives at this fixed machine path (resolve-dbs names the same file); read only
   LINT_TIMEOUT_MS = 10 * MS_PER_MIN;
   MSG_LEN = 300;
   FIELD_COUNT = 5;
