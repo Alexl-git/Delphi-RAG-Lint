@@ -46,7 +46,7 @@ type
     [Test] procedure R8_IdenticalBodies;
     /// <summary>R9: bodies differ -> tie, each alternative but the reference has a line diff.</summary>
     [Test] procedure R9_BodiesDifferWithDiff;
-    /// <summary>R12 (rule half): STRING_SIZE 20 against 30 -> schema-drift, never preselected.</summary>
+    /// <summary>R12 (rule half): STRING_SIZE 20 against 30 -> schema-drift, never preselected; against no repository size -> agree.</summary>
     [Test] procedure R12_StringSizeIsSchemaDrift;
     /// <summary>P1: zero disagreement -> no conflict and no tie (agree when the repository has the value).</summary>
     [Test] procedure P1_NoDisagreementNoConflict;
@@ -273,6 +273,8 @@ begin
   VRow := RowOf(Rows, 'H', 'STRING_SIZE');
   Assert.AreEqual('schemaDrift', RcStatusName(VRow.Status));
   Assert.AreEqual<Integer>(0, VRow.PreselectId);
+  FCurrent := '';
+  Assert.AreEqual('agree', RcStatusName(RowOf(Rows, 'H', 'STRING_SIZE').Status), 'no repository size: nothing drifts');
 end;
 
 procedure TDLV169TtReconRuleTest.P1_NoDisagreementNoConflict;

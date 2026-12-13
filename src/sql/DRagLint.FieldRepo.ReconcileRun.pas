@@ -9,10 +9,16 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.Reconcile;
+  DRagLint.FieldRepo.Reconcile; // dl:unit DRagLint.FieldRepo.Reconcile accepted -- the pure half of the verb: its row types and the RC_ prefix constants are this unit's vocabulary
 
 type
   /// <summary>A reconcile report: the rows and what the header needs.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ReconcileRun.pas) ?, DRagLint.CLI.RepoReconcile.ReconcileOnRepo (DRagLint.CLI.RepoReconcile.pas) ?, DRagLint.CLI.RepoReconcile.Report (DRagLint.CLI.RepoReconcile.pas) ?, DRagLint.FieldRepo.ReconcileRun.ApplyReconcilePicks (DRagLint.FieldRepo.ReconcileRun.pas) ?, DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoReconcile, DRagLint.FieldRepo.ReconcileRun</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcReport = record
     /// <summary>Every row (RcBuildRows).</summary>
     Rows: TArray<TRcRow>;
@@ -31,6 +37,16 @@ type
 /// The planner is read-dfm's (PlanDfmRead) with a fact observer registered for the call and cleared after it: the same
 /// datasets, tables, joins, homes and bodies. Values read-dfm blocks are left out (counted in a warning). Not
 /// thread-safe (the observer is a process global).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoReconcile.ReconcileOnRepo (DRagLint.CLI.RepoReconcile.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead, DRagLint.FieldRepo.DfmReadPlan.RegisterDfmrFactObserver, DRagLint.FieldRepo.Reconcile.RcBuildRows, DRagLint.FieldRepo.Reconcile.RcPlanHash, DRagLint.FieldRepo.ReconcileRun.RowFacts, DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Create, DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Current, DRagLint.FieldRepo.Schema.RepoSchemaVersion, Format</para>
+/// <para>Returns: Default(TRcReport)</para>
+/// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.RegisterDfmrFactObserver"/>
+/// <seealso cref="DRagLint.FieldRepo.Reconcile.RcBuildRows"/>
+/// <seealso cref="DRagLint.FieldRepo.Reconcile.RcPlanHash"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildReconcileReport(pRepo: TFDConnection; const pFiles: TArray<string>; const pOptions: TRcOptions): TRcReport;
 
@@ -50,6 +66,19 @@ function BuildReconcileReport(pRepo: TFDConnection; const pFiles: TArray<string>
 /// STRING_SIZE and DL_GRID_COLUMNS are never written. A FIELD_PROPS line is merged into the field's FIELD_PROPS as a set
 /// (sorted lines); the class default removes the line. A later pick replaces the provenance row. DL_META gets
 /// reconcile_last_at_utc and reconcile_last_plan.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoReconcile.ReconcileOnRepo (DRagLint.CLI.RepoReconcile.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.TRcRow.Key, DRagLint.FieldRepo.ReconcileRun.Resolve, DRagLint.FieldRepo.ReconcileRun.WriteProvenance, DRagLint.FieldRepo.ReconcileRun.WriteValue, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.SetRepoMeta, DRagLint.FieldRepo.TextBackup.BackupRepository, Format, FormatDateTime, SameText, UpperCase</para>
+/// <para>Returns: nil</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Mutates: pBackup (out)</para>
+/// <para>Transaction: starts, commits, rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.Reconcile.TRcRow.Key"/>
+/// <seealso cref="DRagLint.FieldRepo.ReconcileRun.Resolve"/>
+/// <seealso cref="DRagLint.FieldRepo.ReconcileRun.WriteProvenance"/>
+/// <seealso cref="DRagLint.FieldRepo.ReconcileRun.WriteValue"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyReconcilePicks(pRepo: TFDConnection; const pRepoPath: string; const pReport: TRcReport;
   const pPicks: TArray<TRcPick>; const pPlan: string; out pBackup: string): TArray<string>;
@@ -64,10 +93,10 @@ uses
   System.Generics.Collections,
   Data.DB,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the DL_FIELD_PROVENANCE column names and the schema version are the repository schema's own constants
   DRagLint.FieldRepo.TextBackup,
   DRagLint.FieldRepo.CaptionRule,
-  DRagLint.FieldRepo.DfmReadPlan;
+  DRagLint.FieldRepo.DfmReadPlan; // dl:unit DRagLint.FieldRepo.DfmReadPlan accepted -- the fact observer's two pseudo-column names are read-dfm's own vocabulary
 
 const
   FIELDS_TABLE = 'DL_FIELDS_INFO';
@@ -405,10 +434,7 @@ end;
 
 function NullIfEmpty(const pText: string): Variant;
 begin
-  if pText = '' then
-    Result := Null
-  else
-    Result := pText;
+  Result := if pText = '' then Null else Variant(pText);
 end;
 
 procedure WriteProvenance(pRepo: TFDConnection; const pPick: TResolved; const pStamp, pPlan: string);
@@ -461,7 +487,7 @@ begin
   try
     for VOne in VResolved do
     begin
-      WriteValue(pRepo, VOne);
+      WriteValue(pRepo, VOne);  // dl:ok query-in-loop@9bbd -- REVIEWED 2026-12-12 TT-RECON-ENG: one UPDATE per pick inside ONE transaction; picks are owner decisions (tens, not thousands), each row a different key and column
       WriteProvenance(pRepo, VOne, VStamp, pPlan);
       Result := Result + [Format('reconciled %s = %s (%s, %s)', [VOne.Row.Key,
         if VOne.Remove then '(default)' else '"' + VOne.Value.Replace(#13#10, '\n') + '"', VOne.DecidedBy, VOne.OriginKind])];

@@ -260,7 +260,7 @@ begin
     'INDEX_DESCENDING, add DL_GENERATORS\.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, add DL_GRID_COLUMNS\.PROPERTIES_CLASS_NAME, ' +
     'PROPERTIES, VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, ' +
     'DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, ' +
-    'ALIGNMENT -2 to NULL in 0 rows, user_version 10'), R.StdOut);
+    'DL_FIELD_PROVENANCE, ALIGNMENT -2 to NULL in 0 rows, user_version 10'), R.StdOut);
   R:= Eng(['repo', 'migrate', '--repo', V3, '--apply']);
   var B3: TArray<string>:= TDirectory.GetFiles(GWork, 'v3.dlrepo.before-migrate-*.txt');
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Eng(['repo', 'info', '--repo', V3]).StdOut, 'schema_version: 10') and (Length(B3) = 1)

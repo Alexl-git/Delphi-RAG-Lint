@@ -70,6 +70,9 @@ type
     [Test] procedure R13_ApplyProvenanceStale;
     /// <summary>R13 refusals (exit 2, nothing written): a form-local row, an unknown id, a row the report lacks.</summary>
     [Test] procedure R13b_BadPicks;
+    /// <summary>R13c: repo check warns provenance-orphan for a provenance row whose field row is gone (a restore without
+    /// T.A), and is silent on the intact repository (positive control).</summary>
+    [Test] procedure R13c_CheckProvenanceOrphan;
     /// <summary>R14: read-dfm after reconcile keeps the DFM value that differs from a winner unchecked, with the reason.</summary>
     [Test] procedure R14_ReadDfmRespectsProvenance;
     /// <summary>P1: one form alone has no disagreement: 0 conflict, 0 tie.</summary>
@@ -370,6 +373,35 @@ begin
   VAfter := TFile.ReadAllBytes(VRepo);
   Assert.IsTrue((Length(VAfter) = Length(VBefore)) and CompareMem(@VBefore[0], @VAfter[0], Length(VBefore)),
     'the repository bytes are unchanged');
+end;
+
+procedure TDLV169TtReconVerbTest.R13c_CheckProvenanceOrphan;
+var
+  VRepo, VPicks, VText, VCut: string;
+  VR: TDLRunResult;
+  VStart, VEnd: Integer;
+begin
+  VRepo := CopyRepo('orphan');
+  VPicks := TPath.Combine(FDir, 'orphan.txt');
+  TFile.WriteAllText(VPicks, '# plan ' + FReport.GetValue<string>('plan') + #13#10 + KEY_A + #9'1'#13#10, TEncoding.ASCII);
+  VR := Run(['repo', 'reconcile', '--repo', VRepo, '--dfm', FDfms, '--apply', '--select', VPicks]);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.StdErr);
+  VR := Run(['repo', 'check', '--repo', VRepo]);
+  Assert.DoesNotContain(VR.StdOut + VR.StdErr, 'provenance-orphan', 'control: the field row is there');
+  VR := Run(['repo', 'backup', '--repo', VRepo, '--output', TPath.Combine(FDir, 'orphan-bk.txt')]);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.StdErr);
+  VText := TFile.ReadAllText(TPath.Combine(FDir, 'orphan-bk.txt'));
+  VStart := Pos('[DL_FIELDS_INFO T|A]', VText);
+  VEnd := Pos(#13#10#13#10, VText, VStart);
+  Assert.IsTrue((VStart > 0) and (VEnd > VStart), 'the backup has the T|A record');
+  VCut := Copy(VText, 1, VStart - 1) + Copy(VText, VEnd + 4, MaxInt);
+  VCut := VCut.Replace('#end DL_FIELDS_INFO 10', '#end DL_FIELDS_INFO 9');
+  TFile.WriteAllText(TPath.Combine(FDir, 'orphan-cut.txt'), VCut, TEncoding.ASCII);
+  VR := Run(['repo', 'restore', '--repo', TPath.Combine(FDir, 'orphan2.dlrepo'), '--in', TPath.Combine(FDir, 'orphan-cut.txt')]);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, 'restore without T|A: ' + VR.StdErr);
+  VR := Run(['repo', 'check', '--repo', TPath.Combine(FDir, 'orphan2.dlrepo')]);
+  Assert.Contains(VR.StdOut + VR.StdErr, 'provenance-orphan');
+  Assert.Contains(VR.StdOut + VR.StdErr, 'T.A DISPLAY_LABEL');
 end;
 
 procedure TDLV169TtReconVerbTest.R14_ReadDfmRespectsProvenance;

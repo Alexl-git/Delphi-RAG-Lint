@@ -10,6 +10,13 @@ interface
 /// <summary>True for the sub-verb this unit runs: reconcile.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoReconcileVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_RECONCILE)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoReconcileSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo reconcile (--dfm FILE[;...] | --project-dfms --db INDEX) [--table T[,...]] [--property P[,...]]
@@ -23,6 +30,15 @@ function IsRepoReconcileSub(const pSub: string): Boolean;
 /// Without --apply nothing is written. --apply --select writes the picked winners and their provenance (a text backup of
 /// the repository first, beside it). The listing filters (--table, --property, --only-status, --include-agree) change
 /// what is printed, never the plan hash; --absent-votes changes the rule, so the report and its apply must agree on it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoReconcile.ReadOptions, DRagLint.CLI.RepoReconcile.ReconcileOnRepo, Writeln</para>
+/// <para>Returns: EXIT_USAGE; if VError = '' then EXIT_OK; if E is EUsage then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoReconcile.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoReconcile.ReconcileOnRepo"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoReconcileVerb(const pPath: string; pJson: Boolean): Integer;
 
@@ -225,7 +241,7 @@ begin
       VPicks := RcParsePicks(TFile.ReadAllLines(pOptions.SelectFile), VPlan);
     except
       on E: ERcPickError do
-        raise EUsage.Create(E.Message);
+        Exception.RaiseOuterException(EUsage.Create(E.Message));
     end;
   VRepo := OpenRepository(pPath, not pOptions.Apply);
   try
@@ -237,7 +253,7 @@ begin
         VLog := ApplyReconcilePicks(VRepo, pPath, VReport, VPicks, VPlan, VBackup);
       except
         on E: ERcPickError do
-          raise EUsage.Create(E.Message);
+          Exception.RaiseOuterException(EUsage.Create(E.Message));
       end;
       VAfter := BuildReconcileReport(VRepo, pOptions.Files, pOptions.Rule);
     end;

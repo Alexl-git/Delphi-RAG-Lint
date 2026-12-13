@@ -100,7 +100,7 @@ uses
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
   DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
-  DRagLint.CLI.RepoReconcile, { v169 TT-RECON-ENG: reconcile } // dl:unit DRagLint.CLI.RepoReconcile accepted -- the sub-verb predicate is the dispatch table of the repo verb RepoReconcile implements
+  DRagLint.CLI.RepoReconcile, { v169 TT-RECON-ENG: reconcile }
   DRagLint.FieldRepo.OrmRun;
 
 const

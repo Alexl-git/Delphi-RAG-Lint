@@ -73,6 +73,8 @@ repository changed) is refused with exit 2 and nothing is written.
 After that, `repo read-dfm` keeps a DFM value that differs from a reconciled property as an **unchecked** change with
 the warning `T.F PROP: reconciled <date>: <winner>; the DFM value stays unchecked`.
 
+`repo check` warns `provenance-orphan` for a provenance row whose field row is gone (the row is kept).
+
 `--apply` needs repository schema 10 (`repo migrate --apply`: it only creates `DL_FIELD_PROVENANCE`). The report works
 on schema 4 and later.
 
