@@ -1420,6 +1420,7 @@ Described in:
 * [Encoding, parameter-name and inherited-call rules](../../docs/wiki/v168-sca-gap-rules.md)
 * [const-string-param-mutated: const string parameter mutated in place](../../docs/wiki/v169-const-string-param-mutated.md)
 * [Implicit ANSI conversion and inconsistent lock rules](../../docs/wiki/v169-rch1-rules.md)
+* [SetLength uninitialised read and thread global write rules](../../docs/wiki/v169-rch2-rules.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
