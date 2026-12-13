@@ -560,6 +560,7 @@ type
         FReplied    : TEvent        ; { the listener wrote its final reply }
         FRequested  : TEvent        ; { set while a stand-down request is pending or taken }
         FStatusOnly : Boolean       ; { 1.40 heartbeat pipe: answers status only; shutdown is `unknown` }
+      /// <param name="AFirst">True for the instance Start makes (FILE_FLAG_FIRST_PIPE_INSTANCE: refuses a squatter).</param>
       /// <param name="AError"><!-- drag-lint:auto type -->out string</param>
       /// <returns><!-- drag-lint:auto type -->THandle</returns>
       /// <remarks>
@@ -574,7 +575,7 @@ type
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.EndWork"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function CreatePipeInstance(out AError: string): THandle;
+      function CreatePipeInstance(AFirst: Boolean; out AError: string): THandle;
       /// <returns><!-- drag-lint:auto -->string -- Observed: FWork.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -857,7 +858,9 @@ type
   TControlListener = class(TThread)
     private
       FOwner: TControlChannel;
-      procedure AcceptAndServe(APipe: THandle);
+      /// <summary>Waits for a client on APipe, creates the next instance, serves APipe and closes it.</summary>
+      /// <returns>The next instance (INVALID_HANDLE_VALUE when it could not be created or the listener stops).</returns>
+      function AcceptAndServe(APipe: THandle): THandle;
       procedure Serve(APipe: THandle);
       procedure ServeStandDown(APipe: THandle; AWaitMs: Integer);
       procedure Reply(APipe: THandle; const ALine: string);
@@ -874,6 +877,7 @@ const
   CC_POLL_MS                       = 25;    { listener's wait slice between cancel attempts }
   CC_STORE_CLOSE_GRACE_MS          = 60000; { after the read is cancelled, how long the host may take to close stores }
   CC_RETRY_MS                      = 200;   { back-off when CreateNamedPipe transiently fails }
+  CC_MAX_INSTANCES                 = 4;     { 1.69: the instance being served + the next one, with headroom }
   CC_WAKE_PIPE_MS                  = 100;   { teardown: WaitNamedPipe for the throwaway wake-up client }
   CC_WAKE_POLL_MS                  = 150;   { teardown: per-attempt wait for the listener to notice Terminated }
   CC_REPLY_JOIN_MS                 = 5000;  { teardown while a reply is being written: let it finish }
@@ -1654,16 +1658,20 @@ begin
   inherited Destroy;
 end;
 
-function TControlChannel.CreatePipeInstance(out AError: string): THandle;
+function TControlChannel.CreatePipeInstance(AFirst: Boolean; out AError: string): THandle;
+var
+  OpenMode: DWORD;
 begin
   AError:= '';
-  { ONE instance, first-instance-only: a second creator of this name -- which
-    carries our own pid, so it could only be deliberate -- makes OUR create
-    fail rather than silently sharing the name with a squatter. }
-  Result:= CreateNamedPipeW(PChar(FPipeName),
-    PIPE_ACCESS_DUPLEX or CC_FILE_FLAG_FIRST_PIPE_INSTANCE,
+  { The FIRST instance is first-instance-only: a second creator of this name -- which carries our own pid,
+    so it could only be deliberate -- makes OUR create fail rather than silently sharing the name with a
+    squatter. 1.69 CLI168-A: later instances (the listener keeps the next one ready while it serves) join
+    the name we own; CC_MAX_INSTANCES caps them. The DACL is the same on every instance. }
+  OpenMode:= PIPE_ACCESS_DUPLEX;
+  if AFirst then OpenMode:= OpenMode or CC_FILE_FLAG_FIRST_PIPE_INSTANCE;
+  Result:= CreateNamedPipeW(PChar(FPipeName), OpenMode,
     PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT or CC_PIPE_REJECT_REMOTE_CLIENTS,
-    1, MAX_MSG, MAX_MSG, 0, @FSA);
+    CC_MAX_INSTANCES, MAX_MSG, MAX_MSG, 0, @FSA);
   if Result = INVALID_HANDLE_VALUE then AError:= SysErrorMessage(GetLastError);
 end;
 
@@ -1694,7 +1702,7 @@ begin
     AError:= 'main thread handle: ' + SysErrorMessage(GetLastError);
     Exit;
   end;
-  FFirstPipe:= CreatePipeInstance(AError);
+  FFirstPipe:= CreatePipeInstance(True, AError);
   if FFirstPipe = INVALID_HANDLE_VALUE then
   begin
     AError:= 'CreateNamedPipe ' + FPipeName + ': ' + AError;
@@ -1925,15 +1933,27 @@ begin
   Terminate;
 end;
 
-procedure TControlListener.AcceptAndServe(APipe: THandle);
+function TControlListener.AcceptAndServe(APipe: THandle): THandle;
 var
   Connected: Boolean;
+  Err      : string;
 begin
+  Result:= INVALID_HANDLE_VALUE;
   try
     { Blocks until a client connects -- a tool, or the teardown's throwaway
       wake-up, which Serve then reads as an empty message and ignores. }
     Connected:= ConnectNamedPipe(APipe, nil) or (GetLastError = ERROR_PIPE_CONNECTED);
-    if Connected and not Terminated then Serve(APipe);
+    { 1.69 CLI168-A: the NEXT instance exists before this one is served, so a client right behind this one
+      finds the name (it waits on that instance for its reply) instead of "file not found". INVALID on a
+      transient failure: Execute then creates it after the serve, as before. }
+    if not Terminated then Result:= FOwner.CreatePipeInstance(False, Err);
+    try
+      if Connected and not Terminated then Serve(APipe);
+    except
+      { the listener stops: never leave a ready instance nobody will ever serve }
+      if Result <> INVALID_HANDLE_VALUE then CloseHandle(Result);
+      raise;
+    end;
   finally
     DisconnectNamedPipe(APipe);
     CloseHandle(APipe);
@@ -1946,17 +1966,26 @@ var
   Err : string ;
 begin
   NameThreadForDebugging('drag-lint control channel');
+  { The first instance was created synchronously by Start, so the pipe already
+    existed when the engine announced it. Every later instance is ours to make --
+    each one BEFORE the one before it is served (AcceptAndServe). }
+  Pipe:= FOwner.FFirstPipe;
+  FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
   try
-    { The first instance was created synchronously by Start, so the pipe already
-      existed when the engine announced it. Every later instance is ours to make. }
-    Pipe:= FOwner.FFirstPipe;
-    FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
-    if (Pipe <> INVALID_HANDLE_VALUE) and not Terminated then AcceptAndServe(Pipe);
-    while not Terminated do
-    begin
-      Pipe:= FOwner.CreatePipeInstance(Err);
-      if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
-      else AcceptAndServe(Pipe);
+    try
+      while not Terminated do
+      begin
+        if Pipe = INVALID_HANDLE_VALUE then Pipe:= FOwner.CreatePipeInstance(False, Err);
+        if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
+        else
+        begin
+          var Cur: THandle:= Pipe;
+          Pipe:= INVALID_HANDLE_VALUE; { AcceptAndServe closes Cur, even when it raises }  // dl:ok overwrite-before-read@6665 -- REVIEWED 2026-12-13 CLI168-A: read by the finally when AcceptAndServe raises (it already closed Cur); the rule does not model the exception edge
+          Pipe:= AcceptAndServe(Cur);
+        end;
+      end;
+    finally
+      if Pipe <> INVALID_HANDLE_VALUE then CloseHandle(Pipe);
     end;
   except
     { a TThread swallows what escapes Execute: say it, or the channel just goes quiet }

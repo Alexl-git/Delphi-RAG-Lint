@@ -28,6 +28,9 @@ type
     /// the run exits CONTROL_EXIT_STOOD_DOWN, integrity_check is ok, the walked file is kept and the resolver
     /// stamp is absent (the same command re-derives every edge).</summary>
     [Test] procedure T2StandDownInsideTheCallsStage;
+    /// <summary>T3: 20 `status` requests sent back to back from two client threads (10 each, one connect
+    /// attempt apiece, no retry) are ALL answered: the listener keeps a pipe instance available while it serves.</summary>
+    [Test] procedure T3BackToBackRequestsAllAnswered;
   end;
 
 implementation
@@ -39,6 +42,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Diagnostics,
+  System.SyncObjs,
   DRagLint.Core.ControlChannel,
   DLT.Process,
   DLT.Paths,
@@ -56,13 +60,15 @@ const
   INTO_FACTS_MS = 20000;              { pipe seen -> parse (~7 s) is over, facts (~39 s) runs }
   SENDER_GIVE_UP_MS = 240000;
   SPAWN_TIMEOUT_MS = 300000;
+  BURST_THREADS = 2;
+  BURST_PER_THREAD = 10;
   BEAT_STEP_PART = 2;                 { beat=<seq|action|step|n|total|age-ms> }
   CALLS_STEP = 'calls';
   RESOLVER_STAMP_SQL = 'SELECT count(*) FROM schema_meta WHERE key = ''resolver_fingerprint'' AND value <> ''''';
 
 type
   /// <summary>The phase the sender waits for before it asks.</summary>
-  TSendAt = (saIntoFacts, saCallsStage);
+  TSendAt = (saIntoFacts, saCallsStage, saBurst);
 
   /// <summary>Finds the control pipe whose status names the DB, waits for the phase, then times status + shutdown.</summary>
   TTimedStandDownSender = class(TThread)
@@ -75,6 +81,10 @@ type
     FStopReply: string;
     FNote: string;
     FSent: Boolean;
+    FBurstOk: Integer;
+    FBurstErr: string;
+    procedure Burst(const pPipe: string);
+    procedure NoteBurstError(const pText: string);
     function FindPipe(out pPipe: string): Boolean;
     function BeatStep(const pPipe: string): string;
   protected
@@ -91,6 +101,10 @@ type
     property StatusReply: string read FStatusReply;
     /// <summary>Reply line of the stand-down request.</summary>
     property StopReply: string read FStopReply;
+    /// <summary>saBurst: how many of the BURST_THREADS * BURST_PER_THREAD status requests were answered.</summary>
+    property BurstOk: Integer read FBurstOk;
+    /// <summary>saBurst: the first failure's error text.</summary>
+    property BurstErr: string read FBurstErr;
     /// <summary>Why the sender gave up, '' when it sent.</summary>
     property Note: string read FNote;
   end;
@@ -144,8 +158,48 @@ begin
   Result:= T.ElapsedMilliseconds;
 end;
 
-procedure TTimedStandDownSender.Execute;
+procedure TTimedStandDownSender.Burst(const pPipe: string);
 begin
+  var Workers: TArray<TThread>:= nil;
+  for var K: Integer:= 1 to BURST_THREADS do
+    Workers:= Workers + [TThread.CreateAnonymousThread(
+      procedure
+      begin
+        try
+          for var N: Integer:= 1 to BURST_PER_THREAD do
+          begin
+            var Reply, Err: string;
+            if ControlRequest(pPipe, CONTROL_MSG_STATUS, CONNECT_MS, Reply, Err, REPLY_TIMEOUT_MS)
+               and StartsText(CONTROL_REPLY_STATUS, Reply) then TInterlocked.Increment(FBurstOk)
+            else NoteBurstError(Err + ' / ' + Reply);
+          end;
+        except
+          on E: Exception do NoteBurstError('burst worker: ' + E.Message);
+        end;
+      end)];
+  for var W: TThread in Workers do
+  begin
+    W.FreeOnTerminate:= False;
+    W.Start;
+  end;
+  for var W: TThread in Workers do
+  begin
+    W.WaitFor;
+    W.Free;
+  end;
+end;
+
+procedure TTimedStandDownSender.NoteBurstError(const pText: string);
+begin
+  TMonitor.Enter(Self);
+  try
+    if FBurstErr = '' then FBurstErr:= pText;
+  finally
+    TMonitor.Exit(Self);
+  end;
+end;
+
+procedure TTimedStandDownSender.Execute;begin
   try
     var Clock: TStopwatch:= TStopwatch.StartNew;
     var Pipe: string;
@@ -172,6 +226,12 @@ begin
             Exit;
           end;
           Sleep(POLL_MS);
+        end;
+      saBurst:
+        begin
+          Burst(Pipe);
+          { then stop it inside the facts analysis, where T1 shows the stand-down is taken at once }
+          while not Terminated and (Seen.ElapsedMilliseconds < INTO_FACTS_MS) do Sleep(POLL_MS);
         end;
     end;
     if Terminated then
@@ -256,7 +316,26 @@ begin
   end;
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLTV169Cli168aIndexStandDownTest);
+procedure TDLTV169Cli168aIndexStandDownTest.T3BackToBackRequestsAllAnswered;
+begin
+  Assert.IsTrue(TDLPaths.EngineExe <> '', 'engine exe not found (set DLTESTER_ENGINE_EXE)');
+  var Work: string:= TDLWorkDir.New('cli168a-t3');
+  try
+    var Sender: TTimedStandDownSender;
+    var R: TDLProcResult:= RunWithSender(Work, saBurst, Sender);
+    try
+      Assert.IsTrue(Sender.Sent, 'the sender found the pipe and sent: ' + Sender.Note + ' / ' + R.Both);
+      Assert.AreEqual(BURST_THREADS * BURST_PER_THREAD, Sender.BurstOk,
+        'every back-to-back status request was answered; first failure: ' + Sender.BurstErr);
+      Assert.AreEqual(CONTROL_EXIT_STOOD_DOWN, R.ExitCode, 'the run then stood down: ' + R.Both);
+    finally
+      Sender.Free;
+    end;
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLTV169Cli168aIndexStandDownTest);
 
 end.
