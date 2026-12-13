@@ -40,6 +40,8 @@ type
     [Test] procedure RingAndHighlightedEdge;
     /// <summary>Weighted edges show xN and the Graphviz weight.</summary>
     [Test] procedure WeightedEdgeShowsCount;
+    /// <summary>A unit name with HTML specials is escaped inside the HTML-like legend label.</summary>
+    [Test] procedure LegendEscapesHtml;
     /// <summary>Quotes and backslashes are escaped.</summary>
     [Test] procedure EscapesQuotesAndBackslashes;
     /// <summary>UnitOf resolves a node added without a unit.</summary>
@@ -152,9 +154,11 @@ begin
     var Dot:= G.Render;
     Assert.IsTrue(Dot.Contains('fillcolor="#8dd3c7"'), 'first unit colour: ' + Dot);
     Assert.IsTrue(Dot.Contains('fillcolor="#ffffb3"'), 'second unit colour: ' + Dot);
-    Assert.IsTrue(Dot.Contains('subgraph cluster_legend'), Dot);
-    Assert.IsTrue(Dot.Contains('"legend_1" [label="' + U_A + '", fillcolor="#8dd3c7"'), Dot);
-    Assert.IsTrue(Dot.Contains('"legend_2" [label="' + U_B + '", fillcolor="#ffffb3"'), Dot);
+    { owner 2026-12-13: the legend is one compact row at the BOTTOM -- the graph label, labelloc=b }
+    Assert.IsTrue(Dot.Contains('labelloc="b"'), Dot);
+    Assert.IsTrue(Dot.Contains('<TD BGCOLOR="#8dd3c7">' + U_A + '</TD>'), Dot);
+    Assert.IsTrue(Dot.Contains('<TD BGCOLOR="#ffffb3">' + U_B + '</TD>'), Dot);
+    Assert.IsFalse(Dot.Contains('cluster_legend'), 'no legend cluster beside the graph: ' + Dot);
   finally
     G.Free;
   end;
@@ -166,7 +170,7 @@ begin
   try
     G.AddNode(Q_RUN, U_B);
     G.AddNode(Q_HELP, U_B);
-    Assert.IsFalse(G.Render.Contains('cluster_legend'), G.Render);
+    Assert.IsFalse(G.Render.Contains('labelloc'), G.Render);
   finally
     G.Free;
   end;
@@ -245,6 +249,18 @@ begin
     var Dot:= G.Render;
     Assert.IsTrue(Dot.Contains('"ua" -> "ub" [label="x7", weight=7];'), Dot);
     Assert.IsTrue(Dot.Contains('"ub" -> "ua";'), Dot);
+  finally
+    G.Free;
+  end;
+end;
+
+procedure TDLV169ShowGraphDotWriterTest.LegendEscapesHtml;
+begin
+  var G:= TDotGraph.Create('T');
+  try
+    G.AddNode('a', 'U<1>&');
+    G.AddNode('b', U_B);
+    Assert.IsTrue(G.Render.Contains('>U&lt;1&gt;&amp;</TD>'), G.Render);
   finally
     G.Free;
   end;

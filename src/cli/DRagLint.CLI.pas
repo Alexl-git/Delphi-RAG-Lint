@@ -25619,10 +25619,24 @@ begin
     end // if
     else if SameText(AArgs.Format, 'dot') or (AArgs.RenderDir <> '') then
     begin
-      { 1.69 SHOW-GRAPH: each cycle is a ring (a cluster); an INTERFACE uses edge -- the edge the fix plan moves to the
-        implementation section, which breaks the cycle -- is red and bold; an implementation edge is drawn plain }
+      { 1.69 SHOW-GRAPH: each cycle is a ring (a cluster). Owner 2026-12-13 (Q1): ONLY the edge(s) the fix plan breaks
+        are red and labelled "fix breaks this" -- the planner's cut edge of an implementation-only group (Part B,
+        View.Edge), or the interface uses entries Part A moves or removes; every other cycle edge is plain. }
+      var Chosen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       var G: TDotGraph:= TDotGraph.Create('DragLintCycles');
       try
+        var PlanLibFailed: Boolean;
+        var PlanLibMessage: string;
+        var PlanGraph: TCycleGraph:= CycGraph;
+        VisitCyclePlans(Store, AArgs.DbPath, Sccs, PlanGraph, OpenPlanLibrary(PlanLibFailed, PlanLibMessage),
+          function(const pView: TCyclePlanView; const pRender: TFunc<TArray<string>>): Boolean
+          begin
+            if pView.Edge <> '' then Chosen.AddOrSetValue(LowerCase(pView.Edge), True);
+            for var U in pView.UseDecisions do
+              if SameText(U.Section, 'interface') and (SameText(U.Action, 'move') or SameText(U.Action, 'remove')) then
+                Chosen.AddOrSetValue(LowerCase(ChangeFileExt(ExtractFileName(U.FilePath), '') + '->' + U.UnitName), True);
+            Result:= True;
+          end);
         for i:= 0 to Sccs.Count - 1 do
         begin
           var Comp:= Sccs[i];
@@ -25636,8 +25650,8 @@ begin
               var InComp:= False;
               for var C in Comp do if C = B then InComp:= True;
               if (A = B) or not InComp then Continue;
-              var IsIntf:= IntfEdges.ContainsKey(A + '->' + B);
-              G.AddEdge(A, B, '', (if IsIntf then 'interface' else 'implementation'), IsIntf);
+              var IsCut:= Chosen.ContainsKey(LowerCase(A + '->' + B));
+              G.AddEdge(A, B, '', (if IsCut then 'fix breaks this' else ''), IsCut);
             end;
           end;
         end;
@@ -25650,6 +25664,7 @@ begin
         else Write(G.Render);
       finally
         G.Free;
+        Chosen.Free;
       end;
     end    else if SameText(AArgs.Format, 'json') then
     begin
