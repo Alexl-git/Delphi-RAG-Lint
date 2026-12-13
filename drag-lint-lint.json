@@ -33,6 +33,8 @@
   },
   "exclude_paths": [
     "*\\third_party\\*",
-    "*\\src\\cli\\DRagLint.CLI.HelpText.pas"
+    "*\\src\\cli\\DRagLint.CLI.HelpText.pas",
+    "*\\tests\\fixtures\\*",
+    "*\\tests\\lint\\*"
   ]
 }

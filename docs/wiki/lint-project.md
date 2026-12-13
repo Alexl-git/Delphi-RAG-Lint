@@ -53,3 +53,14 @@ This would report circular-uses findings for `MyApp` as JSON.
 `--rule help`, on `lint <file>`, `lint --project` and `lint-project`, lists every id in the catalog and exits 0
 (`--json`: `rules[]`). On `lint --project` with no unit, the rules that run there (`unit-not-in-dpr`,
 `unit-not-in-library`) are listed apart from those that need a unit. An id the catalog does not have exits 2.
+
+## Lint scope of the Delphi-RAG-lint project itself
+
+`drag-lint-lint.json` at the repo root carries `exclude_paths` for linting THIS
+repository: `third_party\*` (vendored upstream), the generated
+`DRagLint.CLI.HelpText.pas`, and, since 1.69 (owner decision 2026-12-13),
+`tests\fixtures\*` and `tests\lint\*`. Those two folders hold deliberate
+rule-test inputs (code that is meant to trigger rules), so `lint-all` and
+`lint` must not report on them. The exclusion is lint-only: the files stay in
+the index and rule tests that lint a fixture directly by path are unaffected.
+`tests\lint-project\*` is NOT excluded.
