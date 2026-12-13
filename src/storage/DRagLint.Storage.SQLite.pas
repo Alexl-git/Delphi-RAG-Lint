@@ -9844,8 +9844,9 @@ begin
   finally
     Q.Free;
   end;
-  FConn.ExecSQL('UPDATE symbols SET impl_start_line = :s, impl_end_line = :e WHERE id = :id',
-    [AImplStart, AImplEnd, Result]);
+  { 1.69 EXT169-PIN: impl_file_id names the include the body lines count in (readers slice from it) }
+  FConn.ExecSQL('UPDATE symbols SET impl_start_line = :s, impl_end_line = :e, impl_file_id = :f WHERE id = :id',
+    [AImplStart, AImplEnd, AImplFileId, Result]);
 end;
 
 { 152c RINC: a uses-list fragment = an include whose every site stands in a uses clause. }
@@ -18354,6 +18355,8 @@ begin
     Result.ImplStartLine:= AQ.FieldByName('impl_start_line').AsInteger;
     Result.ImplEndLine  := AQ.FieldByName('impl_end_line'  ).AsInteger;
   end;
+  if AQ.FindField('impl_file_id') <> nil then { 1.69 INC-QNAME readers: tolerate pre-1.69 databases; NULL -> 0 = own file }
+    Result.ImplFileId:= AQ.FieldByName('impl_file_id').AsLargeInt;
 end; // function
 
 { The one symbol_facts row -> TSymbolFacts mapper (mirrors ReadSymbolFromQuery).
@@ -22035,6 +22038,22 @@ var
   ImplEndLine  : Integer           ;
   TrailerLine  : Integer           ;
   LineCount    : Integer           ;
+  BodyLines    : TArray<string>    ; { 1.69: the lines ImplStartLine counts in (AllLines unless impl_file_id) }
+
+  function JoinLinesOf(const ALines: TArray<string>; AFrom, ATo: Integer): string;
+  var
+    Parts: TStringList;
+    K    : Integer    ;
+  begin
+    Parts:= TStringList.Create;
+    try
+      for K:= AFrom to ATo do
+        if InRange(K, 0, High(ALines)) then Parts.Add(ALines[K]);
+      Result:= Parts.Text.TrimRight([#13, #10]);
+    finally
+      Parts.Free;
+    end;
+  end;
 
   function JoinLines(AFrom, ATo: Integer): string;
   var
@@ -22057,7 +22076,7 @@ var
   // The slice cuts the CURRENT file at line numbers RECORDED at index time; when
   // the unit was edited since, those numbers point into other code. A recorded
   // anchor that no longer names the symbol is a stale index, never a slice.
-  function AnchorNamesSymbol(AIdx: Integer): Boolean;
+  function AnchorNamesSymbol(const ALines: TArray<string>; AIdx: Integer): Boolean;
   var
     Hay  : string ;
     Ndl  : string ;
@@ -22065,8 +22084,8 @@ var
     After: Integer;
   begin
     Result:= False;
-    if (AIdx < 0) or (AIdx > High(AllLines)) or (ClassSym.Name = '') then Exit;
-    Hay:= UpperCase(AllLines[AIdx]);
+    if (AIdx < 0) or (AIdx > High(ALines)) or (ClassSym.Name = '') then Exit;
+    Hay:= UpperCase(ALines[AIdx]);
     Ndl:= UpperCase(ClassSym.Name);
     P:= Pos(Ndl, Hay);
     while P > 0 do
@@ -22101,6 +22120,14 @@ begin
   AllLines:= ReadSourceFileLines(FilePath) { GitHub #16: BOM-aware, the indexer's decoding };
   LineCount:= Length(AllLines);
   if LineCount = 0 then Exit;
+  { 1.69 INC-QNAME: a routine whose body sits in an implementation include counts its impl lines in
+    that file (impl_file_id); the anchor check and the impl chunk read it, the rest reads FilePath. }
+  BodyLines:= AllLines;
+  if (ClassSym.ImplFileId > 0) and (ClassSym.ImplFileId <> ClassSym.FileId) then
+  begin
+    var BodyPath:= GetFilePath(ClassSym.ImplFileId);
+    BodyLines:= if TFile.Exists(BodyPath) then ReadSourceFileLines(BodyPath) else nil;
+  end;
 
   Chunks:= TList<TSliceChunk>.Create;
   try
@@ -22123,10 +22150,10 @@ begin
     // Stale-anchor refusal (INBOX-context-slice-wrong-on-stale-anchor): the
     // declaration line, and a routine's recorded body line, must still name the
     // symbol. Otherwise emit one loud stale-anchor chunk and no code at all.
-    if not AnchorNamesSymbol(ClassSym.StartLine - 1) then
+    if not AnchorNamesSymbol(AllLines, ClassSym.StartLine - 1) then
       Chunks.Add(StaleAnchorChunk(ClassSym.StartLine))
     else if (ClassSym.Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor])
-            and (ClassSym.ImplStartLine > 0) and not AnchorNamesSymbol(ClassSym.ImplStartLine - 1) then
+            and (ClassSym.ImplStartLine > 0) and not AnchorNamesSymbol(BodyLines, ClassSym.ImplStartLine - 1) then
       Chunks.Add(StaleAnchorChunk(ClassSym.ImplStartLine));
     if (Chunks.Count > 1) and (Chunks.Last.Kind = 'stale-anchor') then
     begin
@@ -22172,14 +22199,14 @@ begin
       ImplLine   := ClassSym.ImplStartLine - 1; // 1-based (DB) -> 0-based
       ImplEndLine:= ClassSym.ImplEndLine   - 1;
       if ImplEndLine < ImplLine       then ImplEndLine:= ImplLine;
-      if ImplEndLine >= LineCount     then ImplEndLine:= LineCount - 1;
-      if (ImplLine >= 0) and (ImplLine < LineCount) then
+      if ImplEndLine >= Length(BodyLines) then ImplEndLine:= Length(BodyLines) - 1;
+      if (ImplLine >= 0) and (ImplLine < Length(BodyLines)) then
       begin
         Chunk:= Default(TSliceChunk);
         Chunk.Kind     := 'impl-method';
         Chunk.StartLine:= ImplLine    + 1;
         Chunk.EndLine  := ImplEndLine + 1;
-        Chunk.Text     := JoinLines(ImplLine, ImplEndLine);
+        Chunk.Text     := JoinLinesOf(BodyLines, ImplLine, ImplEndLine);
         Chunks.Add(Chunk);
       end;
     end

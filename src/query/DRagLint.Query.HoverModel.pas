@@ -513,7 +513,8 @@ begin
   SetLength(RhsLines, 0);
   if (ASym.ImplStartLine > 0) and (ASym.ImplEndLine >= ASym.ImplStartLine) then
   begin
-    var Path: string:= AStore.GetFilePath(ASym.FileId);
+    { 1.69 INC-QNAME: the body may sit in an implementation include (impl_file_id) }
+    var Path: string:= AStore.GetFilePath(if ASym.ImplFileId > 0 then ASym.ImplFileId else ASym.FileId);
     if (Path <> '') and TLiveDocuments.Readable(Path) then
     begin
       var AllLines: TArray<string>:= TLiveDocuments.ReadLines(Path);

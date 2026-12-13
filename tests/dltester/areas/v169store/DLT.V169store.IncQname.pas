@@ -51,6 +51,10 @@ type
     /// <summary>X6: after an edit of incImpl.inc and an incremental index, still one uInc.IncProc
     /// with its body, and the call edge stays 'certain'.</summary>
     [Test] procedure X6_IncrementalKeepsPair;
+    /// <summary>X7 (EXT169-PIN): a body read takes the file its lines belong to -- uInc.IncProc carries
+    /// impl_file_id = incImpl.inc, and GetSymbolSlice (context bundle, slice verb, MCP) shows the body
+    /// from incImpl.inc, never a stale-anchor refusal read off uInc.pas.</summary>
+    [Test] procedure X7_BodyReadFromItsFile;
   end;
 
 implementation
@@ -161,6 +165,23 @@ begin
   var Store: ISymbolStore:= TSQLiteSymbolStore.Create(Db, True);
   Assert.AreEqual('uInc.IncProc:1', V169Rows(Store, Work, SQL_INCPROC), 'X6: one paired IncProc after the edit');
   Assert.AreEqual('uInc.IncProc:certain', V169Rows(Store, Work, SQL_EDGE), 'X6: the call edge after the edit');
+end;
+
+procedure TDLV169StoreIncQnameTest.X7_BodyReadFromItsFile;
+var
+  Kinds, Body: string;
+begin
+  Assert.AreEqual('incImpl.inc', V169Rows(FStore, FWork, 'SELECT f.path FROM symbols s JOIN files f ON f.id = s.impl_file_id ' +
+    'WHERE s.qualified_name = ''uInc.IncProc'''), 'X7: impl_file_id names the include');
+  Kinds:= '';
+  Body := '';
+  for var C in FStore.GetSymbolSlice('uInc.IncProc') do
+  begin
+    Kinds:= Kinds + C.Kind + ' ';
+    if C.Kind = 'impl-method' then Body:= C.Text;
+  end;
+  Assert.IsFalse(Kinds.Contains('stale-anchor'), 'X7: no stale-anchor chunk: ' + Kinds);
+  Assert.IsTrue(Body.Contains('Writeln(''inc'')'), 'X7: the body of incImpl.inc: [' + Body + '] chunks: ' + Kinds);
 end;
 
 initialization

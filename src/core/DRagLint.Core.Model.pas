@@ -986,6 +986,10 @@ type
     // methods). StartLine/EndLine stay the DECLARATION range.
     ImplStartLine: Integer;
     ImplEndLine  : Integer;
+    /// <summary>1.69 INC-QNAME readers (symbols.impl_file_id): the file ImplStartLine / ImplEndLine
+    /// count in when it is not FileId -- a body in an implementation include paired with its interface
+    /// declaration. 0 = FileId. Read by every reader that slices a body (BodyFileId).</summary>
+    ImplFileId   : Int64;
     /// <summary>C2.5 (forward-stub design, 2026-09-17): when a by-name lookup
     /// folded a forward declaration (`TFoo = class;`) into THIS row -- the real
     /// declaration further down the same unit -- this is the stub's start line.

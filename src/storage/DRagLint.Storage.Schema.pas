@@ -843,10 +843,16 @@ const
   /// <remarks>Run by Migrate through TryExec (a duplicate column is tolerated); never referenced
   /// from SCHEMA_DDL. Derived, cross-file: written by TSQLiteSymbolStore.LinkDfmObjects at the end of
   /// ResolveDispatch (after the ancestry pass), every run, whole table. ADDITIVE: readers probe
-  /// (HasDfmPasSymbol); SCHEMA_VERSION moves once, in the EXT169-PIN bump commit.</remarks>
-  SCHEMA_DDL_V169_ALTER: array[0..1] of string = (
+  /// (HasDfmPasSymbol); SCHEMA_VERSION moves once, in the EXT169-PIN bump commit.
+  /// 1.69 EXT169-PIN (INC-QNAME readers): symbols.impl_file_id -- the files.id the impl_start_line /
+  /// impl_end_line count in when it is NOT the row's own file (a body in an implementation include paired
+  /// with its interface declaration, TSQLiteSymbolStore.PairIncludeImplHalf); NULL = the row's own file.
+  /// Every reader that slices a body takes the file from TSymbol.ImplFileId first.</remarks>
+  SCHEMA_DDL_V169_ALTER: array[0..3] of string = (
     'ALTER TABLE dfm_objects ADD COLUMN pas_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL',
-    'CREATE INDEX IF NOT EXISTS idx_dfm_objects_pas ON dfm_objects(pas_symbol_id) WHERE pas_symbol_id IS NOT NULL');
+    'CREATE INDEX IF NOT EXISTS idx_dfm_objects_pas ON dfm_objects(pas_symbol_id) WHERE pas_symbol_id IS NOT NULL',
+    'ALTER TABLE symbols ADD COLUMN impl_file_id INTEGER REFERENCES files(id) ON DELETE SET NULL',
+    'CREATE INDEX IF NOT EXISTS idx_symbols_impl_file ON symbols(impl_file_id) WHERE impl_file_id IS NOT NULL');
 
   /// <summary>1.69 EXT169-STORE2 (contract row FWREC-3): files.form_file_id -- the files.id of the
   /// form file a .pas unit pairs with (same directory and base name: the .dfm first, else the .fmx);

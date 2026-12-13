@@ -849,7 +849,8 @@ begin
     // symbol has a separate impl body (ImplStartLine > 0 and <> the decl line).
     if (Sym.ImplStartLine > 0) and (Sym.ImplStartLine <> Sym.StartLine) then
     begin
-      var ImplPath: string := AStore.GetFilePath(Sym.FileId);
+      { 1.69 INC-QNAME: the impl header may sit in an implementation include (impl_file_id) }
+      var ImplPath: string := AStore.GetFilePath(if Sym.ImplFileId > 0 then Sym.ImplFileId else Sym.FileId);
       if TFile.Exists(ImplPath) then
       begin
         var ILines: TStringList:= DecodedLines(Cache, ImplPath); { owned by Cache }
