@@ -14120,9 +14120,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-12",
-        "by": "alexanderl",
-        "build": "1.68.3-alpha"
+        "date": "2026-12-13",
+        "by": "ENGINE",
+        "build": "1.68.3-alpha",
+        "surfaceHash": "0e5c357f4f104e9b2846af12e5e450fa75a1b2d00bc70bedb1258f33fe4465df"
       }
     },
     {
