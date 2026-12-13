@@ -376,7 +376,7 @@ var
     end;
   end;
 
-  procedure CheckSetLength(const ACall: TTSNode);  // dl:ok too-many-exit-points -- REVIEWED 2026-12-13 v169 RC-H-2: one guard clause per narrow-cut condition the doc comment lists
+  procedure CheckSetLength(const ACall: TTSNode);  // dl:ok too-many-exit-points@3091 -- REVIEWED 2026-12-13 v169 RC-H-2: one guard clause per narrow-cut condition the doc comment lists
   begin
     var LArgs: TArray<TTSNode>:= ArgsOf(ACall);
     if Length(LArgs) <> 2 then Exit;
@@ -674,17 +674,17 @@ begin
   end;
 end;
 
-class function TV169RcH2Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-13 v169 RC-H-2: fixed TV151 frame hook signature; the lane has no check here
+class function TV169RcH2Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@15b0 -- REVIEWED 2026-12-13 v169 RC-H-2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV169RcH2Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-13 v169 RC-H-2: fixed TV151 frame hook signature; the lane has no check here
+class function TV169RcH2Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@ef77 -- REVIEWED 2026-12-13 v169 RC-H-2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV169RcH2Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-13 v169 RC-H-2: fixed TV151 frame hook signature; the lane has no check here
+class function TV169RcH2Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ecff -- REVIEWED 2026-12-13 v169 RC-H-2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;

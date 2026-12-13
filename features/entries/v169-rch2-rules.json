@@ -1,0 +1,30 @@
+{
+  "id": "v169-rch2-rules",
+  "title": "SetLength uninitialised read and thread global write rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.69.0-alpha",
+  "summary": "setlength-uninitialized-read and thread-writes-global-unlocked: two OFF rules that read declared types and TThread ancestry from the index (need --db)",
+  "intro": "Read this to switch on the lint pair new in version 1.69 (lane RC-H-two): a local string read right after SetLength left its new characters uninitialised, and a unit variable written by thread code with no lock.",
+  "wikiPage": "v169-rch2-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --enable setlength-uninitialized-read --rule setlength-uninitialized-read"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --enable thread-writes-global-unlocked --rule thread-writes-global-unlocked"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-13",
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "a2b3c2e4221d9938581b47011c8ea589da069ee3c009a9a83ef513fc78bf132a"
+  }
+}

@@ -77,4 +77,12 @@ Not seen (first cut): `TTask` / anonymous-thread bodies, routines of other units
 
 ## Measured
 
-lint-all on DB copies, both rules enabled (1.69 RC-H-2): see the lane report; filled in below.
+lint-all on DB copies, both rules enabled (1.69 RC-H-2; with and without the platform library index):
+
+| project | setlength-uninitialized-read | thread-writes-global-unlocked |
+|---|---|---|
+| drag-lint | 0 | 1 (plausible) |
+| ORM3 CLIENT | 0 | 0 |
+
+The drag-lint hit is `GShutdownSeen` in `DRagLint.LSP.Proxy`: the pump thread sets it
+(`TPumpThread.Execute -> PumpFramed -> DrainFramed`) and the main thread reads and resets it with no lock or barrier.
