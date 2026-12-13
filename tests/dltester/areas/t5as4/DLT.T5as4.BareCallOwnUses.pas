@@ -29,10 +29,11 @@ type
     [TestCase('A1 uOwn IntToStr -> System.SysUtils.IntToStr although the .dpr uses ELeaks', 'c04')]
     [TestCase('A1 uOwn UpperCase -> System.SysUtils.UpperCase', 'c05')]
     [TestCase('A1 uOwn FreeAndNil -> System.SysUtils.FreeAndNil', 'c06')]
-    [TestCase('A2 CONTROL uBoth IntToStr stays unbound (two visible units)', 'c07')]
+    [TestCase('A2 uBoth IntToStr -> ELeaks.IntToStr (two visible units, the last listed wins)', 'c07')]
     [TestCase('A3 CONTROL uFall LeakOnly still binds ELeaks.LeakOnly (fallback)', 'c08')]
     [TestCase('A4 CONTROL uOwn Format -> System.SysUtils.Format', 'c09')]
     [TestCase('A5 uTyped B.Go -> Lib.Box.TBox.Go (library type tie, own uses)', 'c10')]
+    [TestCase('A6 CONTROL uOwn NoSuchRoutine169 (declared nowhere) stays unbound', 'c11')]
     procedure Check(const pId: string);
   end;
 
@@ -155,6 +156,7 @@ begin
         S:= UpperCase(S);
         S:= Format(S, [1]);
         FreeAndNil(O);
+        NoSuchRoutine169(S);
       end;
       end.
       ''');
@@ -217,12 +219,15 @@ begin
     FRec.Add(Format('c%.2d', [4 + I]), Found and (Ext = 'System.SysUtils.' + OwnNames[I]), 'got ''' + Ext + '''');  // dl:ok magic-literal@1593 -- REVIEWED 2026-12-07 DTEST5A test-id offset and count
   end;
   Ext:= Site(Rows, 'uBoth', 'IntToStr', Found);
-  FRec.Add('c07', Found and (Ext = ''), 'got ''' + Ext + '''');
+  // Delphi scope: last unit in uses wins (X10/X11 ruling, EXT169-RES-B 150-RB2-c)
+  FRec.Add('c07', Found and (Ext = 'ELeaks.IntToStr'), 'got ''' + Ext + '''');
   Ext:= Site(Rows, 'uFall', 'LeakOnly', Found);
   FRec.Add('c08', Found and (Ext = 'ELeaks.LeakOnly'), 'got ''' + Ext + '''');
   Ext:= Site(Rows, 'uOwn', 'Format', Found);
   FRec.Add('c09', Found and (Ext = 'System.SysUtils.Format'), 'got ''' + Ext + '''');
   FRec.Add('c10', ExtT = 'Lib.Box.TBox.Go', 'got ''' + ExtT + '''');
+  Ext:= Site(Rows, 'uOwn', 'NoSuchRoutine169', Found);
+  FRec.Add('c11', Found and (Ext = ''), 'got ''' + Ext + '''');
 end;
 
 procedure TDLT5as4BareCallOwnUsesTest.TearDownFixture;

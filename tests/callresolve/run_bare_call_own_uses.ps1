@@ -136,6 +136,7 @@ begin
   S:= UpperCase(S);
   S:= Format(S, [1]);
   FreeAndNil(O);
+  NoSuchRoutine169(S);
 end;
 end.
 '@
@@ -196,13 +197,16 @@ foreach ($n in 'IntToStr','UpperCase','FreeAndNil') {
   Check "A1 uOwn $n -> System.SysUtils.$n although the .dpr uses ELeaks (got '$($s.Ext)')" ($null -ne $s -and $s.Ext -ceq "System.SysUtils.$n")
 }
 $s = Site 'uBoth' 'IntToStr'
-Check "A2 CONTROL uBoth IntToStr stays unbound: System.SysUtils and ELeaks are both in ITS uses (got '$($s.Ext)')" ($null -ne $s -and $s.Ext -eq '')
+# Delphi scope: last unit in uses wins (X10/X11 ruling, EXT169-RES-B 150-RB2-c)
+Check "A2 uBoth IntToStr -> ELeaks.IntToStr: System.SysUtils and ELeaks are both in ITS uses, the last listed wins (got '$($s.Ext)')" ($null -ne $s -and $s.Ext -ceq 'ELeaks.IntToStr')
 $s = Site 'uFall' 'LeakOnly'
 Check "A3 CONTROL uFall LeakOnly still binds ELeaks.LeakOnly through the program-wide fallback (got '$($s.Ext)')" ($null -ne $s -and $s.Ext -ceq 'ELeaks.LeakOnly')
 $s = Site 'uOwn' 'Format'
 Check "A4 CONTROL uOwn Format -> System.SysUtils.Format (got '$($s.Ext)')" ($null -ne $s -and $s.Ext -ceq 'System.SysUtils.Format')
 
 Check "A5 uTyped B.Go (B: TBox; uses Lib.Box, the .dpr uses ELeaks which also declares TBox) -> Lib.Box.TBox.Go (got '$extT')" ($extT -ceq 'Lib.Box.TBox.Go')
+$s = Site 'uOwn' 'NoSuchRoutine169'
+Check "A6 CONTROL uOwn NoSuchRoutine169 (declared in no visible unit) stays unbound (got '$($s.Ext)')" ($null -ne $s -and $s.Ext -eq '')
 
 Write-Host ''
 if ($script:fail) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
