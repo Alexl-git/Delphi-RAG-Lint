@@ -34,7 +34,9 @@
     c8  purity: TKid.dowork's bare `inherited;` finds TBase.DoWork -- its facts equal the
         exact-case twin TKidExact.DoWork's, not "ancestor method outside this DB";
         c8b the twin itself never carries that witness (instrument)
-    c9-c11  WHICH SYMBOL WINS IS UNCHANGED when the exact spelling decides: TWIN_YES, TwinRun
+    c9-c10  Delphi scope: last unit in uses wins (X10/X11 ruling, EXT169-RES-B 150-RB2-c): TWIN_YES and TwinRun, declared in both
+        CaseTwinA and CaseTwinB (uses CaseTwinA, CaseTwinB), bind to CaseTwinB (twin_yes / twinrun).
+    c11     WHICH SYMBOL WINS IS UNCHANGED when the exact spelling decides: TWIN_YES, TwinRun
         and TTwinBox.Go still bind to CaseTwinA (the answer the exact-case lookup gave); the
         lower-case twins only take part when the exact spelling gives no answer. These pass
         on the base engine and failed on the first cut of the fix (every spelling at once:
@@ -121,8 +123,10 @@ try {
   $twins = @{}
   foreach ($r in (Get-Rows $proj $tq)) { $twins["$([string]$r[0])|$([string]$r[1])|$([string]$r[2])"] = [string]$r[3] }
   $t9 = [string]$twins['AnswerYes|read|TWIN_YES']; $t10 = [string]$twins['AnswerRun|read|TwinRun']; $t11 = [string]$twins['AnswerGo|call|Go']
-  Check ($t9 -ceq 'CaseTwinA.TWIN_YES') "c9 winner unchanged: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinA.TWIN_YES, the exact spelling (got '$t9')"
-  Check ($t10 -ceq 'CaseTwinA.TwinRun') "c10 winner unchanged: TwinRun beside CaseTwinB.twinrun -> CaseTwinA.TwinRun (got '$t10')"
+  # Delphi scope: last unit in uses wins (X10/X11 ruling, EXT169-RES-B 150-RB2-c)
+Check ($t9 -ceq 'CaseTwinB.twin_yes') "c9 last unit wins: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinB.twin_yes (got '$t9')"
+  # Delphi scope: last unit in uses wins (X10/X11 ruling, EXT169-RES-B 150-RB2-c)
+Check ($t10 -ceq 'CaseTwinB.twinrun') "c10 last unit wins: TwinRun beside CaseTwinB.twinrun -> CaseTwinB.twinrun (got '$t10')"
   Check ($t11 -ceq 'CaseTwinA.TTwinBox.Go') "c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go (got '$t11')"
   $aq = 'select coalesce(r.external_target, '''') from refs r join files f on f.id = r.file_id ' +
         'where f.path like ''%uCaseAlias.pas'' and r.name_text = ''sin_x'''

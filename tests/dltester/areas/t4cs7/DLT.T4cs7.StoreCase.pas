@@ -49,8 +49,9 @@ const
   ID_C6 = 'c6 query --name --exact unchanged: ''power'' lists CaseOther.power, not CaseMath.Power; ''Power'' lists CaseMath.Power';
   ID_C7 = 'c7 typecat shade -> enum';
   ID_C7B = 'c7b instrument: typecat Shade -> enum';
-  ID_C9 = 'c9 winner unchanged: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinA.TWIN_YES, the exact spelling';
-  ID_C10 = 'c10 winner unchanged: TwinRun beside CaseTwinB.twinrun -> CaseTwinA.TwinRun';
+  // Delphi scope: last unit in uses wins (X10/X11 ruling, EXT169-RES-B 150-RB2-c)
+  ID_C9 = 'c9 last unit wins: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinB.twin_yes';
+  ID_C10 = 'c10 last unit wins: TwinRun beside CaseTwinB.twinrun -> CaseTwinB.twinrun';
   ID_C11 = 'c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go';
   ID_C12 = 'c12 winner unchanged through an alias: PSOCKADDR_X_LH(P)^.sin_x under uses CaseAliasA -> CaseAliasA.sockaddr_x.sin_x';
   ID_C8 = 'c8 TKid.dowork inherited -> TBase.DoWork: its facts equal the exact twin''s';
@@ -119,8 +120,8 @@ begin
     var T9: string:= Pick('AnswerYes', 'read', 'TWIN_YES');
     var T10: string:= Pick('AnswerRun', 'read', 'TwinRun');
     var T11: string:= Pick('AnswerGo', 'call', 'Go');
-    FRec.Add(ID_C9, T9 = 'CaseTwinA.TWIN_YES', 'got ''' + T9 + '''');
-    FRec.Add(ID_C10, T10 = 'CaseTwinA.TwinRun', 'got ''' + T10 + '''');
+    FRec.Add(ID_C9, T9 = 'CaseTwinB.twin_yes', 'got ''' + T9 + '''');
+    FRec.Add(ID_C10, T10 = 'CaseTwinB.twinrun', 'got ''' + T10 + '''');
     FRec.Add(ID_C11, T11 = 'CaseTwinA.TTwinBox.Go', 'got ''' + T11 + '''');
     var Al: TTwinRows:= S7SqlDb(Fx, Proj, 'select coalesce(r.external_target, '''') as target from refs r join files f on f.id = r.file_id where f.path like ''%uCaseAlias.pas'' and r.name_text = ''sin_x''');
     var T12: string:= (if Al.Count > 0 then Al.Cell(0, 'target') else '');
