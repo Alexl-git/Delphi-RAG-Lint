@@ -282,6 +282,8 @@ $OwnRunner = @{
     'const-string-param-mutated' = 'tests\dltester\areas\v169conststr\DLT.V169conststr.ConstStrParamMutated.pas'
     'implicit-ansi-string-conversion' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'
     'inconsistent-lock-protection' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'
+    'setlength-uninitialized-read' = 'tests\dltester\areas\v169rch2\DLT.V169RcH2.Rules.pas'
+    'thread-writes-global-unlocked' = 'tests\dltester\areas\v169rch2\DLT.V169RcH2.Rules.pas'
     # 1.69 INT-ROLL3b: SONAR-2 / SONAR-3 DLTester-only lanes
     'empty-db-password' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'
     'process-bare-exe-name' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'

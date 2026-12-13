@@ -268,6 +268,7 @@ uses
   , DRagLint.V168.SCA
   , DRagLint.V169.ConstStr
   , DRagLint.V169.RcH1
+  , DRagLint.V169.RcH2
   ;
 
 type
@@ -428,7 +429,9 @@ begin
     // v169 lane CONSTSTR-RULE: const-string-param-mutated.
     Lane('CONSTSTR', TV169ConstStrRules.Catalog, TV169ConstStrRules.CheckFile, TV169ConstStrRules.CheckDfm, TV169ConstStrRules.CheckRawBytes, TV169ConstStrRules.CheckProject),
     // v169 lane RC-H-1 (1.69): implicit-ansi-string-conversion, inconsistent-lock-protection (both OFF, need --db).
-    Lane('RCH1',     TV169RcH1Rules.Catalog, TV169RcH1Rules.CheckFile, TV169RcH1Rules.CheckDfm, TV169RcH1Rules.CheckRawBytes, TV169RcH1Rules.CheckProject)];
+    Lane('RCH1',     TV169RcH1Rules.Catalog, TV169RcH1Rules.CheckFile, TV169RcH1Rules.CheckDfm, TV169RcH1Rules.CheckRawBytes, TV169RcH1Rules.CheckProject),
+    // v169 lane RC-H-2 (1.69): setlength-uninitialized-read, thread-writes-global-unlocked (both OFF, need --db).
+    Lane('RCH2',     TV169RcH2Rules.Catalog, TV169RcH2Rules.CheckFile, TV169RcH2Rules.CheckDfm, TV169RcH2Rules.CheckRawBytes, TV169RcH2Rules.CheckProject)];
 end;
 
 procedure BuildDecls;
