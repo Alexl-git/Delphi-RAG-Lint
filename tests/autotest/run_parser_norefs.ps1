@@ -57,7 +57,8 @@ function New-Lab([string]$Lib = $script:Lib) {
 # sql --json rows are POSITIONAL: map them onto columns[].name.
 function Rows($P) {
   $q = 'select r.start_line l, r.start_col c, r.kind k, r.name_text n, coalesce(r.receiver_text,'''') rcv, coalesce(s.qualified_name,'''') bound, coalesce(r.external_target,'''') ext from refs r left join symbols s on s.id = r.symbol_id join files f on f.id = r.file_id where f.path like ''%NrTypes.pas'''
-  $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $P.Db --query $q --json --limit 0 2>$null }   # --limit 0: every row (the 200-row cap hid 'write Y' once 1.69 added the bare-inherited row) | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
+  # --limit 0: every row (the 200-row cap hid 'write Y' once 1.69 added the bare-inherited row)
+  $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $P.Db --query $q --json --limit 0 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
   $names = @($j.columns | ForEach-Object { $_.name })
   $out = foreach ($row in $j.rows) {
     $o = @{}; for ($i = 0; $i -lt $names.Count; $i++) { $o[$names[$i]] = $row[$i] }; [pscustomobject]$o

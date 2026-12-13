@@ -2730,8 +2730,8 @@ type
   /// the four. A hook appends (`A:= A + [Row]`), never reorders: an array index is the row's ordinal and
   /// TLoopFactRow.Parent refers to it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.VerifyStoreSelfCheck (DRagLint.Core.Indexer.pas) ? (+5 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Core.Interfaces, DRagLint.Index.FieldLineage, DRagLint.Storage.SQLite</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.VerifyStoreSelfCheck (DRagLint.Core.Indexer.pas) ? (+7 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Core.Interfaces, DRagLint.Index.AliasFacts, DRagLint.Index.FieldLineage, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExtFileFacts = record
