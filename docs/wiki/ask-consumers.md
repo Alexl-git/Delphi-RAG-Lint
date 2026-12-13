@@ -31,7 +31,7 @@ A database table (`CUSTOMERS`) or a column (`CUSTOMERS.NAME`).
 ## Read it carefully
 
 * **The schema comes from SCRIPTS, not the live database.** It is built from the `MS*.SQL` migration scripts, collapsed by name with the newest script winning. A table created outside those scripts is absent (measured: 5 live `PDF_*` tables), and a column may survive only in an older script.
-* **Writers are certain, readers are mostly inferred.** Writers come from the engine's `sql_writes` fact and are `[certain]`. Readers are mostly `[inferred]` from upper-case SQL-verb literals, because `sql_reads` misses SQL built with multi-line `SQL.Add` calls. Both counts are printed.
+* **Writers are certain, readers are mostly inferred.** Writers come from the engine's `sql_writes` fact and are `[certain]`. Readers are `[inferred]` when only an upper-case SQL-verb literal names the table; SQL built line by line (consecutive `SQL.Add` calls, `with Q.SQL do Add`, `#13#10` / `sLineBreak` joins, a run ending in a dynamic operand) is read into `sql_reads` since 1.17 (D18) and 1.38 (B-35), so those readers need a re-indexed (current-extractor) database. Both counts are printed.
 * **Positional reads are invisible.** `Fields[i]` access names no column, so it cannot appear.
 * **On an index without SQL facts** (ORM3 CLIENT today), only `[by name]` literal matches appear.
 * A live-database snapshot ([`fb-snapshot`](fb-snapshot)) makes the database side richer; it is optional.
