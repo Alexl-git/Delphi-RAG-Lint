@@ -911,7 +911,8 @@ function EnclosingTypeOf(const pProject: ISymbolStore; pEnclosingId: Int64): TSy
 /// EInvalidCast) -- `exception-semantics` only when that name is taken (lane 148 CY); a hard cast `TX(X).M` there
 /// becomes `(X as I).M` and TMemberSurface.HardCastChange makes the plan state the change (149-CY-8b).</para>
 /// <para>Leaf: the units declaring the member types -- a project unit as bound from B, else
-/// the library unit B's interface uses names (`type-unresolved`); never a unit of the
+/// the library unit B's interface uses names, else no entry for a System-unit type (`TArray`, `UInt32`, `TDate`;
+/// C5 1.69), else `type-unresolved` (a .dcu-only unit is in no index); never a unit of the
 /// group (`leaf-uses-cycle`). The dotted prefixes are walked longest to shortest; the first that names a unit wins (a
 /// project unit, a uses entry of B, a uses entry under a unit scope of the project's DCC_Namespace (the Delphi defaults when none), a library unit declaring
 /// the type); with none and a unit-scope first segment the plan refuses `unresolved-qualified-type`; otherwise it is the outer type of a nested type and the
@@ -5121,10 +5122,14 @@ begin
   if UnitPart <> '' then Entry:= UnitPart
   else if Stem <> '' then Entry:= UnitOfFile(FStore.GetFilePath(FSource.FidOfStem(Stem)))
   else Entry:= LibUnitOf(Ident);
-  if Entry = '' then
+  { C5 (1.69): a System-unit type outside CBuiltinTypes (`TArray`, `UInt32`, `TDate`) needs no entry: every unit sees System }
+  var InSystem:= (Entry = '') and (Prefix = '') and LibDeclaresIn(Ident, 'System');
+  if (Entry = '') and not InSystem then
     Exit(Refuse('type-unresolved', pShown, FClsFid, pM.StartLine, Format('no index given tells which unit ' +
-      'declares `%s`, the type of `%s.%s` (pass --library-db)', [pShown, FCls.Name, pM.Name])));
-  if not FLeafUses.Contains(Entry) then FLeafUses.Add(Entry);
+      'declares `%s`, the type of `%s.%s` %s', [pShown, FCls.Name, pM.Name, (if FIdx.Lib = nil then
+      '(pass --library-db)' else '(the platform library declares it in no interface uses entry of the class unit; ' +
+      'a unit the compiler finds only as a .dcu is in no index)')])));
+  if not InSystem and not FLeafUses.Contains(Entry) then FLeafUses.Add(Entry);
   Result:= True;
 end;
 function TMemberPlan.CollectLeafUses: Boolean;
