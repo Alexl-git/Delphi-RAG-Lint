@@ -75,7 +75,7 @@ Check 'side mnuTools: only Side Code' (($sideCaps -join '|') -ceq 'Side Code') (
 Check 'forms-csv exits 0' ($LASTEXITCODE -eq 0)
 $raw = [IO.File]::ReadAllText($out)
 $lines = @($raw -split "`r`n" | Where-Object { $_ -ne '' })
-$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes'
+$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason'
 Check 'header is row 1' ($lines[0] -ceq $header) $lines[0]
 # the footer carries the engine's CURRENT algorithm (read from the source, as run_forms_csv_v6.ps1 does): this guard is about v8's code-menu graft, which v9 keeps
 $algo = [regex]::Match([IO.File]::ReadAllText("$PSScriptRoot\..\..\src\forms\DRagLint.FormsMap.pas"), "FORMS_CSV_ALGORITHM\s*=\s*'(\d+)'").Groups[1].Value

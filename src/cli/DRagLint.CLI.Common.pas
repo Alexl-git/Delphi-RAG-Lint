@@ -299,6 +299,7 @@ type
     WorkspaceConfig: string; // --config <path>
     // forms-csv
     RootForm: string; // forms-csv: --root <TfrmMAIN> (auto-detect if '')
+    UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>
     // library-drift / selftest drift
     Roots: TArray<string>; // --root <dir> repeatable (drift check)

@@ -104,7 +104,7 @@ begin
     FRec.Add('forms-csv exits 0', Fc.ExitCode = 0, 'exit=' + IntToStr(Fc.ExitCode));
     var Csv: TT7Csv:= TT7Csv.Create(TFile.ReadAllText(Out, TEncoding.UTF8));
     try
-      FRec.Add('header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes', Csv.Header);
+      FRec.Add('header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason', Csv.Header);
       var Algo: string:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo('src\forms\DRagLint.FormsMap.pas'), TEncoding.ANSI), 'FORMS_CSV_ALGORITHM\s*=\s*''(\d+)''').Groups[1].Value;
       FRec.Add('footer names the current algorithm (>= 8)', (Algo <> '') and (StrToIntDef(Algo, 0) >= 8) and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v' + Algo + ' \|'), Csv.Footer);  // dl:ok magic-literal@70ec -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('7 data rows', Csv.RowCount = 7, 'got ' + IntToStr(Csv.RowCount));  // dl:ok magic-literal@e9a1 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check

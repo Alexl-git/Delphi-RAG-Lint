@@ -58,7 +58,7 @@ Check 'index fixture exits 0' ($LASTEXITCODE -eq 0)
 Check 'forms-csv exits 0' ($LASTEXITCODE -eq 0)
 $raw = [IO.File]::ReadAllText($out)
 $lines = @($raw -split "`r`n" | Where-Object { $_ -ne '' })
-$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes'
+$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason'
 Check 'header is row 1' ($lines[0] -ceq $header) $lines[0]
 Check 'footer names algorithm v10' ($lines[-1] -match '^,{13}"# forms-csv algorithm v10 \|') $lines[-1]
 $rows = @($lines[1..($lines.Count - 2)] | ConvertFrom-Csv -Header ($header -split ','))

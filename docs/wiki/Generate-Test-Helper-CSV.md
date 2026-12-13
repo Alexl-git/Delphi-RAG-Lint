@@ -8,13 +8,13 @@ is. Open it in Excel, fill in the **Tester result** column, and hand it back.
 
 ## Running it from the CLI
 ```
-drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>]
+drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>]
 ```
 `--project` is the `.dproj` to enumerate forms for; `--db` is the
 project's index database (repeat `--db` to add an index that holds launch
 code living outside the project, e.g. COMMON); `--output` sets the output CSV
 path (without it the CSV goes to stdout); `--root` sets the root form to start
-from (default: the last form the `.dpr` creates before `Application.Run`).
+from (default: the last form the `.dpr` creates before `Application.Run`). `--unproved` (1.69) writes the UNPROVED list -- `Form,Unit,Unproved reason,Evidence`, one row per form whose launch is not proved -- and stderr always ends with `forms-csv: launch proof: N proved, M unproved`.
 
 ## Reaching it in the IDE
 drag-lint > Reports > Forms for testers (CSV)... (it was a stand-alone item on the drag-lint menu before 2026-10-05)
@@ -25,7 +25,7 @@ An index IS required. The project's DB lives at
 `drag-lint resolve-dbs --project <X.dproj>` if unsure. The form `.dfm` files
 are also read directly (text `.dfm` only) to work out menu and tab paths.
 
-## Columns (algorithm v9)
+## Columns (algorithm v10)
 
 | Column | Meaning |
 |---|---|
@@ -43,6 +43,9 @@ are also read directly (text `.dfm` only) to work out menu and tab paths.
 | `Confidence` | `traced` -- every hop ends at a control a tester can press; `handler-only` -- the opening routine is known but nothing on screen fires it (assigned in code, a timer, an action no control shows); `unresolved` -- no path from the main form. |
 | `Tester result` | Left blank for the tester. |
 | `Notes` | `found by: index` (resolved call graph + `.dfm`) or `found by: text scan` (the fallback for chains the call graph cannot follow, e.g. interface dispatch or proc-variable hooks), plus explanations, the `modal from ...` / `modal unknown: ...` note, and any `also:` list. An unresolved form shows `no caller found (index or text scan)`, or the note the project declares for it as a popup form (below). |
+| `Launch proof` | (1.69) `PROVED` -- every link of a launch chain from program start is a fact the index states; `UNPROVED` otherwise. |
+| `Proved launch path` | (1.69) For a `PROVED` form: the root's `Application.CreateForm(...)` in the `.dpr` with its line, then each hop `TfrmX.Handler -> Opening.Routine @ File.pas:line creates TfrmY` (or `shows the instance from <dpr>:line Application.CreateForm(...)` when the hop shows a global the `.dpr` creates), joined by ` >> `. Proved hops are index edges through plain calls whose launch line names the class: `TfrmY.Create`, a factory whose body creates it, a class method of the form, or the form's global instance created in the `.dpr`. |
+| `Unproved reason` | (1.69) Why the launch is not proved, naming the site: `metaclass hand-over` (the class passed to a `class of` parameter), `dispatch hop` (virtual / interface dispatch on the chain), the class referenced as a value (class variable, registry), a text-scan-only edge, a global instance no `Application.CreateForm` creates, no chain from the root, a popup declared in `drag-lint-project.json`, or no launch site at all. A later slice (FORMS-REACH-2) is to prove the polymorphic cases; today they stay UNPROVED. |
 
 ## Popup forms (project config)
 
@@ -76,12 +79,19 @@ Illustrative only:
 ```
 drag-lint forms-csv --project C:\Projects\MyApp\MyApp.dproj --db C:\Projects\MyApp\_D-RAG\MyApp.sqlite --output C:\Projects\MyApp\forms.csv --root TfrmMain
 ```
-Example rows (from the test fixture `tests\fixtures\formsmap-v6`):
+Example rows (from the test fixture `tests\fixtures\formsmap-v6`; the three launch-proof cells are cut, see the next example):
 ```
-#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes
+#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason
 1,"frmCache6","uCache6","Tab 'More' > Cache","Cache","TButton","TfrmMain6.btnCacheClick","TfrmMain6.btnCacheClick","?",,0,"traced",,"found by: index; modal unknown: TfrmMain6.btnCacheClick creates frmCache6 but does not show it there"
 4,"frmGroups6","uGroups6","Main menu: Setup > Groups > Assign Groups","Assign Groups","TMenuItem","TfrmMain6.mnuAssignGroupsClick","uHelpers6.OpenAssignGroups","Yes","frmMain6: select a row in qryItems first (the handler reads qryItems.FieldByName)",0,"traced",,"found by: index"
 9,"frmMdi6","uMdi6","Tab 'More' > Open MDI","Open MDI","TButton","TfrmMain6.btnMdiClick","TfrmMain6.btnMdiClick","No",,0,"traced",,"found by: index; modal from uMdi6.dfm: FormStyle = fsMDIChild"
 10,"frmNag6","uNag6","(no control: TfrmMain6.DoNagTimer)",,,"TfrmMain6.DoNagTimer","TfrmMain6.DoNagTimer","Yes",,0,"handler-only",,"found by: index; DoNagTimer is not bound to any control in uMain6.dfm (assigned in code?)"
 14,"frmSerial6","uSerial6","Tab 'More' > Serials","Serials","TButton","TfrmMain6.btnSerialClick","TfrmMain6.btnSerialClick","Yes","frmMain6: it refuses with ""Add an item before defining serial numbers"" until that is set up",0,"traced",,"found by: index"
+```
+
+Launch proof cells (from the test fixture `tests\fixtures\v169\forms-reach`, `--root TfrmMain`; the first 14 cells cut):
+```
+frmReport: "PROVED","FormsReach.dpr:14 Application.CreateForm(TfrmMain, frmMain) >> TfrmMain.btnReportClick -> FR.Factory.NewReport @ FR.Factory.pas:16 creates TfrmReport",
+frmAuto:   "PROVED","FormsReach.dpr:14 Application.CreateForm(TfrmMain, frmMain) >> TfrmMain.btnAutoClick @ FR.Main.pas:57 shows the instance from FormsReach.dpr:15 Application.CreateForm(TfrmAuto, frmAuto)",
+frmMeta:   "UNPROVED",,"metaclass hand-over: TfrmMeta is passed as a class reference at FR.Main.pas:62 and created by TfrmMain.OpenChild at FR.Main.pas:42 -- polymorphic launch, proof deferred to FORMS-REACH-2"
 ```

@@ -1,0 +1,13 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>FormsReach.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="FR.Main.pas"><Form>frmMain</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR.Auto.pas"><Form>frmAuto</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR.Direct.pas"><Form>frmDirect</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR.Report.pas"><Form>frmReport</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR.Meta.pas"><Form>frmMeta</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="FR.Factory.pas"/>
+  </ItemGroup>
+</Project>

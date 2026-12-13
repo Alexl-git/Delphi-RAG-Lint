@@ -114,8 +114,9 @@ uses
   DLT.Process;
 
 const
-  CsvCols: array[0..13] of string = ('#', 'Form', 'Unit', 'How to open', 'Click', 'Control type', 'Handler', 'Opened by', 'Modal', 'Before you start', 'Other ways in',
-    'Confidence', 'Tester result', 'Notes');
+  CsvCols: array[0..16] of string = ('#', 'Form', 'Unit', 'How to open', 'Click', 'Control type', 'Handler', 'Opened by', 'Modal', 'Before you start', 'Other ways in',
+    'Confidence', 'Tester result', 'Notes',
+    'Launch proof', 'Proved launch path', 'Unproved reason'); // 1.69 FORMS-REACH-1 appended columns
 
 function SplitCsvLine(const pLine: string): TArray<string>;
 begin

@@ -277,7 +277,7 @@ foreach ($s in $sets) {
 Check "forms-csv read .dfm trees in at least 7 fixture sets (not vacuous)" ($script:TreeSets -ge 7) "sets=$($script:TreeSets)"
 
 # ---- U1 / U2: the UTF-8-BOM form decoded properly (row of the child form)
-$hdr = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes'
+$hdr = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason'
 $navLines = @($navRes.Body -split "`r`n" | Where-Object { $_ -ne '' })
 $rows = @($navLines[1..($navLines.Count - 1)] | ConvertFrom-Csv -Header ($hdr -split ','))
 $child = $rows | Where-Object { $_.Form -ceq 'frmNavChild' } | Select-Object -First 1

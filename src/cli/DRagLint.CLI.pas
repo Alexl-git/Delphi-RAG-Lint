@@ -1638,6 +1638,11 @@ begin
     else if (A = '--platform') and (i < ParamCount) then begin Inc(i); Result.CheckPlatform:= ParamStr(i); end
     else if (A = '--framework') and (i < ParamCount) then begin Inc(i); Result.TestFramework:= ParamStr(i); end
     else if (A = '--yadf-path') and (i < ParamCount) then begin Inc(i); Result.YadfPath:= ParamStr(i); end
+    else if (A = '--unproved') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.UnprovedOut:= ParamStr(i);
+    end
     else if (A = '--registry') and (i < ParamCount) then
     begin
       Inc(i);

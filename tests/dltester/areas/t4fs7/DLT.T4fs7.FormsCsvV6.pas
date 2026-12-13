@@ -68,7 +68,7 @@ begin
     FRec.Add('rows are CRLF-terminated', Raw.EndsWith(#13#10) and not TRegEx.IsMatch(Raw, '[^'#13']'#10), 'length ' + IntToStr(Length(Raw)));
     var Csv: TT7Csv:= TT7Csv.Create(Raw);
     try
-      FRec.Add('v6 header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes', Csv.Header);
+      FRec.Add('v6 header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason', Csv.Header);
       var Algo: string:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo('src\forms\DRagLint.FormsMap.pas'), TEncoding.ANSI), 'FORMS_CSV_ALGORITHM\s*=\s*''(\d+)''').Groups[1].Value;
       FRec.Add('FORMS_CSV_ALGORITHM read from FormsMap.pas', Algo <> '', 'got [' + Algo + ']');
       FRec.Add('footer names the current algorithm', (Algo <> '') and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v' + Algo + ' \|'), Csv.Footer);

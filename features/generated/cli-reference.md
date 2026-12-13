@@ -909,7 +909,7 @@ Described in:
 A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form.
 
 ```text
-drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence)
+drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>] (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence, launch proof PROVED/UNPROVED with path or reason; --unproved writes the UNPROVED list)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -918,6 +918,7 @@ drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [-
 | `--db` | `<file.sqlite>` |  |  |
 | `--output` | `<f.csv>` |  |  |
 | `--root` | `<TfrmMAIN>` |  |  |
+| `--unproved` | `<f.csv>` |  |  |
 
 Described in [Forms for testers (CSV)](../../docs/wiki/Generate-Test-Helper-CSV.md).
 
