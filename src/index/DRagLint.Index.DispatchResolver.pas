@@ -1176,14 +1176,14 @@ function TDispatchResolver.LibraryClassByName(const AName: string; ASiteFile: In
   out AConf: string): string;
 var
   Q      : TFDQuery;
-  Uses_  : TList<string>;
+  SiteUses  : TList<string>;
   BestPos: Integer;
   Hits   : Integer;
 begin
   Result := '';
   AConf  := '';
   if Length(FExtraStores) = 0 then Exit;
-  Uses_:= TList<string>.Create;
+  SiteUses:= TList<string>.Create;
   Q    := TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -1192,11 +1192,11 @@ begin
     Q.ParamByName('f').AsLargeInt:= ASiteFile;
     Q.ParamByName('l').AsInteger := ASiteLine;
     Q.Open;
-    Uses_.Add('system');
-    Uses_.Add('sysinit');
+    SiteUses.Add('system');
+    SiteUses.Add('sysinit');
     while not Q.Eof do
     begin
-      Uses_.Add(LowerCase(Q.Fields[0].AsString));
+      SiteUses.Add(LowerCase(Q.Fields[0].AsString));
       Q.Next;
     end;
     BestPos:= -1;
@@ -1206,7 +1206,7 @@ begin
       begin
         if (S.Kind <> skClass) or not SameText(S.Name, AName) then Continue;
         var UnitName:= LowerCase(Copy(S.QualifiedName, 1, Length(S.QualifiedName) - Length(S.Name) - 1));
-        var Pos_:= Uses_.LastIndexOf(UnitName);
+        var Pos_:= SiteUses.LastIndexOf(UnitName);
         if Pos_ < 0 then Continue;
         Inc(Hits);
         if Pos_ > BestPos then
@@ -1219,7 +1219,7 @@ begin
       AConf:= if Hits = 1 then DISPATCH_CONF_CERTAIN else DISPATCH_CONF_AMBIGUOUS;
   finally
     Q.Free;
-    Uses_.Free;
+    SiteUses.Free;
   end;
 end;
 
@@ -1365,7 +1365,7 @@ begin
               if IsBareName(ArgText) then ClsId:= ClassByName(LastSegment(ArgText), FileId, Conf);
               { 1.69 CLASSREF-LIB: no project class of the name -> the library's, stored by name }
               if (ClsId = 0) and IsBareName(ArgText) then
-                ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf);
+                ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf); // dl:ok query-in-loop@7279 -- REVIEWED 2026-12-13 EXT169-PIN: miss path only (no project class of the name), one indexed unit_uses read per such argument
               if (ClsId = 0) and (ClsQName = '') then
               begin
                 Inc(FCounters.Indirect);
@@ -1410,23 +1410,20 @@ var
   function ParamsOf(const AQName: string): TArray<TLibParam>;
   var
     Sig  : string;
-    Decl : TSymbol;
     Found: Boolean;
   begin
     Result:= [];
     Found := False;
-    Decl  := Default(TSymbol);
     for var X in FExtraStores do
       for var S in X.FindSymbolsByQualifiedName(AQName) do
       begin
-        if not (S.Kind in [skProcedure, skFunction, skMethod, skConstructor]) then Continue;
+        if S.Kind not in [skProcedure, skFunction, skMethod, skConstructor] then Continue;
         var Norm:= StringReplace(S.Signature, ' ', '', [rfReplaceAll]);
         if Found and not SameText(Norm, Sig) then Exit(nil);
         if not Found then
         begin
           Found:= True;
           Sig  := Norm;
-          Decl := S;
           var Kids:= X.FindAllChildSymbols(S.Id);
           TArray.Sort<TSymbol>(Kids, TComparer<TSymbol>.Construct(
             function(const L, R: TSymbol): Integer
@@ -1493,7 +1490,7 @@ begin
             if IsBareName(ArgText) then
             begin
               ClsId:= ClassByName(LastSegment(ArgText), FileId, Conf);
-              if ClsId = 0 then ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf);
+              if ClsId = 0 then ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf); // dl:ok query-in-loop@fa42 -- REVIEWED 2026-12-13 EXT169-PIN: miss path only (no project class of the name), one indexed unit_uses read per such argument
             end;
             if (ClsId = 0) and (ClsQName = '') then
             begin
