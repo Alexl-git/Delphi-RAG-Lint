@@ -111,3 +111,42 @@ autotest__run_v168_EXT_OVLOCAL	X1 Read #1 t.W -> its own TWordBytes.W (line 19)	
 autotest__run_v168_EXT_OVLOCAL	X2 Read #1 t.B -> its own TWordBytes.B (line 20)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
 autotest__run_v168_EXT_OVLOCAL	X3 Read #2 t.W -> its own TWordBytes.W (line 33)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
 autotest__run_v168_EXT_OVLOCAL	X4 Read #2 t.B -> its own TWordBytes.B (line 34)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	index built	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	instrument: symbols read back (>= 30)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	instrument: refs read back (>= 40)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P2 vLoc itself is local_var uLocRec.UseIt.vLoc, parent the routine	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P3 a plain local (vInt: Integer) has no child symbols	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P4 near-miss: vLoc.Nope (no such field) stays unbound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P5 the inline var member type (XA: Integer, line 55) has exactly one type_use ref (no double walk)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X12 the classic local record member type (LA: Integer, line 31) gets its type_use ref	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P6 a real call PReal(@AValue) keeps its call edge -> uLocCast.PReal	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P7 a nested routine call PNested(@AValue) keeps its call edge	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P8 near-miss: PLocBytes in a routine that does not declare it stays unbound, no edge	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P9 ref_types keeps the cast type of the local cast (uLocCast.FromLocal.PLocBytes/cast)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P11 near-miss: an UNBOUND PLocBytes(...) (no symbol_id) still scores calls PLocBytes (unbound)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X20 Result := TMyEnum(I) is a cast: uEnumCast.ToEnum is effect-free, no witness	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X21 its caller uEnumCast.CallsReal is effect-free too (no unbound callee inside)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X22 {0}: the local-type cast {1}(...) is not 'calls {1} (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P1 named local record type: vN.NA bound to uLocRec.UseIt.TNamedLoc.NA	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X1 classic local inline record: LA = uLocRec.UseIt.vLoc.LA, parent the local	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X2 vLoc.LA (line 50) bound to uLocRec.UseIt.vLoc.LA	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X3 vLoc.LA inside the nested routine (line 46) bound to the outer local field	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X4 nested routine local: IA = uLocRec.UseIt.Inner.vIn.IA	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X5 vIn.IA (line 45) bound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X6 grouped vP, vQ: one member set under the first name (uLocRec.UseIt.vP.PA)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X7 vP.PA (line 51) bound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X8 method local: MA = uLocRec.TWorker.Run.vM.MA	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X9 vM.MA (line 21) bound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X10 inline var statement: XA = uLocRec.UseIt.vI.XA (no unit-level orphan uLocRec.XA)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X11 vI.XA (line 57) bound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X16 anonymous method's own var section: LB = uLocRec.UseLambda.vLa.LB (locals of a lambda belong to the named routine)	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X17 vLa.LB inside the anonymous method (line 73) bound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X18 inline var inside the anonymous method: LC = uLocRec.UseLambda.vLi.LC	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X19 vLi.LC (line 77) bound	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	P10 the member through the local cast: B (line 34) bound to uLocCast.FromLocal.TLocBytes.B	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X13 PLocBytes(@AValue)^ (line 34) bound to the local type uLocCast.FromLocal.PLocBytes, no call edge	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X14 PMemBytes(AMemory).B (line 44, the MStreams shape) bound to uLocCast.FromMem.PMemBytes, no call edge	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X15 POutBytes in a nested routine (line 56) bound to the OUTER routine's local type	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X22 uLocCast.FromLocal: the local-type cast PLocBytes(...) is not 'calls PLocBytes (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X22 uLocCast.FromMem: the local-type cast PMemBytes(...) is not 'calls PMemBytes (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PARSE2	X22 uLocCast.FromOuter.Inner: the local-type cast POutBytes(...) is not 'calls POutBytes (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check

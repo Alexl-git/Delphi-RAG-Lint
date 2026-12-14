@@ -1,0 +1,39 @@
+index built	static+runtime	1	
+instrument: symbols read back (>= 30)	static+runtime	1	
+instrument: refs read back (>= 40)	static+runtime	1	
+P2 vLoc itself is local_var uLocRec.UseIt.vLoc, parent the routine	static+runtime	1	
+P3 a plain local (vInt: Integer) has no child symbols	static+runtime	1	
+P4 near-miss: vLoc.Nope (no such field) stays unbound	static+runtime	1	
+P5 the inline var member type (XA: Integer, line 55) has exactly one type_use ref (no double walk)	static+runtime	1	
+X12 the classic local record member type (LA: Integer, line 31) gets its type_use ref	static+runtime	1	
+P6 a real call PReal(@AValue) keeps its call edge -> uLocCast.PReal	static+runtime	1	
+P7 a nested routine call PNested(@AValue) keeps its call edge	static+runtime	1	
+P8 near-miss: PLocBytes in a routine that does not declare it stays unbound, no edge	static+runtime	1	
+P9 ref_types keeps the cast type of the local cast (uLocCast.FromLocal.PLocBytes/cast)	static+runtime	1	
+P11 near-miss: an UNBOUND PLocBytes(...) (no symbol_id) still scores calls PLocBytes (unbound)	static+runtime	1	
+X20 Result := TMyEnum(I) is a cast: uEnumCast.ToEnum is effect-free, no witness	static+runtime	1	
+X21 its caller uEnumCast.CallsReal is effect-free too (no unbound callee inside)	static+runtime	1	
+X22 {0}: the local-type cast {1}(...) is not 'calls {1} (unbound)'	static	1	SKIP-ARM not printed in the seed run
+P1 named local record type: vN.NA bound to uLocRec.UseIt.TNamedLoc.NA	runtime	1	
+X1 classic local inline record: LA = uLocRec.UseIt.vLoc.LA, parent the local	runtime	1	
+X2 vLoc.LA (line 50) bound to uLocRec.UseIt.vLoc.LA	runtime	1	
+X3 vLoc.LA inside the nested routine (line 46) bound to the outer local field	runtime	1	
+X4 nested routine local: IA = uLocRec.UseIt.Inner.vIn.IA	runtime	1	
+X5 vIn.IA (line 45) bound	runtime	1	
+X6 grouped vP, vQ: one member set under the first name (uLocRec.UseIt.vP.PA)	runtime	1	
+X7 vP.PA (line 51) bound	runtime	1	
+X8 method local: MA = uLocRec.TWorker.Run.vM.MA	runtime	1	
+X9 vM.MA (line 21) bound	runtime	1	
+X10 inline var statement: XA = uLocRec.UseIt.vI.XA (no unit-level orphan uLocRec.XA)	runtime	1	
+X11 vI.XA (line 57) bound	runtime	1	
+X16 anonymous method's own var section: LB = uLocRec.UseLambda.vLa.LB (locals of a lambda belong to the named routine)	runtime	1	
+X17 vLa.LB inside the anonymous method (line 73) bound	runtime	1	
+X18 inline var inside the anonymous method: LC = uLocRec.UseLambda.vLi.LC	runtime	1	
+X19 vLi.LC (line 77) bound	runtime	1	
+P10 the member through the local cast: B (line 34) bound to uLocCast.FromLocal.TLocBytes.B	runtime	1	
+X13 PLocBytes(@AValue)^ (line 34) bound to the local type uLocCast.FromLocal.PLocBytes, no call edge	runtime	1	
+X14 PMemBytes(AMemory).B (line 44, the MStreams shape) bound to uLocCast.FromMem.PMemBytes, no call edge	runtime	1	
+X15 POutBytes in a nested routine (line 56) bound to the OUTER routine's local type	runtime	1	
+X22 uLocCast.FromLocal: the local-type cast PLocBytes(...) is not 'calls PLocBytes (unbound)'	runtime	1	
+X22 uLocCast.FromMem: the local-type cast PMemBytes(...) is not 'calls PMemBytes (unbound)'	runtime	1	
+X22 uLocCast.FromOuter.Inner: the local-type cast POutBytes(...) is not 'calls POutBytes (unbound)'	runtime	1	
