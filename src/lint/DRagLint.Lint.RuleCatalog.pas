@@ -493,8 +493,10 @@ type
 
 const
   { DEFAULTS168 (1.68): MEASURE-ON2 / MEASURE-ON3 (every OFF rule on DB copies of DL, ORM3 CLIENT, ORM3 SERVER, YADF),
-    MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18). }
-  DEFAULT_REASONS: array[0..7] of TDefaultReason = (
+    MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
+    INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
+    MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
+  DEFAULT_REASONS: array[0..10] of TDefaultReason = (
     (Id: 'sql-select-star';
      Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
@@ -516,7 +518,16 @@ const
        'sample at 1 / 3: 4 of 4 were depth-2 helpers or 6-routine helper sets; the survivors nest 7 to 20 routines'),
     (Id: 'duplicate-code';
      Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, ORM3 CLIENT 270 -> 99, SERVER 59 -> 16, YADF 1; ' +
-       'sample at 150: 5 of 5 real copies (190-338 tokens); at 90, 1 of 4 a declaration window 40 lines from its twin'));
+       'sample at 150: 5 of 5 real copies (190-338 tokens); at 90, 1 of 4 a declaration window 40 lines from its twin'),
+    (Id: 'hardcoded-string';
+     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 5127 findings on DL, 61 on YADF, 940 on ORM3 CLIENT, 453 on SERVER (5.5 / kloc); ' +
+       '48 sampled: 14 true, 3 false, 31 intentional diagnostic / CLI / log text'),
+    (Id: 'todo-comment';
+     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 0 findings on DL, 5 on YADF, 83 on ORM3 CLIENT, 43 on SERVER; 29 sampled: 10 true, ' +
+       '5 false, 14 generated stubs; kept OFF after the FP fixes because compiler-magic-comments (ON) reports the same markers'),
+    (Id: 'unchecked-conversion';
+     Why: 'OFF (INBOX-151 #16, MEASURE-ON 1.67): 0 findings on DL, YADF, ORM3 CLIENT and SERVER (1.19 M lines), so its precision ' +
+       'cannot be measured and the hint keeps its default'));
 
 function DefaultReasonFor(const AId: string): string;
 begin
