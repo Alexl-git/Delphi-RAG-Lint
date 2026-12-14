@@ -4462,7 +4462,7 @@ end; // procedure
 /// so the version is parsed as the digit run right after the literal
 /// "algorithm v". Reads the file as ANSI to match the engine's output encoding.</remarks>
 const
-  EXPECTED_FORMS_CSV_ALGO = '11'; // keep in lockstep with FormsMap.FORMS_CSV_ALGORITHM (v11: FORMS-REACH-2 proves settled dispatch / class-literal hand-over launches; a stale value shows the stale-exe box on every run)
+  EXPECTED_FORMS_CSV_ALGO = '12'; // keep in lockstep with FormsMap.FORMS_CSV_ALGORITHM (v12: STORE-REQ climbs procedure-variable hooks; v11: FORMS-REACH-2 proves settled dispatch / class-literal hand-over launches; a stale value shows the stale-exe box on every run)
 procedure WarnIfStaleFormsCsv(const ACsvPath: string);
 var
   Lines   : TArray<string>;

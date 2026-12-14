@@ -4221,8 +4221,27 @@ var
   Receiver: string ;
   Kind    : string ;
   Value   : string ;
-  Row     : TCallLiteralArgRow;
   I       : Integer;
+
+  { one row for literal node ALit, argument AArgIndex }
+  procedure AddRow(const ALit: TTSNode; AArgIndex: Integer; const AKind, AValue: string);
+  var
+    Row: TCallLiteralArgRow;
+  begin
+    Row:= Default(TCallLiteralArgRow);
+    Row.CallLine    := ARef.StartLine;
+    Row.CallCol     := ARef.StartCol;
+    Row.CalleeName  := NodeText(NameNode, AState.Source);
+    Row.ReceiverText:= Receiver;
+    Row.ArgIndex    := AArgIndex;
+    Row.ArgCount    := Length(ArgNodes);
+    Row.LitLine     := Integer(ALit.StartPoint.row) + 1;
+    Row.LitCol      := NodeStartCharCol(ALit, AState.Source);
+    Row.LitKind     := AKind;
+    Row.Value       := AValue;
+    AState.LiteralArgs.Add(Row);
+  end;
+
 begin
   Entity:= ANode.ChildByField('entity');
   if Entity.IsNull then Exit;
@@ -4246,20 +4265,24 @@ begin
   end;
   for I:= 0 to High(ArgNodes) do
   begin
+    { 1.69 STORE-REQ (R2): the class list of RegisterClasses / UnRegisterClasses([TA, TB]) gets one
+      constant-candidate row per element, all at that argument's index, each positioned on its element
+      -- the class registry is then complete in call_literal_args. Any other array / set constructor
+      stays unrecorded. }
+    if (ArgNodes[I].NodeType = 'exprBrackets') and not AIsSubscript
+       and MatchText(NodeText(NameNode, AState.Source), CLA_CLASS_LIST_CALLEES) then
+    begin
+      for var J: Integer:= 0 to ArgNodes[I].NamedChildCount - 1 do
+      begin
+        var Elem:= ArgNodes[I].NamedChild(J);
+        if (not Elem.IsExtra) and IsDottedIdentChain(Elem) then
+          AddRow(Elem, I, CLA_KIND_CONST, Copy(NormaliseReceiverText(NodeText(Elem, AState.Source)), 1, CLA_VALUE_MAX));
+      end;
+      Continue;
+    end;
     if not LiteralArgValue(ArgNodes[I], AState.Source, Kind, Value) then Continue;
     if AIsSubscript and (Kind = CLA_KIND_NUMBER) then Continue;
-    Row:= Default(TCallLiteralArgRow);
-    Row.CallLine    := ARef.StartLine;
-    Row.CallCol     := ARef.StartCol;
-    Row.CalleeName  := NodeText(NameNode, AState.Source);
-    Row.ReceiverText:= Receiver;
-    Row.ArgIndex    := I;
-    Row.ArgCount    := Length(ArgNodes);
-    Row.LitLine     := Integer(ArgNodes[I].StartPoint.row) + 1;
-    Row.LitCol      := NodeStartCharCol(ArgNodes[I], AState.Source);
-    Row.LitKind     := Kind;
-    Row.Value       := Value;
-    AState.LiteralArgs.Add(Row);
+    AddRow(ArgNodes[I], I, Kind, Value);
   end;
 end;
 

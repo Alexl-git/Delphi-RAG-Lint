@@ -1,0 +1,13 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>HookForms.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="uHk.Main.pas"><Form>frmHkMain</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uHk.Plan.pas"/>
+    <DCCReference Include="uHk.Editors.pas"/>
+    <DCCReference Include="uHk.Other.pas"/>
+    <DCCReference Include="uHk.Ed.pas"><Form>frmHkEd</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uHk.Vw.pas"><Form>frmHkVw</Form><FormType>dfm</FormType></DCCReference>
+  </ItemGroup>
+</Project>

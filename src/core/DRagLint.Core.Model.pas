@@ -2381,6 +2381,9 @@ const
   CLA_KIND_IDENT  = 'ident';
   /// <summary>Longest call_literal_args.value stored; a longer literal is cut.</summary>
   CLA_VALUE_MAX   = 400;
+  /// <summary>1.69 STORE-REQ (R2): callees whose array-constructor argument is a CLASS LIST; each element
+  /// `[TA, B.TB]` gets its own call_literal_args row (same arg_index, lit_line / lit_col on the element).</summary>
+  CLA_CLASS_LIST_CALLEES: array[0..1] of string = ('RegisterClasses', 'UnRegisterClasses');
 
   /// <summary>string_exprs.shape (1.63 X6-2): a `+` chain with at least one string literal operand.</summary>
   SE_SHAPE_CONCAT = 'concat';

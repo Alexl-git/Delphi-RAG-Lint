@@ -1,0 +1,38 @@
+SELECT 'RS|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.kind || '|' || r.name_text || '|' ||
+       COALESCE(s.qualified_name,'<null>') || '|' || COALESCE(e.qualified_name,'<null>')
+FROM refs r JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id
+UNION ALL
+SELECT 'CE|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       COALESCE(t.qualified_name,'<null>') || '|' || COALESCE(rt.qualified_name,'<null>')
+FROM call_edges c JOIN refs r ON r.id = c.ref_id JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols t ON t.id = c.target_symbol_id LEFT JOIN symbols rt ON rt.id = c.receiver_type_symbol_id
+UNION ALL
+SELECT 'UU|' || f.path || '|' || u.unit_name || '|' || COALESCE(tf.path,'<null>')
+FROM unit_uses u JOIN files f ON f.id = u.file_id LEFT JOIN files tf ON tf.id = u.target_file_id
+UNION ALL
+SELECT 'TH|' || h.helper_qname || '|' || h.target_name || '|' || COALESCE(t.qualified_name,'<null>')
+FROM (SELECT x.*, hs.qualified_name AS helper_qname FROM type_helpers x JOIN symbols hs ON hs.id = x.helper_symbol_id) h
+LEFT JOIN symbols t ON t.id = h.target_symbol_id
+UNION ALL
+SELECT 'MA|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' || m.mode || '|' ||
+       COALESCE(a.qualified_name,'<null>') || '|' || COALESCE(rt.qualified_name,'<null>')
+FROM member_accesses m JOIN refs r ON r.id = m.ref_id JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols a ON a.id = m.accessor_symbol_id LEFT JOIN symbols rt ON rt.id = m.receiver_type_symbol_id
+UNION ALL
+SELECT 'ST|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       COALESCE(t.qualified_name,'<null>')
+FROM ref_subscript_types x JOIN refs r ON r.id = x.ref_id JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols t ON t.id = x.type_symbol_id
+UNION ALL
+SELECT 'HB|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       COALESCE(t.qualified_name,'<null>')
+FROM ref_host_bindings x JOIN refs r ON r.id = x.ref_id JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols t ON t.id = x.symbol_id
+UNION ALL
+SELECT 'AT|' || f.path || '|' || x.line || '|' || x.col || '|' || x.attr_name || '|' || COALESCE(t.qualified_name,'<null>')
+FROM attributes x JOIN files f ON f.id = x.file_id LEFT JOIN symbols t ON t.id = x.symbol_id
+UNION ALL
+SELECT 'SL|' || f.path || '|' || x.start_line || '|' || x.start_col || '|' || COALESCE(t.qualified_name,'<null>')
+FROM string_literals x JOIN files f ON f.id = x.file_id LEFT JOIN symbols t ON t.id = x.symbol_id
+ORDER BY 1
