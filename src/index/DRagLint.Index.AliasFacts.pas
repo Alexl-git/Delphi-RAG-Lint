@@ -4,7 +4,7 @@ unit DRagLint.Index.AliasFacts;
 /// interface slots (local, parameter, Result, Self, field, unit global, one member level, allocation
 /// site, call result) may hold the SAME instance -- may-alias sets, union-find over copies -- and what
 /// happens to each set (to_intf, free, intf_nil, arg, recv, store_field, store_global, return), plus
-/// the routine's depth-0 call summary (a parameter / Self is freed, stored, returned).</summary>
+/// the routine's depth-0 call summary (a parameter / Self is freed, stored, returned; Self escapes).</summary>
 /// <remarks>
 /// Design: C:\TEMP\claude\lanes\v168\EXT169-PREP\ALIAS-DESIGN.md (tables, semantics) and the lane's
 /// build decisions C:\TEMP\claude\lanes\v169\EXT169-ALIAS\ALIAS-DESIGN.md (D1-D7).
@@ -13,6 +13,8 @@ unit DRagLint.Index.AliasFacts;
 /// call result is its own slot and an argument is an event (composition across routines is the
 /// reader's job, through the callee's summary). `with` bodies and a program's main block emit
 /// nothing; lambdas fold into the enclosing routine.
+/// 1.69 EXT169-ALIAS2 (G-66 slice 2, rows only): recv events of obj local / param / alloc sets are kept
+/// (R1), Self gets a depth-0 'escapes' summary (R2), and an alloc slot sits at its `Create` leaf (R3).
 /// The unit registers the routine-facts hook 'alias-facts' in its initialization (D1); the hook
 /// appends to TExtFileFacts.Alias* (EXT169-STORE), counted in Stats. DRAGLINT_NO_ALIAS=1 turns the hook off (gate A/B base, test-only).
 /// This unit is under src\index, so the extractor version guard hashes it.
@@ -56,6 +58,11 @@ const
   ALIAS_EFF_STORES_INTF = 'stores_intf';
   ALIAS_EFF_STORES_OBJ  = 'stores_obj';
   ALIAS_EFF_RETURNS     = 'returns';
+  /// <summary>1.69 EXT169-ALIAS2 (G-66 slice 2, R2): Self leaves the method as a VALUE -- passed as an
+  /// argument (target 'arg:&lt;callee leaf&gt;:&lt;k&gt;'), stored in a field ('field:F', also a member of
+  /// another instance) or global ('global:G'), returned ('result', or 'param:k' for an out / var
+  /// parameter). Emitted only for slot_kind 'self', beside the narrower effects that also apply.</summary>
+  ALIAS_EFF_ESCAPES     = 'escapes';
   /// <summary>Per-routine caps (PREP design section 4); past a cap nothing more is added.</summary>
   ALIAS_SLOT_CAP  = 4000;
   ALIAS_EVENT_CAP = 8000;
@@ -613,7 +620,7 @@ begin
   Result:= ANode;
   while not Result.IsNull do
   begin
-    if Result.NodeType = NT_PARENS then Result:= Result.NamedChild(0)  // dl:ok prefer-case@9ede -- REVIEWED 2026-12-10 EXT169-ALIAS: node types are strings, Delphi has no case over strings
+    if Result.NodeType = NT_PARENS then Result:= Result.NamedChild(0)
     else if Result.NodeType = NT_BINARY then
     begin
       Op:= Result.ChildByField(FLD_OPERATOR);
@@ -708,7 +715,9 @@ begin
     Text(L) + NAME_SEP + Text(R), -1, ALIAS_REF_OTHER, '', LineOf(N), ColOf(N));
 end;
 
-{ `TFoo.Create` / `TFoo.Create(..)` with a receiver that is no slot: an allocation site }
+{ `TFoo.Create` / `TFoo.Create(..)` with a receiver that is no slot: an allocation site. The slot sits at
+  the `Create` leaf (1.69 EXT169-ALIAS2, R3): that is where the constructor's call ref and its call_edges
+  row are, so a reader joins alias_slots (line, col) to refs (start_line, start_col) to find the ctor. }
 function TAliasWalk.AllocSlot(const ANode: TTSNode): Integer;
 var
   N, D, L, R: TTSNode;
@@ -722,8 +731,8 @@ begin
   R:= D.ChildByField(FLD_RHS);
   if L.IsNull or R.IsNull or not SameText(Text(R), MEM_CREATE) then Exit;
   if (L.NodeType = NT_IDENT) and (IdentSlot(L) >= 0) then Exit; { X.Create on an instance: a call }
-  Result:= AddSlot('a' + KEY_SEP + IntToStr(LineOf(N)) + KEY_SEP + IntToStr(ColOf(N)), ALIAS_SLOT_ALLOC,
-    Trim(Text(L)), -1, ALIAS_REF_OBJ, Trim(Text(L)), LineOf(N), ColOf(N));
+  Result:= AddSlot('a' + KEY_SEP + IntToStr(LineOf(R)) + KEY_SEP + IntToStr(ColOf(R)), ALIAS_SLOT_ALLOC,
+    Trim(Text(L)), -1, ALIAS_REF_OBJ, Trim(Text(L)), LineOf(R), ColOf(R));
 end;
 
 function TAliasWalk.CallResSlot(const ANode: TTSNode; const ARefKind: string): Integer;
@@ -948,6 +957,25 @@ var
     SumKeys.Add(Key, SumRows.Add(Row));
   end;
 
+  { 1.69 EXT169-ALIAS2 R2: Self (or a copy of it) leaves the method as a value -> 'escapes'. The member
+    store `O.F := Self` is named by its field leaf ('field:F'), like a field of Self. }
+  procedure SelfEscape(const ASlot: TSlot; const AEv: TEv);
+  var
+    Leaf: string;
+  begin
+    if AEv.Kind = ALIAS_EV_ARG then
+      AddSum(ASlot, ALIAS_EFF_ESCAPES, ALIAS_EV_ARG + KEY_SEP + AEv.Callee + KEY_SEP + IntToStr(AEv.ArgIndex), AEv.Cond)
+    else if AEv.Kind = ALIAS_EV_STORE_FIELD then
+    begin
+      Leaf:= Copy(AEv.Callee, LastDelimiter(NAME_SEP, AEv.Callee) + 1, MaxInt);
+      AddSum(ASlot, ALIAS_EFF_ESCAPES, ALIAS_SLOT_FIELD + KEY_SEP + Leaf, AEv.Cond);
+    end
+    else if AEv.Kind = ALIAS_EV_STORE_GLOBAL then
+      AddSum(ASlot, ALIAS_EFF_ESCAPES, ALIAS_SLOT_GLOBAL + KEY_SEP + AEv.Callee, AEv.Cond)
+    else if AEv.Kind = ALIAS_EV_RETURN then
+      AddSum(ASlot, ALIAS_EFF_ESCAPES, AEv.Callee, AEv.Cond);
+  end;
+
   procedure SummariseSlot(const ASlot: TSlot; ARoot: Integer);
   var
     M: Integer;
@@ -967,6 +995,7 @@ var
             KEY_SEP + Ev.Callee, Ev.Cond);
       end
       else if Ev.Kind = ALIAS_EV_RETURN then AddSum(ASlot, ALIAS_EFF_RETURNS, Ev.Callee, Ev.Cond);
+      if ASlot.Kind = ALIAS_SLOT_SELF then SelfEscape(ASlot, Ev);
     end;
     { Result in the same set without an explicit return event (Result := X counted above) }
     for M:= 0 to FSlots.Count - 1 do
@@ -993,8 +1022,13 @@ begin
         SetNo.Add(Root, No);
       end;
       if FSlots[I].RefKind = ALIAS_REF_INTF then Keep.AddOrSetValue(Root, True);
+      { 1.69 EXT169-ALIAS2 R1: an obj set of a local / parameter / allocation keeps its recv events --
+        the receivers of its method calls are G-66's object-sensitive writer / reader sites }
+      if (FSlots[I].RefKind = ALIAS_REF_OBJ) and InArr(FSlots[I].Kind, [ALIAS_SLOT_LOCAL, ALIAS_SLOT_PARAM, ALIAS_SLOT_ALLOC]) then
+        Keep.AddOrSetValue(Root, True);
     end;
-    { D5: events survive only in sets that hold an intf slot or a non-recv event }
+    { D5: events survive only in sets that hold an intf slot, an obj local / param / alloc slot (R1) or a
+      non-recv event }
     for E in FEvents do
       if E.Kind <> ALIAS_EV_RECV then Keep.AddOrSetValue(FindSet(E.Slot), True);
     for I:= 0 to FSlots.Count - 1 do
