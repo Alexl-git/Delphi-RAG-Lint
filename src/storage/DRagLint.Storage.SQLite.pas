@@ -17924,6 +17924,125 @@ var
     Result:= '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"';
   end;
 
+  // Every result column but txt, and the FROM/JOINs over ATable: shared by the main query and the
+  // 1.69 name-ref expansion. The owner subquery is explained at the main query below.
+  function RowColsFrom(const ATable: string): string;
+  begin
+    Result:=
+      'sl.source AS src, sl.kind AS kind, ' +
+      '  COALESCE(NULLIF(sl.owner_name, ''''), ' +
+      '    (SELECT r.qualified_name FROM symbols r ' +
+      '      WHERE r.file_id = sl.file_id ' +
+      '        AND r.impl_start_line IS NOT NULL AND r.impl_start_line > 0 ' +
+      '        AND r.impl_start_line <= sl.start_line ' +
+      '        AND r.impl_end_line   >= sl.start_line ' +
+      '      ORDER BY r.impl_start_line DESC LIMIT 1)) AS owner, ' +
+      '  sl.start_line AS sl_, sl.start_col AS sc_, sl.end_line AS el_, sl.end_col AS ec_, ' +
+      '  f.path AS fpath, s.qualified_name AS encl ' +
+      'FROM ' + ATable + ' ft ' +
+      'JOIN string_literals sl ON sl.id = ft.rowid ' +
+      'JOIN files f ON f.id = sl.file_id ' +
+      'LEFT JOIN symbols s ON s.id = sl.symbol_id ';
+  end;
+
+  // Appends every row of the open AQ (columns of RowColsFrom plus txt) to AInto.
+  procedure ReadRows(AQ: TFDQuery; AInto: TList<TStringLitMatch>);
+  begin
+    var LTxtField := AQ.FieldByName('txt'  );
+    var LSrcField := AQ.FieldByName('src'  );
+    var LKindField := AQ.FieldByName('kind' );
+    var LOwnerField := AQ.FieldByName('owner');
+    var LFpathField := AQ.FieldByName('fpath');
+    var LEnclField := AQ.FieldByName('encl' );
+    var LSl_Field := AQ.FieldByName('sl_');
+    var LSc_Field := AQ.FieldByName('sc_');
+    var LEl_Field := AQ.FieldByName('el_');
+    var LEc_Field := AQ.FieldByName('ec_');
+    while not AQ.Eof do
+    begin
+      M:= Default(TStringLitMatch);
+      M.Text          := LTxtField.AsString;
+      M.Source        := LSrcField.AsString;
+      M.Kind          := LKindField.AsString;
+      M.OwnerName     := LOwnerField.AsString;
+      M.FilePath      := LFpathField.AsString;
+      M.EnclosingQName:= LEnclField.AsString;
+      M.StartLine:= LSl_Field.AsInteger;
+      M.StartCol := LSc_Field.AsInteger;
+      M.EndLine  := LEl_Field.AsInteger;
+      M.EndCol   := LEc_Field.AsInteger;
+      AInto.Add(M);
+      AQ.Next;
+    end;
+  end;
+
+  { 1.69 EXT-PARAMBYNAME (INBOX-query-text-multiline-sqladd part 2): a parameter or field named through a
+    constant -- Q.ParamByName(FLD_X) -- is stored as a 'name-ref' row holding the IDENTIFIER (the extractor
+    cannot know the value of a constant declared in another unit). So every 'const' hit is followed by the
+    name-ref rows whose identifier is that constant's bare name, text `NAME = value`, in path/line order,
+    each constant name expanded once. Matching is by NAME: a same-named constant of an unrelated unit
+    expands the same call sites. The list is cut to ALimit again afterwards. }
+  procedure ExpandNameRefs;
+  var
+    Hits : TArray<TStringLitMatch>;
+    Names: TList<string>; // lower-cased bare const names, first-hit order, each once
+    Refs : TList<TStringLitMatch>;
+    EQ   : TFDQuery;
+    Match, InList: string;
+
+    function BareName(const C: TStringLitMatch): string;
+    begin
+      Result:= LowerCase(C.EnclosingQName.Substring(C.EnclosingQName.LastIndexOf('.') + 1));
+    end;
+
+  begin
+    Hits := List.ToArray;
+    Names:= TList<string>.Create;
+    Refs := TList<TStringLitMatch>.Create;
+    EQ   := TFDQuery.Create(nil);
+    try
+      for var C: TStringLitMatch in Hits do
+        if (C.Kind = 'const') and (BareName(C) <> '') and not Names.Contains(BareName(C)) then
+        begin
+          Names.Add(BareName(C));
+          Match := Match  + (if Match  = '' then '' else ' OR ') + QuotePhrase(BareName(C));
+          InList:= InList + (if InList = '' then '' else ', ') + ':n' + IntToStr(Names.Count);
+        end;
+      if Names.Count = 0 then Exit;
+      { ONE query for every const name: the FTS phrase narrows, the exact lower(text) decides. }
+      EQ.Connection:= FConn;
+      EQ.SQL.Text:= 'SELECT sl.text AS txt, ' + RowColsFrom('string_fts') +
+        'WHERE string_fts MATCH :q AND sl.kind = ''name-ref'' AND lower(sl.text) IN (' + InList + ') ' +
+        'ORDER BY f.path, sl.start_line, sl.start_col LIMIT :lim';
+      EQ.ParamByName('q'  ).AsWideString:= Match;
+      EQ.ParamByName('lim').AsInteger   := ALimit;
+      for var I:= 0 to Names.Count - 1 do EQ.ParamByName('n' + IntToStr(I + 1)).AsWideString:= Names[I];
+      EQ.Open;
+      ReadRows(EQ, Refs);
+      { Rebuild: each hit, and after the FIRST const hit of a name the call sites naming it, text `NAME = value`. }
+      List.Clear;
+      Names.Clear;
+      for var C: TStringLitMatch in Hits do
+      begin
+        List.Add(C);
+        if (C.Kind <> 'const') or (BareName(C) = '') or Names.Contains(BareName(C)) then Continue;
+        Names.Add(BareName(C));
+        for var R: TStringLitMatch in Refs do
+          if SameText(R.Text, BareName(C)) then
+          begin
+            var X: TStringLitMatch:= R;
+            X.Text:= R.Text + ' = ' + C.Text;
+            List.Add(X);
+          end;
+      end;
+      if ALimit > 0 then
+        while List.Count > ALimit do List.Delete(List.Count - 1);
+    finally
+      EQ.Free;
+      Refs.Free;
+      Names.Free;
+    end;
+  end;
 begin
   if not FFts5Available then
     raise ENotSupportedException.Create(
@@ -17995,22 +18114,7 @@ begin
       literal stores the declaration it documents. On such a database `encl`
       names that symbol instead of the unit, and agrees with `owner` for body
       literals; the live subquery stays so a pre-1.26 database answers the same. }
-    Sql:=
-      'SELECT sl.text AS txt, sl.source AS src, sl.kind AS kind, ' +
-      '  COALESCE(NULLIF(sl.owner_name, ''''), ' +
-      '    (SELECT r.qualified_name FROM symbols r ' +
-      '      WHERE r.file_id = sl.file_id ' +
-      '        AND r.impl_start_line IS NOT NULL AND r.impl_start_line > 0 ' +
-      '        AND r.impl_start_line <= sl.start_line ' +
-      '        AND r.impl_end_line   >= sl.start_line ' +
-      '      ORDER BY r.impl_start_line DESC LIMIT 1)) AS owner, ' +
-      '  sl.start_line AS sl_, sl.start_col AS sc_, sl.end_line AS el_, sl.end_col AS ec_, ' +
-      '  f.path AS fpath, s.qualified_name AS encl ' +
-      'FROM ' + FtsTable + ' ft ' +
-      'JOIN string_literals sl ON sl.id = ft.rowid ' +
-      'JOIN files f ON f.id = sl.file_id ' +
-      'LEFT JOIN symbols s ON s.id = sl.symbol_id ' +
-      'WHERE ' + FtsTable + ' MATCH :q ';
+    Sql:= 'SELECT sl.text AS txt, ' + RowColsFrom(FtsTable) + 'WHERE ' + FtsTable + ' MATCH :q ';
     { 1.67 L6-SQLJOIN: --source sql also answers with the JOINED SQL text the extractor stores for a Pascal
       SQL build (kind 'sql-joined', source 'pas'): that text IS SQL, wherever it was written. }
     if ASource <> '' then Sql:= Sql + 'AND (sl.source = :src OR (:src = ''sql'' AND sl.kind = ''sql-joined'')) ';
@@ -18025,7 +18129,10 @@ begin
       indexed passes --kind literal; one hunting a stale product name in
       prose passes --kind comment. Empty means no filter, which is the
       default and returns both. }
-    if AKind <> '' then Sql:= Sql + 'AND sl.kind = :knd ';
+    { 1.69 EXT-PARAMBYNAME: --kind name-ref also fetches the const hits it expands (ExpandNameRefs); they are
+      dropped again after the expansion. }
+    if AKind = 'name-ref' then Sql:= Sql + 'AND sl.kind IN (:knd, ''const'') '
+    else if AKind <> '' then Sql:= Sql + 'AND sl.kind = :knd ';
     { B-27a: LIMIT used to cut a window ordered by path alone, so comment / doc
       rows in an earlier file pushed a short literal out of `--limit 3` (the
       five 'null' literals were stored; none was shown). Rank first: a literal
@@ -18041,32 +18148,11 @@ begin
     if AKind   <> '' then Q.ParamByName('knd').AsWideString:= AKind;
     Q.ParamByName('lim').AsInteger:= ALimit;
     Q.Open;
-    var LTxtField := Q.FieldByName('txt'  );
-    var LSrcField := Q.FieldByName('src'  );
-    var LKindField := Q.FieldByName('kind' );
-    var LOwnerField := Q.FieldByName('owner');
-    var LFpathField := Q.FieldByName('fpath');
-    var LEnclField := Q.FieldByName('encl' );
-    var LSl_Field := Q.FieldByName('sl_');
-    var LSc_Field := Q.FieldByName('sc_');
-    var LEl_Field := Q.FieldByName('el_');
-    var LEc_Field := Q.FieldByName('ec_');
-    while not Q.Eof do
-    begin
-      M:= Default(TStringLitMatch);
-      M.Text          := LTxtField.AsString;
-      M.Source        := LSrcField.AsString;
-      M.Kind          := LKindField.AsString;
-      M.OwnerName     := LOwnerField.AsString;
-      M.FilePath      := LFpathField.AsString;
-      M.EnclosingQName:= LEnclField.AsString;
-      M.StartLine:= LSl_Field.AsInteger;
-      M.StartCol := LSc_Field.AsInteger;
-      M.EndLine  := LEl_Field.AsInteger;
-      M.EndCol   := LEc_Field.AsInteger;
-      List.Add(M);
-      Q.Next;
-    end;
+    ReadRows(Q, List);
+    if ((AKind = '') or (AKind = 'name-ref')) and ((ASource = '') or SameText(ASource, 'pas')) then ExpandNameRefs;
+    if AKind = 'name-ref' then
+      for var I:= List.Count - 1 downto 0 do
+        if List[I].Kind <> 'name-ref' then List.Delete(I);
     Result:= List.ToArray;
   finally
     Q.Free;

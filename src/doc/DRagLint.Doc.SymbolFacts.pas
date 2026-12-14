@@ -620,6 +620,33 @@ const
 /// </remarks>
 function HarvestJoinedSqlTexts(const ARoot: TTSNode; const ASrc: TBytes): TArray<TStringLiteral>;
 
+const
+  /// <summary>1.69 EXT-PARAMBYNAME: string_literals.kind of a row that records an
+  /// IDENTIFIER naming a parameter or field (see HarvestNameRefArgs). Its source is
+  /// 'pas'; its text is the bare identifier, not a value.</summary>
+  NAME_REF_LITERAL_KIND = 'name-ref';
+
+/// <summary>1.69 EXT-PARAMBYNAME (INBOX-query-text-multiline-sqladd part 2): every
+/// parameter or field a file names through an identifier -- `Q.ParamByName(FLD_X)`
+/// -- as extra string_literals rows, so `query --text` can answer the constant's
+/// VALUE with the call site (ISymbolStore.SearchText expands const hits by name).</summary>
+/// <param name="ARoot">Root of the file's tree-sitter parse; a null node yields
+/// no rows.</param>
+/// <param name="ASrc">The byte buffer ARoot was parsed from (UTF-8).</param>
+/// <returns>One row per call of ParamByName, FindParam, FieldByName or FindField
+/// (bare, or on any receiver) whose single argument is an identifier or a dotted
+/// name ending in one: kind NAME_REF_LITERAL_KIND, source 'pas', text = that
+/// identifier (the LAST segment of a dotted name), span = the identifier's own
+/// character span. In tree order (start position).</returns>
+/// <remarks>
+/// A literal argument stores nothing here -- it keeps its own 'literal' row. An
+/// indexed, called or computed argument (`Cols[K]`, `F(x)`, `'A' + S`) stores
+/// nothing. Whether the identifier is a constant, a variable or a parameter is not
+/// decided here: a row whose name no constant carries is simply never expanded.
+/// Pure function of the tree; thread-safe.
+/// </remarks>
+function HarvestNameRefArgs(const ARoot: TTSNode; const ASrc: TBytes): TArray<TStringLiteral>;
+
 implementation
 
 uses
@@ -3564,6 +3591,75 @@ begin
         if Result = 0 then Result:= L.StartCol - R.StartCol;
         if Result = 0 then Result:= CompareStr(L.Text, R.Text);
       end));
+    Result:= Acc.ToArray;
+  finally
+    Acc.Free;
+  end;
+end;
+
+// 1.69 EXT-PARAMBYNAME: True when AName is a by-name accessor whose single
+// argument names a parameter or a field: TFDParams / TParams ParamByName and
+// FindParam, TDataSet FieldByName and FindField.
+function IsByNameAccessor(const AName: string): Boolean;
+const
+  NAMES: array[0..3] of string = ('ParamByName', 'FindParam', 'FieldByName', 'FindField');
+begin
+  Result:= False;
+  for var S in NAMES do
+    if SameText(AName, S) then Exit(True);
+end;
+
+function HarvestNameRefArgs(const ARoot: TTSNode; const ASrc: TBytes): TArray<TStringLiteral>;
+var
+  Acc: TList<TStringLiteral>;
+
+  // The bare identifier node AArg names: AArg itself, or the last segment of a
+  // dotted name (`uNames.FLD`); a null node for anything else.
+  function NamedIdent(const AArg: TTSNode): TTSNode;
+  begin
+    Result:= AArg;
+    if AArg.NodeType = 'exprDot' then Result:= AArg.ChildByField('rhs');
+    if (not Result.IsNull) and (Result.NodeType <> 'identifier') then Result:= Default(TTSNode);
+  end;
+
+  procedure Visit(const N: TTSNode);
+  var
+    Ent, Args, Id: TTSNode;
+    Callee       : string ;
+    Lit          : TStringLiteral;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'exprCall' then
+    begin
+      Ent := N.ChildByField('entity');
+      Args:= N.ChildByField('args');
+      if Ent.IsNull then Callee:= ''
+      else if Ent.NodeType = 'identifier' then Callee:= Trim(FieldNodeStr(Ent, ASrc))
+      else if Ent.NodeType = 'exprDot' then Callee:= Trim(FieldNodeStr(Ent.ChildByField('rhs'), ASrc));
+      if IsByNameAccessor(Callee) and (not Args.IsNull) and (Args.NamedChildCount = 1) then
+      begin
+        Id:= NamedIdent(Args.NamedChild(0));
+        if not Id.IsNull then
+        begin
+          Lit:= Default(TStringLiteral);
+          Lit.Source   := 'pas';
+          Lit.Kind     := NAME_REF_LITERAL_KIND;
+          Lit.Text     := Trim(FieldNodeStr(Id, ASrc));
+          Lit.StartLine:= Integer(Id.StartPoint.Row) + 1;
+          Lit.StartCol := Utf8ByteColToCharCol(ASrc, Id.StartByte, Id.StartPoint.Column) + 1;
+          Lit.EndLine  := Integer(Id.EndPoint.Row) + 1;
+          Lit.EndCol   := Utf8ByteColToCharCol(ASrc, Id.EndByte, Id.EndPoint.Column) + 1;
+          Acc.Add(Lit);
+        end;
+      end;
+    end;
+    for var I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
+  end;
+
+begin
+  Acc:= TList<TStringLiteral>.Create;
+  try
+    Visit(ARoot);
     Result:= Acc.ToArray;
   finally
     Acc.Free;
