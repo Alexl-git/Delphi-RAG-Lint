@@ -61,6 +61,10 @@ type
     ParamId   : Int64;
     ClassId   : Int64;
     Confidence: string;
+    { 1.69 CLASSREF-LIB: the names, for a class or a callee parameter that lives in a LIBRARY store
+      (its id is then 0 and the row is stored by name). '' = take the name of the id from symbols. }
+    ClassQName: string;
+    ParamQName: string;
   end;
 
   /// <summary>Rows written and every decline, by reason, for the ResolveLog line.</summary>
@@ -433,6 +437,27 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  ClassByName(const AName: string; ASiteFile: Int64; out AConf: string): Int64;
+    /// <summary>1.69 CLASSREF-LIB: the LIBRARY class a bare class-reference argument names, when the
+    /// project declares no class of that name -- a class of the name in a library store whose unit the
+    /// site file uses (or System).</summary>
+    /// <param name="AName">The bare class name of the argument.</param>
+    /// <param name="ASiteFile">The file of the call site; its unit_uses rows decide visibility.</param>
+    /// <param name="ASiteLine">The call's line: only a uses clause ABOVE it is visible (an interface-section
+    /// site does not see the implementation uses), as for the library-read stream (SiteUsesInOrder).</param>
+    /// <param name="AConf">Out: DISPATCH_CONF_CERTAIN for one visible class; DISPATCH_CONF_AMBIGUOUS
+    /// when several used units declare one (the unit used LAST wins, as Delphi's scope rule does).</param>
+    /// <returns>The library class's qualified name; '' when no library store is open or no used unit
+    /// declares a class of that name.</returns>
+    /// <remarks>Read only; no row is written here (ResolveClassRefArgs stores it by name).</remarks>
+    function  LibraryClassByName(const AName: string; ASiteFile: Int64; ASiteLine: Integer; out AConf: string): string;
+    /// <summary>1.69 CLASSREF-LIB (contract X3): class-reference arguments of calls to a LIBRARY routine
+    /// (refs.external_target, no call edge) -- one row per class-ref parameter whose argument is a bare
+    /// class name, stored by name (ParamId 0, ParamQName the library parameter).</summary>
+    /// <remarks>The callee must be ONE routine in the library stores (every row of the qualified name
+    /// has the same signature: an overloaded callee is skipped, its argument cannot be matched to a
+    /// parameter here). The class binds like ResolveClassRefArgs: the project's class by id, else
+    /// LibraryClassByName. Counters as ResolveClassRefArgs (ClassRefArgs / Stale / Unread / Indirect).</remarks>
+    procedure ResolveLibraryCalleeClassRefArgs;
   public
     /// <summary>Prepares a resolver over one index.</summary>
     /// <param name="AStore">The store being resolved; used for file paths and the staleness probe.</param>
@@ -507,6 +532,7 @@ type
 implementation
 
 uses
+  System.Generics.Defaults, { 1.69 CLASSREF-LIB: TComparer -- library params in id order }
   DRagLint.Core.FileTime,
   System.IOUtils,
   System.Hash,
@@ -1146,6 +1172,57 @@ begin
   end;
 end;
 
+function TDispatchResolver.LibraryClassByName(const AName: string; ASiteFile: Int64; ASiteLine: Integer;
+  out AConf: string): string;
+var
+  Q      : TFDQuery;
+  SiteUses  : TList<string>;
+  BestPos: Integer;
+  Hits   : Integer;
+begin
+  Result := '';
+  AConf  := '';
+  if Length(FExtraStores) = 0 then Exit;
+  SiteUses:= TList<string>.Create;
+  Q    := TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    { REV-EXT: the uses clauses above the site (a uses line from an include counts at its include line) }
+    Q.SQL.Text  := 'SELECT unit_name FROM unit_uses WHERE file_id = :f AND COALESCE(include_line, start_line) < :l ORDER BY id';
+    Q.ParamByName('f').AsLargeInt:= ASiteFile;
+    Q.ParamByName('l').AsInteger := ASiteLine;
+    Q.Open;
+    SiteUses.Add('system');
+    SiteUses.Add('sysinit');
+    while not Q.Eof do
+    begin
+      SiteUses.Add(LowerCase(Q.Fields[0].AsString));
+      Q.Next;
+    end;
+    BestPos:= -1;
+    Hits   := 0;
+    for var X in FExtraStores do
+      for var S in X.FindSymbolsByNameAnyCase(AName) do
+      begin
+        if (S.Kind <> skClass) or not SameText(S.Name, AName) then Continue;
+        var UnitName:= LowerCase(Copy(S.QualifiedName, 1, Length(S.QualifiedName) - Length(S.Name) - 1));
+        var Pos_:= SiteUses.LastIndexOf(UnitName);
+        if Pos_ < 0 then Continue;
+        Inc(Hits);
+        if Pos_ > BestPos then
+        begin
+          BestPos:= Pos_;
+          Result := S.QualifiedName;
+        end;
+      end;
+    if Result <> '' then
+      AConf:= if Hits = 1 then DISPATCH_CONF_CERTAIN else DISPATCH_CONF_AMBIGUOUS;
+  finally
+    Q.Free;
+    SiteUses.Free;
+  end;
+end;
+
 function TDispatchResolver.ClassByName(const AName: string; ASiteFile: Int64; out AConf: string): Int64;
 var
   Q      : TFDQuery;
@@ -1284,8 +1361,12 @@ begin
               if PA.Index >= Length(Texts) then Continue; // a defaulted argument left out
               var ArgText:= Texts[PA.Index];
               var ClsId: Int64:= 0;
+              var ClsQName: string:= '';
               if IsBareName(ArgText) then ClsId:= ClassByName(LastSegment(ArgText), FileId, Conf);
-              if ClsId = 0 then
+              { 1.69 CLASSREF-LIB: no project class of the name -> the library's, stored by name }
+              if (ClsId = 0) and IsBareName(ArgText) then
+                ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf); // dl:ok query-in-loop@7279 -- REVIEWED 2026-12-13 EXT169-PIN: miss path only (no project class of the name), one indexed unit_uses read per such argument
+              if (ClsId = 0) and (ClsQName = '') then
               begin
                 Inc(FCounters.Indirect);
                 Continue;
@@ -1294,6 +1375,7 @@ begin
               A.ArgIndex  := PA.Index;
               A.ParamId   := PA.Id;
               A.ClassId   := ClsId;
+              A.ClassQName:= ClsQName;
               A.Confidence:= Conf;
               FArgs.Add(A);
               Inc(FCounters.ClassRefArgs);
@@ -1310,6 +1392,131 @@ begin
   end;
 end;
 
+procedure TDispatchResolver.ResolveLibraryCalleeClassRefArgs;
+type
+  TLibParam = record QName: string; Index: Integer; end;
+var
+  Q        : TFDQuery;
+  Cache    : TDictionary<string, Boolean>;
+  ByTarget : TDictionary<string, TArray<TLibParam>>;
+  Params   : TArray<TLibParam>;
+  Texts    : TArray<string>;
+  A        : TClassRefArg;
+  Conf     : string;
+  FldRef, FldFile, FldLine, FldCol, FldName, FldTgt: TField;
+
+  { The class-ref parameters of the ONE library routine AQName, in argument order; [] when the name
+    is not a routine of the library stores or its rows disagree on the signature (overloads). }
+  function ParamsOf(const AQName: string): TArray<TLibParam>;
+  var
+    Sig  : string;
+    Found: Boolean;
+  begin
+    Result:= [];
+    Found := False;
+    for var X in FExtraStores do
+      for var S in X.FindSymbolsByQualifiedName(AQName) do
+      begin
+        if S.Kind not in [skProcedure, skFunction, skMethod, skConstructor] then Continue;
+        var Norm:= StringReplace(S.Signature, ' ', '', [rfReplaceAll]);
+        if Found and not SameText(Norm, Sig) then Exit(nil);
+        if not Found then
+        begin
+          Found:= True;
+          Sig  := Norm;
+          var Kids:= X.FindAllChildSymbols(S.Id);
+          TArray.Sort<TSymbol>(Kids, TComparer<TSymbol>.Construct(
+            function(const L, R: TSymbol): Integer
+            begin
+              Result:= if L.Id < R.Id then -1 else if L.Id > R.Id then 1 else 0;
+            end));
+          var Idx:= 0;
+          for var K in Kids do
+            if K.Kind = skParam then
+            begin
+              if IsClassRefTypeName(K.Signature, Cache) then
+              begin
+                var P: TLibParam;
+                P.QName:= K.QualifiedName;
+                P.Index:= Idx;
+                Result := Result + [P];
+              end;
+              Inc(Idx);
+            end;
+        end;
+      end;
+  end;
+
+begin
+  if Length(FExtraStores) = 0 then Exit;
+  Cache   := TDictionary<string, Boolean>.Create;
+  ByTarget:= TDictionary<string, TArray<TLibParam>>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT r.id, r.file_id, r.start_line, r.start_col, r.name_text, r.external_target FROM refs r ' +
+                   'WHERE r.kind = ''call'' AND r.symbol_id IS NULL AND r.external_target IS NOT NULL ' +
+                   'AND NOT EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id) ORDER BY r.id';
+    Q.Open;
+    FldRef := Q.FieldByName('id');
+    FldFile:= Q.FieldByName('file_id');
+    FldLine:= Q.FieldByName('start_line');
+    FldCol := Q.FieldByName('start_col');
+    FldName:= Q.FieldByName('name_text');
+    FldTgt := Q.FieldByName('external_target');
+    while not Q.Eof do
+    begin
+      var Tgt:= FldTgt.AsString;
+      if not ByTarget.TryGetValue(LowerCase(Tgt), Params) then
+      begin
+        Params:= ParamsOf(Tgt);
+        ByTarget.Add(LowerCase(Tgt), Params);
+      end;
+      if Length(Params) > 0 then
+      begin
+        var FileId:= FldFile.AsLargeInt;
+        var Lines := LinesOf(FileId);
+        if FStaleFiles.ContainsKey(FileId) then
+          Inc(FCounters.Stale)
+        else if not LexCallArguments(Lines, FldLine.AsInteger, FldCol.AsInteger + Length(FldName.AsString), Texts) then
+          Inc(FCounters.Unread)
+        else
+          for var P in Params do
+          begin
+            if P.Index >= Length(Texts) then Continue; // a defaulted argument left out
+            var ArgText:= Texts[P.Index];
+            var ClsId: Int64:= 0;
+            var ClsQName: string:= '';
+            if IsBareName(ArgText) then
+            begin
+              ClsId:= ClassByName(LastSegment(ArgText), FileId, Conf);
+              if ClsId = 0 then ClsQName:= LibraryClassByName(LastSegment(ArgText), FileId, FldLine.AsInteger, Conf); // dl:ok query-in-loop@fa42 -- REVIEWED 2026-12-13 EXT169-PIN: miss path only (no project class of the name), one indexed unit_uses read per such argument
+            end;
+            if (ClsId = 0) and (ClsQName = '') then
+            begin
+              Inc(FCounters.Indirect);
+              Continue;
+            end;
+            A           := Default(TClassRefArg);
+            A.RefId     := FldRef.AsLargeInt;
+            A.ArgIndex  := P.Index;
+            A.ClassId   := ClsId;
+            A.ClassQName:= ClsQName;
+            A.ParamQName:= P.QName;
+            A.Confidence:= Conf;
+            FArgs.Add(A);
+            Inc(FCounters.ClassRefArgs);
+          end;
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+    ByTarget.Free;
+    Cache.Free;
+  end;
+end;
+
 procedure TDispatchResolver.Run;
 begin
   FCounters:= Default(TDispatchCounters);
@@ -1322,6 +1529,7 @@ begin
   ResolveOverrides;
   ResolveImplements;
   ResolveClassRefArgs;
+  ResolveLibraryCalleeClassRefArgs;
 end;
 
 end.

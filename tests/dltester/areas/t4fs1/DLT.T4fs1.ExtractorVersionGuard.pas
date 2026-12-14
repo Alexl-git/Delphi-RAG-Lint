@@ -48,11 +48,13 @@ const
     '(''''''(?=[ \t]*\r?\n)[\s\S]*?\r?\n[ \t]*''''''|''[^''\r\n]*'')' +
     '|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))' +
     '|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)';
-  EmitRoutines: array[0..25] of string = ('UpsertSymbol', 'UpsertReference', 'UpsertDiBinding', 'UpsertStringLiteral', 'UpsertChunk', 'UpsertSymbolDoc', 'PutSymbolFacts',
+  { 1.69 EXT169-PIN: + PutInactiveIncludes / PairIncludeImplHalf / GetIncludeHostUnit (STORE2), as the runner lists them }
+  EmitRoutines: array[0..28] of string = ('UpsertSymbol', 'UpsertReference', 'UpsertDiBinding', 'UpsertStringLiteral', 'UpsertChunk', 'UpsertSymbolDoc', 'PutSymbolFacts',
     'PutEffectFacts', 'InsertCompilerFinding', 'UpsertUnitUse', 'WriteMemberAccess', 'PutDataFlows', 'PutFileFacts', 'PutProjectSettings', 'PutDfmNav', 'PutExtFacts',
-    'PutIncVariants', 'PutCondFacts', 'ExtFactsSql', 'ExtUpsertSql', 'SymbolFingerprintFields', 'FieldsDigest', 'LoadSymbolClaims', 'FinishSymbolClaims', 'PrepareStatements',
+    'PutIncVariants', 'PutCondFacts', 'PutInactiveIncludes', 'PairIncludeImplHalf', 'GetIncludeHostUnit', 'ExtFactsSql', 'ExtUpsertSql', 'SymbolFingerprintFields', 'FieldsDigest', 'LoadSymbolClaims', 'FinishSymbolClaims', 'PrepareStatements',
     'Migrate');
-  NotEmit: array[0..3] of string = ('UpsertCallEdge', 'WriteExternalStores', 'WriteRefHostBindings', 'PutProjectCopies');
+  { 1.69 EXT169-PIN: + WriteClassRefArgs (classref_args, written only by ResolveDispatch: resolver surface) }
+  NotEmit: array[0..4] of string = ('UpsertCallEdge', 'WriteExternalStores', 'WriteRefHostBindings', 'PutProjectCopies', 'WriteClassRefArgs');
   ReconcileRel = 'src\index\DRagLint.Index.Reconcile.pas';
   ModeCount = 5;
 

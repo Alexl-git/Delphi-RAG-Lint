@@ -34,6 +34,8 @@ src/storage/DRagLint.Storage.SQLite.pas::ResolveAttributeRefs
 src/storage/DRagLint.Storage.SQLite.pas::ResolveCallTargets
 src/storage/DRagLint.Storage.SQLite.pas::ResetResolveScope
 src/storage/DRagLint.Storage.SQLite.pas::ResolveDispatch
+# 1.69 EXT169-PIN: classref_args writer (class_qname / param_qname since CLASSREF-LIB), called only by ResolveDispatch.
+src/storage/DRagLint.Storage.SQLite.pas::WriteClassRefArgs
 # 1.44 (lane facts). F2: refs.enclosing_symbol_id of a ref in an initialization /
 # finalization section, before the call stream reads it. F1: ref_types.
 src/storage/DRagLint.Storage.SQLite.pas::ResolveSectionEnclosing
