@@ -23456,7 +23456,11 @@ begin
     MarkerUnion.Free;
   end;
   { 1.52 BUDGET (D9): the rules the per-rule time budget skipped, once per run (each file also got a rule-skipped-budget note) }
-  if RuleBudgetSummaryLine <> '' then EmitNoteLine(AArgs, 'lint-all: ' + RuleBudgetSummaryLine);
+  { v169 DFMFLAKY: a machine-readable run gets the line on stderr -- with --rule the per-file note is narrowed
+    away too, and a budget skip then dropped findings without a trace (M2022: 568 or 756 on one index) }
+  if RuleBudgetSummaryLine <> '' then
+    if IsMachineReadableOutput(AArgs) then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine)
+    else EmitNoteLine(AArgs, 'lint-all: ' + RuleBudgetSummaryLine);
   { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
   if RepairSurv <> nil then
   begin

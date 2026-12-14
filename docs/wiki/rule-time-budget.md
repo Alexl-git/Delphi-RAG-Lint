@@ -15,6 +15,9 @@ file, and the file gets one `rule-skipped-budget` note that names it.
 | `--no-budget` on `lint` / `lint-all` | budget off for this run (release measurements) |
 | environment `DRAGLINT_NO_BUDGET=1` | budget off for the process (same as `--no-budget`) |
 
+The budget grows with the file (1.64): one more base budget per 256 KB, at most 8x. Since 1.69
+(DFMFLAKY) the size is the unit PLUS its form file, because the form rules run under the same budget.
+
 The budget is wall time, measured in the frame: each `Wants(<rule>)` a lane makes before it
 computes a rule starts that rule's time slice, and the slice ends at the next rule or when
 the lane hands control back. Time a lane spends before it asks for any rule is charged to
@@ -38,6 +41,9 @@ lint config (0 = off) or run with --no-budget to get its findings
 ```
 rule budget: 3 skip(s) on 2 file(s): dictionary-get-without-check (1 file), writeln-in-gui-app (2 files)
 ```
+
+With `--json` (or another machine-readable format) the same line goes to stderr (1.69), so a
+narrowed `--rule <id> --json` run no longer drops a skipped rule's findings without a trace.
 
 `rule-skipped-budget` is category `other`, severity `info`, ON. Disable it like any rule
 (`"disabled": ["rule-skipped-budget"]`) to hide the notes; the skips still happen.

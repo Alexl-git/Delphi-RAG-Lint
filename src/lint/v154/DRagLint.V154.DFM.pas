@@ -369,17 +369,25 @@ end;
   G-34 dfm-default-component-name
   --------------------------------------------------------------------------- }
 
+{ v169 DFMFLAKY: the unit is read once (TCodeUseIndex), not once per component -- per-name reads cost ~8 s on
+  M2022 VARINSP and the per-rule time budget then dropped the rule there on some runs only. }
 procedure CheckDefaultNames(var ARun: TFormRun);
 begin
   if ARun.Src = '' then Exit;
-  for var I:= 1 to ARun.Model.All.Count - 1 do
-  begin
-    var K: TDfmObj:= ARun.Model.All[I];
-    if not HasDefaultName(K) then Continue;
-    if CountCodeUses(ARun.Src, K.ObjName) = 0 then Continue;
-    ARun.Add(RULE_DEFAULT_NAME, SEV_HINT, K.Line, 1,
-      Format('%s: %s keeps the name the designer gave it and the unit refers to it -- rename it to what it is for.',
-        [K.ObjName, K.ClsName]));
+  var CodeUses: TCodeUseIndex:= nil;
+  try
+    for var I:= 1 to ARun.Model.All.Count - 1 do
+    begin
+      var K: TDfmObj:= ARun.Model.All[I];
+      if not HasDefaultName(K) then Continue;
+      if CodeUses = nil then CodeUses:= TCodeUseIndex.Create(ARun.Src);
+      if CodeUses.Count(K.ObjName) = 0 then Continue;
+      ARun.Add(RULE_DEFAULT_NAME, SEV_HINT, K.Line, 1,
+        Format('%s: %s keeps the name the designer gave it and the unit refers to it -- rename it to what it is for.',
+          [K.ObjName, K.ClsName]));
+    end;
+  finally
+    CodeUses.Free;
   end;
 end;
 
