@@ -49,6 +49,7 @@ type
     FAccLen  : Integer;
     FLastError: string;
     FOnServerRequest: TFunc<string, TJSONValue, string>;
+    FOnNotification: TProc<string, TJSONValue>;
     /// <param name="pTag"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -288,6 +289,11 @@ type
     /// <summary>Answer for a server-to-client request: (method, params) -> result JSON text.
     /// nil = reply null.</summary>
     property OnServerRequest: TFunc<string, TJSONValue, string> read FOnServerRequest write FOnServerRequest;
+    /// <summary>1.69 LSPV-SPIKE: sees every server notification consumed while waiting (method, params) --
+    /// textDocument/publishDiagnostics above all. nil = notifications are dropped, as before.</summary>
+    /// <remarks>params is nil when the notification has none, and it is freed when the handler returns: copy
+    /// (Clone) what must outlive the call.</remarks>
+    property OnNotification: TProc<string, TJSONValue> read FOnNotification write FOnNotification;
   end;
 
 implementation
@@ -545,7 +551,8 @@ begin
     IdVal:= Obj.GetValue('id');
     if Obj.GetValue('method') <> nil then
     begin
-      if IdVal <> nil then ReplyToServer(Obj);   { a server request; a notification is dropped }
+      if IdVal <> nil then ReplyToServer(Obj)   { a server request }
+      else if Assigned(FOnNotification) then FOnNotification(Obj.GetValue<string>('method'), Obj.GetValue('params'));
       Exit;
     end;
     if (IdVal = nil) or (IdVal is not TJSONNumber) or (TJSONNumber(IdVal).AsInt <> pAwaitId) then Exit;
