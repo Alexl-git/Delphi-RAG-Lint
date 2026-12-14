@@ -158,3 +158,12 @@ autotest__run_v168_EXT_PROCVAR	P3 Assigned(FOnPing) read stays a read with no ca
 autotest__run_v168_EXT_PROCVAR	P4 call_edges stay routine-targeted (no edge to a variable / field / param)	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
 autotest__run_v168_EXT_PROCVAR	P5 indirect_edges already link vF(1) (line 47) -> PvUnit.Twice (method-pointer)	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
 autotest__run_v168_EXT_PROCVAR	<*>: call ref bound to <*>	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	P1 clean run exits 0	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	P2 clean run stores all four units	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X1 no FATAL (the run is not killed by a rollback / commit on a dead transaction)	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X2 no "no transaction is active" / "no such savepoint" replaces the error	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X3 the ORIGINAL error is reported for C.pas	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X4 the files of the lost batch are named as failed (A.pas, B.pas: 2)	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X5 the walk goes on after the loss: D.pas stored, A/B/C not	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X6 the run fails (non-zero exit: failed files)	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
+autotest__run_v168_EXT168_STORE_notx	X7 a re-run without the hook re-parses the lost files: exit 0, all four stored	TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck	exe	check-for-check
