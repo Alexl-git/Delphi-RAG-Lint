@@ -58,7 +58,7 @@ begin
     FRec.Add('S0 the fixture indexes', Ix = 0, 'exit ' + IntToStr(Ix));
     var None: string:= Err(Fx, Db, []);
     FRec.Add('W1 no library named anywhere: one warning line', TRegEx.Matches(None, Warn).Count = 1, None);
-    FRec.Add('W2 the line says what is lost and what to do', None.Contains('are dropped') and None.Contains('--library-db'), None);
+    FRec.Add('W2 the line says what is lost and what to do', None.Contains('stays unknown') and None.Contains('--library-db'), None);  // v169 TAILS-CODE: was 'are dropped' -- untrue, dataset-open-without-close still fires
     FRec.Add('C1 control: --library-db none says nothing', not Err(Fx, Db, ['--library-db', 'none']).Contains(Warn));
     FRec.Add('C2 control: a named library says nothing', not Err(Fx, Db, ['--library-db', Db]).Contains(Warn));
     FRec.Add('C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)', Err(Fx, Db, ['--quiet']).Contains(Warn));

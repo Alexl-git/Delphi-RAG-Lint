@@ -7912,7 +7912,7 @@
         }
       ],
       "audience": "both",
-      "pitfalls": ["A second --db is the library slot, not another project: to judge a dl:ok on a dl:shared unit use --shared-db.", "`--library-db <lib>` names the library slot too and wins over a second --db and the manifest; a missing file refuses (exit 2), `none` means no library. Without a library, a type whose ancestry lives there stays unknown and the type-aware rules stay silent on it.", "lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "A vendored folder INSIDE the project folder is linted as your own code until `excludeRoots` names it in `<project>\\_D-RAG\\drag-lint-project.json`."],
+      "pitfalls": ["A second --db is the library slot, not another project: to judge a dl:ok on a dl:shared unit use --shared-db.", "`--library-db <lib>` names the library slot too and wins over a second --db and the manifest; a missing file refuses (exit 2), `none` means no library. Without a library, a type whose ancestry lives there stays unknown: rules that need a known type stay silent on it, but a rule that stands down only on a KNOWN non-matching type keeps firing -- dataset-open-without-close reports `X.Open` on such a receiver. lint-all says so in one stderr line (`no platform library for this run`) unless --library-db is given.", "lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "A vendored folder INSIDE the project folder is linted as your own code until `excludeRoots` names it in `<project>\\_D-RAG\\drag-lint-project.json`."],
       "questions": [
         {
           "ask": "How healthy is my whole project against every lint rule?",
@@ -7932,10 +7932,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-14",
         "by": "ENGINE",
-        "build": "1.58.0-alpha",
-        "surfaceHash": "98188a700f752c24705a0180a2d1e352ba17d5749c094eff8b84bfedcea6e967"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "1e5015a16a389f851b854286f48a585f71ec371a72a484298ccc00b70dca7af7"
       }
     },
     {
