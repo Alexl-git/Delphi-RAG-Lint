@@ -1,0 +1,8 @@
+index built	static+runtime	1	
+instrument: routines read back (3)	static+runtime	1	
+P1 Fail1 (interface header noreturn): directives noreturn	static+runtime	1	
+P2 Fail1: symbol_extras.noreturn = 1	static+runtime	1	
+P3 Run is not noreturn	static+runtime	1	
+P4 Fail2 forward + body = ONE symbol row (decl line 10, impl line 25)	static+runtime	1	
+X1 Fail2 (noreturn only on the body header): directives noreturn	static+runtime	1	
+X2 Fail2: symbol_extras.noreturn = 1	static+runtime	1	

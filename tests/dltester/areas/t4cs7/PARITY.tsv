@@ -94,3 +94,11 @@ autotest__run_v168_EXT_GH28DPK	X<*> { 1 } else { 2 }) Pk.dpk contains <*> -> uni
 autotest__run_v168_EXT_GH28DPK	X3 Pk.dpk has exactly 2 unit_uses rows	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
 autotest__run_v168_EXT_GH28DPK	X1 Pk.dpk contains A -> unit_uses section package, target A.pas	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
 autotest__run_v168_EXT_GH28DPK	X2 Pk.dpk contains B -> unit_uses section package, target B.pas	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	index built	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	instrument: routines read back (3)	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	P1 Fail1 (interface header noreturn): directives noreturn	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	P2 Fail1: symbol_extras.noreturn = 1	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	P3 Run is not noreturn	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	P4 Fail2 forward + body = ONE symbol row (decl line 10, impl line 25)	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	X1 Fail2 (noreturn only on the body header): directives noreturn	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_NORETFWD	X2 Fail2: symbol_extras.noreturn = 1	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
