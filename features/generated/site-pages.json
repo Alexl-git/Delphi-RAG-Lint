@@ -420,7 +420,7 @@
     "version": "1.68.3-alpha"
   },
   "features/export-graph-dot.md": {
-    "hash": "9217ce0e9810492927c5127e068583e3f4651fc5564c39607162764dc69b2a5a",
+    "hash": "100208f5f553531c447619814c94a591b9ef1d00a6162c838ef738c727467161",
     "version": "1.68.3-alpha"
   },
   "features/export-to-obsidian.md": {
@@ -512,7 +512,7 @@
     "version": "1.66.0-alpha"
   },
   "features/form-no-ui-path.md": {
-    "hash": "257d51e9cdaf85c72e76d79846b73620726798280660dba8636f77e81d5ce1b9",
+    "hash": "a7af4021c5d77cbf833f305edfa713a2143c46b050fb74ee0d854ac54356fe4c",
     "version": "1.68.3-alpha"
   },
   "features/format-whole-project-with-yadf.md": {
@@ -536,7 +536,7 @@
     "version": "1.64.0-alpha"
   },
   "features/generate-test-helper-csv.md": {
-    "hash": "cd41fa2f68400f72a307576c74365f055895b1889f2321d4dd0085b4d9ab1d71",
+    "hash": "727b916ef0d8fbc34575a3901d37fd74aa8d5bbbed6d94a11ea7c87808ff76a1",
     "version": "1.68.3-alpha"
   },
   "features/ghost-check.md": {
@@ -1352,8 +1352,8 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-per-rule-budget.md": {
-    "hash": "62bdcfdf63f576cbda0355ecf4c8cf873ed554e65c91f8f42019fe97644cc73f",
-    "version": "1.66.0-alpha"
+    "hash": "8a7e06794b7471e3051453745960f6fab6448ae99d1545138691861b06c34d94",
+    "version": "1.68.3-alpha"
   },
   "features/v152-proj2.md": {
     "hash": "04add3c56ca321f47948274f4b8bf764cb7675dc183f94c26010a4380f808b44",

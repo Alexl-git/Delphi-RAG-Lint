@@ -1017,7 +1017,7 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
 ### graph
 
-Uses graph to export the indexed call/reference graph in DOT format, whole or rooted at a name substring; json and html add the text nodes of the Markdown, SQL scripts, .ini / .json configs and PDFs beside the project file, linked to units by name, config key or SQL table.
+Uses graph to export the call/reference graph as DOT, whole or rooted at a name; json / html add Markdown, SQL, .ini / .json and PDF text nodes linked to units.
 
 ```text
 drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]
