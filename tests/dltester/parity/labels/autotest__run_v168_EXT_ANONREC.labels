@@ -1,0 +1,12 @@
+index built	static+runtime	1	
+instrument: symbols read back (>= 7)	static+runtime	1	
+P1 named record field: uAnon.TNamed.NI, parent uAnon.TNamed	static+runtime	1	
+P2 GNamed.NI member access bound to uAnon.TNamed.NI	static+runtime	1	
+P3 GVar itself is a unit var uAnon.GVar	static+runtime	1	
+X1 anonymous-record field GI: qualified uAnon.GVar.GI, parent uAnon.GVar	static+runtime	1	
+X2 anonymous-record field GS: qualified uAnon.GVar.GS, parent uAnon.GVar	static+runtime	1	
+X3 no unit-level orphan field uAnon.GI / uAnon.GS	static+runtime	1	
+X4 GVar.GI member access bound to uAnon.GVar.GI	static+runtime	1	
+P4 plain class field uAnonFld.THolder.FPlain, parent uAnonFld.THolder	static+runtime	1	
+X5 anonymous-record class field member DA: qualified uAnonFld.THolder.FData.DA, parent uAnonFld.THolder.FData	static+runtime	1	
+X6 no class-level orphan uAnonFld.THolder.DA / DB	static+runtime	1	

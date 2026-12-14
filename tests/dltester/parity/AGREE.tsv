@@ -5,3 +5,4 @@ autotest__run_v166_SBOM_VEX	3221b2697	PASS	PASS	exe
 autotest__run_v167_ORM167_O2_lint	3221b2697	PASS	PASS	exe
 autotest__run_v167_STORE_CASE	3221b2697	PASS	PASS	exe
 autotest__run_v168_EXT_ANONREC_RES	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_ANONREC	3221b2697	PASS	PASS	exe
