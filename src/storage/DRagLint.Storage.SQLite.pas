@@ -13371,7 +13371,7 @@ begin
   FBatchFiles:= 0;
   FBatchStamp:= TStopwatch.GetTimeStamp;
   { 1.68 EXT168-STORE: the file whose commit finds the transaction already ended by SQLite
-    (run_v168_EXT168_STORE_notx.ps1); '' in every real run. }
+    (DLTester twin DLT.T4cs7.Ext168StoreNotx); '' in every real run. }
   FTestLoseTxFile:= GetEnvironmentVariable('DRAGLINT_STORE_TEST_LOSE_TX_FILE');
 end; // procedure
 

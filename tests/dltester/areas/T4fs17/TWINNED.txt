@@ -1,0 +1,21 @@
+run_is_type_use_guard.ps1	TWINNED
+run_object_leak_self_linked.ps1	TWINNED
+run_markdown_text_nodes.ps1	TWINNED
+run_v152_UNCONN.ps1	TWINNED
+run_v152_BK-OWNGATED.ps1	TWINNED
+run_proptree.ps1	TWINNED
+run_proptree_polymorphic	TWINNED
+run_v151_GR11_grammar_shapes	TWINNED
+run_v152_INT_menutree_cmd152	TWINNED
+run_grammar_shape_audit	TWINNED
+run_v1512_chartzoom	TWINNED
+run_grammar_shape_audit_149	TWINNED
+run_v152_DFMDUP_single_decl	TWINNED
+DTEST4F slice S17 helper h3 (2026-12-09): twins of node / VS Code blocked runners. Area T4fs17.
+run_large_magic_number_date_args.ps1	TWINNED	DLT.T4fs17.LargeMagicDateArgs
+run_proptree_visibility.ps1	TWINNED	DLT.T4fs17.ProptreeVisibility
+run_reverse_calltree.ps1	TWINNED	DLT.T4fs17.ReverseCalltree
+run_v156_CHB2.ps1	TWINNED	DLT.T4fs17.V156Chb2
+run_v156_FIX2B.ps1	TWINNED	DLT.T4fs17.V156Fix2b
+run_v152_VSTOAST.ps1	TWINNED	DLT.T4fs17.V152Vstoast
+run_usage_log_contract_guard.ps1	TWINNED	DLT.T4fs17.UsageLogContractGuard

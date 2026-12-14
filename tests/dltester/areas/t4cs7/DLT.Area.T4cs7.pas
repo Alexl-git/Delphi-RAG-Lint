@@ -20,7 +20,6 @@ uses
   DLT.T4cs7.ExtParse2,
   DLT.T4cs7.ExtProcvar,
   DLT.T4cs7.StoreCase,
-  DLT.T4cs7.V1511AstFixes,
   DLT.T4cs7.V166SbomVex,
   DLT.T4cs7.V167Orm167O2Lint;
 
