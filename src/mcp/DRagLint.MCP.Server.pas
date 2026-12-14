@@ -802,10 +802,10 @@ function ShortestPathText(const AStore: ISymbolStore; const AFrom, ATo: string; 
 begin
   var FromIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, AFrom);
   if Length(FromIds) = 0 then
-    raise Exception.CreateFmt('shortest_path: symbol not found: %s', [AFrom]);  // dl:ok raise-bare-exception -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
+    raise Exception.CreateFmt('shortest_path: symbol not found: %s', [AFrom]);  // dl:ok raise-bare-exception@1e82 -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
   var ToIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, ATo);
   if Length(ToIds) = 0 then
-    raise Exception.CreateFmt('shortest_path: symbol not found: %s', [ATo]);  // dl:ok raise-bare-exception -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
+    raise Exception.CreateFmt('shortest_path: symbol not found: %s', [ATo]);  // dl:ok raise-bare-exception@cfd9 -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
   var Path: TArray<Int64>:= FindShortestCallPath(AStore, FromIds, ToIds, AMaxDepth, ACallsOnly);
   var Obj: TJSONObject:= TJSONObject.Create;
   try

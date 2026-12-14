@@ -24,7 +24,8 @@
   "access": "cli-only",
   "verified": {
     "date": "2026-12-13",
-    "by": "alexanderl",
-    "build": "1.68.3-alpha"
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
   }
 }
