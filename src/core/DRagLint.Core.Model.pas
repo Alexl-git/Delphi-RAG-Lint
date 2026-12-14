@@ -1769,6 +1769,33 @@ type
     Active   : Boolean;
   end;
 
+  /// <summary>1.69 PP-INC: one branch of a conditional region INSIDE an include file, as one host
+  /// unit's preprocess evaluated it (the host's defines as they stood at the {$I}).</summary>
+  /// <remarks>
+  /// IncPath is the resolved include path; Entry the 0-based ordinal of that include directive
+  /// among the host run's include directives (one .inc entered twice keeps two answers). Region
+  /// is the branch exactly as TPpRegionRow describes it, its lines counted in the INCLUDE file,
+  /// its Region / Parent numbered per entry from 0. Written by ISymbolStore.PutIncludeRegions.
+  /// </remarks>
+  TPpIncRegionRow = record
+    IncPath: string      ;
+    Entry  : Integer     ;
+    Region : TPpRegionRow;
+  end;
+
+  /// <summary>1.69 PP-INC: one distinct answer for the conditional branches of an include file --
+  /// the branch rows and every host unit whose preprocess produced exactly those rows.</summary>
+  /// <remarks>
+  /// The store keeps one variant per (include, identical branch rows), not one per host: hosts
+  /// that enter the include under the same effective defines share it. Hosts are the host files'
+  /// stored paths, sorted; Regions the branch rows ordered by region, branch. Read by
+  /// ISymbolStore.GetIncludeRegionVariants.
+  /// </remarks>
+  TPpIncVariant = record
+    Hosts  : TArray<string>      ;
+    Regions: TArray<TPpRegionRow>;
+  end;
+
   /// <summary>150 PP (schema v24): one conditional-compilation DIRECTIVE of a
   /// file -- a $DEFINE / $UNDEF, an IFDEF / IFNDEF / IF / ELSEIF test or an
   /// $I / $INCLUDE -- as the directive lexer sees the file's own text, every

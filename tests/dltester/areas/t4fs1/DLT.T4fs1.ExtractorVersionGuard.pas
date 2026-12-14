@@ -48,10 +48,10 @@ const
     '(''''''(?=[ \t]*\r?\n)[\s\S]*?\r?\n[ \t]*''''''|''[^''\r\n]*'')' +
     '|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))' +
     '|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)';
-  { 1.69 EXT169-PIN: + PutInactiveIncludes / PairIncludeImplHalf / GetIncludeHostUnit (STORE2), as the runner lists them }
-  EmitRoutines: array[0..28] of string = ('UpsertSymbol', 'UpsertReference', 'UpsertDiBinding', 'UpsertStringLiteral', 'UpsertChunk', 'UpsertSymbolDoc', 'PutSymbolFacts',
+  { 1.69 EXT169-PIN: + PutInactiveIncludes / PairIncludeImplHalf / GetIncludeHostUnit (STORE2), as the runner lists them; 1.69 PP-INC: + PutIncludeRegions / IncRegionSig }
+  EmitRoutines: array[0..30] of string = ('UpsertSymbol', 'UpsertReference', 'UpsertDiBinding', 'UpsertStringLiteral', 'UpsertChunk', 'UpsertSymbolDoc', 'PutSymbolFacts',
     'PutEffectFacts', 'InsertCompilerFinding', 'UpsertUnitUse', 'WriteMemberAccess', 'PutDataFlows', 'PutFileFacts', 'PutProjectSettings', 'PutDfmNav', 'PutExtFacts',
-    'PutIncVariants', 'PutCondFacts', 'PutInactiveIncludes', 'PairIncludeImplHalf', 'GetIncludeHostUnit', 'ExtFactsSql', 'ExtUpsertSql', 'SymbolFingerprintFields', 'FieldsDigest', 'LoadSymbolClaims', 'FinishSymbolClaims', 'PrepareStatements',
+    'PutIncVariants', 'PutCondFacts', 'PutInactiveIncludes', 'PutIncludeRegions', 'IncRegionSig', 'PairIncludeImplHalf', 'GetIncludeHostUnit', 'ExtFactsSql', 'ExtUpsertSql', 'SymbolFingerprintFields', 'FieldsDigest', 'LoadSymbolClaims', 'FinishSymbolClaims', 'PrepareStatements',
     'Migrate');
   { 1.69 EXT169-PIN: + WriteClassRefArgs (classref_args, written only by ResolveDispatch: resolver surface) }
   NotEmit: array[0..4] of string = ('UpsertCallEdge', 'WriteExternalStores', 'WriteRefHostBindings', 'PutProjectCopies', 'WriteClassRefArgs');

@@ -898,6 +898,47 @@ const
     '  PRIMARY KEY (file_id, ordinal)) WITHOUT ROWID',
     'CREATE INDEX IF NOT EXISTS idx_file_includes_inactive_path ON file_includes_inactive(inc_path COLLATE NOCASE)');
 
+  /// <summary>1.69 PP-INC: the conditional branches INSIDE include files, as each host unit's
+  /// preprocess evaluated them. pp_inc_variants holds one row per (include path, distinct branch
+  /// answer) -- sig is a digest of the branch rows; pp_inc_regions the branch rows of a variant
+  /// (the pp_regions columns, lines counted in the include); pp_inc_hosts links a host file and its
+  /// include entry (0-based ordinal of the {$I} among the host run's include directives) to the
+  /// variant it produced.</summary>
+  /// <remarks>Bounded on purpose (STORE measured ~336k rows for one pp_regions row set per host vs
+  /// 80k pp_regions): only includes WITH conditionals produce rows, and hosts compiled under the same
+  /// effective defines share one variant, so the cost is one link row per (host, entry) plus the
+  /// distinct answers. Its own tables, not pp_regions rows: every pp_regions reader (lint
+  /// InitSections, CyclePlan, SharedFacts, ProjectNotes) means "the branches of THIS file". Written by
+  /// ISymbolStore.PutIncludeRegions (host file tx; the host's links are replaced every parse and a
+  /// variant left without a host is deleted then); a host deleted through files keeps no links (ON
+  /// DELETE CASCADE) -- its last variant then stays as an unlinked row no reader returns until the
+  /// next write of that include. ADDITIVE and probed (HasIncludeRegions); SCHEMA_VERSION moves once,
+  /// in the EXT169-PIN bump commit.</remarks>
+  SCHEMA_DDL_V169_PP_INC: array[0..3] of string = (
+    'CREATE TABLE IF NOT EXISTS pp_inc_variants (' +
+    '  id       INTEGER PRIMARY KEY,' +
+    '  inc_path TEXT    NOT NULL COLLATE NOCASE,' +
+    '  sig      TEXT    NOT NULL,' +
+    '  UNIQUE (inc_path, sig))',
+    'CREATE TABLE IF NOT EXISTS pp_inc_regions (' +
+    '  variant_id INTEGER NOT NULL REFERENCES pp_inc_variants(id) ON DELETE CASCADE,' +
+    '  region     INTEGER NOT NULL,' +
+    '  branch     INTEGER NOT NULL,' +
+    '  parent     INTEGER NOT NULL,' +
+    '  nesting    INTEGER NOT NULL,' +
+    '  directive  TEXT    NOT NULL,' +
+    '  condition  TEXT    NOT NULL,' +
+    '  start_line INTEGER NOT NULL,' +
+    '  end_line   INTEGER NOT NULL,' +
+    '  active     INTEGER NOT NULL,' +
+    '  PRIMARY KEY (variant_id, region, branch)) WITHOUT ROWID',
+    'CREATE TABLE IF NOT EXISTS pp_inc_hosts (' +
+    '  file_id    INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  entry      INTEGER NOT NULL,' +
+    '  variant_id INTEGER NOT NULL REFERENCES pp_inc_variants(id) ON DELETE CASCADE,' +
+    '  PRIMARY KEY (file_id, entry)) WITHOUT ROWID',
+    'CREATE INDEX IF NOT EXISTS idx_pp_inc_hosts_variant ON pp_inc_hosts(variant_id)');
+
   /// <summary>1.69 EXT169-STORE2 (contract row CLASSREF-LIB): the classref_args columns. class_qname /
   /// param_qname name the class passed and the callee's `class of` parameter, so one that lives in a
   /// LIBRARY store (no symbols row here) is stored by name with a NULL id; every row

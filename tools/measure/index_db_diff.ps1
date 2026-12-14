@@ -298,7 +298,8 @@ $OptionalCols = @{ 'data_flows' = @('x.val_class'); 'symbol_facts' = @('x.must_w
 $FileGeneric = @('file_includes', 'dfm_nav_nodes', 'dfm_nav_props', 'dfm_properties', 'pp_regions', 'pp_directives',
                  'project_settings', 'call_arg_counts',   # 1.63 X6-5
                  'file_conditionals', 'file_build',
-                 'file_includes_inactive')   # 1.69 COND-SEL-INACT
+                 'file_includes_inactive',   # 1.69 COND-SEL-INACT
+                 'pp_inc_hosts')   # 1.69 PP-INC (per-host links; pp_inc_variants / pp_inc_regions are shared, reached through them)
 # Tables that hold no per-file rows on the corpora this is used for; compared generically (every
 # column except ids and *_at) so a non-empty one is not skipped.
 $Generic = @('fb_columns', 'fb_datasets', 'fb_enum_values', 'fb_field_info', 'fb_relations', 'orm_links',

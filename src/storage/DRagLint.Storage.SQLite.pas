@@ -267,6 +267,7 @@ type
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
       FHasFormFileId         : Integer      ; { 1.69 EXT169-STORE2 FWREC-3: -1 unprobed, 0 absent, 1 present -- see HasFormFileId }
       FHasInactiveIncludes   : Integer      ; { 1.69 EXT169-STORE2 COND-SEL-INACT: -1 unprobed, 0 absent, 1 present -- see HasInactiveIncludes }
+      FHasIncludeRegions     : Integer      ; { 1.69 PP-INC: -1 unprobed, 0 absent, 1 present -- see HasIncludeRegions }
       FProjectScoped         : Boolean      ; { 1.69 EXT169-STORE2 FWREC-2: see ProjectScoped }
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
@@ -4162,6 +4163,10 @@ type
       /// once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: PutInactiveIncludes then writes nothing.</returns>
       function HasInactiveIncludes: Boolean;
+      /// <summary>1.69 PP-INC: True when pp_inc_hosts / pp_inc_variants / pp_inc_regions exist; probed
+      /// once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.69 writer has opened: PutIncludeRegions then writes nothing.</returns>
+      function HasIncludeRegions: Boolean;
       /// <summary>1.69 EXT169-STORE2 (FWREC-3): rewrites files.form_file_id for the whole table --
       /// every .pas row to the files row of its form file (same directory and base name, the .dfm
       /// first, else the .fmx), every other row to NULL.</summary>
@@ -4880,6 +4885,14 @@ type
       /// <param name="AToken">The open file transaction of the host.</param>
       /// <param name="APaths">The host's inactive (scanned-only) include paths, first-seen order.</param>
       procedure PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
+      /// <summary>1.69 PP-INC: implements ISymbolStore.PutIncludeRegions.</summary>
+      /// <param name="AToken">The open file transaction of the host.</param>
+      /// <param name="ARows">The host's include branch rows, grouped by Entry.</param>
+      procedure PutIncludeRegions(const AToken: TFileTxToken; const ARows: TArray<TPpIncRegionRow>);
+      /// <summary>1.69 PP-INC: implements ISymbolStore.GetIncludeRegionVariants.</summary>
+      /// <param name="AIncPath">The include file's path.</param>
+      /// <returns>The distinct stored answers for the include, each with its hosts.</returns>
+      function GetIncludeRegionVariants(const AIncPath: string): TArray<TPpIncVariant>;
       /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileConditionals.</summary>
       /// <param name="AFileId">files.id of the file.</param>
       /// <returns>The header rows ordered by symbol; empty when none or not recorded.</returns>
@@ -7144,6 +7157,7 @@ uses
   , System.IOUtils
   , System.Math
   , System.Diagnostics        { v0.86: resolve-pass progress timing -- see ResolveLog }
+  , System.Hash               { 1.69 PP-INC: THashSHA1 -- the pp_inc_variants digest }
   , FireDAC.Phys.SQLiteWrapper { 1.68 EXT168-STORE: TSQLiteDatabase.InTransaction = sqlite3_get_autocommit (no-tx masking) }
   , DRagLint.Storage.Schema  // dl:unit DRagLint.Storage.Schema accepted -- the DDL constants exist only for this store: Migrate is their one reader, so they travel together
   , DRagLint.Storage.FileMembership { HeaderSaysWal: the read-only Connect names the journal mode the file already has }
@@ -7301,6 +7315,7 @@ begin
   FHasDfmPasSymbol    := -1;
   FHasFormFileId      := -1;
   FHasInactiveIncludes:= -1;
+  FHasIncludeRegions  := -1;
   FHasFileFramework   := -1;
   FHasClassRefQName   := -1;
   FHasProjectCopies   := -1;
@@ -9276,6 +9291,201 @@ begin
     Ins.Free;
   end;
 end;
+
+function TSQLiteSymbolStore.HasIncludeRegions: Boolean;
+begin
+  if FHasIncludeRegions < 0 then
+    FHasIncludeRegions:= if TableExists('pp_inc_hosts') and TableExists('pp_inc_variants') and TableExists('pp_inc_regions') then 1 else 0;
+  Result:= FHasIncludeRegions = 1;
+end;
+
+{ 1.69 PP-INC: the digest of one include entry's branch rows -- equal rows give an equal digest, so
+  hosts compiled under the same effective defines share one pp_inc_variants row. }
+function IncRegionSig(const ARows: TList<TPpRegionRow>): string;
+var
+  SB: TStringBuilder;
+begin
+  SB:= TStringBuilder.Create;
+  try
+    for var R: TPpRegionRow in ARows do
+      SB.Append(R.Region).Append(',').Append(R.Branch).Append(',').Append(R.Parent).Append(',')
+        .Append(R.Nesting).Append(',').Append(R.Directive).Append(#1).Append(R.Condition).Append(#1)
+        .Append(R.StartLine).Append(',').Append(R.EndLine).Append(',').Append(Ord(R.Active)).Append(#10);
+    Result:= THashSHA1.GetHashString(SB.ToString);
+  finally
+    SB.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.PutIncludeRegions(const AToken: TFileTxToken; const ARows: TArray<TPpIncRegionRow>);
+var
+  Entries: TObjectDictionary<Integer, TList<TPpRegionRow>>;
+  Paths  : TDictionary<Integer, string>;
+  Order  : TList<Integer>;
+  OldIds : TList<Int64>;
+  Q, Ins : TFDQuery;
+begin
+  if not HasIncludeRegions then Exit;
+  Entries:= TObjectDictionary<Integer, TList<TPpRegionRow>>.Create([doOwnsValues]);
+  Paths  := TDictionary<Integer, string>.Create;
+  Order  := TList<Integer>.Create;
+  OldIds := TList<Int64>.Create;
+  Q      := TFDQuery.Create(nil);
+  Ins    := TFDQuery.Create(nil);
+  try
+    Q.Connection  := FConn;
+    Ins.Connection:= FConn;
+    { the variants this host linked before: the only candidates for the orphan sweep below }
+    Q.SQL.Text:= 'SELECT DISTINCT variant_id FROM pp_inc_hosts WHERE file_id = :fid';
+    Q.ParamByName('fid').AsLargeInt:= AToken.FileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      OldIds.Add(Q.Fields[0].AsLargeInt);
+      Q.Next;
+    end;
+    Q.Close;
+    FConn.ExecSQL('DELETE FROM pp_inc_hosts WHERE file_id = ?', [AToken.FileId]);
+    for var R: TPpIncRegionRow in ARows do
+    begin
+      var L: TList<TPpRegionRow>;
+      if not Entries.TryGetValue(R.Entry, L) then
+      begin
+        L:= TList<TPpRegionRow>.Create;
+        Entries.Add(R.Entry, L);
+        Paths.Add(R.Entry, NormalizeStoredPath(R.IncPath));
+        Order.Add(R.Entry);
+      end;
+      L.Add(R.Region);
+    end;
+    Ins.SQL.Text:= 'INSERT INTO pp_inc_regions(variant_id, region, branch, parent, nesting, directive, condition, ' +
+                   'start_line, end_line, active) VALUES (:v, :r, :b, :p, :n, :d, :c, :s, :e, :a)';
+    var PV: TFDParam:= Ins.ParamByName('v');
+    var PR: TFDParam:= Ins.ParamByName('r');
+    var PB: TFDParam:= Ins.ParamByName('b');
+    var PP: TFDParam:= Ins.ParamByName('p');
+    var PN: TFDParam:= Ins.ParamByName('n');
+    var PD: TFDParam:= Ins.ParamByName('d');
+    var PC: TFDParam:= Ins.ParamByName('c');
+    var PS: TFDParam:= Ins.ParamByName('s');
+    var PE: TFDParam:= Ins.ParamByName('e');
+    var PA: TFDParam:= Ins.ParamByName('a');
+    for var Entry: Integer in Order do
+    begin
+      var Rows: TList<TPpRegionRow>:= Entries[Entry];
+      var Sig : string:= IncRegionSig(Rows);
+      var IsNew: Boolean:= FConn.ExecSQL('INSERT OR IGNORE INTO pp_inc_variants(inc_path, sig) VALUES (?, ?)', [Paths[Entry], Sig]) > 0;  // dl:ok query-in-loop@ca20 -- one statement per include ENTRY of the host (a handful), inside the open file tx
+      var Vid: Int64:= FConn.ExecSQLScalar('SELECT id FROM pp_inc_variants WHERE inc_path = ? AND sig = ?', [Paths[Entry], Sig]);
+      if IsNew then
+        for var R: TPpRegionRow in Rows do
+        begin
+          PV.AsLargeInt := Vid;
+          PR.AsInteger  := R.Region;
+          PB.AsInteger  := R.Branch;
+          PP.AsInteger  := R.Parent;
+          PN.AsInteger  := R.Nesting;
+          PD.AsWideString:= R.Directive;
+          PC.AsWideString:= R.Condition;
+          PS.AsInteger  := R.StartLine;
+          PE.AsInteger  := R.EndLine;
+          PA.AsInteger  := Ord(R.Active);
+          Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per branch row of a NEW variant only, inside the open file tx (PutFileFacts pattern)
+        end;
+      FConn.ExecSQL('INSERT OR REPLACE INTO pp_inc_hosts(file_id, entry, variant_id) VALUES (?, ?, ?)', [AToken.FileId, Entry, Vid]);  // dl:ok query-in-loop@cffa -- one link row per include entry, inside the open file tx
+    end;
+    { a variant no host links any more goes (its pp_inc_regions rows cascade) }
+    for var Old: Int64 in OldIds do
+      FConn.ExecSQL('DELETE FROM pp_inc_variants WHERE id = ? AND NOT EXISTS (SELECT 1 FROM pp_inc_hosts WHERE variant_id = ?)', [Old, Old]);  // dl:ok query-in-loop@07b0 -- one sweep per variant this host linked before (a handful)
+  finally
+    Ins.Free;
+    Q.Free;
+    OldIds.Free;
+    Order.Free;
+    Paths.Free;
+    Entries.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetIncludeRegionVariants(const AIncPath: string): TArray<TPpIncVariant>;
+var
+  Q    : TFDQuery;
+  Ids  : TList<Int64>;
+  Hosts: TObjectDictionary<Int64, TList<string>>;
+  Res  : TList<TPpIncVariant>;
+begin
+  Result:= nil;
+  if not HasIncludeRegions then Exit;
+  Ids  := TList<Int64>.Create;
+  Hosts:= TObjectDictionary<Int64, TList<string>>.Create([doOwnsValues]);
+  Res  := TList<TPpIncVariant>.Create;
+  Q    := TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT DISTINCT v.id, f.path FROM pp_inc_variants v JOIN pp_inc_hosts h ON h.variant_id = v.id ' +
+                   'JOIN files f ON f.id = h.file_id WHERE v.inc_path = :p ORDER BY v.id, f.path';
+    Q.ParamByName('p').AsWideString:= NormalizeStoredPath(AIncPath);
+    Q.Open;
+    while not Q.Eof do
+    begin
+      var Id: Int64:= Q.Fields[0].AsLargeInt;
+      var L: TList<string>;
+      if not Hosts.TryGetValue(Id, L) then
+      begin
+        L:= TList<string>.Create;
+        Hosts.Add(Id, L);
+        Ids.Add(Id);
+      end;
+      L.Add(Q.Fields[1].AsString);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.SQL.Text:= 'SELECT region, branch, parent, nesting, directive, condition, start_line, end_line, active ' +
+                 'FROM pp_inc_regions WHERE variant_id = :v ORDER BY region, branch';
+    var PVid: TFDParam:= Q.ParamByName('v');
+    for var Id: Int64 in Ids do
+    begin
+      var V: TPpIncVariant:= Default(TPpIncVariant);
+      V.Hosts:= Hosts[Id].ToArray;
+      var Regs: TList<TPpRegionRow>:= TList<TPpRegionRow>.Create;
+      try
+        PVid.AsLargeInt:= Id;
+        Q.Open;  // dl:ok query-in-loop@225d -- one read per distinct variant of ONE include (a handful)
+        while not Q.Eof do
+        begin
+          var R: TPpRegionRow:= Default(TPpRegionRow);
+          R.Region   := Q.Fields[0].AsInteger;
+          R.Branch   := Q.Fields[1].AsInteger;
+          R.Parent   := Q.Fields[2].AsInteger;
+          R.Nesting  := Q.Fields[3].AsInteger;
+          R.Directive:= Q.Fields[4].AsString;
+          R.Condition:= Q.Fields[5].AsString;
+          R.StartLine:= Q.Fields[6].AsInteger;
+          R.EndLine  := Q.Fields[7].AsInteger;
+          R.Active   := Q.Fields[8].AsInteger <> 0;
+          Regs.Add(R);
+          Q.Next;
+        end;
+        Q.Close;
+        V.Regions:= Regs.ToArray;
+      finally
+        Regs.Free;
+      end;
+      Res.Add(V);
+    end;
+    Res.Sort(TComparer<TPpIncVariant>.Construct(
+      function(const A, B: TPpIncVariant): Integer
+      begin
+        Result:= CompareText(A.Hosts[0], B.Hosts[0]);
+      end));
+    Result:= Res.ToArray;
+  finally
+    Q.Free;
+    Res.Free;
+    Hosts.Free;
+    Ids.Free;
+  end;
+end;
+
 function TSQLiteSymbolStore.HasCondFacts: Boolean;
 begin
   if FHasCondFacts < 0 then FHasCondFacts:= if AllTablesExist(V167_COND_FACT_TABLES) then 1 else 0;
@@ -11553,7 +11763,10 @@ begin
   FHasFileFramework   := -1;
   { 1.69 EXT169-STORE2 (COND-SEL-INACT): file_includes_inactive, probed by HasInactiveIncludes. }
   for I:= Low(SCHEMA_DDL_V169_INACT_INC) to High(SCHEMA_DDL_V169_INACT_INC) do TryExec(SCHEMA_DDL_V169_INACT_INC[I]);
+  { 1.69 PP-INC: pp_inc_variants / pp_inc_regions / pp_inc_hosts, probed by HasIncludeRegions. }
+  for I:= Low(SCHEMA_DDL_V169_PP_INC) to High(SCHEMA_DDL_V169_PP_INC) do TryExec(SCHEMA_DDL_V169_PP_INC[I]);
   FHasInactiveIncludes:= -1;
+  FHasIncludeRegions  := -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);

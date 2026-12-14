@@ -476,6 +476,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [drag-lint](drag-lint) | View > Tool Windows > drag-lint |  |
 | [Editor right-click submenu](editor-context-menu) | Editor: drag-lint |  |
 | [Engine heartbeat: the IDE tells a busy engine from a stuck one](heartbeat) | procedure: `docs\wiki\heartbeat.md` |  |
+| [Engine isolation from user defaults (--no-user-defaults)](no-user-defaults) | `rules` |  |
 | [Exception facts in the editor](editor-exception-facts) | `lsp`; `lsp textDocument/hover`; `lsp textDocument/codeLens`; `lsp draglint/callerCounts`; `lsp workspace/executeCommand`; `mcp get_exception_facts` |  |
 | [Help line (DL page)](ide-help-line) | View > Tool Windows > drag-lint; drag-lint > Help > Help on a feature...; drag-lint > Help > All features (web) |  |
 | [IDE Menu Reference](IDE-Menu-Reference) | procedure: `docs\wiki\IDE-Menu-Reference.md`; drag-lint > Help > IDE Menu Reference |  |
@@ -484,7 +485,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [Installation](Installation) | `drag-lint.exe`; procedure: `docs\wiki\Installation.md` |  |
 | [Live routine metrics (Structure form)](Structure-Live-Metrics) | drag-lint > Show Structure; `metrics` |  |
 | [LSP full rule set on save](lsp-proxy-merge) | `lsp` |  |
-| [LSP protocol extensions](lsp-proxy-merge) | `lsp textDocument/documentSymbol`; `lsp textDocument/implementation`; `lsp textDocument/declaration`; `lsp textDocument/rename`; `lsp textDocument/codeLens`; `lsp textDocument/semanticTokens/full`; `lsp textDocument/inlayHint`; `lsp textDocument/prepareCallHierarchy`; `lsp callHierarchy/incomingCalls`; `lsp callHierarchy/outgoingCalls`; `lsp textDocument/prepareTypeHierarchy`; `lsp typeHierarchy/supertypes`; `lsp typeHierarchy/subtypes`; `lsp textDocument/typeDefinition`; `lsp textDocument/documentHighlight`; `lsp textDocument/foldingRange`; `lsp workspace/executeCommand`; `lsp draglint/ping` |  |
+| [LSP protocol extensions](lsp-proxy-merge) | `lsp textDocument/documentSymbol`; `lsp textDocument/implementation`; `lsp textDocument/declaration`; `lsp textDocument/rename`; `lsp textDocument/codeLens`; `lsp textDocument/semanticTokens/full`; `lsp draglint/inactiveRegions`; `lsp textDocument/inlayHint`; `lsp textDocument/prepareCallHierarchy`; `lsp callHierarchy/incomingCalls`; `lsp callHierarchy/outgoingCalls`; `lsp textDocument/prepareTypeHierarchy`; `lsp typeHierarchy/supertypes`; `lsp typeHierarchy/subtypes`; `lsp textDocument/typeDefinition`; `lsp textDocument/documentHighlight`; `lsp textDocument/foldingRange`; `lsp workspace/executeCommand`; `lsp draglint/ping` |  |
 | [LSP proxy merge](lsp-proxy-merge) | `lsp` |  |
 | [lsp](lsp) | `lsp` |  |
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |

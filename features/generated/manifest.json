@@ -1,8 +1,8 @@
 {
   "product": "1.68.3-alpha",
-  "extractor": "1.67.0-alpha",
-  "resolver": "1.67.0-alpha",
-  "schema": 29,
+  "extractor": "1.69.0-alpha",
+  "resolver": "1.69.0-alpha",
+  "schema": 30,
   "groups": [
     {
       "id": "indexing",
@@ -16251,6 +16251,30 @@
       }
     },
     {
+      "id": "no-user-defaults",
+      "title": "Engine isolation from user defaults (--no-user-defaults)",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.68.2-alpha",
+      "summary": "Engine reads no .drag-lint.json above the working directory: --no-user-defaults, env DRAGLINT_NO_USER_DEFAULTS=1 or a marker file beside the exe",
+      "intro": "Read this when you run a COPY of the engine (a test lane, an A/B run, a pinned converter engine) under a folder that holds a user .drag-lint.json: its db key would count as an explicit --db. Any one of the switch, the environment variable, the drag-lint.no-user-defaults file beside the exe or settings.ignoreLocalConfig turns the walk-up off.",
+      "wikiPage": "no-user-defaults",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "rules",
+          "example": "drag-lint rules --no-user-defaults"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-11",
+        "by": "alexanderl",
+        "build": "1.68.2-alpha"
+      }
+    },
+    {
       "id": "editor-exception-facts",
       "title": "Exception facts in the editor",
       "group": "editor-integration",
@@ -16686,8 +16710,8 @@
       "owner": "LSP",
       "status": "shipped",
       "since": "1.33.0-alpha",
-      "summary": "Answers outline, implementation, rename, lens, tokens, inlay hints, call and type hierarchy, type definition, highlights, folding and commands from the index",
-      "intro": "Read this when you want more than hover and definition from drag-lint lsp: the outline, rename, caller-count lenses, tokens, parameter hints, call and type hierarchy, go to type definition and same-file highlights, all answered from the index (folding comes from a parse and needs no index). Tokens and hints come from a parse of the preprocessed text, so code in an inactive {$IFDEF} branch gets none, and rename never edits it. The defines are those of the file's own project's active build.",
+      "summary": "Answers outline, implementation, rename, lens, tokens, inlay hints, call and type hierarchy, type definition, highlights, folding, inactive {$IFDEF} regions (include files too) and commands from the index",
+      "intro": "Read this when you want more than hover and definition from drag-lint lsp: the outline, rename, caller-count lenses, tokens, parameter hints, call and type hierarchy, go to type definition and same-file highlights, all answered from the index (folding comes from a parse and needs no index). Tokens and hints come from a parse of the preprocessed text, so code in an inactive {$IFDEF} branch gets none, and rename never edits it. The defines are those of the file's own project's active build. draglint/inactiveRegions returns the lines the index left out of the parse, so an editor can grey them: a unit from its own branches, an include file from the branches its host units evaluated (params.host picks one host; hosts that disagree grey only the lines inactive under every host).",
       "wikiPage": "lsp-proxy-merge",
       "surfaces": [
         {
@@ -16713,6 +16737,10 @@
         {
           "type": "lsp",
           "method": "textDocument/semanticTokens/full"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/inactiveRegions"
         },
         {
           "type": "lsp",

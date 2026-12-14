@@ -1278,6 +1278,27 @@ begin
   end;
 end;
 
+// 1.69 PP-INC: the branch rows inside the includes a host run entered (TPPReport.IncludeRegions),
+// as the store's rows (ISymbolStore.PutIncludeRegions groups them by entry and de-duplicates).
+function IncludeRegionRows(const ARegs: TArray<TPPIncludeRegion>): TArray<TPpIncRegionRow>;
+begin
+  SetLength(Result, Length(ARegs));
+  for var I: Integer:= 0 to High(ARegs) do
+  begin
+    Result[I].IncPath         := ARegs[I].Path;
+    Result[I].Entry           := ARegs[I].Entry;
+    Result[I].Region.Region   := ARegs[I].Region.Region;
+    Result[I].Region.Branch   := ARegs[I].Region.Branch;
+    Result[I].Region.Parent   := ARegs[I].Region.Parent;
+    Result[I].Region.Nesting  := ARegs[I].Region.Nesting;
+    Result[I].Region.Directive:= ARegs[I].Region.Directive;
+    Result[I].Region.Condition:= ARegs[I].Region.Condition;
+    Result[I].Region.StartLine:= ARegs[I].Region.StartLine;
+    Result[I].Region.EndLine  := ARegs[I].Region.EndLine;
+    Result[I].Region.Active   := ARegs[I].Region.Active;
+  end;
+end;
+
 { ---- 1.56 lane EXT-S: routine-facts hooks + the store self-check ---------------- }
 
 class procedure TIndexer.RegisterRoutineFactsHook(const AName: string; AHook: TRoutineFactsHook);
@@ -2899,6 +2920,7 @@ var
   CondRows      : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
   ActiveFp      : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
   InactIncs     : TArray<string>             ; { 1.69 COND-SEL-INACT: the host's scanned-only includes (file_includes_inactive) }
+  IncRegs       : TArray<TPpIncRegionRow>    ; { 1.69 PP-INC: the branches inside the includes the host entered (pp_inc_*) }
   IncInUses     : TArray<Boolean>            ; { 149 EX2: per IncSites entry, True = stands in a uses list }
   Token         : TFileTxToken               ;
   Sym           : TSymbol                    ;
@@ -3098,6 +3120,7 @@ begin
       PpOpts.SearchPaths:= FIncSearchPaths; // lane INC: empty unless a project run set it
       { 1.67 COND-EXT: a host unit's run also reports its conditional header. }
       PpOpts.CollectConditionals:= MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']);
+      PpOpts.CollectIncludeRegions:= PpOpts.CollectConditionals; { 1.69 PP-INC: host units only, like COND-EXT }
       // N-06: the report also hands back each active include's child output, so
       // a uses clause inside it can be extracted below; 149 EX2: and the file's
       // conditional branches (pp_regions). Same bytes as the 3-arg overload.
@@ -3125,6 +3148,7 @@ begin
         CondRows := ConditionalRows(PpRep.Conditionals);
         ActiveFp := PpRep.ActiveFp;
         InactIncs:= InactiveIncludes(PpRep.ScannedIncludes, PpRep.Probes);
+        IncRegs  := IncludeRegionRows(PpRep.IncludeRegions);
       end;
     except
       on E: Exception do
@@ -3137,6 +3161,7 @@ begin
         CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
         ActiveFp  := '';
         InactIncs := nil;
+        IncRegs   := nil;
       end;
     end;
   end
@@ -3379,6 +3404,8 @@ begin
         FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
         { 1.69 COND-SEL-INACT: the includes only an inactive branch names, replaced every parse. }
         FStore.PutInactiveIncludes(Token, InactIncs);
+        { 1.69 PP-INC: the host's links to the branches inside its includes, replaced every parse. }
+        FStore.PutIncludeRegions(Token, IncRegs);
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
         if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,

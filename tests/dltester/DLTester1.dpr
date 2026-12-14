@@ -212,7 +212,8 @@ uses
   DLT.Area.V169resb in 'areas\v169resb\DLT.Area.V169resb.pas',
   DLT.Area.V169lopaque in 'areas\v169lopaque\DLT.Area.V169lopaque.pas',
   DLT.Area.V169perfdataflow in 'areas\v169perfdataflow\DLT.Area.V169perfdataflow.pas',
-  DLT.Area.V169erename in 'areas\v169erename\DLT.Area.V169erename.pas';
+  DLT.Area.V169erename in 'areas\v169erename\DLT.Area.V169erename.pas',
+  DLT.Area.V169ppinc in 'areas\v169ppinc\DLT.Area.V169ppinc.pas';
 
 const
   EXIT_FAILED = 1;
