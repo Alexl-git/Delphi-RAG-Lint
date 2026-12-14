@@ -18,7 +18,7 @@ never written. The direction is required, there is no default. The repository mu
 | TAggregateField.Expression | `CALC_BODY` |
 | OnCalcFields | `CALC_BODY` of each calc / internal-calc field, see below |
 | OnGetText, OnSetText, OnValidate, OnChange | `ONGETTEXT_BODY`, `ONSETTEXT_BODY`, `ONVALIDATE_BODY`, `ONCHANGE_BODY` of the field row |
-| column events of a TcxGridDBTableView: OnGetDisplayText, OnCustomDrawCell | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of the row of the column's field; of an unbound column, a banded view or a field without a row: listed, not stored |
+| column events of a TcxGridDBTableView: OnGetDisplayText, OnCustomDrawCell | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of the row of the column's field, also when the view shows a dataset home (`@Form.Dataset`, 1.69); of an unbound column, a banded view or a field without a row: listed, not stored |
 | columns of every TcxGridDBTableView and TcxGridDBBandedTableView | `DL_GRID_COLUMNS`, see below |
 | PropertiesClassName and the `Properties.*` lines of such a column (1.56) | `PROPERTIES_CLASS_NAME`, `PROPERTIES` of its `DL_GRID_COLUMNS` row, see below |
 
