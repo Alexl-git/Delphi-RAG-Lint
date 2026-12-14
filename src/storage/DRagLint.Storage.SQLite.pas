@@ -2068,6 +2068,18 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function TableExists(const pName: string): Boolean;
+      /// <summary>1.69 INHERIT-FIX: the SQL tail ` AND NOT (...)` that drops an UNBOUND bare `inherited;`
+      /// call ref from a by-name reader (FindCallersByName, CountCallerSitesByNames).</summary>
+      /// <param name="pAlias">The refs alias of the reader's query.</param>
+      /// <returns>The tail, or '' on a DB without call_arg_counts (pre-1.63: no bare-inherited rows exist).</returns>
+      /// <remarks>INHERITED-EDGE (1.69 parser) gives a bare `inherited;` one call ref named after the
+      /// enclosing method, receiver inherited, and -- unlike `inherited X;` -- NO call_arg_counts row at its
+      /// position. Bound (an ancestor declares the method) it stays: a real call. Unbound (no symbol, no
+      /// edge, no external target) it is a no-op or a call into an ancestor outside this DB; either way it
+      /// never names a symbol of this DB, and counting it made the handler its own caller (9 hanging-handler
+      /// findings lost on M2022). The row itself stays so the scoped resolve re-binds it when an ancestor
+      /// gains the method. Pinned by DLTester area v169inhfix.</remarks>
+      function UnboundBareInheritedFilter(const pAlias: string): string;
       /// <summary>True when this DB carries the member_accesses table (2026-09-16).
       /// Probed once per store; a not-yet-migrated read-only DB answers False and
       /// every reader then behaves as it did before the table existed.</summary>
@@ -10420,6 +10432,17 @@ begin
   finally
     Q.Free;
   end;
+end;
+
+function TSQLiteSymbolStore.UnboundBareInheritedFilter(const pAlias: string): string;
+begin
+  if not TableExists('call_arg_counts') then Exit('');
+  var A: string:= pAlias;
+  Result:= ' AND NOT (' + A + '.kind = ''call'' AND COALESCE(' + A + '.receiver_text, '''') = ''inherited''' +
+    ' AND ' + A + '.symbol_id IS NULL AND ' + A + '.external_target IS NULL' +
+    ' AND NOT EXISTS (SELECT 1 FROM call_edges bie WHERE bie.ref_id = ' + A + '.id)' +
+    ' AND NOT EXISTS (SELECT 1 FROM call_arg_counts bia WHERE bia.file_id = ' + A + '.file_id' +
+    ' AND bia.call_line = ' + A + '.start_line AND bia.call_col = ' + A + '.start_col))';
 end;
 
 procedure TSQLiteSymbolStore.WarnIfNocaseIndexMissing;
@@ -19069,16 +19092,17 @@ begin
         ', (SELECT COUNT(*) FROM ref_host_bindings hb WHERE hb.ref_id = refs.id) AS host_rows' +
         ', (SELECT COUNT(*) FROM ref_host_bindings hb WHERE hb.ref_id = refs.id AND hb.symbol_id IS NULL) AS host_unbound'
       else '';
+    var NoBareInh: string:= UnboundBareInheritedFilter('refs');
     Q.SQL.Text:=
       if HasMemberAccesses then
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
-        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ') ORDER BY refs.file_id, refs.start_line'
+        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY refs.file_id, refs.start_line'
       else
         'SELECT refs.*, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
-        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ') ORDER BY refs.file_id, refs.start_line';
+        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY refs.file_id, refs.start_line';
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -19316,7 +19340,8 @@ begin
       Sql.Append('(').Append(I).Append(', :n').Append(I).Append(')');
     end;
     Sql.Append(') SELECT n.i AS i, (SELECT COUNT(DISTINCT r.file_id * ').Append(SITE_KEY_LINE_SPAN)
-       .Append(' + r.start_line) FROM refs r WHERE r.name_text = n.nm COLLATE NOCASE) AS c FROM n');
+       .Append(' + r.start_line) FROM refs r WHERE r.name_text = n.nm COLLATE NOCASE').Append(UnboundBareInheritedFilter('r'))
+       .Append(') AS c FROM n');
     Q.SQL.Text:= Sql.ToString;
     for var I: Integer:= 0 to High(ANames) do Q.ParamByName('n' + IntToStr(I)).AsWideString:= ANames[I];
     Q.Open;
