@@ -56,3 +56,19 @@ autotest__run_v168_EXT_ANONREC	X4 GVar.GI member access bound to uAnon.GVar.GI	T
 autotest__run_v168_EXT_ANONREC	P4 plain class field uAnonFld.THolder.FPlain, parent uAnonFld.THolder	TDLT4cs7ExtAnonrecTest.T4cs7ExtAnonrecCheck	exe	check-for-check
 autotest__run_v168_EXT_ANONREC	X5 anonymous-record class field member DA: qualified uAnonFld.THolder.FData.DA, parent uAnonFld.THolder.FData	TDLT4cs7ExtAnonrecTest.T4cs7ExtAnonrecCheck	exe	check-for-check
 autotest__run_v168_EXT_ANONREC	X6 no class-level orphan uAnonFld.THolder.DA / DB	TDLT4cs7ExtAnonrecTest.T4cs7ExtAnonrecCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	index built	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	instrument: dfm_properties parsed (>= 9 rows)	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	instrument: routine facts read back (>= 6)	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	P3 DataSource = ds1 / DataSet = cds / Color = clBtnFace are NOT bindings	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	P1 Form1.OnCreate keeps its dfm_event	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	P2 event-binding ref for FormCreate	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X1 BeforeOpen (no On prefix)	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X2 AfterScroll (no On prefix)	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X3 dotted Properties.OnChange	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X4 After* on a class outside the index	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X5 custom name whose value is a root-class method	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X6 event-binding ref cdsBeforeOpen	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X7 event-binding ref cdsAfterScroll	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X8 event-binding ref ed1Change	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X9 event-binding ref compAfterLoaded	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH22DFMEV	X10 event-binding ref tmrTick	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check

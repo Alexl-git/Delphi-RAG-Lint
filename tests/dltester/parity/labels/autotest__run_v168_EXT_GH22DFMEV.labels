@@ -1,0 +1,16 @@
+index built	static+runtime	1	
+instrument: dfm_properties parsed (>= 9 rows)	static+runtime	1	
+instrument: routine facts read back (>= 6)	static+runtime	1	
+P3 DataSource = ds1 / DataSet = cds / Color = clBtnFace are NOT bindings	static+runtime	1	
+P1 Form1.OnCreate keeps its dfm_event	runtime	1	
+P2 event-binding ref for FormCreate	runtime	1	
+X1 BeforeOpen (no On prefix)	runtime	1	
+X2 AfterScroll (no On prefix)	runtime	1	
+X3 dotted Properties.OnChange	runtime	1	
+X4 After* on a class outside the index	runtime	1	
+X5 custom name whose value is a root-class method	runtime	1	
+X6 event-binding ref cdsBeforeOpen	runtime	1	
+X7 event-binding ref cdsAfterScroll	runtime	1	
+X8 event-binding ref ed1Change	runtime	1	
+X9 event-binding ref compAfterLoaded	runtime	1	
+X10 event-binding ref tmrTick	runtime	1	
