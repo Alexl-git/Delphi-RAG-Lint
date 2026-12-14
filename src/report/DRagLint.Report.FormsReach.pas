@@ -15,7 +15,9 @@ unit DRagLint.Report.FormsReach;
 /// (DRagLint.FormsMap TNavBuilder.DispatchCallers decides it; the hop carries ViaProof / ViaGap).
 /// Still UNPROVED, with the missing fact named: a dispatch with several implementations (the
 /// index does not bind the receiver), a class held in a variable or registry (no class-value
-/// facts), an uncertain hand-over.
+/// facts), an uncertain hand-over. v12 (1.69 STORE-REQ): a hop through a procedure-variable hook
+/// (indirect_edges method-pointer) is settled when the hook variable has exactly one assignment that is
+/// not a := nil reset (TNavBuilder.HookCallers); otherwise 'hook X assigned N times'.
 /// Engine only; single-shot per forms-csv run; not thread-safe.
 /// </remarks>
 
@@ -35,6 +37,9 @@ const
   REACH_CSV_COLUMNS = 'Launch proof,Proved launch path,Unproved reason';
   /// <summary>Header of the --unproved list.</summary>
   UNPROVED_CSV_HEADER = 'Form,Unit,Unproved reason,Evidence';
+  /// <summary>v12 (STORE-REQ): first word of TReachHop.ViaGap when the unsettled hop is a procedure-variable hook
+  /// ('hook X assigned N times (sites)'); HopRefusal reports such a hop as a 'hook hop'.</summary>
+  HOOK_GAP_PREFIX = 'hook ';
 
 type
   /// <summary>How the launch line of one hop names the form it opens.</summary>
@@ -346,6 +351,9 @@ begin
   else
     Result:= ''; // rskDirect, rskInstance: decided below
   end;
+  { v12 (STORE-REQ): a hook hop that is not settled says so first -- 'hook X assigned N times (sites)' }
+  if (AHop.Via <> '') and (AHop.ViaProof = '') and AHop.ViaGap.StartsWith(HOOK_GAP_PREFIX, True) then
+    Exit('hook hop: ' + AHop.Handler + ' reaches ' + AHop.OpenedBy + ' ' + AHop.Via + ' -- ' + AHop.ViaGap);
   if (AHop.Via <> '') and (AHop.ViaProof = '') then
     Exit('dispatch hop: ' + AHop.Handler + ' reaches ' + AHop.OpenedBy + ' ' + AHop.Via + ' -- polymorphic launch the index does not settle' +
       (if AHop.ViaGap <> '' then ': ' + AHop.ViaGap else ''));

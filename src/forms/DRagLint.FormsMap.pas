@@ -228,7 +228,9 @@ const
   // v6: index-first edges (refs + call_edges) with the text scan as fallback, a
   // .dfm-tree location per control (menu / bar / ribbon / tab path), and the
   // tester columns (Click, Handler, Opened by, Modal, Confidence ...).
-  FORMS_CSV_ALGORITHM = '11'; // bump when the edge or path algorithm, or a cell's meaning, changes
+  // v12 (1.69 STORE-REQ): the launch walk climbs procedure-variable hooks (indirect_edges
+  // method-pointer rows, TNavBuilder.HookCallers); settled when the hook has one non-nil assignment.
+  FORMS_CSV_ALGORITHM = '12'; // bump when the edge or path algorithm, or a cell's meaning, changes
 
   POPUP_FORMS_KEY  = 'popupForms'; // R1: key in <project>\_D-RAG\drag-lint-project.json
   POPUP_NOTE_DEFAULT = 'opened as a popup (declared in drag-lint-project.json)';
@@ -1827,6 +1829,7 @@ type
     function FindMethod(AStore: TSQLiteSymbolStore; const AOwner, AName: string): TRoutineInfo;
     class function CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>; static;
     class function DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>; static;
+    function HookCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
     procedure ClassRefSitesFor(AStore: TSQLiteSymbolStore; const AY: TFormNode; ASites: TList<TLaunchSite>);
     class function ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>; static;
     function Body(const AInfo: TRoutineInfo): TArray<string>;
@@ -2215,6 +2218,106 @@ begin
     QN.Free;
     QC.Free;
     QB.Free;
+  end;
+end;
+
+/// <summary>v12 (1.69 STORE-REQ): callers that reach AId through a procedure-variable HOOK
+/// (`uPLANLIST.PlanEditFormHook:= ShowPlanEditor` ... `PlanEditFormHook(Self)`): every resolved
+/// method-pointer row of indirect_edges whose target is AId and whose call ref is a real call site.
+/// Id is the routine holding that call.
+/// The hop is settled (Proof) when the hook variable has exactly ONE assignment in the index that is not
+/// a `:= nil` reset (a reset runs nothing, so it cannot launch another routine); otherwise Gap reads
+/// 'hook assigned N times (sites)'. Empty on a database without indirect_edges.</summary>
+function TNavBuilder.HookCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
+const
+  SQL_HAS = 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = ''indirect_edges''';
+  SQL_HOOKS =
+    'SELECT DISTINCT i.caller_symbol_id AS e, r.symbol_id AS hv, COALESCE(h.qualified_name, i.via_text) AS hq, ' +
+    'COALESCE(bf.path, '''') AS bp, i.bind_line AS bl, t.name AS tn ' +
+    'FROM indirect_edges i JOIN refs r ON r.id = i.ref_id JOIN symbols t ON t.id = i.target_symbol_id ' +
+    'LEFT JOIN symbols h ON h.id = r.symbol_id LEFT JOIN files bf ON bf.id = i.bind_file_id ' +
+    'WHERE i.target_symbol_id = :t AND i.kind = :k AND i.confidence = :c AND i.caller_symbol_id IS NOT NULL';
+  ASSIGN_OP = ':=';
+  NIL_WORD  = 'nil';
+  SQL_WRITES =
+    'SELECT f.path AS p, r.start_line AS sl, r.start_col AS sc, r.name_text AS n FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'WHERE r.symbol_id = :v AND (r.kind = ''write'' OR (r.kind = ''member-access'' AND r.access_mode = ''write'')) ' +
+    'ORDER BY f.path, r.start_line';
+var
+  Q, QW : TFDQuery;
+  Item  : TDispatchCaller;
+  Sites : string;
+  N     : Integer;
+  Writes: TDictionary<Int64, string>; // hook variable id -> '' (settled) or the gap text
+
+  { True when the write of the variable named ANameLen chars at ACol on line ALine of APath is `:= nil`. }
+  function IsNilReset(const APath: string; ALine, ACol, ANameLen: Integer): Boolean;
+  begin
+    var L:= LinesOf(APath);
+    if not InRange(ALine, 1, Length(L)) then Exit(False);
+    var Rest:= Trim(Copy(L[ALine - 1], ACol + ANameLen, MaxInt));
+    if not StartsStr(ASSIGN_OP, Rest) then Exit(False);
+    Rest:= Trim(Copy(Rest, Length(ASSIGN_OP) + 1, MaxInt));
+    Result:= StartsText(NIL_WORD, Rest) and ((Length(Rest) = Length(NIL_WORD)) or CharInSet(Rest[Length(NIL_WORD) + 1], [';', ' ', #9]));
+  end;
+
+  { '' when variable AVar has exactly one non-nil assignment, else the gap. Cached per variable. }
+  function Assignments(AVar: Int64; const AName: string): string;
+  begin
+    if Writes.TryGetValue(AVar, Result) then Exit;
+    N:= 0;
+    Sites:= '';
+    QW.ParamByName('v').AsLargeInt:= AVar;
+    QW.Open;
+    try
+      while not QW.Eof do
+      begin
+        var P:= QW.FieldByName('p').AsString;  // dl:ok field-by-name-in-loop@4464 -- REVIEWED 2026-12-13 STORE-REQ: a handful of write sites per hook variable
+        var SL:= QW.FieldByName('sl').AsInteger;
+        if not IsNilReset(P, SL, QW.FieldByName('sc').AsInteger, Length(QW.FieldByName('n').AsString)) then
+        begin
+          Inc(N);
+          Sites:= Sites + (if Sites = '' then '' else ', ') + ExtractFileName(P) + ':' + IntToStr(SL);
+        end;
+        QW.Next;
+      end;
+    finally
+      QW.Close;
+    end;
+    Result:= if N = 1 then '' else HOOK_GAP_PREFIX + AName + ' assigned ' + IntToStr(N) + ' times (' + Sites + ')';
+    Writes.Add(AVar, Result);
+  end;
+
+begin
+  Result:= [];
+  if AStore.GetConnection.ExecSQLScalar(SQL_HAS) = 0 then Exit;
+  Q     := TFDQuery.Create(nil);
+  QW    := TFDQuery.Create(nil);
+  Writes:= TDictionary<Int64, string>.Create;
+  try
+    Q.Connection := AStore.GetConnection;
+    Q.SQL.Text   := SQL_HOOKS;
+    QW.Connection:= AStore.GetConnection;
+    QW.SQL.Text  := SQL_WRITES;
+    Q.ParamByName('t').AsLargeInt := AId;
+    Q.ParamByName('k').AsWideString:= IE_KIND_METHOD_POINTER;
+    Q.ParamByName('c').AsWideString:= IE_CONF_RESOLVED;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      var HookName:= Q.FieldByName('hq').AsString;  // dl:ok field-by-name-in-loop@6520 -- REVIEWED 2026-12-13 STORE-REQ: one row per hook call site
+      Item.Id  := Q.FieldByName('e').AsLargeInt;
+      Item.Note:= 'via hook ' + HookName + ' (procedure variable)';
+      Item.Gap := Assignments(Q.FieldByName('hv').AsLargeInt, HookName);
+      Item.Proof:= if Item.Gap <> '' then '' else 'sole assignment of ' + HookName + ': ' + Q.FieldByName('tn').AsString +
+        ' at ' + ExtractFileName(Q.FieldByName('bp').AsString) + ':' + Q.FieldByName('bl').AsString;
+      Result:= Result + [Item];
+      Q.Next;
+    end;
+  finally
+    Writes.Free;
+    QW.Free;
+    Q.Free;
   end;
 end;
 
@@ -2778,8 +2881,9 @@ begin
           Nxt.Depth:= Cur.Depth + 1;
           Queue.Enqueue(Nxt);
         end;
-      // v10: callers that bind a BASE this routine overrides or implements.
-      for DC in DispatchCallers(AStore, Cur.Id) do
+      // v10: callers that bind a BASE this routine overrides or implements;
+      // v12: callers that run it through a procedure-variable hook.
+      for DC in DispatchCallers(AStore, Cur.Id) + HookCallers(AStore, Cur.Id) do
         if not Visited.ContainsKey(DC.Id) then
         begin
           Visited.Add(DC.Id, S.Name);
@@ -2788,7 +2892,7 @@ begin
           Via.Gap  := DC.Gap;
           if ViaNote.TryGetValue(Cur.Id, OldVia) then
           begin
-            { FORMS-REACH-2: a second dispatch hop on the path; both must be settled }
+            { FORMS-REACH-2: a second dispatch / hook hop on the path; both must be settled }
             Via.Note := DC.Note + '; ' + OldVia.Note;
             Via.Gap  := if DC.Gap <> '' then DC.Gap else OldVia.Gap;
             Via.Proof:= if Via.Gap = '' then DC.Proof + '; ' + OldVia.Proof else '';

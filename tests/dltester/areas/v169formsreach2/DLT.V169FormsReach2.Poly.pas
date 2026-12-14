@@ -113,7 +113,7 @@ begin
     var Csv: TT7Csv:= TT7Csv.Create(TextOf(Out));
     try
       FRec.Add('8 data rows', Csv.RowCount = FORMS_REACH2, 'got ' + IntToStr(Csv.RowCount));
-      FRec.Add('footer says forms-csv algorithm v11', ContainsText(Csv.Footer, '# forms-csv algorithm v11 |'), Csv.Footer);
+      FRec.Add('footer says forms-csv algorithm v12', ContainsText(Csv.Footer, '# forms-csv algorithm v12 |'), Csv.Footer);
       CheckProved(FRec, Csv, 'frmSole', ['TfrmMain.btnSoleClick', 'TSoleOpener.OpenSole', 'ISoleOpener.OpenSole', 'sole implementation', 'FR2.Openers.pas:']);
       CheckProved(FRec, Csv, 'frmAbs', ['TfrmMain.btnAbsClick', 'TLauncherImpl.Launch', 'TLauncherBase.Launch', 'sole override', 'abstract']);
       CheckProved(FRec, Csv, 'frmMeta2', ['TfrmMain.btnMetaClick', 'TfrmMain.OpenChild', 'TfrmMeta2', 'TfrmMeta2 handed over at FR2.Main.pas:84']);
@@ -184,7 +184,7 @@ initialization
     'index forms-reach-2 exits 0',
     'forms-csv forms-reach-2 exits 0',
     '8 data rows',
-    'footer says forms-csv algorithm v11',
+    'footer says forms-csv algorithm v12',
     'frmSole is PROVED', 'frmSole proved path names its evidence',
     'frmAbs is PROVED', 'frmAbs proved path names its evidence',
     'frmMeta2 is PROVED', 'frmMeta2 proved path names its evidence',

@@ -9442,7 +9442,22 @@ begin
   { Lhs is a prefix of ALine, so LeafStart is the leaf's column in ALine too. }
   Rcv:= ExtractReceiverExpr(ALine, LeafStart);
   if Rcv <> '' then
-    Result:= LookupMemberOnType(TypeReceiver(ARef, Rcv), Leaf).Signature
+  begin
+    ClassId:= TypeReceiver(ARef, Rcv);
+    Result := LookupMemberOnType(ClassId, Leaf).Signature;
+    { 1.69 STORE-REQ R4: `Unit.Hook:= Handler` -- a receiver that does not type may be a UNIT
+      name; the target is then that unit's variable, and its declared type decides as for a bare
+      one. Without this a function handler on such a line read as a paren-less call it cannot be
+      (it needs arguments) and stayed unbound, so no indirect edge reached it (ORM3
+      uPlanEditForms.pas:123 `uPLANLIST.PlanEditFormHook:= ShowPlanEditor`). }
+    if (Result = '') and (ClassId = 0) then
+    begin
+      var LeafRef: TReference:= ARef;
+      LeafRef.NameText:= Leaf;
+      var VarId: Int64:= LookupUnitQualifiedValue(LeafRef, Rcv, 0);
+      if VarId > 0 then Result:= SymbolById(VarId).Signature;
+    end;
+  end
   else if SameText(Leaf, 'Result') then
   begin
     { Review 2026-10-23 (W5-res2): inside an anonymous method Result is ITS
