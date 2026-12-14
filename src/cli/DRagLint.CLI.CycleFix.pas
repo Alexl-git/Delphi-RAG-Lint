@@ -1115,7 +1115,7 @@ begin
 end;
 
 // The target guard of the child re-index: '' when pOpts.Db is the project DB that indexes the plan's
-// files (pProject receives its project file), else why not.
+// files (pProject receives --project, the file the re-index must be given), else why not.
 function ReindexTargetProblem(const pView: TCyclePlanView; const pOpts: TCycleFixOptions; const pStore: ISymbolStore;
   out pProject: string): string;
 var
@@ -1144,7 +1144,10 @@ begin
     for var P in pView.TouchedPaths do
       if SameText(ExtractFileExt(P), '.pas') and not Indexed.ContainsKey(LowerCase(ExpandFileName(P))) then
         Exit(Format('%s does not index %s', [pOpts.Db, P]));
-    pProject:= Proj[0];
+    { the --project the run was given (same stem, checked above), NOT the stamped file: a DB indexed from a
+      .dproj stamps only the .dpr, and `index --project X.dpr` drops the .dproj build (platform, defines), so
+      cond-select evicted every conditional library copy (CYC-REINDEX 1.69) }
+    pProject:= ExpandFileName(pOpts.Project);
     Result:= '';
   finally
     Indexed.Free;
@@ -1171,6 +1174,17 @@ begin
   Text:= StringReplace(StringReplace(Text, #13#10, ' | ', [rfReplaceAll]), #10, ' | ', [rfReplaceAll]);
   Result:= ' (log: ' + Text + ')';
 end;
+
+// The command line of the child re-index. Every --library-db the run received is forwarded, as often as given
+// (AllIterationCmd does the same): the index keeps its conditional library copies (1.67 COND-SEL) only when the
+// re-index resolves against a library, so a re-index without them evicted every copy and `cycles` on the result
+// compared a smaller unit set than the prediction (CYC-REINDEX 1.69: Loader2025 249 -> 168 files, "Not verified").
+function ReindexCmd(const pExe, pProject: string; const pOpts: TCycleFixOptions): string;
+begin
+  Result:= Format('"%s" index --project "%s" --db "%s"', [pExe, pProject, pOpts.Db]);
+  for var Lib in pOpts.LibraryDbs do Result:= Result + Format(' --library-db "%s"', [Lib]);  // dl:ok concat-in-loop@49ad -- REVIEWED 2026-12-14 CYC-REINDEX: one entry per --library-db flag (1-3), not a data loop
+end;
+
 function VerifyAfterCore(const pView: TCyclePlanView; const pOpts: TCycleFixOptions;
   const pStore: ISymbolStore): TVerifyResult;
 const
@@ -1193,7 +1207,7 @@ begin
   var Code:= -1;
   var Watch:= TStopwatch.StartNew;
   try
-    Code:= RunBounded('re-index', Format('"%s" index --project "%s" --db "%s"', [Exe, Result.ReindexProject, pOpts.Db]),
+    Code:= RunBounded('re-index', ReindexCmd(Exe, Result.ReindexProject, pOpts),
       Dir + 'reindex.log', CReindexTimeoutMs, TimedOut);
   except
     on ECycleFixCancelled do raise; { ApplyGroup rolls back }
@@ -2567,7 +2581,7 @@ begin
   var Code:= -1;
   TimedOut:= False; { read below even when RunBounded raised before assigning its out param }
   try
-    Code:= RunBounded('re-index of the stale files', Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), Proj, pOpts.Db]),
+    Code:= RunBounded('re-index of the stale files', ReindexCmd(ParamStr(0), Proj, pOpts),
       Dir + 'reindex-before.log', CReindexTimeoutMs, TimedOut);
   except
     on ECycleFixCancelled do raise; { nothing written yet: RunCycleFix reports it }
