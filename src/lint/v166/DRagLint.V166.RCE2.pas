@@ -222,6 +222,7 @@ type
     FUnitRaw: string;
     FUnitMasked: string;
     FRoutines: TArray<TRceRoutine>;
+    FByWord: TObjectDictionary<string, TList<Integer>>;  // lower-case word of a routine header -> indices into FRoutines; built on first use
     FOut: TList<TLintFinding>;
     procedure Report(const ARoutine: TRceRoutine; AOffset: Integer; const ARule, AMsg: string);
     procedure CheckDcl(const ARoutine: TRceRoutine);
@@ -254,6 +255,7 @@ end;
 
 destructor TRce2Run.Destroy;
 begin
+  FByWord.Free;
   FOut.Free;
   inherited Destroy;
 end;
@@ -432,16 +434,31 @@ begin
   end;
 end;
 
+{ The routines whose header names AHandler as a whole word, in source order. The words of every header are indexed once per
+  unit: a form with thousands of handler-carrying objects used to compile and run one regex over every header per object
+  (1.69 BUDGET2). AHandler is a plain identifier (TRceDfm.Handler), so a whole-word hit is a \w+ token of the header. }
 function TRce2Run.RoutinesOf(const AHandler: string): TArray<TRceRoutine>;
 begin
-  var LOut: TList<TRceRoutine> := TList<TRceRoutine>.Create;
-  try
-    for var R: TRceRoutine in FRoutines do
-      if TRegEx.IsMatch(R.Header, '(?<![\w])' + TRegEx.Escape(AHandler) + '(?![\w])', RX_OPTS) then LOut.Add(R);
-    Result := LOut.ToArray;
-  finally
-    LOut.Free;
+  if FByWord = nil then
+  begin
+    FByWord := TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+    for var I: Integer := 0 to High(FRoutines) do
+      for var W: TMatch in TRegEx.Matches(FRoutines[I].Header, '\w+') do
+      begin
+        var LKey: string := LowerCase(W.Value);
+        var LList: TList<Integer>;
+        if not FByWord.TryGetValue(LKey, LList) then
+        begin
+          LList := TList<Integer>.Create;
+          FByWord.Add(LKey, LList);
+        end;
+        if (LList.Count = 0) or (LList.Last <> I) then LList.Add(I);
+      end;
   end;
+  var LHits: TList<Integer>;
+  if not FByWord.TryGetValue(LowerCase(AHandler), LHits) then Exit(nil);
+  SetLength(Result, LHits.Count);
+  for var K: Integer := 0 to LHits.Count - 1 do Result[K] := FRoutines[LHits[K]];
 end;
 
 procedure TRce2Run.CheckCalcRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
