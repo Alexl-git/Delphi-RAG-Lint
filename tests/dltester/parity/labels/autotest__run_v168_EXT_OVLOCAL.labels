@@ -1,0 +1,9 @@
+index built	static+runtime	1	
+instrument: member-access refs read back (6)	static+runtime	1	
+P3 the two local TWordBytes types hang under DIFFERENT overloads (decl lines 8 and 9)	static+runtime	1	
+P1 non-overloaded Peek: p.Lo bound to its local TPair.Lo	runtime	1	
+P2 non-overloaded Peek: p.Hi bound to its local TPair.Hi	runtime	1	
+X1 Read #1 t.W -> its own TWordBytes.W (line 19)	runtime	1	
+X2 Read #1 t.B -> its own TWordBytes.B (line 20)	runtime	1	
+X3 Read #2 t.W -> its own TWordBytes.W (line 33)	runtime	1	
+X4 Read #2 t.B -> its own TWordBytes.B (line 34)	runtime	1	

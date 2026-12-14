@@ -102,3 +102,12 @@ autotest__run_v168_EXT_NORETFWD	P3 Run is not noreturn	TDLT4cs7ExtNoretfwdTest.T
 autotest__run_v168_EXT_NORETFWD	P4 Fail2 forward + body = ONE symbol row (decl line 10, impl line 25)	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
 autotest__run_v168_EXT_NORETFWD	X1 Fail2 (noreturn only on the body header): directives noreturn	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
 autotest__run_v168_EXT_NORETFWD	X2 Fail2: symbol_extras.noreturn = 1	TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	index built	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	instrument: member-access refs read back (6)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	P3 the two local TWordBytes types hang under DIFFERENT overloads (decl lines 8 and 9)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	P1 non-overloaded Peek: p.Lo bound to its local TPair.Lo	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	P2 non-overloaded Peek: p.Hi bound to its local TPair.Hi	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	X1 Read #1 t.W -> its own TWordBytes.W (line 19)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	X2 Read #1 t.B -> its own TWordBytes.B (line 20)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	X3 Read #2 t.W -> its own TWordBytes.W (line 33)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
+autotest__run_v168_EXT_OVLOCAL	X4 Read #2 t.B -> its own TWordBytes.B (line 34)	TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck	exe	check-for-check
