@@ -2467,6 +2467,14 @@ begin
       Writeln('FAIL unexpected ', E.ClassName, ': ', E.Message);
     end;
   end;
+  { 1.69 INBOX3 (INBOX-test-temp-dl-folder-leak): the scratch folder goes with the run. }
+  if (GDir <> '') and TDirectory.Exists(GDir) then
+  try
+    TDirectory.Delete(GDir, True);
+  except
+    on E: Exception do
+      Writeln('NOTE temp folder not deleted: ', GDir, ' -- ', E.Message);
+  end;
   Writeln(Format('SUMMARY pass=%d fail=%d', [GPass, GFail]));
   if GFail > 0 then
     Halt(1);

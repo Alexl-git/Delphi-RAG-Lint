@@ -280,6 +280,13 @@ begin
     on E: Exception do
       Check('no exception', False, E.ClassName + ': ' + E.Message);
   end;
+  { 1.69 INBOX3 (INBOX-test-temp-dl-folder-leak): the scratch folder goes with the run. }
+  try
+    TDirectory.Delete(Dir, True);
+  except
+    on E: Exception do
+      Writeln('NOTE temp folder not deleted: ', Dir, ' -- ', E.Message);
+  end;
   Writeln(Format('SUMMARY pass=%d fail=%d', [GPass, GFail]));
   Result := Ord(GFail > 0);
 end;

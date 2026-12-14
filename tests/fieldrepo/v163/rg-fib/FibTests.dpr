@@ -474,6 +474,14 @@ begin
       Writeln('FAIL unhandled ', E.ClassName, ': ', E.Message);
     end;
   end;
+  { 1.69 INBOX3 (INBOX-test-temp-dl-folder-leak): the scratch folder goes with the run; a folder a
+    handle still holds is named, never silently left. }
+  try
+    TDirectory.Delete(GDir, True);
+  except
+    on E: Exception do
+      Writeln('NOTE temp folder not deleted: ', GDir, ' -- ', E.Message);
+  end;
   Writeln('SUMMARY pass=', GPass, ' fail=', GFail);
   if GFail > 0 then
     ExitCode := 1;
