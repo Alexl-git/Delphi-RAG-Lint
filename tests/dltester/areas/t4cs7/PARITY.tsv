@@ -72,3 +72,16 @@ autotest__run_v168_EXT_GH22DFMEV	X7 event-binding ref cdsAfterScroll	TDLT4cs7Ext
 autotest__run_v168_EXT_GH22DFMEV	X8 event-binding ref ed1Change	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
 autotest__run_v168_EXT_GH22DFMEV	X9 event-binding ref compAfterLoaded	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
 autotest__run_v168_EXT_GH22DFMEV	X10 event-binding ref tmrTick	TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	index built	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	instrument: refs read back (>= 30 rows)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	P1 Run -> Execute call edge (certain)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	P2 R.OnPage := HandlePage ref bound to Ev.TOwner.HandlePage (find-callers sees it)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	P3 V := GetValue stays a PLAIN call edge (edge_kind NULL or column absent)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	P4 field read FCount gets no call edge	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	P5 indirect_edges already link Execute -> HandlePage (event, bound at line 45)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	X0 call_edges.edge_kind column exists	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	X1 R.OnPage := HandlePage -> edge to Ev.TOwner.HandlePage, edge_kind address	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	X2 R.Attach(HandlePage) -> edge to Ev.TOwner.HandlePage, edge_kind address	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	X3 pR.OnTick := pO.Tick (member-access) -> edge to EvMa.TMaOwner.Tick, edge_kind address, identity kept	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	X4 Result := @Helper -> edge to EvMa.Helper, edge_kind address, identity kept	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH24ADDR	X5 log: main-stream address line + parenless address count = stored address edges (main >= 1, parenless >= 3)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
