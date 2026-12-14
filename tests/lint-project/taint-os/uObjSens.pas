@@ -4,8 +4,10 @@ unit uObjSens;
   parameter in FCmd, GetCmd returns FCmd. Each routine writes ParamStr(1) through one reference and
   passes another reference's GetCmd to CreateProcess. Before 1.69 the field was object-insensitive,
   so every routine was reported. Now a routine whose two references are PROVEN different instances
-  (two TKeeper.Create, or a fresh instance against a parameter) stays silent; the line list is
-  pinned by DLT.V169aliasrule.ObjSensTaint -- edit both together. }
+  (two TKeeper.Create, or a fresh instance against a parameter) stays silent: expected
+  taint-command-injection exactly at 57, 82 and 105; 70 and 94 silent. GetCmd() is called WITH parentheses: a bare
+  K.GetCmd is folded into K's own source by the data-flow extractor (see the test unit). Pinned by
+  DLT.V169AliasRule.ObjSensTaint -- edit both together. }
 
 interface
 
@@ -52,7 +54,7 @@ var
 begin
   K1:= TKeeper.Create;
   K1.SetCmd(ParamStr(1));
-  CreateProcess(PChar(K1.GetCmd), nil, nil, nil, False, 0, nil, nil, SI, PI); // FIRE: one instance
+  CreateProcess(PChar(K1.GetCmd()), nil, nil, nil, False, 0, nil, nil, SI, PI); // FIRE: one instance
 end;
 
 procedure TwoInstances;
@@ -65,7 +67,7 @@ begin
   K2:= TKeeper.Create;
   K1.SetCmd(ParamStr(1));
   K2.SetCmd('notepad.exe');
-  CreateProcess(PChar(K2.GetCmd), nil, nil, nil, False, 0, nil, nil, SI, PI); // QUIET: two fresh instances
+  CreateProcess(PChar(K2.GetCmd()), nil, nil, nil, False, 0, nil, nil, SI, PI); // QUIET: two fresh instances
 end;
 
 procedure CopiedInstance;
@@ -77,7 +79,7 @@ begin
   K1:= TKeeper.Create;
   K2:= K1;
   K1.SetCmd(ParamStr(1));
-  CreateProcess(PChar(K2.GetCmd), nil, nil, nil, False, 0, nil, nil, SI, PI); // FIRE: K2 := K1, one instance
+  CreateProcess(PChar(K2.GetCmd()), nil, nil, nil, False, 0, nil, nil, SI, PI); // FIRE: K2 := K1, one instance
 end;
 
 procedure FreshAgainstParam(K1: TKeeper);
@@ -89,7 +91,7 @@ begin
   K2:= TKeeper.Create;
   K1.SetCmd(ParamStr(1));
   K2.SetCmd('notepad.exe');
-  CreateProcess(PChar(K2.GetCmd), nil, nil, nil, False, 0, nil, nil, SI, PI); // QUIET: K2 is created after K1 arrived
+  CreateProcess(PChar(K2.GetCmd()), nil, nil, nil, False, 0, nil, nil, SI, PI); // QUIET: K2 is created after K1 arrived
 end;
 
 procedure ThroughCall(K1: TKeeper);
@@ -100,7 +102,7 @@ var
 begin
   K2:= Pick(K1);
   K1.SetCmd(ParamStr(1));
-  CreateProcess(PChar(K2.GetCmd), nil, nil, nil, False, 0, nil, nil, SI, PI); // FIRE: Pick may return K1
+  CreateProcess(PChar(K2.GetCmd()), nil, nil, nil, False, 0, nil, nil, SI, PI); // FIRE: Pick may return K1
 end;
 
 end.

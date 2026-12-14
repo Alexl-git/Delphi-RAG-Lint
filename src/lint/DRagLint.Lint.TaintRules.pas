@@ -574,6 +574,18 @@ type
     FFieldWrites : TDictionary<string, TArray<TDataFlowRow>>;
     FGlobalWrites: TDictionary<string, TArray<TDataFlowRow>>;
     FResolvedAt  : TDictionary<string, TResolved>;
+    { READ169-ALIAS (G-66 slice 2): object sensitivity from the 1.69 alias facts. FInstRecv: 'routine|line|col' of a
+      call on a FRESH instance -> 'routine|set'; FInstCalls: 'routine|set|line|col' of every call / allocation on that
+      instance; FInstDone: routines loaded. }
+    FInstQuery   : TFDQuery;
+    FInstProbed  : Boolean;
+    FInstReady   : Boolean;
+    FInstDone    : TDictionary<Int64, Boolean>;
+    FInstRecv    : TDictionary<string, string>;
+    FInstCalls   : TDictionary<string, Boolean>;
+    procedure LoadInstances(const X: TSymbol);
+    function  FreshReceiverSet(const X: TSymbol; ALine, ACol: Integer; out ASet: string): Boolean;
+    function  InstanceFiltered(const X, T: TSymbol; const ARow: TDataFlowRow; const ASub: TSummary): TSummary;
     procedure NoteTagId(const AName: string; AId: Int64);
     function  Sym(AStore: Integer; AId: Int64): TSymbol;
     function  ChildNamed(AStore: Integer; AParentId: Int64; const AName: string): TSymbol;
@@ -1121,6 +1133,9 @@ begin
   FFieldWrites := TDictionary<string, TArray<TDataFlowRow>>.Create;
   FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
   FResolvedAt  := TDictionary<string, TResolved>.Create;
+  FInstDone    := TDictionary<Int64, Boolean>.Create;
+  FInstRecv    := TDictionary<string, string>.Create;
+  FInstCalls   := TDictionary<string, Boolean>.Create;
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
 end;
 
@@ -1157,6 +1172,10 @@ begin
   FFieldWrites.Free;
   FGlobalWrites.Free;
   FResolvedAt.Free;
+  FInstQuery.Free;
+  FInstDone.Free;
+  FInstRecv.Free;
+  FInstCalls.Free;
   FF1Query.Free;
   FTypeReader.Free;
   inherited Destroy;
@@ -2424,6 +2443,163 @@ begin
   Result:= CallSummary(AStore, X, ARow, R, SLOT_RESULT, -1);
 end;
 
+{ READ169-ALIAS (G-66 slice 2): the instances of routine X that are FRESH and stay inside X, from the 1.69 alias
+  facts (EXT169-ALIAS2: recv events kept, Self 'escapes' summaries, alloc slot at the Create leaf). A set is fresh
+  when it holds an allocation and only local / alloc slots (no parameter, field, global, call result, Result), when no
+  event lets it leave (arg, store_field, store_global, return, to_intf), when every call on it is a certain call edge,
+  and when neither its constructor nor any method called on it lets Self escape -- one level deeper too: the callee
+  calls no routine that lets ITS Self escape (an over-approximation: any receiver). Then every field of that instance
+  is written only by the calls on it in X. Loaded once per routine; no alias tables -> nothing is fresh. }
+procedure TTaintWalker.LoadInstances(const X: TSymbol);
+const
+  { the call at the row's position, or a routine it calls, lets Self escape }
+  ESC_AT =
+    'EXISTS (SELECT 1 FROM refs r JOIN call_edges ce ON ce.ref_id = r.id ' +
+    '  WHERE r.file_id = %0:s.file_id AND r.start_line = %0:s.line AND r.start_col = %0:s.col ' +
+    '  AND (EXISTS (SELECT 1 FROM alias_summaries m WHERE m.symbol_id = ce.target_symbol_id ' +
+    '               AND m.slot_kind = ''self'' AND m.effect = ''escapes'') ' +
+    '    OR EXISTS (SELECT 1 FROM refs r2 JOIN call_edges c2 ON c2.ref_id = r2.id ' +
+    '               JOIN alias_summaries m2 ON m2.symbol_id = c2.target_symbol_id ' +
+    '               WHERE r2.enclosing_symbol_id = ce.target_symbol_id ' +
+    '               AND m2.slot_kind = ''self'' AND m2.effect = ''escapes'')))';
+  CERTAIN_AT =
+    'EXISTS (SELECT 1 FROM refs r JOIN call_edges ce ON ce.ref_id = r.id ' +
+    '  WHERE r.file_id = e.file_id AND r.start_line = e.line AND r.start_col = e.col AND ce.confidence = ''certain'')';
+  COL_SRC = 0;
+  COL_SET = 1;
+  COL_KIND = 2;
+  COL_LINE = 3;
+  COL_COL = 4;
+  COL_ESC = 5;
+  COL_CERTAIN = 6;
+  SET_BAD = 1;
+  SET_ALLOC = 2;
+  RECV_TAG = 'r|';
+var
+  Flags: TDictionary<Integer, Integer>;
+  Calls: TList<string>;
+  F    : Integer;
+begin
+  if FInstDone.ContainsKey(X.Id) then Exit;
+  FInstDone.Add(X.Id, True);
+  if not FInstProbed then
+  begin
+    FInstProbed:= True;
+    FInstReady:= (FStores[STORE_PROJECT] is TSQLiteSymbolStore) and
+      TSQLiteSymbolStore(FStores[STORE_PROJECT]).HasV169AliasTables;
+    if not FInstReady then Exit;
+    FInstQuery:= TFDQuery.Create(nil);
+    FInstQuery.Connection:= TSQLiteSymbolStore(FStores[STORE_PROJECT]).GetConnection;
+    FInstQuery.SQL.Text:=
+      'SELECT 0, a.set_no, a.slot_kind, a.line, a.col, ' + Format(ESC_AT, ['a']) + ', 1 ' +
+      'FROM alias_slots a WHERE a.symbol_id = :s ' +
+      'UNION ALL SELECT 1, e.set_no, e.ev_kind, e.line, e.col, ' + Format(ESC_AT, ['e']) + ', ' + CERTAIN_AT + ' ' +
+      'FROM alias_events e WHERE e.symbol_id = :s';
+  end;
+  if not FInstReady then Exit;
+  Flags:= TDictionary<Integer, Integer>.Create;
+  Calls:= TList<string>.Create;  { 'set|line|col' of every call / allocation on a set }
+  try
+    FInstQuery.ParamByName('s').AsLargeInt:= X.Id;
+    FInstQuery.Open;
+    try
+      while not FInstQuery.Eof do
+      begin
+        var LSet: Integer:= FInstQuery.Fields[COL_SET].AsInteger;
+        var LKind: string:= FInstQuery.Fields[COL_KIND].AsString;
+        var LPos: string:= Format('%d|%d|%d', [LSet, FInstQuery.Fields[COL_LINE].AsInteger, FInstQuery.Fields[COL_COL].AsInteger]);
+        if not Flags.TryGetValue(LSet, F) then F:= 0;
+        var LEsc: Boolean:= FInstQuery.Fields[COL_ESC].AsInteger <> 0;
+        if FInstQuery.Fields[COL_SRC].AsInteger = 0 then
+        begin
+          if LKind = 'alloc' then
+          begin
+            F:= F or SET_ALLOC;
+            Calls.Add(LPos);
+            if LEsc then F:= F or SET_BAD;
+          end
+          else if LKind <> 'local' then F:= F or SET_BAD;
+        end
+        else if LKind = 'recv' then
+        begin
+          if LEsc or (FInstQuery.Fields[COL_CERTAIN].AsInteger = 0) then F:= F or SET_BAD
+          else Calls.Add(RECV_TAG + LPos);
+        end
+        else if (LKind <> 'free') and (LKind <> 'intf_nil') then F:= F or SET_BAD;
+        Flags.AddOrSetValue(LSet, F);
+        FInstQuery.Next;
+      end;
+    finally
+      FInstQuery.Close;
+    end;
+    for var C: string in Calls do
+    begin
+      var LIsRecv: Boolean:= StartsText(RECV_TAG, C);
+      var LPos: string:= if LIsRecv then Copy(C, Length(RECV_TAG) + 1, MaxInt) else C;
+      var LSet: Integer:= StrToInt(Copy(LPos, 1, Pos('|', LPos) - 1));
+      if Flags[LSet] <> SET_ALLOC then Continue;
+      FInstCalls.AddOrSetValue(IntToStr(X.Id) + '|' + LPos, True);
+      if LIsRecv then
+        FInstRecv.AddOrSetValue(IntToStr(X.Id) + '|' + Copy(LPos, Pos('|', LPos) + 1, MaxInt),
+          IntToStr(X.Id) + '|' + IntToStr(LSet));
+    end;
+  finally
+    Calls.Free;
+    Flags.Free;
+  end;
+end;
+
+{ True when the call at ALine:ACol of routine X is made on a fresh, non-escaping instance (LoadInstances); ASet is
+  that instance's key 'routine|set'. }
+function TTaintWalker.FreshReceiverSet(const X: TSymbol; ALine, ACol: Integer; out ASet: string): Boolean;
+begin
+  LoadInstances(X);
+  Result:= FInstRecv.TryGetValue(Format('%d|%d|%d', [X.Id, ALine, ACol]), ASet);
+end;
+
+{ READ169-ALIAS (G-66 slice 2): the hits of method T's result at ARow's call site in X, without those that cannot be
+  realised on THIS receiver. Applies only when the receiver is a fresh, non-escaping instance of X. A hit is dropped
+  when its value went through exactly one field hop, a field of T's own class, and no global hop, and the hit never
+  passes a call or allocation on this instance inside X -- it was written into the field of ANOTHER instance. Every
+  other hit (no field, two or more hops through fields, a global, a field of another class) is kept. }
+function TTaintWalker.InstanceFiltered(const X, T: TSymbol; const ARow: TDataFlowRow; const ASub: TSummary): TSummary;
+const
+  NOTE_FIELD = 'via field ';
+  NOTE_GLOBAL = 'via global ';
+var
+  LSet, LCls, LFile: string;
+  H: THit;
+  L: TLintLocation;
+begin
+  Result:= ASub;
+  if (Length(ASub.Hits) = 0) or (ARow.SrcLine <= 0) or (T.ParentId <= 0) then Exit;
+  if not FreshReceiverSet(X, ARow.SrcLine, ARow.SrcCol, LSet) then Exit;
+  LCls:= Sym(STORE_PROJECT, T.ParentId).Name;
+  if LCls = '' then Exit;
+  LFile:= PathOf(STORE_PROJECT, ARow.FileId);
+  Result.Hits:= nil;
+  for H in ASub.Hits do
+  begin
+    var LFields: Integer:= 0;
+    var LGlobals: Integer:= 0;
+    var LOwn: Boolean:= False;
+    var LInside: Boolean:= False;
+    for L in H.Path do
+    begin
+      if StartsText(NOTE_GLOBAL, L.Note) then Inc(LGlobals)
+      else if StartsText(NOTE_FIELD, L.Note) then
+      begin
+        Inc(LFields);
+        LOwn:= StartsText(NOTE_FIELD + LCls + '.', L.Note);
+      end;
+      if SameText(L.FilePath, LFile) and FInstCalls.ContainsKey(Format('%s|%d|%d', [LSet, L.Line, L.Col])) then
+        LInside:= True;
+    end;
+    if (LGlobals = 0) and (LFields = 1) and LOwn and not LInside then Continue;
+    Result.Hits:= Result.Hits + [H];
+  end;
+end;
+
 { The value a call at ARow's source site hands back through ASlot ('result', or
   'outparam' AOutIdx): the callee's summary, its parameters mapped onto the
   argument rows at the site. Unresolved project calls try the library by name. }
@@ -2474,6 +2650,8 @@ begin
     finally
       if TStore = STORE_LIB then Dec(FLibDepth);
     end;
+    if (ASlot = SLOT_RESULT) and (AStore = STORE_PROJECT) and (TStore = STORE_PROJECT) then
+      Sub:= InstanceFiltered(X, T, ARow, Sub);
     Hop:= Loc(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol,
       (if ASlot = SLOT_RESULT then 'through ' else Format('out param %d of ', [AOutIdx])) + ShortName(TStore, T));
     MergeHop(Result, Sub, Hop, Weak, 0);

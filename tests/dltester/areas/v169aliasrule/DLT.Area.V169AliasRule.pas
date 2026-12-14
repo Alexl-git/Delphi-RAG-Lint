@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V169AliasRule.Rules;
+  DLT.V169AliasRule.Rules,
+  DLT.V169AliasRule.ObjSensTaint;
 
 end.

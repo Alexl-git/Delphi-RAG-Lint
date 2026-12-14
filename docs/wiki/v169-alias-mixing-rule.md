@@ -76,3 +76,5 @@ Fresh scratch indexes built by the 1.69 lane engine (`--no-user-defaults`, Win64
 (696 files, 58,954 alias slots) and the ORM3 CLIENT (667 files, 14,036 slots). Both report **0** findings, and both
 have **0** candidate alias sets even before the reference-count check (no set has both a free and an interface
 reference). Precision is therefore not measured yet: the rule stays OFF until real hits exist to sample.
+
+Re-measured after EXT169-ALIAS2 (recv events kept, Self `escapes`): fresh DL and ORM3 CLIENT copies, still **0** findings.

@@ -1,8 +1,8 @@
 {
   "product": "1.68.3-alpha",
-  "extractor": "1.67.0-alpha",
-  "resolver": "1.67.0-alpha",
-  "schema": 29,
+  "extractor": "1.69.0-alpha",
+  "resolver": "1.69.0-alpha",
+  "schema": 30,
   "groups": [
     {
       "id": "indexing",
