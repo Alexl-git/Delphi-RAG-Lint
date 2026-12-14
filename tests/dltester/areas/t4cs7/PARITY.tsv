@@ -85,3 +85,12 @@ autotest__run_v168_EXT_GH24ADDR	X2 R.Attach(HandlePage) -> edge to Ev.TOwner.Han
 autotest__run_v168_EXT_GH24ADDR	X3 pR.OnTick := pO.Tick (member-access) -> edge to EvMa.TMaOwner.Tick, edge_kind address, identity kept	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
 autotest__run_v168_EXT_GH24ADDR	X4 Result := @Helper -> edge to EvMa.Helper, edge_kind address, identity kept	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
 autotest__run_v168_EXT_GH24ADDR	X5 log: main-stream address line + parenless address count = stored address edges (main >= 1, parenless >= 3)	TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	index built	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	instrument: unit_uses read back (>= 2 rows)	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	P1 P.dpr uses <*> (section program, target <*>.pas)	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	P2 package symbol Pk exists	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	P3 requires rtl produces no unit_uses row	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	X<*> { 1 } else { 2 }) Pk.dpk contains <*> -> unit_uses section package, target <*>.pas	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	X3 Pk.dpk has exactly 2 unit_uses rows	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	X1 Pk.dpk contains A -> unit_uses section package, target A.pas	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check
+autotest__run_v168_EXT_GH28DPK	X2 Pk.dpk contains B -> unit_uses section package, target B.pas	TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck	exe	check-for-check

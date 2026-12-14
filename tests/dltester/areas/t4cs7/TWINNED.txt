@@ -7,7 +7,7 @@ run_v168_EXT_ANONREC.ps1 -> DLT.T4cs7.ExtAnonrec   (12 tests; twin (12 tests, 1:
 run_v168_EXT_CLSABSTRACT.ps1 -> DLT.T4cs7.ExtClsabstract   (6 tests; twin (6 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 6)
 run_v168_EXT_GH22DFMEV.ps1 -> DLT.T4cs7.ExtGh22dfmev   (16 tests; twin (16 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 16)
 run_v168_EXT_GH24ADDR.ps1 -> DLT.T4cs7.ExtGh24addr   (13 tests; twin (13 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 13 of 13)
-run_v168_EXT_GH28DPK.ps1 -> DLT.T4cs7.ExtGh28dpk   (9 tests; twin (9 tests, 1:1))   AGREE
+run_v168_EXT_GH28DPK.ps1 -> DLT.T4cs7.ExtGh28dpk   (9 tests; twin (9 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 9)
 run_v168_EXT_NORETFWD.ps1 -> DLT.T4cs7.ExtNoretfwd   (8 tests; twin (8 tests, 1:1))   AGREE
 run_v168_EXT_OVLOCAL.ps1 -> DLT.T4cs7.ExtOvlocal   (9 tests; twin (9 tests, 1:1))   AGREE
 run_v168_EXT_PARSE2.ps1 -> DLT.T4cs7.ExtParse2   (38 tests; twin (38 tests, 1:1))   AGREE
