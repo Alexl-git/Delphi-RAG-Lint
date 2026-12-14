@@ -44,7 +44,7 @@ type
   /// <summary>What one run of the schema rules produced.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas) (+4 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]declaration (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.ReportSchemaRun (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), [drag-lint]DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), [drag-lint]DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.SchemaRules, DRagLint.V154.SCHEMA.Support, DRagLint.V164.RepoFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

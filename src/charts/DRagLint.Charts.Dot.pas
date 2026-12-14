@@ -41,8 +41,8 @@ type
   /// A row with a blank Href is a NOTE row: no HREF, no TITLE, no line, but it keeps
   /// its port. Line is TEXT because the PS prints `:$($r.Line)` -- a $null line prints ':'.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Dot.NoteRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas) (+54 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Effects, DRagLint.Charts.Q.EventWiring (+16 more)</para>
+  /// <para>Used by: DRagLint.Charts.Dot.NoteRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas) (+55 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.DataModuleMap, DRagLint.Charts.Q.Effects (+17 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDotRow = record
@@ -65,7 +65,7 @@ type
     /// <returns>The row.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.FactRow (DRagLint.Charts.Q.ContainerMap.pas) (+20 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.FactRow (DRagLint.Charts.Q.ContainerMap.pas) (+21 more)</para>
     /// <para>Calls: IntToStr</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -77,8 +77,8 @@ type
   /// <summary>The look of a row cluster (the PS Add-RowCluster style parameters).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.Architecture.MakeStyle (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.DepthStyle (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.MakeStyle (DRagLint.Charts.Q.ContainerMap.pas) (+30 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Effects, DRagLint.Charts.Q.EventWiring (+16 more)</para>
+  /// <para>Used by: DRagLint.Charts.Q.Architecture.MakeStyle (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.DepthStyle (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.MakeStyle (DRagLint.Charts.Q.ContainerMap.pas) (+33 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.DataModuleMap, DRagLint.Charts.Q.Effects (+17 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClusterStyle = record
@@ -105,7 +105,7 @@ type
     /// <returns>The style.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.Architecture.MakeStyle (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.DepthStyle (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.MakeStyle (DRagLint.Charts.Q.ContainerMap.pas) (+23 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.Architecture.MakeStyle (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.DepthStyle (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.MakeStyle (DRagLint.Charts.Q.ContainerMap.pas) (+24 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -116,8 +116,8 @@ type
   /// <summary>The files one dot layout run wrote, and the anchor count of its SVG.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Dot.pas) ?, declaration (DRagLint.Charts.Question.pas) ?, DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Question</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Dot.pas) ?, declaration (DRagLint.Charts.Question.pas) ?, DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) ?</para>
+  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Question, DRagLint.CLI.GraphRender</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDotLayout = record
@@ -141,7 +141,7 @@ type
 /// <remarks>
 /// Port of New-NoteRow (Emit-Common.ps1:780).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.AddCluster (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddNotes (DRagLint.Charts.Q.ContainerMap.pas) (+27 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.AddCluster (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddNotes (DRagLint.Charts.Q.ContainerMap.pas) (+29 more)</para>
 /// <para>Calls: Default</para>
 /// <para>Returns: Default(TDotRow)</para>
 /// <para>Effect-free (proven)</para>
@@ -183,7 +183,7 @@ procedure AddDisclosureRow(pTable: TStringBuilder; const pText: string; const pI
 /// Port of Add-RowCluster (Emit-Common.ps1:2849). Colours are inserted raw, as in
 /// the PS; text is escaped with XmlText.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddClusters (DRagLint.Charts.Q.ContainerMap.pas) (+26 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddClusters (DRagLint.Charts.Q.ContainerMap.pas) (+28 more)</para>
 /// <para>Calls: DRagLint.Charts.Dot.IsBlank, DRagLint.Charts.Text.XmlText, Format</para>
 /// <seealso cref="DRagLint.Charts.Dot.IsBlank"/>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
@@ -237,7 +237,7 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// that was drawn. A layout no candidate narrows, and every layout up to the budget, keeps its bytes. Every dot.exe
 /// run here goes through the persistent font cache (UseDotFontCache, called first; same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+37 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) (+39 more)</para>
 /// <para>Calls: Ceil, DRagLint.Charts.Dot.DotRun, DRagLint.Charts.Dot.FlippedRankDir, DRagLint.Charts.Dot.IsTopDown, DRagLint.Charts.Dot.MeasureLayout, DRagLint.Charts.Dot.Skew, DRagLint.Charts.Dot.StaggeredFanOuts, DRagLint.Charts.Dot.SvgSize, DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Charts.Dot.WithGraphAttr, ForceDirectories, Min</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 55 lines (full implementation)</para>
 /// <para>Mutates: pMessages (out)</para>

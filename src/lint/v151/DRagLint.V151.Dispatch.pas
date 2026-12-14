@@ -29,7 +29,7 @@ type
   /// clock (SetProfiling, 1.68 LINTPERF3): lint-all turns it on under DRAGLINT_PROFILE on its single
   /// scan thread; while it is off no state is touched.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Dispatch.initialization (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.V151.Dispatch.finalization (DRagLint.V151.Dispatch.pas), [drag-lint]DRagLint.V151.Dispatch.initialization (DRagLint.V151.Dispatch.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -70,7 +70,7 @@ type
     /// <returns>Distinct ids; empty while every lane is a stub.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
     /// <para>Calls: Copy</para>
     /// <para>Returns: Copy(GIds)</para>
     /// <para>Effect-free (proven)</para>
@@ -109,7 +109,7 @@ type
     /// findings for this file are dropped; the other lanes still run.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Core.LintBudget.RuleBudgetScaledMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.SourceSizeOf, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
+    /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Core.LintBudget.RuleBudgetScaledMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp, DRagLint.V151.Dispatch.SourceSizeOf, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.LintBudget.RuleBudgetBeginFile"/>
@@ -126,14 +126,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.LaneFailed</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
     /// <seealso cref="DRagLint.V151.Dispatch.Budgeted"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.ChargeLane"/>
     /// <seealso cref="DRagLint.V151.Dispatch.LaneFailed"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckFile"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.LaneStamp"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
@@ -144,15 +144,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.LaneFailed</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
     /// <seealso cref="DRagLint.V151.Dispatch.Budgeted"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.ChargeLane"/>
     /// <seealso cref="DRagLint.V151.Dispatch.LaneFailed"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.LaneStamp"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string): TArray<TLintFinding>; static;
@@ -162,14 +162,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.LaneFailed</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.ChargeLane"/>
     /// <seealso cref="DRagLint.V151.Dispatch.LaneFailed"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.LaneStamp"/>
     /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

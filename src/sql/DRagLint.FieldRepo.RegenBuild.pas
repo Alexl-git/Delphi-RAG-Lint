@@ -43,7 +43,7 @@ type
   /// <summary>Raised when a plan directory, a flag combination or a target is refused (exit 2).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.RegenBuild.CsvText (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseSeedCsv (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ReadAscii (DRagLint.FieldRepo.RegenBuild.pas) (+12 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.RegenBuild.CsvText (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseSeedCsv (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas) (+16 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -94,8 +94,8 @@ type
   /// <summary>A batch of rows moving from a row source to a row sink.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.ReadBatch (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TFbRowSource.ReadBatch (DRagLint.FieldRepo.RegenBuildFb.pas) ? (+1 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TFbRowSource.ReadBatch (DRagLint.FieldRepo.RegenBuildFb.pas) ? (+6 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.PipeMod.RegenAdapter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRgRowBatch = record
@@ -110,9 +110,9 @@ type
   /// One instance serves one build, on one thread. The calls come in the order BeginLoad, then per table
   /// OpenTable, ReadBatch until it returns False, CloseTable; EndLoad last.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
-  /// <para>Implemented by: TCsvRowSource, TFbRowSource</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.PumpJournaled (DRagLint.FieldRepo.RegenBuildFb.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.PipeMod.RegenAdapter</para>
+  /// <para>Implemented by: TCsvRowSource, TFbRowSource, TPipeModRowSource</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   IRegenRowSource = interface
@@ -147,7 +147,7 @@ type
     /// <returns>False when no row was left to read.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas)</para>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.EndLoad"/>
@@ -158,7 +158,7 @@ type
     /// <summary>Ends the table.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas)</para>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.EndLoad"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
@@ -169,7 +169,7 @@ type
     /// <summary>Ends the consistent read.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.LoadViaModules (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
@@ -184,9 +184,9 @@ type
   /// One instance serves one build, on one thread; per table OpenTable, WriteBatch any number of times,
   /// CloseTable.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
-  /// <para>Implemented by: TFbRowSink</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.PumpJournaled (DRagLint.FieldRepo.RegenBuildFb.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.PipeMod.RegenAdapter</para>
+  /// <para>Implemented by: TFbRowSink, TPipeModRowSink</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   IRegenRowSink = interface
@@ -205,7 +205,7 @@ type
     /// <param name="pBatch">The rows, columns in LoadedColumns order.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas)</para>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable"/>
     /// <!-- drag-lint:auto END -->
@@ -215,7 +215,7 @@ type
     /// <returns>Rows written for the table.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas)</para>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable"/>
     /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch"/>
     /// <!-- drag-lint:auto END -->
@@ -313,7 +313,7 @@ function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;  // dl:ok unused
 /// <returns>The columns.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.SelectList (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.DryRun (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.RefuseArrays (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TFbRowSink.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.RegenBuild.TableBeginDetail (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.SelectList (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.DryRun (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.RefuseArrays (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas) (+3 more)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -454,7 +454,7 @@ function CsvField(const pValue: Variant): string;
 /// <remarks>
 /// The sink is not closed when the source raises; the caller's error path rolls back.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch, Max</para>
 /// <para>Returns: pSink.CloseTable</para>
 /// <para>Mutates: pSourceRows (out)</para>

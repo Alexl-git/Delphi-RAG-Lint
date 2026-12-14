@@ -90,7 +90,7 @@ type
   /// over the WHOLE project index.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ComputeRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas) ?, DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas), DRagLint.Lint.RuleCache.TRuleCache.TryLoad (DRagLint.Lint.RuleCache.pas) (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.RuleCache.pas) ?, [drag-lint]DRagLint.CLI.ComputeRuleCacheEntry (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.RuleCache.TRuleCache.Save (DRagLint.Lint.RuleCache.pas) ?, [drag-lint]DRagLint.Lint.RuleCache.TRuleCache.TryLoad (DRagLint.Lint.RuleCache.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.RuleCache</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

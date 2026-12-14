@@ -38,8 +38,8 @@ type
   /// caller ROUTINE's declaration line on resolved and callback rows (the
   /// CLI's `caller_line`) and the reference's own line on name-matched rows.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.MemberAccess.GroupRoutines (DRagLint.Charts.MemberAccess.pas) ?, DRagLint.Charts.MemberAccess.HitsOf (DRagLint.Charts.MemberAccess.pas) ?, DRagLint.Query.Callers.NameCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.Callers.ResolvedCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.Callers.RowOfCaller (DRagLint.Query.Callers.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Charts.MemberAccess, DRagLint.LSP.Server, DRagLint.Query.Callers</para>
+  /// <para>Used by: DRagLint.Charts.MemberAccess.GroupRoutines (DRagLint.Charts.MemberAccess.pas) ?, DRagLint.Charts.MemberAccess.HitsOf (DRagLint.Charts.MemberAccess.pas) ?, DRagLint.Query.Callers.NameCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.Callers.ResolvedCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.Callers.RowOfCaller (DRagLint.Query.Callers.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Charts.MemberAccess, DRagLint.LSP.Server, DRagLint.Query.Callers, DRagLint.Query.CopyShadow</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TQueryCallerRow = record
@@ -124,7 +124,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Callers.pas), DRagLint.Charts.MemberAccess.HitsOf (DRagLint.Charts.MemberAccess.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.HoverResolvedCallers (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.FindCallersText (DRagLint.MCP.Server.pas) (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.Callers.pas), DRagLint.Charts.MemberAccess.HitsOf (DRagLint.Charts.MemberAccess.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.HoverResolvedCallers (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.FindCallersText (DRagLint.MCP.Server.pas) (+6 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TQueryCallerRows = TArray<TQueryCallerRow>;
@@ -148,7 +148,7 @@ type
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.DiagramSvg (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas) (+1174 more)</para>
+    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.DiagramSvg (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas) (+1639 more)</para>
     /// <para>Writes: Exact, Ambiguous, External, NameOnly</para>
     /// <seealso cref="DRagLint.Query.Callers.TResolutionTally.ToText"/>
     /// <!-- drag-lint:auto END -->
@@ -217,8 +217,8 @@ function ResolutionOfConfidence(const AConfidence: string): string;
 /// resolved row, so a line holding one is not listed again as a callback.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.LSP.Server.HoverResolvedCallers (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.FindCallersText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Callers.DispatchCallersOf, DRagLint.Query.Callers.RowOfCaller, ExtractFileName, Format, LowerCase, Trim</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 110 lines (full implementation)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Callers.DispatchCallersOf, DRagLint.Query.Callers.RowOfCaller, DRagLint.Query.Callers.TakeAddressRow, ExtractFileName, Format, LowerCase, Trim</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 129 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
@@ -247,10 +247,11 @@ function ResolvedCallersForName(const AStore: ISymbolStore; const AName: string;
 /// renderers.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas), DRagLint.LSP.Server.HoverResolvedCallers (DRagLint.LSP.Server.pas), DRagLint.Query.Callers.ResolvedCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.CrossImpact.AnswerLocalDispatch (DRagLint.Query.CrossImpact.pas) (+2 more)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Callers.RowOfCaller</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Query.Callers.RowOfCaller</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+/// <seealso cref="DRagLint.Core.Model.ResolvedCallsOnly"/>
 /// <seealso cref="DRagLint.Query.Callers.RowOfCaller"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -423,10 +424,12 @@ type
 /// field accesses. Read-only; not thread-shared.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoFindCallersByReceiverType (DRagLint.CLI.pas), DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas), DRagLint.MCP.Server.TMCPServer.ReceiverCallersText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.Callers.ReceiverTypeMatches, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format, Trim, TSQLiteSymbolStore</para>
+/// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Query.Callers.ReceiverTypeMatches, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, Format, Trim, TSQLiteSymbolStore</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 73 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
 /// <seealso cref="DRagLint.Query.Callers.ReceiverTypeMatches"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReceiverTypedCallersForName(const AStore: ISymbolStore; const AName, AMask: string;
@@ -445,8 +448,8 @@ type
   /// listed as a reader AND a writer) or 'out-arg' (an out parameter; a writer
   /// only); '' for every other site.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Callers.pas) ?, DRagLint.CLI.DoUsagesReadersWriters.RowsJson (DRagLint.CLI.pas) ?, DRagLint.CLI.DoUsagesReadersWriters.WriteRows (DRagLint.CLI.pas) ?, DRagLint.Query.Callers.MemberUsersForName.AddRows (DRagLint.Query.Callers.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.Callers</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Callers.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.RowsJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.WriteRows (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName.AddRows (DRagLint.Query.Callers.pas), [drag-lint]DRagLint.Query.CopyShadow.KeepUserRows (DRagLint.Query.CopyShadow.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Query.Callers, [drag-lint]DRagLint.Query.CopyShadow</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMemberUserRow = record
@@ -469,8 +472,8 @@ type
   /// longer matches), '' when the property has no such accessor.
   /// BacksProperties names the properties a field or accessor method stands behind.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Callers.pas) ?, DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas) ?, DRagLint.Query.Callers.MemberUsersForName (DRagLint.Query.Callers.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.Callers</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Callers.pas) ?, [drag-lint]declaration (DRagLint.Query.CopyShadow.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName (DRagLint.Query.Callers.pas), [drag-lint]DRagLint.Query.CopyShadow.KeepMemberUsers (DRagLint.Query.CopyShadow.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Query.Callers, [drag-lint]DRagLint.Query.CopyShadow</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMemberUsers = record

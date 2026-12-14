@@ -28,7 +28,7 @@ type
   /// Kind is 'user' (numbered) or 'dl' (tagged). Code is the number or the
   /// 6-8 character tag, exactly as written. Hash and Reason are '' when absent.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.Bookmarks.pas) ?, DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas) ?, DRagLint.Lint.Bookmarks.ParseTail (DRagLint.Lint.Bookmarks.pas), DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas) ?, DRagLint.Lint.Bookmarks.TBookmarks.Scan (DRagLint.Lint.Bookmarks.pas) ? (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.ParseTail (DRagLint.Lint.Bookmarks.pas), [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Scan (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Bookmarks</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

@@ -43,14 +43,14 @@ const
 /// resolved. Read-only; never raises on an unknown name. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnresolvedCallsFromSymbol, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Judge, Format, MatchText</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnresolvedCallsFromSymbol, DRagLint.Core.Model.CallEdgesOnly, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Judge, Format, MatchText</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 50 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnresolvedCallsFromSymbol"/>
-/// <seealso cref="DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create"/>
+/// <seealso cref="DRagLint.Core.Model.CallEdgesOnly"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectOpaqueToAnalysis(const AStore, ALibStore: ISymbolStore;

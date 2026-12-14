@@ -41,8 +41,8 @@ const
 /// which only the library can classify as a form; a run whose library lacks it cannot see the form
 /// variable. All 75 are real data-module reaches into frmLoader2019_Main.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, Trim, VarVisibleFrom</para>
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
+/// <para>Calls: Default, DfmBindingNote, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, Trim, UpperCase, VarVisibleFrom</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars"/>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules"/>

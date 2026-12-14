@@ -75,7 +75,7 @@ type
 /// <remarks>
 /// Port of Get-DragLintSettingsPath (Emit-Common.ps1:98).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
 /// <para>Calls: DRagLint.Charts.Tools.JoinPath, GetEnvironmentVariable</para>
 /// <para>Returns: if AppData &lt;&gt; '' then JoinPath(AppData, SETTINGS_SUBPATH)</para>
 /// <seealso cref="DRagLint.Charts.Tools.JoinPath"/>
@@ -150,7 +150,7 @@ function ResolveChartTool(const pWhat, pParamName, pExplicit: string; const pSte
 /// trap closed: Get-Command searches PATH only (never the current folder), so PATH is walked
 /// entry by entry rather than through FileSearch, which looks in the current folder first.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
 /// <para>Calls: DRagLint.Charts.Tools.DotOnPath, DRagLint.Charts.Tools.DragLintSetting, DRagLint.Charts.Tools.ExpandEnvParts, DRagLint.Charts.Tools.JoinPath, DRagLint.Charts.Tools.ResolveChartTool, DRagLint.Charts.Tools.TToolStep.Make, ExpandFileName, Format, GetEnvironmentVariable</para>
 /// <seealso cref="DRagLint.Charts.Tools.DotOnPath"/>
 /// <seealso cref="DRagLint.Charts.Tools.DragLintSetting"/>

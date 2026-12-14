@@ -30,7 +30,7 @@ type
   /// `Weak` holds the ids (a subset of Cwe + Cert + Misra) whose fit is only plausible;
   /// every id not listed there is confident (the rule's title IS the weakness).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.Compliance.pas) ?, DRagLint.CLI.ComplianceToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, DRagLint.Lint.Compliance.ComplianceProfileSelects (DRagLint.Lint.Compliance.pas) ?, DRagLint.Lint.Compliance.TComplianceTable.TryGet (DRagLint.Lint.Compliance.pas) (+5 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Compliance.pas) ?, [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]declaration (DRagLint.Output.Sarif.pas) ?, [drag-lint]DRagLint.CLI.ComplianceToJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.Compliance.ComplianceProfileSelects (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Create (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.TryGet (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Output.Sarif.StdIds (DRagLint.Output.Sarif.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Compliance, DRagLint.Lint.RuleCatalog, DRagLint.Output.Sarif</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -81,7 +81,7 @@ type
   /// Not thread-safe while loading; <see cref="Shared"/> is meant for the single
   /// CLI thread. The caller of <see cref="Load"/> owns the returned table.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas) (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.Compliance.initialization (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Compliance, DRagLint.Lint.RuleCatalog</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

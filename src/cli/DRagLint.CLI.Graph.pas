@@ -16,16 +16,16 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Storage.FileMembership.ConnectReadOnly, ExtractFileName, GraphTextNodesHtml (+6 more)</para>
-/// <para>Returns: 2; 0</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 144 lines (full implementation)</para>
+/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.DotGraph.TDotGraph.AddWeightedEdge, DRagLint.Report.DotGraph.TDotGraph.Create (+10 more)</para>
+/// <para>Returns: 2; 0; RenderGraphBundle(Output, AArgs.RenderDir, 'Unit Graph' + (if RootSubstr &lt;&gt; '' then ' ' + RootSubstr else ''))</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 140 lines (full implementation)</para>
 /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml"/>
 /// <seealso cref="DRagLint.CLI.Graph.DoGraph.SanitizeId"/>
 /// <seealso cref="DRagLint.CLI.Graph.DoGraph.UnitName"/>
+/// <seealso cref="DRagLint.CLI.GraphRender.RenderGraphBundle"/>
 /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
-/// <seealso cref="DRagLint.Core.OutputEncoding.WriteOutputFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoGraph(const AArgs: TArgs): Integer;

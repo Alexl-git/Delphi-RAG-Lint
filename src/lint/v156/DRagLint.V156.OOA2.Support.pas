@@ -48,14 +48,14 @@ function CheckAbstractNotOverridden(const ACtx: TV151FileCtx): TArray<TLintFindi
 /// variable, cast and class-reference mentions all count). A type declared in a `dl:shared` unit is never reported.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA2.TV156OOA2Rules.CheckFile (DRagLint.V156.OOA2.pas)</para>
-/// <para>Calls: DRagLint.V156.OOA2.Support.DeclaringSource, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.ReadSpots, DRagLint.V156.OOA2.Support.TypeIsUsed, Format</para>
+/// <para>Calls: DRagLint.V156.OOA2.Support.DeclaringSource, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.ReadSpots, DRagLint.V156.OOA2.Support.TypeIsUsedMemo, Format</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>SQL: reads REFS, SYMBOLS</para>
 /// <seealso cref="DRagLint.V156.OOA2.Support.DeclaringSource"/>
 /// <seealso cref="DRagLint.V156.OOA2.Support.IsSharedText"/>
 /// <seealso cref="DRagLint.V156.OOA2.Support.NewFinding"/>
 /// <seealso cref="DRagLint.V156.OOA2.Support.ReadSpots"/>
-/// <seealso cref="DRagLint.V156.OOA2.Support.TypeIsUsed"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.TypeIsUsedMemo"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckHandlerNeverRaised(const ACtx: TV151FileCtx): TArray<TLintFinding>;

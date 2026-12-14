@@ -190,7 +190,7 @@ type
   /// <summary>The bytes a rewrite wants one existing file to hold.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.CompileGate.pas) ?, DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas) ?, DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas) ?, DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas) ?, DRagLint.Refactor.Unwith.UnwithApply (DRagLint.Refactor.Unwith.pas) (+4 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.CompileGate.pas) ?, [drag-lint]declaration (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.RedundantCast.BuildGateFiles (DRagLint.Refactor.RedundantCast.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.RenameGateFiles (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.Unwith.UnwithApply (DRagLint.Refactor.Unwith.pas), [drag-lint]DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch (DRagLint.Refactor.VerbShape.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RepoParamArray, DRagLint.Refactor.CompileGate, DRagLint.Refactor.NarrowParam, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.RenameProof, DRagLint.Refactor.Unwith, DRagLint.Refactor.VerbShape</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -204,7 +204,8 @@ type
   /// <summary>A rewrite to pass through the gate (ApplyGated).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas) (+8 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.CompileGate.pas) ?, [drag-lint]declaration (DRagLint.Refactor.ScratchGate.pas) ?, [drag-lint]DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas), [drag-lint]DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas), [drag-lint]DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas), [drag-lint]DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.ScratchGate.ApplyThroughScratch (DRagLint.Refactor.ScratchGate.pas) ?, [drag-lint]DRagLint.Refactor.ScratchGate.ProveInScratch (DRagLint.Refactor.ScratchGate.pas) ?,
+  /// [drag-lint]DRagLint.Refactor.Unwith.UnwithApply (DRagLint.Refactor.Unwith.pas), [drag-lint]DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch (DRagLint.Refactor.VerbShape.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RepoParamArray, DRagLint.LSP.Feature.Rename, DRagLint.Refactor.CompileGate, DRagLint.Refactor.NarrowParam, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.RenameProof, DRagLint.Refactor.ScratchGate, DRagLint.Refactor.Unwith, DRagLint.Refactor.VerbShape</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -455,8 +456,8 @@ function CiteScratch(const pPath, pFmt: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.CycleFix.BuildScratchDir (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.DefaultShadowDir (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas), DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas) (+5 more)</para>
-/// <para>Calls: Copy, Format, GetEnvironmentVariable, GUIDToString, IntToStr</para>
-/// <para>Returns: Format('C:\TEMP\draglint_cyclefix_%s%s\', [Pid, pTail]); Format('C:\TEMP\draglint_cyclefix_%s_%s%s\', [Pid, Copy(GUIDToString(TGUID.NewGuid), CGuidHexFrom, CGuidHexLen), pTail])</para>
+/// <para>Calls: Copy, Format, GetEnvironmentVariable, GUIDToString, IncludeTrailingPathDelimiter, IntToStr</para>
+/// <para>Returns: Format('%sdraglint_cyclefix_%s%s\', [Root, Pid, pTail]); Format('%sdraglint_cyclefix_%s_%s%s\', [Root, Pid, Copy(GUIDToString(TGUID.NewGuid), CGuidHexFrom, CGuidHexLen), pTail])</para>
 /// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -694,6 +695,8 @@ function OpenGateStandDown(const pVerb, pDb: string): Boolean;
 /// Safe when no channel is open. Call after the run's files are rolled back or kept.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractInterface (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.DoLazyInit (DRagLint.CLI.pas), DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas) (+5 more)</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete</para>
+/// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure CloseGateStandDown;

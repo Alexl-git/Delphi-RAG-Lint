@@ -15,7 +15,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+5 more)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), [drag-lint]DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), [drag-lint]DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), [drag-lint]DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.Handlers, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -83,7 +83,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
-      /// <para>Calls: Default, DRagLint.Parser.DFM.CollectParseErrors, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.WalkObject, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, DRagLint.Parser.DfmNav.ScanDfmNav, TreeSitter.TTSNodeHelper.HasError, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Calls: ChangeFileExt, Default, DRagLint.Parser.DFM.CollectParseErrors, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.WalkObject, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, DRagLint.Parser.DfmNav.ScanDfmNav, TreeSitter.TTSNodeHelper.HasError (+6 more)</para>
       /// <para>Returns: Default(TParseResult)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
       /// <para>Reads: FLanguage</para>
@@ -105,7 +105,7 @@ type
   /// HandlerName='Button1Click'). Produced by ExtractDfmEventBindings.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Parser.DFM.pas), DRagLint.Doc.SymbolFacts.DfmEventMapFor (DRagLint.Doc.SymbolFacts.pas), DRagLint.Parser.DFM.ExtractDfmEventBindings (DRagLint.Parser.DFM.pas), DRagLint.Parser.DFM.TDfmState.Create (DRagLint.Parser.DFM.pas), DRagLint.Parser.DFM.WalkProperty (DRagLint.Parser.DFM.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Parser.DFM.pas) ?, DRagLint.Doc.SymbolFacts.DfmEventMapFor (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Parser.DFM.ExtractDfmEventBindings (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.TDfmState.Create (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.WalkProperty (DRagLint.Parser.DFM.pas)</para>
   /// <para>Used in units: DRagLint.Doc.SymbolFacts, DRagLint.Parser.DFM</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

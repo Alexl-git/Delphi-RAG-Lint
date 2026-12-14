@@ -86,7 +86,7 @@ type
   /// <remarks>
   /// Plain value record; no ownership.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Coverage.MatchCoverage (DRagLint.CLI.Coverage.pas) ?, DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+27 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Coverage.MatchCoverage (DRagLint.CLI.Coverage.pas) ?, DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+28 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.FindingsMap, DRagLint.Charts.Q.Hotspots, DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -365,9 +365,10 @@ function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas)</para>
-/// <para>Calls: DRagLint.Query.Metrics.MetricRowToJson, DRagLint.Query.Metrics.ParamGroupsJson, DRagLint.Query.Metrics.RowsJson, DRagLint.Query.Metrics.SingleHeirsJson</para>
+/// <para>Calls: DRagLint.Query.Metrics.DuplicationJson, DRagLint.Query.Metrics.MetricRowToJson, DRagLint.Query.Metrics.ParamGroupsJson, DRagLint.Query.Metrics.RowsJson, DRagLint.Query.Metrics.SingleHeirsJson</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.Query.Metrics.DuplicationJson"/>
 /// <seealso cref="DRagLint.Query.Metrics.MetricRowToJson"/>
 /// <seealso cref="DRagLint.Query.Metrics.ParamGroupsJson"/>
 /// <seealso cref="DRagLint.Query.Metrics.RowsJson"/>

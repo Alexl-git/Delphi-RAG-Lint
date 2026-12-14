@@ -80,7 +80,7 @@ type
     /// <returns>Start + Len.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.HandlerHoldsCode (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HandNotes (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.IsInMethod (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenSpot (DRagLint.FieldRepo.Handlers.pas) (+9 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.HandlerHoldsCode (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HandNotes (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.IsInMethod (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenSpot (DRagLint.FieldRepo.Handlers.pas) (+10 more)</para>
     /// <para>Returns: Start + Len</para>
     /// <para>Reads: Start, Len</para>
     /// <para>Effect-free (proven)</para>
@@ -154,7 +154,7 @@ type
   /// <summary>One {$REGION} ... {$ENDREGION} pair.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasVolatileRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ResultProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.FindOrmRegion (DRagLint.FieldRepo.HandlersRegions.pas) (+34 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasVolatileRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ResultProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.FindOrmRegion (DRagLint.FieldRepo.HandlersRegions.pas) (+36 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

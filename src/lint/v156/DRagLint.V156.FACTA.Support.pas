@@ -192,7 +192,7 @@ type
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Destroy"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.DeclOnlyNoReturn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const APath: string; const ASrc: TBytes);
@@ -220,8 +220,8 @@ type
     /// comes after that header, as for dcc64 37.0 (W1080 before it, none after).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.SiteKey, DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit, DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee, DRagLint.V156.FACTA.Support.TNoReturnFacts.ImplHeaderNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.LoadEdges, DRagLint.V156.FACTA.Support.TNoReturnFacts.NameNeverReturns, DRagLint.V156.FACTA.Support.TNoReturnFacts.SymbolNeverReturns, Integer, MatchStr, TreeSitter.TTSNodeHelper.StartPoint</para>
-    /// <para>Returns: False; SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Integer(Name.StartPoint.Row) + 1); NameNeverReturns(NodeText(Name, FSrc))</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.SiteKey, DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit, DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee, DRagLint.V156.FACTA.Support.TNoReturnFacts.DeclOnlyNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.ImplHeaderNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.LoadEdges, DRagLint.V156.FACTA.Support.TNoReturnFacts.NameNeverReturns, DRagLint.V156.FACTA.Support.TNoReturnFacts.SymbolNeverReturns, Integer, MatchStr, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Returns: False; SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Line); NameNeverReturns(NodeText(Name, FSrc))</para>
     /// <para>Reads: FStore, FPath, FEdges, FSrc</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.NodeText"/>

@@ -160,9 +160,9 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice, DRagLint.Core.Model.JsonEscape (+65 more)</para>
-      /// <para>Complexity: 168 (cyclomatic, outer body), 674 lines (full implementation)</para>
-      /// <para>Reads: FDbPaths, FStore, FLinter, FCallNote   Writes: FCallNote</para>
+      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+70 more)</para>
+      /// <para>Complexity: 171 (cyclomatic, outer body), 689 lines (full implementation)</para>
+      /// <para>Reads: FDbPaths, FStore, FLinter, FMoreStores, FCallNote   Writes: FCallNote</para>
       /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
@@ -530,7 +530,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsFuzzy, DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll.Add</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsFuzzy, DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll.Add, DRagLint.Query.CopyShadow.LoadShadow/1, KeepSymbols</para>
       /// <para>Returns: Syms</para>
       /// <para>Reads: FMoreStores, FStore</para>
       /// <para>Mutates: AFiles (out)</para>
@@ -538,7 +538,7 @@ type
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsFuzzy"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll.Add"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
+      /// <seealso cref="DRagLint.Query.CopyShadow.LoadShadow"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsInAll(const AName, AQName: string; AFuzzyCap: Integer; out AFiles: TArray<string>): TArray<TSymbol>;

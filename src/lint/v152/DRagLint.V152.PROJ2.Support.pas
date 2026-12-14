@@ -36,9 +36,9 @@ const
 /// them. Read-only; stateless.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.PROJ2.TV152PROJ2Rules.CheckProject (DRagLint.V152.PROJ2.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.V152.PROJ2.Support.ClassNamedElsewhere, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, DRagLint.V152.PROJ2.Support.MakeFinding, DRagLint.V152.PROJ2.Support.RegistersInContainer, DRagLint.V152.PROJ2.Support.SiblingFormPath, ExtractFileName</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.V152.PROJ2.Support.ClassNamedElsewhere, DRagLint.V152.PROJ2.Support.HasTestFixtureAttribute, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, DRagLint.V152.PROJ2.Support.MakeFinding, DRagLint.V152.PROJ2.Support.RegistersInContainer, DRagLint.V152.PROJ2.Support.SiblingFormPath, ExtractFileName</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 21 (cyclomatic, outer body), 92 lines (full implementation)</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 99 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>

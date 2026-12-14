@@ -81,10 +81,9 @@ type
 /// resolved.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Workspace.DoFormsCsv (DRagLint.CLI.Workspace.pas)</para>
 /// <para>Calls: DRagLint.FormsMap.GenerateFormsCsv/3</para>
 /// <para>Returns: GenerateFormsCsv([ADbPath], AProjectFile, ARootForm)</para>
-/// <para>Overload 1 of 2</para>
+/// <para>Overload 1 of 3</para>
 /// <para>Pure</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.FormsMap.GenerateFormsCsv"/>
@@ -103,17 +102,15 @@ function GenerateFormsCsv(const ADbPath, AProjectFile, ARootForm: string): strin
 /// <returns>ANSI CSV text incl. the FORMS_CSV_ALGORITHM provenance footer.</returns>
 /// <exception cref="Exception">If ADbPaths is empty, the index cannot be opened,
 /// or no root can be resolved.</exception>
-/// <exception cref="ESchemaUnreadable"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable: :</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FormsMap.GenerateFormsCsv/3 (DRagLint.FormsMap.pas)</para>
-/// <para>Calls: DRagLint.FormsMap.GenerateFormsCsvCore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
-/// <para>Returns: GenerateFormsCsvCore(Primary, Extras, AProjectFile, ARootForm, ADbPaths[0])</para>
-/// <para>Overload 2 of 2</para>
+/// <para>Calls: DRagLint.FormsMap.GenerateFormsCsv/4</para>
+/// <para>Returns: GenerateFormsCsv(ADbPaths, AProjectFile, ARootForm, Reach)</para>
+/// <para>Overload 2 of 3</para>
 /// <para>Pure</para>
 /// <para>Directives: overload</para>
-/// <seealso cref="DRagLint.FormsMap.GenerateFormsCsvCore"/>
-/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+/// <seealso cref="DRagLint.FormsMap.GenerateFormsCsv"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, ARootForm: string): string; overload;
@@ -139,7 +136,7 @@ function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, AR
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
 /// <para>Calls: DRagLint.FormsMap.GenerateFormsCsvCore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
-/// <para>Returns: GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, True)</para>
+/// <para>Returns: GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, Reach, True)</para>
 /// <seealso cref="DRagLint.FormsMap.GenerateFormsCsvCore"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
 /// <!-- drag-lint:auto END -->

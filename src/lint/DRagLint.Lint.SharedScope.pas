@@ -143,15 +143,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, ExtractFileName, FLister, Format, LowerCase, SameText, Trim</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 65 lines (full implementation)</para>
+    /// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+6 more)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 66 lines (full implementation)</para>
     /// <para>Reads: FLister, FNamesOk, FNames, FStore, FListing, FWhyNot   Writes: FNamesOk, FNames</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceUnindexedPeer"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Open"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.NoteScanWithheld"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.ScanPeersFor"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ResolvePath(const APath: string);
@@ -179,14 +179,14 @@ type
     /// Console processes: first writes one stderr line per listing project whose missing or stale index
     /// made verdicts svUndecided (how many, and the reindex command) -- a withheld finding is never silent.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld</para>
     /// <para>Reads: FBlocked, FUsable, FWhyNot, FListing</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceBlocked"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceScanWithheld"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -399,7 +399,7 @@ function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: strin
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
 /// <para>Calls: ChangeFileExt, DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.AddPeer, DRagLint.Lint.SharedScope.GroupProjsIn, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, ExtractFileName, ExtractFilePath, SameText</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 48 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.AddGroupPeers"/>
 /// <seealso cref="DRagLint.Lint.SharedScope.AddPeer"/>

@@ -64,7 +64,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.EnsureLinter (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.Create (DRagLint.MCP.Server.pas) (+10 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Completion.pas) ?, [drag-lint]declaration (DRagLint.LSP.Context.pas) ?, [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.MCP.Server.pas) ?, [drag-lint]DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.EnsureLinter (DRagLint.LSP.Server.pas),
+  /// [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Linter (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.MCP.Server.TMCPServer.Create (DRagLint.MCP.Server.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Completion, DRagLint.LSP.Context, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server, DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -92,14 +93,14 @@ type
       { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
         FDisabledRuleIds does not switch it off. }
       /// <summary><!-- drag-lint:auto sum -->True when a run narrowed to FOnlyRuleId
-      /// wants ARuleId computed.</summary>
+      /// wants ARuleId computed and FDisabledRuleIds does not switch it off.</summary>
       /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: SameText, Trim</para>
-      /// <para>Reads: FOnlyRuleId</para>
+      /// <para>Calls: MatchText, SameText, Trim</para>
+      /// <para>Reads: FDisabledRuleIds, FOnlyRuleId</para>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Create"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
@@ -157,8 +158,8 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.LintFile (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.LintFolder (DRagLint.Lint.Linter.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented, DRagLint.Lint.Linter.IsBinaryFormBytes, DRagLint.Lint.Linter.SqlConcatIsDigitsOnly, DRagLint.Lint.Linter.TLinter.HarvestExceptions, DRagLint.Lint.Linter.TLinter.QueryRulesFor (+13 more)</para>
-      /// <para>Complexity: 23 (cyclomatic, outer body), 138 lines (full implementation)</para>
-      /// <para>Reads: FOnlyRuleId, FExcUnit, FQueryRules, FLanguage</para>
+      /// <para>Complexity: 24 (cyclomatic, outer body), 139 lines (full implementation)</para>
+      /// <para>Reads: FOnlyRuleId, FDisabledRuleIds, FExcUnit, FQueryRules, FLanguage</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess"/>

@@ -65,7 +65,7 @@ type
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V152.APP2.TV152APP2Rules.CheckProject (DRagLint.V152.APP2.pas)</para>
     /// <para>Calls: AProgramHasConsole, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, DRagLint.V152.APP2.Support.AddInitUnits, DRagLint.V152.APP2.Support.CheckProgram, DRagLint.V152.APP2.Support.CollectSeeds, DRagLint.V152.APP2.Support.FollowMethods, DRagLint.V152.APP2.Support.IsServiceProgram (+6 more)</para>
     /// <para>Returns: nil; Acc.ToArray</para>
-    /// <para>Complexity: 25 (cyclomatic, outer body), 92 lines (full implementation)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 96 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
     /// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>

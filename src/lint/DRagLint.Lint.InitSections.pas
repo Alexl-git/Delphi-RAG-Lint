@@ -109,14 +109,14 @@ function CollectFinalizationAfterDependency(const AStore: ISymbolStore): TArray<
 /// no branch conditions. TPath alone is not a file access. Certain call edges only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: AccessorOf, ContainsText, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note, DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteLibrary (+23 more)</para>
+/// <para>Calls: AccessorOf, ContainsText, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note (+24 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 255 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts"/>
+/// <seealso cref="DRagLint.Lint.InitSections.AcquireGraph"/>
 /// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound"/>
-/// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.Note"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;
@@ -136,13 +136,13 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// any text that frees it: the check is lexical, so a free in a comment also silences it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.TextFreesVariable, DRagLint.Lint.InitSections.TInitGraph.Create (+9 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesVariable (+10 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 78 lines (full implementation)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Lint.InitSections.AcquireGraph"/>
 /// <seealso cref="DRagLint.Lint.InitSections.IsInterfaceTyped"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

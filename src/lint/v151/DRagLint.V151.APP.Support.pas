@@ -413,6 +413,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
     /// <para>Calls: Copy, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, LastDelimiter, SameText</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 55 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.IsIdentChar"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>

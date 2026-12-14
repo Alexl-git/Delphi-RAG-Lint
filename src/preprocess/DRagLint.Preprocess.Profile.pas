@@ -95,7 +95,7 @@ function CompilerVersionOfStudioRoot(const ARoot: string): Integer;
 /// <returns>Lowercased built-in define names.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Preprocess.Profile.BuiltinsProfile (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.DefineProfile.UnionWithBuiltins (DRagLint.Project.DefineProfile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
+/// <para>Called from: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Preprocess.Profile.BuiltinsProfile (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.CondSelect.IsEnvironmentSymbol (DRagLint.Project.CondSelect.pas), DRagLint.Project.DefineProfile.UnionWithBuiltins (DRagLint.Project.DefineProfile.pas) (+1 more)</para>
 /// <para>Calls: IntToStr, SameText, SplitString, StringReplace</para>
 /// <para>Pure</para>
 /// <para>Returns: TArray&lt;string&gt;.Create('win32', 'cpu386', 'ver' + IntToStr(GTargetCompilerVersion) + '0'); SplitString(Spec, ',')</para>
@@ -309,7 +309,7 @@ function DprojEffectiveSwitches(const AContent, APlatform, AConfig: string): TAr
 /// <remarks>
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.ResolveIndexProfile (DRagLint.CLI.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
+/// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.ResolveIndexProfile (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas), DRagLint.Project.CondSelect.SelectCopies (DRagLint.Project.CondSelect.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.PlatformBuiltins</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerDefaultSwitches"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerNumerics"/>

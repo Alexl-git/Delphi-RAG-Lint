@@ -19,7 +19,7 @@ type
   /// <summary>One `lint-all --changed-since` request, as DRagLint.CLI.DoLintAll knows it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.ChangedSince.StartFolder (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.StartFolder (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ChangedSince</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

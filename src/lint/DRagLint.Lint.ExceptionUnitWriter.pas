@@ -57,7 +57,7 @@ type
   /// authoritative for identity; Name is authoritative for what raise sites
   /// must say.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.ExceptionUnitWriter.RenderExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.RenderExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ExceptionUnitWriter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

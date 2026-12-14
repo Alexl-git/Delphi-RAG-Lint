@@ -296,6 +296,7 @@ type
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.Index.DataFlowExc.AddHandlerCtx (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.CollectCtxs (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.Ensure (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.IsCastLike (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.Rebuild (DRagLint.Index.DataFlowExc.pas) (+13 more)</para>
   /// <para>Used in units: DRagLint.Index.DataFlowExc, DRagLint.Index.DataFlowFacts, DRagLint.Index.FieldLineage</para>
+  /// <para>Directives: abstract</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDataFlowSite = class abstract
@@ -527,7 +528,7 @@ type
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock (DRagLint.Index.DataFlowFacts.pas)</para>
       /// <para>Calls: DRagLint.Index.DataFlowFacts.TCollector.Create, DRagLint.Index.DataFlowFacts.TCollector.Rows, DRagLint.Index.DataFlowFacts.TCollector.Run, Format, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, Writeln</para>
       /// <para>Returns: nil; C.Rows</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Catches: EStandDownTaken (re-raise); Exception (swallowed)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Create"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Rows"/>

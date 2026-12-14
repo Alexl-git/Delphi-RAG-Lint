@@ -34,7 +34,7 @@ type
   /// <summary>Holds the result of a compile-closure walk.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas) ?, DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) ? (+5 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Closure.pas) ?, [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas) ?, [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Index.Closure, DRagLint.Index.Reconcile, DRagLint.Project.TargetStudio</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -87,7 +87,7 @@ type
   /// fell back, a file was modified while the walk ran): such a scan is never
   /// reused and a caller drops the row it stored for Path.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.Closure.pas) ?, DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas) ?, DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas) (+5 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Create (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.FreshScans (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), [drag-lint]DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.SeedScanCache (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Closure</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -104,7 +104,7 @@ type
   /// <summary>Resolves the compile closure of a Delphi .dpr or .dproj project.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas) (+6 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Index.Reconcile, DRagLint.Lint.SharedScope, DRagLint.Project.TargetStudio, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

@@ -13,7 +13,7 @@ type
   /// <summary>One {$REGION 'id'} ... {$ENDREGION} pair.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Regions.pas), DRagLint.CLI.DoOutline (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.FindRegions (DRagLint.Query.Regions.pas), DRagLint.Query.Regions.FindRegionsInFile (DRagLint.Query.Regions.pas) (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.CLI.DoOutline (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), [drag-lint]DRagLint.Query.Regions.EnclosingRoutine (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.FindRegions (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.FindRegionsInFile (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.SymbolsInRegion (DRagLint.Query.Regions.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.FieldRepo.OrmAdopt, DRagLint.Query.Regions</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

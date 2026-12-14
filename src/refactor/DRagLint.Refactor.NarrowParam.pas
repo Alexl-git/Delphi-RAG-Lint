@@ -20,7 +20,7 @@ type
   /// <summary>The flags of one `narrow-param` run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.NarrowParam.pas) ?, DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas), DRagLint.Lint.ParamTooWide.CollectParamTooWide (DRagLint.Lint.ParamTooWide.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (DRagLint.Refactor.NarrowParam.pas) ? (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ParamTooWide.CollectParamTooWide (DRagLint.Lint.ParamTooWide.pas), [drag-lint]DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas), [drag-lint]DRagLint.Refactor.NarrowParam.PlanNarrowParams (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (DRagLint.Refactor.NarrowParam.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ParamTooWide, DRagLint.Refactor.NarrowParam</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

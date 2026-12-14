@@ -139,14 +139,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine.CheckOutArgLiveness (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Index.DataFlowFacts.TCollector.RunCfg (DRagLint.Index.DataFlowFacts.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.JudgeAll (DRagLint.V154.FLOW.Support.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.BlockCount, DRagLint.Analysis.DataFlow.DataFlowRecordSolve, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Join, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 101 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.BlockCount, DRagLint.Analysis.DataFlow.DataFlowRecordSolve, DRagLint.Analysis.DataFlow.DataFlowSweepOrder, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Join, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 107 lines (full implementation)</para>
     /// <para>Mutates: AIn (out), AOut (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.BlockCount"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.DataFlowRecordSolve"/>
+    /// <seealso cref="DRagLint.Analysis.DataFlow.DataFlowSweepOrder"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary"/>
-    /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Solve(const ACfg: TCfg; const AAnalysis: IDataFlowAnalysis<TValue>;

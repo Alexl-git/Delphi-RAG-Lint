@@ -68,7 +68,7 @@ type
   /// Arrays are empty, never absent. LibraryImplementors is -1 when no library
   /// store was given.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) ?, DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas) (+10 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) ?, DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas) (+11 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -262,14 +262,14 @@ function ImplementorsReportToText(const pReport: TImplementorsReport): string;
 /// then (sites present) the calling routines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.ChartId, DRagLint.Query.Implementors.ImplementorsReportToChart.Edge, DRagLint.Query.Implementors.ImplementorsReportToChart.Node, DRagLint.Query.Implementors.Short, ExtractFileName, pHref, Xml</para>
+/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.ChartId, DRagLint.Query.Implementors.ImplementorsReportToChart.Edge, DRagLint.Query.Implementors.ImplementorsReportToChart.Node, DRagLint.Query.Implementors.ImplementorsReportToSharedDot, DRagLint.Query.Implementors.Short, ExtractFileName, pHref, Xml</para>
 /// <para>Returns: Sb.ToString</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 63 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.Implementors.Bare"/>
 /// <seealso cref="DRagLint.Query.Implementors.ChartId"/>
 /// <seealso cref="DRagLint.Query.Implementors.ImplementorsReportToChart.Edge"/>
 /// <seealso cref="DRagLint.Query.Implementors.ImplementorsReportToChart.Node"/>
-/// <seealso cref="DRagLint.Query.Implementors.Short"/>
+/// <seealso cref="DRagLint.Query.Implementors.ImplementorsReportToSharedDot"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ImplementorsReportToChart(const pReport: TImplementorsReport; pMermaid: Boolean;

@@ -89,12 +89,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining</para>
     /// <para>Reads: FCredited, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -131,10 +131,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining (DRagLint.Lint.UsesAudit.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, SameText</para>
+    /// <para>Calls: DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById, SameText</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 16 lines (full implementation)</para>
-    /// <para>Reads: FStore</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
@@ -150,11 +149,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit</para>
+    /// <para>Calls: DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById</para>
     /// <para>Returns: (Par.Id = ASym.ParentId) and Par.IsHelper</para>
-    /// <para>Reads: FStore</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Destroy"/>
@@ -169,7 +167,7 @@ type
     /// <para>Called from: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf</para>
     /// <para>constructor</para>
-    /// <para>Reads: FStore, FIndexedUnits   Writes: FStore, FIndexedUnits, FNameCache, FCredited</para>
+    /// <para>Reads: FStore, FIndexedUnits   Writes: FStore, FIndexedUnits, FNameCache, FCredited, FSyms, FSymFiles</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
@@ -180,7 +178,7 @@ type
     constructor Create(const AStore: ISymbolStore);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FCredited, FNameCache, FIndexedUnits</para>
+    /// <para>Reads: FSymFiles, FSyms, FCredited, FNameCache, FIndexedUnits</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>

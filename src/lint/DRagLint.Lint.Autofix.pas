@@ -212,7 +212,7 @@ function FixOwnerKey(const AFinding: TLintFinding): string;
 /// registered fixer. Call it from a fixer unit's RegisterFixers, which this
 /// unit's initialization runs; not thread-safe after start-up.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.initialization (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.initialization (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Diagnostics.ParityExtChecks.initialization (DRagLint.Diagnostics.ParityExtChecks.pas), DRagLint.Fix.Decl.initialization (DRagLint.Fix.Decl.pas), DRagLint.Fix.DeclParity.initialization (DRagLint.Fix.DeclParity.pas) (+16 more)</para>
+/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.initialization (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.initialization (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Diagnostics.ParityExtChecks.initialization (DRagLint.Diagnostics.ParityExtChecks.pas), DRagLint.Fix.Decl.initialization (DRagLint.Fix.Decl.pas), DRagLint.Fix.DeclParity.initialization (DRagLint.Fix.DeclParity.pas) (+17 more)</para>
 /// <para>Calls: Default, DRagLint.Lint.Autofix.Fixers</para>
 /// <seealso cref="DRagLint.Lint.Autofix.Fixers"/>
 /// <!-- drag-lint:auto END -->

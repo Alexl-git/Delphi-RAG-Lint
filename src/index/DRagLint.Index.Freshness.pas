@@ -83,7 +83,7 @@ type
   /// <summary>What one freshness sweep found.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas) ?, DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.EndCliRunState (DRagLint.CLI.Common.pas), DRagLint.Index.Freshness.ProbeIndexFreshness (DRagLint.Index.Freshness.pas) (+7 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Common.pas) ?, [drag-lint]declaration (DRagLint.Index.Freshness.pas) ?, [drag-lint]DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas) ?, [drag-lint]DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas) ?, [drag-lint]DRagLint.Charts.Producer.Delphi.Freshness (DRagLint.Charts.Producer.Delphi.pas) ?, [drag-lint]DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.Common.EndCliRunState (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Index.Freshness.FreshnessNote (DRagLint.Index.Freshness.pas) ?, [drag-lint]DRagLint.Index.Freshness.ProbeIndexFreshness (DRagLint.Index.Freshness.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.NoteFor (DRagLint.MCP.Server.pas) ?</para>
   /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Producer.Delphi, DRagLint.CLI, DRagLint.CLI.Common, DRagLint.Index.Freshness, DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -149,7 +149,7 @@ function ProbeIndexFreshness(const AStore: ISymbolStore;
 /// that wants to render it; only this convenience line stays quiet.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.MCP.Server.TMCPServer.NoteFor (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: Format, SameText</para>
 /// <para>Returns: ''</para>
 /// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->

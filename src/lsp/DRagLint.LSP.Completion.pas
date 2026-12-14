@@ -126,17 +126,17 @@ type
       /// <remarks>
       /// Prefer this overload. The single-store one delegates here.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CharInSet, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers, DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope, LowerCase, SameText, StartsText</para>
+      /// <para>Calls: CharInSet, Copy, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Query.CopyShadow.KeepSymbols (+6 more)</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 31 (cyclomatic, outer body), 156 lines (full implementation)</para>
+      /// <para>Complexity: 31 (cyclomatic, outer body), 158 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <para>Directives: overload</para>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
-      /// <seealso cref="DRagLint.LSP.Completion.EnclosingTypeDescendsFrom"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildCompletionItems(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TJSONArray ; overload;

@@ -37,16 +37,16 @@ function DoWiring(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Query.Implementors.BuildImplementorsReport, DRagLint.Query.Implementors.ImplementorsReportToChart, DRagLint.Query.Implementors.ImplementorsReportToJson, DRagLint.Query.Implementors.ImplementorsReportToText, DRagLint.Query.Implementors.TImplementorsOptions.Defaults, LowerCase, MatchText, Write, Writeln</para>
-/// <para>Returns: 2; if E.Ambiguous then 2 else 1; 0</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 65 lines (full implementation)</para>
+/// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Query.Implementors.BuildImplementorsReport, DRagLint.Query.Implementors.ImplementorsReportToChart, DRagLint.Query.Implementors.ImplementorsReportToJson, DRagLint.Query.Implementors.ImplementorsReportToText, DRagLint.Query.Implementors.TImplementorsOptions.Defaults, LowerCase, MatchText, Write, Writeln</para>
+/// <para>Returns: 2; if E.Ambiguous then 2 else 1; 0; RenderGraphBundle(OutText, AArgs.RenderDir, 'Interface Implementors ' + Target)</para>
+/// <para>Complexity: 24 (cyclomatic, outer body), 67 lines (full implementation)</para>
 /// <para>Catches: EImplementorsTarget (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.NoDbResolved"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.CLI.Common.ReportNotFoundFor"/>
 /// <seealso cref="DRagLint.CLI.Common.StaleDbRefusesRun"/>
-/// <seealso cref="DRagLint.Core.OutputEncoding.WriteOutputFile"/>
+/// <seealso cref="DRagLint.CLI.GraphRender.RenderGraphBundle"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoImplementors(const AArgs: TArgs): Integer;
@@ -87,9 +87,9 @@ function DoImpactAllProjects(const AArgs: TArgs): Integer;
 /// non-routine target (a type, a variable) keeps the by-name walk. Pinned by tests\autotest\run_v152_GH14.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.LastSegmentAfter, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Query.Callers.DispatchCallersOf, Format, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.LastSegmentAfter, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers (+9 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 124 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 143 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.LastSegmentAfter"/>
 /// <seealso cref="DRagLint.CLI.Common.NoDbResolved"/>

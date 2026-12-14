@@ -41,7 +41,7 @@ type
   /// declaration of that store) or QName is a library target the store records
   /// as refs.external_target (no declaration in a project index).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), DRagLint.Query.UsageScope.BindUsageAt (DRagLint.Query.UsageScope.pas), DRagLint.Query.UsageScope.DeclBinding (DRagLint.Query.UsageScope.pas) (+3 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.CLI.DoUsages (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.UsageScope.BindUsageAt (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Query.UsageScope.BoundUsageRefs (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.Query.UsageScope.DeclBinding (DRagLint.Query.UsageScope.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server, DRagLint.MCP.Server, DRagLint.Query.UsageScope</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -111,12 +111,12 @@ function UsageScopeChoices: string;
 /// symbol-scope filter reads, so the cursor's symbol and its usage set agree.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.UsageScope.DeclBinding</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.UsageScope.DeclBinding</para>
 /// <para>Returns: Default(TUsageBinding); DeclBinding(AIdent, D)</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 30 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Query.UsageScope.DeclBinding"/>
 /// <!-- drag-lint:auto END -->

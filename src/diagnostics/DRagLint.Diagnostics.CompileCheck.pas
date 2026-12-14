@@ -21,7 +21,7 @@ type
   /// for diagnostics and fallback parsing).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas) ?, DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas) (+6 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.CompileCheck.pas) ?, [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoCheckUnit (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUsesFix.TryEdit (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ErrorSignatures (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RefreshProjectFindingsCore (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Diagnostics.CompileCheck</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -39,7 +39,7 @@ type
   /// IDE plugin's live + ghost compile. Not thread-safe (shares no instance
   /// state, but each call spawns a process and reads its pipe synchronously).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), DRagLint.CLI.RefreshProjectFindingsCore (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RefreshProjectFindingsCore (DRagLint.CLI.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Refactor.CompileGate.DccMessages (DRagLint.Refactor.CompileGate.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.MCP.Server, DRagLint.Refactor.CompileGate</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

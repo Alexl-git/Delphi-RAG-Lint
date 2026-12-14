@@ -74,16 +74,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir (DRagLint.Index.IgnoreFiles.pas)</para>
-      /// <para>Calls: Copy, Default, Pos, Trim</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 55 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, Pos, Trim</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 58 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Create"/>
       /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Destroy"/>
       /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored"/>
       /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PopDir"/>
-      /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseIgnoreFile(const APath: string; AIsHg: Boolean): TLayer; static;

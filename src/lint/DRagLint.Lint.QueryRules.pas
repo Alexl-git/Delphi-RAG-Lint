@@ -24,7 +24,7 @@ type
   /// the rule decides exactly as it did before. An answer may only ADD evidence; an unknown never
   /// silences a rule. An implementation belongs to ONE file and one thread.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.QueryRules.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.QueryOracleForFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ExprChecks.TExprChecker.Check (DRagLint.Diagnostics.ExprChecks.pas), DRagLint.Lint.Linter.EmitFieldByNameLoopFinding (DRagLint.Lint.Linter.pas) (+6 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.QueryOracleForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.Diagnostics.ExprChecks.TExprChecker.Check (DRagLint.Diagnostics.ExprChecks.pas), [drag-lint]DRagLint.Lint.Linter.EmitFieldByNameLoopFinding (DRagLint.Lint.Linter.pas), [drag-lint]DRagLint.Lint.QueryRules.CreateStoreTypeOracle/3 (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.Lint.QueryRules.ReceiverProvenOtherClass (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.Lint.QueryRules.TQueryTypeOracleScope.Create (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.Lint.QueryRules.TQueryTypeOracleScope.Current (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Diagnostics.ExprChecks, DRagLint.Lint.Linter, DRagLint.Lint.QueryRules, DRagLint.LSP.Completion</para>
   /// <para>Implemented by: TStoreTypeOracle</para>
   /// <!-- drag-lint:auto END -->
@@ -205,8 +205,8 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.CreateCompiled (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred (DRagLint.Lint.QueryRules.pas)</para>
       /// <para>Calls: DRagLint.Lint.QueryRules.ExtractRequiredLiteral, DRagLint.Lint.QueryRules.ParseSidecarFix, DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule, Format, LowerCase, SameText, Trim</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 79 lines (full implementation)</para>
-      /// <para>Reads: FId, FExcludeAncestors, FExcludeArgOf, FExcludePrecededBy, FRequireAncestors, FRequireFileText, FFixes   Writes: FSourcePath, FId, FSeverity, FMessage, FWarnCapture, FEnabled, FRequiredText, FRuleId (+6 more)</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 80 lines (full implementation)</para>
+      /// <para>Reads: FId, FExcludeAncestors, FExcludeArgOf, FExcludePrecededBy, FRequireAncestors, FRequireFileText, FFixes   Writes: FSourcePath, FId, FSeverity, FMessage, FWarnCapture, FEnabled, FRequiredText, FRuleId (+7 more)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.ExtractRequiredLiteral"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.ParseSidecarFix"/>
@@ -460,9 +460,9 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Lint.QueryRules.AllPredicatesPass, DRagLint.Lint.QueryRules.NoteRuleTicks, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TDeclScopeCache.Create, DRagLint.Lint.QueryRules.TQueryRule.AttachFix, DRagLint.Lint.QueryRules.TQueryRule.HasRequiredAncestor, DRagLint.Lint.QueryRules.TQueryRule.InExcludedAncestor, DRagLint.Lint.QueryRules.TQueryRule.IsArgumentOfExcludedCallee (+14 more)</para>
-      /// <para>Complexity: 20 (cyclomatic, outer body), 97 lines (full implementation)</para>
-      /// <para>Reads: FCompileState, FQuery, FWarnCapture, FId, FSeverity, FMessage, FFixes, FRuleId</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Lint.QueryRules.AllPredicatesPass, DRagLint.Lint.QueryRules.NoteRuleTicks, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TDeclScopeCache.Create, DRagLint.Lint.QueryRules.TQueryRule.AttachFix, DRagLint.Lint.QueryRules.TQueryRule.HasReadOnlyFacade, DRagLint.Lint.QueryRules.TQueryRule.HasRequiredAncestor, DRagLint.Lint.QueryRules.TQueryRule.InExcludedAncestor (+15 more)</para>
+      /// <para>Complexity: 22 (cyclomatic, outer body), 98 lines (full implementation)</para>
+      /// <para>Reads: FCompileState, FQuery, FWarnCapture, FId, FSeverity, FMessage, FMessageWritable, FFixes (+1 more)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Encoding.Utf8ByteColToCharCol"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.AllPredicatesPass"/>
@@ -672,7 +672,7 @@ type
   /// call in a scope instead of widening that signature. Scopes nest (the previous one is
   /// restored). Create and Free on the SAME thread; an explicit AOracle on TQueryRule.Run wins.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Lint.Linter.EmitFieldByNameLoopFinding (DRagLint.Lint.Linter.pas), DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.Linter.EmitFieldByNameLoopFinding (DRagLint.Lint.Linter.pas), [drag-lint]DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Linter, DRagLint.Lint.QueryRules, DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

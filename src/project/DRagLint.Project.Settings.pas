@@ -96,7 +96,8 @@ type
   /// Not thread-safe; one instance per call, the caller frees it. Both
   /// files are read once in the constructor and held for the instance lifetime.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas) (+9 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Settings.pas) ?, [drag-lint]declaration (DRagLint.FieldRepo.LookupTier.pas) ?, [drag-lint]DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), [drag-lint]DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), [drag-lint]DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), [drag-lint]DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), [drag-lint]DRagLint.CLI.Settings.DoGet (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.DoList (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), [drag-lint]DRagLint.CLI.Settings.ReportEdit (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas),
+  /// [drag-lint]DRagLint.FieldRepo.LookupTier.ReadLookupSettings (DRagLint.FieldRepo.LookupTier.pas) ?, [drag-lint]DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConfigAnchor, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoLookup, DRagLint.CLI.Settings, DRagLint.FieldRepo.LookupTier, DRagLint.Lint.LookupSourceFiltered</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

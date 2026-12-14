@@ -19,7 +19,7 @@ type
   /// <summary>Parsed marker. State = '' means no marker.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.LibraryMarker.pas) ?, DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas) ?, DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas), DRagLint.CLI.LibraryMarker.LibraryMarkerFromJson (DRagLint.CLI.LibraryMarker.pas) (+3 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LibraryMarker.pas) ?, [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryMarker.LibraryMarkerFromJson (DRagLint.CLI.LibraryMarker.pas), [drag-lint]DRagLint.CLI.LibraryMarker.LibraryMarkerToJson (DRagLint.CLI.LibraryMarker.pas) ?, [drag-lint]DRagLint.CLI.LibraryMarker.LibraryPendingNote (DRagLint.CLI.LibraryMarker.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Common, DRagLint.CLI.LibraryMarker</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

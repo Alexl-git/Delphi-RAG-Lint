@@ -429,7 +429,7 @@ type
   /// <summary>One entry of a unit's uses clauses as the planner reads it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Convert.UnitRules.pas) ?, DRagLint.CLI.ReconcileUnusedUnitsWithBuffer (DRagLint.CLI.pas) ?, DRagLint.Convert.Apply.DemoteOnlySkips (DRagLint.Convert.Apply.pas) ?, DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas) ?, DRagLint.Convert.UnitRules.TUnitRulePlanner.Entries (DRagLint.Convert.UnitRules.pas) (+4 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Convert.UnitRules.pas) ?, [drag-lint]declaration (DRagLint.Convert.UsesReconcile.pas) ?, [drag-lint]DRagLint.CLI.ReconcileUnusedUnitsWithBuffer (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Convert.Apply.DemoteOnlySkips (DRagLint.Convert.Apply.pas) ?, [drag-lint]DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas) ?, [drag-lint]DRagLint.Convert.UnitRules.ReadUsesEntries (DRagLint.Convert.UnitRules.pas) ?, [drag-lint]DRagLint.Convert.UnitRules.TUnitRulePlanner.Entries (DRagLint.Convert.UnitRules.pas), [drag-lint]DRagLint.Convert.UsesReconcile.TReconciler.BuildPostPlan (DRagLint.Convert.UsesReconcile.pas) ?, [drag-lint]DRagLint.Convert.UsesReconcile.TReconciler.DecideWatch (DRagLint.Convert.UsesReconcile.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.Apply, DRagLint.Convert.UnitRules, DRagLint.Convert.UsesReconcile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

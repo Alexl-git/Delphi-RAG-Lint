@@ -18,7 +18,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) (+5 more)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint (DRagLint.Format.Yadf.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile, DRagLint.Format.Yadf, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -40,6 +40,7 @@ type
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.FileExtensions"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.LanguageName"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Parse"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.ParseAsInclude"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create;
@@ -47,10 +48,11 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.LanguageName</para>
-      /// <para>Pure</para>
+      /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.FileExtensions"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Parse"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.ParseAsInclude"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function LanguageName: string                                               ;
@@ -59,28 +61,27 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.FileExtensions</para>
-      /// <para>Pure</para>
+      /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.LanguageName"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Parse"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.ParseAsInclude"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FileExtensions: TArray<string>                                     ;
       /// <param name="ASource"><!-- drag-lint:auto type -->const TBytes</param>
       /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
-      /// <returns><!-- drag-lint:auto type -->TParseResult</returns>
-      /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
+      /// <returns><!-- drag-lint:auto -->TParseResult -- Observed:
+      /// ParseAsInclude(ASource, AFilePath, '', '').</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: ChangeFileExt, Default, DRagLint.Parser.Delphi13.CollectParseErrors, DRagLint.Parser.Delphi13.EmitNoReturnExtras, DRagLint.Parser.Delphi13.FilterConstCandidates, DRagLint.Parser.Delphi13.HarvestAttributes, DRagLint.Parser.Delphi13.HarvestStringLiterals, DRagLint.Parser.Delphi13.TV163Collector.Create, DRagLint.Parser.Delphi13.TV163Collector.Run, DRagLint.Parser.Delphi13.TWalkState.Create (+10 more)</para>
+      /// <para>Calls: DRagLint.Parser.Delphi13.TDelphi13Parser.ParseAsInclude</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
-      /// <para>Reads: FLanguage, EmitUsageRefs</para>
       /// <para>Pure</para>
-      /// <seealso cref="DRagLint.Parser.Delphi13.CollectParseErrors"/>
-      /// <seealso cref="DRagLint.Parser.Delphi13.EmitNoReturnExtras"/>
-      /// <seealso cref="DRagLint.Parser.Delphi13.FilterConstCandidates"/>
-      /// <seealso cref="DRagLint.Parser.Delphi13.HarvestAttributes"/>
-      /// <seealso cref="DRagLint.Parser.Delphi13.HarvestStringLiterals"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.ParseAsInclude"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.FileExtensions"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.LanguageName"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Parse(const ASource: TBytes; const AFilePath: string): TParseResult;

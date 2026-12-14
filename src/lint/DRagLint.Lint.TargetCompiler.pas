@@ -54,7 +54,7 @@ type
   /// pure lookups. Empty (Active = False) at the default target, so a default
   /// run takes no new code path at all.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build (DRagLint.Lint.TargetCompiler.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas) (+6 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Lint.TargetCompiler.pas) ?, [drag-lint]declaration (DRagLint.LSP.Completion.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build (DRagLint.Lint.TargetCompiler.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TargetCompiler, DRagLint.LSP.Completion, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -123,7 +123,7 @@ type
     /// <returns>True for an id in CompatOn.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.IsDefaultDisabled (DRagLint.LSP.Completion.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.MarkerRuleKeptByRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.IsDefaultDisabled (DRagLint.LSP.Completion.pas)</para>
     /// <para>Calls: MatchText</para>
     /// <para>Returns: MatchText(pRuleId, CompatOn)</para>
     /// <para>Reads: CompatOn</para>

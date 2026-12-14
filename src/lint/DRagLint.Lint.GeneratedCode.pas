@@ -39,7 +39,7 @@ function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-publi
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, InRange, MatchText</para>
-/// <para>Returns: False; True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
+/// <para>Returns: False; MatchText(pRuleId, LEGACY_UNIT_RULES); True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.EntryOf"/>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule"/>
 /// <!-- drag-lint:auto END -->
