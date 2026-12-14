@@ -55,7 +55,6 @@ uses
   System.StrUtils
   , FireDAC.Stan.Param // dl:unit FireDAC.Stan.Param accepted -- TFDParam.AsLargeInt is inline: dcc expands it only with the declaring unit in uses (H2443)
   , FireDAC.Comp.Client
-  , DRagLint.Core.Interfaces
   , DRagLint.Storage.SQLite
   , DRagLint.Lint.RefTypeRules
   ;
@@ -89,7 +88,6 @@ const
   CE_LINE = 3;
   CE_COL = 4;
   CE_CALLEE = 5;
-  CE_ARG = 6;
   CE_TARGET = 7;
   CE_EFFECTS = 8;
   CE_INTF_PARAM = 9;
