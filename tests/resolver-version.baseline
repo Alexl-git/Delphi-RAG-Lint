@@ -828,7 +828,9 @@
 # superseded (hash-only): 1.69.0-alpha|720910b500ad64f819ed811a1a9c4db681087092c2a360c70495f5e7dfc43211
 # 2026-12-14 v169 INT-ROLL5 (int): hash-only re-pin under the same unreleased 1.69.0 bump -- lane/v169-ext merged into lane/v169-int (int-side 1.69 extraction already covered by the bump: CLI168-A control pipe stand-down in the indexer, FIX-INT1, EXT169-ALIAS2 alias facts, STORE-REQ e3ef55740) + DOC169 and INT-ROLL5 doc-engine-refresh managed facts blocks (comments only; symbols/refs unchanged 145829 / 1124679).
 # superseded (hash-only): 1.69.0-alpha|2a40eb5eb14d10483dbacba263ee71fd50390a7fa8219213f5ed081cebcc9d88
-1.69.0-alpha|328adf166c3a7bdd64b33e9ee56d60ce8651bd616d43d596e56131f3fc16211c
+# 2026-12-14 v169 INT-ROLL5 (int): hash-only re-pin under the same unreleased 1.69.0 bump -- merged STORE-REQ tip dd69f3153 (R4 unit-qualified hook binds as a procedure value in CallResolver, R2 RegisterClasses / UnRegisterClasses class-list rows in call_literal_args) and LSPV-GDK 997ab9b45 GDK-1 (.ini / .json / .pdf text nodes and .sql beside a project file); DFMFLAKY, BUDGET2, Q151-REST are lint-only.
+# superseded (hash-only): 1.69.0-alpha|328adf166c3a7bdd64b33e9ee56d60ce8651bd616d43d596e56131f3fc16211c
+1.69.0-alpha|32fcd503c84e9b571e0e79aad0371dd258b15639e5c09cb465dd82376c949595
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
