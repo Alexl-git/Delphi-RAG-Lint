@@ -10,6 +10,7 @@ interface
 implementation
 
 uses
-  DLT.V169lspvgdk.TextDocIndex;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-14 LSPV-GDK: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169lspvgdk.TextDocIndex,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-14 LSPV-GDK: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169lspvgdk.TextDocGraph;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-14 LSPV-GDK: area manifest: fixture registration
 
 end.

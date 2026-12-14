@@ -416,8 +416,8 @@
     "version": "1.66.0-alpha"
   },
   "features/export-graph-dot.md": {
-    "hash": "ae56be269663794027bd056e6312d5197bd880651551b52fabf3b01307dc4a80",
-    "version": "1.66.0-alpha"
+    "hash": "e9ea86b5ca486688c37decbd2b7e73e910a7730ca21d5609dee2ff9aab612e53",
+    "version": "1.68.3-alpha"
   },
   "features/export-to-obsidian.md": {
     "hash": "581cd528ae526b363b3d9b3ac282eda7ecb76e0f40cfd32523086a4cbc36f9fd",
