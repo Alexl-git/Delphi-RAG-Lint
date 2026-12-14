@@ -1,0 +1,14 @@
+c1 power(...) under uses CaseMath -> CaseMath.Power (got 'CaseMath.Power')	runtime	1	
+c2 Power(...) asked after power(...) -> CaseMath.Power (got 'CaseMath.Power')	runtime	1	
+c3 positive control: power(...) under uses CaseOther -> CaseOther.power, not merged (got 'CaseOther.power')	runtime	1	
+c4 POWER(...) under uses CaseOther -> CaseOther.power (got 'CaseOther.power')	runtime	1	
+c5 the parameter power stays the parameter (symbol_id 27, target '')	runtime	1	
+c6 query --name --exact unchanged: 'power' lists CaseOther.power, not CaseMath.Power; 'Power' lists CaseMath.Power	runtime	1	
+c7 typecat shade -> enum (got 'shade: enum')	runtime	1	
+c7b instrument: typecat Shade -> enum (got 'Shade: enum')	runtime	1	
+c9 last unit wins: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinB.twin_yes (got 'CaseTwinB.twin_yes')	runtime	1	
+c10 last unit wins: TwinRun beside CaseTwinB.twinrun -> CaseTwinB.twinrun (got 'CaseTwinB.twinrun')	runtime	1	
+c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go (got 'CaseTwinA.TTwinBox.Go')	runtime	1	
+c12 winner unchanged through an alias: PSOCKADDR_X_LH(P)^.sin_x under uses CaseAliasA -> CaseAliasA.sockaddr_x.sin_x (got 'CaseAliasA.sockaddr_x.sin_x')	runtime	1	
+c8 TKid.dowork inherited -> TBase.DoWork: facts '? | no usage facts (shallow parse)' equal the exact twin's '? | no usage facts (shallow parse)'	runtime	1	
+c8b instrument: the exact twin's facts '? | no usage facts (shallow parse)' never say 'ancestor method outside this DB'	runtime	1	

@@ -25,3 +25,17 @@ autotest__run_v167_ORM167_O2_lint	L2 every emitted dl:ok verifies (no stale / un
 autotest__run_v167_ORM167_O2_lint	L3 emitted names: ReadCUSTSTATEByte / WriteCUSTSTATEByte stream CUST_STATEByte; unit uDIContainerConfig; KEYLESS key text is a plain string	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
 autotest__run_v167_ORM167_O2_lint	P1 positive control: LintBad.pas fires magic-literal in the same run	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
 autotest__run_v167_ORM167_O2_lint	no exception	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
+autotest__run_v167_STORE_CASE	c1 power(...) under uses CaseMath -> CaseMath.Power (got 'CaseMath.Power')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c2 Power(...) asked after power(...) -> CaseMath.Power (got 'CaseMath.Power')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c3 positive control: power(...) under uses CaseOther -> CaseOther.power, not merged (got 'CaseOther.power')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c4 POWER(...) under uses CaseOther -> CaseOther.power (got 'CaseOther.power')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c5 the parameter power stays the parameter (symbol_id 27, target '')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c6 query --name --exact unchanged: 'power' lists CaseOther.power, not CaseMath.Power; 'Power' lists CaseMath.Power	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c7 typecat shade -> enum (got 'shade: enum')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c7b instrument: typecat Shade -> enum (got 'Shade: enum')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c9 last unit wins: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinB.twin_yes (got 'CaseTwinB.twin_yes')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c10 last unit wins: TwinRun beside CaseTwinB.twinrun -> CaseTwinB.twinrun (got 'CaseTwinB.twinrun')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go (got 'CaseTwinA.TTwinBox.Go')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c12 winner unchanged through an alias: PSOCKADDR_X_LH(P)^.sin_x under uses CaseAliasA -> CaseAliasA.sockaddr_x.sin_x (got 'CaseAliasA.sockaddr_x.sin_x')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c8 TKid.dowork inherited -> TBase.DoWork: facts '? | no usage facts (shallow parse)' equal the exact twin's '? | no usage facts (shallow parse)'	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v167_STORE_CASE	c8b instrument: the exact twin's facts '? | no usage facts (shallow parse)' never say 'ancestor method outside this DB'	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check

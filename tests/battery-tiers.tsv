@@ -1786,7 +1786,6 @@ tests/autotest/run_v167_RCG5.ps1	release	default: fast (no timing on record)	-1.
 tests/autotest/run_v167_RCP.ps1	weekly	rule lintall: lint-all with extra rules, 20.2 s >= 15 s	20.2
 tests/autotest/run_v167_REAL167_case_rename.ps1	release	default: fast (4.9 s)	4.9
 tests/autotest/run_v167_RG_D.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v167_STORE_CASE.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_TAILS167_classref_library_case.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_TAILS167_LINT.ps1	weekly	rule slow: 80.6 s >= 20 s	80.6
 tests/autotest/run_v167_TAILS167_typeat_param_scope.ps1	release	default: fast (no timing on record)	-1.0
