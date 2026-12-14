@@ -90,10 +90,10 @@ type
     /// A public / protected handler-shaped method still fires. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.DocRules.DeclIsOverride, DRagLint.Lint.DocRules.DfmBoundHandlers, DRagLint.Lint.DocRules.IsAccessorOfDocumentedProperty, DRagLint.Lint.DocRules.IsAccessorOfUndocumentedProperty, DRagLint.Lint.DocRules.IsDocumentableKind, DRagLint.Lint.DocRules.IsRoutineKind, DRagLint.V152.DOCPOL.Support.MethodImplHasCode, Format, LowerCase, SameText, Trim</para>
+    /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.DocRules.DeclIsOverride, DRagLint.Lint.DocRules.DfmBoundHandlers, DRagLint.Lint.DocRules.IsAccessorOfDocumentedProperty, DRagLint.Lint.DocRules.IsAccessorOfUndocumentedProperty, DRagLint.Lint.DocRules.IsDocumentableKind, DRagLint.Lint.DocRules.IsPublishedEventHandler (+6 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Pure</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 51 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Lint.DocRules.DeclIsOverride"/>
