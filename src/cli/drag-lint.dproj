@@ -222,6 +222,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.CodeLens.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.ImplDecl.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.Rename.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Feature.InactiveRegions.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.SemanticTokens.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.SyntaxTree.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.InlayHint.pas"/>

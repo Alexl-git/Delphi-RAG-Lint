@@ -507,6 +507,7 @@ uses
   DRagLint.LSP.Feature.CodeLens in '..\lsp\DRagLint.LSP.Feature.CodeLens.pas',
   DRagLint.LSP.Feature.ImplDecl in '..\lsp\DRagLint.LSP.Feature.ImplDecl.pas',
   DRagLint.LSP.Feature.Rename in '..\lsp\DRagLint.LSP.Feature.Rename.pas',
+  DRagLint.LSP.Feature.InactiveRegions in '..\lsp\DRagLint.LSP.Feature.InactiveRegions.pas',
   DRagLint.LSP.Feature.SemanticTokens in '..\lsp\DRagLint.LSP.Feature.SemanticTokens.pas',
   DRagLint.LSP.SyntaxTree in '..\lsp\DRagLint.LSP.SyntaxTree.pas',
   DRagLint.LSP.Feature.InlayHint in '..\lsp\DRagLint.LSP.Feature.InlayHint.pas',

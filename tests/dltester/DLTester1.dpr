@@ -238,7 +238,11 @@ uses
   DLT.Area.V169cli168b in 'areas\v169cli168b\DLT.Area.V169cli168b.pas',
   DLT.Area.V169TriageFix in 'areas\v169triagefix\DLT.Area.V169TriageFix.pas',
   DLT.Area.V169AliasRule in 'areas\v169aliasrule\DLT.Area.V169AliasRule.pas',
-  DLT.Area.V169inbox3 in 'areas\v169inbox3\DLT.Area.V169inbox3.pas';
+  DLT.Area.V169inbox3 in 'areas\v169inbox3\DLT.Area.V169inbox3.pas',
+  DLT.Area.V169lopaque in 'areas\v169lopaque\DLT.Area.V169lopaque.pas',
+  DLT.Area.V169erename in 'areas\v169erename\DLT.Area.V169erename.pas',
+  DLT.Area.V169ppinc in 'areas\v169ppinc\DLT.Area.V169ppinc.pas',
+  DLT.Area.V169inhfix in 'areas\v169inhfix\DLT.Area.V169inhfix.pas';
 
 const
   EXIT_FAILED = 1;

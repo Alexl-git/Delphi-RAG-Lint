@@ -3510,6 +3510,25 @@ type
     /// COND-SEL library staleness check; never by the active-include readers (GetIncludeSites and
     /// the rest read file_includes only). Part of the extractor guard's emit list.</remarks>
     procedure PutInactiveIncludes(const AToken: TFileTxToken; const APaths: TArray<string>);
+    /// <summary>1.69 PP-INC: replaces one host's links to the conditional branches of the includes
+    /// it entered (pp_inc_hosts), storing each distinct answer once (pp_inc_variants /
+    /// pp_inc_regions). Called once per indexed file, inside its file tx.</summary>
+    /// <param name="AToken">The open file tx of the HOST; supplies file_id.</param>
+    /// <param name="ARows">The branch rows, grouped by Entry; an include without conditionals has
+    /// none, so it costs no row. Empty deletes the host's links.</param>
+    /// <remarks>The rows of one (IncPath, Entry) form one answer; an answer identical to one already
+    /// stored for that include (same branch rows) reuses its variant, so N hosts compiled under the
+    /// same defines cost one variant plus N link rows. A variant left with no host after the
+    /// replace is deleted. A no-op on a store without the tables. Part of the extractor guard's
+    /// emit list.</remarks>
+    procedure PutIncludeRegions(const AToken: TFileTxToken; const ARows: TArray<TPpIncRegionRow>);
+    /// <summary>1.69 PP-INC: the distinct conditional-branch answers stored for one include file,
+    /// each with the hosts that produced it.</summary>
+    /// <param name="AIncPath">The include's path (normalised like a stored path, case-insensitive).</param>
+    /// <returns>One TPpIncVariant per distinct answer, ordered by its first host; empty when no
+    /// indexed host entered the include, the include has no conditionals, or the store predates
+    /// the tables.</returns>
+    function GetIncludeRegionVariants(const AIncPath: string): TArray<TPpIncVariant>;
     /// <summary>1.67 COND-EXT: one file's conditional header, ordered by symbol.</summary>
     /// <param name="AFileId">files.id of the file.</param>
     /// <returns>Empty when the file tests nothing, was indexed without the

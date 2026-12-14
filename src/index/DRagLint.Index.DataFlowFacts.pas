@@ -1976,6 +1976,18 @@ begin
     if ((BN <> '') and (FFields.ContainsKey(BN) or FGlobals.ContainsKey(BN))) or IsHardCastRooted(L) then Result:= ExprUnion(Result, LV); { a cast keeps its operand's taint }
   end
   else Result:= LV;
+  { 1.69 L-OPAQUE-REST (READ169-ALIAS gap): `K.GetCmd` whose receiver type (a type of this unit) declares a
+    FUNCTION GetCmd is the call `K.GetCmd()` without parentheses, so it also carries the call's result source at
+    the member -- before, a local receiver gave only K's own sources and no taint went through the getter. The
+    receiver's rows above stay (the pre-1.56 object row is a positive control, T4ds7 (d)). A property (no
+    function of the name) is unchanged. }
+  if (Member <> '') and Assigned(FCallees) and not InList(Member, TAINT_NOFLOW_RESULT) then
+  begin
+    var MScope: string:= RecvScope(L);
+    if (MScope <> '') and FCallees.Declares(DF_DECL_RESULT, MScope, Member) then
+      Result:= ExprUnion(Result, TypedTokVal(DF_SRC_REF, Integer(R.StartPoint.Row) + 1,
+        Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls));
+  end;
   { 1.56 B3: a numeric member (`L.Count`) was no flow at all; now it is an integer derived from its
     receiver. An accessor (`F.AsFloat`) keeps its pre-1.56 sources and only states its class. }
   if InList(Member, TAINT_NUMERIC_MEMBERS) then Result:= Reclass(Result, DF_VAL_INT)
