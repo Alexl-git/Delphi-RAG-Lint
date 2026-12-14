@@ -4,3 +4,18 @@ autotest__run_v168_EXT_CLSABSTRACT	P1 TSeal directives contain sealed	TDLT4cs7Ex
 autotest__run_v168_EXT_CLSABSTRACT	P2 TPlain has no class directive	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
 autotest__run_v168_EXT_CLSABSTRACT	P3 TAbs is not sealed	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
 autotest__run_v168_EXT_CLSABSTRACT	X1 TAbs directives contain abstract	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	setup: project fixture indexed	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	setup: library fixture indexed	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V exit 0	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V stdout parses as JSON	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V one vulnerabilities entry per input row (9)	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V <*> <*>: not_affected/code_not_reachable, the dead caller named	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V CVE-REACH-04 VulnLive, ReachMain -> LiveEntry -> Mid -> VulnLive: in_triage, the chain and the project site named	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V <*> <*>: in_triage, says <*>	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V no verdict other than not_affected / in_triage is ever written	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	V no build-machine path in the document	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	P1 setup: ReachMain now calls DeadHelper and Dead2	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	P1 setup: indexed	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	P1 <*> flips to in_triage, the ReachMain call site named	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v166_SBOM_VEX	P1 CVE-REACH-03 (the closed cycle) stays not_affected/code_not_reachable	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check

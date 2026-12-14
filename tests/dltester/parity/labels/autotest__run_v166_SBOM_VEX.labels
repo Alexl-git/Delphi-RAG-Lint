@@ -1,0 +1,15 @@
+setup: project fixture indexed	static+runtime	1	
+setup: library fixture indexed	static+runtime	1	
+V exit 0	static+runtime	1	
+V stdout parses as JSON	static+runtime	1	
+V SCHEMA valid against the vendored CycloneDX 1.6 schema	static+runtime	1	
+V one vulnerabilities entry per input row (9)	static+runtime	1	
+V <*> <*>: not_affected/code_not_reachable, the dead caller named	static+runtime	3	
+V CVE-REACH-04 VulnLive, ReachMain -> LiveEntry -> Mid -> VulnLive: in_triage, the chain and the project site named	static+runtime	1	
+V <*> <*>: in_triage, says <*>	static+runtime	5	
+V no verdict other than not_affected / in_triage is ever written	static+runtime	1	
+V no build-machine path in the document	static+runtime	1	
+P1 setup: ReachMain now calls DeadHelper and Dead2	static+runtime	1	
+P1 setup: indexed	static+runtime	1	
+P1 <*> flips to in_triage, the ReachMain call site named	static+runtime	2	
+P1 CVE-REACH-03 (the closed cycle) stays not_affected/code_not_reachable	static+runtime	1	
