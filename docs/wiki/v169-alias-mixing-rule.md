@@ -69,3 +69,10 @@ The alias sets are flow-insensitive (a variable reused for a second instance mer
 and per routine; callee summaries are depth 0 (what the callee itself does, not its callees -- the depth > 0 stage is
 not built yet); an instance shared through a FIELD of Self between two methods is not followed. The rule ships OFF
 until its precision is measured on real code.
+
+## Measured (2026-12-13, lane READ169-ALIAS)
+
+Fresh scratch indexes built by the 1.69 lane engine (`--no-user-defaults`, Win64 library copy): drag-lint itself
+(696 files, 58,954 alias slots) and the ORM3 CLIENT (667 files, 14,036 slots). Both report **0** findings, and both
+have **0** candidate alias sets even before the reference-count check (no set has both a free and an interface
+reference). Precision is therefore not measured yet: the rule stays OFF until real hits exist to sample.

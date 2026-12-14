@@ -153,7 +153,6 @@ type
     function NewQuery(const ASql: string): TFDQuery;
     procedure LoadSlots;
     procedure LoadEvents;
-    procedure AddCallEffects(ASet: TAliasSet; AQ: TFDQuery);
     function IsCounted(ASet: TAliasSet): Boolean;
     function Decide(ASet: TAliasSet): TArray<TLintFinding>;
   public
@@ -265,7 +264,8 @@ begin
   end;
 end;
 
-procedure TAliasRun.AddCallEffects(ASet: TAliasSet; AQ: TFDQuery);
+{ The callee effects of one arg / recv event row AQ, added to ASet as free sites and interface holders. }
+procedure AddCallEffects(ASet: TAliasSet; AQ: TFDQuery);
 begin
   var LLine: Integer:= AQ.Fields[CE_LINE].AsInteger;
   var LCol: Integer:= AQ.Fields[CE_COL].AsInteger;
@@ -364,7 +364,7 @@ begin
       if not IsCounted(ASet) then Exit;
       LSeen.Add(LKey, True);
       Result:= Result + [NewFinding(FCtx.Path, Format('Reference-counted %s instance freed through an object ' +
-        'reference (%s) while %s keeps an interface reference to it: the later _Release touches freed memory ' +
+        'reference (%s) while an interface reference still counts it (%s): the later _Release touches freed memory ' +
         '(CWE-416). Hold it through interfaces only, or do not free it by hand', [ASet.ObjTypes[0], LFree.Desc,
         LHolder]), LFree.Line, LFree.Col)];
     end;
@@ -409,7 +409,7 @@ begin
   end;
 end;
 
-class function TV169AliasRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-13 v169 READ169-ALIAS: fixed TV151 frame hook signature; the lane has no project check
+class function TV169AliasRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@64fb -- REVIEWED 2026-12-13 v169 READ169-ALIAS: fixed TV151 frame hook signature; the lane has no project check
 begin
   Result:= nil;
 end;
