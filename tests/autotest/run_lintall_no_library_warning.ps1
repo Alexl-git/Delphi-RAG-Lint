@@ -40,7 +40,7 @@ try {
   $Warn = 'no platform library for this run'
   $none = Err @()
   Check 'W1 no library named anywhere: one warning line' (([regex]::Matches($none, $Warn)).Count -eq 1) $none
-  Check 'W2 the line says what is lost and what to do' (($none -match 'are dropped') -and ($none -match '--library-db')) $none
+  Check 'W2 the line says what is lost and what to do' (($none -match 'stays unknown') -and ($none -match '--library-db')) $none
   Check 'C1 control: --library-db none says nothing' ((Err @('--library-db', 'none')) -notmatch $Warn)
   Check 'C2 control: a named library says nothing' ((Err @('--library-db', $Db)) -notmatch $Warn)
   Check 'C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)' ((Err @('--quiet')) -match $Warn)

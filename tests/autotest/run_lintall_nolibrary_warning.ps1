@@ -19,6 +19,9 @@ try {
   New-Item -ItemType Directory -Force $src | Out-Null
   $unit = "unit uA;`r`n`r`ninterface`r`n`r`nprocedure P;`r`n`r`nimplementation`r`n`r`nprocedure P;`r`nbegin`r`nend;`r`n`r`nend.`r`n"
   [IO.File]::WriteAllText((Join-Path $src 'uA.pas'), $unit, [Text.Encoding]::ASCII)
+  # v169 TAILS-CODE: a receiver whose type the index cannot follow (its unit is not indexed) -- the help's claim
+  $unitB = "unit uB;`r`n`r`ninterface`r`n`r`nuses LibDest;`r`n`r`nprocedure Q;`r`n`r`nimplementation`r`n`r`nprocedure Q;`r`nvar`r`n  D: TLogDest;`r`nbegin`r`n  D:= TLogDest.Create;`r`n  D.Open;`r`n  D.Free;`r`nend;`r`n`r`nend.`r`n"
+  [IO.File]::WriteAllText((Join-Path $src 'uB.pas'), $unitB, [Text.Encoding]::ASCII)
   $db = Join-Path $WorkDir 'x.sqlite'
   Check 'index exits 0' ((Invoke-G8Index $Exe $src $db) -eq 0)
   function Get-Warnings([string[]]$Extra) {
@@ -30,6 +33,11 @@ try {
   Check '--json warns' ((Get-Warnings @('--json')) -eq 1)
   Check '--json --quiet warns' ((Get-Warnings @('--json', '--quiet')) -eq 1)
   Check 'control: --library-db none stays silent (--json --quiet)' ((Get-Warnings @('--json', '--quiet', '--library-db', 'none')) -eq 0)
+  # v169 TAILS-CODE: the line tells the truth -- an unknown ancestry does not silence every type-aware rule
+  $all = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db 2>&1 | ForEach-Object { "$_" } }
+  $wl = @($all | Where-Object { $_ -match 'no platform library for this run' }) -join ' '
+  Check 'the warning names what still fires (dataset-open-without-close), not that every finding is dropped' (($wl -match 'dataset-open-without-close') -and ($wl -notmatch 'are dropped')) $wl
+  Check 'unknown receiver type: dataset-open-without-close still fires without a library' (@($all | Where-Object { $_ -match 'uB\.pas:16:\d+.*dataset-open-without-close' }).Count -eq 1)
 } finally { [IO.Directory]::Delete($WorkDir, $true) }
 Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

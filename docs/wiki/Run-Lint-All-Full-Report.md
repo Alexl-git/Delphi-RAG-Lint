@@ -66,7 +66,7 @@ the same `--rule`, `--enable`, `--disable`, `--config`, `--platform`,
 
 `--db A --db B` is NOT this: the second `--db` is the library slot.
 
-`--library-db <lib>` names that slot as well: it wins over a second `--db` and the manifest, a file that does not exist refuses (exit 2), and `none` means no library. The type-aware rules read the library for ancestry (`TLabel`, `TStringList`, `TThread`), so without it they stay silent on those types.
+`--library-db <lib>` names that slot as well: it wins over a second `--db` and the manifest, a file that does not exist refuses (exit 2), and `none` means no library. The type-aware rules read the library for ancestry (`TLabel`, `TStringList`, `TThread`). Without it such a type stays unknown: a rule that needs a known type stays silent on it, but a rule that stands down only on a KNOWN non-matching type keeps firing -- `dataset-open-without-close` reports `X.Open` on a receiver whose ancestry it cannot follow. lint-all says so in one stderr line, `drag-lint: warning: no platform library for this run (...)`, in every output mode; `--library-db none` says no library is meant and silences the line.
 
 ## Reaching it in the IDE
 drag-lint > Code Quality > Run Lint All (Full Report)...

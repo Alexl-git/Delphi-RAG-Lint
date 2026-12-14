@@ -31,7 +31,11 @@ param(
   # Overridable so the guard can be pointed at a scratch copy -- which is how
   # its own positive control works. See SELF-TEST at the bottom.
   [string]$Root = '',
-  [switch]$Quiet
+  [switch]$Quiet,
+  # Rewrite INBOX-INDEX.md's derived numbers (dl:counts, both headlines, the status table) from the
+  # enumeration BEFORE checking them -- the one writer of those counts, so nobody re-types them by hand.
+  # Notes, prose and every other line are left as they are.
+  [switch]$Update
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -98,6 +102,25 @@ if (Test-Path $eiDir) {
 
 # ---- the index states counts, and they must be DERIVED, not remembered -----
 $idx = Join-Path $Root 'INBOX-INDEX.md'
+if ($Update -and (Test-Path $idx)) {
+  $uTerm = 0; foreach ($v in $TERMINAL) { $uTerm += $byStatus[$v] }
+  $uDone = Join-Path $Root 'INBOX-Done'
+  $uRet  = $uTerm + $(if (Test-Path $uDone) { @(Get-ChildItem -LiteralPath $uDone -Filter '*.md' -File).Count } else { 0 })
+  $uOpen = $byStatus['open']
+  $t = [IO.File]::ReadAllText($idx)
+  $t = [regex]::Replace($t, 'dl:counts\s+total=\d+\s+open=\d+\s+retired=\d+',
+                        ('dl:counts total={0} open={1} retired={2}' -f $all.Count, $uOpen, $uRet))
+  $t = [regex]::Replace($t, '(?m)^(#\s+BACKLOG INDEX\s+--\s+)\d+(\s+notes on disk,\s+)\d+(\s+of them\s+`open`)',
+                        ('${{1}}{0}${{2}}{1}${{3}}' -f $all.Count, $uOpen))
+  $t = [regex]::Replace($t, '(?m)^(#\s+INBOX index\s+--\s+)\d+(\s+notes,\s+)\d+(\s+of them\s+`open`)',
+                        ('${{1}}{0}${{2}}{1}${{3}}' -f @($notes).Count, $uOpen))
+  foreach ($v in $VALID) {
+    $t = [regex]::Replace($t, ('(?m)^(>?\s*\|\s*`' + [regex]::Escape($v) + '`\s*\|[^|]*\|\s*)\d+'), ('${{1}}{0}' -f $byStatus[$v]))
+  }
+  $t = [regex]::Replace($t, '(?m)^(>?\s*\|\s*`closed`[^|]*\|[^|]*\|\s*)\d+', ('${{1}}{0}' -f $uTerm))
+  [IO.File]::WriteAllText($idx, $t)
+  if (-not $Quiet) { Write-Host ("UPDATED: {0} (total={1} open={2} retired={3})" -f $idx, $all.Count, $uOpen, $uRet) -ForegroundColor Cyan }
+}
 if (Test-Path $idx) {
   $ihead = (Get-Content -LiteralPath $idx -Raw)
   if ($ihead -match 'dl:counts\s+total=(\d+)\s+open=(\d+)\s+retired=(\d+)') {
@@ -197,6 +220,23 @@ if (-not $Quiet) {
     $childFailed = ($LASTEXITCODE -ne 0)
     Check 'POSITIVE CONTROL: a planted unstamped note makes this guard FAIL' $childFailed `
           'the guard passed against a deliberately broken tree -- it cannot detect drift'
+    # -Update (v169 TAILS-CODE P1026-D1) is the one writer of the index counts: drift them in a scratch
+    # index, run -Update, and every derived number must read back (dl:counts, both headlines, the table).
+    $sIdx = Join-Path $scratch 'INBOX-INDEX.md'
+    if (Test-Path $sIdx) {
+      Remove-Item (Join-Path $scratch 'INBOX-zz-synthetic-unstamped.md') -Force
+      $t = [IO.File]::ReadAllText($sIdx)
+      $t = [regex]::Replace($t, 'dl:counts\s+total=\d+\s+open=\d+\s+retired=\d+', 'dl:counts total=9999 open=9999 retired=9999')
+      $t = [regex]::Replace($t, '(?m)^(>?\s*\|\s*`open`\s*\|[^|]*\|\s*)\d+', '${1}9999')
+      [IO.File]::WriteAllText($sIdx, $t)
+      & pwsh -NoProfile -File $PSCommandPath -Root $scratch -Quiet -Update | Out-Null
+      $u = [IO.File]::ReadAllText($sIdx)
+      # retired = terminal notes only here: the scratch copy has no INBOX-Done folder
+      $okU = ($u -match ('dl:counts\s+total={0}\s+open={1}\s+retired={2}\b' -f $rTot, $rOpen, $rTerm)) -and
+             ($u -match ('(?m)^>?\s*\|\s*`open`\s*\|[^|]*\|\s*{0}\s*\|' -f $rOpen)) -and ($u -notmatch '9999')
+      Check 'UPDATE CONTROL: -Update rewrites drifted counts in a scratch index back to the enumeration' $okU `
+            'after -Update the scratch index still disagrees with the enumeration'
+    }
   } finally {
     Remove-Item $scratch -Recurse -Force -ErrorAction SilentlyContinue
   }

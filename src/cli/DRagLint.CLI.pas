@@ -22266,9 +22266,13 @@ begin
   DropUnreadableLibraryDb(LibDb);
   { int2 1.44.1: Loader2025 gave 3410 findings against 4210 with its library, and said nothing. --library-db none means it. }
   { FIX165 item 3: stderr never carries the JSON, so the warning is said under --quiet and --json too (a scripted run was the one that dropped findings in silence). }
+  { v169 TAILS-CODE: "findings that need library types are dropped" was half the truth -- a rule that stands down only
+    on a KNOWN non-matching type (dataset-open-without-close) keeps firing on an unknown one (FP-DESCENT). }
   if (LibDb = '') and (Length(AArgs.LibraryDbs) = 0) then
     Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
-      'findings that need library types are dropped. Say --library-db <lib.sqlite>, or --library-db none if that is meant.');
+      'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
+      'stand down only on a known type (dataset-open-without-close) still fire. ' +
+      'Say --library-db <lib.sqlite>, or --library-db none if that is meant.');
   if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
 
   { Open project store }

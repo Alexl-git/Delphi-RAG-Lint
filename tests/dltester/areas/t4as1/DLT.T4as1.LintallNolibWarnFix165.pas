@@ -1,7 +1,7 @@
 unit DLT.T4as1.LintallNolibWarnFix165;
 
-/// <summary>Twin of run_lintall_nolibrary_warning.ps1 (FIX165 item 3): lint-all with no platform library says "no platform library for this run" on stderr in EVERY output mode (plain, --quiet, --json, --json --quiet); --library-db none stays silent.</summary>
-/// <remarks>Same 6 checks as the runner (index + 4 warnings + the control). The engine is the HERMETIC copy (no drag-lint.json) and SPAWNED; the fixture is the runner's one-unit uA.pas. Category t4as1.</remarks>
+/// <summary>Twin of run_lintall_nolibrary_warning.ps1 (FIX165 item 3): lint-all with no platform library says "no platform library for this run" on stderr in EVERY output mode (plain, --quiet, --json, --json --quiet); --library-db none stays silent; the line names the rule that still fires on an unknown ancestry (v169).</summary>
+/// <remarks>Same 8 checks as the runner (index + 4 warnings + the control). The engine is the HERMETIC copy (no drag-lint.json) and SPAWNED; the fixture is the runner's one-unit uA.pas. Category t4as1.</remarks>
 
 interface
 
@@ -50,6 +50,9 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4as1nolibwarn');
   try
     Fx.Put('src\uA.pas', TT4.Ln(['unit uA;', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'procedure P;', 'begin', 'end;', '', 'end.']));
+    // v169 TAILS-CODE: a receiver whose type the index cannot follow (its unit is not indexed)
+    Fx.Put('src\uB.pas', TT4.Ln(['unit uB;', '', 'interface', '', 'uses LibDest;', '', 'procedure Q;', '', 'implementation', '', 'procedure Q;', 'var',
+      '  D: TLogDest;', 'begin', '  D:= TLogDest.Create;', '  D.Open;', '  D.Free;', 'end;', '', 'end.']));
     var Db: string:= Fx.P('x.sqlite');
     FRec.Add('index exits 0', TT4.Go(Fx, ['index', Fx.P('src'), '--db', Db], True).ExitCode = 0);
     FRec.Add('plain run warns (baseline)', Warnings(Fx, Db, []) = 1);
@@ -57,6 +60,13 @@ begin
     FRec.Add('--json warns', Warnings(Fx, Db, ['--json']) = 1);
     FRec.Add('--json --quiet warns', Warnings(Fx, Db, ['--json', '--quiet']) = 1);
     FRec.Add('control: --library-db none stays silent (--json --quiet)', Warnings(Fx, Db, ['--json', '--quiet', '--library-db', 'none']) = 0);
+    // v169 TAILS-CODE: the line tells the truth -- an unknown ancestry does not silence every type-aware rule
+    var All: string:= TT4.Go(Fx, ['lint-all', '--db', Db], True).Both;
+    var Wl: string:= TRegEx.Match(All, '[^\r\n]*no platform library for this run[^\r\n]*').Value;
+    FRec.Add('the warning names what still fires (dataset-open-without-close), not that every finding is dropped',
+      Wl.Contains('dataset-open-without-close') and not Wl.Contains('are dropped'), Wl);
+    FRec.Add('unknown receiver type: dataset-open-without-close still fires without a library',
+      TRegEx.Matches(All, 'uB\.pas:16:\d+[^\r\n]*dataset-open-without-close').Count = 1);
   finally
     Fx.Free;
   end;
@@ -74,7 +84,9 @@ end;
 
 initialization
   TC4Registry.Add('T1NolibFix165Check', ['index exits 0', 'plain run warns (baseline)', '--quiet warns', '--json warns', '--json --quiet warns',
-    'control: --library-db none stays silent (--json --quiet)']);
+    'control: --library-db none stays silent (--json --quiet)',
+    'the warning names what still fires (dataset-open-without-close), not that every finding is dropped',
+    'unknown receiver type: dataset-open-without-close still fires without a library']);
   TDUnitX.RegisterTestFixture(TDLT4as1LintallNolibWarnFix165Test);
 
 end.

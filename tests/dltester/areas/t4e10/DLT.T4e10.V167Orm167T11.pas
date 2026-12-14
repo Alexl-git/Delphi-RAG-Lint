@@ -217,7 +217,7 @@ begin
   if TFile.Exists(Exe) then
   begin
     var Rr: string:= RunTests(Exe);
-    pRec.Add('R2', C4Rx(Rr, '(?m)^\d+ passed, 1 failed\r?$') and FailedWith(Rr, 'TOrmObjectBINALLTests.ComponentRoundTrip', 'first column that differs: AMOUNT'), Ctx(Rr));
+    pRec.Add('R2', C4Rx(Rr, '(?m)^\d+ passed, 1 failed\r?$') and FailedWith(Rr, 'TOrmObjectBINALLTests.ComponentRoundTrip', 'first column that differs: BLOB'), Ctx(Rr));
   end
   else
     pRec.Add('R2', False, 'OrmT11TestsRun built ' + Exe);

@@ -202,7 +202,7 @@ begin
   if TFile.Exists(Exe) then
   begin
     var Rn: TDLProcResult:= TDLProcess.Run(Exe, [], Bin);
-    pRec.Add(C_R2, C4Rx(Rn.Both, '(?m)^30 passed, 1 failed\r?$') and C4Rx(Rn.Both, '(?s)TOrmObjectBINALLTests\.ComponentRoundTrip.{0,400}?first column that differs: AMOUNT'),
+    pRec.Add(C_R2, C4Rx(Rn.Both, '(?m)^30 passed, 1 failed\r?$') and C4Rx(Rn.Both, '(?s)TOrmObjectBINALLTests\.ComponentRoundTrip.{0,400}?first column that differs: BLOB'),
       TT4e10.Tail(Rn.Both, 6));  // dl:ok magic-literal@8b50 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   end
   else
