@@ -1,7 +1,9 @@
 # run_v1511_CYC_loader_gate.ps1 -- lane v1511 CYC (T06), acceptance on a real application: `cycles --fix --hub-surface
 # --apply` on a COPY of the Loader2019 sources (the I10 proof tree, 78-unit hub group) goes through the compile gate.
 #
-#   l0  dry run (--no-compile): exit 0, R3 plans group 1, 76 spokes, the group breaks, mechanical   (RED on 1.51.0: exit 2)
+#   l0  dry run (--no-compile): exit 0, R3 plans the Loader2019.Main group (78 units), 76 spokes, the group breaks, mechanical   (RED on 1.51.0: exit 2)
+#       The group is selected by its member (--unit Loader2019.Main), never by --cycle N: once the index holds the
+#       conditional library copies (1.67 COND-SEL) Indy / Spring / DevExpress groups come first and group 1 is not Loader's.
 #   l1  --apply: exit 0; build 1 (`baseline build -- started`) and build 2 (`build after the edit -- started`) on stderr
 #   l2  `Applied: ... compile ok`, the new Loader2019.Main.Hub.pas exists
 #   l3  re-indexed: `Verified: the re-indexed cycles output matches the prediction`
@@ -53,14 +55,14 @@ try {
   Push-Location $WorkDir
   try {
     $null | & { $ErrorActionPreference = 'Continue'; $input | & $Exe index --project $dproj --db $db --library-db $LibraryDb *> "$db.log" }
-    $common = @('cycles', '--fix', '--hub-surface', '--project', $dproj, '--db', $db, '--library-db', $LibraryDb, '--platform', 'win32', '--cycle', '1')
+    $common = @('cycles', '--fix', '--hub-surface', '--project', $dproj, '--db', $db, '--library-db', $LibraryDb, '--platform', 'win32', '--unit', 'Loader2019.Main')
     $dry = ($null | & { $ErrorActionPreference = 'Continue'; $input | & $Exe @common --no-compile --format text 2>$null } | Out-String); $dryCode = $LASTEXITCODE
     $errFile = Join-Path $WorkDir 'apply.err'
     $app = ($null | & { $ErrorActionPreference = 'Continue'; $dlErrFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($errFile); [IO.File]::WriteAllText($dlErrFile, ''); $input | & $Exe @common --apply --rsvars $wrap --build-timeout 1800 --format text 2>&1 | ForEach-Object { if ($_ -is [Management.Automation.ErrorRecord]) { [IO.File]::AppendAllText($dlErrFile, "$_" + [Environment]::NewLine) } else { $_ } } } | Out-String); $appCode = $LASTEXITCODE
     $err = if (Test-Path $errFile) { [IO.File]::ReadAllText($errFile) } else { '' }
   } finally { Pop-Location }
   Check 'l0 dry run: R3 plans the 78-unit group, 76 spokes, the group breaks, mechanical   (RED on 1.51.0: exit 2)' (($dryCode -eq 0) -and
-    $dry.Contains('## Group 1 (78 units): hub-surface recipe R3') -and ($dry -match '- spokes: 76 rewritten') -and
+    ($dry -match '## Group \d+ \(78 units\): hub-surface recipe R3') -and ($dry -match '- spokes: 76 rewritten') -and
     $dry.Contains('- prediction: the group breaks') -and $dry.Contains('Verdict: mechanical')) "exit=$dryCode $dry"
   Check 'l1 --apply: exit 0, build 1 and build 2 both ran' (($appCode -eq 0) -and $err.Contains('baseline build -- started') -and
     $err.Contains('build after the edit -- started')) "exit=$appCode out=$app err=$err"

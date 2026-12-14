@@ -226,6 +226,7 @@ uses
   DLT.Area.V169t169 in 'areas\v169t169\DLT.Area.V169t169.pas',
   DLT.Area.V169resb in 'areas\v169resb\DLT.Area.V169resb.pas',
   DLT.Area.V169cyc in 'areas\v169cyc\DLT.Area.V169cyc.pas',
+  DLT.Area.V169cycreindex in 'areas\v169cycreindex\DLT.Area.V169cycreindex.pas',
   DLT.Area.V169MapReport in 'areas\v169mapreport\DLT.Area.V169MapReport.pas',
   DLT.Area.V169Orm168 in 'areas\v169orm168\DLT.Area.V169Orm168.pas',
   DLT.Area.V169ttrecon in 'areas\v169ttrecon\DLT.Area.V169ttrecon.pas',
