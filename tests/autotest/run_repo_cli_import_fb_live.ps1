@@ -65,6 +65,8 @@ if ($bk.Count -eq 1) {
   $t3 = Tables $third
   Check 'I3 the backup restores into a third repo with the same counts' (($r.Code -eq 0) -and ($t3 -ne $null) -and ($t3.DL_FIELDS_INFO -eq $t.DL_FIELDS_INFO) -and ($t3.DL_DATASETS_INFO -eq $t.DL_DATASETS_INFO)) "exit=$($r.Code)"
 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the work folder goes with the run.
+try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "NOTE work folder not deleted: $Work" }
 if ($script:Failed) { Write-Host 'REPO CLI IMPORT-FB LIVE: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'REPO CLI IMPORT-FB LIVE: PASS' -ForegroundColor Green
 exit 0

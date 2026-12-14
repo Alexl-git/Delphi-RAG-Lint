@@ -34,6 +34,7 @@ function Check($n, $ok, $d = '') {
   if (-not $ok) { $script:Failed = $true }
 }
 
+$fx = $null
 if (-not $IndexDb) {
   # 148 INT: the battery runs every runner without arguments; Mandatory -Exe / -IndexDb made this a FAIL there.
   $fx = Join-Path $env:TEMP "dl-usages-buckets-$PID"
@@ -65,6 +66,8 @@ Check 'every bucket the engine returns is rendered' ($missing.Count -eq 0) ("mis
 $control = @(Get-Missing ($buckets + 'xp3-bogus-bucket'))
 Check 'positive control: an unrendered bucket is reported' ($control -contains 'xp3-bogus-bucket')
 
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its own fixture folder with it.
+if ((-not $script:Failed) -and $fx) { try { [IO.Directory]::Delete($fx, $true) } catch { Write-Host "NOTE work folder not deleted: $fx" } }
 if ($script:Failed) { Write-Host 'RESULT: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'RESULT: PASS' -ForegroundColor Green
 exit 0

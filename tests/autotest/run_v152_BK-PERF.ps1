@@ -72,4 +72,6 @@ foreach ($case in @(@{ Tag = 'ctl'; Flag = $false }, @{ Tag = 'nsd'; Flag = $tru
 
 Write-Host ''
 Write-Host "run_v152_BK-PERF: $script:Pass pass, $script:Fail FAIL"
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the work folder goes with the run.
+if (-not $PSBoundParameters.ContainsKey('WorkDir')) { try { [IO.Directory]::Delete($WorkDir, $true) } catch { Write-Host "NOTE work folder not deleted: $WorkDir" } }
 if ($script:Fail -gt 0) { exit 1 } else { exit 0 }

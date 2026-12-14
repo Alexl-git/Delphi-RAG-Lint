@@ -144,6 +144,8 @@ foreach ($v in 'import-fb', 'seed-fb', 'refresh-schema') {
   Check "R11 $v without --connection -> exit 1" (($r.Code -eq 1) -and ($r.Err -match '--connection')) "exit=$($r.Code)"
 }
 
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the work folder goes with the run.
+try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "NOTE work folder not deleted: $Work" }
 if ($script:Failed) { Write-Host 'REPO CLI ROUNDTRIP: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'REPO CLI ROUNDTRIP: PASS' -ForegroundColor Green
 exit 0

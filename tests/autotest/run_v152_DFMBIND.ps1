@@ -91,5 +91,7 @@ try {
   $e = DupCount "$Work\E" 'FxE'; Check 'E: assignments in comments/strings do not silence -> 2' ($e -eq 2) "got $e"
 } finally {
   Write-Host "dfmbind: $Pass passed, $Fail failed"
+  # 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+  if ($Fail -eq 0) { try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "NOTE work folder not deleted: $Work" } }
 }
 if ($Fail -gt 0) { exit 1 } else { exit 0 }

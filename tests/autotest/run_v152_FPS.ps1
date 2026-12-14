@@ -72,6 +72,8 @@ try {
 }
 finally {
     Pop-Location
+    # 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+    if ((-not $script:Failed) -and (-not $PSBoundParameters.ContainsKey('Work'))) { try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "NOTE work folder not deleted: $Work" } }
 }
 if ($script:Failed) { Write-Host 'FAILED'; exit 1 }
 Write-Host 'PASSED'; exit 0

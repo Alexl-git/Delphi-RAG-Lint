@@ -14,6 +14,7 @@
 param([string]$Repo = '', [string]$Exe = '', [string]$OutDir = '')
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
+$ownOut = -not $OutDir
 if (-not $OutDir) { $OutDir = Join-Path $env:TEMP "dl-fusage-$PID" }
 $ErrorActionPreference = 'Stop'
 Write-Host '== FUSAGE repo field-usage ==' -ForegroundColor Cyan
@@ -124,5 +125,7 @@ $h = & { $ErrorActionPreference = 'Continue'; & $Exe repo no-such-verb 2>&1 | Fo
 Check 'sub-verb list names field-usage' ((($h -join ' ') -match 'field-usage')) "got $($h -join ' ')"
 Write-Host "SUMMARY pass=$script:Pass fail=$script:Fail"
 if ($script:Fail -ne 0) { Write-Host 'FUSAGE: FAIL' -ForegroundColor Red; exit 1 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+if ($ownOut) { try { [IO.Directory]::Delete($OutDir, $true) } catch { Write-Host "NOTE work folder not deleted: $OutDir" } }
 Write-Host 'FUSAGE: PASS' -ForegroundColor Green
 exit 0

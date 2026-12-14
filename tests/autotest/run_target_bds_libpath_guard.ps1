@@ -20,6 +20,7 @@ param(
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 $ErrorActionPreference = 'Continue'
 $Exe = (Resolve-Path $Exe).Path
+$ownScratch = ($Scratch -eq '')
 if ($Scratch -eq '') { $Scratch = Join-Path ([IO.Path]::GetTempPath()) ("dl-gh13-" + [Guid]::NewGuid().ToString('N')) }
 [void][IO.Directory]::CreateDirectory($Scratch)
 $script:fail = 0
@@ -316,6 +317,8 @@ Check 'a project-relative reference is listed once' (@($cRel | Where-Object { [I
 
 Write-Host ''
 Write-Host "target-bds-libpath: pass=$script:pass fail=$script:fail"
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the work folder goes with the run.
+if ($ownScratch) { try { [IO.Directory]::Delete($Scratch, $true) } catch { Write-Host "NOTE work folder not deleted: $Scratch" } }
 if ($script:fail -gt 0) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'PASS'
 exit 0

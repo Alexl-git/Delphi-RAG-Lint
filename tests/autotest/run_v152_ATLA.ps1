@@ -103,5 +103,7 @@ Check ($f.Count -eq 0) 'implicit-package-import: a unit outside contains is not 
 
 Write-Host ""
 Write-Host "v152-ATLA: $pass pass / $fail fail"
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the work folder goes with the run.
+try { [IO.Directory]::Delete($work, $true) } catch { Write-Host "NOTE work folder not deleted: $work" }
 if ($fail -gt 0) { exit 1 }
 exit 0

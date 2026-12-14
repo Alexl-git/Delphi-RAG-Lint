@@ -14,6 +14,7 @@
 param([string]$Repo = '', [string]$OutDir = '', [switch]$SkipBuild, [string]$Engine = '')
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Engine) { $Engine = $(& "$PSScriptRoot\lib\DefaultEngineExe.ps1") }   # v160 TESTINFRA: this tree's build / deployed exe, else the git common dir's (worktree-safe); no hard-coded main path
+$ownOut = -not $OutDir
 if (-not $OutDir) { $OutDir = Join-Path $env:TEMP "dl-uim-$PID" }
 $ErrorActionPreference = 'Stop'
 Write-Host '== UI-M field usage tests ==' -ForegroundColor Cyan
@@ -58,5 +59,7 @@ Select-String -LiteralPath $ilog -Pattern '^FAIL' | ForEach-Object { Write-Host 
 if (-not $isum) { Write-Host 'UIM: FAIL -- no SUMMARY line from the indexed case' -ForegroundColor Red; exit 1 }
 Write-Host "  indexed: $($isum.Line)"
 if (($icode -ne 0) -or ($isum.Line -notmatch 'fail=0\b')) { Write-Host 'UIM: FAIL (indexed case)' -ForegroundColor Red; exit 1 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+if ($ownOut) { try { [IO.Directory]::Delete($OutDir, $true) } catch { Write-Host "NOTE work folder not deleted: $OutDir" } }
 Write-Host 'UIM: PASS' -ForegroundColor Green
 exit 0

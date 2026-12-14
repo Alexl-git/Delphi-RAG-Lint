@@ -7,6 +7,7 @@
 [CmdletBinding()]
 param([string]$Repo = '', [string]$OutDir = '', [switch]$SkipBuild)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
+$ownOut = -not $OutDir
 if (-not $OutDir) { $OutDir = Join-Path $env:TEMP "dl-uip-$PID" }
 $ErrorActionPreference = 'Stop'
 Write-Host '== UI-P select-fields usage icons ==' -ForegroundColor Cyan
@@ -32,5 +33,7 @@ $sum = Select-String -LiteralPath $log -Pattern '^Summary: ' | Select-Object -La
 if (-not $sum) { Write-Host 'UIP: FAIL -- no Summary line' -ForegroundColor Red; exit 1 }
 Write-Host "  $($sum.Line)"
 if (($code -ne 0) -or ($sum.Line -notmatch 'fail=0\b')) { Write-Host 'UIP: FAIL' -ForegroundColor Red; exit 1 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+if ($ownOut) { try { [IO.Directory]::Delete($OutDir, $true) } catch { Write-Host "NOTE work folder not deleted: $OutDir" } }
 Write-Host 'UIP: PASS' -ForegroundColor Green
 exit 0
