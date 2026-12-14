@@ -293,6 +293,7 @@
   "integer-division-to-float": {"type": "reliability"},
   "interface-holder-of-non-refcounted": {"type": "reliability"},
   "interface-object-mixing": {"type": "reliability"},
+  "interface-object-mixing-across-routines": {"type": "reliability"},
   "interface-reference-cycle": {"type": "reliability"},
   "interface-without-guid": {"type": "maintainability"},
   "interfaced-object-nil-leak": {"type": "reliability"},

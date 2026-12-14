@@ -1,7 +1,7 @@
 unit DRagLint.Project.Members;
 
-// Pairs each project-owned .pas path with its sibling .dfm file (same base
-// name, same directory) when one exists on disk. Read-only: does not parse
+// Pairs each project-owned .pas path with its sibling form file (same base
+// name, same directory; .dfm first, else .fmx) when one exists on disk. Read-only: does not parse
 // .dpr/.dproj content and does not itself walk a compile closure -- callers
 // pass in the closure's file list (e.g. TReconcileResult.ClosureFiles from
 // DRagLint.Index.Reconcile). Consumed by the reconcile-project coherence
@@ -16,7 +16,7 @@ uses
   ;
 
 type
-  /// <summary>One project-owned source file and its optional sibling .dfm.</summary>
+  /// <summary>One project-owned source file and its optional sibling form file (.dfm or .fmx).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Project.Coherence.pas), declaration (DRagLint.Project.Members.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.Project.Coherence.ComputeCoherence (DRagLint.Project.Coherence.pas), DRagLint.Project.Members.PairDfmSiblings (DRagLint.Project.Members.pas)</para>
@@ -26,14 +26,14 @@ type
   TProjectMember = record
     /// <summary>The .pas path as given (casing preserved).</summary>
     UnitPath: string;
-    /// <summary>Absolute path to the sibling .dfm when HasDfm is True; '' otherwise.</summary>
+    /// <summary>Absolute path to the sibling form file (.dfm, else .fmx) when HasDfm is True; '' otherwise.</summary>
     DfmPath: string;
-    /// <summary>True when a same-base-name .dfm exists on disk beside UnitPath.</summary>
+    /// <summary>True when a same-base-name .dfm or .fmx exists on disk beside UnitPath.</summary>
     HasDfm: Boolean;
   end;
 
-/// <summary>Pairs each .pas path in AUnitPaths with its sibling .dfm (same
-/// base name, same directory) when that .dfm exists on disk. The `.pas`
+/// <summary>Pairs each .pas path in AUnitPaths with its sibling form file (same
+/// base name, same directory; the .dfm first, else the .fmx -- 1.69 FWREC-3) when it exists on disk. The `.pas`
 /// extension check is case-insensitive; non-`.pas` entries pass through
 /// unchanged with HasDfm = False. Pure aside from the TFile.Exists disk
 /// check.</summary>
@@ -66,6 +66,7 @@ begin
     if SameText(TPath.GetExtension(Path), '.pas') then
     begin
       DfmCand:= TPath.ChangeExtension(Path, '.dfm');
+      if not TFile.Exists(DfmCand) then DfmCand:= TPath.ChangeExtension(Path, '.fmx');
       if TFile.Exists(DfmCand) then
       begin
         Result[I].DfmPath:= DfmCand;

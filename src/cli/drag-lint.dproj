@@ -440,6 +440,7 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH2.pas"/>
+        <DCCReference Include="..\lint\v169\DRagLint.V169.AliasRules.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>

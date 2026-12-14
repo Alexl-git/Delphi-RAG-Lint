@@ -4845,14 +4845,16 @@ type
     function CopyDefaultProperty(var AEdge: TCallEdge): Int64;
     /// <summary>1.51.1 B02 / B04: binds a bare `read` ref no project stream bound to the LIBRARY
     /// declaration its name stands for.</summary>
-    /// <param name="ARef">A `read` ref with no receiver; Id, FileId, NameText, EnclosingSymbolId,
+    /// <param name="ARef">A `read` (1.69 E4W: or `write`) ref with no receiver or `Self.`; Id, FileId, NameText, EnclosingSymbolId,
     /// StartLine and StartCol set.</param>
     /// <param name="AExternalKind">refs.external_kind for a bound read: EXTERNAL_KIND_VALUE (a var,
     /// const, inherited field or property -- `Application`), EXTERNAL_KIND_PARENLESS_CALL (a
     /// function callable without arguments, read where its RESULT is used: a call), or
     /// EXTERNAL_KIND_PROC_VALUE (a routine named as a value: `@F`, a procedural target).</param>
     /// <returns>The library qualified name for refs.external_target; '' when declined: no library
-    /// store, a ref inside an include with several hosts, a receiver or `Self`, an enclosing
+    /// store, a ref inside an include with several hosts, the name `Self` itself, a receiver other than
+    /// `Self.` (1.69 E4W X3: `Self.Name` binds a member of the enclosing class's library ancestor only,
+    /// never a unit-level name), an enclosing
     /// `with` target that may supply the name, a project declaration of the name
     /// (ProjectDeclaresBare), no single visible library declaration
     /// (TLibraryOracle.BindBareRead), or a routine that is neither callable bare nor provably
@@ -14858,14 +14860,18 @@ begin
   Sigs := [];
   var Open: Boolean:= (Length(FExtraStores) > 0) and not MultiHostRef(ARef) and IsValidIdent(ARef.NameText);
   Open:= Open and not SameText(ARef.NameText, 'Result') and not SameText(ARef.NameText, 'Self');
-  Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '') and (Rcv = '');
+  { 1.69 E4W X3: `Self.Name` reaches the enclosing class's members as a bare name does -- and only
+    them (BindBareRead AMembersOnly); any other receiver stays the resolve stream's. }
+  Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '');
+  var SelfRcv: Boolean:= SameText(Rcv, 'Self');
+  Open:= Open and ((Rcv = '') or SelfRcv);
   Open:= Open and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WType, WKind) = wvNone);
   if Open and not ProjectDeclaresBare(ARef, ARef.NameText) then
   begin
     FOracle.SiteUses:= SiteUsesInOrder(ARef); { 1.69 150-RB2-c: the unit used last at the site wins }
     try
       Result:= FOracle.BindBareRead(ARef.NameText, FileUsesUnits(ARef.FileId),
-        LibraryScopeType(ARef.EnclosingSymbolId), Kind, Sigs, FileOwnUses(ARef.FileId));
+        LibraryScopeType(ARef.EnclosingSymbolId), Kind, Sigs, FileOwnUses(ARef.FileId), SelfRcv);
     finally
       FOracle.SiteUses:= nil;
     end;

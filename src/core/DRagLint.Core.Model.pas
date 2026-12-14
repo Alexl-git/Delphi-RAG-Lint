@@ -349,7 +349,14 @@ const
       the project-copy selection (COND-EXT, COND-SEL); per-compiler library DBs (COND-LIBVER).
     * forward-only resolve streams, param positions, data_flows array DML (STORE2); data_flows ref rows for
       parameter-rooted member chains (EXT-PARAMCHAIN); case-insensitive binding lookups (STORE-CASE). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.67.0-alpha';
+  { 1.67.0 -> 1.69.0 (2026-12-13, the 1.69 re-parse block -- EXT169-PIN folds every lane into ONE bump, with
+    SCHEMA_VERSION 29 -> 30 and DRAGLINT_RESOLVER_VERSION 1.69.0): G-57 alias facts (alias_slots / events /
+    summaries, EXT169-ALIAS); STORE rows DFMOBJ-FIELD, FWREC-2/3 (files.framework, files.form_file_id, .fmx
+    store branches), CLASSREF-LIB (classref_args by name), E4W (library-read stream binds writes), INC-QNAME
+    (an include's declarations belong to its host; decl/impl halves over two includes are one symbol;
+    symbols.impl_file_id), COND-SEL-INACT (file_includes_inactive); PARSE rows INHERITED-EDGE, PARAMCHAIN-LOCAL,
+    COND-EXT-ENC, COND-SEL-INACT / PP-INC parse halves, INC-QNAME ParseAsInclude; CFG .dpr-root manifest sections. }
+  DRAGLINT_EXTRACTOR_VERSION = '1.69.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -647,7 +654,12 @@ const
   /// (COND-ORACLE); case-insensitive binding lookups (STORE-CASE); library class-ref types in any case
   /// (TAILS167 R6); the purity stage reads an 'address' edge as no call and a type-bound call ref as a
   /// cast, and the calls-stage log counts address edges apart (EXT168-PIN).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.67.0-alpha';
+  { 1.67.0 -> 1.69.0 (2026-12-13, EXT169-PIN, riding the 1.69.0 extractor re-parse): RES-A inline-var typing
+    (L-OPAQUE (a), FACTS-REF-3, W2-5, HARDCAST-TYPE, PROCVAR-TYPES); RES-B library / copies (149-RB2, 150-RB2-c
+    with the Delphi last-unit-wins scope rule, B1018-B-31, COPY-CONF, COPY-PTR, COND-ORACLE-REST); PIN: E4W X3
+    (Self. reaches library ancestor members only), CLASSREF-LIB binding (library class by name, library
+    callees); PERF-DATAFLOW reverse-postorder sweep. }
+  DRAGLINT_RESOLVER_VERSION = '1.69.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -986,6 +998,10 @@ type
     // methods). StartLine/EndLine stay the DECLARATION range.
     ImplStartLine: Integer;
     ImplEndLine  : Integer;
+    /// <summary>1.69 INC-QNAME readers (symbols.impl_file_id): the file ImplStartLine / ImplEndLine
+    /// count in when it is not FileId -- a body in an implementation include paired with its interface
+    /// declaration. 0 = FileId. Read by every reader that slices a body (BodyFileId).</summary>
+    ImplFileId   : Int64;
     /// <summary>C2.5 (forward-stub design, 2026-09-17): when a by-name lookup
     /// folded a forward declaration (`TFoo = class;`) into THIS row -- the real
     /// declaration further down the same unit -- this is the stub's start line.

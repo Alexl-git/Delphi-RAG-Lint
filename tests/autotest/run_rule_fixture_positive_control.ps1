@@ -289,6 +289,8 @@ $OwnRunner = @{
     'process-bare-exe-name' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'
     'cleartext-protocol' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'
     'taint-ssrf' = 'tests\dltester\areas\v169sonar3\DLT.V169sonar3.Ssrf.pas'
+    # 1.69 READ169-ALIAS: needs --db over an index with the 1.69 alias facts; the DLTester area indexes its fixture
+    'interface-object-mixing-across-routines' = 'tests\dltester\areas\v169aliasrule\DLT.V169AliasRule.Rules.pas'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

@@ -2306,6 +2306,7 @@ begin
   Result:= '';
   if ASym.ParentId <= 0 then Exit;
   DfmPath:= ChangeFileExt(AFilePath, '.dfm');
+  if not TFile.Exists(DfmPath) then DfmPath:= ChangeFileExt(AFilePath, '.fmx'); { 1.69 FWREC-3: an FMX form }
   if not TFile.Exists(DfmPath) then Exit;
   Map:= DfmEventMapFor(DfmPath);
   if Map = nil then Exit;

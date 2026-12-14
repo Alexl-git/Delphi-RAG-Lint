@@ -152,6 +152,9 @@ $emitRoutines = @('UpsertSymbol','UpsertReference','UpsertDiBinding','UpsertStri
                   'PutExtFacts',   # 2026-11-26 1.56 EXT-S: symbol_extras / ds_field_accesses / loop_facts / call_literal_args rows (file tx)
                   'PutIncVariants',   # 2026-11-17 152 EXTINC: inc_variants rows, one per distinct inclusion context of an .inc (file tx)
                   'PutCondFacts',   # 2026-12-04 1.67 COND-EXT: file_conditionals / file_build rows of a host unit (file tx)
+                  'PutInactiveIncludes',   # 2026-12-13 1.69 COND-SEL-INACT: file_includes_inactive rows of a host unit (file tx)
+                  'PairIncludeImplHalf',   # 2026-12-13 1.69 INC-QNAME: an include's routine body written onto its interface declaration (file tx)
+                  'GetIncludeHostUnit',    # 2026-12-13 1.69 INC-QNAME: a reader the PARSE depends on -- the host unit an include is qualified / parented under
                   # v163 EXT-PIN.3 (2026-12-01): helpers that decide what the writers above STORE, though
                   # their names are not Upsert*/Put*/Insert*/Write* (so the drift check never saw them):
                   'ExtFactsSql','ExtUpsertSql',          # the SQL text PutExtFacts runs (columns, upsert keys)
@@ -178,7 +181,7 @@ function Get-ConstSpans([string]$Path) {
   }
   ,$out
 }
-$notEmit      = @('UpsertCallEdge','WriteExternalStores','WriteRefHostBindings','PutProjectCopies')   # PutProjectCopies (1.67 COND-EXT) = project_copies, written by the project-copy stage after the walk from a library comparison, never by the indexer's parse (its DDL is hashed through Storage.Schema); resolver surface (resolver-surface.txt); WriteExternalStores = schema_meta.external_stores, written by the resolve pass (R2, 2026-10-28); WriteRefHostBindings = ref_host_bindings, written after the calls pass from Resolver.HostBindings (INC2 B10, 1.51.1)
+$notEmit      = @('UpsertCallEdge','WriteExternalStores','WriteRefHostBindings','PutProjectCopies','WriteClassRefArgs')   # WriteClassRefArgs (1.69 EXT169-PIN) = classref_args, written only by ResolveDispatch after the walk (resolver surface, resolver-surface.txt); PutProjectCopies (1.67 COND-EXT) = project_copies, written by the project-copy stage after the walk from a library comparison, never by the indexer's parse (its DDL is hashed through Storage.Schema); resolver surface (resolver-surface.txt); WriteExternalStores = schema_meta.external_stores, written by the resolve pass (R2, 2026-10-28); WriteRefHostBindings = ref_host_bindings, written after the calls pass from Resolver.HostBindings (INC2 B10, 1.51.1)
 $HdrRx  = [regex]'^(?i)(function|procedure|constructor|destructor)\s+([A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)'
 $ImplRx = [regex]'^(?i)implementation\s*$'
 function Get-TopLevelRoutines([string]$Path) {

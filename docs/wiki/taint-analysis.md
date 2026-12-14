@@ -104,5 +104,17 @@ parameter through a field or unit variable it writes and then reads itself (`FCm
 before, that hop stood for every caller of the routine, so a call with a constant argument was reported
 because another call passed user input. Writes by other routines still stand for all their callers, and
 a write on or after the read line is still treated as a value left by an earlier call. Fixture:
-`tests\lint-project\taint-cs\uCallSite.pas`. Object sensitivity (two instances of one class) is not
-covered. No CLI surface change and no new rule id.
+`tests\lint-project\taint-cs\uCallSite.pas`. No CLI surface change and no new rule id.
+
+## Object sensitivity (1.69)
+
+A value read back through a method of an object (`K2.GetCmd()` returning a field that `K2.SetCmd(S)` wrote) used
+to come from EVERY instance of the class: a tainted `K1.SetCmd(ParamStr(1))` was reported at `K2.GetCmd()` too.
+Since 1.69 the alias facts decide it when the receiver is a FRESH instance of the routine: created there
+(`TKeeper.Create`), held only by locals, never passed on, stored, returned or turned into an interface, and neither
+its constructor nor a method called on it (or a routine that method calls) lets `Self` escape. Then the field can
+only hold what calls on THAT instance in the same routine wrote, and a source written through another instance is
+dropped. Everything else keeps the old answer: a parameter or a call result as receiver, two field hops, a global
+on the way, a field of another class. A bare `K.GetCmd` without parentheses is still read as `K` itself by the
+data-flow facts and carries no field value. Fixture: `tests\lint-project\taint-os\uObjSens.pas`. Needs an index
+built by 1.69; no CLI surface change and no new rule id.

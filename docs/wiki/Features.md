@@ -148,11 +148,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**616 rules. 161 have an auto-fix. 478 are on by default.** 477 are built-in checks; 139 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**617 rules. 161 have an auto-fix. 478 are on by default.** 478 are built-in checks; 139 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 214 | 48 |
+| bug-patterns | 215 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
@@ -174,7 +174,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 48 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **616** | **161** |
+| **Total** | **617** | **161** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -229,6 +229,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Implicit ANSI conversion and inconsistent lock rules](v169-rch1-rules) | `lint`; `lint` |  |
 | [Index-backed form and call rules](v167-rc-g4) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
+| [Interface and object mixing across routines rule](v169-alias-mixing-rule) | `lint` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
@@ -250,7 +251,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 616 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 617 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |

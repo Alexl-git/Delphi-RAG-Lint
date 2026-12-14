@@ -11,8 +11,8 @@ unit DLT.RuleCounts;
 interface
 
 const
-  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607; 1.69 CONSTSTR-RULE: 608; 1.69 +RC-H-1 (2 rules): 610; INT-ROLL2 +SONAR-3 taint-ssrf, +SONAR-2 (3 scm rules): 614; RC-H-2 (2 rules, OFF): 616.</summary>
-  RULES_EXPECT_TOTAL = 616;
+  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607; 1.69 CONSTSTR-RULE: 608; 1.69 +RC-H-1 (2 rules): 610; INT-ROLL2 +SONAR-3 taint-ssrf, +SONAR-2 (3 scm rules): 614; RC-H-2 (2 rules, OFF): 616; READ169-ALIAS (1 rule, OFF): 617.</summary>
+  RULES_EXPECT_TOTAL = 617;
   /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
   RULES_EXPECT_FIXABLE = 161;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478.</summary>

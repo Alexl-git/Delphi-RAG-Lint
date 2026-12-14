@@ -235,7 +235,8 @@ uses
   DLT.Area.V169ChartReport in 'areas\v169chartreport\DLT.Area.V169ChartReport.pas',
   DLT.Area.V169cli168a in 'areas\v169cli168a\DLT.Area.V169cli168a.pas',
   DLT.Area.V169cli168b in 'areas\v169cli168b\DLT.Area.V169cli168b.pas',
-  DLT.Area.V169TriageFix in 'areas\v169triagefix\DLT.Area.V169TriageFix.pas';
+  DLT.Area.V169TriageFix in 'areas\v169triagefix\DLT.Area.V169TriageFix.pas',
+  DLT.Area.V169AliasRule in 'areas\v169aliasrule\DLT.Area.V169AliasRule.pas';
 
 const
   EXIT_FAILED = 1;

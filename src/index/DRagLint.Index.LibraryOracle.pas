@@ -1148,6 +1148,8 @@ type
     /// <param name="ASignatures">The signature of every interface-section row of the bound name (one
     /// per overload); of every row when none is in an interface section; empty for an empty result.</param>
     /// <param name="AOwnUses">As for BindBare: the reading file's own uses decide first.</param>
+    /// <param name="AMembersOnly">1.69 E4W X3: True for a `Self.` receiver -- only a member of
+    /// AScopeType's chain binds; the unit-level fallback is skipped (`Self.Name` never names a global).</param>
     /// <returns>The qualified name, or '' when no store is open, a visible library TYPE has the
     /// name (the read names the type), or the visible declarations of the name are none or
     /// several.</returns>
@@ -1168,7 +1170,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindBareRead(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
-      out AKind: TSymbolKind; out ASignatures: TArray<string>; const AOwnUses: TArray<string> = nil): string;
+      out AKind: TSymbolKind; out ASignatures: TArray<string>; const AOwnUses: TArray<string> = nil;
+      AMembersOnly: Boolean = False): string;
     /// <summary>1.67 EXT-CATCH TYU-1: the LIBRARY class, interface or record a type name written
     /// in the project stands for (`Memo1: TMemo`).</summary>
     /// <param name="AName">The type name as written: unqualified, without generic arguments.</param>
@@ -2829,7 +2832,7 @@ end;
 
 function TLibraryOracle.BindBareRead(const AName: string; const AUsesUnits: TArray<string>;
   const AScopeType: string; out AKind: TSymbolKind; out ASignatures: TArray<string>;
-  const AOwnUses: TArray<string>): string;
+  const AOwnUses: TArray<string>; AMembersOnly: Boolean): string;
 var
   C  : TLibCand;
   Hit: TSymbol ;
@@ -2852,7 +2855,7 @@ begin
     ASignatures:= [Hit.Signature];
     Exit(Hit.QualifiedName);
   end;
-  if BareUnitLevel(AName, AUsesUnits, AOwnUses, C) <> 1 then Exit;
+  if AMembersOnly or (BareUnitLevel(AName, AUsesUnits, AOwnUses, C) <> 1) then Exit;
   AKind:= C.Kind;
   { The interface rows are the declarations (default values, overloads); a body may repeat a
     signature without them or omit it. Without any (a unit read short) every row counts. }

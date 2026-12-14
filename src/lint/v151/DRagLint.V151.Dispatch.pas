@@ -269,6 +269,7 @@ uses
   , DRagLint.V169.ConstStr
   , DRagLint.V169.RcH1
   , DRagLint.V169.RcH2
+  , DRagLint.V169.AliasRules
   ;
 
 type
@@ -431,7 +432,9 @@ begin
     // v169 lane RC-H-1 (1.69): implicit-ansi-string-conversion, inconsistent-lock-protection (both OFF, need --db).
     Lane('RCH1',     TV169RcH1Rules.Catalog, TV169RcH1Rules.CheckFile, TV169RcH1Rules.CheckDfm, TV169RcH1Rules.CheckRawBytes, TV169RcH1Rules.CheckProject),
     // v169 lane RC-H-2 (1.69): setlength-uninitialized-read, thread-writes-global-unlocked (both OFF, need --db).
-    Lane('RCH2',     TV169RcH2Rules.Catalog, TV169RcH2Rules.CheckFile, TV169RcH2Rules.CheckDfm, TV169RcH2Rules.CheckRawBytes, TV169RcH2Rules.CheckProject)];
+    Lane('RCH2',     TV169RcH2Rules.Catalog, TV169RcH2Rules.CheckFile, TV169RcH2Rules.CheckDfm, TV169RcH2Rules.CheckRawBytes, TV169RcH2Rules.CheckProject),
+    // v169 lane READ169-ALIAS (1.69): interface-object-mixing-across-routines (OFF, needs --db; reads the G-57 alias facts).
+    Lane('ALIASMIX', TV169AliasRules.Catalog, TV169AliasRules.CheckFile, NoFileCheck, NoBytesCheck, TV169AliasRules.CheckProject)];
 end;
 
 procedure BuildDecls;

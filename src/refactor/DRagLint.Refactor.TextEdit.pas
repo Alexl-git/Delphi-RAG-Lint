@@ -1856,7 +1856,8 @@ begin
       The applier sorts back-to-front anyway, but emit in logical order. }
     if (Sym.ImplStartLine > 0) and (Sym.ImplEndLine >= Sym.ImplStartLine) then
     begin
-      E.FilePath:= Path;
+      { 1.69 INC-QNAME: the body lines count in impl_file_id when the body sits in an include }
+      E.FilePath:= if Sym.ImplFileId > 0 then AStore.GetFilePath(Sym.ImplFileId) else Path;
       E.Kind:= tekDeleteLines;
       E.Line:= Sym.ImplStartLine;
       E.EndLine:= Sym.ImplEndLine;
