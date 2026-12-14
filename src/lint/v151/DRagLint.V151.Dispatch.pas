@@ -107,6 +107,7 @@ type
     /// <remarks>
     /// An exception in one lane is reported on stderr and that lane's
     /// findings for this file are dropped; the other lanes still run.
+    /// The per-rule time budget is scaled by the size of the unit PLUS its sibling form file (v169 DFMFLAKY).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
     /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Core.LintBudget.RuleBudgetScaledMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp, DRagLint.V151.Dispatch.SourceSizeOf, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
@@ -566,7 +567,10 @@ class function TV151Dispatch.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFi
 begin
   Result:= nil;
   if Length(GIds) = 0 then Exit;
-  var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs), SourceSizeOf(ACtx.Path));
+  { v169 DFMFLAKY: the form file counts too -- the form lanes below (CheckDfm) run under this same budget and
+    their time grows with the .dfm, so a large form beside a small unit no longer runs on the flat budget }
+  var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs),
+    SourceSizeOf(ACtx.Path) + SourceSizeOf(ACtx.DfmPath));
   RuleBudgetBeginFile(BudgetMs);
   try
     for var E: TLaneEntry in GLanes do

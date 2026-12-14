@@ -9,6 +9,7 @@ interface
 
 uses
   System.SysUtils
+  , System.Generics.Collections
   , DRagLint.V151.DFMB.Support
   ;
 
@@ -154,6 +155,32 @@ function ReadSource(const APath: string): string;
 /// </remarks>
 function CountCodeUses(const ASource, AName: string): Integer;
 
+type
+  /// <summary>CountCodeUses for many names over ONE source: the source is read once (v169 DFMFLAKY).</summary>
+  /// <remarks>
+  /// dfm-default-component-name asks for every default-named component of a form. CountCodeUses splits the
+  /// whole unit and compiles two expressions per name, so a large form + unit pair (M2022 VARINSP: about
+  /// 1000 such names over 28879 lines) cost about 8 s -- right at the per-rule time budget, so the rule was
+  /// skipped on some runs and not on others (568 or 756 findings on the same index). The index counts every
+  /// word of the source once; Count answers each name from it. Count(N) = CountCodeUses(Source, N) for every N.
+  /// Owns its dictionary; not thread-safe; one per form run.
+  /// </remarks>
+  TCodeUseIndex = class
+  strict private
+    FSource: string;
+    FCounts: TDictionary<string, Integer>;
+  public
+    /// <summary>Reads the source once and counts its words.</summary>
+    /// <param name="ASource">Unit source; may be ''.</param>
+    constructor Create(const ASource: string);
+    /// <summary>Frees the counts.</summary>
+    destructor Destroy; override;
+    /// <summary>Number of uses of a name, by the rules of CountCodeUses.</summary>
+    /// <param name="AName">Component name.</param>
+    /// <returns>CountCodeUses(source, AName); a name that is not one whole word falls back to CountCodeUses itself.</returns>
+    function Count(const AName: string): Integer;
+  end;
+
 /// <summary>True when the source writes the ShowHint property or installs a hint handler.</summary>
 /// <param name="ASource">Unit source.</param>
 /// <returns>True for `ShowHint :=`, OnShowHint, OnHint.</returns>
@@ -186,6 +213,7 @@ uses
   , System.Math
   , System.IOUtils
   , System.RegularExpressions
+  , System.Generics.Defaults
   ;
 
 const
@@ -354,6 +382,47 @@ begin
     if (T = '') or StartsStr('//', T) or Decl.IsMatch(T) then Continue;
     Inc(Result, Word.Matches(T).Count);
   end;
+end;
+
+{ TCodeUseIndex }
+
+constructor TCodeUseIndex.Create(const ASource: string);
+begin
+  inherited Create;
+  FSource:= ASource;
+  FCounts:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+  { the same line filter as CountCodeUses; a whole word there is a maximal \w run here, so a name of
+    word characters is counted exactly when \b<name>\b matches; a field declaration line is not counted
+    for the name it declares }
+  var Word: TRegEx:= TRegEx.Create('\w+');
+  var Decl: TRegEx:= TRegEx.Create('^\s*(\w+)\s*:\s*[A-Za-z_][\w.]*\s*;');
+  for var Line in ASource.Split([#10]) do
+  begin
+    var T: string:= Trim(Line);
+    if (T = '') or StartsStr('//', T) then Continue;
+    var Declared: string:= '';
+    var D: TMatch:= Decl.Match(T);
+    if D.Success then Declared:= D.Groups[1].Value;
+    for var M: TMatch in Word.Matches(T) do
+    begin
+      if (Declared <> '') and SameText(M.Value, Declared) then Continue;
+      var N: Integer;
+      if not FCounts.TryGetValue(M.Value, N) then N:= 0;
+      FCounts.AddOrSetValue(M.Value, N + 1);
+    end;
+  end;
+end;
+
+destructor TCodeUseIndex.Destroy;
+begin
+  FCounts.Free;
+  inherited Destroy;
+end;
+
+function TCodeUseIndex.Count(const AName: string): Integer;
+begin
+  if not TRegEx.IsMatch(AName, '^\w+$') then Exit(CountCodeUses(FSource, AName));
+  if not FCounts.TryGetValue(AName, Result) then Result:= 0;
 end;
 
 function SourceControlsHints(const ASource: string): Boolean;
