@@ -716,8 +716,8 @@
     "version": "1.66.0-alpha"
   },
   "features/lsp-protocol-extensions.md": {
-    "hash": "1ee3f9f49fafe8aa50a1eb0645cffbe148a1026b16560cb39d0aa28e9478b8e3",
-    "version": "1.66.0-alpha"
+    "hash": "c6a713a0a3c1e3c35b4f65c1142d6df6edf949a32aa2c022ccd601b61a20996f",
+    "version": "1.68.3-alpha"
   },
   "features/lsp-proxy-merge.md": {
     "hash": "b7757568a52c761bce75c408ce997f4d62211d9fa2caf809e29b0e91c878803f",
