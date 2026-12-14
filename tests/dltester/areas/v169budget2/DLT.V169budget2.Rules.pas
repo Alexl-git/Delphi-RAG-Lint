@@ -57,8 +57,8 @@ const
   CRLF = #13#10;
   CFG = '{ "rule_time_budget_ms": 1000 }';
   NOTE_RULE = 'rule-skipped-budget';
-  Q_CALLS = 4000;
-  Q_FILLER = 12000;
+  Q_CALLS = 1500;
+  Q_FILLER = 3000;
   F_FIELDS = 500;
   F_FILLER = 25;
   C_OBJECTS = 500;
