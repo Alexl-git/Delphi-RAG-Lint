@@ -174,6 +174,7 @@ uses
   , DRagLint.Parser .DFM
   , DRagLint.Parser .Sql
   , DRagLint.Parser .Markdown
+  , DRagLint.Parser .TextDoc
   , DRagLint.Sql    .FbSnapshot
   , DRagLint.Sql    .OrmLinker
   , DRagLint.Core   .UsageLog   { RecordUsage + BuildGainReport behind `gain` }
@@ -2856,7 +2857,8 @@ procedure CommitAfterResolveOnly(const AStore: ISymbolStore;
 /// <summary>
 /// Expands a compile closure into the full INDEX scope of a project: the closure
 /// itself, the sibling .dfm of every closure unit, the project file(s), and the
-/// Markdown files directly beside the project file (text nodes, E-PARITY-GRAPHIFY).
+/// Markdown files directly beside the project file (text nodes, E-PARITY-GRAPHIFY), and (1.69 GDK-1)
+/// the SQL scripts, .ini / .json configuration files and PDF documents directly beside it.
 /// </summary>
 /// <param name="AProjectFile">The .dpr/.dpk/.dproj the closure was resolved from.</param>
 /// <param name="AClosureFiles">TClosureResult.Files, in closure order.</param>
@@ -2950,6 +2952,17 @@ begin
         TArray.Sort<string>(MdFiles);
         for var MdFile in MdFiles do
           if SameText(ExtractFileExt(MdFile), '.md') then AddOnce(MdFile); { the mask also matches *.mdx }
+        { 1.69 GDK-1: SQL scripts, configuration files and PDFs beside the project file, same rule (sorted per
+          extension, no subfolders). A .sql parses as SQL (its tables become sql_table symbols); the others are
+          text nodes (DRagLint.Parser.TextDoc). The exact-extension check drops what a 3-letter mask also matches. }
+        var DocExts: TArray<string>:= ['.sql', '.ini', '.json', '.pdf'];
+        for var DocExt in DocExts do
+        begin
+          var DocFiles: TArray<string>:= TDirectory.GetFiles(MdDir, '*' + DocExt, TSearchOption.soTopDirectoryOnly);
+          TArray.Sort<string>(DocFiles);
+          for var DocFile in DocFiles do
+            if SameText(ExtractFileExt(DocFile), DocExt) then AddOnce(DocFile);
+        end;
       end;
     end;
 
@@ -4244,7 +4257,7 @@ begin
     DParser:= TDelphi13Parser.Create;
     // Library sections: shallow (no usage refs -- would ~double the DB size).
     DParser.EmitUsageRefs:= (AItem.Mode <> smLibrary);
-    Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], ADocs);
+    Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
     // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
@@ -6757,7 +6770,7 @@ begin
   // applies AllowBlankLineGap and CaptureLooseComments when associating
   // doc regions to symbols.
   { v0.40.5 Tier 1: register the Firebird SQL parser alongside Delphi/DFM. }
-  Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], AArgs.Docs);
+  Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
 
   // PP-Task-9: enable the in-process directive preprocessor by default so
   // conditional-compilation branches are resolved PER-CONFIG before parsing;
@@ -7690,7 +7703,7 @@ begin
     it sits anywhere beneath a listed root. }
   DParser:= TDelphi13Parser.Create;
   DParser.EmitUsageRefs:= ADeep; { v0.42: deep dictionaries get usage refs }
-  Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], ADocs);
+  Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
   for Ex in AExcludeRoots do Indexer.AddExcludeRoot(Ex);
   Store.BeginFileBatch; { PR #10: see FILE BATCH in DRagLint.Storage.SQLite }
   try
@@ -10755,7 +10768,7 @@ begin
   Store:= TSQLiteSymbolStore.Create(TmpDb);
   try
     Store.Migrate;
-    Indexer:= TIndexer.Create(Store, [TDelphi13Parser.Create, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], Default(TDocConfig));
+    Indexer:= TIndexer.Create(Store, [TDelphi13Parser.Create, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], Default(TDocConfig));
     Indexer.IndexFile(Full);
     Result:= Store.FindSymbolsByFile(Full);
   finally
@@ -30743,7 +30756,7 @@ begin
         // on, per-config preprocess profile from the project.
         DP2:= TDelphi13Parser.Create;
         DP2.EmitUsageRefs:= True;
-        Indexer2:= TIndexer.Create(Store, [DP2, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], AArgs.Docs);
+        Indexer2:= TIndexer.Create(Store, [DP2, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
         try
           // The shared TIndexer reports per-file progress ('... -> N symbols') on
           // stdout; redirect stdout to the null device for the whole scan+recompile

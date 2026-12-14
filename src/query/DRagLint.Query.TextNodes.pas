@@ -28,7 +28,8 @@ type
     Id      : string ; { '<file name>:<line>', unique within one graph }
     FileName: string ; { base name of the .md file }
     Path    : string ; { files.path as indexed }
-    Kind    : string ; { 'md-heading' | 'md-text' }
+    Kind    : string ; { 'md-heading' | 'md-text'; 1.69 GDK-1: 'ini-section' | 'ini-entry' | 'json-value' | 'pdf-text' |
+                         'sql-table' (a sql_table symbol of a .sql file) }
     Section : string ; { the enclosing heading; '' before the first }
     Text    : string ;
     Line    : Integer;
@@ -44,17 +45,25 @@ type
   TGraphTextEdge = record
     FromId: string; { TGraphTextNode.Id }
     ToUnit: string; { the declaring file's base name without extension: the graph's unit node }
-    Name  : string; { the backticked name as written }
+    Name  : string; { the backticked name as written; for via 'key' the key, for via 'table' the table }
+    Via   : string; { 1.69 GDK-1: 'name' (mentions a declared name), 'key' (a unit literal equals the config key),
+                    'table' (a unit literal touches the table a .sql script creates) }
   end;
 
-/// <summary>Reads every Markdown text node of an index and links each to code by name.</summary>
+/// <summary>Reads every text node of an index -- Markdown, and (1.69 GDK-1) .ini / .json / .pdf text and the tables
+/// of .sql scripts -- and links each to the units it names, reads or touches.</summary>
 /// <param name="AConn">An open (read-only) connection to the index.</param>
 /// <param name="ARootSubstr">graph --name: when not empty, keeps a node only if its
 /// own path, or the path of a unit it links to, contains this text (case-insensitive).</param>
 /// <param name="ANodes">The nodes, ordered by path then line.</param>
 /// <param name="AEdges">The edges of the kept nodes.</param>
 /// <remarks>
-/// An index without Markdown (every DB built before 1.47) yields two empty arrays.
+/// An index without text documents (every DB built before 1.47) yields two empty arrays. Links (TGraphTextEdge.Via):
+/// 'name' -- a Markdown `backticked` name, or a CODE-LIKE token of an .ini / .json / .pdf node (camel case such as
+/// TWidget, an underscore or a dotted chain; a plain word never links), that resolves to declarations in exactly one
+/// file; 'key' -- an .ini section / key or a .json key that equals a Pascal string literal of at most KEY_LINK_MAX units
+/// (more = too common, no edge); 'table' -- a .sql script's table named, as a whole word, by a Pascal string literal
+/// (the first TABLE_LINK_MAX units by path).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml (DRagLint.CLI.Graph.pas)</para>
 /// <para>Calls: ChangeFileExt, ContainsStr, Default, DRagLint.Query.TextNodes.BacktickNames, DRagLint.Query.TextNodes.LoadGraphTextNodes.Resolve, ExtractFileName, IntToStr, LowerCase</para>
@@ -67,10 +76,18 @@ type
 procedure LoadGraphTextNodes(AConn: TFDConnection; const ARootSubstr: string; out ANodes: TArray<TGraphTextNode>;
   out AEdges: TArray<TGraphTextEdge>);
 
+/// <summary>The code-like tokens of a text-document node (1.69 GDK-1): what an .ini / .json / .pdf node may link by
+/// name.</summary>
+/// <param name="AText">The node text.</param>
+/// <returns>Each identifier or dotted chain of at least CODE_NAME_MIN characters that has an underscore, a dot, or a
+/// lower-to-upper case step (TWidget, uMdA, Order_Id), in order of first appearance, deduplicated
+/// case-insensitively. A plain word (Manual, Database) is not code-like.</returns>
+function CodeNames(const AText: string): TArray<string>;
+
 /// <summary>The JSON members the graph document carries for text nodes.</summary>
 /// <param name="ANodes">From LoadGraphTextNodes.</param>
 /// <param name="AEdges">From LoadGraphTextNodes.</param>
-/// <returns>'"text_nodes":[..],"text_edges":[..]' -- no braces, ready to splice
+/// <returns>'"text_nodes":[..],"text_edges":[..]' (an edge: from, to, name and, 1.69 GDK-1, via) -- no braces, ready to splice
 /// into the drag-lint.graph/1 object.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -87,7 +104,8 @@ function GraphTextNodesJson(const ANodes: TArray<TGraphTextNode>; const AEdges: 
 /// <param name="AEdges">From LoadGraphTextNodes.</param>
 /// <returns>'' when there are no nodes (no layer, no toggle). Otherwise one section:
 /// a checkbox `dl-tn-toggle` (checked) that shows / hides the layer; a legend
-/// (note box = Markdown text node, dashed line = mentions by name, box = unit);
+/// (note box = Markdown text node or SQL table / config entry / PDF text, dashed line = mentions by name or reads
+/// the key / names the table, box = unit);
 /// an inline SVG `dl-tn-svg` with one note box per node (`dl-tn-note`,
 /// data-id = the node id), one box per linked unit (`dl-tn-unit`, data-unit) and
 /// one dashed path per edge (`dl-tn-edge`, data-from / data-to); then the h2 and
@@ -123,6 +141,19 @@ const
   { The same symbol kinds the unit graph draws an arrow at (DoGraph). }
   LINK_KINDS = '''class'', ''interface'', ''record'', ''method'', ''procedure'', ''function'', ' +
     '''constructor'', ''destructor'', ''enum'', ''unit''';
+  { 1.69 GDK-1: the string_literals sources that are text nodes. }
+  TEXT_SOURCES = '''md'', ''ini'', ''json'', ''pdf''';
+  { Shortest code-like token of a text-document node (CodeNames). }
+  CODE_NAME_MIN = 4;
+  { Shortest config key that may link by literal. }
+  KEY_MIN = 3;
+  { A key equal to literals of more units than this is too common to link. }
+  KEY_LINK_MAX = 5;
+  { Most units one .sql table links to (the first by path). }
+  TABLE_LINK_MAX = 20;
+  VIA_NAME = 'name';
+  VIA_KEY = 'key';
+  VIA_TABLE = 'table';
 
 { The backticked identifier names in a text, in order of first
   appearance, deduplicated case-insensitively.
@@ -154,16 +185,59 @@ begin
   end;
 end;
 
+function CodeNames(const AText: string): TArray<string>;
+var
+  M   : TMatch                     ;
+  Name: string                     ;
+  Seen: TDictionary<string, Boolean>;
+  Res : TList<string>              ;
+begin
+  Seen:= TDictionary<string, Boolean>.Create;
+  Res:= TList<string>.Create;
+  try
+    for M in TRegEx.Matches(AText, '[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*') do
+    begin
+      Name:= M.Value;
+      if Length(Name) < CODE_NAME_MIN then Continue;
+      if not (ContainsStr(Name, '_') or ContainsStr(Name, '.') or TRegEx.IsMatch(Name, '[a-z][A-Z]')) then Continue;
+      if Seen.ContainsKey(LowerCase(Name)) then Continue;
+      Seen.Add(LowerCase(Name), True);
+      Res.Add(Name);
+    end;
+    Result:= Res.ToArray;
+  finally
+    Res.Free;
+    Seen.Free;
+  end;
+end;
+
+{ The key of a config node: the text before the first '=' of an ini-entry / json-value, the whole text of an
+  ini-section; '' for any other kind or a key shorter than KEY_MIN. }
+function ConfigKey(const AKind, AText: string): string;
+var
+  EqAt: Integer;
+begin
+  Result:= '';
+  if AKind = 'ini-section' then Result:= AText
+  else if (AKind = 'ini-entry') or (AKind = 'json-value') then
+  begin
+    EqAt:= Pos('=', AText);
+    if EqAt > 1 then Result:= Copy(AText, 1, EqAt - 1);
+  end;
+  if Length(Result) < KEY_MIN then Result:= '';
+end;
+
 procedure LoadGraphTextNodes(AConn: TFDConnection; const ARootSubstr: string; out ANodes: TArray<TGraphTextNode>;
   out AEdges: TArray<TGraphTextEdge>);
 var
   Q       : TFDQuery                      ;
   QName   : TFDQuery                      ;
+  QLit    : TFDQuery                      ;
   Nodes   : TList<TGraphTextNode>         ;
   Edges   : TList<TGraphTextEdge>         ;
   Cache   : TDictionary<string, string>   ; { lower(name) -> declaring path, '' = none or ambiguous }
+  LitCache: TDictionary<string, TArray<string>>; { 'k:'|'w:' + lower(word) -> LiteralPaths result }
   Node    : TGraphTextNode                ;
-  Edge    : TGraphTextEdge                ;
   Name    : string                        ;
   Target  : string                        ;
   Keep    : Boolean                       ;
@@ -174,6 +248,7 @@ var
   FldSection: TField                        ;
   FldText   : TField                        ;
   FldLine   : TField                        ;
+  FldSource : TField                        ;
 
   function Resolve(const AName: string): string;
   var
@@ -206,64 +281,147 @@ var
     Cache.Add(LowerCase(AName), Result);
   end;
 
+  { The distinct paths of Pascal files with a string literal that matches: equals AWord (AWhole = False), or
+    names it as a whole word (AWhole = True; LIKE prefilter, regex confirm). At most AMax + 1 paths, by path. }
+  function LiteralPaths(const AWord: string; AWhole: Boolean; AMax: Integer): TArray<string>;
+  var
+    Res: TList<string>;
+    Rx : TRegEx;
+    Ck : string;
+  begin
+    Ck:= IfThen(AWhole, 'w:', 'k:') + LowerCase(AWord);
+    if LitCache.TryGetValue(Ck, Result) then Exit;
+    Res:= TList<string>.Create;
+    try
+      QLit.Sql.Text:= 'SELECT f.path AS path, sl.text AS txt FROM string_literals sl JOIN files f ON f.id = sl.file_id ' +
+        'WHERE sl.source = ''pas'' AND ' + IfThen(AWhole, 'sl.text LIKE :w', 'sl.text = :w COLLATE NOCASE') +
+        ' ORDER BY f.path';
+      QLit.ParamByName('w').AsWideString:= if AWhole then '%' + AWord + '%' else AWord;
+      Rx:= TRegEx.Create('(^|[^A-Za-z0-9_])' + TRegEx.Escape(AWord) + '($|[^A-Za-z0-9_])', [roIgnoreCase]);
+      QLit.Open;
+      try
+        while (not QLit.Eof) and (Res.Count <= AMax) do
+        begin
+          if ((not AWhole) or Rx.IsMatch(QLit.Fields[1].AsString)) and not Res.Contains(QLit.Fields[0].AsString) then
+            Res.Add(QLit.Fields[0].AsString);
+          QLit.Next;
+        end;
+      finally
+        QLit.Close;
+      end;
+      Result:= Res.ToArray;
+      LitCache.Add(Ck, Result);
+    finally
+      Res.Free;
+    end;
+  end;
+
+  procedure AddEdge(const ATarget, AName, AVia: string);
+  var
+    Edge: TGraphTextEdge;
+  begin
+    if (Root <> '') and ContainsStr(LowerCase(ATarget), Root) then Keep:= True;
+    Edge.FromId:= Node.Id;
+    Edge.ToUnit:= ChangeFileExt(ExtractFileName(ATarget), '');
+    Edge.Name  := AName;
+    Edge.Via   := AVia;
+    NodeEdge.Add(Edge);
+  end;
+
+  procedure Collect;
+  begin
+    if Keep then
+    begin
+      Nodes.Add(Node);
+      Edges.AddRange(NodeEdge);
+    end;
+  end;
+
+  procedure StartNode(const APath, AKind, ASection, AText: string; ALine: Integer);
+  begin
+    Node:= Default(TGraphTextNode);
+    Node.Path    := APath;
+    Node.FileName:= ExtractFileName(Node.Path);
+    Node.Kind    := AKind;
+    Node.Section := ASection;
+    Node.Text    := AText;
+    Node.Line    := ALine;
+    Node.Id      := Node.FileName + ':' + IntToStr(Node.Line);
+    Keep:= (Root = '') or ContainsStr(LowerCase(Node.Path), Root);
+    NodeEdge.Clear;
+  end;
+
 begin
   ANodes:= nil;
   AEdges:= nil;
   Root:= LowerCase(ARootSubstr);
   Q:= TFDQuery.Create(nil);
   QName:= TFDQuery.Create(nil);
+  QLit:= TFDQuery.Create(nil);
   Nodes:= TList<TGraphTextNode>.Create;
   Edges:= TList<TGraphTextEdge>.Create;
   NodeEdge:= TList<TGraphTextEdge>.Create;
   Cache:= TDictionary<string, string>.Create;
+  LitCache:= TDictionary<string, TArray<string>>.Create;
   try
     Q.Connection:= AConn;
     QName.Connection:= AConn;
+    QLit.Connection:= AConn;
     Q.Sql.Text:= 'SELECT f.path AS path, sl.kind AS kind, COALESCE(sl.owner_name, '''') AS section, sl.text AS txt, ' +
-      'sl.start_line AS line FROM string_literals sl JOIN files f ON f.id = sl.file_id ' +
-      'WHERE sl.source = ''md'' ORDER BY f.path, sl.start_line, sl.start_col';
+      'sl.start_line AS line, sl.source AS src FROM string_literals sl JOIN files f ON f.id = sl.file_id ' +
+      'WHERE sl.source IN (' + TEXT_SOURCES + ') ORDER BY f.path, sl.start_line, sl.start_col';
     Q.Open;
     FldPath   := Q.FieldByName('path'   );
     FldKind   := Q.FieldByName('kind'   );
     FldSection:= Q.FieldByName('section');
     FldText   := Q.FieldByName('txt'    );
     FldLine   := Q.FieldByName('line'   );
+    FldSource := Q.FieldByName('src'    );
     while not Q.Eof do
     begin
-      Node:= Default(TGraphTextNode);
-      Node.Path    := FldPath.AsString;
-      Node.FileName:= ExtractFileName(Node.Path);
-      Node.Kind    := FldKind.AsString;
-      Node.Section := FldSection.AsString;
-      Node.Text    := FldText.AsString;
-      Node.Line    := FldLine.AsInteger;
-      Node.Id      := Node.FileName + ':' + IntToStr(Node.Line);
-      Keep:= (Root = '') or ContainsStr(LowerCase(Node.Path), Root);
-      NodeEdge.Clear;
-      for Name in BacktickNames(Node.Text) do
+      StartNode(FldPath.AsString, FldKind.AsString, FldSection.AsString, FldText.AsString, FldLine.AsInteger);
+      var IsMd: Boolean:= FldSource.AsString = 'md';
+      var Names: TArray<string>:= if IsMd then BacktickNames(Node.Text) else CodeNames(Node.Text);
+      for Name in Names do
       begin
         Target:= Resolve(Name);
-        if Target = '' then Continue;
-        if (Root <> '') and ContainsStr(LowerCase(Target), Root) then Keep:= True;
-        Edge.FromId:= Node.Id;
-        Edge.ToUnit:= ChangeFileExt(ExtractFileName(Target), '');
-        Edge.Name  := Name;
-        NodeEdge.Add(Edge);
+        if Target <> '' then AddEdge(Target, Name, VIA_NAME);
       end;
-      if Keep then
+      var Key: string:= if IsMd then '' else ConfigKey(Node.Kind, Node.Text);
+      if Key <> '' then
       begin
-        Nodes.Add(Node);
-        Edges.AddRange(NodeEdge);
+        var KeyPaths: TArray<string>:= LiteralPaths(Key, False, KEY_LINK_MAX);
+        if Length(KeyPaths) <= KEY_LINK_MAX then
+          for Target in KeyPaths do AddEdge(Target, Key, VIA_KEY);
       end;
+      Collect;
+      Q.Next;
+    end;
+    Q.Close;
+    { 1.69 GDK-1: the tables a .sql script creates, linked to the units whose string literals name them. }
+    Q.Sql.Text:= 'SELECT f.path AS path, s.name AS name, s.start_line AS line FROM symbols s JOIN files f ' +
+      'ON f.id = s.file_id WHERE s.kind = ''sql_table'' AND LOWER(f.path) LIKE ''%.sql'' ORDER BY f.path, s.start_line';
+    Q.Open;
+    FldPath:= Q.FieldByName('path');
+    FldText:= Q.FieldByName('name');
+    FldLine:= Q.FieldByName('line');
+    while not Q.Eof do
+    begin
+      Name:= FldText.AsString;
+      StartNode(FldPath.AsString, 'sql-table', '', 'CREATE TABLE ' + Name, FldLine.AsInteger);
+      for Target in LiteralPaths(Name, True, TABLE_LINK_MAX - 1) do AddEdge(Target, Name, VIA_TABLE);
+      Collect;
       Q.Next;
     end;
     ANodes:= Nodes.ToArray;
     AEdges:= Edges.ToArray;
   finally
+    LitCache.Free;
     Cache.Free;
     NodeEdge.Free;
     Edges.Free;
     Nodes.Free;
+    QLit.Free;
     QName.Free;
     Q.Free;
   end;
@@ -285,7 +443,8 @@ begin
     NJson:= string.Join(',', Parts.ToArray);
     Parts.Clear;
     for E in AEdges do
-      Parts.Add(Format('{"from":"%s","to":"%s","name":"%s"}', [JsonEscape(E.FromId), JsonEscape(E.ToUnit), JsonEscape(E.Name)]));
+      Parts.Add(Format('{"from":"%s","to":"%s","name":"%s","via":"%s"}', [JsonEscape(E.FromId), JsonEscape(E.ToUnit),
+        JsonEscape(E.Name), JsonEscape(E.Via)]));
     Result:= '"text_nodes":[' + NJson + '],"text_edges":[' + string.Join(',', Parts.ToArray) + ']';
   finally
     Parts.Free;
@@ -318,7 +477,9 @@ function TextLayerLegend: string;
 begin
   Result:= '<div class="dl-tn-legend">' +
     '<svg width="34" height="14"><g class="dl-tn-note"><rect x="1" y="1" width="32" height="12"/></g></svg> Markdown text node ' +
+    '(or SQL table, config entry, PDF text) ' +
     '<svg width="34" height="14"><path class="dl-tn-edge" stroke-dasharray="' + TN_DASH + '" d="M0 7H34"/></svg> mentions by name ' +
+    '(or reads the key, names the table) ' +
     '<svg width="34" height="14"><g class="dl-tn-unit"><rect x="1" y="1" width="32" height="12"/></g></svg> unit declaring the name' +
     '</div>' + sLineBreak;
 end;
@@ -423,7 +584,8 @@ begin
       Links:= '';
       for E in AEdges do
         if E.FromId = N.Id then
-          Links:= Links + IfThen(Links <> '', ', ') + TNetEncoding.HTML.Encode(E.ToUnit + ' (' + E.Name + ')');
+          Links:= Links + IfThen(Links <> '', ', ') + TNetEncoding.HTML.Encode(E.ToUnit + ' (' + E.Name +
+            (if (E.Via <> '') and (E.Via <> VIA_NAME) then ', ' + E.Via else '') + ')');
       Sb.Append('<li><code>').Append(TNetEncoding.HTML.Encode(N.Id)).Append('</code> ');
       if N.Section <> '' then Sb.Append('[').Append(TNetEncoding.HTML.Encode(N.Section)).Append('] ');
       Sb.Append(TNetEncoding.HTML.Encode(N.Text));

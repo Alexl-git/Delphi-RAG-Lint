@@ -13711,7 +13711,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.6.0-alpha",
-      "summary": "Uses graph to export the indexed call/reference graph in DOT format, whole or rooted at a name substring; json and html add the Markdown text nodes",
+      "summary": "Uses graph to export the indexed call/reference graph in DOT format, whole or rooted at a name substring; json and html add the text nodes of the Markdown, SQL scripts, .ini / .json configs and PDFs beside the project file, linked to units by name, config key or SQL table",
       "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
       "wikiPage": "Export-Graph-DOT",
       "surfaces": [
@@ -13755,6 +13755,10 @@
         {
           "ask": "Which units does the project's Markdown documentation mention?",
           "command": "drag-lint graph --db <db> --format json --output <file>"
+        },
+        {
+          "ask": "Which units read the keys of my settings.ini, or touch the tables of my .sql script?",
+          "command": "drag-lint graph --db <db> --format html --output <file>"
         },
         {
           "ask": "How do I root the graph at one name?",
