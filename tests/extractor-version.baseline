@@ -1369,4 +1369,6 @@
 # superseded (hash-only): 1.69.0-alpha|10880209aa5df2282a94cf763471ba305fa912fcec69fd9867bf140399182afe
 # 2026-12-13 v169 EXT169-PIN (lint): hash-only re-pin under the same unreleased 1.69.0 bump -- DispatchResolver lint fixes (not in, dead local, SiteUses rename); no behaviour change.
 # superseded (hash-only): 1.69.0-alpha|34456b871e446ffc33647cc0334dac60f39be0767909870f9c3c20fd11b8d8fb
-1.69.0-alpha|99ca0348449366cb1c470f61f69342b6e2a57cf47c840b7e523957afd12f2350
+# 2026-12-14 v169 INT-ROLL5: hash-only re-pin under the same unreleased 1.69.0 bump -- merged E-RENAME-RESIDUE (generic type-argument substitution, wrapped params, result-type overloads), L-OPAQUE-REST (parenless initialisers, nested-routine calls, parenless getter flow), PP-INC (preprocessor include handling), INHERIT-FIX (unbound bare inherited is no self-caller).
+# superseded (hash-only): 1.69.0-alpha|99ca0348449366cb1c470f61f69342b6e2a57cf47c840b7e523957afd12f2350
+1.69.0-alpha|24d40dd9c0ed14e056fdfe5517403beeedc64829f1bf43f77b46b709ca632227
