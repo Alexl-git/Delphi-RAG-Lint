@@ -871,7 +871,7 @@ begin
   Writeln('       see wiki page: Run-Lint-All-Full-Report');
   Writeln('  drag-lint lint-all --rule member-could-be-private --db <db> (default OFF in 1.52; naming it with --rule runs it, category project-wide, hint)');
   Writeln('       see wiki page: v152-atlb-rules');
-  Writeln('  drag-lint lint-all --db <db> [--rule missing-doc|doc-placeholder|doc-malformed-summary] (documentation rules: missing-doc OFF by default, document all real code, an empty DFM-bound handler is exempt; doc-placeholder ON hint; doc-malformed-summary OFF hint)');
+  Writeln('  drag-lint lint-all --db <db> [--rule missing-doc|doc-placeholder|doc-malformed-summary] (documentation rules: missing-doc OFF by default, document all real code, an empty DFM-bound handler and every published event handler are exempt; doc-placeholder ON hint; doc-malformed-summary OFF hint)');
   Writeln('       see wiki page: v152-docpol');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--no-budget] (same budget; one "rule budget:" note line lists the skipped rules of the run)');
   Writeln('       see wiki page: rule-time-budget');

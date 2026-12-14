@@ -2583,6 +2583,7 @@ uses
   DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
   DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
   DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
+  DRagLint.Query.HandlerNotes, { 1.69 FPORM-B: the handler-notes line of an undocumented form handler }
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   DRagLint.Project.DefineProfile,
@@ -5547,6 +5548,16 @@ begin
   // GetSymbolDoc returns a zeroed TParsedDoc with HasContent=False when
   // no row exists; in that case fall back to the legacy signature listing.
   Doc:= HitStore.GetSymbolDoc(Sel.Id);
+  { 1.69 FPORM-B: an undocumented form handler shows its handler-notes line as the summary. }
+  if not Doc.HasContent then
+  begin
+    var HandlerNote: string:= THandlerNotes.NoteFor(HitStore, Sel);
+    if HandlerNote <> '' then
+    begin
+      Doc.Summary   := HandlerNote;
+      Doc.HasContent:= True;
+    end;
+  end;
   LapHoverTiming(HT, 'doc');
   if Doc.HasContent then
   begin

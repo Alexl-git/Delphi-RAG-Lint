@@ -552,6 +552,7 @@
         <DCCReference Include="..\query\DRagLint.Query.PlaceRows.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CopyShadow.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ProjectNotes.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.HandlerNotes.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Regions.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Metrics.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Halstead.pas"/>

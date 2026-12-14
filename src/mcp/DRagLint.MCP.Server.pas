@@ -613,6 +613,7 @@ uses
   , DRagLint.Index.Freshness { Gitea #34: the freshness note of the store a tool reads }
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
+  , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;
 
 /// <summary>The find_usages answer (1.52 FUSCOPE): the usages of a name or of the
@@ -1027,7 +1028,8 @@ begin
   Tools.AddElement(ToolDescriptor(
       'get_symbol_doc', 'Return the structured doc comment for a Delphi symbol by its qualified ' + 'name. Returns format, summary, params, returns, exceptions, since, '
         + 'deprecated flag, and raw_block; when the loaded indexes compile the unit differently (conditional defines), '
-        + 'also project_notes (each build''s notes under its project label) and conditional_divergence.', '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
+        + 'also project_notes (each build''s notes under its project label) and conditional_divergence. An undocumented '
+        + 'form event handler answers with its handler-notes line as summary and doc_source "handler-notes".', '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional if --db passed at startup)"}' + '},"required":["qname"]}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -1797,6 +1799,18 @@ begin
       else
       begin
         var DocResult:= CallStore.GetSymbolDoc(SymsForDoc[0].Id);
+        { 1.69 FPORM-B: an undocumented form handler answers with its handler-notes line. }
+        var DocFromNote: Boolean:= False;
+        if not DocResult.HasContent then
+        begin
+          var HandlerNote: string:= THandlerNotes.NoteFor(CallStore, SymsForDoc[0]);
+          if HandlerNote <> '' then
+          begin
+            DocResult.Summary   := HandlerNote;
+            DocResult.HasContent:= True;
+            DocFromNote         := True;
+          end;
+        end;
         { 1.67 COND-DOC (help): another index of the session holds the unit with different active
           code -> every build's notes under its project label plus the divergence line. }
         var DocStores: TArray<ISymbolStore>:= FMoreStores;
@@ -1806,6 +1820,7 @@ begin
         else
         begin
           ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
+          if DocFromNote then ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"handler-notes"}';
           if DocNotes.Diverges then
           begin
             FillBuildFacts(DocNotes, 0);
