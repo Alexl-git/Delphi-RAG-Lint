@@ -577,10 +577,12 @@ begin
   Result:= Direct(AId);
   if Result = '' then
   begin
+    { the cache-name test is about the routine itself (:i), not about each ref row: a correlated r.enclosing_symbol_id made it run once per ref,
+      quadratic in the size of the routine -- 29 s on one 914 KB unit (1.69 BUDGET2) }
     Calls:= Query('SELECT DISTINCT e.target_symbol_id, s.name FROM refs r JOIN call_edges e ON e.ref_id = r.id AND e.confidence = ''certain'' ' +
       'JOIN symbols s ON s.id = e.target_symbol_id AND s.kind <> ''constructor'' WHERE r.enclosing_symbol_id = :i AND e.target_symbol_id <> :i ' +
       'AND ' + CallsOnlyEdgeSql('e', FStore.HasCallEdgeKind) + ' ' +
-      'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.enclosing_symbol_id = r.enclosing_symbol_id ' +
+      'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.enclosing_symbol_id = :i ' +
       'AND c.name_text COLLATE NOCASE IN (''TryGetValue'', ''ContainsKey'', ''AddOrSetValue''))', AId);
     try
       Calls.Open;

@@ -244,7 +244,8 @@ uses
   DLT.Area.V169ppinc in 'areas\v169ppinc\DLT.Area.V169ppinc.pas',
   DLT.Area.V169inhfix in 'areas\v169inhfix\DLT.Area.V169inhfix.pas',
   DLT.Area.V169storereq in 'areas\v169storereq\DLT.Area.V169storereq.pas',
-  DLT.Area.V169dfmflaky in 'areas\v169dfmflaky\DLT.Area.V169dfmflaky.pas';
+  DLT.Area.V169dfmflaky in 'areas\v169dfmflaky\DLT.Area.V169dfmflaky.pas',
+  DLT.Area.V169budget2 in 'areas\v169budget2\DLT.Area.V169budget2.pas';
 
 const
   EXIT_FAILED = 1;

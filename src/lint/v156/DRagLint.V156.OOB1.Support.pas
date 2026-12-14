@@ -97,12 +97,11 @@ end;
 
 { True when the write at (ALine, ACol) is a statement of the routine body itself: at begin-depth 1 and not behind then / else /
   do / of / a case label. A conditional write proves nothing about the next call, so the field may be state (v156 FP-1). }
-function WriteIsUnconditional(const APath: string; AFromLine, ALine, ACol: Integer): Boolean;
+function WriteIsUnconditional(const ALines: TArray<string>; AFromLine, ALine, ACol: Integer): Boolean;
 begin
   Result:= False;
-  if not TFile.Exists(APath) then Exit;
   try
-    var Lines: TArray<string>:= TFile.ReadAllLines(APath);
+    var Lines: TArray<string>:= ALines;
     var Body: TStringBuilder:= TStringBuilder.Create;
     try
       for var I: Integer:= AFromLine to ALine do
@@ -128,12 +127,11 @@ begin
   end;
 end;
 
-function RoutineHasAnonymous(const APath: string; AFromLine, AToLine: Integer): Boolean;
+function RoutineHasAnonymous(const ALines: TArray<string>; AFromLine, AToLine: Integer): Boolean;
 begin
   Result:= True;  { unreadable source: not provable, stay silent }
-  if not TFile.Exists(APath) then Exit;
   try
-    var Lines: TArray<string>:= TFile.ReadAllLines(APath);
+    var Lines: TArray<string>:= ALines;
     var Body: TStringBuilder:= TStringBuilder.Create;
     try
       for var I: Integer:= AFromLine to AToLine do
@@ -158,13 +156,27 @@ begin
   var ById: TDictionary<Int64, TSymbol>:= TDictionary<Int64, TSymbol>.Create;
   var Attr: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
   var Elsewhere: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  { the references of the file grouped by the symbol they name, in index order: one pass instead of one per field (1.69 BUDGET2) }
+  var RefsOf: TObjectDictionary<Int64, TList<TReference>>:= TObjectDictionary<Int64, TList<TReference>>.Create([doOwnsValues]);
+  { the source lines, read once and only when a field reaches the text checks (1.69 BUDGET2) }
+  var Lines: TArray<string>:= nil;
+  var LinesTried: Boolean:= False;
   try
     for var S: TSymbol in Syms do ById.AddOrSetValue(S.Id, S);
     if AStore.HasAttributes then
       for var A: TAttributeRow in AStore.GetAttributes(AFileId) do Attr.AddOrSetValue(A.SymbolId, True);
     for var R: TReference in Refs do
+    begin
       if not ById.ContainsKey(R.SymbolId) then
         Elsewhere.AddOrSetValue(LowerCase(R.NameText), True);
+      var Group: TList<TReference>;
+      if not RefsOf.TryGetValue(R.SymbolId, Group) then
+      begin
+        Group:= TList<TReference>.Create;
+        RefsOf.Add(R.SymbolId, Group);
+      end;
+      Group.Add(R);
+    end;
     for var Fld: TSymbol in Syms do
     begin
       if not IsPrivateField(Fld) then Continue;
@@ -178,9 +190,10 @@ begin
       var Count: Integer:= 0;
       var ReadCount: Integer:= 0;
       var Ok: Boolean:= True;
-      for var R: TReference in Refs do
+      var FieldRefs: TList<TReference>;
+      if not RefsOf.TryGetValue(Fld.Id, FieldRefs) then Continue;
+      for var R: TReference in FieldRefs do
       begin
-        if R.SymbolId <> Fld.Id then Continue;
         Inc(Count);
         if R.Kind <> 'write' then Inc(ReadCount);
         if (R.EnclosingSymbolId = 0) or ((Routine <> 0) and (R.EnclosingSymbolId <> Routine)) then
@@ -202,12 +215,23 @@ begin
       if not ById.TryGetValue(Routine, Rtn) then Continue;
       var ToLine: Integer:= Rtn.ImplEndLine;
       if ToLine < Rtn.ImplStartLine then ToLine:= Rtn.EndLine;
-      if RoutineHasAnonymous(APath, Rtn.ImplStartLine, ToLine) then Continue;
+      if not LinesTried then
+      begin
+        LinesTried:= True;
+        try
+          if TFile.Exists(APath) then Lines:= TFile.ReadAllLines(APath);
+        except
+          on Exception do
+          Lines:= nil;
+        end;
+      end;
+      if Lines = nil then Continue;  { unreadable source: not provable, stay silent }
+      if RoutineHasAnonymous(Lines, Rtn.ImplStartLine, ToLine) then Continue;
       { X := X + 1 reads before it writes; a conditional first write may leave state from an earlier call (v156 FP-1) }
       var ReadsOnFirstLine: Boolean:= False;
-      for var R: TReference in Refs do
-        if (R.SymbolId = Fld.Id) and (R.Kind <> 'write') and (R.StartLine = FirstLine) then ReadsOnFirstLine:= True;
-      if ReadsOnFirstLine or not WriteIsUnconditional(APath, Rtn.ImplStartLine, FirstLine, FirstCol) then Continue;
+      for var R: TReference in FieldRefs do
+        if (R.Kind <> 'write') and (R.StartLine = FirstLine) then ReadsOnFirstLine:= True;
+      if ReadsOnFirstLine or not WriteIsUnconditional(Lines, Rtn.ImplStartLine, FirstLine, FirstCol) then Continue;
       var F: TLintFinding:= Default(TLintFinding);
       F.RuleId    := ARuleId;
       F.Severity  := 'hint';
@@ -223,6 +247,7 @@ begin
       Result:= Result + [F];
     end;
   finally
+    RefsOf.Free;
     Elsewhere.Free;
     Attr.Free;
     ById.Free;

@@ -96,6 +96,8 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRceDfm = class
+  private
+    FHandlerRx: TRegEx;  // compiled once per form: Handler is asked several times per object (1.69 BUDGET2)
   public
     /// <summary>Every object in file order, the root first.</summary>
     Objs: TObjectList<TRceDfmObj>;  // dl:ok public-field@dfbe -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
@@ -532,6 +534,7 @@ constructor TRceDfm.Create;
 begin
   inherited Create;
   Objs := TObjectList<TRceDfmObj>.Create(True);
+  FHandlerRx := TRegEx.Create('^[A-Za-z_]\w*$', [roCompiled]);
 end;
 
 destructor TRceDfm.Destroy;
@@ -544,7 +547,7 @@ function TRceDfm.Handler(AIndex: Integer; const AEvent: string): string;
 begin
   Result := '';
   var LValue: string;
-  if (AIndex >= 0) and (AIndex < Objs.Count) and Objs[AIndex].Props.TryGetValue(AEvent, LValue) and TRegEx.IsMatch(LValue, '^[A-Za-z_]\w*$') then
+  if (AIndex >= 0) and (AIndex < Objs.Count) and Objs[AIndex].Props.TryGetValue(AEvent, LValue) and FHandlerRx.IsMatch(LValue) then
     Result := LValue;
 end;
 
@@ -559,6 +562,9 @@ begin
   var LLines: TArray<string> := TFile.ReadAllLines(LPath);
   if (Length(LLines) = 0) or not TRegEx.IsMatch(LLines[0], '^\s*(object|inherited|inline)\s', RX_OPTS) then Exit;
   var LDfm: TRceDfm := TRceDfm.Create;
+  { compiled once per form, not once per line: a 940 KB form made the rule cost 1.4 s on regex compiles alone (1.69 BUDGET2) }
+  var LObjRx: TRegEx := TRegEx.Create(RX_OBJECT, RX_OPTS + [roCompiled]);
+  var LPropRx: TRegEx := TRegEx.Create(RX_PROP, [roCompiled]);
   try
     var LStack: TList<Integer> := TList<Integer>.Create;
     try
@@ -567,7 +573,7 @@ begin
       begin
         var L: string := Trim(LLines[I]);
         Inc(I);
-        var MO: TMatch := TRegEx.Match(L, RX_OBJECT, RX_OPTS);
+        var MO: TMatch := LObjRx.Match(L);
         if MO.Success then
         begin
           var LObj: TRceDfmObj := TRceDfmObj.Create;
@@ -591,7 +597,7 @@ begin
         end
         else
         begin
-          var MP: TMatch := TRegEx.Match(L, RX_PROP);
+          var MP: TMatch := LPropRx.Match(L);
           if MP.Success then
           begin
             var LVal: string := Trim(MP.Groups[2].Value);
