@@ -16,6 +16,7 @@ breaking changes** until v2.0.
   - CFG: a manifest section whose only root is a `.dpr` is built like a `.dproj` section (same fingerprint under `index --all` and `index --project`).
   - PERF-DATAFLOW: the data-flow solver sweeps blocks in reverse postorder (was FIFO; a long looped else-if chain was quadratic).
 - FIX (EXT169-CFG): a manifest section whose only root is a `.dpr` (DragLint-Tests, DragLint-CorpusScan, DragLintGraph-Tests, OCRPDF-App, DragLint-ConvRulesEditor, DragLint-ConvRulesTests) now gets the same build under `index --all` as under `index --project X.dpr`, so switching between them no longer re-parses the DB. Those six DBs re-parse once with the 1.69 block.
+- FIX (INHERIT-FIX): a bare `inherited;` that binds nothing (no ancestor declares the method, or the ancestor is outside the index) is no longer a caller of its own method in `query find-callers`, `usages`, hanging-handler and unconnected-control -- the 1.69 INHERITED-EDGE row made such handlers their own caller and hid true hanging-handler findings (9 on one 1,000-unit project). A bound bare `inherited;` still counts as a call of the ancestor method. No re-parse beyond the 1.69 one.
 - NEW (EXT169-CFG): `--no-user-defaults` / env `DRAGLINT_NO_USER_DEFAULTS=1` / a `drag-lint.no-user-defaults` file beside the exe: the engine reads no `.drag-lint.json` above the working directory (engine copies, lanes, A/B runs).
 
 ## v1.68.3-alpha -- 2026-12-11

@@ -1,0 +1,2 @@
+object IhForm: TIhForm
+end

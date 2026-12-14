@@ -382,3 +382,10 @@ src/storage/DRagLint.Storage.SQLite.pas::ResolveLibraryReadRefs
 src/storage/DRagLint.Storage.SQLite.pas::ResolveLibraryTypeUseRefs
 # v1511 INC2 (B10): writes ref_host_bindings from Resolver.HostBindings after the last calls stream.
 src/storage/DRagLint.Storage.SQLite.pas::WriteRefHostBindings
+
+# 1.69 INHERIT-FIX: the SQL tail by-name READERS append (FindCallersByName,
+# CountCallerSitesByNames) to skip an unbound bare `inherited;` call ref. It
+# writes nothing and no resolve writer calls either reader (their callers are
+# query / usages / LSP / MCP / charts / lint / doc / rename, none under
+# src\index or src\resolver); matched the vocabulary only through "Bound".
+EXCLUDE unboundbareinheritedfilter
