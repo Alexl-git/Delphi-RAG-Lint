@@ -150,3 +150,11 @@ autotest__run_v168_EXT_PARSE2	X15 POutBytes in a nested routine (line 56) bound 
 autotest__run_v168_EXT_PARSE2	X22 uLocCast.FromLocal: the local-type cast PLocBytes(...) is not 'calls PLocBytes (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
 autotest__run_v168_EXT_PARSE2	X22 uLocCast.FromMem: the local-type cast PMemBytes(...) is not 'calls PMemBytes (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
 autotest__run_v168_EXT_PARSE2	X22 uLocCast.FromOuter.Inner: the local-type cast POutBytes(...) is not 'calls POutBytes (unbound)'	TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	index built	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	instrument: refs read back (>= 30 rows)	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	P1 plain call Twice(4) bound + edge to PvUnit.Twice	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	P2 member-access pT[0].GetVal bound to PvUnit.TRec.GetVal	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	P3 Assigned(FOnPing) read stays a read with no call edge	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	P4 call_edges stay routine-targeted (no edge to a variable / field / param)	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	P5 indirect_edges already link vF(1) (line 47) -> PvUnit.Twice (method-pointer)	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
+autotest__run_v168_EXT_PROCVAR	<*>: call ref bound to <*>	TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck	exe	check-for-check
