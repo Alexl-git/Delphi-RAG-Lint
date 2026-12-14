@@ -39,3 +39,8 @@ autotest__run_v167_STORE_CASE	c11 winner unchanged: ABox: TTwinBox beside CaseTw
 autotest__run_v167_STORE_CASE	c12 winner unchanged through an alias: PSOCKADDR_X_LH(P)^.sin_x under uses CaseAliasA -> CaseAliasA.sockaddr_x.sin_x (got 'CaseAliasA.sockaddr_x.sin_x')	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
 autotest__run_v167_STORE_CASE	c8 TKid.dowork inherited -> TBase.DoWork: facts '? | no usage facts (shallow parse)' equal the exact twin's '? | no usage facts (shallow parse)'	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
 autotest__run_v167_STORE_CASE	c8b instrument: the exact twin's facts '? | no usage facts (shallow parse)' never say 'ancestor method outside this DB'	TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck	exe	check-for-check
+autotest__run_v168_EXT_ANONREC_RES	index built	TDLT4cs7ExtAnonrecResTest.T4cs7ExtAnonrecResCheck	exe	check-for-check
+autotest__run_v168_EXT_ANONREC_RES	instrument: member-access refs read back (>= 3)	TDLT4cs7ExtAnonrecResTest.T4cs7ExtAnonrecResCheck	exe	check-for-check
+autotest__run_v168_EXT_ANONREC_RES	P1 pH.FData (a plain class field) bound to uAnonRes.THolder.FData	TDLT4cs7ExtAnonrecResTest.T4cs7ExtAnonrecResCheck	exe	check-for-check
+autotest__run_v168_EXT_ANONREC_RES	X1 FData.DA inside a method -> the inline record field uAnonRes.THolder.FData.DA	TDLT4cs7ExtAnonrecResTest.T4cs7ExtAnonrecResCheck	exe	check-for-check
+autotest__run_v168_EXT_ANONREC_RES	X2 pH.FData.DB through a chain -> uAnonRes.THolder.FData.DB	TDLT4cs7ExtAnonrecResTest.T4cs7ExtAnonrecResCheck	exe	check-for-check

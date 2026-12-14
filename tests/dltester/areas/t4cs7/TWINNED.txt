@@ -2,7 +2,7 @@ DTEST4C slice 7 (1.69) -- DLTester twins, area t4cs7, 196 tests (15 twins, 0 PAR
 run_v166_SBOM_VEX.ps1 -> DLT.T4cs7.V166SbomVex   (22 tests; twin (22 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 21 of 22)
 run_v167_ORM167_O2_lint.ps1 -> DLT.T4cs7.V167Orm167O2Lint   (5 tests; twin (5 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 5)
 run_v167_STORE_CASE.ps1 -> DLT.T4cs7.StoreCase   (14 tests; twin (14 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 14)
-run_v168_EXT_ANONREC_RES.ps1 -> DLT.T4cs7.ExtAnonrecRes   (5 tests; twin (5 tests, 1:1))   AGREE
+run_v168_EXT_ANONREC_RES.ps1 -> DLT.T4cs7.ExtAnonrecRes   (5 tests; twin (5 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 5)
 run_v168_EXT_ANONREC.ps1 -> DLT.T4cs7.ExtAnonrec   (12 tests; twin (12 tests, 1:1))   AGREE
 run_v168_EXT_CLSABSTRACT.ps1 -> DLT.T4cs7.ExtClsabstract   (6 tests; twin (6 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 6)
 run_v168_EXT_GH22DFMEV.ps1 -> DLT.T4cs7.ExtGh22dfmev   (16 tests; twin (16 tests, 1:1))   AGREE
