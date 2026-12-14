@@ -1410,6 +1410,29 @@ type
     /// </remarks>
     function OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;
       out AFile, AScope: Int64): string;
+    /// <summary>1.69 E-RENAME-RESIDUE round 2: the LIBRARY generic instance a project type derives from
+    /// (`TFooList = class(TList&lt;TItem&gt;)` -> `TList&lt;TItem&gt;`), climbing project parents (first heritage
+    /// entry) and passing their arguments up as OwnTypeIndexedElement does.</summary>
+    /// <param name="AOwner">A project type id; a generic one (its own parameters unknown here) declines.</param>
+    /// <param name="AFile">The unit that wrote the instance's arguments.</param>
+    /// <param name="AScope">The scope that wrote them.</param>
+    /// <returns>`Name&lt;Args&gt;`, or '' when the first library parent takes no arguments, is unit-qualified,
+    /// an edge mixes passed and written arguments, or the chain is longer than 8 hops.</returns>
+    function LibraryAncestorInstance(AOwner: Int64; out AFile, AScope: Int64): string;
+    /// <summary>1.69 E-RENAME-RESIDUE round 2: the type a call / generic-method segment yields after a typed
+    /// owner -- `Peek(1)`, `Get`, `Find&lt;TItem&gt;`, `Make(It)` -- through SelectGenericResult: the owner's
+    /// own generic arguments, explicit or inferred method arguments, overloads picked by arity and argument
+    /// kind.</summary>
+    /// <param name="ACallRef">The site (argument types are read there).</param>
+    /// <param name="AOwnerType">The owner's project type id, or 0.</param>
+    /// <param name="AOwnerText">The owner's text when it is a library type (`TLibBox` + Args `&lt;TItem&gt;`).</param>
+    /// <param name="ASeg">The segment: Name, optional `&lt;..&gt;`, optional ONE `(..)` group.</param>
+    /// <param name="AText">The substituted result text.</param>
+    /// <returns>The result's project type id; 0 when it is not a project type or the step declines (a project
+    /// method whose result is not a bare method parameter, the text means another type at the site than where
+    /// its arguments were written, any SelectGenericResult decline).</returns>
+    function GenericCallStep(const ACallRef: TReference; AOwnerType: Int64; const AOwnerText: TRcvTypeText;
+      const ASeg: string; out AText: string): Int64;
     /// <summary>1.43 (recv2): the element type of a collection type written AText.</summary>
     /// <param name="AText">The type text.</param>
     /// <param name="ADeclFile">The file AText is written in.</param>
@@ -10227,7 +10250,7 @@ var
        and not ProjectDeclaresTypeName(LowerCase(Trim(Copy(TypeText, 1, Pos('<', TypeText) - 1)))) then
     begin
       var GenIndexed: Boolean;
-      var Sub: string:= FOracle.GenericMemberText(TypeText, AName, FileUsesUnits(TextFile), GenIndexed);
+      var Sub: string:= FOracle.GenericMemberText(TypeText, AName, FileUsesUnits(TextFile), False, nil, nil, GenIndexed);
       if (Sub <> '') and not NamesGenericHere(Sub) then
       begin
         TypeText:= Sub;
@@ -10237,6 +10260,26 @@ var
     end;
     var SegFile: Int64:= 0;
     var Member: TSymbol:= if Owner > 0 then ChainSegmentValue(Owner, AName, SegFile) else Default(TSymbol);
+    if (Owner > 0) and (Member.Id <= 0) and (Length(FExtraStores) > 0) then
+    begin
+      { 1.69 E-RENAME-RESIDUE round 2 (C1-C3): a project class deriving from a LIBRARY generic with concrete
+        arguments (`TFooList = class(TList<TItem>)`) -- the member the library ancestor declares, its parameter
+        replaced by the argument the heritage wrote (read where it was written) }
+      var AncFile, AncScope: Int64;
+      var Inst: string:= LibraryAncestorInstance(Owner, AncFile, AncScope);
+      var GenIndexed: Boolean;
+      var Sub: string:= if Inst = '' then ''
+                        else FOracle.GenericMemberText(Inst, AName, FileUsesUnits(AncFile), False, nil, nil, GenIndexed);
+      if Sub <> '' then
+      begin
+        TypeText := Sub;
+        TypeId   := 0;
+        TextFile := AncFile;
+        TextScope:= AncScope;
+        Indexed  := GenIndexed;
+        Exit(not NamesGenericHere(Sub));
+      end;
+    end;
     TypeText := Trim(Member.Signature);
     TypeId   := 0;
     TextFile := Member.FileId;
@@ -10573,6 +10616,20 @@ begin
     else if (OwnerText.Head <> '') and (StepName <> '') then
       AText.Head:= Join(OwnerText.Head, StepName);
   end;
+  if Result <= 0 then
+  begin
+    { 1.69 E-RENAME-RESIDUE round 2 (O1 / O3, M3 / M4, C3): a call on a typed owner whose result is a generic
+      parameter -- the owner's argument, an explicit or inferred method argument, the overload the arguments
+      pick. Taken only when it lands on a PROJECT type; otherwise the oracle's pending step stays. }
+    var GenText: string;
+    var GenType: Int64:= GenericCallStep(ACallRef, OwnerType, OwnerText, Segs[High(Segs)], GenText);
+    if GenType > 0 then
+    begin
+      AText     := Default(TRcvTypeText);
+      AText.Text:= NormalizeTypeLeaf(GenText);
+      Result    := GenType;
+    end;
+  end;
 end;
 
 function TCallResolver.TypeReceiver(const ACallRef: TReference; const AReceiverExpr: string): Int64;
@@ -10774,6 +10831,25 @@ begin
   //     `TArray<T>` stays out: it has no class symbol, and BindExternally binds its `Create` to the
   //     dynamic-array intrinsic from the untyped receiver. Pinned by run_v152_EXTR_resolve.ps1 g1/g2.
   var GenBase, GenArgs: string;
+  if SplitGenericTypeReceiver(AReceiverExpr, GenBase, GenArgs) and GenBase.Contains('.') then
+  begin
+    { 1.69 E-RENAME-RESIDUE round 2 (M1 / M2): `Owner.Method<TFoo>` -- a generic METHOD with explicit
+      arguments, when the prefix types as a value (a project type, or a library generic instance); a unit
+      or type qualifier types as neither and falls through to the generic TYPE rung below. }
+    var Dot: Integer:= GenBase.LastIndexOf('.');
+    var PrefixText: TRcvTypeText;
+    var PrefixType: Int64:= TypeReceiver(ACallRef, Copy(GenBase, 1, Dot), PrefixText);
+    if (PrefixType > 0) or (PrefixText.Args <> '') then
+    begin
+      var StepText: string;
+      var StepType: Int64:= GenericCallStep(ACallRef, PrefixType, PrefixText, Copy(GenBase, Dot + 2, MaxInt) + GenArgs, StepText);
+      if StepType > 0 then
+      begin
+        AText.Text:= NormalizeTypeLeaf(StepText);
+        Exit(StepType);
+      end;
+    end;
+  end;
   if SplitGenericTypeReceiver(AReceiverExpr, GenBase, GenArgs)
      and not SameText(NormalizeTypeLeaf(GenBase), 'TArray') then
   begin
@@ -10850,6 +10926,18 @@ begin
           StopIx:= SegIx + 1;
           Inc(SegIx);
           Continue;
+        end;
+        { 1.69 E-RENAME-RESIDUE round 2 (C2 / C3): a member the project chain does not declare -- the selector
+          walk steps one a LIBRARY generic ancestor declares, typed by the argument the heritage wrote }
+        if Length(FExtraStores) > 0 then
+        begin
+          var GenText: TRcvTypeText;
+          var GenType: Int64:= TypeOfSelectorChain(ACallRef, AReceiverExpr, GenText);
+          if GenType > 0 then
+          begin
+            AText:= GenText;
+            Exit(GenType);
+          end;
         end;
       end;
       if SegMember.Id > 0 then
@@ -12549,6 +12637,36 @@ begin
   Result:= OwnTypeIndexedElement(SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile, Open > 0)), Args, ADeclFile, ADeclScope, AFile, AScope);
 end;
 
+{ 1.69 E-RENAME-RESIDUE: one heritage edge's arguments carried up (OwnTypeIndexedElement, LibraryAncestorInstance):
+  an argument that IS one of AParams passes the matching AArgs entry (APassed), one that names none is written in
+  the declaring type. False when an argument WRAPS a parameter (`TList<T>`) or the edge mixes the two kinds. }
+function HeritageArgsUp(const ATypeArgs: string; const AParams, AArgs: TArray<string>; out AUp: TArray<string>;
+  out APassed: Boolean): Boolean;
+begin
+  AUp    := nil;
+  APassed:= False;
+  var Written: Boolean:= False;
+  for var A: string in SplitTypeArgList(ATypeArgs) do
+  begin
+    var Ix: Integer:= -1;
+    for var I: Integer:= 0 to High(AParams) do
+      if SameText(A, AParams[I]) then Ix:= I;
+    if Ix > High(AArgs) then Ix:= -1;
+    if Ix >= 0 then
+    begin
+      AUp    := AUp + [AArgs[Ix]];
+      APassed:= True;
+    end
+    else if TypeTextNamesParam(A, AParams) then Exit(False)
+    else
+    begin
+      AUp    := AUp + [A];
+      Written:= True;
+    end;
+  end;
+  Result:= not (APassed and Written);
+end;
+
 function TCallResolver.OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;  // dl:ok too-many-exit-points@b695 -- REVIEWED 2026-11-20 EXT-RES-TAILS: each exit is one independent decline or one found element (own property, parameter argument, library ancestor); a found flag would only hide them
   out AFile, AScope: Int64): string;
 const
@@ -12608,28 +12726,10 @@ begin
     var Ancs: TArray<TTypeAncestor>:= AncestorsOf(Owner.Id);
     if Length(Ancs) = 0 then Exit;
     var Anc: TTypeAncestor:= Ancs[0];
-    var Up: TArray<string>:= nil;
-    var Passed: Integer:= 0;
-    var Written: Integer:= 0;
-    for var A: string in SplitTypeArgList(Anc.TypeArgs) do
-    begin
-      var Ix: Integer:= -1;
-      for var I: Integer:= 0 to High(Params) do
-        if SameText(A, Params[I]) then Ix:= I;
-      if Ix >= 0 then
-      begin
-        Up:= Up + [Args[Ix]];
-        Inc(Passed);
-      end
-      else if TypeTextNamesParam(A, Params) then Exit
-      else
-      begin
-        Up:= Up + [A];
-        Inc(Written);
-      end;
-    end;
-    if (Passed > 0) and (Written > 0) then Exit;
-    if Passed = 0 then
+    var Up: TArray<string>;
+    var Passed: Boolean;
+    if not HeritageArgsUp(Anc.TypeArgs, Params, Args, Up, Passed) then Exit;
+    if not Passed then
     begin
       ArgFile := Owner.FileId;
       ArgScope:= Owner.Id;
@@ -12647,6 +12747,174 @@ begin
     Owner:= SymbolById(Anc.SymbolId);
     Args := Up;
   end;
+end;
+
+function TCallResolver.LibraryAncestorInstance(AOwner: Int64; out AFile, AScope: Int64): string;  // dl:ok too-many-exit-points@b496 -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable hop, as OwnTypeIndexedElement
+const
+  MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
+begin
+  Result:= '';
+  AFile := 0;
+  AScope:= 0;
+  var Owner: TSymbol:= SymbolById(AOwner);
+  var Args: TArray<string>:= nil;
+  var ArgFile : Int64:= Owner.FileId;
+  var ArgScope: Int64:= Owner.Id;
+  for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
+  begin
+    if (Owner.Id <= 0) or (Owner.Kind not in TYPE_KINDS) then Exit;
+    var Params: TArray<string>:= GenericParamNames(Owner.GenericParams);
+    if Length(Params) <> Length(Args) then Exit;
+    var Ancs: TArray<TTypeAncestor>:= AncestorsOf(Owner.Id);
+    if Length(Ancs) = 0 then Exit;
+    var Anc: TTypeAncestor:= Ancs[0];
+    var Up: TArray<string>;
+    var Passed: Boolean;
+    if not HeritageArgsUp(Anc.TypeArgs, Params, Args, Up, Passed) then Exit;
+    if not Passed then
+    begin
+      ArgFile := Owner.FileId;
+      ArgScope:= Owner.Id;
+    end;
+    if not Anc.Resolved then
+    begin
+      if (Length(Up) = 0) or Anc.Name.Contains('.') then Exit;
+      AFile := ArgFile;
+      AScope:= ArgScope;
+      Exit(Anc.Name + '<' + string.Join(', ', Up) + '>');
+    end;
+    Owner:= SymbolById(Anc.SymbolId);
+    Args := Up;
+  end;
+end;
+
+function TCallResolver.GenericCallStep(const ACallRef: TReference; AOwnerType: Int64;  // dl:ok too-many-exit-points@6c88 -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (segment shape, no owner text, no answer, site disagrees)
+  const AOwnerText: TRcvTypeText; const ASeg: string; out AText: string): Int64;
+
+  { The call's arguments split at depth-0 commas (parens, brackets and quotes nest). }
+  function SplitCallArgs(const AList: string): TArray<string>;
+  begin
+    Result:= [];
+    if Trim(AList) = '' then Exit;
+    var Depth: Integer:= 0;
+    var Quote: Boolean:= False;
+    var From : Integer:= 1;
+    for var I: Integer:= 1 to Length(AList) do
+      if AList[I] = '''' then Quote:= not Quote
+      else if Quote then Continue
+      else if CharInSet(AList[I], ['(', '[']) then Inc(Depth)
+      else if CharInSet(AList[I], [')', ']']) then Dec(Depth)
+      else if (AList[I] = ',') and (Depth = 0) then
+      begin
+        Result:= Result + [Trim(Copy(AList, From, I - From))];
+        From  := I + 1;
+      end;
+    Result:= Result + [Trim(Copy(AList, From, MaxInt))];
+  end;
+
+  { An argument's type text: ARG_KIND_NUM / ARG_KIND_STR for a literal, the declared type name of an
+    identifier chain, '' otherwise. }
+  function ArgTypeText(const AArg: string): string;
+  begin
+    Result:= '';
+    if AArg = '' then Exit;
+    var First: Char:= AArg[1];
+    if CharInSet(First, ['0'..'9', '$']) or ((First = '-') and (Length(AArg) > 1) and CharInSet(AArg[2], ['0'..'9'])) then
+    begin
+      for var C: Char in Copy(AArg, 2, MaxInt) do
+        if not CharInSet(C, ['0'..'9', 'A'..'F', 'a'..'f', '.', '+', '-']) then Exit;
+      Exit(ARG_KIND_NUM);
+    end;
+    if CharInSet(First, ['''', '#']) then Exit(ARG_KIND_STR);
+    if not IsIdentChain(AArg.Split(['.'])) then Exit;
+    var T: TRcvTypeText;
+    var Id: Int64:= TypeReceiver(ACallRef, AArg, T);
+    Result:= if Id > 0 then SymbolById(Id).Name else if T.Pending = '' then T.Text else '';
+  end;
+
+var
+  Matches: TList<TSymbol>;
+begin
+  Result:= 0;
+  AText := '';
+  { Name [<explicit>] [(args)] }
+  var P: Integer:= 1;
+  while (P <= Length(ASeg)) and IsIdentPart(ASeg[P]) do Inc(P);
+  if (P = 1) or not IsIdentStart(ASeg[1]) then Exit;
+  var Name    : string:= Copy(ASeg, 1, P - 1);
+  var Rest    : string:= Trim(Copy(ASeg, P, MaxInt));
+  var Explicit: TArray<string>:= nil;
+  if Rest.StartsWith('<') then
+  begin
+    var Depth: Integer:= 0;
+    var Close: Integer:= 0;
+    for var I: Integer:= 1 to Length(Rest) do
+    begin
+      if Rest[I] = '<' then Inc(Depth)
+      else if Rest[I] = '>' then Dec(Depth);
+      if (Depth = 0) and (Close = 0) then Close:= I;
+    end;
+    if Close = 0 then Exit;
+    Explicit:= SplitTypeArgList(Copy(Rest, 2, Close - 2));
+    Rest    := Trim(Copy(Rest, Close + 1, MaxInt));
+  end;
+  var IsCall: Boolean:= Rest <> '';
+  if IsCall and not (Rest.StartsWith('(') and Rest.EndsWith(')') and IsOneParenGroup(Rest)) then Exit;
+  var ArgTypes: TArray<string>:= [];
+  for var A: string in SplitCallArgs(Copy(Rest, 2, Length(Rest) - 2)) do
+    ArgTypes:= ArgTypes + [ArgTypeText(A)];
+  var Indexed: Boolean;
+  var Sub    : string:= '';
+  var SubFile: Int64 := ACallRef.FileId;
+  if AOwnerType > 0 then
+  begin
+    Matches:= TList<TSymbol>.Create;
+    try
+      AddMethodsOnTypeChain(AOwnerType, Name, Matches);
+      if Matches.Count > 0 then
+      begin
+        { a project generic METHOD: only a result that IS one of its own parameters (bound at the site) }
+        for var M: TSymbol in Matches do
+        begin
+          var MP: TArray<string>:= GenericParamNames(M.GenericParams);
+          var Bare: Boolean:= False;
+          for var N: string in MP do
+            Bare:= Bare or SameText(Trim(SignatureReturnType(M.Signature)), N);
+          if not Bare then Exit;
+        end;
+        var Owner: TSymbol:= SymbolById(Matches[0].ParentId);
+        var OwnerParams: TArray<string>:= GenericParamNames(Owner.GenericParams);
+        var Blank: TArray<string>;
+        SetLength(Blank, Length(OwnerParams));
+        Sub:= SelectGenericResult(Matches.ToArray, OwnerParams, Blank, Explicit, IsCall, ArgTypes, Indexed);
+      end
+      else if Length(FExtraStores) > 0 then
+      begin
+        var AncFile, AncScope: Int64;
+        var Inst: string:= LibraryAncestorInstance(AOwnerType, AncFile, AncScope);
+        if Inst <> '' then
+        begin
+          Sub    := FOracle.GenericMemberText(Inst, Name, FileUsesUnits(AncFile), IsCall, ArgTypes, Explicit, Indexed);
+          SubFile:= AncFile;
+        end;
+      end;
+    finally
+      Matches.Free;
+    end;
+  end
+  else if (Length(FExtraStores) > 0) and (AOwnerText.Text <> '') and (AOwnerText.Pending = '') and (AOwnerText.Head = '') then
+  begin
+    SubFile:= if AOwnerText.DeclFile > 0 then AOwnerText.DeclFile else ACallRef.FileId;
+    Sub    := FOracle.GenericMemberText(AOwnerText.Text + AOwnerText.Args, Name, FileUsesUnits(SubFile), IsCall,
+                ArgTypes, Explicit, Indexed);
+  end;
+  if Sub = '' then Exit;
+  { the text mixes arguments written where the owner was declared and at the site: both must mean one type }
+  var IdA: Int64:= ResolveTypeNameToSymbol(Sub, SubFile);
+  var IdB: Int64:= if SubFile = ACallRef.FileId then IdA else ResolveTypeNameToSymbol(Sub, ACallRef.FileId);
+  if IdA <> IdB then Exit;
+  AText := Sub;
+  Result:= DerefPointerAlias(IdA);
 end;
 
 function TCallResolver.ProjectDeclaresTypeName(const ALc: string): Boolean;
@@ -12780,7 +13048,7 @@ begin
      and not ProjectDeclaresTypeName(LowerCase(Trim(AText.Substring(0, Open)))) then
   begin
     var Indexed: Boolean;
-    Result:= FOracle.GenericMemberText(AText, '', FileUsesUnits(AFileId), Indexed);
+    Result:= FOracle.GenericMemberText(AText, '', FileUsesUnits(AFileId), False, nil, nil, Indexed);
   end;
 end;
 
@@ -12794,6 +13062,17 @@ begin
   var FromScope: Int64:= ADeclScope;
   var Element: string:= ArrayElementTypeText(Text);
   if Element = '' then Element:= LibraryListElementText(Text, FromFile);
+  if (Element = '') and (Length(FExtraStores) > 0) and IsPlainTypeRef(Copy(Text, 1, Pos('<', Text) - 1))
+     and not ProjectDeclaresTypeName(LowerCase(Trim(Copy(Text, 1, Pos('<', Text) - 1)))) then
+  begin
+    { 1.69 E-RENAME-RESIDUE round 2 (W3): any other LIBRARY generic -- what `for .. in` enumerates is its
+      GetEnumerator's Current, both with the arguments substituted (`TDictionary<string, TItem>` ->
+      `TEnumerator<TPair<string, TItem>>` -> `TPair<string, TItem>`) }
+    var Ix: Boolean;
+    var InUses: TArray<string>:= FileUsesUnits(FromFile);
+    var Enum: string:= FOracle.GenericMemberText(Text, 'GetEnumerator', InUses, False, nil, nil, Ix);
+    if Enum <> '' then Element:= FOracle.GenericMemberText(Enum, 'Current', InUses, False, nil, nil, Ix);
+  end;
   var Hop: Integer:= 0;
   while (Element = '') and (Hop < MAX_ALIAS_HOPS) do
   begin

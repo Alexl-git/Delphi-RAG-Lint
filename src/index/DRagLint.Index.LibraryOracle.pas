@@ -1244,17 +1244,33 @@ type
     /// <param name="ATypeText">The instance as the site wrote it, `Head&lt;Arg, ..&gt;`.</param>
     /// <param name="AMember">The member name, or '' for the default indexed property (`A[i]`).</param>
     /// <param name="AUsesUnits">The lower-cased uses of the unit that wrote ATypeText (System is added).</param>
+    /// <param name="AIsCall">True when the site passes an argument list (`F(..)`), as SelectGenericResult.</param>
+    /// <param name="AArgTypes">The call's argument type texts, as SelectGenericResult.</param>
+    /// <param name="AExplicit">Explicit method type arguments (`F&lt;TFoo&gt;`), or nil.</param>
     /// <param name="AIndexed">True when the member is an indexed property: the site's next `[..]` is its own
     /// index, not an element step.</param>
-    /// <returns>The argument text, as written at the site; '' (decline) when ATypeText is not exactly one
-    /// visible library generic of that arity, the member is not declared on it or its library ancestors, its
-    /// overloads disagree, or its type is anything but ONE bare generic parameter (`T`; `TArray&lt;T&gt;` or a
-    /// concrete type are left to the other paths).</returns>
+    /// <returns>The member's type with every generic parameter substituted (round 2: also wrapped --
+    /// `TArray&lt;T&gt;`, `TEnumerator&lt;TPair&lt;K, V&gt;&gt;`), as written at the site; '' (decline) when
+    /// ATypeText is not exactly one visible library type of that arity, the member is not declared on it or
+    /// its library ancestors, SelectGenericResult declines (arity, argument kinds, overloads disagree, unbound
+    /// method parameter, nothing substituted), or a library type name the template writes means another
+    /// declaration from the site's uses (TemplateNamesVisible).</returns>
     /// <remarks>Climbs the class-parent chain (first heritage entry) carrying the arguments; an ancestor edge
     /// whose arguments are not each one of the current parameters (`class(TBase&lt;Integer, T&gt;)`) declines,
-    /// so a substitution is never guessed. The answer is a TEXT the caller resolves in the site's unit.</remarks>
+    /// so a substitution is never guessed. A non-generic owner answers only through a generic METHOD's own
+    /// parameters. The answer is a TEXT the caller resolves in the site's unit.</remarks>
     function GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
-      out AIndexed: Boolean): string;
+      AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
+    /// <summary>1.69 E-RENAME-RESIDUE: every library type name the candidates' result templates write (not a
+    /// generic parameter, not a built-in, not TArray) is the same declaration from ASiteUses as from
+    /// ADeclUses.</summary>
+    /// <param name="ACands">The overloads GenericMemberText found.</param>
+    /// <param name="AParams">The owner level's generic parameter names.</param>
+    /// <param name="ASiteUses">The uses the substituted text is read in.</param>
+    /// <param name="ADeclUses">The declaring library unit's uses.</param>
+    /// <returns>False when any name is invisible or ambiguous from either side, or means two declarations.</returns>
+    function TemplateNamesVisible(const ACands: TArray<TSymbol>; const AParams, ASiteUses,
+      ADeclUses: TArray<string>): Boolean;
     /// <summary>True only when the library PROVES that a type named ATypeText cannot supply
     /// AMember, so a `with` target descending from it does not hide an outer AMember.</summary>
     /// <param name="ATypeText">The ancestor's name as the project wrote it; generics and unit
@@ -1364,6 +1380,44 @@ function NormalizeTypeLeaf(const ATypeText: string): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRootAncestorName(const AName: string): Boolean;
+
+const
+  /// <summary>1.69 E-RENAME-RESIDUE: the argument-type text of an integer / real literal
+  /// (SelectGenericResult's AArgTypes).</summary>
+  ARG_KIND_NUM = '#num';
+  /// <summary>1.69 E-RENAME-RESIDUE: the argument-type text of a string / char literal.</summary>
+  ARG_KIND_STR = '#str';
+
+/// <summary>1.69 E-RENAME-RESIDUE: the type ONE member access / call yields once generic arguments are
+/// substituted -- the owner type's (AOwnerParams -> AOwnerArgs) and the member's own method parameters
+/// (explicit AExplicit, else inferred from an argument passed for a parameter typed exactly by one).</summary>
+/// <param name="ACands">Every member of the name one type declares (overloads); rows of kind field, property
+/// (AIndexed answers an indexed one), method or function. For AMember '' callers pass the default property.</param>
+/// <param name="AOwnerParams">The owner type's generic parameter names, in order.</param>
+/// <param name="AOwnerArgs">The arguments for AOwnerParams, as written at the site; same length.</param>
+/// <param name="AExplicit">Explicit method type arguments (`F&lt;TFoo&gt;`), or nil.</param>
+/// <param name="AIsCall">True when the site has an argument list (`F(..)`); False for `F` / `F&lt;X&gt;`.</param>
+/// <param name="AArgTypes">One text per call argument: ARG_KIND_NUM, ARG_KIND_STR, a type name, or '' unknown.</param>
+/// <param name="AIndexed">True when the one answering member is an indexed property.</param>
+/// <returns>The substituted type text; '' (decline) when no candidate fits the arity, the candidates left
+/// after the argument-kind check disagree, a method parameter the result names is not bound, or NOTHING
+/// was substituted (a concrete result is left to the other paths).</returns>
+/// <remarks>An argument excludes an overload only when it is a literal or a built-in number / string type
+/// and the parameter is of another built-in family or a named non-builtin type; a class-typed argument
+/// never excludes (it may be a descendant), so an undecidable pick declines. Pure.</remarks>
+function SelectGenericResult(const ACands: TArray<TSymbol>; const AOwnerParams, AOwnerArgs, AExplicit: TArray<string>;
+  AIsCall: Boolean; const AArgTypes: TArray<string>; out AIndexed: Boolean): string;
+
+/// <summary>1.69 E-RENAME-RESIDUE: the generic parameter NAMES of a declaration, in order (`&lt;K, V&gt;`,
+/// `T: class`, `A; B: record` -> constraints after a group's ':' dropped).</summary>
+/// <param name="AParams">A symbol's generic_params text, with or without the angle brackets.</param>
+/// <returns>The names; empty for ''.</returns>
+function GenericParamNames(const AParams: string): TArray<string>;
+
+/// <summary>1.69 E-RENAME-RESIDUE: the top-level comma-separated items of AText (`string, TList&lt;X&gt;` -> 2).</summary>
+/// <param name="AText">An argument list without its brackets.</param>
+/// <returns>The trimmed items; empty for ''.</returns>
+function SplitTopLevel(const AText: string): TArray<string>;
 
 const
   /// <summary>The class every class with no written parent descends from.</summary>
@@ -2941,7 +2995,6 @@ begin
   end;
 end;
 
-{ 1.69 E-RENAME-RESIDUE: the top-level comma-separated items of AText (`string, TList<X>` -> 2). }
 function SplitTopLevel(const AText: string): TArray<string>;
 begin
   Result:= [];
@@ -2949,8 +3002,8 @@ begin
   var Depth: Integer:= 0;
   var From : Integer:= 1;
   for var I: Integer:= 1 to Length(AText) do
-    if AText[I] = '<' then Inc(Depth)
-    else if AText[I] = '>' then Dec(Depth)
+    if CharInSet(AText[I], ['<', '(', '[']) then Inc(Depth)
+    else if CharInSet(AText[I], ['>', ')', ']']) then Dec(Depth)
     else if (AText[I] = ',') and (Depth = 0) then
     begin
       Result:= Result + [Trim(Copy(AText, From, I - From))];
@@ -2959,8 +3012,6 @@ begin
   Result:= Result + [Trim(Copy(AText, From, MaxInt))];
 end;
 
-{ 1.69 E-RENAME-RESIDUE: the generic parameter NAMES of a declaration, in order (`<K, V>`, `<T: class>`,
-  `<A; B: record>` -> constraints after a group's ':' dropped). }
 function GenericParamNames(const AParams: string): TArray<string>;
 begin
   Result:= [];
@@ -2975,8 +3026,321 @@ begin
   end;
 end;
 
-function TLibraryOracle.GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@b332 -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, no member, disagreeing overloads, non-parameter type, ancestor edge); a found flag would only hide them
-  out AIndexed: Boolean): string;
+type
+  { 1.69 E-RENAME-RESIDUE: one declared routine parameter -- its type text ('' untyped) and whether it has a
+    default value. }
+  TSigParam = record
+    TypeText  : string ;
+    HasDefault: Boolean;
+  end;
+
+{ 1.69 E-RENAME-RESIDUE: AText split at depth-0 occurrences of ASep (brackets and parens nest). }
+function SplitDepth0(const AText: string; ASep: Char): TArray<string>;
+begin
+  Result:= [];
+  var Depth: Integer:= 0;
+  var From : Integer:= 1;
+  for var I: Integer:= 1 to Length(AText) do
+    if CharInSet(AText[I], ['<', '(', '[']) then Inc(Depth)
+    else if CharInSet(AText[I], ['>', ')', ']']) then Dec(Depth)
+    else if (AText[I] = ASep) and (Depth = 0) then
+    begin
+      Result:= Result + [Trim(Copy(AText, From, I - From))];
+      From  := I + 1;
+    end;
+  Result:= Result + [Trim(Copy(AText, From, MaxInt))];
+end;
+
+{ 1.69 E-RENAME-RESIDUE: the parameters of a routine signature `(const A, B: T; C: Integer = 0): R`, one row
+  per NAME; none for a signature without a parameter list. AOk False when the list does not close. }
+function SignatureParams(const ASig: string; out AOk: Boolean): TArray<TSigParam>;
+const
+  MODIFIERS: array[0..4] of string = ('const ', 'var ', 'out ', 'constref ', '[ref] ');
+begin
+  Result:= [];
+  AOk   := True;
+  var S: string:= Trim(ASig);
+  if not S.StartsWith('(') then Exit;
+  var Depth: Integer:= 0;
+  var Close: Integer:= 0;
+  for var I: Integer:= 1 to Length(S) do
+  begin
+    if S[I] = '(' then Inc(Depth)
+    else if S[I] = ')' then Dec(Depth);
+    if (Depth = 0) and (Close = 0) then Close:= I;
+  end;
+  if Close = 0 then
+  begin
+    AOk:= False;
+    Exit;
+  end;
+  var Inner: string:= Trim(Copy(S, 2, Close - 2));
+  if Inner = '' then Exit;
+  for var Group: string in SplitDepth0(Inner, ';') do
+  begin
+    var G: string:= Group;
+    for var M: string in MODIFIERS do
+      if G.StartsWith(M, True) then G:= Trim(Copy(G, Length(M) + 1, MaxInt));
+    var Colon: Integer:= Pos(':', G);
+    var Names: string:= if Colon > 0 then Copy(G, 1, Colon - 1) else G;
+    var P: TSigParam:= Default(TSigParam);
+    if Colon > 0 then
+    begin
+      var T: string:= Trim(Copy(G, Colon + 1, MaxInt));
+      var Eq: Integer:= Pos('=', T);
+      P.HasDefault:= Eq > 0;
+      if Eq > 0 then T:= Trim(Copy(T, 1, Eq - 1));
+      P.TypeText:= T;
+    end;
+    for var N: string in Names.Split([','], TStringSplitOptions.ExcludeEmpty) do
+      if Trim(N) <> '' then Result:= Result + [P];
+  end;
+end;
+
+{ 1.69 E-RENAME-RESIDUE: the built-in family of a type text -- 'n' number, 's' string / char, 'a' accepts
+  anything (untyped, Variant, TValue, TVarRec, Pointer, array of const), 'o' any other named type, 'u' unknown
+  (''), for an ARGUMENT text also ARG_KIND_NUM / ARG_KIND_STR. }
+function TypeFamily(const AText: string): Char;
+const
+  NUMS: array[0..19] of string = ('integer', 'cardinal', 'int64', 'uint64', 'nativeint', 'nativeuint', 'byte',
+    'word', 'shortint', 'smallint', 'longint', 'longword', 'fixedint', 'fixeduint', 'double', 'single',
+    'extended', 'currency', 'real', 'comp');
+  STRS: array[0..9] of string = ('string', 'ansistring', 'widestring', 'unicodestring', 'rawbytestring',
+    'utf8string', 'shortstring', 'char', 'ansichar', 'widechar');
+  ANYS: array[0..5] of string = ('variant', 'olevariant', 'tvalue', 'tvarrec', 'pointer', 'array of const');
+begin
+  var T: string:= LowerCase(Trim(AText));
+  var Dot: Integer:= T.LastIndexOf('.');
+  if (Dot >= 0) and not T.Contains('<') then T:= Copy(T, Dot + 2, MaxInt);
+  Result:= if T = '' then 'u' else if T = ARG_KIND_NUM then 'n' else if T = ARG_KIND_STR then 's' else 'o';
+  for var N: string in NUMS do
+    if T = N then Result:= 'n';
+  for var N: string in STRS do
+    if T = N then Result:= 's';
+  for var N: string in ANYS do
+    if T = N then Result:= 'a';
+end;
+
+{ 1.69 E-RENAME-RESIDUE: an argument of family AArg cannot be passed for a parameter typed AParam -- only a
+  literal / built-in number or string against another family; a class-typed argument never excludes. }
+function ArgExcludes(const AArg, AParam: string): Boolean;
+begin
+  var A: Char:= TypeFamily(AArg);
+  var P: Char:= TypeFamily(AParam);
+  Result:= CharInSet(A, ['n', 's']) and CharInSet(P, ['n', 's', 'o']) and (A <> P);
+end;
+
+{ 1.69 E-RENAME-RESIDUE: AText with every whole identifier that is one of ANames replaced by the matching
+  AValues entry. AHit: something was replaced; AUnbound: a name whose value is '' occurs. }
+function SubstituteParams(const AText: string; const ANames, AValues: TArray<string>; out AHit, AUnbound: Boolean): string;
+var
+  Sb: TStringBuilder;
+begin
+  AHit    := False;
+  AUnbound:= False;
+  Sb:= TStringBuilder.Create;
+  try
+  var I: Integer:= 1;
+  while I <= Length(AText) do
+  begin
+    if not CharInSet(AText[I], ['A'..'Z', 'a'..'z', '_']) then
+    begin
+      Sb.Append(AText[I]);
+      Inc(I);
+      Continue;
+    end;
+    var J: Integer:= I;
+    while (J <= Length(AText)) and CharInSet(AText[J], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(J);
+    var Tok: string:= Copy(AText, I, J - I);
+    var Rep: string:= Tok;
+    var Qualified: Boolean:= (I > 1) and (AText[I - 1] = '.');
+    if not Qualified then
+      for var K: Integer:= 0 to High(ANames) do
+        if SameText(Tok, ANames[K]) then
+        begin
+          if (K <= High(AValues)) and (AValues[K] <> '') then
+          begin
+            Rep := AValues[K];
+            AHit:= True;
+          end
+          else AUnbound:= True;
+          Break;
+        end;
+    Sb.Append(Rep);
+    I:= J;
+  end;
+  Result:= Sb.ToString;
+  finally
+    Sb.Free;
+  end;
+end;
+
+{ 1.69 E-RENAME-RESIDUE: MemberTypeText for a generic result -- the text up to the first depth-0 space or ';'
+  (`TEnumerator<TPair<K, V>>` whole; MemberTypeText cuts it at the space after the comma). }
+function GenericResultText(const AMember: TSymbol): string;
+begin
+  Result:= '';
+  var S: string:= Trim(AMember.Signature);
+  if (AMember.Kind <> skField) and (S <> '') and CharInSet(S[1], ['(', '[']) then
+  begin
+    var Depth: Integer:= 0;
+    var Close: Integer:= 0;
+    for var K: Integer:= 1 to Length(S) do
+    begin
+      if CharInSet(S[K], ['(', '[']) then Inc(Depth)
+      else if CharInSet(S[K], [')', ']']) then Dec(Depth);
+      if (Depth = 0) and (Close = 0) then Close:= K;
+    end;
+    if Close = 0 then Exit;
+    S:= TrimLeft(Copy(S, Close + 1, MaxInt));
+  end;
+  if AMember.Kind <> skField then
+    if (S <> '') and (S[1] = ':') then S:= Trim(Copy(S, 2, MaxInt))
+    else if AMember.Kind <> skProperty then Exit;
+  var Depth: Integer:= 0;
+  for var K: Integer:= 1 to Length(S) do
+  begin
+    if S[K] = '<' then Inc(Depth)
+    else if S[K] = '>' then Dec(Depth)
+    else if (Depth = 0) and CharInSet(S[K], [' ', ';']) then Exit(Copy(S, 1, K - 1));
+  end;
+  Result:= S;
+end;
+
+function SelectGenericResult(const ACands: TArray<TSymbol>; const AOwnerParams, AOwnerArgs, AExplicit: TArray<string>;
+  AIsCall: Boolean; const AArgTypes: TArray<string>; out AIndexed: Boolean): string;
+
+  { The call's arguments against one candidate's parameters: a parameter typed by a method parameter binds it
+    from a NAMED argument type (a literal's exact type is not known here; a second, different binding excludes);
+    any other parameter excludes the candidate when ArgExcludes. False = the candidate does not fit. }
+  function BindArgs(const AParams: TArray<TSigParam>; const AMParams: TArray<string>; var AMValues: TArray<string>): Boolean;
+  begin
+    Result:= True;
+    for var I: Integer:= 0 to Length(AArgTypes) - 1 do
+    begin
+      if not AIsCall or (I > High(AParams)) then Break;
+      var PT: string:= Trim(AParams[I].TypeText);
+      var MIx: Integer:= -1;
+      for var K: Integer:= 0 to High(AMParams) do
+        if SameText(PT, AMParams[K]) and (K <= High(AMValues)) then MIx:= K;
+      var H, U: Boolean;
+      if MIx < 0 then Result:= Result and not ArgExcludes(AArgTypes[I], SubstituteParams(PT, AOwnerParams, AOwnerArgs, H, U))
+      else if TypeFamily(AArgTypes[I]) = 'o' then
+        if AMValues[MIx] = '' then AMValues[MIx]:= AArgTypes[I]
+        else Result:= Result and SameText(AMValues[MIx], AArgTypes[I]);
+    end;
+  end;
+
+begin
+  Result  := '';
+  AIndexed:= False;
+  if Length(AOwnerParams) <> Length(AOwnerArgs) then Exit;
+  var N     : Integer:= if AIsCall then Length(AArgTypes) else 0;
+  var Answer: string := '';
+  var Seen  : Boolean:= False;
+  var AnyHit: Boolean:= False;
+  var AnsIdx: Boolean:= False;
+  for var S: TSymbol in ACands do
+  begin
+    var IsRoutine: Boolean:= S.Kind in [skMethod, skFunction];
+    var MParams: TArray<string>:= if IsRoutine then GenericParamNames(S.GenericParams) else nil;
+    if ((AExplicit <> nil) and (Length(MParams) <> Length(AExplicit))) or (AIsCall and not IsRoutine) then Continue;
+    var Params: TArray<TSigParam>:= nil;
+    if IsRoutine then
+    begin
+      var Ok: Boolean;
+      Params:= SignatureParams(S.Signature, Ok);
+      if not Ok then Exit;
+      var Min: Integer:= 0;
+      for var P: TSigParam in Params do
+        if not P.HasDefault then Inc(Min);
+      if (N < Min) or (N > Length(Params)) then Continue;
+    end;
+    var MValues: TArray<string>;
+    SetLength(MValues, Length(MParams));
+    if AExplicit <> nil then MValues:= Copy(AExplicit);
+    if not BindArgs(Params, MParams, MValues) then Continue;
+    var R: string:= GenericResultText(S);
+    if R = '' then Exit; { a procedure, or an unreadable type, fits: undecidable }
+    var Hit, Unbound: Boolean;
+    R:= SubstituteParams(R, MParams + AOwnerParams, MValues + AOwnerArgs, Hit, Unbound);
+    if Unbound then Exit;
+    if Seen and not SameText(Answer, R) then Exit;
+    Answer:= R;
+    Seen  := True;
+    AnyHit:= AnyHit or Hit;
+    AnsIdx:= (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE);
+  end;
+  if Seen and AnyHit then
+  begin
+    Result  := Answer;
+    AIndexed:= AnsIdx;
+  end;
+end;
+
+{ 1.69 E-RENAME-RESIDUE: the declared result text of the one candidate SelectGenericResult would take -- here
+  every candidate's template; True when every library type NAME the templates write (not a generic parameter,
+  not a built-in) is the same declaration from the site's uses as from the declaring unit's, so the substituted
+  text read at the site means what the library meant. TArray is the compiler's. }
+function TLibraryOracle.TemplateNamesVisible(const ACands: TArray<TSymbol>; const AParams, ASiteUses,
+  ADeclUses: TArray<string>): Boolean;
+var
+  A, B : TLibCand;
+  Why  : string  ;
+begin
+  Result:= True;
+  for var S: TSymbol in ACands do
+  begin
+    var T: string:= GenericResultText(S);
+    var Names: TArray<string>:= AParams + GenericParamNames(S.GenericParams);
+    var I: Integer:= 1;
+    while I <= Length(T) do
+    begin
+      if not CharInSet(T[I], ['A'..'Z', 'a'..'z', '_']) then
+      begin
+        Inc(I);
+        Continue;
+      end;
+      var J: Integer:= I;
+      while (J <= Length(T)) and CharInSet(T[J], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(J);
+      var Tok: string:= Copy(T, I, J - I);
+      var Text: string:= Tok;
+      if (J <= Length(T)) and (T[J] = '<') then
+      begin
+        var Depth: Integer:= 0;
+        var K: Integer:= J;
+        while K <= Length(T) do
+        begin
+          if T[K] = '<' then Inc(Depth)
+          else if T[K] = '>' then
+          begin
+            Dec(Depth);
+            if Depth = 0 then Break;
+          end;
+          Inc(K);
+        end;
+        Text:= Copy(T, I, K - I + 1);
+      end;
+      I:= J;
+      var IsParam: Boolean:= False;
+      for var P: string in Names do
+        IsParam:= IsParam or SameText(Tok, P);
+      if IsParam or (TypeFamily(Tok) <> 'o') or SameText(Tok, 'TArray') or SameText(Tok, 'array')
+         or SameText(Tok, 'of') then Continue;
+      var Decl: TArray<string>:= FDeclUses;
+      FDeclUses:= nil;
+      try
+        if not PickType(Text, ASiteUses, A, Why) or not PickType(Text, ADeclUses, B, Why)
+           or not SameText(A.QName, B.QName) then Exit(False);
+      finally
+        FDeclUses:= Decl;
+      end;
+    end;
+  end;
+end;
+
+function TLibraryOracle.GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@dfcd -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them
+  AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
 const
   MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
 var
@@ -2987,12 +3351,14 @@ begin
   AIndexed:= False;
   var Text: string:= Trim(ATypeText);
   var Lt  : Integer:= Pos('<', Text);
-  if (Length(FStores) = 0) or (Lt <= 1) or not Text.EndsWith('>') or not IsIdent(Trim(Copy(Text, 1, Lt - 1))) then Exit;
-  var Args: TArray<string>:= SplitTopLevel(Copy(Text, Lt + 1, Length(Text) - Lt - 1));
+  var Head: string:= if Lt > 0 then Trim(Copy(Text, 1, Lt - 1)) else Text;
+  if (Length(FStores) = 0) or not IsIdent(Head) or ((Lt > 0) and not Text.EndsWith('>')) then Exit;
+  var Args: TArray<string>:= if Lt > 0 then SplitTopLevel(Copy(Text, Lt + 1, Length(Text) - Lt - 1)) else nil;
+  var SiteUses: TArray<string>:= AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'];
   var Decl: TArray<string>:= FDeclUses; { PickType consumes DeclUses: it belongs to the receiver's pick }
   FDeclUses:= nil;
   try
-    if not PickType(Text, AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'], C, Why) then Exit;
+    if not PickType(Text, SiteUses, C, Why) then Exit;
   finally
     FDeclUses:= Decl;
   end;
@@ -3002,34 +3368,24 @@ begin
   for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
   begin
     var Params: TArray<string>:= GenericParamNames(FStores[Store].GetSymbolById(Id).GenericParams);
-    if (Length(Params) = 0) or (Length(Params) <> Length(Args)) then Exit;
-    { the member this type declares itself: every row of the name (overloads) must agree on the type }
-    var Found  : Boolean:= False;
-    var MemText: string := '';
-    var Indexed: Boolean:= False;
+    if Length(Params) <> Length(Args) then Exit;
+    { the members of the name this type declares itself (overloads), or its default indexed property }
+    var Cands: TArray<TSymbol>:= [];
     for var S: TSymbol in Kids(Store, Id) do
+      if (if AMember = '' then (S.Kind = skProperty)
+            and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE)
+            and HasDirectiveWord(S.Directives, PROPERTY_DEFAULT_DIRECTIVE)
+          else SameText(S.Name, AMember) and (S.Kind <> skParam)) then
+      begin
+        if S.Kind not in [skProperty, skField, skFunction, skMethod] then Exit;
+        Cands:= Cands + [S];
+      end;
+    if Length(Cands) > 0 then
     begin
-      var Hit: Boolean:= if AMember = '' then (S.Kind = skProperty)
-                           and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE)
-                           and HasDirectiveWord(S.Directives, PROPERTY_DEFAULT_DIRECTIVE)
-                         else SameText(S.Name, AMember) and (S.Kind <> skParam);
-      if not Hit then Continue;
-      if S.Kind not in [skProperty, skField, skFunction, skMethod] then Exit;
-      var T: string:= MemberTypeText(S);
-      if Found and not SameText(T, MemText) then Exit;
-      Found  := True;
-      MemText:= T;
-      Indexed:= (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE);
-    end;
-    if Found then
-    begin
-      for var I: Integer:= 0 to High(Params) do
-        if SameText(MemText, Params[I]) then
-        begin
-          AIndexed:= Indexed;
-          Exit(Args[I]);
-        end;
-      Exit; { a concrete or wrapped type: not this path's to answer }
+      Result:= SelectGenericResult(Cands, Params, Args, AExplicit, AIsCall, AArgTypes, AIndexed);
+      if (Result <> '') and not TemplateNamesVisible(Cands, Params, SiteUses,
+           LibraryUses(Store, Cands[0].FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit']) then Result:= '';
+      Exit;
     end;
     { none here: climb to the class parent, each edge argument one of this type's parameters }
     var Ancs: TArray<TTypeAncestor>:= Ancestors(Store, Id);

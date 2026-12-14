@@ -10,6 +10,7 @@ interface
 implementation
 
 uses
+  DLT.V169erename.Generic2,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V169erename.Rows;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
