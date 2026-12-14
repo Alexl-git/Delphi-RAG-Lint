@@ -7,7 +7,8 @@ program DLBattery;
                        [--categories a,b] [--pwsh <path>]
          DLBattery.exe --harvest-labels [--repo <dir>] [--log-dir <dir>]... [--out <dir>]
          DLBattery.exe --match-parity <area> [--repo <dir>] [--labels <dir>] [--out <dir>]
-  Exit: 0 green, 1 a FAIL / TIMEOUT / TEMP growth, 2 nothing selected / bad arguments / refused.
+  Exit: 0 green, 1 a FAIL / TIMEOUT / TEMP growth, 2 nothing selected / bad arguments / refused,
+        3 --harvest-labels without usable seed logs (no --log-dir, a missing folder, or no *.ps1.log in them; nothing written).
   Design: lane folder DESIGN.txt; build: build_dlbattery.bat. }
 
 {$APPTYPE CONSOLE}
