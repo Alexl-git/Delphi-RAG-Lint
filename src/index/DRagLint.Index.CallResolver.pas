@@ -10604,7 +10604,7 @@ end;
 // cast, selector chain, unit-qualified type, local/field/Result, function result, ordinary name, ...) answers
 // and leaves; the body is the old TypeReceiver unchanged, renamed so TypeReceiver can apply the implicit
 // dereference once. One exit would thread a found flag through a dozen rungs whose order IS the contract.
-function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@fb32, cyclomatic-complexity@eec6, method-too-long@c0e2, cognitive-complexity@5ac6 -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind)
+function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@fb32, cyclomatic-complexity@b811, method-too-long@4439, cognitive-complexity@f761 -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung)
   out AText: TRcvTypeText): Int64;
 var
   Encl    : TSymbol;
@@ -10680,7 +10680,18 @@ begin
   Result:= TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled);
   if WithHandled or (AReceiverExpr = '') or SameText(AReceiverExpr, 'Self') then
   begin
-    if not WithHandled then Result:= Encl.ParentId;
+    if not WithHandled then
+    begin
+      Result:= Encl.ParentId;
+      { 1.69 L-OPAQUE-REST (b): in a NESTED routine the parent is the enclosing routine, not a class; bare M and
+        Self.M there mean the OUTERMOST method's class (Delphi: Self is the outer method's). A nested routine of a
+        plain routine has no class on the chain and keeps the old answer. }
+      if (Result > 0) and (SymbolById(Result).Kind in METHOD_KINDS) then
+      begin
+        EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
+        if ClassId > 0 then Result:= ClassId;
+      end;
+    end;
     Exit;
   end;
 
@@ -12866,13 +12877,35 @@ begin
   end;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@230f, cyclomatic-complexity@9572 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@b1a2 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form)
 var
   Lines: TStringList;
   IsFor: Boolean    ;
   Init : TInlineInit;
   FromFile : Int64  ;
   FromScope: Int64  ;
+
+  { True when AText, a declared result read at FromFile / FromScope, may type the var: it names the same type at
+    the var and that type is a PROJECT type or a collection (FACTS-REF-3 gate, shared by the call forms). }
+  function ProjectResultTypes(const AText: string): Boolean;
+  begin
+    Result:= (AText <> '') and TypeTextSameAt(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
+             and ((ResolveTypeNameToSymbol(AText, ADecl.FileId) > 0)
+                  or (CollectionElementOfText(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> ''));
+  end;
+
+  { 1.69 L-OPAQUE-REST (a1): `for var G in FooList do` -- with no value of the name in scope, AName is a PARENLESS
+    project function / method; its declared result's element types the var, as `FooList()` does. '' otherwise. }
+  function ParenlessElementText(const ASite: TReference; const AName: string): string;
+  var
+    ColDecl: TSymbol;
+  begin
+    Result:= '';
+    ValueDeclaredText(ASite, AName, False, ColDecl);
+    var ColText: string:= if ColDecl.Id = 0 then InitBareResultText(ASite, AName, FromFile, FromScope) else '';
+    if ColText <> '' then Result:= CollectionElementOfText(ColText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId);
+  end;
+
 begin
   var PfMark: Int64:= ProfBegin(cpsDecideInlineInitType); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
@@ -12887,7 +12920,10 @@ begin
   begin
     var Collection: string;
     if ParseForInIdent(Lines, ADecl, Collection, Site.StartLine, Site.StartCol) then
-      Result:= ValueElementTypeText(Site, Collection, True)
+    begin
+      Result:= ValueElementTypeText(Site, Collection, True);
+      if Result = '' then Result:= ParenlessElementText(Site, Collection);
+    end
     else if ParseInlineInit(Lines, ADecl, Init, True) then
     begin
       Site.StartLine:= Init.Line;
@@ -12935,6 +12971,11 @@ begin
       if (ValDecl.Id > 0) and (ValDecl.Id <> ADecl.Id) and (ValText <> '')
          and TypeTextSameAt(ValText, ValDecl.FileId, ValDecl.ParentId, ADecl.FileId, ADecl.ParentId) then
         Exit(ValText);
+      { 1.69 L-OPAQUE-REST (a1): `var F := MakeFoo;` -- no value of the name, so a PARENLESS project function /
+        method call; its declared result types the var under the same gate as `MakeFoo()` below (a project
+        type or a collection, named the same at the var). A library result by name stays declined (t5as4 N3). }
+      var BareText: string:= if ValDecl.Id = 0 then InitBareResultText(Site, Lone, FromFile, FromScope) else '';
+      if ProjectResultTypes(BareText) then Exit(BareText);
       Result:= LibraryFunctionResultText(Site, Lone);
     end;
     Exit;
@@ -12961,10 +13002,7 @@ begin
     { 1.69 EXT169-RES-A (FACTS-REF-3): a declared result naming a PROJECT type, not only a collection (RECV2's
       slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
       A library result by name (`F(..): TObject`) stays declined: no member of it is decidable here. }
-    if (Text <> '') and TypeTextSameAt(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
-       and ((ResolveTypeNameToSymbol(Text, ADecl.FileId) > 0)
-            or (CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '')) then
-      Result:= Text;
+    if ProjectResultTypes(Text) then Result:= Text;
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
     bare initializer: a library function's declared result, by name. }

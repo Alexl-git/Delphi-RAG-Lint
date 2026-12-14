@@ -24289,12 +24289,15 @@ procedure TSQLiteSymbolStore.ResolveParenlessCallRefs(AResolver: TCallResolver;
   const AScopeWhere, AStaleWhere: string; out ACandidates, ABound, AAddress: Int64);
 const
   { The candidates: a `read` spelled like any function or method in the index,
-    with no `call` ref at the identical position. The resolver narrows it. }
+    with no `call` ref OF THE SAME NAME at the identical position. The resolver narrows it.
+    1.69 L-OPAQUE-REST (X8): the name is load-bearing -- the implied for-in members
+    (GetEnumerator / MoveNext, spanned on the iterable) share the position of `FooList`
+    in `for G in FooList do` and hid the parenless function read from this pass. }
   PARENLESS_UNIVERSE = 'refs.kind = ''read'' AND refs.name_text COLLATE NOCASE IN ' +
                        '(SELECT name FROM symbols WHERE kind IN (''function'', ''method'', ''procedure'')) ' +
                        'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.file_id = refs.file_id ' +
                        'AND c.start_line = refs.start_line AND c.start_col = refs.start_col ' +
-                       'AND c.kind = ''call'')';
+                       'AND c.kind = ''call'' AND c.name_text = refs.name_text COLLATE NOCASE)';
   { What this stream wrote on an earlier pass: a `read` bound to a routine. No
     other writer binds a `read` to one -- the enum stream binds enum values.
     1.42: `procedure` joined both sets -- a free procedure named as a VALUE
