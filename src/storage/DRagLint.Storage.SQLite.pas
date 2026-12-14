@@ -7320,9 +7320,9 @@ const
                            ''' OR (dst_kind = ''' + DF_DST_WRITE + ''' AND dst_receiver = ''''))' +
                            ' AND dst_name = :n COLLATE NOCASE AND owner_id IN (';
   SQL_FIELD_WRITERS_TAIL = ') ORDER BY file_id, dst_line, dst_col';
-  SQL_PUT_DATA_FLOWS = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + ') VALUES (:fid, :sid, :own, :dk, ' +  // dl:ok sql-injection-concat@11f0 -- REVIEWED 2026-10-27: DATA_FLOWS_COLS is a compile-time const column list, no runtime value; every value is a bound :param
+  SQL_PUT_DATA_FLOWS = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + ') VALUES (:fid, :sid, :own, :dk, ' +
                        ':dl, :dc, :di, :dn, :dr, :sk, :si, :sl, :sc, :sn, :vl, :cd)';
-  SQL_PUT_DATA_FLOWS_VAL = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + DATA_FLOWS_VAL_COL + ') VALUES (:fid, :sid, :own, :dk, ' +  // dl:ok sql-injection-concat@eeed -- REVIEWED 2026-11-26 EXT-S: compile-time constants only (column lists), every value is a bound :param
+  SQL_PUT_DATA_FLOWS_VAL = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + DATA_FLOWS_VAL_COL + ') VALUES (:fid, :sid, :own, :dk, ' +
                        ':dl, :dc, :di, :dn, :dr, :sk, :si, :sl, :sc, :sn, :vl, :cd, :vc)';
 
 type
@@ -9282,7 +9282,7 @@ begin
   try
     Q.Connection:= FConn;
     { Driven from inc_variants: only an include parsed in two or more contexts has tagged rows. }
-    Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +  // dl:ok sql-injection-concat@98a1 -- v167 LOOPZERO-DL: ATable is one of the store's own table names passed as a constant by its callers, never user input; SQLite cannot bind an identifier
+    Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +
                  ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, v.host_file_id';
     Q.Open;
     while not Q.Eof do
@@ -13405,7 +13405,7 @@ var
   T: string;
 begin
   for T in TABLES do
-    if TableExists(T) then FConn.ExecSQL('DELETE FROM ' + T + OF_FILE, [AFileId]);  // dl:ok sql-injection-concat@e46c -- REVIEWED 2026-11-22 GH18: T is a constant table name from TABLES
+    if TableExists(T) then FConn.ExecSQL('DELETE FROM ' + T + OF_FILE, [AFileId]);
 end;
 
 { Load AIds into temp.dl_symid_ids -- the id set the reach queries and the

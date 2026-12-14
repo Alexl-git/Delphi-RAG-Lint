@@ -1,0 +1,31 @@
+{
+  "id": "mcp-shortest-path",
+  "title": "MCP shortest_path",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.69.0-alpha",
+  "summary": "MCP tool: the fewest-hop call path from one routine to another",
+  "intro": "Ask an MCP client for shortest_path to see how control gets from one routine to another: the fewest resolved call edges from the source to the target, source first. It is the same walk and the same answer as drag-lint call-path --json.",
+  "wikiPage": "MCP-Shortest-Path",
+  "surfaces": [
+    {
+      "type": "mcp",
+      "tool": "shortest_path"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How does control get from this routine to that one?",
+      "command": "drag-lint serve --db <index>  (then tools/call shortest_path {\"from\":\"Unit.RunA\",\"to\":\"Unit.RunC\"})"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-13",
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
+  }
+}

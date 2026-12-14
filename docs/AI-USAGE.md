@@ -1470,7 +1470,7 @@ of the CLI -- exactly **20 tools**:
 > plus every library section of the platform; other projects' indexes in the
 > manifest are not served, and stderr says how many. The served list is printed
 > on stderr. The first database answers the call-graph tools (`find_callers`,
-> `get_impact`, `get_neighbors`, `get_implementors`, `get_wiring`) and the doc
+> `get_impact`, `get_neighbors`, `shortest_path`, `get_implementors`, `get_wiring`) and the doc
 > listings; `find_symbol` searches every database (first database's symbols
 > first); `get_symbol_doc`, `get_surface`, `get_slice` and `get_context_bundle`
 > answer from the first database that declares the qname; `rename_symbol`'s
@@ -1487,6 +1487,7 @@ of the CLI -- exactly **20 tools**:
 | `get_symbol_doc` | doc comment for a symbol; `project_notes` + `conditional_divergence` when the loaded indexes compile its unit differently |
 | `get_impact` | transitive caller impact |
 | `get_neighbors` | call-graph neighbourhood within 1..3 hops (callers + callees), <= 200 rows, omitted count stated |
+| `shortest_path` | fewest-hop call path from `from` to `to` (same walk and answer as `call-path --json`); `found` false = no path within `max_depth` |
 | `get_exception_facts` | raise / re-raise / handler sites with their exception type, by routine (`target`) or type (`name`); same JSON as `exception-facts --json` |
 | `get_implementors` | Interface report (`implementors/1`): implementing classes, answering methods per class, member call/use sites |
 | `get_wiring` | Spring4D DI edges (impl class + lifetime + resolve-sites) and DFM event handlers, by interface or form name |

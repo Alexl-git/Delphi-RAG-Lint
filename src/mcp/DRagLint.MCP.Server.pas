@@ -611,6 +611,7 @@ uses
   , DRagLint.Query.Callers   { Gitea #31: the CLI's resolved callers and name filters }
   , DRagLint.Index.Freshness { Gitea #34: the freshness note of the store a tool reads }
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
+  , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
   ;
 
 /// <summary>The find_usages answer (1.52 FUSCOPE): the usages of a name or of the
@@ -782,6 +783,43 @@ begin
   finally
     Rows.Free;
     Seen.Free;
+  end;
+end; // function
+
+/// <summary>The shortest_path answer (1.69 GRAPHIFY-5): the fewest-hop call path from AFrom to ATo as JSON,
+/// the same walk as `drag-lint call-path` (DRagLint.Query.CallPath.FindShortestCallPath).</summary>
+/// <param name="AStore">The store to read; must not be nil.</param>
+/// <param name="AFrom">Source routine, a bare or a qualified name.</param>
+/// <param name="ATo">Target routine, a bare or a qualified name.</param>
+/// <param name="AMaxDepth">Hop cap, already clamped to 1..CALL_PATH_DEFAULT_DEPTH.</param>
+/// <param name="ACallsOnly">True drops address-of edges (call-path --calls-only).</param>
+/// <returns>{"from":..,"to":..,"found":B,"hops":N,"path":[qname,..]}; found false = an empty path and hops -1
+/// (no path within the cap is an answer, not an error).</returns>
+/// <exception cref="Exception">Raised when AFrom or ATo names no symbol; HandleToolsCall answers it as isError.</exception>
+/// <remarks>Read-only.</remarks>
+function ShortestPathText(const AStore: ISymbolStore; const AFrom, ATo: string; AMaxDepth: Integer;
+  ACallsOnly: Boolean): string;
+begin
+  var FromIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, AFrom);
+  if Length(FromIds) = 0 then
+    raise Exception.CreateFmt('shortest_path: symbol not found: %s', [AFrom]);  // dl:ok raise-bare-exception@1e82 -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
+  var ToIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, ATo);
+  if Length(ToIds) = 0 then
+    raise Exception.CreateFmt('shortest_path: symbol not found: %s', [ATo]);  // dl:ok raise-bare-exception@cfd9 -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
+  var Path: TArray<Int64>:= FindShortestCallPath(AStore, FromIds, ToIds, AMaxDepth, ACallsOnly);
+  var Obj: TJSONObject:= TJSONObject.Create;
+  try
+    var Arr: TJSONArray:= TJSONArray.Create;
+    Obj.AddPair('from', AFrom);
+    Obj.AddPair('to', ATo);
+    Obj.AddPair('found', TJSONBool.Create(Length(Path) > 0));
+    Obj.AddPair('hops', TJSONNumber.Create(Length(Path) - 1));
+    Obj.AddPair('path', Arr);
+    for var Id: Int64 in Path do
+      Arr.Add(AStore.GetSymbolById(Id).QualifiedName);
+    Result:= Obj.ToJSON;
+  finally
+    Obj.Free;
   end;
 end; // function
 
@@ -1016,6 +1054,17 @@ begin
       '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"hops":{"type":"integer","description":"Hop radius 1..3 (optional, default 1)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["qname"]}'));
+
+  { 1.69 GRAPHIFY-5: the fewest-hop call path, the same walk as the CLI `call-path`. }
+  Tools.AddElement(ToolDescriptor(
+      'shortest_path', 'The shortest call path from one routine to another: the fewest hops over resolved call '
+        + 'edges (and interface -> implementing method), source first. found false with an empty path when none '
+        + 'exists within max_depth; an unknown name is an error. Same answer as drag-lint call-path --json.',
+      '{"type":"object","properties":{' + '"from":{"type":"string","description":"Source routine, bare or qualified name"},'
+        + '"to":{"type":"string","description":"Target routine, bare or qualified name"},'
+        + '"max_depth":{"type":"integer","description":"Hop cap 1..20 (optional, default 20)"},'
+        + '"calls_only":{"type":"boolean","description":"Walk call edges only, not address-of edges (optional, default false)"},'
+        + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["from","to"]}'));
 
   { D1 (wave 148): the raise / handle facts, the same reader and JSON as `exception-facts --json. }
   Tools.AddElement(ToolDescriptor(
@@ -1840,6 +1889,29 @@ begin
       var NbHops:= 1;
       if Args.GetValue('hops') <> nil then NbHops:= StrToIntDef(Args.GetValue('hops').Value, 1);
       ResultText:= NeighborsText(NbStore, NbQName, Min(Max(NbHops, 1), NEIGHBOR_MAX_HOPS));
+    end // if
+    else if ToolName = 'shortest_path' then
+    begin
+      var SpStore:= ResolveStore(Args);
+      if SpStore = nil then
+      begin
+        SendError(AId, JSONRPC_SERVER_ERROR, NoStoreMessage);
+        Exit;
+      end;
+      var SpFrom: string:= '';
+      var SpTo  : string:= '';
+      if Args.GetValue('from') <> nil then SpFrom:= Args.GetValue('from').Value;
+      if Args.GetValue('to') <> nil then SpTo:= Args.GetValue('to').Value;
+      if (SpFrom = '') or (SpTo = '') then
+      begin
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'shortest_path requires from and to');
+        Exit;
+      end;
+      var SpDepth:= CALL_PATH_DEFAULT_DEPTH;
+      if Args.GetValue('max_depth') <> nil then
+        SpDepth:= StrToIntDef(Args.GetValue('max_depth').Value, CALL_PATH_DEFAULT_DEPTH);
+      var SpCallsOnly:= (Args.GetValue('calls_only') <> nil) and SameText(Args.GetValue('calls_only').Value, 'true');
+      ResultText:= ShortestPathText(SpStore, SpFrom, SpTo, Min(Max(SpDepth, 1), CALL_PATH_DEFAULT_DEPTH), SpCallsOnly);
     end // if
     else if ToolName = 'get_exception_facts' then
     begin
