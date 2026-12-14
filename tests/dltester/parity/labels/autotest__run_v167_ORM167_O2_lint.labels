@@ -1,0 +1,6 @@
+the generators wrote the units	static+runtime	1	
+L1 no finding of the rules the emitter fixes on a generated unit	static+runtime	1	
+L2 every emitted dl:ok verifies (no stale / unused marker); WIDE (130 columns) marks its long routines, its SQL constants need none	static+runtime	1	
+L3 emitted names: ReadCUSTSTATEByte / WriteCUSTSTATEByte stream CUST_STATEByte; unit uDIContainerConfig; KEYLESS key text is a plain string	static+runtime	1	
+P1 positive control: LintBad.pas fires magic-literal in the same run	static+runtime	1	
+no exception	static	1	SKIP-ARM not printed in the seed run

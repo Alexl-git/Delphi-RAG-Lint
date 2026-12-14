@@ -19,3 +19,9 @@ autotest__run_v166_SBOM_VEX	P1 setup: ReachMain now calls DeadHelper and Dead2	T
 autotest__run_v166_SBOM_VEX	P1 setup: indexed	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
 autotest__run_v166_SBOM_VEX	P1 <*> flips to in_triage, the ReachMain call site named	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
 autotest__run_v166_SBOM_VEX	P1 CVE-REACH-03 (the closed cycle) stays not_affected/code_not_reachable	TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck	exe	check-for-check
+autotest__run_v167_ORM167_O2_lint	the generators wrote the units	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
+autotest__run_v167_ORM167_O2_lint	L1 no finding of the rules the emitter fixes on a generated unit	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
+autotest__run_v167_ORM167_O2_lint	L2 every emitted dl:ok verifies (no stale / unused marker); WIDE (130 columns) marks its long routines, its SQL constants need none	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
+autotest__run_v167_ORM167_O2_lint	L3 emitted names: ReadCUSTSTATEByte / WriteCUSTSTATEByte stream CUST_STATEByte; unit uDIContainerConfig; KEYLESS key text is a plain string	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
+autotest__run_v167_ORM167_O2_lint	P1 positive control: LintBad.pas fires magic-literal in the same run	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check
+autotest__run_v167_ORM167_O2_lint	no exception	TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check	exe	check-for-check

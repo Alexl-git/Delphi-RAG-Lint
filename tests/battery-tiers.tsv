@@ -1769,7 +1769,6 @@ tests/autotest/run_v167_lint_tests_concurrent.ps1	weekly	rule slow: 42.8 s >= 20
 tests/autotest/run_v167_MANIFEST_SAFE.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_v167_MARKER_FIX.ps1	weekly	rule slow: 54.4 s >= 20 s	54.4
 tests/autotest/run_v167_noisefix_project_rules.ps1	weekly	rule slow: 57.5 s >= 20 s	57.5
-tests/autotest/run_v167_ORM167_O2_lint.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_ORM167_T11.ps1	weekly	rule slow: 22.5 s >= 20 s	22.5
 tests/autotest/run_v167_PIN_purity_address.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
