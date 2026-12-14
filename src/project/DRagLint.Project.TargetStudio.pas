@@ -27,7 +27,7 @@ type
   /// choice was made.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.SectionTargetStudio (DRagLint.CLI.pas) ?, DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas) (+4 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SectionTargetStudio (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.WriteIndexStudioSummary (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Project.TargetStudio</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

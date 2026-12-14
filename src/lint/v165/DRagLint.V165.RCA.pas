@@ -41,7 +41,7 @@ const
 /// <returns>Text of the same length where an offset is an offset in AText.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V165.RCA.TRcaRun.Run (DRagLint.V165.RCA.pas), DRagLint.V165.RCC.TRccRun.Run (DRagLint.V165.RCC.pas), DRagLint.V165.RCD.TRcdRun.CheckFor (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunLoopIndex (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunSetFocus (DRagLint.V165.RCD.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.V165.RCA.TRcaRun.Run (DRagLint.V165.RCA.pas), DRagLint.V165.RCC.TRccRun.Run (DRagLint.V165.RCC.pas), DRagLint.V165.RCD.TRcdRun.CheckFor (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunLoopIndex (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunSetFocus (DRagLint.V165.RCD.pas) (+8 more)</para>
 /// <para>Calls: DRagLint.V165.RCA.MaskCode.Blank, Min</para>
 /// <para>Returns: AText</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 55 lines (full implementation)</para>

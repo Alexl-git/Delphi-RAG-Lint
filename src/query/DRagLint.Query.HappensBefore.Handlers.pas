@@ -119,7 +119,7 @@ type
       /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
       /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
       /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Destroy"/>
-      /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf"/>
+      /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TProgramFacts = record
@@ -143,7 +143,7 @@ type
     /// ReadProgram(pProgramBlockId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.RunSiteOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.RunSiteOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
     /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ReadProgram</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ReadProgram"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
@@ -158,8 +158,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Query.HappensBefore.Handlers.CollectLeaves, DRagLint.Query.HappensBefore.Handlers.FindMainBlock, DRagLint.Query.HappensBefore.Handlers.LastSegment, DRagLint.Query.HappensBefore.Handlers.NodeText, DRagLint.Query.HappensBefore.Handlers.Squeezed, FileExists (+6 more)</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 46 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Query.HappensBefore.Handlers.CollectLeaves, DRagLint.Query.HappensBefore.Handlers.FindMainBlock, DRagLint.Query.HappensBefore.Handlers.LastSegment, DRagLint.Query.HappensBefore.Handlers.NodeText, DRagLint.Query.HappensBefore.Handlers.Squeezed, DRagLint.Query.HappensBefore.Pump.HbPumpText (+11 more)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 65 lines (full implementation)</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
@@ -183,7 +183,7 @@ type
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Destroy"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SourceLine(const pPath: string; pLine: Integer): string;
@@ -218,12 +218,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, IntToStr</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.CallsOnlySql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, IntToStr</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CodeRefCount(pRoutineId: Int64; const pMethod: string): Integer;
@@ -237,8 +237,8 @@ type
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Destroy"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pIndex: TChartsIndex);
@@ -249,8 +249,8 @@ type
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;

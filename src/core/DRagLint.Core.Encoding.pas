@@ -34,7 +34,7 @@ uses
 /// (ASCII is valid UTF-8, so this returns the input unchanged). Pure function;
 /// thread-safe (no shared state; the CP1252 encoding it allocates is freed).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas), DRagLint.CLI.ApplyLineMarkers.LineIsPreprocessorInactive (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.LinesOf (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) (+36 more)</para>
+/// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas), DRagLint.CLI.ApplyLineMarkers.LineIsPreprocessorInactive (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.LinesOf (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) (+41 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.IsValidUtf8, Move</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 54 lines (full implementation)</para>
 /// <para>Pure</para>
@@ -52,7 +52,7 @@ function EnsureUtf8Bytes(const ABytes: TBytes): TBytes;
 /// writer (TTextFileFormat.Decode) tells a BOM-less UTF-8 file from an ANSI
 /// one by the SAME rule the indexer uses in EnsureUtf8Bytes.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Encoding.EnsureUtf8Bytes (DRagLint.Core.Encoding.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
+/// <para>Called from: DRagLint.Core.Encoding.EnsureUtf8Bytes (DRagLint.Core.Encoding.pas), DRagLint.Preprocess.IncludeBytesUtf8 (DRagLint.Preprocess.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
 /// <para>Calls: Cardinal, InRange</para>
 /// <para>Returns: True; False</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 64 lines (full implementation)</para>
@@ -73,7 +73,7 @@ function IsValidUtf8(const ABytes: TBytes): Boolean;
 /// literals, data_flows, with scopes) is a CHARACTER column -- the column a reader of the source line
 /// counts. Pure; thread-safe. Pinned by tests\autotest\run_extgaps2_extraction.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.IncludePatchSpots (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Doc.Facts.CatchSpansOf.AddTry (DRagLint.Doc.Facts.pas), DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.DataFlowFacts.TCollector.AssignSlot (DRagLint.Index.DataFlowFacts.pas) (+38 more)</para>
+/// <para>Called from: DRagLint.Core.Indexer.IncludePatchSpots (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Doc.Facts.CatchSpansOf.AddTry (DRagLint.Doc.Facts.pas), DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts.AddOperand (DRagLint.Doc.SymbolFacts.pas), DRagLint.Index.AliasFacts.TAliasWalk.ColOf (DRagLint.Index.AliasFacts.pas) (+41 more)</para>
 /// <para>Calls: Cardinal, Integer</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -124,7 +124,7 @@ function ReadSourceFileLines(const APath: string): TArray<string>;
 /// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 follow-up (1.52): replaces TFile.ReadAllText(APath, TEncoding.ANSI) in the
 /// read-only source readers. Thread-safe. The decoder it shares with ReadSourceFileLines is pinned by tests\autotest\run_v152_GH16.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) (+12 more)</para>
+/// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) (+13 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes</para>
 /// <para>Returns: TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)))</para>
 /// <para>Touches: file system</para>

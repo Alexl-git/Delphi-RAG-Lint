@@ -1174,14 +1174,14 @@ type
     /// Port of Get-AlsoRoutes (Trace.Walk.ps1:1979) with Test-TableSpecificSender.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkAlso (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Walk.TableSpecificSender, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts, Format</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.CallsOnlySql, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Walk.TableSpecificSender, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts, Format</para>
     /// <para>Returns: TObjectList&lt;TTraceItem&gt;.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Text.ShortName"/>
     /// <seealso cref="DRagLint.Charts.Text.UnitNameOf"/>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.NewTraceStep"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceAnchorText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AlsoRoutes(const pSenders: TArray<TTraceItem>; const pSkipIds: TArray<Integer>; pCtx: TTraceContext): TObjectList<TTraceItem>;

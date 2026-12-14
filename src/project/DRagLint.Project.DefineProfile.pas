@@ -37,8 +37,9 @@ type
   /// <summary>One project's active build as the resolver saw it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas) (+13 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.ContextFile, DRagLint.Project.DefineProfile</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Project.CondSelect.pas) ?, [drag-lint]declaration (DRagLint.Project.DefineProfile.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IndexCfgLimb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IndexDefinesText (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IndexProfileDigest (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProgramConsoleProbe (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SectionIndexBuild (DRagLint.CLI.pas) ?,
+  /// [drag-lint]DRagLint.CLI.WriteIndexDefinesLine (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Project.CondSelect.CompareCandidate (DRagLint.Project.CondSelect.pas) ?, [drag-lint]DRagLint.Project.CondSelect.SelectCopies (DRagLint.Project.CondSelect.pas) ?, [drag-lint]DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile (DRagLint.Project.DefineProfile.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Project.CondSelect, [drag-lint]DRagLint.Project.ContextFile, [drag-lint]DRagLint.Project.DefineProfile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TActiveBuild = record
@@ -152,7 +153,7 @@ type
   /// changes treatment. The file -> .dproj memo is dropped by Forget / Clear; a
   /// .dproj created later for an already-looked-up file is seen after Forget.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas), DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas) (+3 more)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleDidChangeWatchedFiles (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleDidClose (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.RefreshFileFromDisk (DRagLint.LSP.Server.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

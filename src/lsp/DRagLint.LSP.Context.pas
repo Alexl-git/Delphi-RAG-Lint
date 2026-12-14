@@ -299,6 +299,7 @@ type
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), declaration (DRagLint.LSP.Feature.CodeLens.pas), declaration (DRagLint.LSP.Feature.DocumentHighlight.pas), declaration (DRagLint.LSP.Feature.DocumentSymbol.pas) (+14 more)</para>
   /// <para>Used in units: DRagLint.LSP.Context, DRagLint.LSP.Feature.CallHierarchy, DRagLint.LSP.Feature.CodeLens, DRagLint.LSP.Feature.DocumentHighlight, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.ExecuteCommand, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.ImplDecl, DRagLint.LSP.Feature.InlayHint, DRagLint.LSP.Feature.Ping, DRagLint.LSP.Feature.Rename, DRagLint.LSP.Feature.SemanticTokens, DRagLint.LSP.Feature.TypeDefinition, DRagLint.LSP.Feature.TypeHierarchy, DRagLint.LSP.Server</para>
+  /// <para>Directives: abstract</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLspFeature = class abstract

@@ -10,7 +10,7 @@ type
   /// title, category and default severity, and the compliance labels.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas), declaration (DRagLint.Output.Sarif.pas), DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), DRagLint.CLI.TSarifMetaMap.Create (DRagLint.CLI.pas), DRagLint.CLI.TSarifMetaMap.Map (DRagLint.CLI.pas) (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Create (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Map (DRagLint.CLI.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Output.Sarif</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

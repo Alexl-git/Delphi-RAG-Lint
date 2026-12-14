@@ -103,7 +103,7 @@ function UcIdentCount(const ACounts: TUcIdentCounts; const AName: string): Integ
 /// By name, not by resolved symbol: a homonym anywhere in the project counts as
 /// a use. That keeps both rules on the silent side when resolution is incomplete.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V152.UNCONN.UsedInIndex (DRagLint.V152.UNCONN.pas)</para>
+/// <para>Called from: DRagLint.V152.UNCONN.Support.UcControlsReferenced (DRagLint.V152.UNCONN.Support.pas), DRagLint.V152.UNCONN.UsedInIndex (DRagLint.V152.UNCONN.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.CountCallerSitesByNames</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CountCallerSitesByNames"/>
 /// <!-- drag-lint:auto END -->

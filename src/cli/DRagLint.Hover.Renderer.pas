@@ -252,7 +252,7 @@ function BuildHoverModel(const ASym: TSymbol; const ADoc: TParsedDoc; const AUni
 /// <para>Returns: SB.ToString</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Pure</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 75 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 80 lines (full implementation)</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
 /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>

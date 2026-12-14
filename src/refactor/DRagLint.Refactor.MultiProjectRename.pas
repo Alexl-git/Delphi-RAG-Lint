@@ -83,7 +83,7 @@ type
   /// <summary>The result of probing every configured index for one file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.BlockReason (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas) ? (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.BlockReason (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanMultiProjectRename (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -134,7 +134,7 @@ type
   /// Value type. In TMultiRenamePlan.Owners it describes the owner
   /// (RefCount 0); in TTargetPlan.Owners it also counts that owner's edits.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.CLI.AddRenameJson (DRagLint.CLI.pas), DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.RenameIndexText (DRagLint.CLI.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.CLI.AddRenameJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RenameIndexText (DRagLint.CLI.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerReports (DRagLint.Refactor.MultiProjectRename.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -168,7 +168,7 @@ type
   /// <remarks>
   /// Value type; owns nothing.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas) ?, DRagLint.Refactor.MultiProjectRename.PlanGlobal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.UnplannedTarget (DRagLint.Refactor.MultiProjectRename.pas) (+6 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.CLI.AddRenameJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.GuardPlansAtWrite (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.NamingGateAlsoProjects (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanGlobal (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.UnplannedTarget (DRagLint.Refactor.MultiProjectRename.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

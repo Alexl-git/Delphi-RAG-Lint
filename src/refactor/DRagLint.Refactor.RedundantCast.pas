@@ -313,7 +313,7 @@ function RunRedundantCastFix(const pStore: ISymbolStore; const pLibraries: TArra
 /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.TNarrowPlanner.Decide (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.TCastPlanner.StampOk (DRagLint.Refactor.RedundantCast.pas)</para>
+/// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.TNarrowPlanner.FileCurrent (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.TCastPlanner.StampOk (DRagLint.Refactor.RedundantCast.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate</para>
 /// <para>Returns: pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(pPath))))</para>
 /// <para>Touches: file system</para>

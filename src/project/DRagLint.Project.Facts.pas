@@ -24,7 +24,7 @@ type
   /// place that turns it on.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.Facts.pas), DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.AddDefines (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), [drag-lint]DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.AddDefines (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Facts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

@@ -252,7 +252,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Used by: declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.AddConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.AddVars (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.FindDecl (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas) (+4 more)</para>
-    /// <para>Used in units: DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk, DRagLint.V154.SqlText</para>
+    /// <para>Used in units: DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk, DRagLint.Index.AliasFacts, DRagLint.V154.SqlText</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>

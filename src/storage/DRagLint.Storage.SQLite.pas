@@ -222,8 +222,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas) (+209 more)</para>
-  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Index, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Hierarchy, DRagLint.Charts.Q.Implementors, DRagLint.Charts.Q.MemberAccess (+77 more)</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas) (+214 more)</para>
+  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Index, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Hierarchy, DRagLint.Charts.Q.Implementors, DRagLint.Charts.Q.MemberAccess (+79 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSQLiteSymbolStore = class(TInterfacedObject, ISymbolStore)
@@ -701,6 +701,7 @@ type
       /// <param name="AShadowDecls">Out: how many unit-level const/var
       /// declarations the resolver's R3(c) shadow set holds -- see the
       /// remarks.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// Runs INSIDE ResolveCallTargets' transaction, after the call/member
       /// stream and before the commit, so an interrupted pass rolls back to the
@@ -739,15 +740,15 @@ type
       /// 22 var parented to a class are correctly excluded by the reader).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead, DRagLint.Index.CallResolver.TCallResolver.ValueUseEdge, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetUnitLevelValueDecls, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead, DRagLint.Index.CallResolver.TCallResolver.ValueUseEdge, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetUnitLevelValueDecls, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
       /// <para>Reads: FConn, FQSetRefSymbol</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out), AShadowDecls (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ValueUseEdge"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetUnitLevelValueDecls"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveEnumValueRefs(AResolver: TCallResolver;
@@ -772,6 +773,7 @@ type
       /// <param name="AAddress">Out: rows that earned an 'address' edge (1.67,
       /// GitHub #24: a certain proc-value read -- the routine's address is taken,
       /// it is not called). Counted apart from ABound for the same reason.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// Runs INSIDE ResolveCallTargets' transaction, AFTER the enum-value
       /// stream: that stream NULLs refs.symbol_id over every `read` of an
@@ -796,16 +798,16 @@ type
       /// reported as one.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertCallEdge</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 86 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertCallEdge</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 90 lines (full implementation)</para>
       /// <para>Reads: FConn, FQSetRefSymbol</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out), AAddress (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertCallEdge"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveParenlessCallRefs(AResolver: TCallResolver;
@@ -825,6 +827,7 @@ type
       /// none is stale.</param>
       /// <param name="ACandidates">Out: rows offered to the resolver.</param>
       /// <param name="ABound">Out: rows bound to a property or field.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// Runs after the enum-value and parenless streams (the last of the READ
       /// streams; only the write stream, which never touches a `read`, follows
@@ -837,15 +840,15 @@ type
       /// scoped and whole-database deletes above cover every ref in scope.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveMemberReadRefs(AResolver: TCallResolver;
@@ -955,6 +958,7 @@ type
       /// none is stale.</param>
       /// <param name="ACandidates">Out: write rows offered to the resolver.</param>
       /// <param name="ABound">Out: rows whose symbol_id was set.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// FIFTH stream. Offers every `write` ref -- a bare identifier on the left
       /// of `:=` -- to TCallResolver.ResolveWriteRef and sets refs.symbol_id to
       /// the declaration it assigns when that answer is certain.</summary>
@@ -974,15 +978,15 @@ type
       /// ref, so the NULL can never erase another stream's answer.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
       /// <para>Reads: FConn, FQSetRefSymbol</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveWriteRefs(AResolver: TCallResolver;
@@ -1001,6 +1005,7 @@ type
       /// none is stale.</param>
       /// <param name="ACandidates">Out: read rows offered to the resolver.</param>
       /// <param name="ABound">Out: rows whose symbol_id was set.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// IDENTITY ONLY, as the write stream: no call_edges, no member_accesses
       /// row. NULLs what it wrote on an earlier pass first -- a `read` bound to a
@@ -1009,15 +1014,15 @@ type
       /// AFTER the other three read streams so it only sees what they declined.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead, DRagLint.Index.CallResolver.TCallResolver.ValueUseEdge, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead, DRagLint.Index.CallResolver.TCallResolver.ValueUseEdge, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess</para>
       /// <para>Reads: FConn, FQSetRefSymbol</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ValueUseEdge"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveValueReadRefs(AResolver: TCallResolver;
@@ -1031,6 +1036,7 @@ type
       /// <param name="AResolver">The pass's resolver, maps already built. Owned by the caller.</param>
       /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
       /// <param name="AStaleWhere">The stale-file exclusion, '' when no file is stale.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// Runs after every project read stream, inside the pass's transaction. A pass with no
       /// library store open returns at once and KEEPS the targets of the last library run (1.52
@@ -1040,14 +1046,14 @@ type
       /// target never gets a call_edges row: the name on the ref is the edge.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead, DRagLint.Storage.SQLite.BeatStreamOpen</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead, DRagLint.Storage.SQLite.BeatStreamOpen</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveLibraryReadRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
@@ -1059,6 +1065,7 @@ type
       /// <param name="AResolver">The pass's resolver, maps already built. Owned by the caller.</param>
       /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
       /// <param name="AStaleWhere">The stale-file exclusion, '' when no file is stale.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// Runs after ResolveTypeUseRefs and the library-read stream, inside the pass's
       /// transaction. First clears the targets an earlier pass wrote on the type uses in scope; a
@@ -1066,15 +1073,15 @@ type
       /// library-read stream). No call_edges row: the name on the ref is the target.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasProjectCopies, Format</para>
-      /// <para>Complexity: 10 (cyclomatic, outer body), 87 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse, DRagLint.Storage.SQLite.BeatStreamOpen, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasProjectCopies, Format</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 91 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS; writes REFS</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasProjectCopies"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveLibraryTypeUseRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
@@ -1177,20 +1184,21 @@ type
       /// <param name="ABind">The resolver method that answers one ref.</param>
       /// <param name="ACandidates">Out: rows offered to ABind.</param>
       /// <param name="ABound">Out: rows whose symbol_id was set.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// Writes nothing but refs.symbol_id; the caller clears its own
       /// universe first.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAttributeRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumCastRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveExceptionTypeRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: ABind, Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Storage.SQLite.BeatStreamOpen</para>
+      /// <para>Calls: ABind, Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Storage.SQLite.BeatStreamOpen</para>
       /// <para>Reads: FConn, FQSetRefSymbol</para>
       /// <para>SQL: reads REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BindRefStream(const AUniverse, AKind, ASuffix: string;
@@ -2211,14 +2219,14 @@ type
       /// stale-schema message rather than query an index below SCHEMA_READ_MIN (150 SC). Not thread-safe; single owning thread only.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenWritableStore (DRagLint.CLI.Common.pas) (+39 more)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.TFlowOracleCache.Create, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Fts5TableExists, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PrepareStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.TFlowOracleCache.Create, DRagLint.Storage.FileMembership.IsImmutableIndexFile, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Fts5TableExists, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PrepareStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
       /// <para>constructor</para>
-      /// <para>Reads: FReadOnly, FFts5Available   Writes: FReadOnly, FHasMemberAccesses, FHasEffectCols, FHasUseOriginCols, FHasDataFlows, FHasFileFacts, FHasPpDirectives, FHasDfmNav (+44 more)</para>
+      /// <para>Reads: FReadOnly, FFts5Available   Writes: FReadOnly, FHasMemberAccesses, FHasEffectCols, FHasUseOriginCols, FHasDataFlows, FHasFileFacts, FHasPpDirectives, FHasDfmNav (+46 more)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.TFlowOracleCache.Create"/>
+      /// <seealso cref="DRagLint.Storage.FileMembership.IsImmutableIndexFile"/>
       /// <seealso cref="DRagLint.Storage.Schema.IsSchemaReadable"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Fts5TableExists"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPath: string; AReadOnly: Boolean = False);
@@ -2244,8 +2252,8 @@ type
       /// <para>Called from: DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas), DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas), DRagLint.Sql.OrmLinker.TOrmLinker.Run (DRagLint.Sql.OrmLinker.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenReadable.OpenEmptyStore (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConfigureUnitUseStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CorrectFtsShadowStats, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropStringLiteralTriggers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropTriggerVerbose, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.PrintTriggerCount, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.ProbeFts5 (+11 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.Migrate</para>
-      /// <para>Complexity: 22 (cyclomatic, outer body), 894 lines (full implementation)</para>
-      /// <para>Reads: FConn, FFts5Available, FTrigramAvailable, FQGetSymbolFacts   Writes: FFts5Available, FTrigramAvailable, FHasMustWrites, FHasEffectCols, FHasUseOriginCols, FHasV156Facts, FHasIndirectEdges, FHasConceptTables (+5 more)</para>
+      /// <para>Complexity: 24 (cyclomatic, outer body), 901 lines (full implementation)</para>
+      /// <para>Reads: FConn, FFts5Available, FTrigramAvailable, FQGetSymbolFacts   Writes: FFts5Available, FTrigramAvailable, FHasMustWrites, FHasEffectCols, FHasUseOriginCols, FHasV156Facts, FHasIndirectEdges, FHasConceptTables (+7 more)</para>
       /// <para>Catches: Exception (empty); Exception (re-raise); Exception (swallowed)</para>
       /// <para>SQL: reads SQLITE_MASTER; writes SCHEMA_META, STRING_FTS_TRI</para>
       /// <para>Transaction: starts, commits, rolls back</para>
@@ -2327,7 +2335,7 @@ type
       /// Create's own exceptions (missing file, lock, corrupt header) propagate unchanged.
       /// Never use on a write path that calls Migrate: an older index is upgraded there, not refused.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.Charts.Index.TChartsIndex.Create (DRagLint.Charts.Index.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestFiles (DRagLint.CLI.pas) (+28 more)</para>
+      /// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestFiles (DRagLint.CLI.pas), DRagLint.CLI.LibraryFresh.CountLiveFiles (DRagLint.CLI.LibraryFresh.pas) (+29 more)</para>
       /// <para>Calls: DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaUnreadableReason, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent</para>
       /// <para>Returns: TSQLiteSymbolStore.Create(ADbPath, AReadOnly)</para>
       /// <para>Directives: static</para>
@@ -2625,7 +2633,7 @@ type
       /// <param name="AValue"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearAllFiles (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.RebuildInitDeps (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetFileIncludes (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteExternalStores (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas), DRagLint.CLI.StandDownIndexStore (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearAllFiles (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.RebuildInitDeps (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetFileIncludes (DRagLint.Storage.SQLite.pas) (+1 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SetMetaValue</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (empty)</para>
@@ -2723,7 +2731,7 @@ type
       /// <summary>Checkpoints the WAL (TRUNCATE) and closes the connection so no -wal/-shm sidecar survives; the store is unusable afterwards.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.StandDownIndexStore (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint</para>
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint"/>
@@ -2938,7 +2946,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Copy, Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchText.QuotePhrase, SameText, StringReplace</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SearchText</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 161 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 163 lines (full implementation)</para>
       /// <para>Reads: FFts5Available, FConn, FTrigramAvailable</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchText.QuotePhrase"/>
@@ -3631,7 +3639,7 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByNameWithContext (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindEventHandlersForForm (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings, SameText</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName</para>
-      /// <para>Complexity: 27 (cyclomatic, outer body), 130 lines (full implementation)</para>
+      /// <para>Complexity: 28 (cyclomatic, outer body), 132 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings"/>
@@ -4030,7 +4038,7 @@ type
       /// <returns>Implements ISymbolStore.HasDataFlows.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsAt (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsOf (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFieldWriters (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetGlobalWriters (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutDataFlows (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.FormsMap.TNavBuilder.ClassRefSitesFor (DRagLint.FormsMap.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsAt (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsOf (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFieldWriters (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetGlobalWriters (DRagLint.Storage.SQLite.pas) (+1 more)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
       /// <para>Returns: FHasDataFlows = 1</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows</para>
@@ -4220,16 +4228,16 @@ type
       /// file writes nothing. Written / unchanged rows are counted for the calls-stage
       /// "in-place emit" line (tests\autotest\run_v161_EMIT_inplace.ps1).
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: BindSid, Copy, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Prepared, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutCallArgCounts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutMemberStringWrites, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutStringExprs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Tally, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.TrimTail, ExtFactsSql, Int64, MatchText</para>
+      /// <para>Calls: BindOptSid, BindSid, Copy, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV169AliasTables, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Prepared, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutAliasEvents, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutAliasSlots, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutAliasSummaries (+8 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.PutExtFacts</para>
-      /// <para>Complexity: 14 (cyclomatic, outer body), 340 lines (full implementation)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 442 lines (full implementation)</para>
       /// <para>Writes: FEmitExtWritten</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV169AliasTables"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Prepared"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutCallArgCounts"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutMemberStringWrites"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutAliasEvents"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutExtFacts(const AToken: TFileTxToken; const AFacts: TExtFileFacts;
@@ -4423,7 +4431,7 @@ type
       /// <returns>False when the table or the column is absent.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasVariantPath (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmPasSymbol (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasVariantPath (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Returns: not Q.IsEmpty</para>
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
@@ -4439,7 +4447,7 @@ type
       /// <returns>False as soon as one is absent.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasConceptTables (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCondFacts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasConceptTables (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCondFacts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV169AliasTables (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
       /// <para>Returns: True</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
@@ -5953,23 +5961,24 @@ type
       /// <param name="AExtraStores"><!-- drag-lint:auto type -->const TArray&lt;ISymbolStore&gt;</param>
       /// <param name="AClearFirst"><!-- drag-lint:auto type -->Boolean</param>
       /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.CallSiteRefKindSql: CallSiteRefKindSql: ARefAlias must name a table or alias</exception>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// <!-- drag-lint:auto -->v14 (D5): whole-DB call-resolution pass (see ISymbolStore).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.BeatTestHold, DRagLint.Core.Model.CallSiteRefKindSql, DRagLint.Index.CallResolver.TCallResolver.Create, DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe, DRagLint.Index.CallResolver.TCallResolver.HostBindings, DRagLint.Index.CallResolver.TCallResolver.OracleStats, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd (+53 more)</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.BeatTestHold, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Model.CallSiteRefKindSql, DRagLint.Index.CallResolver.TCallResolver.Create, DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe, DRagLint.Index.CallResolver.TCallResolver.HostBindings, DRagLint.Index.CallResolver.TCallResolver.OracleStats, DRagLint.Index.CallResolver.TCallResolver.ProfBegin (+54 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveCallTargets</para>
-      /// <para>Complexity: 82 (cyclomatic, outer body), 986 lines (full implementation)</para>
+      /// <para>Complexity: 82 (cyclomatic, outer body), 997 lines (full implementation)</para>
       /// <para>Reads: FPurState, FScopeFiles, FConn, FScopeFollowRound, FQSetRefSymbol, FSymIdFiles, FEmitSymWritten, FEmitSymSame (+2 more)   Writes: FPurState, FPurPending, FScopeFollowRound, FScopeWhole, FScopeWholeWhy</para>
       /// <para>Recursive</para>
-      /// <para>Catches: Exception (re-raise); Exception (swallowed)</para>
+      /// <para>Catches: EStandDownTaken (re-raise); Exception (re-raise); Exception (swallowed)</para>
       /// <para>SQL: reads REFS, SYMBOLS, TEMP.DL_SCOPE_FOLLOW; writes CALL_EDGES, MEMBER_ACCESSES, REF_HOST_BINDINGS, REFS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatTestHold"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Core.Model.CallSiteRefKindSql"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveCallTargets(const AExtraStores: TArray<ISymbolStore>; AClearFirst: Boolean);
@@ -6039,7 +6048,7 @@ type
       /// Logs `dispatch: overrides=N implements=N classref-args=N` plus the
       /// decline counts. A read-only store or a DB without the tables does nothing.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.Interfaces.TIndexPassHooks.CollectIndirectEdges, DRagLint.Core.Interfaces.TIndexPassHooks.IndirectEdgesRegistered, DRagLint.Index.DispatchResolver.TDispatchResolver.Create, DRagLint.Index.DispatchResolver.TDispatchResolver.Run, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDispatchEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIndirectEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReplaceIndirectEdges, Format</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.TIndexPassHooks.CollectIndirectEdges, DRagLint.Core.Interfaces.TIndexPassHooks.IndirectEdgesRegistered, DRagLint.Index.DispatchResolver.TDispatchResolver.Create, DRagLint.Index.DispatchResolver.TDispatchResolver.Run, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDispatchEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIndirectEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.LinkDfmObjects, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReplaceIndirectEdges, Format</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveDispatch</para>
       /// <para>Reads: FReadOnly, FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
@@ -6319,7 +6328,7 @@ type
       /// <returns><!-- drag-lint:auto -->TFDConnection -- Observed: FConn.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas), DRagLint.CLI.ReadRefTypeFact (DRagLint.CLI.pas), DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas) (+88 more)</para>
+      /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas), DRagLint.CLI.ReadRefTypeFact (DRagLint.CLI.pas), DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas) (+90 more)</para>
       /// <para>Reads: FConn</para>
       /// <para>Owns returned: borrowed</para>
       /// <para>Effect-free (proven)</para>

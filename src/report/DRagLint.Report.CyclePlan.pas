@@ -102,7 +102,9 @@ type
   /// without extension) and is owned by the caller; the renderer only reads
   /// them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.CycleToJson (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.IntfEdgeCount (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RunAll (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas) (+29 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.CycleFix.pas), [drag-lint]declaration (DRagLint.Report.CycleHub.pas), [drag-lint]declaration (DRagLint.Report.CycleHubSurface.pas), [drag-lint]declaration (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.CLI.CycleFix.CycleToJson (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.HubSurfaceFixHook (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.IntfEdgeCount (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.R3DefaultGroup (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.R3Predicted (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.R3View (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.RunAll (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.RunAllSelected (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.RunCycleFix (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas),
+  /// [drag-lint]DRagLint.CLI.CycleFix.RunHubSurfaceFix (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoCycles (DRagLint.CLI.pas), [drag-lint]DRagLint.Report.CycleHub.AnalyseCycleHubs (DRagLint.Report.CycleHub.pas), [drag-lint]DRagLint.Report.CycleHub.TGroupFacts.Create (DRagLint.Report.CycleHub.pas), [drag-lint]DRagLint.Report.CycleHubSurface.HubSurfaceFixJson (DRagLint.Report.CycleHubSurface.pas), [drag-lint]DRagLint.Report.CycleHubSurface.HubSurfaceGroupLines (DRagLint.Report.CycleHubSurface.pas), [drag-lint]DRagLint.Report.CycleHubSurface.HubSurfaceRewrite (DRagLint.Report.CycleHubSurface.pas), [drag-lint]DRagLint.Report.CycleHubSurface.RunHubSurface (DRagLint.Report.CycleHubSurface.pas), [drag-lint]DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create (DRagLint.Report.CycleHubSurface.pas), [drag-lint]DRagLint.Report.CyclePlan.AddCycleEdgeSurfaces (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.BuildCycleGraph (DRagLint.Report.CyclePlan.pas),
+  /// [drag-lint]DRagLint.Report.CyclePlan.ComputeInterfaceSccs (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.ComputeSccs/1 (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.CycleRefsFromFile (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.CycleSymbolsByExactName (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.CycleSymbolsByFile (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.FreeCycleGraph (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.RenderCyclePlaybook (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.Create (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.VisitCyclePlans (DRagLint.Report.CyclePlan.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CycleFix, DRagLint.Report.CycleHub, DRagLint.Report.CycleHubSurface, DRagLint.Report.CyclePlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -234,8 +236,8 @@ type
   /// <remarks>
   /// Built by VisitCyclePlans from the planner's TCycleFixPlan; it owns nothing.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.CycleFix.pas) ?, DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas) ?, DRagLint.CLI.CycleFix.R3View (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.Report.CyclePlan.TCyclePlanner.BuildView (DRagLint.Report.CyclePlan.pas) (+26 more)</para>
-  /// <para>Used in units: DRagLint.CLI.CycleFix, DRagLint.Report.CyclePlan</para>
+  /// <para>Used by: declaration (DRagLint.CLI.CycleFix.pas) ?, DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas) ?, DRagLint.CLI.CycleFix.R3View (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.Report.CyclePlan.TCyclePlanner.BuildView (DRagLint.Report.CyclePlan.pas) (+27 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CycleFix, DRagLint.Report.CyclePlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCyclePlanView = record
@@ -446,7 +448,7 @@ function ReadSourceLines(const pPath: string): TArray<string>;
 /// <remarks>
 /// Writes nothing. Groups after the one that made pVisit return False are not planned.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Report.CyclePlan.TCycleFixPlan.Release, DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan, DRagLint.Report.CyclePlan.TCyclePlanner.BuildView, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.RenderPlan, pVisit</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCycleFixPlan.Release"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan"/>

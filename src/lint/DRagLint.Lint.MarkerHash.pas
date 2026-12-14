@@ -101,7 +101,7 @@ function RemeasuredHintText(const ARuleId: string; AVerdict: TMarkerVerdict;
 /// this unit never calls it back. Pure apart from the
 /// DRAGLINT_TEST_METRIC_ALGO_BUMP test hook (environment read).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.FieldRepo.DataServiceGen.MarkDIUnits (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Lint.MarkerHash.BodyPart, DRagLint.Lint.MarkerHash.CurrentMetric, DRagLint.Lint.MarkerHash.LegacyExpectedHash, DRagLint.Lint.MarkerHash.MetricAlgoVersion, DRagLint.Lint.MarkerHash.MetricPart, DRagLint.Lint.MarkerHash.RoutineBodyHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule</para>
 /// <para>Returns: LegacyExpectedHash(ALines, ARuleId, AStartLine, AMetric)</para>
 /// <seealso cref="DRagLint.Lint.MarkerHash.BodyPart"/>

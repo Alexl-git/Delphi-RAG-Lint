@@ -51,7 +51,7 @@ type
   /// <summary>One loaded table.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.PumpJournaled (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
   /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

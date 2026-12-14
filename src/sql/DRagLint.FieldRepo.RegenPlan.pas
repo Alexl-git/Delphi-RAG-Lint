@@ -141,8 +141,8 @@ type
   /// <summary>How one target column is filled by the load.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenBuild.LoadedColumns (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenBuild.LoadedColumns (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan, DRagLint.PipeMod.RegenAdapter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRgLoadColumn = record
@@ -155,8 +155,8 @@ type
   /// <summary>The load of one target table (one entry of 30-load.json).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.LoadedColumns (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.LoadedColumns (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan, DRagLint.PipeMod.RegenAdapter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRgLoad = record

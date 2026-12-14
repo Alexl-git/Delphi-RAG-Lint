@@ -95,8 +95,8 @@ type
   /// parser's array (ParentId = an index into it) and SymbolIdx is Sym's index there. For a main block
   /// Proc and Body are both the tree's root node and OwnerFields is nil.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, declaration (DRagLint.Index.FieldLineage.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ? (+2 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.FieldLineage</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, declaration (DRagLint.Index.AliasFacts.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ? (+4 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.AliasFacts, DRagLint.Index.FieldLineage</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRoutineFactsCtx = record
@@ -140,8 +140,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.FieldLineage, DRagLint.LSP.Server</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.AliasFacts.TAliasFacts.RegisterHooks (DRagLint.Index.AliasFacts.pas), [drag-lint]DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Index.AliasFacts, [drag-lint]DRagLint.Index.FieldLineage, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TIndexer = class(TInterfacedObject, IIndexer)
@@ -256,6 +256,7 @@ type
       /// the search path), so creating the include later re-parses the host.</param>
       /// <param name="AUnitFiles">INCRPP: the project unit files whose constants an IF of
       /// the host read; recorded as plain entries, so editing one re-parses the host.</param>
+      /// <param name="AKeepContexts"><!-- drag-lint:auto type -->Boolean</param>
       /// <remarks>
       /// 1.52.3 INCRPP-LIMITS: an unresolved relative include also gets one
       /// UNRESOLVED_NEAR_MARK rule entry (its folder + name), which the store re-asks with
@@ -270,7 +271,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry, DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, LowerCase, SameText</para>
-      /// <para>Complexity: 10 (cyclomatic, outer body), 64 lines (full implementation)</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 64 lines (full implementation)</para>
       /// <para>Reads: FIncContexts, FIncSearchPaths, FStore</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry"/>
@@ -621,19 +622,20 @@ type
       /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
       /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
       /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->DRAGLINT_INDEX_TEST_FAIL_FILE: injected store failure</exception>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFile (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.DropIncPatchFlows, DRagLint.Core.Indexer.DropIncPatchLiterals, DRagLint.Core.Indexer.FindDocRegionAbove (+91 more)</para>
-      /// <para>Complexity: 134 (cyclomatic, outer body), 758 lines (full implementation)</para>
-      /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+10 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows (+95 more)</para>
+      /// <para>Complexity: 136 (cyclomatic, outer body), 814 lines (full implementation)</para>
+      /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+11 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
+      /// <para>Catches: EFileBatchLost (swallowed); EStandDownTaken (re-raise); Exception (re-raise); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.ControlChannel.BatchStandDownExit"/>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
       /// <seealso cref="DRagLint.Core.Indexer.BuildContainingLineMap"/>
-      /// <seealso cref="DRagLint.Core.Indexer.BuildEnclosingLineMap"/>
-      /// <seealso cref="DRagLint.Core.Indexer.BuildPpDirectiveRows"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure IndexFileBody(const AFilePath: string);
@@ -796,7 +798,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.SetPreprocess</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.SetPreprocess</para>
-      /// <para>Writes: FPreprocessEnabled, FProfile, FPreprocessFellBack</para>
+      /// <para>Writes: FPreprocessEnabled, FProfile, FProfileDigest, FPreprocessFellBack</para>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.SetPreprocess"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
@@ -864,16 +866,17 @@ type
       /// <param name="ACtx">The routine.</param>
       /// <param name="AFlows">Its data_flows rows; hooks append.</param>
       /// <param name="AFacts">The file's 1.56 facts; hooks append.</param>
+      /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Hook</para>
+      /// <para>Calls: DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, Hook</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure RunRoutineFactsHooks(const ACtx: TRoutineFactsCtx; var AFlows: TArray<TDataFlowRow>;
@@ -908,7 +911,7 @@ type
       /// <remarks>
       /// Not thread-safe: unit initialization only. Hooks run in registration order.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Index.AliasFacts.TAliasFacts.RegisterHooks (DRagLint.Index.AliasFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
       /// <para>Calls: Delete, SameText</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>

@@ -35,8 +35,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Completion</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCloneChecker = class
@@ -53,6 +53,7 @@ type
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.RunEngine"/>
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject"/>
+    /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.Measure"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TArray<TLintFinding>;
@@ -68,6 +69,7 @@ type
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.RunEngine"/>
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.Measure"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const AFiles: TArray<string>; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TArray<TLintFinding>;

@@ -53,7 +53,7 @@ type
   /// A record rather than TArgs so the engine is testable without the CLI, and
   /// so this unit does not depend on DRagLint.CLI.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.LintTree.pas) ?, DRagLint.Analysis.LintTree.CompileDependents (DRagLint.Analysis.LintTree.pas) ?, DRagLint.Analysis.LintTree.Render (DRagLint.Analysis.LintTree.pas) ?, DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas) ?, DRagLint.CLI.DoLintTree (DRagLint.CLI.pas) (+1 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.CompileDependents (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.Render (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.CLI.DoLintTree (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.Analysis.LintTree, DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

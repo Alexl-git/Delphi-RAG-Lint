@@ -28,7 +28,8 @@ type
   /// line.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) ?, DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas) ?, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse (DRagLint.Lint.ReviewMarker.pas) (+11 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoAllow (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.InsertIntoSegmented (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse (DRagLint.Lint.ReviewMarker.pas), [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.RemoveFrom (DRagLint.Lint.ReviewMarker.pas) ?,
+  /// [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.Suppresses (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RuleScope, DRagLint.Lint.ReviewMarker, DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -66,8 +67,9 @@ type
   /// <remarks>
   /// Thread-safe: no shared state.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) (+15 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RuleScope, DRagLint.FieldRepo.OrmGen, DRagLint.Fix.Hygiene, DRagLint.Lint.MarkerHash, DRagLint.Lint.ProjectRules, DRagLint.Lint.ReviewMarker, DRagLint.LSP.Completion</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoAllow (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IsInUsesClause (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), [drag-lint]DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), [drag-lint]DRagLint.FieldRepo.DataServiceGen.MarkDIUnits (DRagLint.FieldRepo.DataServiceGen.pas), [drag-lint]DRagLint.FieldRepo.OrmGen.TOrmGenerator.MarkWideDataClass (DRagLint.FieldRepo.OrmGen.pas), [drag-lint]DRagLint.FieldRepo.OrmTestGen.StampMarkers (DRagLint.FieldRepo.OrmTestGen.pas), [drag-lint]DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas),
+  /// [drag-lint]DRagLint.Lint.MarkerHash.ExpectedHash (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.MarkerHash.LegacyExpectedHash (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.MarkerHash.LegacyRecordedHigher (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.MarkerHash.MarkerVerdict (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectUsesGlobalCensus (DRagLint.Lint.ProjectRules.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.InsertIntoSegmented (DRagLint.Lint.ReviewMarker.pas), [drag-lint]DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.RuleScope, [drag-lint]DRagLint.FieldRepo.DataServiceGen, [drag-lint]DRagLint.FieldRepo.OrmGen, [drag-lint]DRagLint.FieldRepo.OrmTestGen, [drag-lint]DRagLint.Fix.Hygiene, [drag-lint]DRagLint.Lint.MarkerHash, [drag-lint]DRagLint.Lint.ProjectRules, [drag-lint]DRagLint.Lint.ReviewMarker, [drag-lint]DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReviewMarkers = class  // dl:ok high-response@140c -- REVIEWED 2026-11-21 SLZ-S05: RFC 56; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -240,7 +242,7 @@ type
     /// <returns>The normalized token string; '' for a blank or comment-only line.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow (DRagLint.Lint.ReviewMarker.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.CLI.IsInUsesClause (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine (DRagLint.Lint.ReviewMarker.pas) (+1 more)</para>
     /// <para>Calls: CharInSet, LowerCase</para>
     /// <para>Returns: SB.ToString</para>
     /// <para>Complexity: 34 (cyclomatic, outer body), 115 lines (full implementation)</para>
@@ -305,7 +307,7 @@ type
     /// block state here would mean a second implementation of what
     /// MarkerBearingLines already does; do that only if the noise is observed.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.MarkWideDataClass (DRagLint.FieldRepo.OrmGen.pas) (+7 more)</para>
+    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.FieldRepo.DataServiceGen.MarkDIUnits (DRagLint.FieldRepo.DataServiceGen.pas) (+9 more)</para>
     /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.NormalizedIsAttributeOnly, DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, LowerCase</para>
     /// <para>Returns: HashLine(ALines[AStartIdx]); LowerCase(Copy(THashSHA2.GetHashString(SB.ToString), 1, 4))</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 69 lines (full implementation)</para>

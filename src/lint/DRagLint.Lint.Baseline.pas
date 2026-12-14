@@ -164,7 +164,7 @@ type
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas) ?, DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas) ?, DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas) ?, DRagLint.CLI.DoHealthReport (DRagLint.CLI.pas) ?, DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas) ?, DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas) ?, DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
     /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

@@ -120,9 +120,6 @@ type
       end;
       { A method-resolution clause `procedure IJob.Execute = RunJob;` of one
         class (METHRES-DISPATCH). All three names lower-case and bare. }
-      /// <summary><!-- drag-lint:auto sum -->A method-resolution clause `procedure
-      /// IJob.Execute = RunJob;` of one class (METHRES-DISPATCH). All three names
-      /// lower-case and bare.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Used by: declaration (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.Create (DRagLint.Index.DispatchResolver.pas)</para>
@@ -277,9 +274,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ResolveImplements;
-    /// <summary><!-- drag-lint:auto sum -->METHRES-DISPATCH: ADottedName is the clause
-    /// row's lower-cased name (`ijob.execute`, `ifoo&lt;t&gt;.bar`, `unit.ijob.execute`),
-    /// ASig its signature (`= RunJob`). Records (ijob, execute, runjob) for AClassId.</summary>
     /// <param name="AClassId"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="ADottedName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ASig"><!-- drag-lint:auto type -->const string</param>

@@ -178,7 +178,7 @@ procedure SplitTagged(const AEntry: string; out ATags: TArray<string>; out ABare
 /// <returns>The bare entry, trimmed.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.SharedFacts.EntryKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryUnitKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.KeepUsedInClassesText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.PlausibleEntry (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.Doc.SharedFacts.EntryKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryQName (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryUnitKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.KeepUsedInClassesText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.PlausibleEntry (DRagLint.Doc.SharedFacts.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Doc.ProjectTags.SplitTagged</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTagged"/>
 /// <!-- drag-lint:auto END -->

@@ -45,8 +45,10 @@ function GenMemTableFromCsv(const pCsvText: string; const pName: string = 'FDMem
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.GenMemTable (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.CsvMemTable.GenMemTableFromCsv</para>
-/// <para>Returns: GenMemTableFromCsv(List.Text, pName)</para>
+/// <para>Calls: DRagLint.FieldRepo.CsvMemTable.DecodeCsvBytes, DRagLint.FieldRepo.CsvMemTable.GenMemTableFromCsv</para>
+/// <para>Returns: GenMemTableFromCsv(DecodeCsvBytes(TFile.ReadAllBytes(pCsvFile)), pName)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.CsvMemTable.DecodeCsvBytes"/>
 /// <seealso cref="DRagLint.FieldRepo.CsvMemTable.GenMemTableFromCsv"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

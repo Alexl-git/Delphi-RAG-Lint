@@ -52,7 +52,7 @@ function PlatformFromDprojFile(const ADproj: string): string;
 /// <returns>The loaded manifest; never nil-like, an empty manifest when none is found.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas), DRagLint.CLI.RepoFib.ResolveFibDb (DRagLint.CLI.RepoFib.pas), DRagLint.CLI.RepoFieldUsage.ResolveUsageDb (DRagLint.CLI.RepoFieldUsage.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas), DRagLint.CLI.RepoFib.ResolveFibDb (DRagLint.CLI.RepoFib.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.CLI.Common.ResolveOwnProjectDb, DRagLint.CLI.ConsumerDbs.ManifestStartDir, DRagLint.Index.Manifest.TManifestIO.Load</para>
 /// <para>Returns: TManifestIO.Load(AEngineDir, ManifestStartDir(AProjectPath)); TManifestIO.Load(AEngineDir, GetCurrentDir)</para>
 /// <seealso cref="DRagLint.CLI.Common.ResolveOwnProjectDb"/>
@@ -70,7 +70,7 @@ function LoadManifestForProject(const AEngineDir, AProjectPath: string): TIndexM
 /// <returns>The platform name; '' only when the manifest names no default either.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj, ExtractFilePath</para>
 /// <para>Returns: ACheckPlatform; DetectPlatformFromDproj(AManifest, ExtractFilePath(TPath.GetFullPath(AProjectPath))); ''; DetectPlatformFromDproj(AManifest, GetCurrentDir); AManifest.Settings.DefaultPlatform</para>
 /// <para>Catches: Exception (swallowed)</para>

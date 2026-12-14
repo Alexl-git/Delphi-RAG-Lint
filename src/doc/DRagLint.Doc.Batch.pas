@@ -39,7 +39,7 @@ type
   /// doc-source tasks and are inert here.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.Batch.pas) ?, DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas) ? (+5 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Batch.AggregateOverFiles (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.FilterToOwnRoots (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentAll (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentUnit (DRagLint.Doc.Batch.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -162,7 +162,7 @@ type
   /// DocCount is how many of them contributed at least one edit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas) ?, DRagLint.CLI.ReportDocBatch (DRagLint.CLI.pas) ?, DRagLint.Doc.Batch.AggregateOverFiles (DRagLint.Doc.Batch.pas), DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), DRagLint.Doc.Batch.TDocBatch.DocumentUnit (DRagLint.Doc.Batch.pas) (+5 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReportDocBatch (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.Batch.AggregateOverFiles (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentAll (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentUnit (DRagLint.Doc.Batch.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -224,14 +224,14 @@ type
     /// and an in-process reindex must parse the edited text, not the cached one.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Doc.Batch.DocumentOneUnit, DRagLint.Doc.Batch.ReleaseDocParseCaches, DRagLint.Project.OwnRoots.TOwnRoots.IsOurs, DRagLint.Project.OwnRoots.TOwnRoots.Load, ExpandFileName, Format, Writeln</para>
+    /// <para>Calls: Default, DRagLint.Doc.Batch.DocumentOneUnit, DRagLint.Doc.Batch.ReleaseDocParseCaches, DRagLint.Doc.Batch.WithoutProjectCopies, DRagLint.Project.OwnRoots.TOwnRoots.IsOurs, DRagLint.Project.OwnRoots.TOwnRoots.Load, ExpandFileName, Format, Writeln</para>
     /// <para>Returns: Default(TDocBatchResult); DocumentOneUnit(AStore, AUnitFile, AOptions)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Batch.DocumentOneUnit"/>
     /// <seealso cref="DRagLint.Doc.Batch.ReleaseDocParseCaches"/>
+    /// <seealso cref="DRagLint.Doc.Batch.WithoutProjectCopies"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.IsOurs"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.Load"/>
-    /// <seealso cref="DRagLint.Doc.Batch.TDocBatch.DocumentAll"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DocumentUnit(const AStore: ISymbolStore; const AUnitFile: string;
@@ -253,13 +253,13 @@ type
     /// Not thread-safe; call from the owning thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots, DRagLint.Project.TargetStudio.ResolveTargetStudio, DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver, ExpandFileName, ExtractFilePath</para>
+    /// <para>Calls: DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Doc.Batch.WithoutProjectCopies, DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots, DRagLint.Project.TargetStudio.ResolveTargetStudio, DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver, ExpandFileName, ExtractFilePath</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Batch.AggregateOverFiles"/>
     /// <seealso cref="DRagLint.Doc.Batch.FilterToOwnRoots"/>
+    /// <seealso cref="DRagLint.Doc.Batch.WithoutProjectCopies"/>
     /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
     /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Resolve"/>
-    /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DocumentProject(const AStore: ISymbolStore; const AProjectFile: string;
@@ -280,14 +280,14 @@ type
     /// Not thread-safe; call from the owning thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots</para>
-    /// <para>Returns: AggregateOverFiles(AStore, FilterToOwnRoots(Paths.ToArray, AOptions.OwnAnchorDir, AOptions), AOptions)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Doc.Batch.WithoutProjectCopies</para>
+    /// <para>Returns: AggregateOverFiles(AStore, FilterToOwnRoots(WithoutProjectCopies(AStore, Paths.ToArray), AOptions.OwnAnchorDir, AOptions), AOptions)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Batch.AggregateOverFiles"/>
     /// <seealso cref="DRagLint.Doc.Batch.FilterToOwnRoots"/>
-    /// <seealso cref="DRagLint.Doc.Batch.TDocBatch.DocumentProject"/>
+    /// <seealso cref="DRagLint.Doc.Batch.WithoutProjectCopies"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DocumentAll(const AStore: ISymbolStore;

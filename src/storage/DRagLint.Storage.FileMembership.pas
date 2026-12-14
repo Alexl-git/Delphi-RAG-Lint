@@ -60,7 +60,7 @@ const
 /// connection. Pinned by tests\autotest\run_readonly_concurrency_guard.ps1.
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Storage.FileMembership.ConnectReadOnly (DRagLint.Storage.FileMembership.pas), DRagLint.Storage.FileMembership.ConnectWriter (DRagLint.Storage.FileMembership.pas)</para>
+/// <para>Called from: DRagLint.Storage.FileMembership.ConnectReader (DRagLint.Storage.FileMembership.pas), DRagLint.Storage.FileMembership.ConnectWriter (DRagLint.Storage.FileMembership.pas)</para>
 /// <para>Calls: IntToStr</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -141,10 +141,13 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// switched on or that open fails. Pinned by run_v168_LIBSHARE.ps1.
 /// Thread-safe: touches only AConn (and, once per process, the URI switch).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+16 more)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.HeaderSaysWal</para>
-/// <seealso cref="DRagLint.Storage.FileMembership.ArmBusyTimeout"/>
-/// <seealso cref="DRagLint.Storage.FileMembership.HeaderSaysWal"/>
+/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+18 more)</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReader, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.ImmutableUri, DRagLint.Storage.FileMembership.IsImmutableIndexFile</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Storage.FileMembership.ConnectReader"/>
+/// <seealso cref="DRagLint.Storage.FileMembership.EnsureUriFilenames"/>
+/// <seealso cref="DRagLint.Storage.FileMembership.ImmutableUri"/>
+/// <seealso cref="DRagLint.Storage.FileMembership.IsImmutableIndexFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string;
@@ -221,8 +224,9 @@ function IsImmutableIndexFile(const APath: string): Boolean;
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ArmBusyTimeout"/>
+/// <seealso cref="DRagLint.Storage.FileMembership.EnsureUriFilenames"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.WriterBusyTimeoutMs"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -385,7 +389,7 @@ function DbContainsFile(const ADbPath, AFilePath: string): Boolean;
 /// LSP server use THIS reading of the header rather than a second copy of it.
 /// Thread-safe: no shared state.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Storage.FileMembership.ConnectReadOnly (DRagLint.Storage.FileMembership.pas)</para>
+/// <para>Called from: DRagLint.Storage.FileMembership.ConnectReader (DRagLint.Storage.FileMembership.pas)</para>
 /// <para>Returns: False; (F.Read(Hdr, SizeOf(Hdr)) = SizeOf(Hdr))</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <!-- drag-lint:auto END -->

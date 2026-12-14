@@ -30,7 +30,7 @@ type
   /// <summary>One repository row of `query --name`: a field (repo-field) or a table (repo-table) of the repository copy.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.PlaceRows.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas) ?, DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas) ?, DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas) (+3 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.AppendRepoRowsJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas), [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowText (DRagLint.Query.PlaceRows.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Query.PlaceRows</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

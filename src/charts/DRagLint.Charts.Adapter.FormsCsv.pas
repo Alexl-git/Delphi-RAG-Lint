@@ -42,7 +42,6 @@ const
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.DetectFormat (DRagLint.Charts.Adapters.pas)</para>
 /// <para>Calls: Copy, DRagLint.Charts.Adapter.FormsCsv.StripBom, Trim</para>
-/// <para>Returns: (string.CompareOrdinal(Trim(Copy(Text, 1, EndPos - 1)), FORMS_CSV_HEADER) = 0)</para>
 /// <seealso cref="DRagLint.Charts.Adapter.FormsCsv.StripBom"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

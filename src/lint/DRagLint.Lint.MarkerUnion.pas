@@ -25,7 +25,7 @@ type
   /// <summary>A review-marker-stale hint a peer run emitted.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.MarkerUnion.pas) ?, DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, DRagLint.CLI.ApplyLineMarkers.EmitHint (DRagLint.CLI.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.Create (DRagLint.Lint.MarkerUnion.pas) ? (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers.EmitHint (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount (DRagLint.Lint.MarkerUnion.pas), [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.Create (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.WriteAccount (DRagLint.Lint.MarkerUnion.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.MarkerUnion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

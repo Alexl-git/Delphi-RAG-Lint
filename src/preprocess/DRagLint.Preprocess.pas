@@ -134,7 +134,7 @@ type
   /// file's last line when never closed). Active: the branch's text was kept.
   /// A stray ELSE / ELSEIF / ENDIF with no open block records nothing.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Preprocess.pas) ?, DRagLint.Core.Indexer.BuildPpDirectiveRows (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.IsInnerBranch (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.PreprocessInto.OpenBranch (DRagLint.Preprocess.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Preprocess.pas) ?, DRagLint.Core.Indexer.BuildPpDirectiveRows (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.IsInnerBranch (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.PreprocessInto.OpenBranch (DRagLint.Preprocess.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Preprocess</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

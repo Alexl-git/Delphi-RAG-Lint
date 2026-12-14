@@ -94,7 +94,7 @@ function IsRepoRegenBuildSub(const pSub: string): Boolean;
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenVerifyVerb (DRagLint.CLI.RepoRegen.pas)</para>
 /// <para>Calls: Default, DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue, SameText</para>
 /// <para>Returns: Default(TRegenArgs)</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -194,7 +194,7 @@ function RunRepoRegenVerifyVerb: Integer;
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas)</para>
 /// <para>Calls: BoolToStr, Default, DRagLint.CLI.RepoRegen.JsonText, DRagLint.CLI.RepoRegen.PrintNextSteps, DRagLint.CLI.RepoRegen.Refuse, DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget, DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild, Format, Writeln</para>
 /// <para>Returns: Refuse(SUB_BUILD, '--discard and --apply exclude each other'); Refuse(SUB_BUILD, E.Message); EXIT_OK; VResult.ExitCode</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <para>Catches: ERgBuildError (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoRegen.JsonText"/>
 /// <seealso cref="DRagLint.CLI.RepoRegen.PrintNextSteps"/>

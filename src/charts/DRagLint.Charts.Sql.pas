@@ -225,7 +225,7 @@ type
     /// <remarks>
     /// Port of Test-IsColumn (Emit-Common.ps1:1117).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureConvention (DRagLint.Charts.Q.LandsWhere.pas) ?, DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureParamByName (DRagLint.Charts.Q.LandsWhere.pas) ?</para>
+    /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureConvention (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureParamByName (DRagLint.Charts.Q.LandsWhere.pas)</para>
     /// <para>Returns: FColumns.ContainsKey(pCol) or FOlder.ContainsKey(pCol.ToUpperInvariant)</para>
     /// <para>Reads: FColumns, FOlder</para>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.CopyWithout"/>
@@ -323,7 +323,7 @@ type
     /// <returns>The table; not owned by the caller.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Columns.SqlColumnState (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.ReadColumn (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.SelectField (DRagLint.Charts.Q.LandsWhere.pas) (+12 more)</para>
+    /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Columns.SqlColumnState (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureConvention (DRagLint.Charts.Q.LandsWhere.pas) (+12 more)</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FTables</para>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Create"/>

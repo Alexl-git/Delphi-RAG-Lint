@@ -27,7 +27,7 @@ type
   /// Plain value record. Defines are lowercased and deduped exactly as
   /// ResolveActiveBuild(...).Profile.Defines yields them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas), DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas) (+5 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas), [drag-lint]DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas), [drag-lint]DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.Project.ContextFile.TryLoadProjectContext (DRagLint.Project.ContextFile.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server, DRagLint.Project.ContextFile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -48,7 +48,7 @@ type
   /// <summary>Per-platform library override from the central defaults file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.ContextFile.pas) ?, DRagLint.LSP.Server.DefaultsLibraryDbFor (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.LibrariesVisibleToThisEngine (DRagLint.LSP.Server.pas) ?, DRagLint.Project.ContextFile.TryLoadContextDefaults (DRagLint.Project.ContextFile.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Project.ContextFile.pas) ?, DRagLint.LSP.Server.DefaultsLibraryDbFor (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.LibrariesVisibleToThisEngine (DRagLint.LSP.Server.pas) ?, DRagLint.Project.ContextFile.TryLoadContextDefaults/2 (DRagLint.Project.ContextFile.pas)</para>
   /// <para>Used in units: DRagLint.LSP.Server, DRagLint.Project.ContextFile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -60,7 +60,7 @@ type
   /// <summary>The central per-user defaults (context-defaults.json).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, declaration (DRagLint.Project.ContextFile.pas) ?, DRagLint.LSP.Server.DefaultsLibraryDbFor (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.Defaults (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults (DRagLint.Project.ContextFile.pas)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, declaration (DRagLint.Project.ContextFile.pas) ?, DRagLint.LSP.Server.TLSPServer.Defaults (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults/1 (DRagLint.Project.ContextFile.pas) ?, DRagLint.Project.ContextFile.TryLoadContextDefaults/2 (DRagLint.Project.ContextFile.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.LSP.Server, DRagLint.Project.ContextFile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -88,7 +88,7 @@ function DragLintLocalDataDir: string;
 /// else DragLintLocalDataDir\context-defaults.json; '' when neither resolves.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults/2 (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: DRagLint.Core.ContextDefaults.ContextDefaultsFile</para>
 /// <para>Returns: DRagLint.Core.ContextDefaults.ContextDefaultsFile</para>
 /// <seealso cref="DRagLint.Core.ContextDefaults.ContextDefaultsFile"/>
@@ -101,15 +101,11 @@ function ContextDefaultsFile: string;
 /// <returns>True when the file exists and parses. An absent or malformed file is False, never an error.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Server.TLSPServer.Defaults (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Project.ContextFile.ContextDefaultsFile, DRagLint.Project.ContextFile.ExpandEnvVars, DRagLint.Project.ContextFile.GetStr, DRagLint.Project.ContextFile.GetStrArray, DRagLint.Project.ContextFile.SafeParseObject, TJSONObject</para>
-/// <para>Returns: False; True</para>
-/// <para>Mutates: ADefaults (out)</para>
-/// <seealso cref="DRagLint.Project.ContextFile.ContextDefaultsFile"/>
-/// <seealso cref="DRagLint.Project.ContextFile.ExpandEnvVars"/>
-/// <seealso cref="DRagLint.Project.ContextFile.GetStr"/>
-/// <seealso cref="DRagLint.Project.ContextFile.GetStrArray"/>
-/// <seealso cref="DRagLint.Project.ContextFile.SafeParseObject"/>
+/// <para>Calls: DRagLint.Project.ContextFile.TryLoadContextDefaults/2, Writeln</para>
+/// <para>Returns: TryLoadContextDefaults(ADefaults, Notices)</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.Project.ContextFile.TryLoadContextDefaults"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryLoadContextDefaults(out ADefaults: TContextDefaults): Boolean; overload;
