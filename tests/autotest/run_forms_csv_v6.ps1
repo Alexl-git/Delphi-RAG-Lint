@@ -80,7 +80,7 @@ Check 'csv exists' (Test-Path $out)
 $raw = [IO.File]::ReadAllText($out)
 Check 'rows are CRLF-terminated' ($raw.EndsWith("`r`n") -and -not ($raw -match "[^`r]`n"))
 $lines = @($raw -split "`r`n" | Where-Object { $_ -ne '' })
-$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes'
+$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason'
 Check 'v6 header is row 1' ($lines[0] -ceq $header) $lines[0]
 # The footer must carry the engine's FORMS_CSV_ALGORITHM, read from the source
 # rather than pinned here: the guard is about the v6 COLUMNS, and the algorithm

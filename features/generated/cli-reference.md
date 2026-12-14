@@ -173,7 +173,7 @@ Described in [bookmarks](../../docs/wiki/bookmarks.md).
 Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command.
 
 ```text
-drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)
+drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -185,7 +185,10 @@ drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid
 | `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
 
-Described in [butterfly](../../docs/wiki/butterfly.md).
+Described in:
+
+* [butterfly](../../docs/wiki/butterfly.md)
+* [Show as Graph](../../docs/wiki/Show-as-Graph.md)
 
 ### call-path
 
@@ -449,7 +452,7 @@ Described in:
 Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them.
 
 ```text
-drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)
+drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -475,6 +478,8 @@ drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-h
 | `--rsvars` | `<rsvars.bat>` |  |  |
 | `--build-timeout` | `<s>` |  |  |
 | `--format` |  |  |  |
+| `--output` | `<file>` |  |  |
+| `--render` | `<folder>` |  |  |
 | `--library-db` | `<lib.sqlite>` |  |  |
 | `--platform` |  |  |  |
 | `--rules-dir` | `<dir>` |  |  |
@@ -483,6 +488,7 @@ Described in:
 
 * [Circular Uses Report (cycles + fix plan)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 * [Cycles fix (mechanical, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
+* [Show as Graph](../../docs/wiki/Show-as-Graph.md)
 * [Cycles fix through recipe R3 (hub surface, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 
 ### data
@@ -903,7 +909,7 @@ Described in:
 A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form.
 
 ```text
-drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence)
+drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [--root <TfrmMAIN>] [--unproved <f.csv>] (tester CSV, one row per form: menu/ribbon/tab path, control, handler, modal, confidence, launch proof PROVED/UNPROVED with path or reason; --unproved writes the UNPROVED list)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -912,6 +918,7 @@ drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [-
 | `--db` | `<file.sqlite>` |  |  |
 | `--output` | `<f.csv>` |  |  |
 | `--root` | `<TfrmMAIN>` |  |  |
+| `--unproved` | `<f.csv>` |  |  |
 
 Described in [Forms for testers (CSV)](../../docs/wiki/Generate-Test-Helper-CSV.md).
 
@@ -1013,7 +1020,7 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 Uses graph to export the indexed call/reference graph in DOT format, whole or rooted at a name substring; json and html add the Markdown text nodes.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1124,7 +1131,7 @@ Described in [Impact / Blast Radius (symbol)](../../docs/wiki/Impact-Blast-Radiu
 Who implements an interface, which method answers each interface method in each class, and who calls or uses an interface member.
 
 ```text
-drag-lint implementors --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>]
+drag-lint implementors --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>] [--render <folder>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1411,6 +1418,9 @@ Described in:
 * [Index-backed form and call rules](../../docs/wiki/v167-rc-g4.md)
 * [Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free](../../docs/wiki/v167-rc-p.md)
 * [Encoding, parameter-name and inherited-call rules](../../docs/wiki/v168-sca-gap-rules.md)
+* [const-string-param-mutated: const string parameter mutated in place](../../docs/wiki/v169-const-string-param-mutated.md)
+* [Implicit ANSI conversion and inconsistent lock rules](../../docs/wiki/v169-rch1-rules.md)
+* [SetLength uninitialised read and thread global write rules](../../docs/wiki/v169-rch2-rules.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
@@ -1508,6 +1518,7 @@ Described in:
 * [Index-backed form and call rules](../../docs/wiki/v167-rc-g4.md)
 * [Taint sinks: format string, open redirect, regex injection](../../docs/wiki/v167-rc-g5.md)
 * [Faster lint-all project phase](../../docs/wiki/lint-all-project-phase-speed.md)
+* [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 
 ### lint-project
 
@@ -1600,6 +1611,22 @@ drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed l
 
 Described in [manifest where / migrate (installed layout v2)](../../docs/wiki/installed-layout-v2.md).
 
+### map-report
+
+Lists the units a Delphi linker map links, biggest first, with bytes, share of the image and segment count.
+
+```text
+drag-lint map-report --map <file.map> [--top N] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--map` | `<file.map>` |  |  |
+| `--top` | `N` |  |  |
+| `--json` |  |  |  |
+
+Described in [map-report](../../docs/wiki/map-report.md).
+
 ### mcp-config
 
 Adds drag-lint serve to Claude Code, VS Code and Cursor MCP config: merged, backed up, idempotent, removable.
@@ -1669,7 +1696,7 @@ Described in [Code-built menu tree and registry drift](../../docs/wiki/Menu-Tree
 Size and complexity rows from the index per routine, class, unit and folder, repeated parameter groups, single implementors, and a saved trend.
 
 ```text
-drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]
+drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1681,6 +1708,7 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 | `--save` |  |  |  |
 | `--trend` |  |  |  |
 | `--halstead` |  |  |  |
+| `--duplication` |  |  |  |
 | `--json` |  |  |  |
 
 Described in:
@@ -1688,6 +1716,7 @@ Described in:
 * [metrics](../../docs/wiki/metrics.md)
 * [Halstead counts and maintainability index (metrics)](../../docs/wiki/smell-rules-g60-and-halstead.md)
 * [Live routine metrics (Structure form)](../../docs/wiki/Structure-Live-Metrics.md)
+* [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 
 ### migrate-dbs
 
@@ -2104,6 +2133,7 @@ drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW 
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo reconcile (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) (--repo <file> | --project <project file>) [--table <T>[,...]] [--property <P>[,...]] [--only-status <status>[,...]] [--include-agree] [--absent-votes] [--apply --select <picks file>] [--json]
 drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]
 ```
 
@@ -2195,6 +2225,10 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--run` | `<run id\|run folder\|manifest>` |  |  |
 | `--names` | `<FIELD,...>\|all` |  |  |
 | `--columns` | `<names>` |  |  |
+| `--property` | `<P>[,...]` |  |  |
+| `--only-status` | `<status>[,...]` |  |  |
+| `--include-agree` |  |  |  |
+| `--absent-votes` |  |  |  |
 | `--per-field` |  |  |  |
 
 Described in:
@@ -2224,8 +2258,28 @@ Described in:
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
 * [Write grid columns from the field repository](../../docs/wiki/repo-write-grid.md)
+* [Reconcile field properties across forms](../../docs/wiki/repo-reconcile.md)
 * [Dataset homes for tables without a database table](../../docs/wiki/tt1-dataset-homes.md)
 * [Field repository wiki pages](../../docs/wiki/repo-gen-wiki.md)
+
+### report
+
+Summarises the health of a project's own code: god nodes, god units and surprising cross-folder connections, library stubs excluded.
+
+```text
+drag-lint report --db <db> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<db>` |  |  |
+| `--limit` | `N` |  |  |
+| `--format` | `text\|json\|dot` |  |  |
+| `--json` |  |  |  |
+| `--output` | `<file>` |  |  |
+| `--render` | `<folder>` |  |  |
+
+Described in [Codebase health report](../../docs/wiki/report.md).
 
 ### resolve-dbs
 
@@ -2252,7 +2306,7 @@ Described in:
 Shows callers and callees of one symbol together in a single "butterfly" view.
 
 ```text
-drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)
+drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2302,6 +2356,7 @@ Described in:
 * [drag-lint: Project Rules](../../docs/wiki/drag-lint-Project-Rules.md)
 * [Gap-wave lint rules](../../docs/wiki/gap-wave-rules.md)
 * [Lint rules](../../docs/wiki/rules.md)
+* [Engine isolation from user defaults (--no-user-defaults)](../../docs/wiki/no-user-defaults.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [CLI fixes in 1.51.1](../../docs/wiki/v1511-cli-fixes.md)
 * [Default-on form, dataset and data-module rules](../../docs/wiki/rule-defaults-152.md)

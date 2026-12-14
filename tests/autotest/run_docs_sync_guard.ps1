@@ -1292,6 +1292,14 @@ $sbFlags = @($(if ($sbSpan -and $sbSpan.Success) { [regex]::Matches($sbSpan.Grou
 Check 'check 9: the sbom verb''s own flag table was read' ($sbFlags.Count -ge 6) `
   "only $($sbFlags.Count) flag(s) read from SBOM_FLAG_NAMES in $sbSrcPath -- was the table renamed or moved?"
 foreach ($f in $sbFlags) { [void]$accepted.Add($f) }
+# `map-report` likewise, from MAP_REPORT_FLAG_NAMES of DRagLint.CLI.MapReport (1.69 MAPREPORT); same control.
+$mrSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.MapReport.pas'
+$mrSpan = $(if (Test-Path -LiteralPath $mrSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($mrSrcPath), "(?s)MAP_REPORT_FLAG_NAMES\s*:\s*array\[TMapReportFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$mrFlags = @($(if ($mrSpan -and $mrSpan.Success) { [regex]::Matches($mrSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the map-report verb''s own flag table was read' ($mrFlags.Count -ge 4) `
+  "only $($mrFlags.Count) flag(s) read from MAP_REPORT_FLAG_NAMES in $mrSrcPath -- was the table renamed or moved?"
+foreach ($f in $mrFlags) { [void]$accepted.Add($f) }
 # `happens-before` likewise, from HAPPENS_BEFORE_FLAG_NAMES of DRagLint.CLI.HappensBefore (HB4); same control.
 $hbSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.HappensBefore.pas'
 $hbSpan = $(if (Test-Path -LiteralPath $hbSrcPath) {
@@ -1404,7 +1412,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'data' = $dataFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'data' = $dataFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

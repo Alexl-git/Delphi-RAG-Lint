@@ -370,6 +370,10 @@
     {
       "ask": "Why does NullSurvivesLoadSave fail on today's _SERVER units (NULL semantics, owner decision H6)?",
       "command": "drag-lint repo gen-orm-tests --repo <file> --tests-dir <folder> --apply"
+    },
+    {
+      "ask": "gen-orm found a hand-written type outside the DB-RAD regions in an existing unit: is the table refused?",
+      "command": "drag-lint repo gen-orm --repo <file> --code-dir <folder>"
     }
   ],
   "verified": {

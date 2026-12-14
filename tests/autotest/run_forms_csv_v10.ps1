@@ -7,8 +7,8 @@
 #         "via DF.Base.IPlan.EditForm (interface dispatch)".
 #   frmC  opened by OpenChild(AClass: TFormClass) = AClass.Create(Self).Show,
 #         passed TfrmC at btnOpenClick -- reached through classref_args.
-#   frmD  passed through a VARIABLE (LCls := TfrmD; OpenChild(LCls)): no row,
-#         so it stays unresolved -- the negative control.
+#   frmD  passed through a LOCAL (LCls := TfrmD; OpenChild(LCls)): traced since v11
+#         (FORMS-REACH-2 reads the hand-over from data_flows).
 #
 # Fixture tests\fixtures\dispatch-forms (shared with run_dispatch_edges.ps1).
 # Cells come from a PARSED csv; a missing row reads '<no row>' and fails.
@@ -58,9 +58,9 @@ Check 'index fixture exits 0' ($LASTEXITCODE -eq 0)
 Check 'forms-csv exits 0' ($LASTEXITCODE -eq 0)
 $raw = [IO.File]::ReadAllText($out)
 $lines = @($raw -split "`r`n" | Where-Object { $_ -ne '' })
-$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes'
+$header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason'
 Check 'header is row 1' ($lines[0] -ceq $header) $lines[0]
-Check 'footer names algorithm v10' ($lines[-1] -match '^,{13}"# forms-csv algorithm v10 \|') $lines[-1]
+Check 'footer names algorithm v10 or later' ($lines[-1] -match '^,{13}"# forms-csv algorithm v1\d \|') $lines[-1]
 $rows = @($lines[1..($lines.Count - 2)] | ConvertFrom-Csv -Header ($header -split ','))
 Check '4 data rows' ($rows.Count -eq 4) "got $($rows.Count)"
 function RowOf([string]$Form) { $rows | Where-Object { $_.Form -ceq $Form } | Select-Object -First 1 }
@@ -85,8 +85,8 @@ $n = if ($r) { [string]$r.Notes } else { '' }
 Check 'frmC Notes found by: index' ($n -match '(^|; )found by: index(;|$)') "[$n]"
 
 $r = RowOf 'frmD'
-Cell $r 'Confidence'  'unresolved'                'frmD'
-Cell $r 'Handler'     ''                          'frmD'
+Cell $r 'Confidence'  'traced'                    'frmD'
+Cell $r 'Handler'     'TfrmMain.btnOpenVarClick'  'frmD'
 
 if ($script:Failed) { Write-Host 'run_forms_csv_v10: FAIL'; exit 1 }
 Write-Host 'run_forms_csv_v10: PASS'

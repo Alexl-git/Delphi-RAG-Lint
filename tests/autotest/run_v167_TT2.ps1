@@ -71,7 +71,7 @@ function ItemOf($t, $field) { $m = [regex]::Match($t, "(?ms)^( +)item\r?\n(?:(?!
 function Schema8($from, $to) {
   $f = Join-Path $work ('s8-' + [guid]::NewGuid().ToString('N') + '.sql')
   $null = Run @('repo', 'backup', '--repo', $from, '--format', 'sql', '--output', $f)
-  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 9', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace "VALUES \('schema_version', '9'\)", "VALUES ('schema_version', '8')"
+  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 10', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '' -replace '(?m)^-- end DL_FIELD_PROVENANCE 0\r?\n', '' -replace "VALUES \('schema_version', '10'\)", "VALUES ('schema_version', '8')"
   [IO.File]::WriteAllText($f, $t)
   Run @('repo', 'restore', '--repo', $to, '--in', $f, '--format', 'sql')
 }

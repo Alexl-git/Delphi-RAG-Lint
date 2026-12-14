@@ -20,8 +20,10 @@ drag-lint reverse-calltree --qname <X> --db <db> --depth 3 --format json
 drag-lint reverse-calltree --qname <X> --db <db> --depth 3 --format json --direction callees
 ```
 
-So `butterfly` is CLI-only: no IDE action invokes it. If you want the chart
-from a script, `butterfly` is the single-command option.
+The tab itself never calls `butterfly`. Its **Show as Graph** button (and the
+tab's right-click items) do, since 1.69: `butterfly --render` draws the picture
+-- see [Show as Graph](Show-as-Graph). If you want the chart from a script,
+`butterfly` is the single-command option.
 
 ## Reaching it in the IDE
 drag-lint > Uses & Dependencies > Call Graph (Butterfly)...

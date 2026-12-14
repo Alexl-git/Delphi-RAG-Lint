@@ -7,7 +7,10 @@ unit DRagLint.FieldRepoEd.SelfTest;
   "SUMMARY pass=N fail=M". Checks: the grid kind, 4 tabs, per tab the row count and column
   count (columns 40 / 12 / 6 / 3, design section 4 with ruling A4), and an edit round trip
   that must keep a trailing blank. A positive control proves the round-trip check can fail:
-  before Save changes a second connection must still see the OLD value. }
+  before Save changes a second connection must still see the OLD value.
+  1.69 TT-RECON-VIEW: the Reconcile model over a small reconcile/1 report (rows, preselect winner, not-pickable rows,
+  pick / typed / bulk, the picks file text) and the Reconcile tab beside the 4 table tabs. The GUI on the launched exe
+  is driven by the DLTester area v169ttreconview. }
 
 interface
 
@@ -27,6 +30,7 @@ uses
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.TextBackup,
   DRagLint.FieldRepoEd.Grid,
+  DRagLint.FieldRepoEd.ReconcileModel,
   DRagLint.FieldRepoEd.Form;
 
 const
@@ -37,6 +41,23 @@ const
   FIXTURE_ROWS: array[0..3] of Integer = (3, 2, 4, 1);
   EDITED_VALUE = 'edited  ';
   ORIGINAL_PREFIX = 'v_';
+  { reconcile/1, cut to what the view reads: a conflict (preselect 1), a tie, a form-local row }
+  RC_REPORT = '{"schema":"reconcile/1","plan":"abc123","totals":{"allRows":5},"fields":[' +
+    '{"table":"T","field":"A","rows":[{"key":"T|A|DISPLAY_LABEL","property":"DISPLAY_LABEL","class":"presentation",' +
+    '"status":"conflict","pickable":true,"current":null,"currentProvenance":null,"preselect":"Alpha","preselectId":1,' +
+    '"why":"majority 2 of 3","silent":0,"alternatives":[{"id":1,"value":"Alpha","votes":2,"datasetVotes":2,' +
+    '"gridVotes":0,"sources":[{"kind":"dataset","dfm":"C:\\x\\uRc1.dfm","form":"frm","dataset":"tblT",' +
+    '"component":"tblTA","line":7}]},{"id":2,"value":"Alfa","votes":1,"datasetVotes":1,"gridVotes":0}]}]},' +
+    '{"table":"T","field":"B","rows":[{"key":"T|B|DISPLAY_LABEL","property":"DISPLAY_LABEL","status":"tie",' +
+    '"pickable":true,"current":null,"preselect":null,"preselectId":null,"alternatives":[{"id":1,"value":"Bee",' +
+    '"votes":1},{"id":2,"value":"Beta","votes":1}]}]},' +
+    '{"table":"T","field":"G","rows":[{"key":"T|G|FIELD_PROPS:Tag","property":"FIELD_PROPS:Tag","status":"formLocal",' +
+    '"pickable":false,"current":null,"preselect":null,"preselectId":null,"alternatives":[{"id":1,"value":"1",' +
+    '"votes":1}]}]}]}';
+  RC_PICKS = '# plan abc123'#13#10'T|A|DISPLAY_LABEL'#9'preselect'#13#10'T|B|DISPLAY_LABEL'#9'=a\\b\nc'#13#10;
+  RC_LONG = 401;
+  RC_ROWS = 3;
+  RC_DECIDE = 2;
 
 var
   GPass: Integer;
@@ -189,7 +210,47 @@ begin
   end;
 end;
 
-function RunEditorSelfTest: Integer;var
+procedure CheckReconcileModel;
+var
+  Model: TReconcileModel;
+begin
+  Model := TReconcileModel.Create(nil);
+  try
+    Model.LoadReport(RC_REPORT);
+    Check('reconcile: 3 rows, 2 to decide, 0 picked', (Model.RowCount = RC_ROWS) and (Model.DecideCount = RC_DECIDE)
+      and (Model.PickCount = 0), Format('rows=%d decide=%d picked=%d', [Model.RowCount, Model.DecideCount,
+      Model.PickCount]));
+    Model.Rows.First;
+    Check('reconcile: the preselect is the winner before any pick', Model.Rows.FieldByName('WINNER').AsString = 'Alpha',
+      Model.Rows.FieldByName('WINNER').AsString);
+    Check('reconcile: 2 alternatives of the first row, sources listed', (Model.Alts.RecordCount = 2)
+      and Model.Alts.FieldByName('SOURCES').AsString.StartsWith('D uRc1.dfm frm tblT.tblTA:7'),
+      Model.Alts.FieldByName('SOURCES').AsString);
+    Model.Rows.Last;
+    Check('reconcile: a form-local row is not pickable', not Model.PickCurrentAlternative, '');
+    Model.Rows.Prior;
+    Model.Alts.Last;
+    Check('reconcile: picking alternative 2 of the tie', Model.PickCurrentAlternative
+      and (Model.Rows.FieldByName('CHOICE').AsString = '2') and (Model.Rows.FieldByName('WINNER').AsString = 'Beta'),
+      Model.Rows.FieldByName('CHOICE').AsString);
+    Model.PickTypedValue('a\b'#10'c');
+    Check('reconcile: a typed value is escaped for the picks file', Model.Rows.FieldByName('CHOICE').AsString = '=a\\b\nc',
+      Model.Rows.FieldByName('CHOICE').AsString);
+    Check('reconcile: accept all preselected takes the one open preselect', Model.AcceptAllPreselected = 1, '');
+    Check('reconcile: the picks file', Model.PicksText = RC_PICKS, '[' + Model.PicksText + ']');
+    Model.Rows.First;
+    Model.ClearPick;
+    Check('reconcile: clear pick restores the preselect winner', (Model.Rows.FieldByName('CHOICE').AsString = '')
+      and (Model.Rows.FieldByName('WINNER').AsString = 'Alpha') and (Model.PickCount = 1), '');
+    Check('reconcile: display text is one line, cut past 400', (ReconcileDisplayText('a'#13#10'b') = 'a\nb')
+      and (Length(ReconcileDisplayText(StringOfChar('x', RC_LONG))) = RC_LONG + Length('...') - 1), '');
+  finally
+    Model.Free;
+  end;
+end;
+
+function RunEditorSelfTest: Integer;
+var
   Dir, RepoFile, BackupFile: string;
   Form: TRepoEditorForm;
 begin
@@ -206,6 +267,7 @@ begin
     try
       Form.OpenRepo(RepoFile);
       CheckTabs(Form);
+      Check('reconcile tab beside the table tabs', Form.Reconcile <> nil, '');
       CheckEditRoundTrip(Form, RepoFile);
       BackupRepository(Form.Connection, BackupFile);
       Check('backup written', TFile.Exists(BackupFile) and (TFile.GetSize(BackupFile) > 0), '');
@@ -213,6 +275,7 @@ begin
       Form.Free;
     end;
     CheckVerbOwnedTablesHidden(Dir);
+    CheckReconcileModel;
   except
     on E: Exception do
       Check('no exception', False, E.ClassName + ': ' + E.Message);

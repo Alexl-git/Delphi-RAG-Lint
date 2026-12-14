@@ -1,0 +1,29 @@
+{
+  "id": "v169-sonar-3",
+  "title": "metrics duplication percentage, taint-ssrf",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.69.0-alpha",
+  "summary": "metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients",
+  "intro": "Two SonarQube gaps closed: the duplication percentage Sonar shows per project, and server-side request forgery through the Indy and System.Net HTTP clients.",
+  "wikiPage": "v169-sonar-3",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "metrics",
+      "example": "drag-lint metrics --db <db> --duplication"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule taint-ssrf"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-12",
+    "by": "alexanderl",
+    "build": "1.68.3-alpha"
+  }
+}

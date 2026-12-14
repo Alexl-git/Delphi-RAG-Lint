@@ -266,6 +266,9 @@ uses
   , DRagLint.V167.RCF1
   , DRagLint.V167.DataModule
   , DRagLint.V168.SCA
+  , DRagLint.V169.ConstStr
+  , DRagLint.V169.RcH1
+  , DRagLint.V169.RcH2
   ;
 
 type
@@ -422,7 +425,13 @@ begin
     // v167 lanes (1.67.0-alpha): same provider mechanism. DATAMOD is project-wide only (no per-file entry points).
     Lane('DATAMOD',  TV167DataModuleRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV167DataModuleRules.CheckProject),
     // v168 lane SCAGAPS (1.68): the StaticCodeAnalyser gap rules (encoding, param names, inherited twice).
-    Lane('SCAGAPS',  TV168SCARules.Catalog, TV168SCARules.CheckFile, TV168SCARules.CheckDfm, TV168SCARules.CheckRawBytes, TV168SCARules.CheckProject)];
+    Lane('SCAGAPS',  TV168SCARules.Catalog, TV168SCARules.CheckFile, TV168SCARules.CheckDfm, TV168SCARules.CheckRawBytes, TV168SCARules.CheckProject),
+    // v169 lane CONSTSTR-RULE: const-string-param-mutated.
+    Lane('CONSTSTR', TV169ConstStrRules.Catalog, TV169ConstStrRules.CheckFile, TV169ConstStrRules.CheckDfm, TV169ConstStrRules.CheckRawBytes, TV169ConstStrRules.CheckProject),
+    // v169 lane RC-H-1 (1.69): implicit-ansi-string-conversion, inconsistent-lock-protection (both OFF, need --db).
+    Lane('RCH1',     TV169RcH1Rules.Catalog, TV169RcH1Rules.CheckFile, TV169RcH1Rules.CheckDfm, TV169RcH1Rules.CheckRawBytes, TV169RcH1Rules.CheckProject),
+    // v169 lane RC-H-2 (1.69): setlength-uninitialized-read, thread-writes-global-unlocked (both OFF, need --db).
+    Lane('RCH2',     TV169RcH2Rules.Catalog, TV169RcH2Rules.CheckFile, TV169RcH2Rules.CheckDfm, TV169RcH2Rules.CheckRawBytes, TV169RcH2Rules.CheckProject)];
 end;
 
 procedure BuildDecls;

@@ -121,6 +121,7 @@ const
 /// means: kill the build it waits on, roll every written file back and exit 1
 /// with "cancelled -- rolled back" (not 0: the run did not finish).</para>
 /// <para>WIDENED 2026-10-28 (DEC-13 reopened, owner): <c>index</c> (single root, `--project`, `--all`) and `lint-all` listen too, started by the Do* verb through BatchChannelOpen. A stand-down is taken BETWEEN FILES (index: the storage layer's file-transaction gate, so no file row is ever half written) or between files of the lint scan (lint-all stops and prints the findings so far). Exit code CONTROL_EXIT_STOOD_DOWN.</para>
+/// <para>1.69 L-CTRLPIPE: an <c>index</c> run also takes the stand-down INSIDE one file's analysis (per routine; the file's savepoint rolls back, it leaves no row) and inside the calls stage (per 1024 refs; the pass's transaction rolls back, the resolver stamp is cleared) -- RaiseIfBatchStandDownTaken, BatchStandDownExit. Before, `stop-now` answered `busy` there for the length of the file or the stage.</para>
 /// <para>WIDENED 2026-10-30 (1.39.1, known issue of 1.39.0): <c>warm-rule-cache</c> listens, started by DRagLint.CLI.DoWarmRuleCache. A warm only reads and its result is disposable, so a stand-down is taken AT ONCE by a watcher thread (no safe point to wait for) and the process exits CONTROL_EXIT_STOOD_DOWN; shutdown and an index of the same database stop it, and the engine image is free again.</para>
 /// <para>WIDENED 2026-11-07 (E-NARROW-CHANNEL, wave 146): <c>narrow-param</c>, <c>redundant-cast</c> (lint --fix --fix-rule redundant-cast), <c>create-enum-helper</c> and (148) <c>extract-interface</c> / <c>lazy-init</c> listen on an <c>--apply</c> run, opened by the Do* verb through DRagLint.Refactor.CompileGate.OpenGateStandDown. A stand-down is taken while the gate waits on a build: the build tree is killed, the written files are rolled back and the run ends Refusal = cancelled (exit 1).</para>
 /// <para>WIDENED 2026-11-18 (1.52, BK-GATE B21): <c>extract-method</c> listens on an <c>--apply</c> run through the compile gate (OpenGateStandDown in DRagLint.CLI.DoExtractMethod); a stand-down kills the after-build, rolls the edit back and exits 1.</para>
@@ -559,6 +560,7 @@ type
         FReplied    : TEvent        ; { the listener wrote its final reply }
         FRequested  : TEvent        ; { set while a stand-down request is pending or taken }
         FStatusOnly : Boolean       ; { 1.40 heartbeat pipe: answers status only; shutdown is `unknown` }
+      /// <param name="AFirst">True for the instance Start makes (FILE_FLAG_FIRST_PIPE_INSTANCE: refuses a squatter).</param>
       /// <param name="AError"><!-- drag-lint:auto type -->out string</param>
       /// <returns><!-- drag-lint:auto type -->THandle</returns>
       /// <remarks>
@@ -573,7 +575,7 @@ type
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.EndWork"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function CreatePipeInstance(out AError: string): THandle;
+      function CreatePipeInstance(AFirst: Boolean; out AError: string): THandle;
       /// <returns><!-- drag-lint:auto -->string -- Observed: FWork.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -799,6 +801,36 @@ function BatchChannelOpen(const ACommand: string; const ADbs: TArray<string>; co
 /// </remarks>
 function BatchStandDownTaken: Boolean;
 
+type
+  /// <summary>1.69 L-CTRLPIPE: carries a TAKEN batch stand-down out of deep work (inside one file's
+  /// analysis, inside the calls stage) to the handler that rolls that work's transaction back.</summary>
+  /// <remarks>Raised only by RaiseIfBatchStandDownTaken. A handler that sees it must roll back what it
+  /// wrote and re-raise (or end the run through BatchStandDownExit) -- never count it as a failure.</remarks>
+  EStandDownTaken = class(Exception);
+
+  /// <summary>The host's close-and-exit for a taken stand-down; AStore is the writer store.</summary>
+  TBatchStandDownExit = reference to procedure(AStore: TObject);
+
+var
+  /// <summary>1.69 L-CTRLPIPE: the batch host's "close this store and end the run" -- the store has no
+  /// transaction open when it is called. Installed by the CLI's index stand-down gate; nil elsewhere.</summary>
+  GBatchStandDownExit: TBatchStandDownExit;  // dl:ok mutable-global-variable@fdca -- REVIEWED 2026-12-13 CLI168-A: host hook like Storage.GFileTxGate -- set once on the main thread by InstallIndexStandDownGate, reset in RunCommand's finally
+
+/// <summary>A safe point INSIDE a transaction: raises EStandDownTaken when this run's batch channel has a
+/// stand-down request (taking it).</summary>
+/// <exception cref="EStandDownTaken">A stand-down was taken; the caller's handler rolls back.</exception>
+/// <remarks>Raises only on the main thread of a host that installed GBatchStandDownExit (index) with a batch
+/// channel open; everywhere else (LSP, lint-all, data, reconcile heal, a worker thread) it never raises, so a
+/// poll site costs two checks. 1.69 L-CTRLPIPE: an indexing engine takes `stop-now` within a poll
+/// interval instead of answering `busy` until the next file.</remarks>
+procedure RaiseIfBatchStandDownTaken;
+
+/// <summary>Ends the run on a taken stand-down after the caller rolled its transaction back.</summary>
+/// <param name="AStore">The writer store (TSQLiteSymbolStore); no transaction open on it.</param>
+/// <remarks>Calls GBatchStandDownExit, which does not return (Halt(CONTROL_EXIT_STOOD_DOWN)). Returns only
+/// when no exit is installed -- the caller then re-raises.</remarks>
+procedure BatchStandDownExit(AStore: TObject);
+
 /// <summary>Releases the batch channel; when a request was taken, answers `exiting` first.</summary>
 /// <remarks>
 /// Call AFTER every store is closed. Safe when no channel is open.
@@ -826,7 +858,9 @@ type
   TControlListener = class(TThread)
     private
       FOwner: TControlChannel;
-      procedure AcceptAndServe(APipe: THandle);
+      /// <summary>Waits for a client on APipe, creates the next instance, serves APipe and closes it.</summary>
+      /// <returns>The next instance (INVALID_HANDLE_VALUE when it could not be created or the listener stops).</returns>
+      function AcceptAndServe(APipe: THandle): THandle;
       procedure Serve(APipe: THandle);
       procedure ServeStandDown(APipe: THandle; AWaitMs: Integer);
       procedure Reply(APipe: THandle; const ALine: string);
@@ -843,6 +877,7 @@ const
   CC_POLL_MS                       = 25;    { listener's wait slice between cancel attempts }
   CC_STORE_CLOSE_GRACE_MS          = 60000; { after the read is cancelled, how long the host may take to close stores }
   CC_RETRY_MS                      = 200;   { back-off when CreateNamedPipe transiently fails }
+  CC_MAX_INSTANCES                 = 4;     { 1.69: the instance being served + the next one, with headroom }
   CC_WAKE_PIPE_MS                  = 100;   { teardown: WaitNamedPipe for the throwaway wake-up client }
   CC_WAKE_POLL_MS                  = 150;   { teardown: per-attempt wait for the listener to notice Terminated }
   CC_REPLY_JOIN_MS                 = 5000;  { teardown while a reply is being written: let it finish }
@@ -940,6 +975,20 @@ begin
   if GBatchChannel = nil then Exit(False);
   if not GBatchTaken then GBatchTaken:= GBatchChannel.StandDownRequested;
   Result:= GBatchTaken;
+end;
+
+procedure RaiseIfBatchStandDownTaken;
+begin
+  { Opt-in: only a host that installed GBatchStandDownExit (index) can roll back and end the run; lint-all and
+    data keep their own safe points. Main thread only: a worker never owns the writer's transaction. }
+  if not Assigned(GBatchStandDownExit) or (GBatchChannel = nil) or (GetCurrentThreadId <> MainThreadID) then Exit;
+  if BatchStandDownTaken then
+    raise EStandDownTaken.Create('maintenance stand-down taken');
+end;
+
+procedure BatchStandDownExit(AStore: TObject);
+begin
+  if Assigned(GBatchStandDownExit) then GBatchStandDownExit(AStore);
 end;
 
 procedure BatchChannelClose;
@@ -1609,16 +1658,20 @@ begin
   inherited Destroy;
 end;
 
-function TControlChannel.CreatePipeInstance(out AError: string): THandle;
+function TControlChannel.CreatePipeInstance(AFirst: Boolean; out AError: string): THandle;
+var
+  OpenMode: DWORD;
 begin
   AError:= '';
-  { ONE instance, first-instance-only: a second creator of this name -- which
-    carries our own pid, so it could only be deliberate -- makes OUR create
-    fail rather than silently sharing the name with a squatter. }
-  Result:= CreateNamedPipeW(PChar(FPipeName),
-    PIPE_ACCESS_DUPLEX or CC_FILE_FLAG_FIRST_PIPE_INSTANCE,
+  { The FIRST instance is first-instance-only: a second creator of this name -- which carries our own pid,
+    so it could only be deliberate -- makes OUR create fail rather than silently sharing the name with a
+    squatter. 1.69 CLI168-A: later instances (the listener keeps the next one ready while it serves) join
+    the name we own; CC_MAX_INSTANCES caps them. The DACL is the same on every instance. }
+  OpenMode:= PIPE_ACCESS_DUPLEX;
+  if AFirst then OpenMode:= OpenMode or CC_FILE_FLAG_FIRST_PIPE_INSTANCE;
+  Result:= CreateNamedPipeW(PChar(FPipeName), OpenMode,
     PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT or CC_PIPE_REJECT_REMOTE_CLIENTS,
-    1, MAX_MSG, MAX_MSG, 0, @FSA);
+    CC_MAX_INSTANCES, MAX_MSG, MAX_MSG, 0, @FSA);
   if Result = INVALID_HANDLE_VALUE then AError:= SysErrorMessage(GetLastError);
 end;
 
@@ -1649,7 +1702,7 @@ begin
     AError:= 'main thread handle: ' + SysErrorMessage(GetLastError);
     Exit;
   end;
-  FFirstPipe:= CreatePipeInstance(AError);
+  FFirstPipe:= CreatePipeInstance(True, AError);
   if FFirstPipe = INVALID_HANDLE_VALUE then
   begin
     AError:= 'CreateNamedPipe ' + FPipeName + ': ' + AError;
@@ -1880,15 +1933,27 @@ begin
   Terminate;
 end;
 
-procedure TControlListener.AcceptAndServe(APipe: THandle);
+function TControlListener.AcceptAndServe(APipe: THandle): THandle;
 var
   Connected: Boolean;
+  Err      : string;
 begin
+  Result:= INVALID_HANDLE_VALUE;
   try
     { Blocks until a client connects -- a tool, or the teardown's throwaway
       wake-up, which Serve then reads as an empty message and ignores. }
     Connected:= ConnectNamedPipe(APipe, nil) or (GetLastError = ERROR_PIPE_CONNECTED);
-    if Connected and not Terminated then Serve(APipe);
+    { 1.69 CLI168-A: the NEXT instance exists before this one is served, so a client right behind this one
+      finds the name (it waits on that instance for its reply) instead of "file not found". INVALID on a
+      transient failure: Execute then creates it after the serve, as before. }
+    if not Terminated then Result:= FOwner.CreatePipeInstance(False, Err);
+    try
+      if Connected and not Terminated then Serve(APipe);
+    except
+      { the listener stops: never leave a ready instance nobody will ever serve }
+      if Result <> INVALID_HANDLE_VALUE then CloseHandle(Result);
+      raise;
+    end;
   finally
     DisconnectNamedPipe(APipe);
     CloseHandle(APipe);
@@ -1901,17 +1966,26 @@ var
   Err : string ;
 begin
   NameThreadForDebugging('drag-lint control channel');
+  { The first instance was created synchronously by Start, so the pipe already
+    existed when the engine announced it. Every later instance is ours to make --
+    each one BEFORE the one before it is served (AcceptAndServe). }
+  Pipe:= FOwner.FFirstPipe;
+  FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
   try
-    { The first instance was created synchronously by Start, so the pipe already
-      existed when the engine announced it. Every later instance is ours to make. }
-    Pipe:= FOwner.FFirstPipe;
-    FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
-    if (Pipe <> INVALID_HANDLE_VALUE) and not Terminated then AcceptAndServe(Pipe);
-    while not Terminated do
-    begin
-      Pipe:= FOwner.CreatePipeInstance(Err);
-      if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
-      else AcceptAndServe(Pipe);
+    try
+      while not Terminated do
+      begin
+        if Pipe = INVALID_HANDLE_VALUE then Pipe:= FOwner.CreatePipeInstance(False, Err);
+        if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
+        else
+        begin
+          var Cur: THandle:= Pipe;
+          Pipe:= INVALID_HANDLE_VALUE; { AcceptAndServe closes Cur, even when it raises }  // dl:ok overwrite-before-read@6665 -- REVIEWED 2026-12-13 CLI168-A: read by the finally when AcceptAndServe raises (it already closed Cur); the rule does not model the exception edge
+          Pipe:= AcceptAndServe(Cur);
+        end;
+      end;
+    finally
+      if Pipe <> INVALID_HANDLE_VALUE then CloseHandle(Pipe);
     end;
   except
     { a TThread swallows what escapes Execute: say it, or the channel just goes quiet }

@@ -2,7 +2,7 @@ unit DRagLint.Lint.TaintRules;
 
 /// <summary>Interprocedural taint rules (taint-sql-injection, taint-command-injection,
 /// taint-path-traversal, taint-deserialization, taint-html-output, taint-log, and v167
-/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection): from every
+/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection, and v169 SONAR-3 taint-ssrf): from every
 /// catalogued SINK site, walk the data_flows facts
 /// backwards across routines, fields, globals and the library store until a catalogued
 /// SOURCE, a sanitizer or a dead end; one finding per (sink site, source site) with its
@@ -109,6 +109,9 @@ const
   /// <summary>Rule id (v167 RC-G5, #68): tainted data reaches a regular-expression PATTERN -- TRegEx.Create, the static TRegEx.IsMatch / Match / Matches / Replace / Split pattern argument, TPerlRegEx.RegEx (warning, CWE-1333); OFF by default.</summary>
   /// <remarks>The input argument is never a sink; TRegEx.Escape / TPerlRegEx.EscapeRegExChars sanitize (category regex).</remarks>
   TAINT_RULE_REGEX    = 'taint-regex-injection';
+  /// <summary>Rule id (v169 SONAR-3, SQ-10 family 1): tainted data reaches the URL of an outgoing HTTP request -- TIdHTTP.Get / Post / Put / Head / Options / Patch, THTTPClient.Get / Post / Put / Head / Options / Patch / Trace / GetRange / GetRequest and TNetHTTPClient.* (warning, CWE-918 server-side request forgery); OFF by default.</summary>
+  /// <remarks>Only the URL argument is a sink, never the body or a header. The Delete verbs are not catalogued (the bare name also matches System.Delete on an unresolved receiver). A fixed URL never fires; an allow-list check is not recognised (no catalogued sanitizer), so a vetted URL needs a dl:ok review.</remarks>
+  TAINT_RULE_SSRF     = 'taint-ssrf';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
@@ -121,6 +124,8 @@ const
   TAINT_CAT_REDIRECT = 'redirect';
   /// <summary>Sanitizer category of TAINT_RULE_REGEX (v167 RC-G5).</summary>
   TAINT_CAT_REGEX    = 'regex';
+  /// <summary>Sanitizer category of TAINT_RULE_SSRF (v169 SONAR-3).</summary>
+  TAINT_CAT_SSRF     = 'ssrf';
   /// <summary>Sanitizer category of TAINT_RULE_SQL.</summary>
   TAINT_CAT_SQL   = 'sql';
   /// <summary>Sanitizer category of TAINT_RULE_CMD.</summary>
@@ -448,6 +453,7 @@ const
   CWE_TEXT_FMT      = 'CWE-134 uncontrolled format string';
   CWE_TEXT_REDIRECT = 'CWE-601 open redirect';
   CWE_TEXT_REGEX    = 'CWE-1333 regular-expression injection';
+  CWE_TEXT_SSRF     = 'CWE-918 server-side request forgery';
 
 var
   GMissingNoted: Boolean = False;
@@ -625,9 +631,13 @@ type
                           const ASlot: string; AOutIdx: Integer): TSummary;
     function  SlotSummary(AStore: Integer; const T: TSymbol; const ASlot: string; AOutIdx: Integer): TSummary;
     function  CallersParam(const X: TSymbol; AIdx: Integer): TSummary;
-    function  FieldSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
+    function  FieldSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
     function  IsInheritedField(AStore: Integer; const X: TSymbol; const AName: string): Boolean;
-    function  GlobalSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
+    function  GlobalSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
+    class function  LocalWrite(const X: TSymbol; const ARead, AWrite: TDataFlowRow): Boolean; static;
+    function  WriterSummary(AStore: Integer; const X, AWriter: TSymbol; const ARead, AWrite: TDataFlowRow): TSummary;
+    function  WritersKey(const ABase: string; const X: TSymbol; const ARead: TDataFlowRow;
+                         const AWriters: TArray<TDataFlowRow>): string;
     function  Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
     function  Implementations(AStore: Integer; const T: TSymbol): TArray<TSymbol>;
     function  BaseMethods(const X: TSymbol): TArray<TSymbol>;
@@ -688,6 +698,7 @@ begin
   else if SameText(ARule, TAINT_RULE_FMT) then Result:= TAINT_CAT_FMT
   else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= TAINT_CAT_REDIRECT
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= TAINT_CAT_REGEX
+  else if SameText(ARule, TAINT_RULE_SSRF) then Result:= TAINT_CAT_SSRF
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -701,6 +712,7 @@ begin
   else if SameText(ARule, TAINT_RULE_FMT) then Result:= CWE_TEXT_FMT
   else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= CWE_TEXT_REDIRECT
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= CWE_TEXT_REGEX
+  else if SameText(ARule, TAINT_RULE_SSRF) then Result:= CWE_TEXT_SSRF
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -720,12 +732,13 @@ begin
   else if SameText(ACwe, 'CWE-134') then Result:= CWE_TEXT_FMT
   else if SameText(ACwe, 'CWE-601') then Result:= CWE_TEXT_REDIRECT
   else if SameText(ACwe, 'CWE-1333') then Result:= CWE_TEXT_REGEX
+  else if SameText(ACwe, 'CWE-918') then Result:= CWE_TEXT_SSRF
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
-  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX])
+  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF])
            then SEV_WARNING else SEV_ERROR;
 end;
 
@@ -846,7 +859,7 @@ begin
       Src.TrustedArgs:= JStrs(O, 'trusted_args');
       for Cat in Src.Categories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
-                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX]) then
+                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -872,7 +885,7 @@ begin
       Snk.TypeName      := JStr(O, 'type', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
-                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX]) then
+                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;
@@ -2334,8 +2347,9 @@ begin
         Merge(Result, Sub, True);
         if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub);
       end
-      else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, Row), False)
-      else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, Row), False);
+      { TAINT-CS 1.69: with params -- X's own earlier write hands X's parameters back (WriterSummary) }
+      else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, X, Row), True)
+      else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, X, Row), True);
   finally
     Dec(FEvalDepth);
   end;
@@ -2359,7 +2373,7 @@ begin
   begin
     var FRow:= ARow;
     FRow.SrcKind:= DF_SRC_FIELD;
-    Exit(FieldSummary(AStore, FRow));
+    Exit(FieldSummary(AStore, X, FRow));
   end;
   R:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
   { a. a catalogued source }
@@ -2632,35 +2646,71 @@ begin
     end;
 end;
 
-{ A src 'field' row: every writer of that field in the owner, its ancestors and
-  descendants (object-insensitive by design). }
-function TTaintWalker.FieldSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
-var
-  Key   : string;
-  Cyc   : Integer;
-  Owners: TArray<Int64>;
-  Cls   : TSymbol;
-  Anc   : TTypeAncestor;
-  Dn    : string;
-  C     : TSymbol;
-  W     : TDataFlowRow;
-  WS    : TSymbol;
-  Hop   : TLintLocation;
+{ TAINT-CS 1.69 (G-66 slice 1): AWrite is reader X's OWN write of the name, on a line before
+  the read ARead -- the value read is the one X stored in this invocation. A global read row
+  carries no source position (src_line 0): its statement line (DstLine) stands in. }
+class function TTaintWalker.LocalWrite(const X: TSymbol; const ARead, AWrite: TDataFlowRow): Boolean;
 begin
-  Key:= Format('%s|field|%d|%d|%s', [FCat, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]);
+  var ReadLine: Integer:= if ARead.SrcLine > 0 then ARead.SrcLine else ARead.DstLine;
+  Result:= (AWrite.SymbolId = X.Id) and (AWrite.FileId = ARead.FileId) and (AWrite.DstLine < ReadLine);
+end;
+
+{ What one writer row AWrite (in routine AWriter) stores into the field / global X reads at ARead.
+  A local write (LocalWrite) keeps X's parameters as Params, so the caller of X's slot maps them
+  onto the arguments at ITS call site (CallSummary); any other writer's parameters stand for
+  every caller of AWriter (Top), as before 1.69. Hits come back without the hop (the caller adds it). }
+function TTaintWalker.WriterSummary(AStore: Integer; const X, AWriter: TSymbol; const ARead, AWrite: TDataFlowRow): TSummary;
+begin
+  if LocalWrite(X, ARead, AWrite) then Result:= EvalRows(AStore, X, [AWrite])  // dl:ok ifthen-to-if-expression@fe56 -- REVIEWED 2026-12-13: v169 TAINT-CS: the if-expression form fails to compile here (E2010, record-returning call in the else branch)
+  else Result:= Top(AStore, AWriter, EvalRows(AStore, AWriter, [AWrite]));
+end;
+
+{ The memo key of a field / global read: ABase (shared by every reader) unless reader X wrote
+  the name itself before the read -- then the answer depends on X and the read line. }
+function TTaintWalker.WritersKey(const ABase: string; const X: TSymbol; const ARead: TDataFlowRow;
+                                 const AWriters: TArray<TDataFlowRow>): string;
+var
+  W: TDataFlowRow;
+begin
+  Result:= ABase;
+  for W in AWriters do
+    if (W.ValClass = '') and LocalWrite(X, ARead, W) then
+      Exit(Format('%s|cs|%d|%d|%d', [ABase, X.Id, ARead.SrcLine, ARead.DstLine]));
+end;
+
+{ A src 'field' row read inside X: every writer of that field in the owner, its ancestors and
+  descendants (object-insensitive by design); X's own earlier write per call site (WriterSummary). }
+function TTaintWalker.FieldSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
+var
+  Key    : string;
+  Cyc    : Integer;
+  Owners : TArray<Int64>;
+  Writers: TArray<TDataFlowRow>;
+  Cls    : TSymbol;
+  Anc    : TTypeAncestor;
+  Dn     : string;
+  C      : TSymbol;
+  W      : TDataFlowRow;
+  WS     : TSymbol;
+  Hop    : TLintLocation;
+  Sub    : TSummary;
+  Q      : Integer;
+begin
+  Owners:= [ARow.OwnerId];
+  Cls:= Sym(AStore, ARow.OwnerId);
+  if Cls.Id > 0 then
+  begin
+    for Anc in AncestorsOf(AStore, Cls.Id) do
+      if Anc.Resolved and (Anc.SymbolId > 0) then Owners:= Owners + [Anc.SymbolId];
+    for Dn in DescendantNamesOf(AStore, Cls.Name) do
+      for C in SymbolsNamed(AStore, LastSeg(Dn)) do
+        if C.Kind = skClass then Owners:= Owners + [C.Id];
+  end;
+  Writers:= FieldWritersOf(AStore, Owners, ARow.SrcName);
+  Key:= WritersKey(Format('%s|field|%d|%d|%s', [FCat, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
-    Owners:= [ARow.OwnerId];
-    Cls:= Sym(AStore, ARow.OwnerId);
-    if Cls.Id > 0 then
-    begin
-      for Anc in AncestorsOf(AStore, Cls.Id) do
-        if Anc.Resolved and (Anc.SymbolId > 0) then Owners:= Owners + [Anc.SymbolId];
-      for Dn in DescendantNamesOf(AStore, Cls.Name) do
-        for C in SymbolsNamed(AStore, LastSeg(Dn)) do
-          if C.Kind = skClass then Owners:= Owners + [C.Id];
-    end;
-    for W in FieldWritersOf(AStore, Owners, ARow.SrcName) do
+    for W in Writers do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2668,7 +2718,10 @@ begin
       WS:= Sym(AStore, W.SymbolId);
       Hop:= Loc(AStore, WS, W.FileId, W.DstLine, W.DstCol,
         Format('via field %s.%s written in %s', [Cls.Name, ARow.SrcName, ShortName(AStore, WS)]));
-      MergeHop(Result, Top(AStore, WS, EvalRows(AStore, WS, [W])), Hop, False, 1);
+      Sub:= WriterSummary(AStore, X, WS, ARow, W);
+      MergeHop(Result, Sub, Hop, False, 1);
+      { a field hop ends any field tag of the parameter (as through a call) }
+      for Q in Sub.Params do AddParamTag(Result, Q, '', True);
     end;
   finally
     Leave(Key, Result, Cyc);
@@ -2698,25 +2751,30 @@ begin
     end;
 end;
 
-{ A src 'global' row: every writer of that unit variable. A writer in another file
-  is weak when more than one unit declares a variable of that name. }
-function TTaintWalker.GlobalSummary(AStore: Integer; const ARow: TDataFlowRow): TSummary;
+{ A src 'global' row read inside X: every writer of that unit variable; X's own earlier write
+  per call site (WriterSummary). A writer in another file is weak when more than one unit
+  declares a variable of that name. }
+function TTaintWalker.GlobalSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
 var
-  Key  : string;
-  Cyc  : Integer;
-  Decls: Integer;
-  S    : TSymbol;
-  W    : TDataFlowRow;
-  WS   : TSymbol;
-  Hop  : TLintLocation;
+  Key    : string;
+  Cyc    : Integer;
+  Decls  : Integer;
+  Writers: TArray<TDataFlowRow>;
+  S      : TSymbol;
+  W      : TDataFlowRow;
+  WS     : TSymbol;
+  Hop    : TLintLocation;
+  Sub    : TSummary;
+  Q      : Integer;
 begin
-  Key:= Format('%s|global|%d|%s', [FCat, AStore, LowerCase(ARow.SrcName)]);
+  Writers:= GlobalWritersOf(AStore, ARow.SrcName);
+  Key:= WritersKey(Format('%s|global|%d|%s', [FCat, AStore, LowerCase(ARow.SrcName)]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;
     for S in SymbolsNamed(AStore, ARow.SrcName) do
       if S.Kind = skVarDecl then Inc(Decls);
-    for W in GlobalWritersOf(AStore, ARow.SrcName) do
+    for W in Writers do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2724,7 +2782,9 @@ begin
       WS:= Sym(AStore, W.SymbolId);
       Hop:= Loc(AStore, WS, W.FileId, W.DstLine, W.DstCol,
         Format('via global %s written in %s', [ARow.SrcName, ShortName(AStore, WS)]));
-      MergeHop(Result, Top(AStore, WS, EvalRows(AStore, WS, [W])), Hop, (W.FileId <> ARow.FileId) and (Decls > 1), 1);
+      Sub:= WriterSummary(AStore, X, WS, ARow, W);
+      MergeHop(Result, Sub, Hop, (W.FileId <> ARow.FileId) and (Decls > 1), 1);
+      for Q in Sub.Params do AddParamTag(Result, Q, '', True);
     end;
   finally
     Leave(Key, Result, Cyc);

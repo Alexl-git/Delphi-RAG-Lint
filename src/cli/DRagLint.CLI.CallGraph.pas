@@ -248,7 +248,111 @@ uses
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
-  DRagLint.Report.RCallTree, DRagLint.Query.Callers;
+  DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender;
+
+/// <summary>One Mermaid flowchart edge of a call tree (1.69 CHART-CONF, GDK-3): a solid arrow for an EXTRACTED
+/// edge, a dotted arrow labelled "inferred N" for an INFERRED one (DotEdgeConfidence).</summary>
+/// <param name="AFrom">The sanitised source ID.</param>
+/// <param name="ATo">The sanitised target ID.</param>
+/// <param name="AConfidence">The index confidence word of the edge (TRCallNode.Confidence).</param>
+/// <returns>The indented edge line, no line break.</returns>
+function MermaidEdge(const AFrom, ATo, AConfidence: string): string;
+var
+  Inferred: Boolean;
+  Score: Double;
+begin
+  Score:= DotEdgeConfidence(AConfidence, Inferred);
+  Result:= if Inferred then
+    Format('  %s -.->|inferred %s| %s', [AFrom, FormatFloat('0.00', Score, TFormatSettings.Invariant), ATo])
+  else Format('  %s --> %s', [AFrom, ATo]);
+end;
+
+/// <summary>One call-tree node as JSON (reverse-calltree/1 and both butterfly wings), recursing into its
+/// children. 1.69 CHART-CONF (GDK-3): every non-root node carries the provenance of the edge into it --
+/// "provenance" EXTRACTED (a resolved fact) or INFERRED (name-only / heuristic), "confidence" (the
+/// DotEdgeConfidence score) and "index_confidence" (the word stored in the index).</summary>
+/// <param name="ANode">The node.</param>
+/// <param name="AIsRoot">True for the tree root: no edge leads into it, so no provenance keys.</param>
+/// <returns>A new object; the caller owns it.</returns>
+function RCallNodeJson(const ANode: TRCallNode; AIsRoot: Boolean): TJSONObject;
+var
+  JKids: TJSONArray;
+  Kid  : TRCallNode;
+  Inferred: Boolean;
+  Score: Double;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('qname', ANode.QName);
+  Result.AddPair('site' , ANode.Site );
+  Result.AddPair('file' , ANode.SiteFile);
+  Result.AddPair('line' , TJSONNumber.Create(ANode.SiteLine));
+  Result.AddPair('cycle', TJSONBool.Create(ANode.Cycle));
+  if not AIsRoot then
+  begin
+    Score:= DotEdgeConfidence(ANode.Confidence, Inferred);
+    Result.AddPair('provenance', DotProvenanceName(Inferred));
+    Result.AddPair('confidence', TJSONNumber.Create(Score));
+    Result.AddPair('index_confidence', ANode.Confidence);
+  end;
+  JKids:= TJSONArray.Create;
+  for Kid in ANode.Callers do JKids.AddElement(RCallNodeJson(Kid, False));
+  Result.AddPair('callers', JKids);
+end;
+
+/// <summary>The unit lookup of the shared DOT writer over one store: the file base name of the first symbol
+/// with that qualified name; '' when the store does not declare it (a library routine).</summary>
+/// <param name="AStore">The open store; the returned function keeps a reference.</param>
+/// <returns>A TDotUnitOf for TDotGraph.UnitOf.</returns>
+function StoreUnitOf(const AStore: ISymbolStore): TDotUnitOf;
+var
+  S: ISymbolStore;
+begin
+  S:= AStore;
+  Result:= function(const pId: string): string
+    begin
+      Result:= '';
+      var Syms: TArray<TSymbol>:= S.FindSymbolsByQualifiedName(pId);
+      if Length(Syms) > 0 then Result:= ChangeFileExt(ExtractFileName(S.GetFilePath(Syms[0].FileId)), '');
+    end;
+end;
+
+/// <summary>butterfly's DOT: the callers wing and the callees wing of one root through the shared writer.</summary>
+/// <param name="AName">The DOT graph name.</param>
+/// <param name="AStore">The store the units are read from.</param>
+/// <param name="ACallers">The reverse tree root (its Callers are callers).</param>
+/// <param name="ACallees">The forward tree root (its Callers field holds callees).</param>
+/// <returns>The DOT text.</returns>
+function CallTreesDot(const AName: string; const AStore: ISymbolStore; const ACallers, ACallees: TRCallNode): string;
+begin
+  var G: TDotGraph:= TDotGraph.Create(AName);
+  try
+    G.UnitOf:= StoreUnitOf(AStore);
+    G.AddCallTree(ACallers, False);
+    G.AddCallTree(ACallees, True);
+    Result:= G.Render;
+  finally
+    G.Free;
+  end;
+end;
+
+/// <summary>reverse-calltree's DOT: every tree (one per overload root) through the shared writer.</summary>
+/// <param name="AName">The DOT graph name.</param>
+/// <param name="AStore">The store the units are read from.</param>
+/// <param name="ATrees">The trees; the first root becomes the graph root.</param>
+/// <param name="ACallees">True for forward (callees) trees.</param>
+/// <returns>The DOT text.</returns>
+function CallTreeListDot(const AName: string; const AStore: ISymbolStore; const ATrees: TList<TRCallTree>;
+  ACallees: Boolean): string;
+begin
+  var G: TDotGraph:= TDotGraph.Create(AName);
+  try
+    G.UnitOf:= StoreUnitOf(AStore);
+    for var T in ATrees do G.AddCallTree(T.Root, ACallees);
+    Result:= G.Render;
+  finally
+    G.Free;
+  end;
+end;
 
 function DoDumpCallEdges(const AArgs: TArgs): Integer;
 var
@@ -958,6 +1062,7 @@ var
   Rid    : Int64         ;
   Trees  : TList<TRCallTree>;
   Opts   : TRCallOptions ;
+  RenderCode: Integer    ; // --render: RenderGraphBundle's exit code
 
   function SanitizeId(const AName: string): string;
   var
@@ -983,21 +1088,6 @@ var
       RenderNodeText(Kid, AIndent + '  ', ALines);
   end; // procedure
 
-  function BuildNodeJson(const ANode: TRCallNode): TJSONObject;
-  var
-    JKids: TJSONArray;
-    Kid  : TRCallNode ;
-  begin
-    Result:= TJSONObject.Create;
-    Result.AddPair('qname', ANode.QName);
-    Result.AddPair('site' , ANode.Site );
-    Result.AddPair('file' , ANode.SiteFile);
-    Result.AddPair('line' , TJSONNumber.Create(ANode.SiteLine));
-    Result.AddPair('cycle', TJSONBool.Create(ANode.Cycle));
-    JKids:= TJSONArray.Create;
-    for Kid in ANode.Callers do JKids.AddElement(BuildNodeJson(Kid));
-    Result.AddPair('callers', JKids);
-  end; // function
 
   function BuildSummaryJson(const ASummary: TRCallSummary): TJSONObject;
   begin
@@ -1012,7 +1102,7 @@ var
   begin
     Result:= TJSONObject.Create;
     Result.AddPair('schema' , 'reverse-calltree/1'    );
-    Result.AddPair('root'   , BuildNodeJson(ATree.Root));
+    Result.AddPair('root'   , RCallNodeJson(ATree.Root, True));
     Result.AddPair('summary', BuildSummaryJson(ATree.Summary));
   end; // function
 
@@ -1040,7 +1130,7 @@ var
         Dest:= ANode.QName;
       end;
       if AIsDot then ABuf.AppendLine(Format('  "%s" -> "%s";', [From, Dest]))
-      else ABuf.AppendLine(Format('  %s --> %s', [SanitizeId(From), SanitizeId(Dest)]));
+      else ABuf.AppendLine(MermaidEdge(SanitizeId(From), SanitizeId(Dest), Kid.Confidence));
       if not Kid.Cycle then RenderNodeChart(Kid, ABuf, AIsDot, ACalleeTree);
     end;
   end; // procedure
@@ -1062,11 +1152,13 @@ begin
   if not ExplicitDbsExist(AArgs, 'reverse-calltree') then Exit(2);
   if AArgs.QName = '' then
   begin
-    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), 'Usage: drag-lint reverse-calltree --qname X [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] --db PATH');
+    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), 'Usage: drag-lint reverse-calltree --qname X [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] [--render <folder>] --db PATH');
     Exit(2);
   end;
 
   Fmt:= LowerCase(Trim(AArgs.Format));
+  if AArgs.RenderDir <> '' then Fmt:= 'dot'; { 1.69 SHOW-GRAPH: --render draws the dot }
+  RenderCode:= 0;
 
   Depth:= AArgs.Depth;
   if Depth < 0 then Depth:= 0;
@@ -1142,25 +1234,20 @@ begin
       else
         Trees.Add(BuildReverseCallTree(Store, Rid, Opts));
 
-    if (Fmt = 'dot') or (Fmt = 'mermaid') then
+    if Fmt = 'dot' then
+    begin
+      { 1.69 SHOW-GRAPH: the shared writer merges call sites (xN), labels Class.Method + unit, colours by unit }
+      var DotText:= CallTreeListDot('DragLintReverseCallTree', Store, Trees, Dir = 'callees');
+      if AArgs.RenderDir <> '' then RenderCode:= RenderGraphBundle(DotText, AArgs.RenderDir, 'Reverse Call Tree ' + AArgs.QName)
+      else EmitRendering(DotText);
+    end
+    else if Fmt = 'mermaid' then
     begin
       var Buf: TStringBuilder:= TStringBuilder.Create;
       try
-        if Fmt = 'dot' then
-        begin
-          Buf.AppendLine('// Generated by drag-lint reverse-calltree');
-          Buf.AppendLine('digraph DragLintReverseCallTree {');
-          Buf.AppendLine('  rankdir=LR;');
-          Buf.AppendLine('  node [shape=box, style=filled, fillcolor="#eef"];');
-          Buf.AppendLine('  edge [color="#888"];');
-        end
-        else
-        begin
-          Buf.AppendLine('%% Generated by drag-lint reverse-calltree');
-          Buf.AppendLine('graph LR');
-        end;
-        for var T in Trees do RenderNodeChart(T.Root, Buf, Fmt = 'dot', Dir = 'callees');
-        if Fmt = 'dot' then Buf.AppendLine('}');
+        Buf.AppendLine('%% Generated by drag-lint reverse-calltree');
+        Buf.AppendLine('graph LR');
+        for var T in Trees do RenderNodeChart(T.Root, Buf, False, Dir = 'callees');
         EmitRendering(Buf.ToString);
       finally
         Buf.Free;
@@ -1196,7 +1283,7 @@ begin
   finally
     Trees.Free;
   end; // try
-  Result:= 0;
+  Result:= RenderCode;
 end; // function
 
 function DoButterfly(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@28d8 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
@@ -1211,6 +1298,7 @@ var
   Opts     : TRCallOptions ;
   ReverseTree: TRCallTree  ;
   ForwardTree: TRCallTree  ;
+  RenderCode : Integer     ; // --render: RenderGraphBundle's exit code
 
   function SanitizeId(const AName: string): string;
   var
@@ -1236,21 +1324,6 @@ var
       RenderNodeText(Kid, AIndent + '  ', ALines);
   end; // procedure
 
-  function BuildNodeJson(const ANode: TRCallNode): TJSONObject;
-  var
-    JKids: TJSONArray;
-    Kid  : TRCallNode ;
-  begin
-    Result:= TJSONObject.Create;
-    Result.AddPair('qname', ANode.QName);
-    Result.AddPair('site' , ANode.Site );
-    Result.AddPair('file' , ANode.SiteFile);
-    Result.AddPair('line' , TJSONNumber.Create(ANode.SiteLine));
-    Result.AddPair('cycle', TJSONBool.Create(ANode.Cycle));
-    JKids:= TJSONArray.Create;
-    for Kid in ANode.Callers do JKids.AddElement(BuildNodeJson(Kid));
-    Result.AddPair('callers', JKids);
-  end; // function
 
   function BuildSummaryJson(const ASummary: TRCallSummary): TJSONObject;
   begin
@@ -1265,7 +1338,7 @@ var
   begin
     Result:= TJSONObject.Create;
     Result.AddPair('schema' , 'reverse-calltree/1'    );
-    Result.AddPair('root'   , BuildNodeJson(ATree.Root));
+    Result.AddPair('root'   , RCallNodeJson(ATree.Root, True));
     Result.AddPair('summary', BuildSummaryJson(ATree.Summary));
   end; // function
 
@@ -1287,8 +1360,8 @@ var
       end
       else
       begin
-        if AReverseEdges then ABuf.AppendLine(Format('  %s --> %s', [SanitizeId(ANode.QName), SanitizeId(Kid.QName)]))
-        else ABuf.AppendLine(Format('  %s --> %s', [SanitizeId(Kid.QName), SanitizeId(ANode.QName)]));
+        if AReverseEdges then ABuf.AppendLine(MermaidEdge(SanitizeId(ANode.QName), SanitizeId(Kid.QName), Kid.Confidence))
+        else ABuf.AppendLine(MermaidEdge(SanitizeId(Kid.QName), SanitizeId(ANode.QName), Kid.Confidence));
       end;
       if not Kid.Cycle then RenderNodeChart(Kid, ABuf, AIsDot, AReverseEdges);
     end;
@@ -1298,12 +1371,12 @@ begin
   if not ExplicitDbsExist(AArgs, 'butterfly') then Exit(2);
   if AArgs.QName = '' then
   begin
-    Writeln('Usage: drag-lint butterfly --qname X [--depth N] [--format dot|mermaid|text|json] [--output F] --db PATH');
+    Writeln('Usage: drag-lint butterfly --qname X [--depth N] [--format dot|mermaid|text|json] [--output F] [--render <folder>] --db PATH');
     Exit(2);
   end;
 
   Fmt:= LowerCase(Trim(AArgs.Format));
-  if Fmt = '' then Fmt:= 'dot'; // chart verb -- default dot (unlike reverse-calltree's text default)
+  if (Fmt = '') or (AArgs.RenderDir <> '') then Fmt:= 'dot'; // chart verb -- default dot (unlike reverse-calltree's text default); --render draws the dot
 
   Depth:= AArgs.Depth;
   if Depth < 0 then Depth:= 0;
@@ -1365,6 +1438,7 @@ begin
   // resolved root id (matches the common case; overload fan-out is out of
   // scope for a v1 chart verb -- reverse-calltree's multi-root loop is not
   // reused here because the composed chart has exactly one center).
+  RenderCode:= 0;
   ReverseTree:= BuildReverseCallTree(Store, RootIds[0], Opts);
   ForwardTree:= BuildForwardCallTree(Store, RootIds[0], Opts);
 
@@ -1373,24 +1447,17 @@ begin
     var Buf: TStringBuilder:= TStringBuilder.Create;
     try
       if Fmt = 'dot' then
-      begin
-        Buf.AppendLine('// Generated by drag-lint butterfly');
-        Buf.AppendLine('digraph DragLintButterfly {');
-        Buf.AppendLine('  rankdir=LR;');
-        Buf.AppendLine('  node [shape=box, style=filled, fillcolor="#eef"];');
-        Buf.AppendLine('  edge [color="#888"];');
-        Buf.AppendLine(Format('  "%s" [fillcolor="#ffd", style="filled,bold"];', [ReverseTree.Root.QName]));
-      end
+        Buf.Append(CallTreesDot('DragLintButterfly', Store, ReverseTree.Root, ForwardTree.Root)) { 1.69 SHOW-GRAPH: shared writer }
       else
       begin
         Buf.AppendLine('%% Generated by drag-lint butterfly');
         Buf.AppendLine('graph LR');
+        RenderNodeChart(ReverseTree.Root, Buf, False, False); // callers wing: caller -> X
+        RenderNodeChart(ForwardTree.Root, Buf, False, True);  // callees wing: X -> callee
       end;
-      RenderNodeChart(ReverseTree.Root, Buf, Fmt = 'dot', False); // callers wing: caller -> X
-      RenderNodeChart(ForwardTree.Root, Buf, Fmt = 'dot', True);  // callees wing: X -> callee
-      if Fmt = 'dot' then Buf.AppendLine('}');
 
-      if AArgs.Output <> '' then
+      if AArgs.RenderDir <> '' then RenderCode:= RenderGraphBundle(Buf.ToString, AArgs.RenderDir, 'Call Graph (Butterfly) ' + AArgs.QName)
+      else if AArgs.Output <> '' then
       begin
         WriteOutputFile(AArgs.Output, Buf.ToString);
         Writeln('Wrote ', AArgs.Output);
@@ -1438,7 +1505,7 @@ begin
       Lines.Free;
     end;
   end;
-  Result:= 0;
+  Result:= RenderCode;
 end; // function
 
 end.

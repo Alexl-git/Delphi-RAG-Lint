@@ -52,7 +52,10 @@ begin
     DeleteFile(Db);  // SysUtils.DeleteFile: False (no raise) when the file is absent, unlike TFile.Delete  // dl:ok ignored-must-use-result@eb33 -- REVIEWED 2026-12-11 INT-1683: best-effort scratch cleanup; False when the file is absent is fine
     var Ix: Integer:= TT4.Code(Fx, ['index', TDLPaths.Repo('tests\fixtures\own-roots'), '--db', Db]);
     FRec.Add(CHK_INDEX, Ix = 0, 'exit ' + IntToStr(Ix));
-    var Text: string:= TT4.Both(Fx, ['lint-all', '--db', Db, '--rule', 'unused-public-symbol', '--quiet']);
+    // 1.69 LINTSCOPE excludes tests\fixtures from the repo's own lint scope; this check IS a fixture lint, so an explicit config (it wins over discovery) lifts the exclusion
+    var Cfg: string:= Fx.P('no-exclude.json');
+    TFile.WriteAllText(Cfg, '{ "exclude_paths": [] }');
+    var Text: string:= TT4.Both(Fx, ['lint-all', '--db', Db, '--rule', 'unused-public-symbol', '--quiet', '--config', Cfg]);
     FRec.Add(CHK_NOCRASH, not ContainsText(Text, 'FATAL') and not ContainsText(Text, 'Invalid characters in path'), Copy(Text, 1, 300));  // dl:ok magic-literal@f213, large-magic-number@f213 -- REVIEWED 2026-12-11 INT-1683: 300 = length of the engine output echoed into the failure message
     FRec.Add(CHK_CONTROL, ContainsText(Text, 'unused-public-symbol'), Copy(Text, 1, 300));  // dl:ok magic-literal@581a, large-magic-number@581a -- REVIEWED 2026-12-11 INT-1683: 300 = length of the engine output echoed into the failure message
   finally

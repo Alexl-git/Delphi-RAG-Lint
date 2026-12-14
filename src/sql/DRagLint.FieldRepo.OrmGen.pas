@@ -1574,18 +1574,20 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// <param name="pTables">Tables to generate; empty = every repository table.</param>
 /// <param name="pGuidProvider">GUID source for the interfaces; nil = CreateGUID.</param>
 /// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
-/// <param name="pSkipped">Receives one '&lt;file&gt;: REFUSED, both units of &lt;table&gt; are left unchanged: &lt;names&gt;
-/// declared outside the DB-RAD regions ...' line per existing unit that holds such a type; nil = raise instead.</param>
-/// <returns>Two entries per table (interface, implementation); none for a refused table.</returns>
-/// <exception cref="EOrmGenError">A named table is not in the repository; or pSkipped is nil and a table is refused.</exception>
+/// <param name="pSkipped">Receives one '&lt;file&gt;: WARNING, &lt;names&gt; declared outside the DB-RAD regions ...' line per existing
+/// unit that holds such a type (a warning, not a refusal: the pair is still planned); nil = the warning is dropped. Also receives
+/// the REFUSED line of a table with an untyped column.</param>
+/// <returns>Two entries per table (interface, implementation); none for a table with an untyped column.</returns>
+/// <exception cref="EOrmGenError">A named table is not in the repository; or pSkipped is nil and a table has an untyped column.</exception>
 /// <remarks>
 /// <para>Hand-written types outside the regions (v161 ORMGEN4.2, ORM3 iFOLDERS TLotStatusCode): gen-orm writes a
 /// FRESH unit, so a type an existing i&lt;T&gt;.PAS / u&lt;T&gt;.PAS declares outside the DB-RAD regions (interface
 /// section, '&lt;name&gt; =' at the start of a line) and the generated code names (a VAR_TYPE) would be dropped and
-/// the unit would not compile. Such a table is REFUSED: both units stay as they are and the line names update-orm,
-/// which regenerates only the regions. Decision: refuse, not carry over -- copying hand-written text into a fresh
-/// unit would make gen-orm a second, partial update-orm (which text, which section, which order) for the one case
-/// update-orm already handles byte for byte. A hand-written type the generated code does not name is no reason
+/// the unit would not compile. v169 ORM168 (owner design OQ14: warn, never refuse): the table is still PLANNED and a
+/// WARNING line names the type and update-orm, which regenerates only the regions; with --backup the hand-written unit is
+/// kept as .BCKn. An --apply run exits 0 (the line is not a REFUSED line). It counts in the 'skipped' tally of the verb
+/// summary. Not carried over: copying hand-written text into a fresh unit would make gen-orm a second, partial update-orm
+/// (which text, which section, which order) for the one case update-orm already handles byte for byte. A hand-written type the generated code does not name is no reason
 /// to refuse (the fresh unit compiles without it); a name the generated code declares itself is not hand-written.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
@@ -5999,11 +6001,10 @@ var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
   Intf, Pas: TStringList;
-  T, Ident, Note: string;
+  T, Ident: string;
   Pair: TArray<TOrmFileChange>;
   Change: TOrmFileChange;
   Hand: TArray<string>;
-  Refused: Boolean;
 begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
@@ -6023,23 +6024,18 @@ begin
       Ident:= T.Replace('$', '_');
       Pair:= [OrmPlanFile(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT), Intf),
         OrmPlanFile(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), Pas)];
-      { v161 ORMGEN4.2: a fresh unit would drop a hand-written type the generated code names: refuse the table }
-      Refused:= False;
+      { v161 ORMGEN4.2 / v169 ORM168 (OQ14): a fresh unit would drop a hand-written type the generated code names: warn, still plan }
       for Change in Pair do
       begin
         Hand:= HandDeclsNamedByNew(Change.OldText, Pair[0].NewText + Pair[1].NewText);
         if Hand = nil then
           Continue;
-        Refused:= True;
-        Note:= Format('%s: REFUSED, both units of %s are left unchanged: %s declared outside the DB-RAD regions and named ' +
-          'by the generated code; a fresh unit would drop it -- run repo update-orm (it keeps the text outside the regions)',
-          [Change.FileName, T, string.Join(', ', Hand)]);
-        if pSkipped = nil then
-          raise EOrmGenError.Create(Note);
-        pSkipped.Add(Note);
+        if pSkipped <> nil then
+          pSkipped.Add(Format('%s: WARNING, %s declared outside the DB-RAD regions and named by the generated code; the fresh unit ' +
+            'of %s drops it -- run repo update-orm instead (it keeps the text outside the regions)',
+            [Change.FileName, string.Join(', ', Hand), T]));
       end;
-      if not Refused then
-        L.AddRange(Pair);
+      L.AddRange(Pair);
     end;
     { v166 ORMGEN6: the stream helpers regions 10 / 11 call -- once, when a unit was planned and the helper unit is
       in neither the code folder nor the index }

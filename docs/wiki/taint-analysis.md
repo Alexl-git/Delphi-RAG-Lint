@@ -95,3 +95,14 @@ Limits:
 
 The `else` part of an except block is analysed too (1.56); before, its statements produced no data-flow
 rows and no flow findings. No CLI surface change and no new rule id.
+
+## Per-call-site summaries (1.69)
+
+A routine's summary says which of its parameters reach its result or out parameters, and each call
+site maps those parameters onto ITS arguments. Since 1.69 this also holds when the routine passes the
+parameter through a field or unit variable it writes and then reads itself (`FCmd:= S; Result:= FCmd`):
+before, that hop stood for every caller of the routine, so a call with a constant argument was reported
+because another call passed user input. Writes by other routines still stand for all their callers, and
+a write on or after the read line is still treated as a value left by an earlier call. Fixture:
+`tests\lint-project\taint-cs\uCallSite.pas`. Object sensitivity (two instances of one class) is not
+covered. No CLI surface change and no new rule id.

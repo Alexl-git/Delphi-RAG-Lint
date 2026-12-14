@@ -24179,12 +24179,14 @@ begin
   { 148 IX: name the step BEFORE the count. The count can take minutes on a big index, and until BeatStep
     the record still named the stream before (OM: "enum-values 4096 of 4434, 0/s" for 1-4 minutes).
     Guard: tests\autotest\run_stage_stream_count_step_guard.ps1. }
+  RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: each stream of the calls pass opens here, inside its transaction }
   BeatStep(AStep + ' (counting rows)');
   { TEST SEAM (148 IX): holds the count, so a guard can see which step the status record names meanwhile. }
   DelayMs:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_STREAM_COUNT_DELAY_MS'), 0);
   if DelayMs > 0 then Sleep(DelayMs);  // dl:ok sleep-in-vcl@31b4 -- REVIEWED 2026-11-08: test seam in the console engine's resolve pass, no VCL message loop
   Total:= AConn.ExecSQLScalar('SELECT count(*) FROM (' + AQ.SQL.Text + ')');  // dl:ok taint-sql-injection@c459 -- REVIEWED 2026-11-04: AQ.SQL.Text is this store's own literal stream query; the reported source is the DB path, which never reaches SQL text
   BeatStep(AStep, Total);
+  RaiseIfBatchStandDownTaken; { the count can run minutes on a big index }
   { 1.68 STORE2: every stream reads its rows once, forward (Eof / Next only), so the dataset keeps no
     row it has passed -- without this FireDAC held every fetched row of a million-row stream in memory
     until Close. The fetch itself (on demand, rowset by rowset) and so the interleaving with the
@@ -24273,7 +24275,11 @@ begin
         Inc(ABound);
       end;
       Inc(ACandidates);
-      if ACandidates mod STREAM_BEAT_EVERY = 0 then BeatProgress(ACandidates);
+      if ACandidates mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(ACandidates);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24364,7 +24370,11 @@ begin
         FQSetRefSymbol.ExecSQL;
       end;
       Inc(ACandidates);
-      if ACandidates mod STREAM_BEAT_EVERY = 0 then BeatProgress(ACandidates);
+      if ACandidates mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(ACandidates);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24469,7 +24479,11 @@ begin
         Inc(ABound);
       end;
       Inc(ACandidates);
-      if ACandidates mod STREAM_BEAT_EVERY = 0 then BeatProgress(ACandidates);
+      if ACandidates mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(ACandidates);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24544,7 +24558,11 @@ begin
         Inc(ABound);
       end;
       Inc(ACandidates);
-      if ACandidates mod STREAM_BEAT_EVERY = 0 then BeatProgress(ACandidates);
+      if ACandidates mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(ACandidates);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24621,7 +24639,11 @@ begin
         Inc(ABound);
       end;
       Inc(ACandidates);
-      if ACandidates mod STREAM_BEAT_EVERY = 0 then BeatProgress(ACandidates);
+      if ACandidates mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(ACandidates);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24714,7 +24736,11 @@ begin
         Upd.ExecSQL;
       end;
       Inc(Seen);
-      if Seen mod STREAM_BEAT_EVERY = 0 then BeatProgress(Seen);
+      if Seen mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(Seen);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24804,7 +24830,11 @@ begin
         Upd.ExecSQL;  // dl:ok query-in-loop@d720 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH TYU-1): one prepared UPDATE per type_use the resolver answers, inside the pass's transaction while the SELECT streams -- the library-read stream's pattern; a set-based write would need the resolver's answers in SQL
       end;
       Inc(Seen);
-      if Seen mod STREAM_BEAT_EVERY = 0 then BeatProgress(Seen);
+      if Seen mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(Seen);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -24862,7 +24892,11 @@ begin
         Inc(ABound);
       end;
       Inc(ACandidates);
-      if ACandidates mod STREAM_BEAT_EVERY = 0 then BeatProgress(ACandidates);
+      if ACandidates mod STREAM_BEAT_EVERY = 0 then
+      begin
+        BeatProgress(ACandidates);
+        RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: the calls pass's handler rolls back }
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -26268,7 +26302,11 @@ begin
           Ref.ReceiverText:= LReceiver_textField.AsString;
 
         Inc(BeatRefs);
-        if BeatRefs mod RESOLVE_BEAT_EVERY = 0 then BeatProgress(BeatRefs); { 1.40 heartbeat: the 37-minute pass is not silent }
+        if BeatRefs mod RESOLVE_BEAT_EVERY = 0 then
+        begin
+          BeatProgress(BeatRefs); { 1.40 heartbeat: the 37-minute pass is not silent }
+          RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: stop-now lands here, not after the pass }
+        end;
         if Profiled then TMark:= TStopwatch.GetTimeStamp;
         UnitValuesBefore:= Resolver.UnitValueBound;
         EnumBefore      := Resolver.EnumStats.Bound;
@@ -26516,6 +26554,13 @@ begin
       end;
       FConn.Commit;
     except
+      on E: EStandDownTaken do
+      begin
+        { 1.69 L-CTRLPIPE: a maintenance stand-down, not a failure -- no edge capture. The pass's writes go
+          (readers keep the previous complete edges); the caller ends the run. }
+        FConn.Rollback;
+        raise;
+      end;
       on E: Exception do
       begin
         { SELF-CAPTURE FOR THE INTERMITTENT `FOREIGN KEY constraint failed`.

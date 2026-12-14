@@ -1,0 +1,2 @@
+TDLTV169MiscATest.T1V169MiscACheck	fixture UUba: marker // A1 moved to line 1 (A1 expectation points at a line with no finding)	1 case failed: A1. case without else, every arm assigns or leaves: hint naming the case
+TDLTV169CmdGuardTest.T1V169CmdGuardCheck	fixture uCmdGuard: FileExists guard removed from the first GUARDED routine	2 cases failed; first: T1 line 32 (guarded): one finding, severity hint failed: count=1

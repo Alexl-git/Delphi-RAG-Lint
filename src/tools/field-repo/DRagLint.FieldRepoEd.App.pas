@@ -5,6 +5,11 @@ unit DRagLint.FieldRepoEd.App;
     dl-field-repo.exe [--repo <file.dlrepo>]     open the editor (asks for the file when omitted)
     dl-field-repo.exe --selftest                 run the built-in checks, exit 0 / 1
 
+  Reconcile tab (1.69 TT-RECON-VIEW):
+    --engine <drag-lint.exe>      engine that runs `repo reconcile` (default: drag-lint.exe beside this exe)
+    --dfm <a.dfm>[;<b.dfm>...]    DFMs of the report        --db <index.sqlite>   or a project index's DFMs
+    --reconcile                   open on the Reconcile tab and run the report at once
+
   The same code is compiled into the DevExpress build (dl-field-repo.exe, default) and the
   TDBGrid build (dl-field-repo-std.exe); see DRagLint.FieldRepoEd.Grid. }
 
@@ -27,6 +32,11 @@ uses
 const
   OPT_SELFTEST = '--selftest';
   OPT_REPO = '--repo';
+  OPT_ENGINE = '--engine';
+  OPT_DFM = '--dfm';
+  OPT_DB = '--db';
+  OPT_RECONCILE = '--reconcile';
+  ENGINE_NAME = 'drag-lint.exe';
   REPO_FILTER = 'Field repository (*.dlrepo)|*.dlrepo|All files (*.*)|*.*';
 
 function ArgValue(const pName: string): string;
@@ -78,9 +88,23 @@ begin
   if FileName = '' then
     Exit;
   try
-    Form := TRepoEditorForm.CreateEditor(Application);
-    Form.OpenRepo(FileName);
-    Form.ShowModal;
+    // Owned by nobody and freed here: freed by Application in the unit finalization the process never ended
+    // after the window closed (1.69 TT-RECON-VIEW; the GUI test closes it with WM_CLOSE and waits for exit 0).
+    Form := TRepoEditorForm.CreateEditor(nil);
+    try
+      Form.EngineExe := ArgValue(OPT_ENGINE);
+      if Form.EngineExe = '' then
+        Form.EngineExe := ExtractFilePath(ParamStr(0)) + ENGINE_NAME;
+      if ArgValue(OPT_DFM) <> '' then
+        Form.ReconcileDfms := ArgValue(OPT_DFM).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      Form.ReconcileDb := ArgValue(OPT_DB);
+      Form.OpenRepo(FileName);
+      if HasArg(OPT_RECONCILE) then
+        Form.ShowReconcile;
+      Form.ShowModal;
+    finally
+      Form.Free;
+    end;
   except
     on E: Exception do
     begin

@@ -382,3 +382,6 @@ src/storage/DRagLint.Storage.SQLite.pas::ResolveLibraryReadRefs
 src/storage/DRagLint.Storage.SQLite.pas::ResolveLibraryTypeUseRefs
 # v1511 INC2 (B10): writes ref_host_bindings from Resolver.HostBindings after the last calls stream.
 src/storage/DRagLint.Storage.SQLite.pas::WriteRefHostBindings
+# 1.69 FIX-INT1 (classified at INT-ROLL2): IsBareInheritedSite reads a source LINE to decide whether a bare `inherited` ref names the routine itself.
+# Callers: PurityStage (purity) and Refactor.Rename only (find-callers) -- no resolve writer calls it, so a change to it re-derives no edge. Matched the vocabulary through `Inherited` / `Site`.
+EXCLUDE isbareinheritedsite

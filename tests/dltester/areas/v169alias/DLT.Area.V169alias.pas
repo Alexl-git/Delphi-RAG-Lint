@@ -1,4 +1,4 @@
-unit DLT.Area.V169alias;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-10 EXT169-ALIAS: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.V169alias;
 
 /// <summary>Area manifest "v169alias": tests of the 1.69 lane EXT169-ALIAS (G-57 alias facts).</summary>
 /// <remarks>Slicing rule (tests\dltester\README.md): a lane that owns an area edits only

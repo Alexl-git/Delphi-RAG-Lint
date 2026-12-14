@@ -435,8 +435,11 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V167.RCF3.pas"/>
         <DCCReference Include="..\lint\v167\DRagLint.V167.RCF1.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V167.RCF1.pas"/>
+        <DCCReference Include="..\lint\v169\DRagLint.V169.ConstStr.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
+        <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>
+        <DCCReference Include="..\lint\v169\DRagLint.V169.RcH2.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
@@ -583,6 +586,7 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Risk.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
+        <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.ChangedSince.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.XCONST.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.PTW.pas"/>
@@ -610,6 +614,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSql.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadCalc.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadPlan.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.Reconcile.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.ReconcileRun.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadLinks.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSelection.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DatasetHome.pas"/>
@@ -662,6 +668,7 @@
         <DCCReference Include="DRagLint.CLI.RepoFibConsumer.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSchema.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfm.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoReconcile.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoHandlers.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFib.pas"/>
@@ -675,11 +682,16 @@
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Profile.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Deps.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RCallTree.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.DotGraph.pas"/>
+        <DCCReference Include="DRagLint.CLI.GraphRender.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CyclePlan.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CycleHub.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CycleHubSurface.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CycleEdge.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Health.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.HealthStore.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Overview.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormsReach.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.UntangleCatalog.pas"/>
         <DCCReference Include="..\report\DRagLint.Convert.PropTree.pas"/>
         <DCCReference Include="..\report\DRagLint.Convert.PropCache.pas"/>

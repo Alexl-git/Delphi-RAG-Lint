@@ -29,6 +29,8 @@ uses
   DRagLint.FieldRepo.Schema in '..\..\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.TextBackup in '..\..\sql\DRagLint.FieldRepo.TextBackup.pas',
   DRagLint.FieldRepoEd.Grid in 'DRagLint.FieldRepoEd.Grid.pas',
+  DRagLint.FieldRepoEd.ReconcileModel in 'DRagLint.FieldRepoEd.ReconcileModel.pas',
+  DRagLint.FieldRepoEd.Reconcile in 'DRagLint.FieldRepoEd.Reconcile.pas',
   DRagLint.FieldRepoEd.Form in 'DRagLint.FieldRepoEd.Form.pas',
   DRagLint.FieldRepoEd.SelfTest in 'DRagLint.FieldRepoEd.SelfTest.pas',
   DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas';

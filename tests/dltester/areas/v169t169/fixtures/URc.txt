@@ -1,0 +1,27 @@
+unit URc;
+
+interface
+
+type
+  TProps = class
+  public
+    ReadOnly: Boolean;
+  end;
+  TDlg = class
+    procedure GetProps(Sender: TObject; var AProperties: TProps);
+    procedure GetProps2(var AProperties: TProps);
+  end;
+
+implementation
+
+procedure TDlg.GetProps( Sender: TObject; var AProperties: TProps);
+begin
+  if AProperties is TProps then TProps(AProperties).ReadOnly:= True; // C1
+end;
+
+procedure TDlg.GetProps2(var AProperties: TProps);
+begin
+  TProps(AProperties).ReadOnly:= False; // C2
+end;
+
+end.

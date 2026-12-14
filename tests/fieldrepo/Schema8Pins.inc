@@ -33,3 +33,13 @@ function Pin9(const pPlan7: string): string;
 begin
   Result := Pin8(pPlan7).Replace(' -> v8: ', ' -> v9: ').Replace('user_version 8', 'user_version 9').Replace('DL_ENUM_TYPES, ', 'DL_ENUM_TYPES, DL_DATASET_HOMES, ');
 end;
+
+{ The empty trailers a schema-10 text backup adds: the schema-9 ones, then DL_FIELD_PROVENANCE (1.69, TT-RECON-ENG). }
+const
+  V10_TRAILERS = V9_TRAILERS + '#end DL_FIELD_PROVENANCE 0' + #13#10;
+
+{ The same plan as the schema-10 build prints it: schema 10 creates DL_FIELD_PROVENANCE right after DL_DATASET_HOMES (1.69, TT-RECON-ENG). }
+function Pin10(const pPlan7: string): string;
+begin
+  Result := Pin9(pPlan7).Replace(' -> v9: ', ' -> v10: ').Replace('user_version 9', 'user_version 10').Replace('DL_DATASET_HOMES, ', 'DL_DATASET_HOMES, DL_FIELD_PROVENANCE, ');
+end;

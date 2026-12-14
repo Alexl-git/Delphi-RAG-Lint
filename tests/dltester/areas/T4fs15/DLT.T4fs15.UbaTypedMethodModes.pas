@@ -1,10 +1,10 @@
 unit DLT.T4fs15.UbaTypedMethodModes;
 
 /// <summary>Twin of run_uba_typed_method_modes.ps1 (lane 145 L-D, survey row 7): used-before-assignment on a METHOD call's argument, with the receiver's
-/// static type from index fact F1 (ref_types). With the table a var/out argument position in every applicable overload withdraws the read (16 TRIGGERS
-/// not reported); without the table, and without any index, today's logic reports them; 18 CONTROLS are reported in every run; the liveness findings
+/// static type from index fact F1 (ref_types). With the table a var/out argument position in every applicable overload withdraws the read (17 TRIGGERS
+/// not reported); without the table, and without any index, today's logic reports them; 17 CONTROLS are reported in every run; the liveness findings
 /// (write-only-local, overwrite-before-read) are equal with and without the table.</summary>
-/// <remarks>Twin of run_uba_typed_method_modes.ps1. 74 checks, one per Check of the runner including the loop expansions (16 x 2 trigger, 18 x 2 control),
+/// <remarks>Twin of run_uba_typed_method_modes.ps1. 74 checks, one per Check of the runner including the loop expansions (17 x 2 trigger, 17 x 2 control; 1.69 READ169: chomonym1 moved from control to trigger -- the homonym TDup is now decided by the unit's uses, which name only uUtDupA),
 /// each with the runner's own condition (name lists are lower-cased and unique, compares case-insensitive as -contains / -match / -eq). The fixture units
 /// are the runner's here-strings in tests\dltester\areas\T4fs15\fixtures (*.fix, so no indexer picks them up as units). The control DB is a copy of the
 /// scratch DB with ref_types dropped by the engine's sqlite3.dll; nothing real is touched. lint-all runs with the repo's rules folder. Not thread-safe.
@@ -56,9 +56,10 @@ const
   ID_NOIDX2 = 'NOINDEX a trigger stays reported';
   ID_LIVE1 = 'LIVENESS overwrite-before-read and write-only-local fired';
   ID_LIVE2 = 'LIVENESS byte-equal with and without the table';
-  Triggers: array[0..15] of string = ('tdirect1', 'toutparam1', 'tinherited1', 'tdotted1', 'tcallrecv1', 'tagree1', 'tarity1', 'trecfield1',
-    'tnamedarr1', 'ttwovar1', 'tintf1', 'trecrecv1', 'tinif1', 'tcasefold1', 'tarity3', 'tforward1');
-  Controls: array[0..17] of string = ('cconst1', 'cbyval1', 'cdiffer1', 'chidden1', 'chelper1', 'chomonym1', 'cnosuch1', 'cunknown1',
+  Triggers: array[0..16] of string = ('tdirect1', 'toutparam1', 'tinherited1', 'tdotted1', 'tcallrecv1', 'tagree1', 'tarity1', 'trecfield1',
+    'tnamedarr1', 'ttwovar1', 'tintf1', 'trecrecv1', 'tinif1', 'tcasefold1', 'tarity3', 'tforward1',
+    'chomonym1');
+  Controls: array[0..16] of string = ('cconst1', 'cbyval1', 'cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1',
     'cfieldcall1', 'cother1', 'cselfidx1', 'cderef1', 'cptridx1', 'cclsfield1', 'cnested1', 'calso1', 'cbare1', 'cdflt1');
 
 function FixText(const pName: string): string;

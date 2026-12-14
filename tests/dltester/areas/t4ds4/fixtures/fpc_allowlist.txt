@@ -35,7 +35,6 @@ instability
 interface-reference-cycle
 layering-violation
 line-too-long
-local-field-prefix
 low-cohesion
 method-too-long
 middle-man

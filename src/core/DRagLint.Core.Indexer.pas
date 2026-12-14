@@ -1310,7 +1310,11 @@ class procedure TIndexer.RunRoutineFactsHooks(const ACtx: TRoutineFactsCtx; var 
 var
   Hook: TRoutineFactsHook;
 begin
-  for Hook in FRoutineHooks do Hook(ACtx, AFlows, AFacts);
+  for Hook in FRoutineHooks do
+  begin
+    RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: a hook on a huge routine runs seconds; IndexFileBody's handler rolls back }
+    Hook(ACtx, AFlows, AFacts);
+  end;
 end;
 
 const
@@ -3462,6 +3466,7 @@ begin
         TProf:= ProfNow;
         for I:= 0 to High(ParseRes.Symbols) do
         begin
+          RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: one big file's facts run ~40 s; stop-now lands per routine }
           Sym:= ParseRes.Symbols[I];
           if (Sym.Kind not in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Continue;
           if Sym.ImplStartLine <= 0 then Continue;
@@ -3486,6 +3491,7 @@ begin
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
           Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
           Facts.SymbolId:= NewSymId;
+          RaiseIfBatchStandDownTaken; { after the analysis of one routine, which can run seconds on a huge one }
           var TPut: Int64:= ProfNow;
           FStore.PutSymbolFacts(Facts);
           Inc(GProfFactsPut, ProfNow - TPut);
@@ -3523,6 +3529,7 @@ begin
             { lane ARGOUT: this file's routines decide which arguments get an argout source }
             if DfCallees = nil then DfCallees:= TDataFlowFacts.BuildCallees(ParseRes.Symbols);
             DfRows:= TDataFlowFacts.Collect(Sym, FactsAst.Proc, FactsAst.Body, FactsAst.Src, OwnFields, DfGlobals, DfCallees);
+            RaiseIfBatchStandDownTaken; { after the routine's data-flow walk }
             { 1.56 EXT-S: the registered extraction hooks (B4, B14 ...) see the same routine and append }
             HookCtx:= Default(TRoutineFactsCtx);
             HookCtx.Sym        := Sym;
@@ -3626,6 +3633,15 @@ begin
         else
           ReportFileDiagnostics(AFilePath, Length(ParseRes.Symbols), Length(ParseRes.References), ParseRes.Diagnostics);
       except
+        on E: EStandDownTaken do
+        begin
+          { 1.69 L-CTRLPIPE: a maintenance stand-down inside this file -- NOT a failed file. The file's
+            savepoint goes (its files row was written inside it, so the file leaves no row at all); every
+            file before it is complete in the batch, which the stand-down's close commits. }
+          FStore.RollbackFileTx(Token);
+          BatchStandDownExit(FStore as TObject);
+          raise;
+        end;
         on E: Exception do
         begin
           { F1: COUNTED, and on STDERR. The file keeps its previous rows (or

@@ -106,7 +106,8 @@ uses
   DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.FormsMap,
-  DRagLint.MenuTree, DRagLint.MenuTree.Dfm, DRagLint.MenuDrift, DRagLint.Workspace.Config;
+  DRagLint.MenuTree, DRagLint.MenuTree.Dfm, DRagLint.MenuDrift, DRagLint.Workspace.Config,
+  DRagLint.Report.FormsReach;
 
 // v0.34: drag-lint workspace index|status|add [--config PATH]
 // index: loads workspace config, indexes each project into the shared DB.
@@ -324,6 +325,7 @@ var
   DbPaths: TArray<string>;
   Csv    : string;
   P      : string;
+  Reach  : TFormsReachResult;
 begin
   if not ExplicitDbsExist(AArgs, 'forms-csv') then Exit(2);
   DbPaths:= ResolveConsumerDbs(AArgs);
@@ -339,13 +341,20 @@ begin
       Exit(2);
     end;
   try
-    Csv:= DRagLint.FormsMap.GenerateFormsCsv(DbPaths, AArgs.ProjectPath, AArgs.RootForm);
+    Csv:= DRagLint.FormsMap.GenerateFormsCsv(DbPaths, AArgs.ProjectPath, AArgs.RootForm, Reach);
   except
     on E: Exception do
     begin
       Writeln(ErrOutput, 'forms-csv: ', E.Message);
       Exit(1);
     end;
+  end;
+  // FORMS-REACH-1: the proof summary on stderr (stdout may carry the CSV itself)
+  Writeln(ErrOutput, Format('forms-csv: launch proof: %d proved, %d unproved', [Reach.Proved, Reach.Unproved]));
+  if AArgs.UnprovedOut <> '' then
+  begin
+    WriteOutputFile(AArgs.UnprovedOut, Reach.UnprovedCsv);
+    Writeln('forms-csv: wrote ', AArgs.UnprovedOut);
   end;
   if AArgs.Output <> '' then
   begin

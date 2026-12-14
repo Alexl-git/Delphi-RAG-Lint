@@ -1725,6 +1725,11 @@ var
   Key    : string;
   N      : Integer;
 begin
+  { 1.69 INHERITED-EDGE: the bare `inherited;` row (bound or not) is followed by the scan's
+    HasBareInherited -> AddInheritedUse, exactly as before the parser emitted it. Taking it here
+    too scored the STATIC ancestor call as virtual dispatch (`?`). }
+  if InRange(ARef.StartLine, 1, Length(ALines))
+     and IsBareInheritedSite(ARef.NameText, ARef.ReceiverText, ALines[ARef.StartLine - 1], ARef.StartCol) then Exit;
   if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then
   begin
     { 1.67 (READ168 REQ-1, GitHub #24): an 'address' edge takes the routine's address -- nothing runs,

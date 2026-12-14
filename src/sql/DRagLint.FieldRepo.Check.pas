@@ -40,7 +40,8 @@ type
     /// relation-fk-gone (WARN), relation-fk-mismatch; schema 8: index-unknown-table, index-segment-unknown-column,
     /// index-segment-orphan (WARN), index-no-segments, identity-incomplete, computed-with-default, relation-kind-invalid,
     /// external-file-mismatch, check-source-missing (WARN, only once DL_META schema_facts_version is set); schema 9:
-    /// dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset).</summary>
+    /// dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset); schema 10:
+    /// provenance-orphan (WARN: a DL_FIELD_PROVENANCE row whose field row is gone).</summary>
     Code: string;
     /// <summary>Where: `TABLE.FIELD`, `TABLE.FIELD COLUMN` for an event body, `layout TYPE TABLE.FIELD EVENT` for a
     /// layout-event row, `grid FORM.VIEW.COLUMN` for a grid column row, `input TABLE.FIELD [BINDING] ALIAS` for an input row,
@@ -114,6 +115,7 @@ uses
   System.Variants,
   System.IOUtils,
   System.RegularExpressions,
+  Data.DB,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DatasetHome,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- fr_event_columns is the event column list the kinds unit owns; Check reads nothing else of it
@@ -128,6 +130,8 @@ const
   CODE_FK_MISMATCH = 'relation-fk-mismatch';
   CODE_PATH_BROKEN = 'input-path-broken';
   CODE_HOME_MISSING = 'dataset-home-missing';
+  CODE_PROVENANCE_ORPHAN = 'provenance-orphan';
+  SQL_PROVENANCE_KEYS = 'SELECT "TABLE_NAME", "FIELD_NAME", "PROPERTY" FROM "DL_FIELD_PROVENANCE"';
   BINARY_DFM_SIGNATURE = 'TPF0';
   BINARY_DFM_RESOURCE = $FF; // first byte of the resource header a binary DFM may start with
 
@@ -983,6 +987,31 @@ begin
   end;
 end;
 
+{ Schema 10 (1.69 TT-RECON-ENG): a DL_FIELD_PROVENANCE row whose field row is gone (WARN); the row is kept. }
+procedure CheckProvenance(pConn: TFDConnection; pFields: TDictionary<string, string>; var pOut: TArray<TFrCheckFinding>);
+var
+  VQuery: TFDQuery;
+  VTable, VField, VProp: TField;
+begin
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.Open(SQL_PROVENANCE_KEYS);
+    VTable := VQuery.Fields[0];
+    VField := VQuery.Fields[1];
+    VProp := VQuery.Fields[2];
+    while not VQuery.Eof do
+    begin
+      if not pFields.ContainsKey(Key(VTable.AsString, VField.AsString)) then
+        Add(pOut, fcsWarn, CODE_PROVENANCE_ORPHAN, VTable.AsString + '.' + VField.AsString + ' ' + VProp.AsString,
+          'a reconciled property of a field the repository no longer has; the provenance row is kept');
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
 function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
 var
   VVersion: Integer;
@@ -1052,6 +1081,8 @@ begin
       CheckFacts(pConn, Result);
     if VVersion >= REPO_SCHEMA_VERSION_HOMES then
       CheckHomes(pConn, Result);
+    if VVersion >= REPO_SCHEMA_VERSION_PROVENANCE then
+      CheckProvenance(pConn, VFields, Result);
   finally
     VConstraints.Free;
     VRelations.Free;

@@ -100,6 +100,7 @@ uses
   System.Classes
   , System.IOUtils
   , System.RegularExpressions
+  , FeatureGen.RegexCache
   ;
 
 const
@@ -139,7 +140,7 @@ begin
   lLines := pHelp.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
   for lLine in lLines do
   begin
-    lM := TRegEx.Match(lLine, VERB_LINE);
+    lM := CachedRegEx(VERB_LINE).Match(lLine);
     if lM.Success then
       lCur := LowerCase(lM.Groups[1].Value)
     else if (Trim(lLine) = '') or (lLine[1] <> ' ') then
@@ -159,7 +160,7 @@ end;
 
 function BlockHasFlag(const pBlock, pFlag: string): Boolean;
 begin
-  Result := TRegEx.IsMatch(pBlock, '(?<![\w-])' + TRegEx.Escape(LowerCase(pFlag)) + '(?![\w-])');
+  Result := CachedRegEx('(?<![\w-])' + TRegEx.Escape(LowerCase(pFlag)) + '(?![\w-])').IsMatch(pBlock);
 end;
 
 { The spans of pText a C1 judgement looks at, one string each. }
@@ -186,12 +187,12 @@ begin
         lList.Add(lLine)
       else
       begin
-        for lM in TRegEx.Matches(lLine, SPAN_PATTERN) do
-          if TRegEx.IsMatch(Copy(lLine, 1, lM.Index - 1), LEAD_CELL) then
+        for lM in CachedRegEx(SPAN_PATTERN).Matches(lLine) do
+          if CachedRegEx(LEAD_CELL).IsMatch(Copy(lLine, 1, lM.Index - 1)) then
             lList.Add(STANDALONE_MARK + lM.Groups[1].Value)
           else
             lList.Add(lM.Groups[1].Value);
-        if (Pos('`', lLine) = 0) and TRegEx.IsMatch(lLine, CMD_PATTERN) then
+        if not lLine.Contains('`') and CachedRegEx(CMD_PATTERN).IsMatch(lLine) then
           lList.Add(lLine);
       end;
     end;
@@ -230,19 +231,19 @@ begin
     lVerbs := string.Join(' ', pPageVerbs);
     for lSpan in CommandSpans(pText) do
     begin
-      lM := TRegEx.Match(lSpan, CMD_PATTERN);
+      lM := CachedRegEx(CMD_PATTERN).Match(lSpan);
       if lM.Success then
       begin
         lVerb := LowerCase(lM.Groups[1].Value);
         if not pBlocks.TryGetValue(lVerb, lBlk) then
           Continue;
-        for lF in TRegEx.Matches(lM.Groups[2].Value, FLAG_PATTERN) do
+        for lF in CachedRegEx(FLAG_PATTERN).Matches(lM.Groups[2].Value) do
           if not (InList(lF.Value, ALWAYS_OK) or BlockHasFlag(lBlk, lF.Value) or BlockHasFlag(lGlob, lF.Value)) then
             Add(lF.Value, 'drag-lint ' + lVerb);
       end
       else if (Length(pPageVerbs) > 0) and lSpan.StartsWith(STANDALONE_MARK + '--') then
       begin
-        lF := TRegEx.Match(Copy(lSpan, 2, MaxInt), '^' + FLAG_PATTERN);
+        lF := CachedRegEx('^' + FLAG_PATTERN).Match(Copy(lSpan, 2, MaxInt));
         lFound := (not lF.Success) or InList(lF.Value, ALWAYS_OK) or BlockHasFlag(lPage, lF.Value);
         if not lFound then
           Add(lF.Value, 'drag-lint ' + lVerbs);
@@ -272,10 +273,10 @@ var
 begin
   lList := TList<TDocFinding>.Create;
   try
-    for lM in TRegEx.Matches(pText, PATH_PATTERN) do
+    for lM in CachedRegEx(PATH_PATTERN).Matches(pText) do
     begin
       lPath := lM.Value.TrimRight(['.', ':', '*', '\', '/']);
-      lTail := FoldPathText(TRegEx.Replace(lPath, '^%[A-Za-z]+%\\?', '', [roIgnoreCase]).Replace('/', '\'));
+      lTail := FoldPathText(CachedRegEx('^%[A-Za-z]+%\\?', [roIgnoreCase]).Replace(lPath, '').Replace('/', '\'));
       lCutDone := False;
       for lCut := 1 to Length(lTail) do
         if CharInSet(lTail[lCut], ['<', '*', '[']) then
@@ -317,7 +318,7 @@ var
 begin
   lList := TList<TDocFinding>.Create;
   try
-    for lM in TRegEx.Matches(pText, PHRASE_PATTERN) do
+    for lM in CachedRegEx(PHRASE_PATTERN).Matches(pText) do
     begin
       lItem.Token := LowerCase(lM.Groups[1].Value);
       lItem.Text := Format('%s: %s says "%s" but the entry is shipped (finished work reads as done, not as a promise)',

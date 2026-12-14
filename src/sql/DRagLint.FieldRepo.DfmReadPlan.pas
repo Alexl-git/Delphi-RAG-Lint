@@ -72,8 +72,8 @@ type
   /// <summary>What was read from one dataset.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsOf (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Report (DRagLint.FieldRepo.DfmWritePlan.pas) (+21 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsOf (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Report (DRagLint.FieldRepo.DfmWritePlan.pas) (+22 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.ReconcileRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrDatasetReport = record
@@ -167,8 +167,8 @@ type
   /// <summary>A planned read.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoDfm.DatasetsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsOf (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas) (+6 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Used by: DRagLint.CLI.RepoDfm.DatasetsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsOf (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.ReconcileRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrPlan = record
@@ -228,6 +228,7 @@ type
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadDerived.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadDerived.HasCandidates (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Create (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Directives: abstract</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrPlanHost = class abstract
@@ -435,6 +436,89 @@ type
   /// </remarks>
   TDfmrPlanExtension = reference to procedure(pHost: TDfmrPlanHost);
 
+  /// <summary>Kind of a source that states a field fact (1.69 TT-RECON-ENG): a persistent field of a dataset, or a
+  /// DB grid column.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TDfmrFactKind = (dfkDataset, dfkGrid);
+
+  /// <summary>Where one field fact comes from (1.69 TT-RECON-ENG, spec E1: every source, not the first only).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.ReconcileRun.ToSource (DRagLint.FieldRepo.ReconcileRun.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.ReconcileRun</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TDfmrFactSource = record
+    /// <summary>Dataset field or grid column.</summary>
+    Kind: TDfmrFactKind;
+    /// <summary>The DFM file as read (full path).</summary>
+    Dfm: string;
+    /// <summary>The DFM's root object name.</summary>
+    Form: string;
+    /// <summary>The dataset component (dfkDataset) or the grid view (dfkGrid).</summary>
+    Owner: string;
+    /// <summary>The field component (dfkDataset) or the grid column component (dfkGrid).</summary>
+    Component: string;
+    /// <summary>1-based DFM line of the component's object header; 0 = unknown.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>One value one source states for one repository field (1.69 TT-RECON-ENG).</summary>
+  /// <remarks>
+  /// Column is a DL_FIELDS_INFO column name as read-dfm plans it (FIELD_KIND for every dataset source = the source has
+  /// the field; DISPLAY_LABEL normalised, a label equal to the field name included; FIELD_PROPS whole text; event and
+  /// calc bodies normalised with their macros), or DFMR_FACT_GRID_PROPERTIES for the Properties.* text of a grid column.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Observe (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas), DRagLint.FieldRepo.ReconcileRun.MakeFact (DRagLint.FieldRepo.ReconcileRun.pas), DRagLint.FieldRepo.ReconcileRun.RowFacts (DRagLint.FieldRepo.ReconcileRun.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.ReconcileRun</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TDfmrFact = record
+    /// <summary>Repository table (a dataset home included), as read-dfm resolves it.</summary>
+    TableName: string;
+    /// <summary>Repository field (upper case column).</summary>
+    FieldName: string;
+    /// <summary>DL_FIELDS_INFO column, or DFMR_FACT_GRID_PROPERTIES.</summary>
+    Column: string;
+    /// <summary>The value as read-dfm would store it.</summary>
+    Value: string;
+    /// <summary>Why the value cannot be stored; '' = storable.</summary>
+    Blocked: string;
+    /// <summary>The source that states it.</summary>
+    Source: TDfmrFactSource;
+  end;
+
+  /// <summary>Receives every field fact of a PlanDfmRead (RegisterDfmrFactObserver).</summary>
+  /// <param name="pFact"><!-- drag-lint:auto type -->const TDfmrFact</param>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.RegisterDfmrFactObserver (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TDfmrFactObserver = reference to procedure(const pFact: TDfmrFact);
+
+const
+  /// <summary>TDfmrFact.Column of the Properties.* text of a grid column (TDfmrGridColumn.Properties).</summary>
+  DFMR_FACT_GRID_PROPERTIES = '#GRID_PROPERTIES';
+  /// <summary>TDfmrFact.Column of a grid column's own Caption (normalised; only a stated, non-empty one).</summary>
+  DFMR_FACT_GRID_CAPTION = '#GRID_CAPTION';
+
+/// <summary>Sets the fact observer (1.69 TT-RECON-ENG): PlanDfmRead hands it every value every dataset field and every
+/// DB grid column of the read states, with its source.</summary>
+/// <param name="pObserver">The observer; nil = none (the default: read-dfm pays nothing).</param>
+/// <remarks>
+/// One at a time; call on the main thread around one PlanDfmRead (`repo reconcile` registers, plans, and clears it in
+/// a try-finally). It does not change the plan: read-dfm's own output is the same with or without an observer.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+procedure RegisterDfmrFactObserver(const pObserver: TDfmrFactObserver);
+
 /// <summary>Where the fields of a dataset come from, from what its DFM object states: UpdateOptions.UpdateTableName,
 /// then TableName, then a SELECT over one table; a SELECT over several tables is a join.</summary>
 /// <param name="pDataset">The dataset as read (links are NOT followed here).</param>
@@ -504,7 +588,7 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// checked, a FORM relation offered for a join on a parent key without an FK unchecked (ruling XQ6), and an input that
 /// goes through an offered relation unchecked.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Execute (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Execute (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
 /// <para>Returns: VRead.Execute(pFiles, pDataset)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create"/>
@@ -561,7 +645,7 @@ function ApplyDfmRead(pRepo: TFDConnection; const pPlan: TDfmrPlan; const pChose
 /// <remarks>
 /// Read-dfm compares two FIELD_PROPS texts as sets of these entries; write-dfm applies them one by one.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.PropSet (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ApplyFieldProps (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.PropSet (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ApplyFieldProps (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Reconcile.RcMergeFieldProp (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcSplitFieldProps (DRagLint.FieldRepo.Reconcile.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FrFieldPropGroups(const pProps: string): TArray<string>;
@@ -633,6 +717,7 @@ const
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   SQL_TABLE_FIELDS_PLAIN = 'SELECT "FIELD_NAME", "FIELD_KIND", "SOURCEKEY", "CALC_BODY" FROM "DL_FIELDS_INFO" ' +
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) AND COALESCE("DERIVED_KIND", '''') = '''' ORDER BY "FIELD_NAME"';
+  SQL_RECONCILED = 'SELECT "TABLE_NAME", "FIELD_NAME", "PROPERTY", "VALUE", "DECIDED_AT_UTC" FROM "DL_FIELD_PROVENANCE"';
   SQL_GRID_ROW = 'SELECT * FROM "DL_GRID_COLUMNS" WHERE "FORM_NAME" = :F AND "VIEW_NAME" = :V AND "COLUMN_NAME" = :C';
   SQL_GRID_FORM = 'SELECT * FROM "DL_GRID_COLUMNS" WHERE UPPER("FORM_NAME") = UPPER(:F) ORDER BY "VIEW_NAME", "COLUMN_INDEX", "COLUMN_NAME"';
   MULTI_FIELD = ';';
@@ -657,10 +742,16 @@ type
     function Good: TArray<TFactValue>;
   end;
 
+  TFieldFacts = class;
+
+  { Told of every value added to a TFieldFacts (the fact observer, 1.69 TT-RECON-ENG). }
+  TFactAdded = reference to procedure(pFacts: TFieldFacts; const pColumn, pValue, pBlocked: string);
+
   TFieldFacts = class
     TableName: string;
     FieldName: string;
     Columns: TArray<TFactColumn>;
+    OnAdded: TFactAdded; // nil = no fact observer
     procedure Add(const pColumn, pValue, pBlocked, pSource: string);
     function Kinds: TArray<TFactValue>;
   end;
@@ -755,6 +846,11 @@ type
     FFiles: TArray<string>;      // the files of the read (TDfmrPlanHost.Files)
     FCross: TDfmrCrossTotals;
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
+    FFactSource: TDfmrFactSource; // the component whose facts are being read (fact observer, 1.69 TT-RECON-ENG)
+    FReconciled: TDictionary<string, string>; // TABLE|FIELD|PROPERTY of a DL_FIELD_PROVENANCE row -> its winner (schema 10)
+    procedure LoadReconciled;
+    function Reconciled(pFacts: TFieldFacts; const pColumn: string; out pWhy: string): Boolean;
+    procedure Observe(const pTable, pField, pColumn, pValue, pBlocked: string);
     procedure LoadRows;
     procedure LoadCrossTable;
     function UnitText(const pFile: string): string;
@@ -839,10 +935,17 @@ type
 var
   { The planner extension (RegisterDfmrPlanExtension); nil = none. }
   GPlanExtension: TDfmrPlanExtension;
+  { The fact observer (RegisterDfmrFactObserver); nil = none. }
+  GFactObserver: TDfmrFactObserver;
 
 procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 begin
   GPlanExtension := pExtension;
+end;
+
+procedure RegisterDfmrFactObserver(const pObserver: TDfmrFactObserver);
+begin
+  GFactObserver := pObserver;
 end;
 
 function KeyOf(const pTable, pField: string): string;
@@ -964,6 +1067,8 @@ begin
     and (VColumn.MaxLen > 0) and (Length(pValue) > VColumn.MaxLen) then
     VBlocked := Format('longer than %s(%d)', [pColumn, VColumn.MaxLen]);
   AddFact(Columns, pColumn, pValue, VBlocked, pSource);
+  if Assigned(OnAdded) then
+    OnAdded(Self, pColumn, pValue, VBlocked);
 end;
 
 function TFieldFacts.Kinds: TArray<TFactValue>;
@@ -1122,6 +1227,7 @@ begin
   FModules := NewDfmrModuleFinder;
   FAncestry := NewDfmrAncestry(Form, FModules);
   FUnchecked := TDictionary<string, string>.Create;
+  FReconciled := TDictionary<string, string>.Create;
 end;
 
 function TDfmRead.HasSchemaColumn(const pTable, pColumn: string; out pKnown: Boolean): Boolean;
@@ -1137,6 +1243,7 @@ begin
   FHomeSeen.Free;
   FHomeList.Free;
   FUnchecked.Free;
+  FReconciled.Free;
   FUnitLinks.Free;
   FUnitTexts.Free;
   FInputs.Free;
@@ -1187,7 +1294,56 @@ begin
   finally
     VQuery.Free;
   end;
+  LoadReconciled;
 end;
+
+{ 1.69 TT-RECON-ENG (spec E6): the (field, property) pairs `repo reconcile --apply` decided; the repository is their
+  source from then on. }
+procedure TDfmRead.LoadReconciled;
+var
+  VQuery: TFDQuery;
+begin
+  if RepoSchemaVersion(FRepo) < REPO_SCHEMA_VERSION_PROVENANCE then
+    Exit;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := FRepo;
+    VQuery.Open(SQL_RECONCILED);
+    while not VQuery.Eof do
+    begin
+      FReconciled.AddOrSetValue(UpperCase(VQuery.Fields[0].AsString + '|' + VQuery.Fields[1].AsString + '|' +
+        VQuery.Fields[2].AsString), VQuery.Fields[4].AsString + ': ' + VQuery.Fields[3].AsString);
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+{ True when a change of pColumn would overwrite a reconciled winner: the column itself, or for FIELD_PROPS any of its
+  reconciled lines. pWhy = `reconciled <date>: <winner>`. }
+function TDfmRead.Reconciled(pFacts: TFieldFacts; const pColumn: string; out pWhy: string): Boolean;
+var
+  VPair: TPair<string, string>;
+  VKey: string;
+begin
+  pWhy := '';
+  if FReconciled.Count = 0 then
+    Exit(False);
+  VKey := UpperCase(pFacts.TableName + '|' + pFacts.FieldName + '|' + pColumn);
+  if FReconciled.TryGetValue(VKey, pWhy) then
+  begin
+    pWhy := 'reconciled ' + pWhy;
+    Exit(True);
+  end;
+  if pColumn <> REPO_COL_FIELD_PROPS then
+    Exit(False);
+  for VPair in FReconciled do
+    if VPair.Key.StartsWith(VKey + ':') then
+      pWhy := pWhy + (if pWhy = '' then 'reconciled ' else '; ') + VPair.Key.Substring(Length(VKey) + 1) + ' ' + VPair.Value;
+  Result := pWhy <> '';
+end;
+
 
 { ---- cross-table (design 2026-11-26-cross-table-fields 3.1, 3.2) ---- }
 
@@ -1835,7 +1991,29 @@ begin
   FFacts.Add(KeyOf(pTable, pField), Result);
   Result.TableName := pTable;
   Result.FieldName := pField;
+  if Assigned(GFactObserver) then
+    Result.OnAdded :=
+      procedure(pFacts: TFieldFacts; const pColumn, pValue, pBlocked: string)
+      begin
+        Observe(pFacts.TableName, pFacts.FieldName, pColumn, pValue, pBlocked);
+      end;
   FOrder.Add(Result);
+end;
+
+{ Hands one fact of the component being read (FFactSource) to the fact observer. }
+procedure TDfmRead.Observe(const pTable, pField, pColumn, pValue, pBlocked: string);
+var
+  VFact: TDfmrFact;
+begin
+  if not Assigned(GFactObserver) then
+    Exit;
+  VFact.TableName := pTable;
+  VFact.FieldName := pField;
+  VFact.Column := pColumn;
+  VFact.Value := pValue;
+  VFact.Blocked := pBlocked;
+  VFact.Source := FFactSource;
+  GFactObserver(VFact);
 end;
 
 { The form that owns `Name` (this one) or `Module.Name` (a form of the same folder), and the name there. }
@@ -2045,8 +2223,10 @@ begin
   for VPair in pField.Stated do
     if VPair.Name <> COL_DISPLAY_LABEL then
       VFacts.Add(VPair.Name, VPair.Value, '', VSource)
-    else if not IsDefaultCaption(pColumn, NormaliseCaption(VPair.Value)) then
-      VFacts.Add(VPair.Name, NormaliseCaption(VPair.Value), '', VSource); // OQ3: a label = the field name says nothing
+    else if IsDefaultCaption(pColumn, NormaliseCaption(VPair.Value)) then
+      Observe(pTable, pColumn, VPair.Name, NormaliseCaption(VPair.Value), '') // OQ3: says nothing to read-dfm; reconcile ranks it last
+    else
+      VFacts.Add(VPair.Name, NormaliseCaption(VPair.Value), '', VSource);
   for VPair in pField.Typed do
     VFacts.Add(VPair.Name, VPair.Value, '', VSource);
   if pField.Kind in NON_DATA_KINDS then
@@ -2328,6 +2508,12 @@ begin
       end;
       VHome := VSource;
       VHome.TableName := VTable;
+      FFactSource.Kind := dfkDataset;
+      FFactSource.Dfm := pForm.FileName;
+      FFactSource.Form := pForm.FormName;
+      FFactSource.Owner := VFull.Name;
+      FFactSource.Component := VField.CompName;
+      FFactSource.Line := VField.Line;
       ReadField(pForm, VFull, VHome, VField, VTable, VColumn);
       if VField.Kind in [frkCalc, frkInternalCalc] then
       begin
@@ -2459,6 +2645,19 @@ begin
   else
     FWarnings.Add(Format('%s %s.%s: another DFM with the form name %s has this column: not stored', [ExtractFileName(pForm.FileName),
       pView.Name, VColumn.Name, pForm.FormName]));
+  FFactSource.Kind := dfkGrid;
+  FFactSource.Dfm := pForm.FileName;
+  FFactSource.Form := pForm.FormName;
+  FFactSource.Owner := pView.Name;
+  FFactSource.Component := VColumn.Name;
+  FFactSource.Line := VColumn.Line;
+  if VTable <> '' then
+  begin
+    if NormaliseCaption(VColumn.Caption) <> '' then
+      Observe(VTable, VField, DFMR_FACT_GRID_CAPTION, NormaliseCaption(VColumn.Caption), '');
+    if VColumn.Properties <> '' then
+      Observe(VTable, VField, DFMR_FACT_GRID_PROPERTIES, VColumn.Properties, '');
+  end;
   ReadColumnEvents(pForm, pView, pSource, VColumn, VTable, VField);
 end;
 
@@ -2691,6 +2890,7 @@ var
   VColumn: TFactColumn;
   VKind: TFrFieldKind;
   VI, VFirst: Integer;
+  VWhy: string;
 begin
   pFacts.TableName := pRow.TableName;
   pFacts.FieldName := pRow.FieldName;
@@ -2704,7 +2904,15 @@ begin
       if (VColumn.Name <> COL_KIND) and (not MatchText(VColumn.Name, INSERT_ONLY)) then
         PlanColumn(pFacts, VColumn, VQuery.FieldByName(VColumn.Name).AsString);
     for VI := VFirst to FChanges.Count - 1 do
+    begin
       FChanges.List[VI].Checked := FChanges.List[VI].Checked and KindHasColumn(VKind, FChanges.List[VI].Prop);
+      if Reconciled(pFacts, FChanges.List[VI].Prop, VWhy) then
+      begin
+        FChanges.List[VI].Checked := False; // 1.69 TT-RECON-ENG (E6): never auto-checked again
+        FWarnings.Add(Format('%s.%s %s: %s; the DFM value stays unchecked', [pFacts.TableName, pFacts.FieldName,
+          FChanges.List[VI].Prop, VWhy]));
+      end;
+    end;
   finally
     VQuery.Free;
   end;

@@ -7,7 +7,7 @@ applies its `"db"`, `"project"`, `"path"`, `"docs"`, `"watch"` and `"outputEncod
 defaults; it says so on stderr as `(loaded defaults from <file>)`. A `"db"` key there counts as
 an explicit `--db`. That is right for a person working in a project folder and wrong for an
 engine COPY (a test lane, an A/B measurement, a pinned converter engine): a copy run under
-`C:\Projects` picked up `C:\Projects\.drag-lint.json` and could be steered to a real database.
+a shared projects folder picked up that folder's `.drag-lint.json` and could be steered to a real database.
 
 Any one of these makes an engine read no such file:
 

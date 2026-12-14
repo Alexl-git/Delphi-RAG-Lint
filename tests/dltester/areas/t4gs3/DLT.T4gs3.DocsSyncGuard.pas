@@ -103,7 +103,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..9] of TSelfParsing = (
+  SELF_PARSING: array[0..10] of TSelfParsing = (
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
     (Verb: 'mcp-config'; Rel: 'src\mcp\DRagLint.MCP.ClientConfig.pas'; ConstName: 'MCP_CONFIG_FLAG_NAMES'; TypeName: 'TMcpConfigFlag'; MinCount: 12),
@@ -111,6 +111,7 @@ const
     (Verb: 'uses-recover'; Rel: 'src\cli\DRagLint.CLI.UsesRecover.pas'; ConstName: 'USES_RECOVER_FLAG_NAMES'; TypeName: 'TUsesRecoverFlag'; MinCount: 6),
     (Verb: 'metrics'; Rel: 'src\cli\DRagLint.CLI.Metrics.pas'; ConstName: 'METRICS_FLAG_NAMES'; TypeName: 'TMetricsFlag'; MinCount: 6),
     (Verb: 'sbom'; Rel: 'src\cli\DRagLint.CLI.Sbom.pas'; ConstName: 'SBOM_FLAG_NAMES'; TypeName: 'TSbomFlag'; MinCount: 6),
+    (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
     (Verb: 'happens-before'; Rel: 'src\cli\DRagLint.CLI.HappensBefore.pas'; ConstName: 'HAPPENS_BEFORE_FLAG_NAMES'; TypeName: 'THappensBeforeFlag'; MinCount: 6),
     (Verb: 'site'; Rel: 'src\cli\DRagLint.CLI.Site.pas'; ConstName: 'SITE_FLAG_NAMES'; TypeName: 'TSiteFlag'; MinCount: 5),
     (Verb: 'data'; Rel: 'src\cli\DRagLint.CLI.Data.pas'; ConstName: 'DATA_FLAG_NAMES'; TypeName: 'TPmDataFlag'; MinCount: 10));

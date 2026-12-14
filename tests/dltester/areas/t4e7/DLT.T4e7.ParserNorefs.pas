@@ -51,7 +51,7 @@ type
   /// <summary>One positional sql row mapped onto its column names.</summary>
   TNrRow = record
     L: Integer;
-    K, N, Bound, Ext: string;
+    K, N, Rcv, Bound, Ext: string;
   end;
 
   /// <summary>A New-Lab copy.</summary>
@@ -107,7 +107,7 @@ const
   BOUND_IDS: array[0..35] of string = ('pin MakeA().Count read', 'pin MakeA().Count write',
     'i1 inherited Twice in an expression', 'i2 inherited Val: a property', 'i4 inherited Run; a statement call',
     'i5 inherited Take(4): args', 'i6 under a nested Run: the ancestor, not the nested one', 'i7 inherited in a condition',
-    'i8 inherited Make(N)', 'i9 inherited Make(N).Count', 'i10 a bare inherited names nothing: no row',
+    'i8 inherited Make(N)', 'i9 inherited Make(N).Count', 'i10 a bare inherited: one call row named after its method',
     'i11 a library parent: external, not a project symbol', 's1 read a method', 's2 write a method', 's3 stored',
     's4 default const', 's5 read + write a field: two rows', 's6 index const', 's7 read under index', 's8 read a field',
     's9 implements: a second type_use of IDoer', 'f1 iterator X', 'f2 iterator Y, never read',
@@ -162,7 +162,8 @@ function TNrRun.Rows(const pLab: TNrLab): TArray<TNrRow>;
 begin
   Result:= nil;
   Fx.OutOnly:= True;
-  var R: TC4Res:= Fx.Run(['sql', '--db', pLab.Db, '--query', ROWS_SQL, '--json']);
+  { --limit 0: every row -- the 200-row cap hid 'write Y' (f2) once 1.69 added the bare-inherited row }
+  var R: TC4Res:= Fx.Run(['sql', '--db', pLab.Db, '--query', ROWS_SQL, '--json', '--limit', '0']);
   Fx.OutOnly:= False;
   if R.J is not TJSONObject then
     Exit;
@@ -189,6 +190,8 @@ begin
         Row.K:= T
       else if Names[I] = 'n' then
         Row.N:= T
+      else if Names[I] = 'rcv' then
+        Row.Rcv:= T
       else if Names[I] = 'bound' then
         Row.Bound:= T
       else if Names[I] = 'ext' then
@@ -255,12 +258,20 @@ begin
   L:= pS.LineOf('inherited Make\(N\)\.Count');
   pS.Bound(BOUND_IDS[8], L, 'Make', 'call', 'NrTypes.TBase.Make');
   pS.Bound(BOUND_IDS[9], L, 'Count', 'member-access', 'NrTypes.TBase.Count');
+  { 1.69 INHERITED-EDGE: a bare inherited is a call of its method's own name (Run) on the parent. }
   L:= pS.LineOf('^  inherited;$');
   var C: Integer:= 0;
+  var Bare: TNrRow:= Default(TNrRow);
+  var Seen: string:= '';
   for var R: TNrRow in pS.Refs do
     if R.L = L then
+    begin
       Inc(C);
-  pS.Rec.Add(BOUND_IDS[10], C = 0, 'rows=' + C.ToString);
+      Bare:= R;
+      Seen:= Seen + R.K + '>' + R.N + '/' + R.Rcv + '; ';
+    end;
+  pS.Rec.Add(BOUND_IDS[10], (C = 1) and (Bare.K = 'call') and (Bare.N = 'Run') and (Bare.Rcv = 'inherited'),
+    'rows=' + C.ToString + ' [' + Seen + ']');
   var A: TArray<string>:= pS.At(pS.LineOf('^  inherited Clear;'), 'Clear');
   C:= 0;
   for var S: string in A do

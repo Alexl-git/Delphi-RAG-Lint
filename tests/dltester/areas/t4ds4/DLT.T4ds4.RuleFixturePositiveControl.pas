@@ -1,7 +1,7 @@
 unit DLT.T4ds4.RuleFixturePositiveControl;
 
 /// <summary>Twin of run_rule_fixture_positive_control.ps1: A6: every rule of `rules --json` has a tests\lint fixture with >= 1 hit and >= 1 non-hit directive (or an own runner holding a positive-control marker), or is allowlisted; the allowlist only shrinks (P4), names real rules (P5), every mapped own-runner exists / names its id / carries the marker and names a real rule (P6); fake-id and missing-runner / missing-marker controls prove the predicates can fail.</summary>
-/// <remarks>12 runner checks -> 12 tests, 1:1 (ids = the runner Check names). The Allowlist (87 ids) and OwnRunner map (175 pairs) are data copied at twin time from the runner by its own AST into fixtures\fpc_allowlist.txt / fpc_ownrunner.txt (the runner keeps its copy until retired; the two lists evolve together). Pending is empty as in the runner. One spawned `rules --json --rules-dir`; the rest is file reads of this tree. The marker-less control points at the twin fixture fpc_allowlist.txt (names the id, no marker line), so it stays meaningful when the runner is retired. Category t4ds4. Category t4ds4.</remarks>
+/// <remarks>12 runner checks -> 12 tests, 1:1 (ids = the runner Check names). The Allowlist (85 ids) and OwnRunner map (186 pairs) are data copied at twin time from the runner by its own AST into fixtures\fpc_allowlist.txt / fpc_ownrunner.txt (the runner keeps its copy until retired; the two lists evolve together). Pending is empty as in the runner. One spawned `rules --json --rules-dir`; the rest is file reads of this tree. The marker-less control points at the twin fixture fpc_allowlist.txt (names the id, no marker line), so it stays meaningful when the runner is retired. Category t4ds4. Category t4ds4.</remarks>
 
 interface
 
@@ -143,7 +143,7 @@ begin
   if not TFile.Exists(Path) then
     Exit;
   var Txt: string:= TFile.ReadAllText(Path);
-  Result:= Txt.Contains(pId) and TT4s4.RxM(Txt, '^\s*#\s*positive-control:\s*' + TRegEx.Escape(pId) + '\s*$');
+  Result:= Txt.Contains(pId) and TT4s4.RxM(Txt, '^\s*(?:#|//)\s*positive-control:\s*' + TRegEx.Escape(pId) + '\s*$');
 end;
 
 function TFixtureWorld.HasFixture(const pId: string): Boolean;

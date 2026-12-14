@@ -176,6 +176,13 @@ $Tables = [ordered]@{
       (SYM 't' 'tf' 'm.member_symbol_id') + " " + (SYM 'a' 'af' 'm.accessor_symbol_id') + " " + (SYM 'v' 'vf' 'm.receiver_type_symbol_id')) $LP
   'string_literals' = T ("lower(f.path), l.source, l.kind, l.owner_name, l.text, l.start_line, l.start_col, l.end_line, l.end_col, " + (SK 't' 'tf')) `
     ("string_literals l JOIN files f ON f.id = l.file_id " + (SYM 't' 'tf' 'l.symbol_id')) $LP
+  # 1.69 INT-ROLL1: the EXT169-ALIAS tables (ordinal is a per-file position, left out; every symbol id is compared by natural key).
+  'alias_slots' = T ("lower(f.path), x.set_no, x.slot_kind, x.slot_name, x.slot_index, x.ref_kind, x.type_text, x.line, x.col, " + (SK 't' 'tf') + ", " + (SK 's' 'sf')) `
+    ("alias_slots x JOIN files f ON f.id = x.file_id " + (SYM 't' 'tf' 'x.symbol_id') + " " + (SYM 's' 'sf' 'x.slot_sym')) $LP
+  'alias_events' = T ("lower(f.path), x.set_no, x.ev_kind, x.via_kind, x.line, x.col, x.callee, x.arg_index, x.cond, " + (SK 't' 'tf')) `
+    ("alias_events x JOIN files f ON f.id = x.file_id " + (SYM 't' 'tf' 'x.symbol_id')) $LP
+  'alias_summaries' = T ("lower(f.path), x.slot_kind, x.slot_index, x.effect, x.target, x.depth, x.cond, " + (SK 't' 'tf') + ", " + (SK 'v' 'vf')) `
+    ("alias_summaries x JOIN files f ON f.id = x.file_id " + (SYM 't' 'tf' 'x.symbol_id') + " " + (SYM 'v' 'vf' 'x.via_symbol_id')) $LP
   'string_fts_docsize' = T 'lower(f.path), l.source, l.kind, l.start_line, l.start_col, d.sz' `
     'string_fts_docsize d JOIN string_literals l ON l.id = d.id JOIN files f ON f.id = l.file_id' $LP
   'string_fts_tri_docsize' = T 'lower(f.path), l.source, l.kind, l.start_line, l.start_col, d.sz' `

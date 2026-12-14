@@ -109,6 +109,7 @@ type
     Format          : string        ;
     Output          : string        ;
     OutputDir       : string        ;
+    RenderDir       : string        ; // --render <folder>: graph verbs lay their DOT out into a chart bundle (1.69 SHOW-GRAPH)
     Limit           : Integer       ;
     LimitGiven      : Boolean       ; // --limit was on the command line (sql: `--limit 0` = every row)
     MaxRows        : Integer       ; // --max-rows N: per-section row cap of `overview`
@@ -298,6 +299,7 @@ type
     WorkspaceConfig: string; // --config <path>
     // forms-csv
     RootForm: string; // forms-csv: --root <TfrmMAIN> (auto-detect if '')
+    UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>
     // library-drift / selftest drift
     Roots: TArray<string>; // --root <dir> repeatable (drift check)

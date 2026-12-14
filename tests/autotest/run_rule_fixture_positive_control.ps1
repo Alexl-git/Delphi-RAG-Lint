@@ -278,13 +278,24 @@ $OwnRunner = @{
     # 1.68 SCAGAPS: byte-level rules -- a tests\lint fixture would need non-ASCII bytes (encoding guard exempts only 5 named files); run_v151_TXT_chars.ps1 builds them at run time
     'source-utf8-without-bom' = 'tests\autotest\run_v151_TXT_chars.ps1'
     'source-non-ascii' = 'tests\autotest\run_v151_TXT_chars.ps1'
+    # 1.69 INT-ROLL2: DLTester-only lanes (no PS runner): the twin unit holds the fixture and the hit arm; its marker is a // line
+    'const-string-param-mutated' = 'tests\dltester\areas\v169conststr\DLT.V169conststr.ConstStrParamMutated.pas'
+    'implicit-ansi-string-conversion' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'
+    'inconsistent-lock-protection' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'
+    'setlength-uninitialized-read' = 'tests\dltester\areas\v169rch2\DLT.V169RcH2.Rules.pas'
+    'thread-writes-global-unlocked' = 'tests\dltester\areas\v169rch2\DLT.V169RcH2.Rules.pas'
+    # 1.69 INT-ROLL3b: SONAR-2 / SONAR-3 DLTester-only lanes
+    'empty-db-password' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'
+    'process-bare-exe-name' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'
+    'cleartext-protocol' = 'tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas'
+    'taint-ssrf' = 'tests\dltester\areas\v169sonar3\DLT.V169sonar3.Ssrf.pas'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }
   $path = Join-Path $Repo $Map[$Id]
   if (-not (Test-Path -LiteralPath $path)) { return $false }
   $txt = [IO.File]::ReadAllText($path)
-  return $txt.Contains($Id) -and ($txt -match ('(?m)^\s*#\s*positive-control:\s*' + [regex]::Escape($Id) + '\s*$'))
+  return $txt.Contains($Id) -and ($txt -match ('(?m)^\s*(?:#|//)\s*positive-control:\s*' + [regex]::Escape($Id) + '\s*$'))
 }
 # --- collect directives from every fixture ---
 $hits = @{}; $negs = @{}

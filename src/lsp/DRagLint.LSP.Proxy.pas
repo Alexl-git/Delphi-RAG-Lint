@@ -265,8 +265,11 @@ var
   { PROXY-AV: set once by the C>S pump when the client's `shutdown` request
     has been seen (before it is forwarded, so it is set before the child can
     act on it); read by RunLspProxy after the child's stdout closed. Reset per
-    RunLspProxy call. }
-  GShutdownSeen: Boolean = False;
+    RunLspProxy call.
+    Thread-safety: the C>S pump thread writes it, the main thread reads and resets it with no
+    lock, so EVERY access goes through TInterlocked (Exchange to write / reset, CompareExchange(x, 0, 0)
+    to read -- a full-barrier atomic read); never read or assign it plainly. 0 = not seen, 1 = seen. }
+  GShutdownSeen: Integer = 0;
   { Serialises whole-frame writes to the client while an interceptor is set:
     the S>C pump and the merge worker (a proxy-answered request) both write
     there. Unused on the plain relay. }
@@ -732,9 +735,9 @@ begin
     if ALen < Total then Exit;    { body still arriving }
 
     { PROXY-AV: observed, never altered -- set BEFORE the frame is forwarded. }
-    if (ADir = 'C>S') and not GShutdownSeen and
+    if (ADir = 'C>S') and (TInterlocked.CompareExchange(GShutdownSeen, 0, 0) = 0) and
        IsShutdownRequest(ABuf, HeaderEnd + Length(CRLF_CRLF), BodyLen) then
-      GShutdownSeen:= True;
+      TInterlocked.Exchange(GShutdownSeen, 1);
 
     { Traced HERE, on the complete frame, and BEFORE the write -- the recorded
       bytes are exactly the bytes forwarded. With no interceptor this is the
@@ -944,7 +947,7 @@ begin
   GInterceptor:= nil;
   GAnswerer   := nil;
   GFinisher   := nil;
-  GShutdownSeen:= False;
+  TInterlocked.Exchange(GShutdownSeen, 0);
   MergeEngine := nil;
   Exe:= ResolveDelphiLspPath(AOptions.DelphiLspExe, AOptions.DelphiLspBits);
   if Exe = '' then
@@ -1129,7 +1132,7 @@ begin
       Code:= 0;
     end;
     Result:= Integer(Code);
-    if (Code <> 0) and not GShutdownSeen then
+    if (Code <> 0) and (TInterlocked.CompareExchange(GShutdownSeen, 0, 0) = 0) then
       { PROXY-KILLED (2026-11-21 owner crash): DelphiLSP died mid-session --
         crashed, or killed from outside (a test's machine-wide reap gave it
         TerminateProcess -1). The code is still relayed, but say so: without
@@ -1137,7 +1140,7 @@ begin
         the cause looked like a drag-lint crash. }
       StdErrLine(Format('drag-lint lsp --proxy: DelphiLSP exited with code 0x%.8X before the client''s ' +
                         'shutdown request (it crashed or was killed); the proxy exits with the same code.', [Code]));
-    if (Code <> 0) and GShutdownSeen then
+    if (Code <> 0) and (TInterlocked.CompareExchange(GShutdownSeen, 0, 0) <> 0) then
     begin
       { PROXY-AV: DelphiLSP's own crash at exit, after the session ended
         cleanly. Visible on stderr, not in the proxy's exit code. }

@@ -105,6 +105,7 @@ uses
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
+  , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
   , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
@@ -292,6 +293,9 @@ uses
   , DRagLint.Report    .CycleHubSurface // cycles --plan --hub-surface (spec 2026-11-08-hub-scc-phased P2)
   , DRagLint.Report    .CyclePlan // dl:unit DRagLint.Report.CyclePlan accepted -- the report's line formats travel with the playbook that predicts them, so the predicted output cannot drift from what cycles prints
   , DRagLint.CLI       .CycleFix
+  , DRagLint.Report    .DotGraph  // cycles --format dot (1.69 SHOW-GRAPH)
+  , DRagLint.CLI       .GraphRender // cycles --render (1.69 SHOW-GRAPH)
+  , DRagLint.Report    .HealthStore // report verb (1.69 CHART-REPORT)
   , DRagLint.Convert   .PropTree
   , DRagLint.Convert   .UnitRules
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
@@ -1058,7 +1062,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -1323,6 +1327,7 @@ begin
     end
     else if ((A = '--output') or (A = '--out') or (A = '--report')) and (i < ParamCount) then begin Inc(i); Result.Output:= ParamStr(i); end
     else if (A = '--output-dir') and (i < ParamCount) then begin Inc(i); Result.OutputDir:= ParamStr(i); end
+    else if (A = '--render') and (i < ParamCount) then begin Inc(i); Result.RenderDir:= ParamStr(i); end  // dl:ok multiple-statements-per-line@01f8 -- REVIEWED 2026-12-12 FIX-INT1: one line per flag, the shape of every other row of this parser table
     else if A = '--include-external' then Result.IncludeExternal:= True
     else if A = '--all-sources'      then Result.AllSources     := True
     // NOTE: --edges is parsed once, near --resolve-uses/--causes (originally
@@ -1635,6 +1640,11 @@ begin
     else if (A = '--platform') and (i < ParamCount) then begin Inc(i); Result.CheckPlatform:= ParamStr(i); end
     else if (A = '--framework') and (i < ParamCount) then begin Inc(i); Result.TestFramework:= ParamStr(i); end
     else if (A = '--yadf-path') and (i < ParamCount) then begin Inc(i); Result.YadfPath:= ParamStr(i); end
+    else if (A = '--unproved') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.UnprovedOut:= ParamStr(i);
+    end
     else if (A = '--registry') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1983,6 +1993,11 @@ begin
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--project-dfms') then { 1.67 TT-1: read-dfm switch, read by CLI.RepoDfm with ParamStr }
+    { 1.69 TT-RECON-ENG: repo reconcile; DRagLint.CLI.RepoReconcile reads them with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--property') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--only-status') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--include-agree') then { switch }
+    else if (Result.Command = 'repo') and (A = '--absent-votes') then { switch }
     { v166 ORMT2-B: verify-preserve / restore --run / the run manifest; DRagLint.CLI.RepoPreserve and CLI.Repo read them with ParamStr }
     else if (Result.Command = 'repo') and (A = '--before') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--after') and (i < ParamCount) then Inc(i)
@@ -3451,14 +3466,26 @@ end;
 /// readers keep the previous complete edges until one COMMIT, and a pass that raises rolls the clear
 /// back too. NOT by wrapping the pass in the store's batch: that made its transaction a SAVEPOINT and
 /// every row write quadratic (see ISymbolStore.ResolveCallTargets). Guards
-/// tests\autotest\run_index_halfread_guard.ps1 (HR1/HR2), run_calls_pass_no_savepoint_guard.ps1.</remarks>
+/// tests\autotest\run_index_halfread_guard.ps1 (HR1/HR2), run_calls_pass_no_savepoint_guard.ps1.
+/// <para>1.69 L-CTRLPIPE: a maintenance stand-down taken inside the pass (EStandDownTaken, after the pass's
+/// rollback) ends the run here through BatchStandDownExit -- exit CONTROL_EXIT_STOOD_DOWN, previous edges
+/// kept, resolver stamp cleared. Test: DLTester area v169cli168a T2.</para></remarks>
 procedure ResolveCallsClearingFirst(const AStore: ISymbolStore; AClearFirst: Boolean;
   const ALibs: TArray<ISymbolStore>);
 begin
   { Test seam (run_index_kill_resolve_guard.ps1): holds every run here, so a real kill lands before the pass commits. }
   var StartDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_CALLS_START_DELAY_MS'), 0);
   if StartDelayMs > 0 then TThread.Sleep(StartDelayMs);
-  AStore.ResolveCallTargets(ALibs, AClearFirst);
+  try
+    AStore.ResolveCallTargets(ALibs, AClearFirst);
+  except
+    on EStandDownTaken do
+    begin
+      { 1.69 L-CTRLPIPE: the pass rolled its transaction back; close the store and end the run (exit 4). }
+      BatchStandDownExit(AStore as TObject);
+      raise;
+    end;
+  end;
 end;
 
 /// <summary>Runs the post-walk LINK stages, in their one valid order:
@@ -4901,6 +4928,30 @@ begin
   if Result then ReportManifestRefusal(AVerb, AManifest.LoadError);
 end;
 
+/// <summary>Closes the index store of a run whose stand-down was taken and ends the process (DEC-13).</summary>
+/// <param name="AStore">The writer store; no transaction may be open on it.</param>
+/// <param name="ALine">The stderr line that says where the run stopped.</param>
+/// <remarks>Clears the resolver stamp (the next run re-derives every edge), CloseForStandDown (the open file
+/// batch commits, the deferred text indexes are finished, the WAL is checkpointed), answers `exiting` and
+/// Halts with CONTROL_EXIT_STOOD_DOWN. Never returns.</remarks>
+procedure StandDownIndexStore(AStore: TObject; const ALine: string);
+begin
+  Writeln(ErrOutput, ALine);
+  if AStore is TSQLiteSymbolStore then
+  begin
+    try
+      TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
+    except
+      { best effort: the stamp only makes the next run re-resolve }
+    end;
+    TSQLiteSymbolStore(AStore).CloseForStandDown;
+  end;
+  Flush(Output);
+  Flush(ErrOutput);
+  BatchChannelClose;
+  Halt(CONTROL_EXIT_STOOD_DOWN);  // dl:ok halt-in-library@dcbb -- REVIEWED 2026-11-19 SLZ-MARK: control-channel stand-down must end the process after the flush
+end;
+
 /// <summary>Installs the between-files stand-down gate on the storage layer (DEC-13).</summary>
 /// <remarks>Once the batch channel's request is taken, the next file the walk is about to
 /// open stops the run: the resolver stamp is cleared (the next run re-derives every edge,
@@ -4926,20 +4977,13 @@ begin
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
       if not BatchStandDownTaken then Exit;
-      Writeln(ErrOutput, 'index: stopped by a maintenance stand-down between files; the database is consistent. Re-run the same command to resume.');
-      if AStore is TSQLiteSymbolStore then
-      begin
-        try
-          TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
-        except
-          { best effort: the stamp only makes the next run re-resolve }
-        end;
-        TSQLiteSymbolStore(AStore).CloseForStandDown;
-      end;
-      Flush(Output);
-      Flush(ErrOutput);
-      BatchChannelClose;
-      Halt(CONTROL_EXIT_STOOD_DOWN);  // dl:ok halt-in-library@dcbb -- REVIEWED 2026-11-19 SLZ-MARK: control-channel stand-down must end the process after the flush
+      StandDownIndexStore(AStore, 'index: stopped by a maintenance stand-down between files; the database is consistent. Re-run the same command to resume.');
+    end;
+  { 1.69 L-CTRLPIPE: the same close for a stand-down taken INSIDE a file or the calls stage, once the
+    caller rolled its transaction back (DRagLint.Core.ControlChannel.BatchStandDownExit). }
+  GBatchStandDownExit:= procedure(AStore: TObject)
+    begin
+      StandDownIndexStore(AStore, 'index: stopped by a maintenance stand-down inside a file or the calls stage (that work was rolled back); the database is consistent. Re-run the same command to resume.');
     end;
 end;
 
@@ -15185,10 +15229,11 @@ const
   LINT_GATE_LIFETIME_SHAPE: array[0..2] of string = (
     STREAM_BUFFER_AFTER_FREE_RULE, INTERFACED_OBJECT_NIL_LEAK_RULE, IDENTIFIER_CASE_MISMATCH_RULE);
   { taint wave T2: the store-backed interprocedural taint rules (DRagLint.Lint.TaintRules) }
-  LINT_GATE_TAINT: array[0..8] of string = (
+  LINT_GATE_TAINT: array[0..9] of string = (
     'taint-sql-injection', 'taint-command-injection', 'taint-path-traversal',
     'taint-deserialization', 'taint-html-output', 'taint-log', { v156 TAINT-1 }
-    'taint-format-string', 'taint-open-redirect', 'taint-regex-injection'); { v167 RC-G5 }
+    'taint-format-string', 'taint-open-redirect', 'taint-regex-injection', { v167 RC-G5 }
+    'taint-ssrf'); { v169 SONAR-3 }
   { lane INC3: the preprocessor's own report (DRagLint.Diagnostics.PpChecks) }
   LINT_GATE_PP: array[0..0] of string = ('pp-unresolved-if');
 { See the forward declaration before ApplyLineMarkers. }
@@ -25645,7 +25690,56 @@ begin
         end; // try
       end;
     end // if
-    else if SameText(AArgs.Format, 'json') then
+    else if SameText(AArgs.Format, 'dot') or (AArgs.RenderDir <> '') then
+    begin
+      { 1.69 SHOW-GRAPH: each cycle is a ring (a cluster). Owner 2026-12-13 (Q1): ONLY the edge(s) the fix plan breaks
+        are red and labelled "fix breaks this" -- the planner's cut edge of an implementation-only group (Part B,
+        View.Edge), or the interface uses entries Part A moves or removes; every other cycle edge is plain. }
+      var Chosen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+      var G: TDotGraph:= TDotGraph.Create('DragLintCycles');
+      try
+        var PlanLibFailed: Boolean;
+        var PlanLibMessage: string;
+        var PlanGraph: TCycleGraph:= CycGraph;
+        VisitCyclePlans(Store, AArgs.DbPath, Sccs, PlanGraph, OpenPlanLibrary(PlanLibFailed, PlanLibMessage),
+          function(const pView: TCyclePlanView; const pRender: TFunc<TArray<string>>): Boolean
+          begin
+            if pView.Edge <> '' then Chosen.AddOrSetValue(LowerCase(pView.Edge), True);
+            for var U in pView.UseDecisions do
+              if SameText(U.Section, 'interface') and (SameText(U.Action, 'move') or SameText(U.Action, 'remove')) then
+                Chosen.AddOrSetValue(LowerCase(ChangeFileExt(ExtractFileName(U.FilePath), '') + '->' + U.UnitName), True);
+            Result:= True;
+          end);
+        for i:= 0 to Sccs.Count - 1 do
+        begin
+          var Comp:= Sccs[i];
+          G.AddCluster(Format('cycle %d (%d units)', [i + 1, Length(Comp)]), Comp);
+          for var A in Comp do
+          begin
+            var NeighborsL: TList<string>;
+            if not Adj.TryGetValue(A, NeighborsL) then Continue;
+            for var B in NeighborsL do
+            begin
+              var InComp:= False;
+              for var C in Comp do if C = B then InComp:= True;
+              if (A = B) or not InComp then Continue;
+              var IsCut:= Chosen.ContainsKey(LowerCase(A + '->' + B));
+              G.AddEdge(A, B, '', (if IsCut then 'fix breaks this' else ''), IsCut);
+            end;
+          end;
+        end;
+        if AArgs.RenderDir <> '' then FixCode:= RenderGraphBundle(G.Render, AArgs.RenderDir, 'Circular Uses')
+        else if AArgs.Output <> '' then
+        begin
+          WriteOutputFile(AArgs.Output, G.Render);
+          Writeln('Wrote ', AArgs.Output);
+        end
+        else Write(G.Render);
+      finally
+        G.Free;
+        Chosen.Free;
+      end;
+    end    else if SameText(AArgs.Format, 'json') then
     begin
       JArr:= TJSONArray.Create;
       try
@@ -27855,6 +27949,28 @@ begin
   ARaw:= Copy(ARaw, 1, P - 1) + ANewText + Copy(ARaw, LineEnd, MaxInt);
 end;
 
+{ True when line AFixLine (1-based) lies inside a `uses` clause: scanning upward, a line
+  that starts with the word `uses` is reached before any line that ends a statement.
+
+  Every entry of a uses clause is its OWN finding (unused-unit-in-uses and the unit-level
+  rules anchor on the entry's line), so the clause is a list of independent items, never
+  one wrapped statement whose end carries a superseded marker (INBOX
+  allow-fixline-deletes-neighbour-marker: `allow` on one entry deleted the markers of the
+  entries below it, @0001 manifest markers included). The upward walk is capped like the
+  downward one in FindSupersededMarker. }
+function IsInUsesClause(const AWinLines: TArray<string>; AFixLine: Integer): Boolean;
+const
+  MAX_USES_SPAN_LINES = 400;
+begin
+  Result:= False;
+  for var L: Integer:= Min(AFixLine, Length(AWinLines)) downto Max(1, AFixLine - MAX_USES_SPAN_LINES) do
+  begin
+    var Norm: string:= Trim(TReviewMarkers.NormalizeLine(AWinLines[L - 1]));
+    if SameText(Norm, 'uses') or Norm.StartsWith('uses ', True) then Exit(True);
+    if (L < AFixLine) and Norm.EndsWith(';') then Exit;
+  end;
+end;
+
 function FindSupersededMarker(const AWinLines: TArray<string>; AFixLine: Integer;
   const AFixRule, AAnchorLine: string; out ASupLine: Integer; out ASupNew: string): Boolean;
 const
@@ -27869,6 +27985,8 @@ begin
   { A statement that ENDS on the anchor line has no continuation to search, and
     the marker (if any) is already on the line being rewritten. }
   if Trim(TReviewMarkers.NormalizeLine(AAnchorLine)).EndsWith(';') then Exit;
+  { An entry of a uses clause is an independent finding, not a wrapped statement. }
+  if IsInUsesClause(AWinLines, AFixLine) then Exit;
 
   for var SL: Integer:= AFixLine + 1 to Min(AFixLine + MAX_STATEMENT_SPAN_LINES, Length(AWinLines)) do
   begin
@@ -31383,6 +31501,28 @@ begin
   Writeln('library:  ', if LibDir = '' then '(the manifest''s outDir decides)' else LibDir);
 end;
 
+{ `drag-lint report` (1.69 CHART-REPORT, GDK-2): the codebase health summary -- god nodes, god units, surprising
+  connections, library stubs excluded (DRagLint.Report.Health*). --render lays the folder map out with Graphviz. }
+function DoHealthReport(const AArgs: TArgs): Integer;
+var
+  Text, Err, Fmt: string;
+begin
+  Fmt:= if AArgs.RenderDir <> '' then 'dot' else if AArgs.AsJson then 'json' else AArgs.Format;
+  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err);
+  if Result <> 0 then
+  begin
+    Writeln(Err);
+    Exit;
+  end;
+  if AArgs.RenderDir <> '' then Result:= RenderGraphBundle(Text, AArgs.RenderDir, 'Codebase Health')
+  else if AArgs.Output <> '' then
+  begin
+    WriteOutputFile(AArgs.Output, Text);
+    Writeln('Wrote ', AArgs.Output);
+  end
+  else Write(Text);
+end;
+
 { The whole command line run; Run below adds the closed-stdout verdict.
   pCommand receives the parsed verb (empty when ParseArgs never returned). }
 function RunCommand(var pCommand: string): Integer;
@@ -31577,6 +31717,7 @@ begin
         Result:= if Args.IndexAll then DoIndexAll(Args) else DoIndex(Args);
       finally
         GFileTxGate:= nil;
+        GBatchStandDownExit:= nil; { 1.69 L-CTRLPIPE: the in-work safe points are an index run's only }
         BatchChannelClose; { DEC-13: every store is closed by now }
       end
     end
@@ -31595,6 +31736,7 @@ begin
     else if Args.Command = 'top'               then Result:= DoTop             (Args)
     else if Args.Command = 'gain'              then Result:= DoGain            (Args)
     else if Args.Command = 'overview'          then Result:= RunOverview       (Args.DbPath, Args.MaxRows, Args.AsJson)
+    else if Args.Command = 'report'            then Result:= DoHealthReport    (Args)
     else if Args.Command = 'import-log'        then Result:= DoImportLog       (Args)
     else if Args.Command = 'graph'             then Result:= DoGraph           (Args)
     else if Args.Command = 'arch-diagram'      then Result:= DoArchDiagram     (Args)
@@ -31619,6 +31761,7 @@ begin
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
+    else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
     else if Args.Command = 'migrate-reports'   then Result:= RunMigrateReportsVerb { literal: the docs-sync guard reads the dispatch by literal; = MIGRATE_REPORTS_VERB. v156 QE-3: own flags, DRagLint.CLI.MigrateReports }
     else if Args.Command = 'usages'            then Result:= DoUsages          (Args)

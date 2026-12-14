@@ -7,6 +7,7 @@ interface
 
 uses
   System.SysUtils,
+  DLT.EngineHost,
   DLT.Process,
   DLT.T2c4.Common,
   DLT.TwinKit;
@@ -81,6 +82,7 @@ implementation
 
 uses
   System.IOUtils,
+  System.StrUtils,
   System.Classes,
   System.JSON,
   Winapi.Windows,
@@ -123,10 +125,36 @@ begin
   Result:= GHermetic;
 end;
 
+/// <summary>Fixture tags whose twins measure PROCESS state (timings, once-per-process notes, DRAGLINT_* knobs, counters)
+/// and so need a fresh engine per call: TT3.Go spawns for them even in-process mode. Found by the INPROC-SWITCH A/B full run.</summary>
+const
+  SPAWN_TAGS: array[0..18] of string = (
+    't3s1ddmemo',
+    't3s2foldstore',
+    't3s2x1',
+    't3s3budgetscale',
+    't3s8schema',
+    't3s9lazyq',
+    't4ds1oraclememo',
+    't4ds2deadifdef',
+    't4ds3narrows',
+    't4ds3standin',
+    't4ds7extb1',
+    't4ds7tyu1b',
+    't4e5ppdir',
+    't4fS10-incr18',
+    't4fs12-outspeed',
+    't4fs16-searchfast',
+    't4fs6ck',
+    't4fs8-unanch',
+    't4fs9-postedit');
+
 class function TT3.Go(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean; pTimeoutMs: Cardinal): TDLProcResult;
 begin
   var Cwd: string:= (if pFx.Cwd = '' then pFx.Work else pFx.Cwd);
-  Result:= TDLProcess.Run((if pHermetic then HermeticExe else Exe), pArgs, Cwd, pTimeoutMs);
+  var Which: string:= (if pHermetic then HermeticExe else Exe);
+  Result:= if MatchText(pFx.Tag, SPAWN_TAGS) then TDLProcess.Run(Which, pArgs, Cwd, pTimeoutMs)
+           else TDLEngineHost.Go(Which, pArgs, Cwd, pTimeoutMs);
 end;
 
 class function TT3.Profiled(pFx: TC4Fx; const pArgs: array of string): string;

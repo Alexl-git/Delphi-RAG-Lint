@@ -2746,8 +2746,8 @@ type
   /// the four. A hook appends (`A:= A + [Row]`), never reorders: an array index is the row's ordinal and
   /// TLoopFactRow.Parent refers to it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.VerifyStoreSelfCheck (DRagLint.Core.Indexer.pas) ? (+5 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Core.Interfaces, DRagLint.Index.FieldLineage, DRagLint.Storage.SQLite</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.VerifyStoreSelfCheck (DRagLint.Core.Indexer.pas) ? (+7 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Core.Interfaces, DRagLint.Index.AliasFacts, DRagLint.Index.FieldLineage, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExtFileFacts = record
@@ -4257,6 +4257,19 @@ function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer):
 /// </remarks>
 function IsForInImplicitSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean; overload;
 
+/// <summary>1.69 EXT169-PARSE INHERITED-EDGE: True when a ref is the call row of a BARE `inherited;` -- receiver_text
+/// `inherited`, spanned on the keyword, the target's name implied (it is the enclosing method's).</summary>
+/// <param name="ANameText">refs.name_text (the enclosing method's name).</param>
+/// <param name="AReceiverText">refs.receiver_text ('' for NULL).</param>
+/// <param name="ALineText">The ref's source line, decoded.</param>
+/// <param name="ACol">refs.start_col, 1-based character column.</param>
+/// <returns>True only when the word `inherited` starts at ACol and ANameText does not follow it on the line; an
+/// explicit `inherited Name` and a ref whose line changed on disk answer False.</returns>
+/// <remarks>No token of the name sits at such a site: rename edits nothing there (bare `inherited` keeps naming the
+/// renamed override group) and never calls it stale; purity follows it through its own bare-inherited scan.
+/// Guard: DLTester t3s4 (override-of-library rename), t4e7 (NrTypes p4), t4fs15 (20-control).</remarks>
+function IsBareInheritedSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean;
+
 /// <summary>1.61 EXT.2 task B: do two recorded receiver texts name the same receiver?</summary>
 /// <param name="A">One refs.receiver_text.</param>
 /// <param name="B">The other.</param>
@@ -5137,6 +5150,28 @@ begin
     Iterable:= Copy(Iterable, 1, Length(Iterable) - Length(FORIN_ENUMERATOR_SUFFIX));
   end;
   Result:= StartsWithWord(Iterable, ANameText) and not AfterDot;
+end;
+
+function IsBareInheritedSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean;
+const
+  CInherited = 'inherited';
+
+  function WordAt(const AWord: string; AAt: Integer): Boolean;
+  begin
+    Result:= (AAt >= 1) and SameText(Copy(ALineText, AAt, Length(AWord)), AWord);
+    if not Result then Exit;
+    var After: Integer:= AAt + Length(AWord);
+    var OpenEdge: Boolean:= (AAt = 1) or not CharInSet(ALineText[AAt - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    var CloseEdge: Boolean:= (After > Length(ALineText)) or not CharInSet(ALineText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    Result:= OpenEdge and CloseEdge;
+  end;
+
+begin
+  Result:= SameText(AReceiverText, CInherited) and WordAt(CInherited, ACol);
+  if not Result then Exit;
+  var P: Integer:= ACol + Length(CInherited);
+  while (P <= Length(ALineText)) and CharInSet(ALineText[P], [' ', #9]) do Inc(P);
+  Result:= (ANameText = '') or not WordAt(ANameText, P);
 end;
 
 function SameKnownReceiver(const A, B: string): Boolean;

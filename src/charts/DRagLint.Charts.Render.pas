@@ -243,7 +243,7 @@ const
     '<head>' + CRLF +
     '<meta charset="utf-8">' + CRLF +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' + CRLF +
-    '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:">' + CRLF +
+    '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:; form-action ''none''; base-uri ''none''">' + CRLF +
     '<title>{{TITLE}}</title>' + CRLF +
     '<style>' + CRLF +
     ':root{--bg:#ffffff;--fg:#1f2933;--del:#ffe3e3;--ins:#d8f5dc;--eq:#f5f7fa;--muted:#6b7280}' + CRLF +

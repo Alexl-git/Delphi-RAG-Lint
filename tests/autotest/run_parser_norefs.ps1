@@ -57,7 +57,8 @@ function New-Lab([string]$Lib = $script:Lib) {
 # sql --json rows are POSITIONAL: map them onto columns[].name.
 function Rows($P) {
   $q = 'select r.start_line l, r.start_col c, r.kind k, r.name_text n, coalesce(r.receiver_text,'''') rcv, coalesce(s.qualified_name,'''') bound, coalesce(r.external_target,'''') ext from refs r left join symbols s on s.id = r.symbol_id join files f on f.id = r.file_id where f.path like ''%NrTypes.pas'''
-  $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $P.Db --query $q --json 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
+  # --limit 0: every row (the 200-row cap hid 'write Y' once 1.69 added the bare-inherited row)
+  $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $P.Db --query $q --json --limit 0 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
   $names = @($j.columns | ForEach-Object { $_.name })
   $out = foreach ($row in $j.rows) {
     $o = @{}; for ($i = 0; $i -lt $names.Count; $i++) { $o[$names[$i]] = $row[$i] }; [pscustomobject]$o
@@ -97,8 +98,10 @@ Bound 'i7 inherited in a condition'         (LineOf 'if inherited Twice > 0') 'T
 $l = LineOf 'inherited Make\(N\)\.Count'
 Bound 'i8 inherited Make(N)'                $l 'Make'  'call' 'NrTypes.TBase.Make'
 Bound 'i9 inherited Make(N).Count'          $l 'Count' 'member-access' 'NrTypes.TBase.Count'
-$c = @($script:Refs | Where-Object { [int]$_.l -eq (LineOf '^  inherited;$') }).Count
-Check 'i10 a bare inherited names nothing: no row' ($c -eq 0) "rows=$c"
+# 1.69 INHERITED-EDGE: a bare inherited is a call of its method's own name (Run) on the parent.
+$b = @($script:Refs | Where-Object { [int]$_.l -eq (LineOf '^  inherited;$') })
+$c = $b.Count
+Check 'i10 a bare inherited: one call row named after its method' ($c -eq 1 -and $b[0].k -eq 'call' -and $b[0].n -eq 'Run' -and $b[0].rcv -eq 'inherited') "rows=$c [$(($b | ForEach-Object { "$($_.k)>$($_.n)/$($_.rcv)" }) -join '; ')]"
 $a = @(At (LineOf '^  inherited Clear;') 'Clear')
 Check 'i11 a library parent: external, not a project symbol' (($a | Where-Object { $_ -match '^call>\|.*TStringList\.Clear' }).Count -eq 1) "[$($a -join '; ')]"
 

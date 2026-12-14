@@ -154,7 +154,7 @@ if (-not $NoSelfTest) {
       'one stub file deleted'              = @({ [IO.File]::Delete((Join-Path $work 'src\sql\DRagLint.FieldRepo.Lineage.pas')) }, 'file:DRagLint.FieldRepo.Lineage')
       'one stub renamed inside'            = @({ Edit-Copy 'src\charts\DRagLint.Charts.Q.Sequence.pas' { param($t) $t -replace '(?m)^unit\s+DRagLint\.Charts\.Q\.Sequence', 'unit DRagLint.Charts.Q.SequenceX' } }, 'unit-name:DRagLint.Charts.Q.Sequence')
       'one verb dispatch line removed'     = @({ Drop-Lines $cliRel "Args\.Command = 'metrics'" }, 'cli-dispatch:metrics x0')
-      'one verb out of the self-parsing list' = @({ Edit-Copy $cliRel { param($t) $t.Replace("'metrics', 'sbom', 'happens-before'", "'metrics', 'happens-before'") } }, 'cli-selfparsing:sbom')
+      'one verb out of the self-parsing list' = @({ Edit-Copy $cliRel { param($t) $t.Replace("'metrics', 'sbom', 'map-report'", "'metrics', 'map-report'") } }, 'cli-selfparsing:sbom')
       'one verb unit out of the uses clause' = @({ Drop-Lines $cliRel '^\s*,\s*DRagLint\.CLI\.HappensBefore\b' }, 'cli-uses:HappensBefore')
       'one verb function renamed'          = @({ Edit-Copy 'src\cli\DRagLint.CLI.Metrics.pas' { param($t) $t.Replace('function RunMetricsVerb: Integer;', 'function RunMetricsVerbX: Integer;') } }, 'verb-function:RunMetricsVerb')
       'the --changed-since arm removed'    = @({ Edit-Copy $cliRel { param($t) $t.Replace("(A = '--changed-since')", "(A = '--changed-sinceX')") } }, 'cli-flag-arm:--changed-since')

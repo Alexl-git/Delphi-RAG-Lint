@@ -11,6 +11,7 @@ uses
   , System.Classes
   , System.JSON
   , Winapi.Windows
+  , FeatureGen.RegexCache in '..\FeatureGen.RegexCache.pas'
   , FeatureGen.Json in '..\FeatureGen.Json.pas'
   , FeatureGen.Model in '..\FeatureGen.Model.pas'
   , FeatureGen.Output in '..\FeatureGen.Output.pas'
@@ -28,6 +29,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , System.RegularExpressions
+  , System.RegularExpressionsCore
   ;
 
 var
@@ -3877,6 +3879,30 @@ begin
   Check('Args.SetKeepsJsonValue', (Length(lA) = 2) and (lA[0] = 'related=["a","b"]'), string.Join('|', lA));
 end;
 
+{ CachedRegEx (lane 1.69 FGTEST-HANG): the options are part of the key, a cached pattern answers like a fresh one
+  on a second subject, and a pattern that does not compile raises on every use (never a cached silent no-match). }
+procedure TestRegexCache;  // dl:ok dpr-declares-routine@cf21 -- REVIEWED 2026-12-13: every test of this runner is a routine of the program file
+var
+  lRaised: Integer;
+  i: Integer;
+begin
+  Check('RegexCache.PlainIsCaseSensitive', not CachedRegEx('abc').IsMatch('ABC'), 'abc matched ABC without roIgnoreCase');
+  Check('RegexCache.OptionsArePartOfTheKey', CachedRegEx('abc', [roIgnoreCase]).IsMatch('ABC')
+    and not CachedRegEx('abc').IsMatch('ABC'), 'roIgnoreCase and [] shared one compiled pattern');
+  Check('RegexCache.ReuseOnANewSubject', (CachedRegEx('\s+').Replace('a  b', ' ') = 'a b')
+    and (CachedRegEx('\s+').Replace('c'#9'd', '-') = 'c-d') and (Length(CachedRegEx('\s+>\s+').Split('A > B > C')) = 3),  // dl:ok magic-literal@ad43 -- REVIEWED 2026-12-13: test expectation: three path segments
+    'a cached pattern answered for an earlier subject');
+  lRaised := 0;
+  for i := 1 to 2 do
+    try
+      CachedRegEx('(unclosed').IsMatch('x');
+    except  // dl:ok try-except-swallowed@2ae9 -- REVIEWED 2026-12-13: the raise is the asserted outcome; counted and checked below
+      on ERegularExpressionError do
+        Inc(lRaised);
+    end;
+  Check('RegexCache.BadPatternRaisesEveryTime', lRaised = 2, IntToStr(lRaised) + ' of 2 calls raised');
+end;
+
 procedure TestCommands(const pRepo: string);
 begin
   TestAuditVerify(pRepo);
@@ -3962,6 +3988,7 @@ begin
     TestDocsPhrases;
     TestDocsStaleSource;
     TestSetArgParsing;
+    TestRegexCache;
     if lRepo <> '' then
     begin
       TestSharedLiveNotCachedOnFailure(lRepo);

@@ -263,6 +263,7 @@ const
   HTML_TEMPLATE =
     '<!doctype html>' + LF +
     '<meta charset="utf-8">' + LF +
+    '<meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''">' + LF +
     '<title>@@QUESTION@@ -- @@SHORT@@</title>' + LF +
     '<style>' + LF +
     VIEWER_CSS +

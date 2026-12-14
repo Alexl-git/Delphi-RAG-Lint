@@ -54,7 +54,7 @@ $csv = Get-Content $out -Raw
 # lines; every text cell is quoted; the footer sits in the 14th (Notes) column.
 # Rows are parsed against the known header because ConvertFrom-Csv reads a line
 # starting with '#' as a comment. Per-row cells are asserted, not substrings.
-$v6Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes'
+$v6Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes,Launch proof,Proved launch path,Unproved reason'
 $rows = ($csv -split "`r`n") | Where-Object { $_ -ne '' }
 Check 'column header is row 1' ($rows[0] -eq $v6Header)
 $data = @($rows[1..($rows.Count - 2)] | ConvertFrom-Csv -Header ($v6Header -split ','))

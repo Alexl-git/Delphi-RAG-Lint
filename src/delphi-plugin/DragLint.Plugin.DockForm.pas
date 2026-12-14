@@ -130,6 +130,11 @@ function SelectDockedDiagnosticForLine(ALine: Integer): Boolean;
 var
   GButterflyNav: procedure(const AFile: string; ALine: Integer) = nil;
 
+  /// <summary>1.69 SHOW-GRAPH: draws a routine's butterfly as a graph (Editor.pas assigns DLShowButterflyAsGraph;
+  /// same hook pattern as GButterflyNav). The Call Graph tab's Show as Graph button, its right-click item and the
+  /// node-level "Show &lt;routine&gt; as Graph" call it with the qualified name and the depth chosen on the tab.</summary>
+  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;
+
 implementation
 
 uses
@@ -150,6 +155,7 @@ uses
   , Vcl.ImgList
   , Vcl.Menus
   , Vcl.ExtCtrls
+  , Vcl.Dialogs    { ShowMessage: Show as Graph on an empty Call Graph tab (1.69) }
   , DesignIntf
   , { TEditState / TEditAction }
     ToolsAPI
@@ -186,6 +192,7 @@ type
   TNav = class
     FFile: string;
     FLine: Integer;
+    FQName: string; { 1.69 SHOW-GRAPH: the routine, for "Show <routine> as Graph" (no " (cycle)" suffix) }
     constructor Create(const AFile: string; ALine: Integer);
   end;
 
@@ -218,6 +225,9 @@ type
       FTabButterfly  : TTabSheet   ; { Batch E Task 3: Call Graph (butterfly) tab }
       FButterflyTree : TTreeView   ;
       FNavList       : TObjectList<TNav>; { owns TNav nodes attached to FButterflyTree.Items[].Data }
+      FButterflyQName: string      ; { 1.69 SHOW-GRAPH: the routine the tab shows }
+      FGraphDepth    : TComboBox   ; { 1.69 SHOW-GRAPH: depth 1/2/3 of Show as Graph }
+      FGraphNodeItem : TMenuItem   ; { 1.69 SHOW-GRAPH: "Show <routine> as Graph", re-captioned on popup }
       FInited        : Boolean     ;
       FInitTimer     : TTimer      ; { v0.42: defers the embed off the ctor }
       FWatchTimer    : TTimer      ; { v0.46: auto-refresh Structure on code-tab switch }
@@ -240,6 +250,12 @@ type
         saying so (H2219, three times) ever since. Removed while this file
         was open for the Uses & Deps tab rather than left to accumulate. }
       procedure ButterflyTreeDblClick(Sender: TObject);
+      procedure BuildShowGraphControls;
+      function SelectedGraphQName: string;
+      function GraphDepth: Integer;
+      procedure HandleShowGraphClick(Sender: TObject);
+      procedure HandleShowNodeGraphClick(Sender: TObject);
+      procedure HandleButterflyPopup(Sender: TObject);
       procedure HookDockFormKeys;
       procedure UnhookDockFormKeys;
       procedure HandleDockFormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -369,6 +385,8 @@ begin
   FButterflyTree.ShowLines     := True;
   FButterflyTree.HideSelection := False;
   FButterflyTree.OnDblClick    := ButterflyTreeDblClick;
+  FButterflyTree.RightClickSelect:= True; { 1.69 SHOW-GRAPH: the node menu acts on the node under the mouse }
+  BuildShowGraphControls;
 
   FPages.ActivePage:= FTabStruct;
 
@@ -449,6 +467,7 @@ procedure TDragLintDockFrame.PopulateButterfly(const AQName, ACallersJson, ACall
       Cyc:= False; Obj.TryGetValue<Boolean>('cycle', Cyc);
       if Cyc then QN:= QN + ' (cycle)';
       Nav := TNav.Create(F, Ln); FNavList.Add(Nav);
+      Nav.FQName:= Obj.GetValue<string>('qname', '');
       Node:= FButterflyTree.Items.AddChildObject(AParent, QN, Nav);
       if (not Cyc) and Obj.TryGetValue<TJSONArray>('callers', Kids) then
         WalkArray(Kids, Node);
@@ -462,6 +481,7 @@ var
   Arr                     : TJSONArray  ;
   NC, NF                  : Integer     ;
 begin
+  FButterflyQName:= AQName;
   FButterflyTree.Items.BeginUpdate;
   try
     FButterflyTree.Items.Clear;
@@ -497,8 +517,109 @@ begin
   SelectButterflyTab;
 end; // procedure
 
-procedure TDragLintDockFrame.SelectButterflyTab;
+{ ---- 1.69 SHOW-GRAPH: "Show as Graph" on the Call Graph tab ---------------
+  Owner 2026-12-11: a BUTTON and a RIGHT-CLICK item on the tab, plus a node-level item that re-roots on the clicked
+  routine. Depth 1/2/3 (the verb's --depth). The drawing is the engine's (butterfly --render); this tab only asks. }
+
+procedure TDragLintDockFrame.BuildShowGraphControls;
+const
+  BAR_HEIGHT = 30;
+  GAP = 6;
+  DEFAULT_DEPTH_INDEX = 1;  { depth 2 }
+var
+  Bar: TPanel;
+  Btn: TButton;
+  Lbl: TLabel;
+  Pop: TPopupMenu;
+  Item: TMenuItem;
 begin
+  Bar:= TPanel.Create(Self);
+  Bar.Parent:= FTabButterfly;
+  Bar.Align:= alTop;
+  Bar.Height:= BAR_HEIGHT;
+  Bar.BevelOuter:= bvNone;
+  Bar.ShowCaption:= False;
+
+  Btn:= TButton.Create(Self);
+  Btn.Parent:= Bar;
+  Btn.Caption:= 'Show as Graph';
+  Btn.Hint:= 'Draw this call graph (callers + callees) as a picture in the drag-lint Chart window';
+  Btn.ShowHint:= True;
+  Btn.SetBounds(GAP, (BAR_HEIGHT - Btn.Height) div 2, Btn.Width + 2 * GAP * 2, Btn.Height);
+  Btn.OnClick:= HandleShowGraphClick;
+
+  Lbl:= TLabel.Create(Self);
+  Lbl.Parent:= Bar;
+  Lbl.Caption:= 'Depth:';
+  Lbl.Left:= Btn.Left + Btn.Width + 2 * GAP;
+  Lbl.Top:= (BAR_HEIGHT - Lbl.Height) div 2;
+
+  FGraphDepth:= TComboBox.Create(Self);
+  FGraphDepth.Parent:= Bar;
+  FGraphDepth.Style:= csDropDownList;
+  FGraphDepth.Items.CommaText:= '1,2,3';
+  FGraphDepth.ItemIndex:= DEFAULT_DEPTH_INDEX;
+  FGraphDepth.Width:= 4 * GAP * 2;
+  FGraphDepth.Left:= Lbl.Left + Lbl.Width + GAP;
+  FGraphDepth.Top:= (BAR_HEIGHT - FGraphDepth.Height) div 2;
+  FGraphDepth.Hint:= 'How many levels of callers and callees the graph draws';
+  FGraphDepth.ShowHint:= True;
+
+  Pop:= TPopupMenu.Create(Self);
+  Pop.OnPopup:= HandleButterflyPopup;
+  Item:= TMenuItem.Create(Pop);
+  Item.Caption:= 'Show as Graph';
+  Item.OnClick:= HandleShowGraphClick;
+  Pop.Items.Add(Item);
+  FGraphNodeItem:= TMenuItem.Create(Pop);
+  FGraphNodeItem.Caption:= 'Show routine as Graph';
+  FGraphNodeItem.OnClick:= HandleShowNodeGraphClick;
+  Pop.Items.Add(FGraphNodeItem);
+  FButterflyTree.PopupMenu:= Pop;
+end;
+
+function TDragLintDockFrame.GraphDepth: Integer;
+begin
+  Result:= if (FGraphDepth <> nil) and (FGraphDepth.ItemIndex >= 0) then FGraphDepth.ItemIndex + 1 else 2;
+end;
+
+function TDragLintDockFrame.SelectedGraphQName: string;
+var
+  N: TTreeNode;
+begin
+  Result:= '';
+  N:= FButterflyTree.Selected;
+  if (N <> nil) and (TObject(N.Data) is TNav) then Result:= TNav(N.Data).FQName;
+end;
+
+procedure TDragLintDockFrame.HandleButterflyPopup(Sender: TObject);
+var
+  Q: string;
+begin
+  Q:= SelectedGraphQName;
+  FGraphNodeItem.Visible:= Q <> '';
+  FGraphNodeItem.Caption:= 'Show ' + Q + ' as Graph';
+end;
+
+procedure TDragLintDockFrame.HandleShowGraphClick(Sender: TObject);
+begin
+  if FButterflyQName = '' then
+  begin
+    ShowMessage('drag-lint: the Call Graph tab is empty -- run drag-lint > Uses & Dependencies > Call Graph (Butterfly)... first.');
+    Exit;
+  end;
+  if Assigned(GShowAsGraphHook) then GShowAsGraphHook(FButterflyQName, GraphDepth);
+end;
+
+procedure TDragLintDockFrame.HandleShowNodeGraphClick(Sender: TObject);
+var
+  Q: string;
+begin
+  Q:= SelectedGraphQName;
+  if (Q <> '') and Assigned(GShowAsGraphHook) then GShowAsGraphHook(Q, GraphDepth);
+end;
+
+procedure TDragLintDockFrame.SelectButterflyTab;begin
   if (FPages <> nil) and (FTabButterfly <> nil) then FPages.ActivePage:= FTabButterfly;
 end;
 

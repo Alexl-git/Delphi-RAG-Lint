@@ -1,4 +1,4 @@
-unit DLT.Area.V169parse;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-11 EXT169-PARSE: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.V169parse;
 
 /// <summary>Area manifest "v169parse": tests of the 1.69 lane EXT169-PARSE (parser / preprocess / data-flow
 /// items of the 1.69 re-parse block).</summary>

@@ -235,6 +235,7 @@ uses
   , System.IOUtils
   , System.RegularExpressions
   , System.Generics.Defaults
+  , FeatureGen.RegexCache
   ;
 
 const
@@ -395,8 +396,8 @@ var
 begin
   lS := pCaption.Replace('&&', '&');
   lS := lS.Replace('...', ' ');
-  lS := TRegEx.Replace(lS, '[`*"]', ' ');
-  lS := TRegEx.Replace(lS, '\s+', ' ');
+  lS := CachedRegEx('[`*"]').Replace(lS, ' ');
+  lS := CachedRegEx('\s+').Replace(lS, ' ');
   Result := LowerCase(lS.Trim.Trim(['.', ',', ';', ':', ')', '(']));
 end;
 
@@ -407,7 +408,7 @@ var
 begin
   lList := TList<string>.Create;
   try
-    for lSeg in TRegEx.Split(pPath, '\s+>\s+') do
+    for lSeg in CachedRegEx('\s+>\s+').Split(pPath) do
     begin
       lK := CaptionKey(lSeg);
       if lK <> '' then

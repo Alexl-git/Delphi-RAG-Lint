@@ -776,7 +776,7 @@ end;
 
 const
   GalleryHead =
-    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>glyph-vacuum gallery</title>' +
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''"><title>glyph-vacuum gallery</title>' +
     '<style>body{font-family:Segoe UI,Arial,sans-serif;margin:16px}h2{border-bottom:1px solid #999}' +
     '.card{display:inline-block;vertical-align:top;margin:8px;padding:8px;border:1px solid #ccc}' +
     '.box{position:relative;display:inline-block;background:#eee}.box img{display:block;image-rendering:pixelated}' +

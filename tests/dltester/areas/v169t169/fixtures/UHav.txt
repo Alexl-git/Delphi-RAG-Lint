@@ -1,0 +1,47 @@
+unit UHav;
+
+interface
+
+uses LibComp;
+
+type
+  THides = class(TLibComp)
+  protected
+    procedure Loaded; // E1
+  end;
+
+  TOverrides = class(TLibComp)
+  protected
+    procedure Loaded; override; // E2
+  end;
+
+  TPrjBase = class
+  protected
+    procedure Paint; virtual;
+  end;
+
+  TPrjChild = class(TPrjBase)
+  protected
+    procedure Paint; // E4
+  end;
+
+implementation
+
+procedure THides.Loaded;
+begin
+end;
+
+procedure TOverrides.Loaded;
+begin
+  inherited;
+end;
+
+procedure TPrjBase.Paint;
+begin
+end;
+
+procedure TPrjChild.Paint;
+begin
+end;
+
+end.
