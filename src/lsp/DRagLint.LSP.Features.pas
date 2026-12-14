@@ -18,6 +18,7 @@ uses
   , DRagLint.LSP.Feature.CodeLens
   , DRagLint.LSP.Feature.ImplDecl
   , DRagLint.LSP.Feature.Rename
+  , DRagLint.LSP.Feature.InactiveRegions
   , DRagLint.LSP.Feature.SemanticTokens
   , DRagLint.LSP.Feature.InlayHint
   , DRagLint.LSP.Feature.CallHierarchy

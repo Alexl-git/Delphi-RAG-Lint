@@ -210,7 +210,8 @@ uses
   DLT.Area.V169parse in 'areas\v169parse\DLT.Area.V169parse.pas',
   DLT.Area.V169resa in 'areas\v169resa\DLT.Area.V169resa.pas',
   DLT.Area.V169resb in 'areas\v169resb\DLT.Area.V169resb.pas',
-  DLT.Area.V169perfdataflow in 'areas\v169perfdataflow\DLT.Area.V169perfdataflow.pas';
+  DLT.Area.V169perfdataflow in 'areas\v169perfdataflow\DLT.Area.V169perfdataflow.pas',
+  DLT.Area.V169ppinc in 'areas\v169ppinc\DLT.Area.V169ppinc.pas';
 
 const
   EXIT_FAILED = 1;

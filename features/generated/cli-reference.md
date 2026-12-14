@@ -2302,6 +2302,7 @@ Described in:
 * [drag-lint: Project Rules](../../docs/wiki/drag-lint-Project-Rules.md)
 * [Gap-wave lint rules](../../docs/wiki/gap-wave-rules.md)
 * [Lint rules](../../docs/wiki/rules.md)
+* [Engine isolation from user defaults (--no-user-defaults)](../../docs/wiki/no-user-defaults.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [CLI fixes in 1.51.1](../../docs/wiki/v1511-cli-fixes.md)
 * [Default-on form, dataset and data-module rules](../../docs/wiki/rule-defaults-152.md)
