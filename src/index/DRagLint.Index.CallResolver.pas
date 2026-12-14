@@ -1329,7 +1329,9 @@ type
     function LibraryListElementText(const AText: string; AFileId: Int64): string;
     /// <summary>E-RENAME-ELEMENT-TYPE: the type text a subscript on a library collection yields: the
     /// element of a list (LibraryListElementText), the value of TDictionary, TObjectDictionary or
-    /// Spring's IDictionary, all of which have a default indexed property.</summary>
+    /// Spring's IDictionary, all of which have a default indexed property; 1.69 E-RENAME-RESIDUE: else any
+    /// other library generic whose default indexed property (its own or a library ancestor's) is typed by
+    /// one of its generic parameters -- the matching argument (TLibraryOracle.GenericMemberText).</summary>
     /// <param name="AText">The collection's type text, as declared.</param>
     /// <param name="AFileId">The unit that wrote AText: its uses clause must name the collection's unit.</param>
     /// <returns>The element text as written, or '' when AText is no such collection or the project
@@ -10069,6 +10071,15 @@ var
             TypeText := Trim(P.Signature);
             TextFile := P.FileId;
             TextScope:= P.ParentId;
+            if (TypeText <> '') and (Id <> AOwner) and NamesGenericHere(TypeText) then
+            begin
+              { 1.69 E-RENAME-RESIDUE X3: the property of a GENERIC ancestor (`class(TMyList<TItem>)`), typed by
+                its parameter: the argument the descendant's heritage passes, read where it was written }
+              var SubFile, SubScope: Int64;
+              TypeText:= OwnTypeIndexedElement(SymbolById(AOwner), nil, SymbolById(AOwner).FileId, AOwner, SubFile, SubScope);
+              TextFile := SubFile;
+              TextScope:= SubScope;
+            end;
             Exit((TypeText <> '') and not NamesGenericHere(TypeText));
           end;
       var Owner: TSymbol:= SymbolById(Id);
@@ -10209,6 +10220,21 @@ var
   function TypeMember(const AName: string): Boolean;
   begin
     var Owner: Int64:= CurrentTypeId;
+    { 1.69 E-RENAME-RESIDUE X1 / X2 / X6: a member of a LIBRARY generic instance (`L.Items[0]`, `L.First` on
+      TList<TItem>) typed by the declaring type's parameter: the site's argument, still read where TypeText was
+      written. A concrete member type stays the oracle's (StopAt), as before. }
+    if (Owner = 0) and (TypeText <> '') and TypeText.Contains('<') and (Length(FExtraStores) > 0)
+       and not ProjectDeclaresTypeName(LowerCase(Trim(Copy(TypeText, 1, Pos('<', TypeText) - 1)))) then
+    begin
+      var GenIndexed: Boolean;
+      var Sub: string:= FOracle.GenericMemberText(TypeText, AName, FileUsesUnits(TextFile), GenIndexed);
+      if (Sub <> '') and not NamesGenericHere(Sub) then
+      begin
+        TypeText:= Sub;
+        Indexed := GenIndexed;
+        Exit(True);
+      end;
+    end;
     var SegFile: Int64:= 0;
     var Member: TSymbol:= if Owner > 0 then ChainSegmentValue(Owner, AName, SegFile) else Default(TSymbol);
     TypeText := Trim(Member.Signature);
@@ -10788,6 +10814,19 @@ begin
       member's declared type; StopIx is the first segment NOT stepped. }
     var HeadText: TRcvTypeText;
     var ChainType: Int64:= TypeReceiver(ACallRef, Segs[0], HeadText);
+    if (ChainType <= 0) and (HeadText.Args <> '') and (Length(FExtraStores) > 0) then
+    begin
+      { 1.69 E-RENAME-RESIDUE X6: a LIBRARY generic head (`L.First` on L: TList<TItem>) -- the selector walk steps a
+        member typed by the generic's parameter to the site's argument (TypeMember); a chain it cannot finish on a
+        project type falls through unchanged. }
+      var GenText: TRcvTypeText;
+      var GenType: Int64:= TypeOfSelectorChain(ACallRef, AReceiverExpr, GenText);
+      if GenType > 0 then
+      begin
+        AText:= GenText;
+        Exit(GenType);
+      end;
+    end;
     var CurText: string:= HeadText.Text;
     var StopIx: Integer:= 1;
     var SegIx: Integer:= 1;
@@ -12699,33 +12738,50 @@ begin
 end;
 
 function TCallResolver.LibraryIndexedElementText(const AText: string; AFileId: Int64): string;
-var
-  Depth: Integer;
-  Comma: Integer;
+
+  { The name-listed dictionaries: TDictionary / TObjectDictionary / Spring IDictionary / IReadOnlyDictionary<K, V> -> V. }
+  function DictionaryValue: string;
+  var
+    Depth: Integer;
+    Comma: Integer;
+  begin
+    Result:= '';
+    var Open: Integer:= AText.IndexOf('<');
+    if (Open <= 0) or not AText.EndsWith('>') then Exit;
+    var Head: string:= LowerCase(AText.Substring(0, Open));
+    var IsSystem: Boolean:= (Head = 'tdictionary') or (Head = 'tobjectdictionary');
+    { 149-RB1 (146 b3): Spring's IReadOnlyDictionary<K, V> subscripts to V like IDictionary. }
+    if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or ProjectDeclaresTypeName(Head) then Exit;
+    var UsesUnit: Boolean:= False;
+    for var U: string in FileUsesUnits(AFileId) do
+      UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
+    if not UsesUnit then Exit;
+    Depth:= 0;
+    Comma:= -1;
+    for var I: Integer:= Open + 1 to Length(AText) - 2 do
+      if AText.Chars[I] = '<' then Inc(Depth)
+      else if AText.Chars[I] = '>' then Dec(Depth)
+      else if (AText.Chars[I] = ',') and (Depth = 0) then
+      begin
+        if Comma >= 0 then Exit;
+        Comma:= I;
+      end;
+    if Comma >= 0 then Result:= Trim(AText.Substring(Comma + 1, Length(AText) - Comma - 2));
+  end;
+
 begin
   Result:= LibraryListElementText(AText, AFileId);
-  if Result <> '' then Exit;
+  if Result = '' then Result:= DictionaryValue;
+  { 1.69 E-RENAME-RESIDUE: any other LIBRARY generic -- its default indexed property typed by a parameter,
+    declared on it or a library ancestor, takes the matching argument (the oracle substitutes). A head the
+    project declares is the project's (OwnIndexedElementText). }
   var Open: Integer:= AText.IndexOf('<');
-  if (Open <= 0) or not AText.EndsWith('>') then Exit;
-  var Head: string:= LowerCase(AText.Substring(0, Open));
-  var IsSystem: Boolean:= (Head = 'tdictionary') or (Head = 'tobjectdictionary');
-  { 149-RB1 (146 b3): Spring's IReadOnlyDictionary<K, V> subscripts to V like IDictionary. }
-  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or ProjectDeclaresTypeName(Head) then Exit;
-  var UsesUnit: Boolean:= False;
-  for var U: string in FileUsesUnits(AFileId) do
-    UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
-  if not UsesUnit then Exit;
-  Depth:= 0;
-  Comma:= -1;
-  for var I: Integer:= Open + 1 to Length(AText) - 2 do
-    if AText.Chars[I] = '<' then Inc(Depth)
-    else if AText.Chars[I] = '>' then Dec(Depth)
-    else if (AText.Chars[I] = ',') and (Depth = 0) then
-    begin
-      if Comma >= 0 then Exit;
-      Comma:= I;
-    end;
-  if Comma >= 0 then Result:= Trim(AText.Substring(Comma + 1, Length(AText) - Comma - 2));
+  if (Result = '') and (Open > 0) and (Length(FExtraStores) > 0)
+     and not ProjectDeclaresTypeName(LowerCase(Trim(AText.Substring(0, Open)))) then
+  begin
+    var Indexed: Boolean;
+    Result:= FOracle.GenericMemberText(AText, '', FileUsesUnits(AFileId), Indexed);
+  end;
 end;
 
 function TCallResolver.CollectionElementOfText(const AText: string; ADeclFile, ADeclScope, ASiteFile, ASiteScope: Int64): string;

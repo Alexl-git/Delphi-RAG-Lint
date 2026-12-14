@@ -1238,6 +1238,23 @@ type
     /// </remarks>
     function RoutineResultText(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
       const AOwnUses: TArray<string> = nil): string;
+    /// <summary>1.69 E-RENAME-RESIDUE: the type a member of a LIBRARY generic instance stands for at the site --
+    /// the instance's type argument substituted for the generic parameter the member is declared with
+    /// (`TList&lt;TItem&gt;` + `Items` / `First` -> `TItem`; AMember '' = the `indexed default` property).</summary>
+    /// <param name="ATypeText">The instance as the site wrote it, `Head&lt;Arg, ..&gt;`.</param>
+    /// <param name="AMember">The member name, or '' for the default indexed property (`A[i]`).</param>
+    /// <param name="AUsesUnits">The lower-cased uses of the unit that wrote ATypeText (System is added).</param>
+    /// <param name="AIndexed">True when the member is an indexed property: the site's next `[..]` is its own
+    /// index, not an element step.</param>
+    /// <returns>The argument text, as written at the site; '' (decline) when ATypeText is not exactly one
+    /// visible library generic of that arity, the member is not declared on it or its library ancestors, its
+    /// overloads disagree, or its type is anything but ONE bare generic parameter (`T`; `TArray&lt;T&gt;` or a
+    /// concrete type are left to the other paths).</returns>
+    /// <remarks>Climbs the class-parent chain (first heritage entry) carrying the arguments; an ancestor edge
+    /// whose arguments are not each one of the current parameters (`class(TBase&lt;Integer, T&gt;)`) declines,
+    /// so a substitution is never guessed. The answer is a TEXT the caller resolves in the site's unit.</remarks>
+    function GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
+      out AIndexed: Boolean): string;
     /// <summary>True only when the library PROVES that a type named ATypeText cannot supply
     /// AMember, so a `with` target descending from it does not hide an outer AMember.</summary>
     /// <param name="ATypeText">The ancestor's name as the project wrote it; generics and unit
@@ -2921,6 +2938,113 @@ begin
     if Text = '' then Continue;
     if Result = '' then Result:= Text
     else if not SameText(Result, Text) then Exit('');
+  end;
+end;
+
+{ 1.69 E-RENAME-RESIDUE: the top-level comma-separated items of AText (`string, TList<X>` -> 2). }
+function SplitTopLevel(const AText: string): TArray<string>;
+begin
+  Result:= [];
+  if Trim(AText) = '' then Exit;
+  var Depth: Integer:= 0;
+  var From : Integer:= 1;
+  for var I: Integer:= 1 to Length(AText) do
+    if AText[I] = '<' then Inc(Depth)
+    else if AText[I] = '>' then Dec(Depth)
+    else if (AText[I] = ',') and (Depth = 0) then
+    begin
+      Result:= Result + [Trim(Copy(AText, From, I - From))];
+      From  := I + 1;
+    end;
+  Result:= Result + [Trim(Copy(AText, From, MaxInt))];
+end;
+
+{ 1.69 E-RENAME-RESIDUE: the generic parameter NAMES of a declaration, in order (`<K, V>`, `<T: class>`,
+  `<A; B: record>` -> constraints after a group's ':' dropped). }
+function GenericParamNames(const AParams: string): TArray<string>;
+begin
+  Result:= [];
+  var Text: string:= Trim(AParams);
+  if Text.StartsWith('<') and Text.EndsWith('>') then Text:= Copy(Text, 2, Length(Text) - 2);
+  for var Group: string in Text.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Colon: Integer:= Group.IndexOf(':');
+    var Names: string:= if Colon >= 0 then Group.Substring(0, Colon) else Group;
+    for var N: string in Names.Split([',', ' '], TStringSplitOptions.ExcludeEmpty) do
+      Result:= Result + [N];
+  end;
+end;
+
+function TLibraryOracle.GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@b332 -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, no member, disagreeing overloads, non-parameter type, ancestor edge); a found flag would only hide them
+  out AIndexed: Boolean): string;
+const
+  MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
+var
+  C  : TLibCand;
+  Why: string  ;
+begin
+  Result  := '';
+  AIndexed:= False;
+  var Text: string:= Trim(ATypeText);
+  var Lt  : Integer:= Pos('<', Text);
+  if (Length(FStores) = 0) or (Lt <= 1) or not Text.EndsWith('>') or not IsIdent(Trim(Copy(Text, 1, Lt - 1))) then Exit;
+  var Args: TArray<string>:= SplitTopLevel(Copy(Text, Lt + 1, Length(Text) - Lt - 1));
+  var Decl: TArray<string>:= FDeclUses; { PickType consumes DeclUses: it belongs to the receiver's pick }
+  FDeclUses:= nil;
+  try
+    if not PickType(Text, AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'], C, Why) then Exit;
+  finally
+    FDeclUses:= Decl;
+  end;
+  var Store: Integer:= C.Store;
+  if (Store < 0) or (Store > High(FStores)) or (Length(C.Ids) = 0) then Exit;
+  var Id   : Int64  := C.Ids[0];
+  for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
+  begin
+    var Params: TArray<string>:= GenericParamNames(FStores[Store].GetSymbolById(Id).GenericParams);
+    if (Length(Params) = 0) or (Length(Params) <> Length(Args)) then Exit;
+    { the member this type declares itself: every row of the name (overloads) must agree on the type }
+    var Found  : Boolean:= False;
+    var MemText: string := '';
+    var Indexed: Boolean:= False;
+    for var S: TSymbol in Kids(Store, Id) do
+    begin
+      var Hit: Boolean:= if AMember = '' then (S.Kind = skProperty)
+                           and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE)
+                           and HasDirectiveWord(S.Directives, PROPERTY_DEFAULT_DIRECTIVE)
+                         else SameText(S.Name, AMember) and (S.Kind <> skParam);
+      if not Hit then Continue;
+      if S.Kind not in [skProperty, skField, skFunction, skMethod] then Exit;
+      var T: string:= MemberTypeText(S);
+      if Found and not SameText(T, MemText) then Exit;
+      Found  := True;
+      MemText:= T;
+      Indexed:= (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE);
+    end;
+    if Found then
+    begin
+      for var I: Integer:= 0 to High(Params) do
+        if SameText(MemText, Params[I]) then
+        begin
+          AIndexed:= Indexed;
+          Exit(Args[I]);
+        end;
+      Exit; { a concrete or wrapped type: not this path's to answer }
+    end;
+    { none here: climb to the class parent, each edge argument one of this type's parameters }
+    var Ancs: TArray<TTypeAncestor>:= Ancestors(Store, Id);
+    if (Length(Ancs) = 0) or not Ancs[0].Resolved or (Ancs[0].SymbolId <= 0) then Exit;
+    var Up: TArray<string>:= [];
+    for var A: string in SplitTopLevel(Ancs[0].TypeArgs) do
+    begin
+      var Ix: Integer:= -1;
+      for var I: Integer:= 0 to High(Params) do
+        if SameText(A, Params[I]) then Ix:= I;
+      if Ix < 0 then Exit;
+      Up:= Up + [Args[Ix]];
+    end;
+    Id  := Ancs[0].SymbolId;
+    Args:= Up;
   end;
 end;
 
