@@ -597,6 +597,7 @@ uses
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
   Winapi.Windows
+  , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
   , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
@@ -1134,6 +1135,7 @@ begin
         + '"max_callers":{"type":"integer","description":"Maximum number of callers to include (optional, default 5)"},'
         + '"max_body_tokens":{"type":"integer","description":"Body budget in estimated tokens for a whole TYPE target (optional, default 20000; 0 = uncapped). Over the budget, the lowest-ranked method bodies are listed as header + line range under omitted_bodies and their member docs leave the class surface; a member target is never cut"},'
         + '"full_surface":{"type":"boolean","description":"Keep the auto-generated DFM component fields in the class surface (optional, default false = lean; set true only when working on the form components/DFM)"},'
+        + '"library_db":{"type":"string","description":"Pass none to skip the served library stores when counting library calls (optional; by default a call the served library binds at query time is counted, json library_calls.via oracle)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["qname"]}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -2140,10 +2142,25 @@ begin
       // Build the bundle
       { BundleTask, not BundleQName: the wiki lookup matches a HUMAN phrase, and
         the qname has already been reduced to an identifier by the split above. }
-      var Bundle:= TContextBundler.Build(BundleStore, BundleVerb, BundleQName, BundleCallerContext, BundleMaxCallers, True, True, True, {AExcludeDfmFields=} not BundleFullSurface, {ATaskText=} BundleTask, {AOracle=} nil, {ABodyTokenCap=} BundleMaxBodyTokens);
+      { 1.69 CTXLIB1: the served library stores (FMoreStores) bind the Library calls count by default,
+        like context (E-CONTEXT-LIBCALLS); measured +26 ms median, well under the owner's 300 ms line.
+        library_db=none is the opt-out; a target that lives in a served library is not bound to itself. }
+      var BundleOracle: TLibraryOracle:= nil;
+      var BundleLibDb:= '';
+      if Args.GetValue('library_db') <> nil then BundleLibDb:= Args.GetValue('library_db').Value;
+      if (Length(FMoreStores) > 0) and not SameText(BundleLibDb, 'none') and (BundleStore = FStore) then
+      begin
+        BundleOracle:= TLibraryOracle.Create(FMoreStores);
+        BundleOracle.SetShadow(BundleStore); { 1.67 COND-READ: as context }
+      end;
+      try
+        var Bundle:= TContextBundler.Build(BundleStore, BundleVerb, BundleQName, BundleCallerContext, BundleMaxCallers, True, True, True, {AExcludeDfmFields=} not BundleFullSurface, {ATaskText=} BundleTask, {AOracle=} BundleOracle, {ABodyTokenCap=} BundleMaxBodyTokens);
 
-      // Render as JSON
-      ResultText:= TContextBundler.RenderJson(Bundle);
+        // Render as JSON
+        ResultText:= TContextBundler.RenderJson(Bundle);
+      finally
+        BundleOracle.Free;
+      end;
     end // if
     else if ToolName = 'get_type_at_position' then
     begin

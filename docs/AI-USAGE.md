@@ -1494,7 +1494,7 @@ of the CLI -- exactly **20 tools**:
 | `get_wiring` | Spring4D DI edges (impl class + lifetime + resolve-sites) and DFM event handlers, by interface or form name |
 | `get_surface` | class surface (signatures) |
 | `get_slice` | a symbol's source body |
-| `get_context_bundle` | curated minimal context for a symbol (`full_surface` optional; `max_body_tokens` caps a whole type's method bodies, default 20000, 0 = every body) |
+| `get_context_bundle` | curated minimal context for a symbol (`full_surface` optional; `max_body_tokens` caps a whole type's method bodies, default 20000, 0 = every body; the served library stores bind the Library calls count by default, `library_db: none` turns that off) |
 | `get_type_at_position` | resolve identifier at file:line:col |
 | `lint` | run lint over a file/dir/project |
 | `rename_symbol` | rename across the index (writes files) |

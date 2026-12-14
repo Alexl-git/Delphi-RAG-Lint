@@ -748,8 +748,8 @@
     "version": "1.51.1-alpha"
   },
   "features/mcp-server.md": {
-    "hash": "8bb0897417b38440330416151fb9bcb9d142f5add0e4b64e12d8da5288c5e209",
-    "version": "1.64.0-alpha"
+    "hash": "d2fe70af0e4606f72a4218e09c9ee667341c29c807130067cb1a1a4de8524403",
+    "version": "1.68.3-alpha"
   },
   "features/mcp-shortest-path.md": {
     "hash": "ed0f437e5052361e9549487f2c24ad9e5b9ed2a60f14279d7c28e28a433a5f71",

@@ -1420,7 +1420,7 @@ CLI-only verbs).
 | `get_wiring` | Spring4D DI edges (interface -> impl class + lifetime + resolve-sites) plus DFM event handlers for a form |
 | `get_surface` | Public interface (declaration lines) of a class/record; `include_impl` / `all_visibility` widen it |
 | `get_slice` | Minimal self-contained source slice (header + class decl + method bodies) for a class |
-| `get_context_bundle` | Curated context bundle for a task on a symbol -- the counts plus the doc, surface, slice, callers and impact themselves (JSON); `max_body_tokens` caps a whole type's method bodies (default 20000, 0 = every body) |
+| `get_context_bundle` | Curated context bundle for a task on a symbol -- the counts plus the doc, surface, slice, callers and impact themselves (JSON); `max_body_tokens` caps a whole type's method bodies (default 20000, 0 = every body); a served library binds the Library calls count by default (library_calls.via oracle), `library_db: none` opts out |
 | `get_type_at_position` | Resolve the identifier at file/line/col to a symbol |
 | `rename_symbol` | Preview (`dry_run`) or apply a cross-unit rename of a symbol |
 | `run_ast_checks` | Compiler-less AST diagnostics on a file (unbalanced begin/end, undeclared identifiers) |
