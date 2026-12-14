@@ -214,7 +214,8 @@ uses
   DLT.Area.V169perfdataflow in 'areas\v169perfdataflow\DLT.Area.V169perfdataflow.pas',
   DLT.Area.V169erename in 'areas\v169erename\DLT.Area.V169erename.pas',
   DLT.Area.V169ppinc in 'areas\v169ppinc\DLT.Area.V169ppinc.pas',
-  DLT.Area.V169inhfix in 'areas\v169inhfix\DLT.Area.V169inhfix.pas';
+  DLT.Area.V169inhfix in 'areas\v169inhfix\DLT.Area.V169inhfix.pas',
+  DLT.Area.V169lspvgdk in 'areas\v169lspvgdk\DLT.Area.V169lspvgdk.pas';
 
 const
   EXIT_FAILED = 1;

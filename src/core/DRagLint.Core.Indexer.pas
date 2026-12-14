@@ -978,6 +978,7 @@ uses
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
   , DRagLint.Parser.Delphi13       { 1.69 INC-QNAME: TDelphi13Parser.ParseAsInclude }
+, DRagLint.Parser.TextDoc        { 1.69 GDK-1: IsTextDocExt / IsRawBytesDocExt }
   , DRagLint.Index.CommentFacts    { 151 ST: comment_facts producer (lane W1) }
   , DRagLint.Core.ControlChannel   { 1.40 heartbeat: BeatProgress per indexed file }
   , DRagLint.Core.LintBudget       { 1.52 BUDGET: IsNearParseLimit / ParseLimitWarning }
@@ -3075,7 +3076,9 @@ begin
   // binary-DFM diagnostic fires (transcoding would turn $FF into C3 BF and defeat it).
   // Checked here, not in EnsureUtf8Bytes, whose other callers all UTF8.GetString its result.
   var IsBinaryDfm: Boolean:= HasBinaryDfmHeader(Source);
-  Utf8:= if IsBinaryDfm then Source else EnsureUtf8Bytes(Source);
+  { 1.69 GDK-1: a PDF is binary too; its reader takes the raw bytes. }
+  var IsRawDoc: Boolean:= IsBinaryDfm or IsRawBytesDocExt(ExtractFileExt(AFilePath));
+  Utf8:= if IsRawDoc then Source else EnsureUtf8Bytes(Source);
   // PP-Task-9: when preprocessing is enabled, resolve compiler-directive
   // branches per the active define profile BEFORE parsing. Preprocess blanks
   // inactive-branch and directive bytes to spaces (LF preserved) and returns a
@@ -3097,7 +3100,8 @@ begin
   end
   // E-PARITY-GRAPHIFY: Markdown is prose -- an IFDEF directive in it is text, and
   // an unclosed one would blank the rest of the document. Never pre-processed.
-  else if FPreprocessEnabled and not IsBinaryDfm and not SameText(ExtractFileExt(AFilePath), '.md') then
+  // 1.69 GDK-1: nor is any other text document (.ini, .json, .pdf).
+  else if FPreprocessEnabled and not IsBinaryDfm and not IsTextDocExt(ExtractFileExt(AFilePath)) then
   begin
     try
       // v(2026-08-16, INBOX-parse-error-shellshock-units): 'defines-only', NOT
@@ -3252,7 +3256,7 @@ begin
   // A binary DFM (see IsBinaryDfm above) reaches here as raw bytes
   // (so the parser can name it) and is not decodable text: it yields no symbols,
   // so there is nothing to scan -- use empty text instead of an EEncodingError.
-  SourceText:= if IsBinaryDfm then '' else TEncoding.UTF8.GetString(ParseBytes);
+  SourceText:= if IsRawDoc then '' else TEncoding.UTF8.GetString(ParseBytes);
   { Split ONCE here rather than just before the facts pass: BuildEnclosingLineMap
     (called earlier, in the refs loop) needs the line count to size its map, and
     the facts pass below reuses the same array. }
@@ -3838,7 +3842,7 @@ begin
       { E-PARITY-GRAPHIFY: a walk admits no Markdown -- only a project index
         does, for the .md beside its project file (ExpandProjectScope). A folder
         or library walk over a docs-heavy tree stays what it was. }
-      if SameText(ExtractFileExt(F), '.md') then Continue;
+      if IsTextDocExt(ExtractFileExt(F)) then Continue; { 1.69 GDK-1: .ini / .json / .pdf likewise }
       FBaseName:= ExtractFileName(F);
       { v0.45: GlobalExclude + SectionExclude on file base name. }
       if TGlob.MatchesAny(FBaseName, FWalkFilter.GlobalExclude ) then Continue;
