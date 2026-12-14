@@ -9,7 +9,8 @@
                          control (no new dir = no growth). This is what the battery enumerates.
     -Snapshot <file>     write the names of the watched dirs to <file>   (run_battery.ps1 calls this at start)
     -Compare  <file>     list watched dirs not in <file>; exit 1 on any (run_battery.ps1 calls this at the end)
-  Watched: C:\TEMP and %TEMP% children named drag-lint-*, draglint_*, draglint-*, drag_lint_*, reparse_guard_*,
+  Watched: C:\TEMP and %TEMP% children named drag-lint-*, draglint_*, draglint-*, drag_lint_*, reparse_guard_*, dl-*
+  (dl-*: 1.69 INBOX3, INBOX-test-temp-dl-folder-leak -- 592 test folders had piled up in %TEMP%),
   excluding drag-lint-hermetic (a bounded cache: Get-HermeticEngine keeps the newest 3), drag-lint-cache*, and the
   build caches draglint_firedacload / draglint_glyphdecode (lib\FireDacLoad.ps1, lib\GlyphDecodeCheck.ps1: one helper
   exe per source hash, reused across runs on purpose; v152 DDFIX5).
@@ -23,7 +24,7 @@ function Get-Watched {
   @(foreach ($r in $Roots) {
       if (Test-Path -LiteralPath $r) {
         Get-ChildItem -LiteralPath $r -Directory -ErrorAction SilentlyContinue |
-          Where-Object { $_.Name -match '^(drag-lint-|draglint_|draglint-|drag_lint_|reparse_guard_)' -and $_.Name -notmatch '^(drag-lint-(hermetic|cache)|draglint_(firedacload|glyphdecode)$)' } |
+          Where-Object { $_.Name -match '^(drag-lint-|draglint_|draglint-|drag_lint_|reparse_guard_|dl-)' -and $_.Name -notmatch '^(drag-lint-(hermetic|cache)|draglint_(firedacload|glyphdecode)$)' } |
           ForEach-Object { $_.FullName }
       }
     }) | Sort-Object -Unique
@@ -44,13 +45,17 @@ $script:fail = $false
 function Check($n, $ok) { Write-Host ("[{0}] {1}" -f @('FAIL','PASS')[[int][bool]$ok], $n) -ForegroundColor @('Red','Green')[[int][bool]$ok]; if (-not $ok) { $script:fail = $true } }
 $snap = Join-Path ([IO.Path]::GetTempPath()) ("growth-guard-snap-$PID.txt")
 $plant = Join-Path ([IO.Path]::GetTempPath()) ("drag-lint-growthprobe-$PID")
+$plantDl = Join-Path ([IO.Path]::GetTempPath()) ("dl-growthprobe-$PID")
 try {
   [IO.File]::WriteAllLines($snap, [string[]]@(Get-Watched))
-  Check 'N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)' ((Get-Growth $snap | Where-Object { $_ -ne $plant }).Count -eq 0)
+  Check 'N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)' ((Get-Growth $snap | Where-Object { ($_ -ne $plant) -and ($_ -ne $plantDl) }).Count -eq 0)
   [void][IO.Directory]::CreateDirectory($plant)
   Check 'P1 positive control: a planted drag-lint-* dir IS reported as growth' ((Get-Growth $snap) -contains $plant)
+  [void][IO.Directory]::CreateDirectory($plantDl)
+  Check 'P2 positive control: a planted dl-* dir IS reported as growth' ((Get-Growth $snap) -contains $plantDl)
 } finally {
   if (Test-Path -LiteralPath $plant) { [IO.Directory]::Delete($plant, $true) }
+  if (Test-Path -LiteralPath $plantDl) { [IO.Directory]::Delete($plantDl, $true) }
   if (Test-Path -LiteralPath $snap) { [IO.File]::Delete($snap) }
 }
 if ($script:fail) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }

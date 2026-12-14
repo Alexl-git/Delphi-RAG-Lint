@@ -46,6 +46,11 @@ $sql = Join-Path $Repo 'src\sql'
 $work = Join-Path ([IO.Path]::GetTempPath()) ('dl-v163-rgfib-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($work) | Out-Null
 $savedFb = $env:FIREBIRD
+# 1.69 INBOX3 (INBOX-test-temp-dl-folder-leak): every child (FibTests.exe writes dl-rgfib-<pid>) gets TEMP inside
+# $work, and $work goes in the finally below -- a killed child leaves nothing in the real TEMP.
+$savedTemp = $env:TEMP; $savedTmp = $env:TMP
+[IO.Directory]::CreateDirectory((Join-Path $work 'tmp')) | Out-Null
+$env:TEMP = Join-Path $work 'tmp'; $env:TMP = $env:TEMP
 $script:Bin = $Exe
 try {
   if (-not (Test-Path -LiteralPath $rsvars)) { Write-Host 'RG-FIB: FAIL -- rsvars.bat not found (no Delphi toolchain)' -ForegroundColor Red; exit 1 }
@@ -191,6 +196,10 @@ try {
 }
 finally {
   $env:FIREBIRD = $savedFb
+  $env:TEMP = $savedTemp; $env:TMP = $savedTmp
+  if (-not (($script:fail -gt 0) -and ($env:DLTESTER_KEEP_TEMP -eq '1'))) {
+    try { [IO.Directory]::Delete($work, $true) } catch { Write-Host "  NOTE temp folder not deleted: $work -- $($_.Exception.Message)" }
+  }
 }
 if ($script:fail -gt 0) { Write-Host "RG-FIB: FAIL ($script:fail)" -ForegroundColor Red; exit 1 }
 Write-Host 'RG-FIB: PASS' -ForegroundColor Green

@@ -1,7 +1,7 @@
 unit DLT.T4cs1.BatteryTempGrowthGuard;
 
-/// <summary>Twin of run_battery_temp_growth_guard.ps1 (v1511 HYG H01): the battery's temp-growth net. Snapshot the watched work dirs (drag-lint-*, draglint_*, ... under C:\TEMP and the child's TEMP), compare with no new dir: no growth (negative control); plant a drag-lint-* dir in the child's TEMP and compare: exit 1 and the planted dir is named (positive control).</summary>
-/// <remarks>2 runner checks -> 2 tests, 1:1 (ids = the runner's Check names). The runner's self-test is replaced by driving the script's own -Snapshot / -Compare modes in pwsh children whose TEMP and TMP point into the scratch folder (the twin plants there, never in a shared TEMP); C:\TEMP is watched too, so another session adding a drag-lint-* dir there during the run can make the negative control red, exactly as in the runner. Category t4cs1.</remarks>
+/// <summary>Twin of run_battery_temp_growth_guard.ps1 (v1511 HYG H01): the battery's temp-growth net. Snapshot the watched work dirs (drag-lint-*, draglint_*, ... under C:\TEMP and the child's TEMP), compare with no new dir: no growth (negative control); plant a drag-lint-* dir in the child's TEMP and compare: exit 1 and the planted dir is named (positive control); the same for a dl-* dir (1.69 INBOX3, P2).</summary>
+/// <remarks>3 runner checks -> 3 tests, 1:1 (ids = the runner's Check names). The runner's self-test is replaced by driving the script's own -Snapshot / -Compare modes in pwsh children whose TEMP and TMP point into the scratch folder (the twin plants there, never in a shared TEMP); C:\TEMP is watched too, so another session adding a drag-lint-* dir there during the run can make the negative control red, exactly as in the runner. Category t4cs1.</remarks>
 
 interface
 
@@ -41,6 +41,7 @@ uses
 const
   ID_N1 = 'N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)';
   ID_P1 = 'P1 positive control: a planted drag-lint-* dir IS reported as growth';
+  ID_P2 = 'P2 positive control: a planted dl-* dir IS reported as growth';
 
 /// <summary>Runs the guard script with one mode in a child whose TEMP / TMP is pTemp.</summary>
 function Guard(pFx: TC4Fx; const pTemp: string; const pMode: array of string): TDLProcResult;
@@ -74,6 +75,9 @@ begin
     TDirectory.CreateDirectory(Tmp + '\drag-lint-growthprobe-t4cs1');
     var P: TDLProcResult:= Guard(Fx, Tmp, ['-Compare', Snap]);
     FRec.Add(ID_P1, (P.ExitCode = 1) and P.Both.ToLower.Contains('drag-lint-growthprobe-t4cs1'), 'exit ' + IntToStr(P.ExitCode) + ': ' + Trim(P.Both));
+    TDirectory.CreateDirectory(Tmp + '\dl-growthprobe-t4cs1');
+    var P2: TDLProcResult:= Guard(Fx, Tmp, ['-Compare', Snap]);
+    FRec.Add(ID_P2, (P2.ExitCode = 1) and P2.Both.ToLower.Contains('dl-growthprobe-t4cs1'), 'exit ' + IntToStr(P2.ExitCode) + ': ' + Trim(P2.Both));
   finally
     Fx.Free;
   end;
@@ -90,7 +94,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1TempGrowthCheck', [ID_N1, ID_P1]);
+  TC4Registry.Add('T1TempGrowthCheck', [ID_N1, ID_P1, ID_P2]);
   TDUnitX.RegisterTestFixture(TDLT4cs1BatteryTempGrowthGuardTest);
 
 end.
