@@ -1,0 +1,1 @@
+TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	5 of 6 cases failed; first: index built (00)  Failure:  Condition is False when True expected. [index built failed: ] 

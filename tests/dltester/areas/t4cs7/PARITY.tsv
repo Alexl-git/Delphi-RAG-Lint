@@ -1,0 +1,6 @@
+autotest__run_v168_EXT_CLSABSTRACT	index built	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
+autotest__run_v168_EXT_CLSABSTRACT	instrument: 3 class rows read back	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
+autotest__run_v168_EXT_CLSABSTRACT	P1 TSeal directives contain sealed	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
+autotest__run_v168_EXT_CLSABSTRACT	P2 TPlain has no class directive	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
+autotest__run_v168_EXT_CLSABSTRACT	P3 TAbs is not sealed	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check
+autotest__run_v168_EXT_CLSABSTRACT	X1 TAbs directives contain abstract	TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck	exe	check-for-check

@@ -1797,7 +1797,6 @@ tests/autotest/run_v167_TT2.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_v167_TYU1B.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_ANONREC_RES.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_ANONREC.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v168_EXT_CLSABSTRACT.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_GH22DFMEV.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_GH24ADDR.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_GH28DPK.ps1	release	default: fast (no timing on record)	-1.0
