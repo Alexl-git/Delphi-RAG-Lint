@@ -1,0 +1,7 @@
+{
+  "id": "cors-allow-any-origin",
+  "severity": "warning",
+  "category": "security",
+  "message": "CORS open to every origin (CWE-942) -- Access-Control-Allow-Origin: * lets any web site read this response through the visitor's browser; name the allowed origins.",
+  "warn_capture": "warn"
+}

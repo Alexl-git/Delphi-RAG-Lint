@@ -1,0 +1,37 @@
+{
+  "id": "v169-sonar-4",
+  "title": "Web and crypto Sonar rules, secrets in config files, sent-not-handled",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.69.0-alpha",
+  "summary": "Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db",
+  "intro": "Read this for the last SonarQube parity rules of version 1.69: insecure cookies, open CORS, a versioned Server header, unsalted password hashes, RSA without OAEP, secrets in configuration files, and protocol commands the other side never handles.",
+  "wikiPage": "v169-sonar-4",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint settings.ini --rule secret-in-config-file"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --counterpart-db <other side's db> --rule sent-not-handled",
+      "usage": "drag-lint lint-all --db <db> --counterpart-db <db> (the other side's project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent)",
+      "flags": [
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-14",
+    "by": "ENGINE",
+    "build": "1.68.3-alpha",
+    "surfaceHash": "1ee67550cae58543074ad48a0448c16efa329e318b8e6fa907fe29d9779960e9"
+  }
+}

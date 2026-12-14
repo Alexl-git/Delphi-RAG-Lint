@@ -1422,6 +1422,7 @@ Described in:
 * [const-string-param-mutated: const string parameter mutated in place](../../docs/wiki/v169-const-string-param-mutated.md)
 * [Implicit ANSI conversion and inconsistent lock rules](../../docs/wiki/v169-rch1-rules.md)
 * [SetLength uninitialised read and thread global write rules](../../docs/wiki/v169-rch2-rules.md)
+* [Web and crypto Sonar rules, secrets in config files, sent-not-handled](../../docs/wiki/v169-sonar-4.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
@@ -1453,6 +1454,7 @@ drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-ru
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--shared-db` | `<db>` | another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root |  |
 | `--no-budget` |  |  |  |
+| `--counterpart-db` | `<db>` |  |  |
 
 Described in:
 
@@ -1520,6 +1522,7 @@ Described in:
 * [Taint sinks: format string, open redirect, regex injection](../../docs/wiki/v167-rc-g5.md)
 * [Faster lint-all project phase](../../docs/wiki/lint-all-project-phase-speed.md)
 * [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
+* [Web and crypto Sonar rules, secrets in config files, sent-not-handled](../../docs/wiki/v169-sonar-4.md)
 
 ### lint-project
 

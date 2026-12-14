@@ -11,10 +11,11 @@ unit DRagLint.V166.R4;
     negated-condition-with-else  C8  `if not X then A else B` whose condition is one plain negation: swap the branches
     rsa-key-too-short            C9  an RSA key generated with a literal size below 2048 bits (RSA_generate_key,
                                      GenerateRSAKeyPair, EVP_PKEY_CTX_set_rsa_keygen_bits, BCryptGenerateKeyPair for
-                                     BCRYPT_RSA, an RSAKeyBits / RSAKeySize assignment)
+                                     BCRYPT_RSA, an RSAKeyBits / RSAKeySize assignment, a
+                                     LockBox / TMS KeySize := aks1024 / KeyLength := kl1024 enum value -- 1.69 SONAR-4)
     fixed-cipher-iv              C10 a constant initialisation vector handed to a block-cipher call: `.Init(Key, Bits, IV)` /
-                                     `.SetIV(IV)` / `.IV := IV` where IV is a string literal, BytesOf(literal) or a name
-                                     declared in a const section of the unit (a unit that mentions a cipher only)
+                                     `.SetIV(IV)` / `.IV` (`.InitVector`, `.InitializationVector`) `:= IV` where IV is a string literal, BytesOf(literal) or a name
+                                     declared in a const section of the unit, or an all-zero FillChar(IV, .., 0) (1.69 SONAR-4) (a unit that mentions a cipher only)
     cookie-without-secure        C11 a routine that adds a response cookie (Cookies.Add, TIdCookie.Create, AddServerCookie)
                                      and never sets Secure or HttpOnly (names the missing flag) }
 
@@ -307,7 +308,9 @@ const
   RX_BCRYPT_GEN = '(?i)\bBCryptGenerateKeyPair\s*\(\s*[^,()]+,\s*[^,()]+,\s*(\d+)';
   RX_CIPHER_CONTEXT = '(?i)dcp|cipher|\baes|lockbox|\bcbc|\bgcm|crypt';
   RX_IV_CALL = '(?i)\.\s*(Init|SetIV|InitIV)\s*\(';
-  RX_IV_ASSIGN = '(?i)\.\s*IV\s*:=\s*([^;]+);';
+  RX_IV_ASSIGN = '(?i)\.\s*(?:IV|InitVector|InitializationVector)\s*:=\s*([^;]+);';
+  RX_IV_ZERO_FILL = '(?i)\bFillChar\s*\(\s*[alfp]?(?:iv|ivec|ivector|initvector)\s*,[^;]*,\s*(?:0|\+)\s*\)';
+  RX_RSA_ENUM_SIZE = '(?i)\.\s*(?:KeySize|KeyLength)\s*:=\s*(?:aks|kl)(\d+)\b';
   RX_CONST_SECTION = '(?is)\bconst\b((?:\s*\w+\s*(?::[^=;]+?)?=[^;]*;)+)';
   RX_CONST_NAME = '(?m)(\w+)\s*(?::[^=;]+?)?=';
   RX_ROUTINE_HEADER = '(?im)^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
@@ -533,6 +536,11 @@ begin
       var LBits: Integer;
       if ShortSize(LAssign.Groups[1].Value, LBits) then Report(LAssign.Index, LBits, 'The key size assignment');
     end;
+    for var LEnum: TMatch in TRegEx.Matches(LStripped, RX_RSA_ENUM_SIZE) do  { 1.69 SONAR-4: LockBox aks1024 / TMS kl1024 }
+    begin
+      var LBits: Integer;
+      if TryStrToInt(LEnum.Groups[1].Value, LBits) and (LBits < MIN_RSA_BITS) then Report(LEnum.Index, LBits, 'The key size enum value');
+    end;
     if TRegEx.IsMatch(LStripped, '(?i)BCRYPT_RSA') then
       for var LGen: TMatch in TRegEx.Matches(LStripped, RX_BCRYPT_GEN) do
       begin
@@ -590,6 +598,8 @@ begin
     end;
     for var LAssign: TMatch in TRegEx.Matches(LStripped, RX_IV_ASSIGN) do
       if IsConstantIv(LAssign.Groups[1].Index, LAssign.Groups[1].Length) then Report(LAssign.Index);
+    for var LZero: TMatch in TRegEx.Matches(LStripped, RX_IV_ZERO_FILL) do  { 1.69 SONAR-4: an all-zero IV }
+      Report(LZero.Index);
   finally
     LIdx.Free;
     LConsts.Free;

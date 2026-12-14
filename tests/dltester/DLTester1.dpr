@@ -216,6 +216,7 @@ uses
   DLT.Area.V169store in 'areas\v169store\DLT.Area.V169store.pas',
   DLT.Area.V169ctxlib1 in 'areas\v169ctxlib1\DLT.Area.V169ctxlib1.pas',
   DLT.Area.V169sonar3 in 'areas\v169sonar3\DLT.Area.V169sonar3.pas',
+  DLT.Area.V169sonar4 in 'areas\v169sonar4\DLT.Area.V169sonar4.pas',
   DLT.Area.V169parse in 'areas\v169parse\DLT.Area.V169parse.pas',
   DLT.Area.V169resa in 'areas\v169resa\DLT.Area.V169resa.pas',
   DLT.Area.V169inproc in 'areas\v169inproc\DLT.Area.V169inproc.pas',

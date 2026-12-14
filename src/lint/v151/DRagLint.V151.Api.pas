@@ -209,6 +209,11 @@ type
     /// <summary>Whether the run reports a rule at all, with the rule's catalog default; nil = judge by Cfg alone.</summary>
     /// <remarks>FIX165 item 4: set by lint-all after Make from RuleKeptByRun. Make leaves it nil, so a ctx built without the CLI still honours Cfg (--disable / --enable) but treats every rule as default-on.</remarks>
     RuleKept: TRuleKeptProbe;
+    /// <summary>1.69 SONAR-4 (G-71): the counterpart project's index, opened read-only from lint-all --counterpart-db;
+    /// nil when the run names none.</summary>
+    /// <remarks>Set by lint-all after Make; owned (kept alive) by lint-all for the whole run. Make leaves it nil.
+    /// Read by sent-not-handled only.</remarks>
+    CounterpartStore: ISymbolStore;
     /// <summary>True when this run reports ARuleId.</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, or when the run does not report ARuleId: --disable / config disabled it, or it is OFF by default and not enabled (FIX165 item 4; RuleKept, else Cfg alone).</returns>
