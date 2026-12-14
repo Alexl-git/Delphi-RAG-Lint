@@ -45,5 +45,7 @@ foreach ($r in $Runners) {
   $s = @(Get-Strays $path @('-Exe', $exeP) ([IO.Path]::GetFileNameWithoutExtension($r)))
   Check "$r leaves nothing in its cwd" ($s.Count -eq 0) ($s -join ',')
 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the per-run base folder goes with the run.
+try { [IO.Directory]::Delete($base, $true) } catch { Write-Host "NOTE work folder not deleted: $base" }
 if ($script:fail) { Write-Host 'run_cwd_stray_file_guard: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'run_cwd_stray_file_guard: PASS' -ForegroundColor Green; exit 0

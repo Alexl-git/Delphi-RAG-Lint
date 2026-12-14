@@ -15,6 +15,7 @@
 [CmdletBinding()]
 param([string]$Repo = '', [string]$OutDir = '', [switch]$SkipBuild)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
+$ownOut = -not $OutDir
 if (-not $OutDir) { $OutDir = Join-Path $env:TEMP "dl-v163-lkmenu-$PID" }
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
@@ -55,4 +56,6 @@ Check 'S8 field-repository-forms.md has Tiers' ($wiki2 -match '(?m)^## Tiers')
 $dpk = ReadAll ($plug + 'dclDragLintWizard.dpk')
 Check 'S9 dpk still lists FieldSelectDialog and Model' (($dpk -match 'FieldSelectDialog') -and ($dpk -match 'FieldSelectModel'))
 if ($script:Failed) { Write-Host 'LKMENU: FAIL' -ForegroundColor Red; exit 1 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+if ($ownOut) { try { [IO.Directory]::Delete($OutDir, $true) } catch { Write-Host "NOTE work folder not deleted: $OutDir" } }
 Write-Host 'LKMENU: PASS' -ForegroundColor Green

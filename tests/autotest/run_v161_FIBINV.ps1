@@ -17,6 +17,7 @@
 param([string]$Repo = '', [string]$OutDir = '', [switch]$SkipBuild, [string]$Engine = '')
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Engine) { $Engine = $(& "$PSScriptRoot\lib\DefaultEngineExe.ps1") }
+$ownOut = -not $OutDir
 if (-not $OutDir) { $OutDir = Join-Path $env:TEMP "dl-fibinv-$PID" }
 $ErrorActionPreference = 'Stop'
 $script:Fails = 0
@@ -96,5 +97,7 @@ Test-Case 'R6 no --db / --project -> exit 2' ($LASTEXITCODE -eq 2) "exit=$LASTEX
 Test-Case 'R7 missing --db file -> exit 1' ($LASTEXITCODE -eq 1) "exit=$LASTEXITCODE"
 
 if ($script:Fails -gt 0) { Write-Host "FIBINV: FAIL ($script:Fails)" -ForegroundColor Red; exit 1 }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): a passing run takes its default work folder with it (a failing run keeps it for diagnosis).
+if ($ownOut) { try { [IO.Directory]::Delete($OutDir, $true) } catch { Write-Host "NOTE work folder not deleted: $OutDir" } }
 Write-Host 'FIBINV: PASS' -ForegroundColor Green
 exit 0

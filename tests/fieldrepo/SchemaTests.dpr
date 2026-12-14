@@ -588,6 +588,14 @@ begin
       Writeln('FAIL unhandled ', E.ClassName, ': ', E.Message);
     end;
   end;
+  { 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the scratch folder goes with the run. }
+  if (GDir <> '') and TDirectory.Exists(GDir) then
+  try
+    TDirectory.Delete(GDir, True);
+  except
+    on E: Exception do
+      Writeln('NOTE temp folder not deleted: ', GDir, ' -- ', E.Message);
+  end;
   Writeln('SUMMARY pass=', GPass, ' fail=', GFail);
   if GFail > 0 then
     ExitCode := 1;

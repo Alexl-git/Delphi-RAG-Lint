@@ -72,6 +72,8 @@ Check 'S4 refresh-schema --dry-run -> exit 0, counts unchanged' (($r.Code -eq 0)
 $r = Rec (Run @('repo', 'refresh-schema', '--connection', $cn, '--repo', $repo, '--apply'))
 Check 'S4b refresh-schema -> exit 0, field count unchanged' (($r.Code -eq 0) -and ((Tables $repo).DL_FIELDS_INFO -eq $t.DL_FIELDS_INFO)) "exit=$($r.Code)"
 if ($pw) { Check 'S5 the password never appears in any output' (-not $all.ToString().Contains($pw)) } else { Write-Host 'S5 skipped: the connection string has no Password=' }
+# 1.69 TEMPLEAK2 (INBOX-test-temp-dl-folder-leak): the work folder goes with the run.
+foreach ($d in @($Work, $script:ScratchWork)) { if ($d -and (Test-Path -LiteralPath $d)) { try { [IO.Directory]::Delete($d, $true) } catch { Write-Host "NOTE work folder not deleted: $d" } } }
 if ($script:Failed) { Write-Host 'REPO CLI SEED LIVE: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'REPO CLI SEED LIVE: PASS' -ForegroundColor Green
 exit 0
