@@ -1312,7 +1312,6 @@ tests/autotest/run_v151_THR-A_queue_nil_dpk.ps1	release	default: fast (8.8 s)	8.
 tests/autotest/run_v151_TXT_chars.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_v151_TYP_unrelated_class_cast.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_v151_wants.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_v1511_AST_fixes.ps1	weekly	rule slow: 23.1 s >= 20 s	23.1
 tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
 tests/autotest/run_v1511_CLI_b03_deadcode_used_unit.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v1511_CLI_b16_rule_list_narrows.ps1	release	default: fast (0.6 s)	0.6

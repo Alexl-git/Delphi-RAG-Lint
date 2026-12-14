@@ -14,3 +14,4 @@ autotest__run_v168_EXT_OVLOCAL	3221b2697	PASS	PASS	exe
 autotest__run_v168_EXT_PARSE2	3221b2697	PASS	PASS	exe
 autotest__run_v168_EXT_PROCVAR	3221b2697	PASS	PASS	exe
 autotest__run_v168_EXT168_STORE_notx	3221b2697	PASS	PASS	exe
+autotest__run_v1511_AST_fixes	3221b2697	PASS	PASS	exe
