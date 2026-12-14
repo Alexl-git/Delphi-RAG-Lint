@@ -286,7 +286,7 @@ function BuiltinSummary(const AName: string; out ASummary: TEffectSummary): Bool
 /// <c>CountCallArgs</c> in DRagLint.Index.CallResolver (which additionally
 /// skips comments and newlines before the parenthesis).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LexUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LexUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
 /// <para>Calls: CharInSet, DRagLint.Analysis.Purity.CloseOfStringLiteral, DRagLint.Analysis.Purity.LexCallArguments.AdvanceLine, DRagLint.Analysis.Purity.LexCallArguments.CloseParen, DRagLint.Analysis.Purity.LexCallArguments.Flush, DRagLint.Analysis.Purity.OpensComment, DRagLint.Analysis.Purity.SkipOpenComment, DRagLint.Analysis.Purity.StartsLineComment, Trim</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 127 lines (full implementation)</para>

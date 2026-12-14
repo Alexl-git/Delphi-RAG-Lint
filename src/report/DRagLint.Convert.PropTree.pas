@@ -305,7 +305,7 @@ type
     /// <returns><!-- drag-lint:auto -->TSymbol -- Observed: ASym; Body.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveInheritedPropAccess (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveInheritedType (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveInheritedVisibility (DRagLint.Convert.PropTree.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveInheritedPropAccess (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveInheritedType (DRagLint.Convert.PropTree.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Convert.PropTree.IsForwardDeclClass, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName</para>
     /// <seealso cref="DRagLint.Convert.PropTree.IsForwardDeclClass"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName"/>
@@ -368,7 +368,7 @@ type
     /// Id = 0 means the scope rule DECLINED, which is a correct outcome and never a reason to retry
     /// the name with a scope-unaware lookup.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom (DRagLint.Convert.PropTree.pas) ?, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb (DRagLint.Convert.PropTree.pas) ?</para>
+    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb (DRagLint.Convert.PropTree.pas)</para>
     /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeNameToClass, IntToStr, LowerCase</para>
     /// <para>Reads: FTypeCache, FStore</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
@@ -399,7 +399,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Tok.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType.Step (DRagLint.Convert.PropTree.pas) ?, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
+    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType.Step (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
     /// <para>Calls: Default, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors</para>
     /// <para>Reads: FStore</para>
     /// <para>Mutates: ADecl (out)</para>
@@ -521,7 +521,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: Climb(AClass, 0).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType.Step (DRagLint.Convert.PropTree.pas) ?, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
+    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType.Step (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
     /// <para>Calls: BodyOf, CrossesGuiFramework, Default, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb, LowerCase, ParseTypeToken, PropTypeOn, ResolveTypeInScope, ScopeSymbolFor</para>
     /// <para>Mutates: ADecl (out)</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb"/>

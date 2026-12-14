@@ -392,7 +392,7 @@ type
     /// <returns>True for strings, variants, dynamic arrays, interfaces, anonymous methods and records holding one.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.EvalRecord.ChunkManaged (DRagLint.V151.THRA.Support.pas) ?, DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.TypeManaged (DRagLint.V151.THRA.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.EvalRecord.ChunkManaged (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.TypeManaged (DRagLint.V151.THRA.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.TThrScan.EvalRecord, DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.TypeManaged</para>
     /// <para>Returns: False</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 33 lines (full implementation)</para>

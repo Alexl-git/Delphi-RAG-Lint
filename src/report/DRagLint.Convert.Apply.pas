@@ -1089,7 +1089,7 @@ type
     /// Cheap: a name lookup. Members are resolved lazily, when a path
     /// is asked for.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ConvertApply.BuildBlockClasses (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DeclaresRow (DRagLint.Convert.Apply.pas) ?</para>
+    /// <para>Called from: DRagLint.CLI.ConvertApply.BuildBlockClasses (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DeclaresRow (DRagLint.Convert.Apply.pas)</para>
     /// <para>Calls: Default, DRagLint.Convert.Apply.TConvertTreeCache.CacheFor, DRagLint.Convert.Apply.TConvertTreeCache.Lookup</para>
     /// <para>Returns: Default(TClassRef)</para>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.CacheFor"/>

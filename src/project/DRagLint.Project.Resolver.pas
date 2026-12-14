@@ -88,13 +88,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.ResolveNamedMacro (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.IBdsRegistry.EnvironmentVariables, UpperCase</para>
+      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.EnvironmentVariables, UpperCase</para>
       /// <para>Reads: FEnvVarsLoaded, FStudio, FEnvVars   Writes: FEnvVarsLoaded</para>
+      /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
       /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.EnvironmentVariables"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EnsureEnvVarsLoaded                     ;
@@ -186,13 +186,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.EnumRegistryPlatforms (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.IBdsRegistry.LibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms.AddUnique, SameText</para>
+      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.LibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms.AddUnique, SameText</para>
       /// <para>Reads: FStudio</para>
+      /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
       /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.LibraryPlatforms"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms.AddUnique"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function EnumLibraryPlatforms: TArray<string>;

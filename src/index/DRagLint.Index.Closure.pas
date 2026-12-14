@@ -148,7 +148,7 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ASize &gt;= 0.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
       /// <para>Calls: GetFileAttributesEx, Int64, LowerCase, PChar</para>
       /// <para>Reads: FStampMemo</para>
       /// <para>Mutates: ASize (out), AMTime (out)</para>
@@ -284,7 +284,7 @@ type
       /// FScanStartTicks - RACY_WINDOW_TICKS.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
       /// <para>Reads: FScanStartTicks</para>
       /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
@@ -312,7 +312,7 @@ type
       /// TEncoding.UTF8.GetString(Resolved); AContent.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas) ?</para>
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas)</para>
       /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Index.Closure.TClosureResolver.LogFallbackOnce, DRagLint.Preprocess.Preprocess/2</para>
       /// <para>Reads: FPreprocessEnabled, FProfile</para>
       /// <para>Catches: Exception (swallowed)</para>
@@ -393,7 +393,7 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.Resolve.SeedListedRefs (DRagLint.Index.Closure.pas) ?</para>
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.SeedListedRefs (DRagLint.Index.Closure.pas)</para>
       /// <para>Calls: LowerCase, StringReplace</para>
       /// <para>Reads: FLibraryRoots</para>
       /// <para>Pure</para>
@@ -416,6 +416,7 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.FindTailFileOnce (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.FindUnitFileOnce (DRagLint.Index.Closure.pas)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>

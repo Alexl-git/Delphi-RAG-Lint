@@ -59,7 +59,7 @@ uses
   DLT.T5as4.Common;
 
 const
-  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4 + 1 + 2 + 1 + 2;   // 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1, +1 INT-ROLL2 (taint-ssrf, a built-in taint rule), +2 RC-H-2 (setlength-uninitialized-read, thread-writes-global-unlocked)  // dl:ok magic-literal@67ac -- REVIEWED 2026-12-12 FIX-INT1: one addend per release batch, each named in this comment; the sum is the pinned builtin rule count
+  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4 + 1 + 2 + 1 + 2 + 1;   // 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1, +1 INT-ROLL2 (taint-ssrf, a built-in taint rule), +2 RC-H-2 (setlength-uninitialized-read, thread-writes-global-unlocked), +1 READ169-ALIAS (interface-object-mixing-across-routines)  // dl:ok magic-literal@2d09 -- REVIEWED 2026-12-12 FIX-INT1: one addend per release batch, each named in this comment; the sum is the pinned builtin rule count
   EXPECTED_DOC_BUILTINS = 9;
 
 procedure TDLT5as4DocrulesCatalogTest.SetupFixture;

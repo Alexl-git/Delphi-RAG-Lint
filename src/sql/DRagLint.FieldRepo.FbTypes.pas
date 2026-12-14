@@ -35,6 +35,7 @@ type
 /// sub_type-1 keys of 14, 37 and 261.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbTypes.FindEntry (DRagLint.FieldRepo.FbTypes.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.Entry</para>
 /// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbTypes.Entry"/>

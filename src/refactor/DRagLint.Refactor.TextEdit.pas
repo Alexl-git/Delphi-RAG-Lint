@@ -527,7 +527,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoSafeDelete (DRagLint.CLI.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.TextEdit.LastSeg, Format</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 67 lines (full implementation)</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 68 lines (full implementation)</para>
     /// <para>Mutates: ARefuseReason (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>

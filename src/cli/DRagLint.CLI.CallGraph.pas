@@ -126,14 +126,14 @@ function DoAmbiguousCalls(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.CallEdgesOnly, FileExists, Format, Writeln</para>
+/// <para>Calls: DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.CallPath.FindShortestCallPath, FileExists, Format, Writeln</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 30 (cyclomatic, outer body), 179 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 79 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.CallGraph.ResolveEndpointIds"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.CLI.Common.ReportNotFound"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+/// <seealso cref="DRagLint.Query.CallPath.FindShortestCallPath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoCallPath(const AArgs: TArgs): Integer;

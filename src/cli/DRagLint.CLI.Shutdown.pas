@@ -30,14 +30,14 @@ uses
 /// DRagLint.Core.EngineHold) -- the IDE and the build run as the same user.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldEntries, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
 /// <para>Returns: 0; 1</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Shutdown.HoldsJson"/>
+/// <seealso cref="DRagLint.Core.EngineHold.EngineHoldEntries"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineIsHeld"/>
 /// <seealso cref="DRagLint.Core.EngineHold.HoldEngine"/>
-/// <seealso cref="DRagLint.Core.EngineHold.ReleaseEngineHold"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoIdeRelease(const AArgs: TArgs): Integer;

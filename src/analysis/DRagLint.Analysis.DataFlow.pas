@@ -263,7 +263,7 @@ function DataFlowLatticeStats: TArray<TDataFlowLatticeStat>;
 /// <para>Pure</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues,  // dl:ok unused-public-symbol -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: same E2506 rule as DataFlowSweepOrder (see this declaration's remarks); the generic Solve is its only caller
+procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues,  // dl:ok unused-public-symbol@dfbd -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: same E2506 rule as DataFlowSweepOrder (see this declaration's remarks); the generic Solve is its only caller
   AJoins, ATransfers, AComparisons, ASolveTicks, ATransferTicks: Int64);
 
 /// <summary>The order TDataFlowSolver.Solve sweeps the blocks in: reverse postorder of a depth-first
@@ -289,7 +289,7 @@ procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues
 /// Iterative (an explicit stack), so a deep CFG cannot overflow the call stack. Declared in the interface
 /// for the same E2506 reason as DataFlowRecordSolve.
 /// </remarks>
-function DataFlowSweepOrder(const ACfg: TCfg; AForward: Boolean): TArray<Integer>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: called only by the generic TDataFlowSolver.Solve, which E2506 forbids from touching an implementation-section routine; the interface is its only possible home
+function DataFlowSweepOrder(const ACfg: TCfg; AForward: Boolean): TArray<Integer>;  // dl:ok unused-public-symbol@fdbb -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: called only by the generic TDataFlowSolver.Solve, which E2506 forbids from touching an implementation-section routine; the interface is its only possible home
 
 implementation
 

@@ -272,7 +272,7 @@ end;
 function TReconcileView.ReportArgs: TArray<string>;
 begin
   Result := ['repo', 'reconcile', '--repo', FRepoFile];
-  if Length(FDfms) > 0 then  // dl:ok ifthen-to-if-expression@6e44 -- REVIEWED 2026-12-12 TT-RECON-VIEW: an if expression of two TArray<string>.Create calls is refused by dcc64 (E2010 / E2008 when tried)
+  if Length(FDfms) > 0 then
     Result := Result + ['--dfm', string.Join(';', FDfms)]
   else
     Result := Result + ['--project-dfms', '--db', FIndexDb];

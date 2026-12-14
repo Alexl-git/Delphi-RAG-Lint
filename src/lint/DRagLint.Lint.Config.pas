@@ -137,7 +137,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TNamingConfig</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LocationOf (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas) (+425 more)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LocationOf (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas) (+426 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -593,7 +593,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ShouldKeep(ARuleId, False).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckFile (DRagLint.V152.ATLB.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas) (+32 more)</para>
+    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckFile (DRagLint.V152.ATLB.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas) (+33 more)</para>
     /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>

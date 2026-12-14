@@ -179,6 +179,7 @@ function ReleaseEngineHold(out AError: string; const AOwner: string = ''; AAll: 
 /// <remarks>
 /// Read-only: tidies nothing, writes nothing. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas)</para>
 /// <para>Calls: CompareText, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.LongestDeadline, DRagLint.Core.EngineHold.NowEpochUtc, DRagLint.Core.EngineHold.ReadDeadline, DRagLint.Core.EngineHold.ReadOwners, Integer</para>
 /// <para>Returns: nil; List.ToArray</para>
 /// <para>Catches: Exception (swallowed)</para>

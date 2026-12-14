@@ -2839,7 +2839,7 @@ end;
   every caller of AWriter (Top), as before 1.69. Hits come back without the hop (the caller adds it). }
 function TTaintWalker.WriterSummary(AStore: Integer; const X, AWriter: TSymbol; const ARead, AWrite: TDataFlowRow): TSummary;
 begin
-  if LocalWrite(X, ARead, AWrite) then Result:= EvalRows(AStore, X, [AWrite])  // dl:ok ifthen-to-if-expression@fe56 -- REVIEWED 2026-12-13: v169 TAINT-CS: the if-expression form fails to compile here (E2010, record-returning call in the else branch)
+  if LocalWrite(X, ARead, AWrite) then Result:= EvalRows(AStore, X, [AWrite])
   else Result:= Top(AStore, AWriter, EvalRows(AStore, AWriter, [AWrite]));
 end;
 

@@ -211,7 +211,7 @@ type
       /// <returns>False when DeclaredClass would answer '' for want of a declaration.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.EvalDot (DRagLint.Index.DataFlowFacts.pas)</para>
       /// <para>Returns: (FDeclCls &lt;&gt; nil) and FDeclCls.ContainsKey(AGroup + AScope + DF_SCOPE_SEP + ALowerName)</para>
       /// <para>Reads: FDeclCls</para>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>

@@ -1371,4 +1371,6 @@
 # superseded (hash-only): 1.69.0-alpha|34456b871e446ffc33647cc0334dac60f39be0767909870f9c3c20fd11b8d8fb
 # 2026-12-14 v169 INT-ROLL5: hash-only re-pin under the same unreleased 1.69.0 bump -- merged E-RENAME-RESIDUE (generic type-argument substitution, wrapped params, result-type overloads), L-OPAQUE-REST (parenless initialisers, nested-routine calls, parenless getter flow), PP-INC (preprocessor include handling), INHERIT-FIX (unbound bare inherited is no self-caller).
 # superseded (hash-only): 1.69.0-alpha|99ca0348449366cb1c470f61f69342b6e2a57cf47c840b7e523957afd12f2350
-1.69.0-alpha|24d40dd9c0ed14e056fdfe5517403beeedc64829f1bf43f77b46b709ca632227
+# 2026-12-14 v169 INT-ROLL5 (int): hash-only re-pin under the same unreleased 1.69.0 bump -- lane/v169-ext merged into lane/v169-int (int-side 1.69 extraction already covered by the bump: CLI168-A control pipe stand-down in the indexer, FIX-INT1, EXT169-ALIAS2 alias facts, STORE-REQ e3ef55740) + DOC169 and INT-ROLL5 doc-engine-refresh managed facts blocks (comments only; symbols/refs unchanged 145829 / 1124679).
+# superseded (hash-only): 1.69.0-alpha|24d40dd9c0ed14e056fdfe5517403beeedc64829f1bf43f77b46b709ca632227
+1.69.0-alpha|2082efb4ac8cba4552eaa96f6f33be912f3d3529d946fa543fd9038aca8fa2e9

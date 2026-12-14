@@ -83,7 +83,7 @@ begin
   begin
     var Err: TJSONObject:= pR.ErrorOf(pId);
     Exit('<no result' + (if Err <> nil then ': ' + Err.ToJSON else '') + '; messages=' + IntToStr(Length(pR.Messages)) +
-      '; out=' + Copy(pR.Proc.Both, 1, 600) + '>');  // dl:ok magic-literal -- diagnostic excerpt length
+      '; out=' + Copy(pR.Proc.Both, 1, 600) + '>');  // dl:ok magic-literal@3731 -- diagnostic excerpt length
   end;
   Result:= TJSONObject(V).GetValue<string>('source', '?') + '|';
   var Arr: TJSONArray:= TJSONObject(V).GetValue('ranges') as TJSONArray;
@@ -150,10 +150,10 @@ begin
     TT4fLspReq.Req(M_INACT, DocParams + ',"host":' + TT4fRpc.JStr(TT4fRpc.FileUri(TPath.Combine(Work, 'HostA.pas'))) + '}'),      // 13
     TT4fLspReq.Req(M_INACT, DocParams + '}')], []);                                                                                   // 14
   try
-    Assert.AreEqual('file|12-13', ReplyText(R, 11), 'L1: the unit route greys HostA''s NEVER_DEF body (control)');  // dl:ok magic-literal -- JSON-RPC id of the scripted request
-    Assert.AreEqual('host|2-3', ReplyText(R, 12), 'L2: ppi.inc under HostB greys the PPI_ON body');  // dl:ok magic-literal -- JSON-RPC id of the scripted request
-    Assert.AreEqual('host|4-5', ReplyText(R, 13), 'L3: ppi.inc under HostA greys the ELSE body');  // dl:ok magic-literal -- JSON-RPC id of the scripted request
-    Assert.AreEqual('hosts-intersect|', ReplyText(R, 14), 'L4: hosts disagree -> no line is greyed');  // dl:ok magic-literal -- JSON-RPC id of the scripted request
+    Assert.AreEqual('file|12-13', ReplyText(R, 11), 'L1: the unit route greys HostA''s NEVER_DEF body (control)');  // dl:ok magic-literal@4d9d -- JSON-RPC id of the scripted request
+    Assert.AreEqual('host|2-3', ReplyText(R, 12), 'L2: ppi.inc under HostB greys the PPI_ON body');  // dl:ok magic-literal@9ea9 -- JSON-RPC id of the scripted request
+    Assert.AreEqual('host|4-5', ReplyText(R, 13), 'L3: ppi.inc under HostA greys the ELSE body');  // dl:ok magic-literal@a498 -- JSON-RPC id of the scripted request
+    Assert.AreEqual('hosts-intersect|', ReplyText(R, 14), 'L4: hosts disagree -> no line is greyed');  // dl:ok magic-literal@16cd -- JSON-RPC id of the scripted request
   finally
     R.Free;
   end;

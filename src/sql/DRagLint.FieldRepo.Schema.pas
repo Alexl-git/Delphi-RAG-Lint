@@ -335,6 +335,7 @@ type
 /// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.RepoTablesFor: Unknown repository schema version %d</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Schema.FindRepoTable (DRagLint.FieldRepo.Schema.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.RepoTablesFor</para>
 /// <para>Returns: RepoTablesFor(REPO_SCHEMA_VERSION)</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
@@ -388,9 +389,10 @@ function RepoSchemaVersion(pConnection: TFDConnection): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DfmReadPlan.GridRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TFieldFacts.Add (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas) (+5 more)</para>
-/// <para>Calls: Default, SameText</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Schema.RepoTables, SameText</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pTable (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTables"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRepoTable(const pName: string; out pTable: TRepoTable): Boolean;

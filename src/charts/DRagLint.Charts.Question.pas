@@ -417,7 +417,7 @@ function QuestionPhrase(const pId: string): string;
 /// has registered its emitter; a 1.56 question without an emitter is not an id.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.AskUsage (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.AskUsage (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.NormaliseAskQuestion (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
 /// <para>Calls: DRagLint.Charts.Question.LiveV156Row</para>
 /// <seealso cref="DRagLint.Charts.Question.LiveV156Row"/>
 /// <!-- drag-lint:auto END -->

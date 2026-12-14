@@ -911,7 +911,7 @@ type
     /// those rules produce. This routine exists so the message can be mined
     /// without touching them.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.LibraryRoutineRaises (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.Harvest (DRagLint.Doc.Facts.pas) ?</para>
+    /// <para>Called from: DRagLint.Doc.Drift.LibraryRoutineRaises (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.Harvest (DRagLint.Doc.Facts.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CollectRaiseDetail, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, Min</para>
     /// <para>Returns: nil; Acc.ToArray</para>
     /// <para>Pure</para>
@@ -1040,7 +1040,7 @@ procedure ResetSourceFilesRead;
 /// <remarks>
 /// Not thread-safe, as ResetSourceFilesRead.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas), DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas), DRagLint.Lint.DocRules.StaleCalleeReads (DRagLint.Lint.DocRules.pas)</para>
 /// <para>Returns: GSrcFilesRead.ToStringArray</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

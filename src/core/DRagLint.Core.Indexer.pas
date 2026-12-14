@@ -77,7 +77,7 @@ type
   /// <remarks>
   /// A value type; built per include parse by TIndexer.CollectIncVariants.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.IncVariantRows (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.ParseIncVariants (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.CollectIncVariants (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.CollectIncVariants.AddCtx (DRagLint.Core.Indexer.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.IncVariantHosts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.ParseIncVariants (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.CollectIncVariants (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.CollectIncVariants.AddCtx (DRagLint.Core.Indexer.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.Core.Indexer</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -626,8 +626,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFile (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows (+95 more)</para>
-      /// <para>Complexity: 136 (cyclomatic, outer body), 814 lines (full implementation)</para>
+      /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows (+105 more)</para>
+      /// <para>Complexity: 154 (cyclomatic, outer body), 864 lines (full implementation)</para>
       /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+11 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
       /// <para>Catches: EFileBatchLost (swallowed); EStandDownTaken (re-raise); Exception (re-raise); Exception (swallowed)</para>
       /// <para>Touches: file system</para>

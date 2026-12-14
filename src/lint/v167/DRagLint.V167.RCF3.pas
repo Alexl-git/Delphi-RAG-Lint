@@ -78,7 +78,7 @@ type
     /// <returns>True for an empty gap; False when a comment, a directive or any token sits in it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas) ?, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas) ?</para>
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: DRagLint.V167.RCF3.IsBlankByte, Integer, UInt32</para>
     /// <para>Returns: True</para>
     /// <para>Directives: static</para>
@@ -96,7 +96,7 @@ type
     /// <returns>E.g. 'var', 'threadvar', 'resourcestring', 'strict private', 'class var'; '' when it has none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk (DRagLint.V167.RCF3.pas) ?, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas) ?</para>
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCF3.IsKeyword, LowerCase, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, Trim</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
@@ -183,7 +183,7 @@ type
     /// <returns>The member nodes in source order; empty for an empty section.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas) ?</para>
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: DRagLint.V167.RCF3.IsKeyword, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCF3.IsKeyword"/>

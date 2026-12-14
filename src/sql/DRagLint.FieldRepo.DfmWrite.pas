@@ -119,6 +119,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;TDfmwEdit&gt; -- Observed: Copy(FEdits).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output (DRagLint.FieldRepo.DfmWrite.pas)</para>
     /// <para>Calls: Copy</para>
     /// <para>Reads: FEdits</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength"/>
@@ -325,14 +326,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridCopy.ApplyGridCopy (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridWrite.ApplyGridWrite (DRagLint.FieldRepo.GridWrite.pas) (+2 more)</para>
-    /// <para>Calls: Copy, DRagLint.FieldRepo.DfmWrite.OneBytePerChar, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail</para>
+    /// <para>Calls: Copy, DRagLint.FieldRepo.DfmWrite.OneBytePerChar, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.SortedEdits</para>
     /// <para>Returns: FBytes; Copy(VOut.Bytes, 0, VOut.Size)</para>
     /// <para>Reads: FEdits, FBytes</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.OneBytePerChar"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.SortedEdits"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.ClearEdits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Output: TBytes;

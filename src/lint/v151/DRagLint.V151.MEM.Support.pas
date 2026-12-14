@@ -61,7 +61,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: B.ToString.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsValueStringParam (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.PointeeType (DRagLint.V151.MEM.Support.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.IsReleaseCall (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode.FieldsManaged (DRagLint.V151.MEM.Support.pas) (+2 more)</para>
     /// <para>Calls: CharInSet, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
@@ -94,7 +94,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; LowerCase(NodeStr(E)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsPCharCast (DRagLint.V151.MEM.Support.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.CollectAllocs (DRagLint.V151.MEM.Support.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
@@ -124,7 +124,7 @@ type
     /// (N.NodeType = 'identifier').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CallName (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CollectDecls (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ContainsIdent (DRagLint.V151.MEM.Support.pas) (+10 more)</para>
+    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CallName (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.AddAlloc (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.AddAllocHandle (DRagLint.V151.MEM.Support.pas) (+10 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
@@ -142,7 +142,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; T &lt;&gt; ''.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.AddAllocHandle (DRagLint.V151.MEM.Support.pas) ?, DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.AddAllocHandle (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
     /// <para>Calls: Delete, DRagLint.Lint.QueryRules.DeclaredTypeAt, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, StartsStr, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FRoot, FSrc</para>
     /// <para>Mutates: AType (out)</para>
@@ -212,7 +212,7 @@ type
     /// IsManagedTypeNode(D, ADepth + 1); StoreTypeManaged(T, ADepth + 1).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedType (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode.FieldsManaged (DRagLint.V151.MEM.Support.pas) ?, DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged.Verdict (DRagLint.V151.MEM.Support.pas) ?</para>
+    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedType (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode.FieldsManaged (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged.Verdict (DRagLint.V151.MEM.Support.pas)</para>
     /// <para>Calls: Copy, Delete, DRagLint.V151.MEM.Support.TMemRun.IsLongString, DRagLint.V151.MEM.Support.TMemRun.IsManagedType, DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode, DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged, MatchStr, Pos, StartsStr</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Reads: FTypeDecls</para>
@@ -300,7 +300,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ContainsIdent (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly.Scan (DRagLint.V151.MEM.Support.pas) ?, DRagLint.V151.MEM.Support.TMemRun.RoutineHasCallOn.Scan (DRagLint.V151.MEM.Support.pas) ?</para>
+    /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ContainsIdent (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly.Scan (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.RoutineHasCallOn.Scan (DRagLint.V151.MEM.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.ContainsIdent, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>

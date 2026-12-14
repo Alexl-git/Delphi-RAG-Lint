@@ -150,7 +150,8 @@ function KnownPostProcessors: TArray<TPostProcessor>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
-/// <para>Calls: IndexText, StartsText</para>
+/// <para>Calls: DRagLint.Project.Facts.KnownPostProcessors, IndexText, StartsText</para>
+/// <seealso cref="DRagLint.Project.Facts.KnownPostProcessors"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ActivePostProcessors(const AFacts: TProjectFacts): TArray<TPostProcessor>;

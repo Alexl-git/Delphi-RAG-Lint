@@ -204,7 +204,7 @@ begin
     FRec.Add('E6 text mode: TABLE line, FIELD lines, REMARK line', (T.ExitCode = 0) and (Length(Tl) > 0) and C4Rx(Tl[0], '^TABLE FOLDERS schema 10 repo ') and HasField and HasRemark, T.StdOut);
 
     var P7: TJSONValue:= Doc(7, Args[0]);  // dl:ok magic-literal@8f12 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-    FRec.Add('B3a schema-7 backup restores to schema 10 (describe says 10)', (P7 <> nil) and (C4Int(P7, 'schema') = 10), 'schema=' + (if P7 = nil then '?' else IntToStr(C4Int(P7, 'schema'))));  // dl:ok magic-literal@5274 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('B3a schema-7 backup restores to schema 10 (describe says 10)', (P7 <> nil) and (C4Int(P7, 'schema') = 10), 'schema=' + (if P7 = nil then '?' else IntToStr(C4Int(P7, 'schema'))));  // dl:ok magic-literal@cff3 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var Info: TDLProcResult:= TT3.Go(Fx, ['repo', 'info', '--repo', Repos[7]]);
     FRec.Add('B3b info reports schema 10 and the 7 -> 10 data is intact (11 field rows, 8 described FOLDERS fields)', C4Rx(Info.StdOut, '(?m)^schema_version: 10') and
       C4Rx(Info.StdOut, '(?m)^DL_FIELDS_INFO: 11 rows') and (FieldCount(P7) = 8), Info.StdOut + ' fields=' + IntToStr(FieldCount(P7)));  // dl:ok magic-literal@c10b -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check

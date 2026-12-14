@@ -51,7 +51,7 @@ type
   /// <summary>One classref_args row.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.Create (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Index.DispatchResolver.pas) ?, declaration (DRagLint.Storage.SQLite.pas) ?, DRagLint.Index.DispatchResolver.TDispatchResolver.Create (DRagLint.Index.DispatchResolver.pas) ?, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas) ?, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.Index.DispatchResolver, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -367,8 +367,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.IsClassRefTypeName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 111 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.IsClassRefTypeName, DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 116 lines (full implementation)</para>
     /// <para>SQL: reads CALL_EDGES, REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.IsBareName"/>
@@ -383,7 +383,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; not Q.IsEmpty; True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs.ParamsOf (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, LowerCase, StartsText, Trim</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.IsBareName"/>
@@ -400,7 +400,7 @@ type
     /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
     /// <para>Catches: EFOpenError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
@@ -419,7 +419,7 @@ type
     /// InScope.Count &gt; 0 then InScope[0].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 49 lines (full implementation)</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <para>Mutates: AConf (out)</para>
@@ -506,7 +506,7 @@ type
     /// class name passed to a parameter whose type is a class reference.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides</para>
+    /// <para>Calls: Default, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses"/>
