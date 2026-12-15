@@ -102,3 +102,55 @@ autotest__run_unused_param_addr_taken	free Shared uses its parameter	TDLT4ds5Unu
 autotest__run_unused_param_addr_taken	Register1 uses P	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
 autotest__run_unused_param_addr_taken	Register2 uses H	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
 autotest__run_unused_param_addr_taken	Driver has no parameters	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_public_own_unit_perf	OwnOnlyProc (referenced only in its own unit) is still hinted	TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck	exe	check-for-check
+autotest__run_unused_public_own_unit_perf	SharedProc (referenced from another unit) is silent	TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck	exe	check-for-check
+autotest__run_unused_public_own_unit_perf	HomoProc (case-different reference in another unit) is silent	TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck	exe	check-for-check
+autotest__run_unused_public_own_unit_perf	CONTROL NeverProc (no reference) is flagged	TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck	exe	check-for-check
+autotest__run_unused_public_own_unit_perf	unused-public-symbol stage <= <*> s (got <*> s)	TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck	exe	check-for-check
+autotest__run_unused_public_own_unit_perf	wall <= <*> s (got <*>) s)	TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck	exe	check-for-check
+autotest__run_unused_public_symbol_own_unit_tier	index exits 0	TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck	exe	check-for-check
+autotest__run_unused_public_symbol_own_unit_tier	positive: OnlyInternal reported	TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck	exe	check-for-check
+autotest__run_unused_public_symbol_own_unit_tier	positive: tier wording (own unit)	TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck	exe	check-for-check
+autotest__run_unused_public_symbol_own_unit_tier	positive: severity hint	TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck	exe	check-for-check
+autotest__run_unused_public_symbol_own_unit_tier	negative: UsedElsewhere (cross-unit caller) silent	TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck	exe	check-for-check
+autotest__run_unused_public_symbol_own_unit_tier	negative: NeverUsed keeps the dead-API wording	TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck	exe	check-for-check
+autotest__run_unused_unit_dfm_instantiation	control: the rule ran and reported something	TDLT4ds5UnusedUnitDfmInstantiationTest.T1UnusedUnitDfmInstantiationCheck	exe	check-for-check
+autotest__run_unused_unit_dfm_instantiation	control: the .dfm component symbol carries TMyWidget in `signature`	TDLT4ds5UnusedUnitDfmInstantiationTest.T1UnusedUnitDfmInstantiationCheck	exe	check-for-check
+autotest__run_unused_unit_dfm_instantiation	a unit instantiated ONLY by the sibling .dfm is NOT reported	TDLT4ds5UnusedUnitDfmInstantiationTest.T1UnusedUnitDfmInstantiationCheck	exe	check-for-check
+autotest__run_unused_unit_dfm_instantiation	POSITIVE CONTROL: a genuinely dead import in the same unit IS reported	TDLT4ds5UnusedUnitDfmInstantiationTest.T1UnusedUnitDfmInstantiationCheck	exe	check-for-check
+autotest__run_unused_unit_enum_values	P1 refs hold ueTop and ubNone from uUeConsumer	TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck	exe	check-for-check
+autotest__run_unused_unit_enum_values	P2 the symbols table holds them as enum_value children	TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck	exe	check-for-check
+autotest__run_unused_unit_enum_values	E1 a unit used only through ENUM VALUES is not flagged	TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck	exe	check-for-check
+autotest__run_unused_unit_enum_values	E2 CONTROL: a unit used through a TYPE is not flagged	TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck	exe	check-for-check
+autotest__run_unused_unit_enum_values	E3 CONTROL: a genuinely unused import IS still flagged (its own enum values do not keep it alive)	TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck	exe	check-for-check
+autotest__run_unused_unit_enum_values	E4 the per-file lint agrees (it runs the same project rule narrowed to the file)	TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck	exe	check-for-check
+autotest__run_unused_unit_follows_buffer	fixture indexed	TDLT4ds5UnusedUnitFollowsBufferTest.T1UnusedUnitFollowsBufferCheck	exe	check-for-check
+autotest__run_unused_unit_follows_buffer	P1 premise: both unused imports are reported for the unedited unit	TDLT4ds5UnusedUnitFollowsBufferTest.T1UnusedUnitFollowsBufferCheck	exe	check-for-check
+autotest__run_unused_unit_follows_buffer	B1 an import commented out in the BUFFER is not reported (index still lists it)	TDLT4ds5UnusedUnitFollowsBufferTest.T1UnusedUnitFollowsBufferCheck	exe	check-for-check
+autotest__run_unused_unit_follows_buffer	B2 CONTROL: the import still in the buffer IS reported	TDLT4ds5UnusedUnitFollowsBufferTest.T1UnusedUnitFollowsBufferCheck	exe	check-for-check
+autotest__run_unused_unit_follows_buffer	L1 the finding follows the BUFFER line, not the indexed one	TDLT4ds5UnusedUnitFollowsBufferTest.T1UnusedUnitFollowsBufferCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	the fixture index recorded a type_helpers row	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	a project-local helper member counts as a use of its unit	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	a LIBRARY helper member (System.SysUtils.TStringHelper.ToUpper) counts too	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	CONTROL: a genuinely unused import IS still flagged	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	CONTROL: and so is the second one	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	no initialization section -> warning	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	HAS an initialization section -> info	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	CONTROL: the two differ -- neither "always info" nor "always warning" passes	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	the info finding SAYS why it is only info	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	the warning finding does NOT repeat the old helper confession	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	the rule is in the catalogue (scan is not vacuous)	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_helpers	its default severity is warning, the higher of the two it emits	TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	the rule produced any finding at all (it reported ZERO for months)	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a unit referenced only via an IMPLEMENTATION-section name IS reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a unit whose EXPORT is called is NOT reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a unit used ONLY through a GENERIC export is NOT reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a registration unit (dxSkin*) is NOT reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a unit with only a FINALIZATION section is NOT reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a unit with a CLASS CONSTRUCTOR is NOT reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	NEGATIVE CONTROL: class ctor/dtor words only in a comment/string IS still reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_in_uses	a unit whose CLASS DESTRUCTOR is known only to the index (source gone) is NOT reported	TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck	exe	check-for-check
+autotest__run_unused_unit_inline_methods	fixture indexed	TDLT4ds5UnusedUnitInlineMethodsTest.T1UnusedUnitInlineMethodsCheck	exe	check-for-check
+autotest__run_unused_unit_inline_methods	premise: TByteGrid.At carries directives=inline	TDLT4ds5UnusedUnitInlineMethodsTest.T1UnusedUnitInlineMethodsCheck	exe	check-for-check
+autotest__run_unused_unit_inline_methods	UseInline: GridU is NOT reported	TDLT4ds5UnusedUnitInlineMethodsTest.T1UnusedUnitInlineMethodsCheck	exe	check-for-check
+autotest__run_unused_unit_inline_methods	UsePlain: GridU IS still reported	TDLT4ds5UnusedUnitInlineMethodsTest.T1UnusedUnitInlineMethodsCheck	exe	check-for-check

@@ -398,3 +398,11 @@ autotest__run_unit_usage_project_wide	fbe5b778b	PASS	PASS	exe
 autotest__run_unit_usage_reads_only_matches	fbe5b778b	PASS	PASS	exe
 autotest__run_unit_uses_origin_columns	fbe5b778b	PASS	PASS	exe
 autotest__run_unused_param_addr_taken	fbe5b778b	PASS	PASS	exe
+autotest__run_unused_public_own_unit_perf	e6302487e	PASS	PASS	exe
+autotest__run_unused_public_symbol_own_unit_tier	e6302487e	PASS	PASS	exe
+autotest__run_unused_unit_dfm_instantiation	e6302487e	PASS	PASS	exe
+autotest__run_unused_unit_enum_values	e6302487e	PASS	PASS	exe
+autotest__run_unused_unit_follows_buffer	e6302487e	PASS	PASS	exe
+autotest__run_unused_unit_helpers	e6302487e	PASS	PASS	exe
+autotest__run_unused_unit_in_uses	e6302487e	PASS	PASS	exe
+autotest__run_unused_unit_inline_methods	e6302487e	PASS	PASS	exe

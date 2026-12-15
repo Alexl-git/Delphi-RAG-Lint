@@ -1,0 +1,6 @@
+index exits 0	static+runtime	1	
+positive: OnlyInternal reported	static+runtime	1	
+positive: tier wording (own unit)	static+runtime	1	
+positive: severity hint	static+runtime	1	
+negative: UsedElsewhere (cross-unit caller) silent	static+runtime	1	
+negative: NeverUsed keeps the dead-API wording	static+runtime	1	
