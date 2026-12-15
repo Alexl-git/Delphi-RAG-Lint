@@ -826,7 +826,9 @@
 # superseded (hash-only): 1.69.0-alpha|246cc33ffabfa40989f8ba21ce8d9b3042eca768fa7a45d0ae4340e6f090e1b1
 # 2026-12-14 v169 INT-ROLL5: hash-only re-pin under the same unreleased 1.69.0 bump -- merged E-RENAME-RESIDUE (generic type-argument substitution, wrapped params, result-type overloads), L-OPAQUE-REST (parenless initialisers, nested-routine calls, parenless getter flow), PP-INC (preprocessor include handling), INHERIT-FIX (unbound bare inherited is no self-caller).
 # superseded (hash-only): 1.69.0-alpha|720910b500ad64f819ed811a1a9c4db681087092c2a360c70495f5e7dfc43211
-1.69.0-alpha|2a40eb5eb14d10483dbacba263ee71fd50390a7fa8219213f5ed081cebcc9d88
+# 2026-12-15 v169 INT-ROLL5 (ext): hash-only re-pin under the same unreleased 1.69.0 bump -- merged PERF-INDEX 0c2682843 (CallResolver.BindTypeName skips the library oracle when the qualifier names no library unit; LibraryOracle GenericMemberText cache). The lane dump-compared the index: only 4 metadata tables differ, so no re-parse beyond the 1.69 one.
+# superseded (hash-only): 1.69.0-alpha|2a40eb5eb14d10483dbacba263ee71fd50390a7fa8219213f5ed081cebcc9d88
+1.69.0-alpha|7581025774149830316e2a3a1dfe971ba534392c3d44bf388024839afe408937
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
