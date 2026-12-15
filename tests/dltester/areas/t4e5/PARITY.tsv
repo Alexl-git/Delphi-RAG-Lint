@@ -1,0 +1,133 @@
+autotest__run_convert_link_class_scope	P0 premise: FMX.StdCtrls.TLabel and the NESTED TLabel / TSolo are indexed before the classes a guess must not replace	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	A1 bare #convert TLabel -> TSolo in a Vcl.StdCtrls unit: the VCL-only path WordWrap validates (and the bare To is LibSolo.TSolo, not the nested one)	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	A2 ... and the FMX-only path FmxOnly is REJECTED there	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	A3 positive control: the same bare book in an FMX.StdCtrls unit validates FmxOnly	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	Q1 #convert FMX.StdCtrls.TLabel (in a Vcl unit): FmxOnly validates	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	Q2 ... and the VCL-only WordWrap is REJECTED	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	Q3 convert-validate --from FMX.StdCtrls.TLabel: FmxOnly validates (OK)	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	Q4 convert-validate --from FMX.StdCtrls.TLabel: WordWrap rejected	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	F1 no .dproj, ambiguous bare TLabel, a .dfm form: inferred Vcl.StdCtrls.TLabel from the form file, converts, exit 0	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	F2 ... the convert-class-inferred WARNING names the form-file evidence	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G1 convert-apply, two VCL declarers of TTwin, no uses / framework / .dfm-property evidence: REFUSED -- line, text, both candidates with why, what to do	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G1b ... text: the qualified lines are printed ready to paste, then the alternative	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G2 ... JSON: ok=false, refused=true, the reason names the candidates	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G2b ... JSON qualify_fixes[] is EXACTLY one refused fix with both suggestions (replacement, candidate, why, alternative)	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	I1 (a) project framework: Q.dproj says VCL -- the bare TLabel converts as Vcl.StdCtrls.TLabel (WordWrap validates), exit 0	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	I2 ... a WARNING names the inference and the line to paste; items[] kind convert-class-inferred	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	I3 (b) .dfm evidence: Twin1 streams AOnly, which only Vcl.TwinA.TTwin declares -- inferred, converts, exit 0	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	I4 POSITIVE CONTROL: a qualified #convert -- no inference warning, no refusal, qualify_fixes [] (present)	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	I5 POSITIVE CONTROL: a bare #convert the unit's uses settle -- no inference, qualify_fixes []	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	K info --json: capabilities.convert_qualify_fix is true	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G3 convert-validate --from TLabel (no unit, bare book): refuses, exit 1, both candidates named, asks to qualify; never OK	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G4 convert-validate --from TLabel with a book that says #convert Vcl.StdCtrls.TLabel: the book's qualification settles it -- OK	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G4b ... and it is a REAL check, not a parse-only pass: the FMX-only FmxOnly is rejected under the same --from TLabel	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	G5 convert-reemit --from TLabel (bare, ambiguous): refuses, exit 1, candidates named	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	N1 bare To TSolo is LibSolo.TSolo, never LibNest.TNestHost.TSolo: the nested-only NestFlag is REJECTED	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	N2 convert-validate --to TSolo (bare): the lone UNIT-LEVEL TSolo, Wrap validates -- OK	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_convert_link_class_scope	N2b ... a REAL check: the nested TSolo's NestFlag is rejected under --to TSolo	TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck	exe	check-for-check
+autotest__run_cyclefix_b4	<*> a0 planned (exit 0)	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> a1 no base-class refusal	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> a2 TOrder gets the base class TOrderBase	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> a3 the field switches to TArray<TOrderBase>	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> a4 the stored parameter switches to TOrderBase	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> ctl the {BAD} marker is in <*>	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> r0 planned (exit 0)	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> r1 TOrder is refused with base-class	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> r2 the refusal names <*>:<*>	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> r3 the refusal says '<*>'	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	<*> a<*> the plan switches: <*>	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	accessorvirtual r1 TOrder gets no base class	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_cyclefix_b4	accessorvirtual r2 the plan names the accessor and its directive	TDLT4e5CyclefixB4Test.T1CyclefixB4Check	exe	check-for-check
+autotest__run_formsmap_multidb	client db indexed exits 0	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	common db indexed exits 0	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	dbs built	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	client-only shows PlanEditMulti with no caller	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	multi-db resolves PlanEditMulti chain	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	chain carries Plan caption	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	multi-db PlanEditMulti traced, not unresolved	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	forms-csv (multi-db, --out) exits 0	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_formsmap_multidb	footer has forms-csv algorithm version	TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	POSITIVE: {$IFDEF EUREKALGO} fires on line 11	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	POSITIVE: the typo message suggests EUREKALOG (edit distance 2)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	POSITIVE: {$IF defined(NOPE)} fires on line 13	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	POSITIVE: not Defined(TYPOO) fires (mixed-case defined)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	POSITIVE: {$ELSEIF defined(ELSEIFTYPO)} fires on line 33	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	NEGATIVE: exactly 4 findings -- every legitimate definition is silent	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	NEGATIVE: <*> is not reported	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	CONTROL: without ifdef_allow, THIRDPARTY_VER7 fires	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	CONTROL: without DEBUG in the .dproj, DEBUG fires (it is not compiler-predefined)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	CONTROL: exactly 6 findings (the 4 typos + those two)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	NO PROJECT: 0 findings (EUREKALGO would fire if the gate were missing)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	lint-all: exactly 4 findings, all in U.pas	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_ifdef_undefined_symbol	NEGATIVE: {$IFDEF EUREKALOG} in the .dpr (Base_Win32/Base_Win64 only) is silent	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
+autotest__run_index_all_project_version	<*> index --all exits 0	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	1. index exits 0	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	1. ASSERT: --project 18.8 defines VER330 (RioOnly)	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	1. ASSERT: ... and not VER370 (FlorenceOnly absent)	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	jobs=<*> ASSERT: section Rio (18.8) gets VER330	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	jobs=<*> ASSERT: section Flo (20.4) gets VER370	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	jobs=<*> CONTROL: section Bare (no ProjectVersion) keeps the installed 13	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	jobs=<*> ASSERT: Flo (20.4) under --target-compiler 10.3 gets VER330	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	jobs=<*> ASSERT: Bare under --target-compiler 10.3 gets VER330	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	6. index exits 0	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	6. ASSERT: --project 20.5 on a Delphi 12 box defines VER370 (FlorenceOnly)	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	6. ASSERT: pp-profile --dproj (20.5) says compilerversion=37 and ver370	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	7. ASSERT: pp-profile --dproj Rio (18.8) says compilerversion=33 and ver330, as index (block 1)	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_all_project_version	7. CONTROL: pp-profile --target-compiler 37 still beats the ProjectVersion	TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	control: incremental index -> WriteInherited writes "FOwn, FBaseField"	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	control: incremental index -> WriteAdded writes "FBaseField"	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	rebuild -> same facts as incremental	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	reconcile --db heal re-parsed the edited member (WriteAdded has a facts row)	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	B-24 reconcile --db heal -> WriteInherited keeps inherited FBaseField	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	B-24 reconcile --db heal -> WriteAdded writes inherited FBaseField	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	B-24 a following incremental index agrees (nothing left stale)	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	one stage list: Stage(..'facts-inherited'..) occurs once in DRagLint.CLI.pas	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_index_stage_list_facts_inherited	one stage list: Stage(..'ancestry'..) occurs once in DRagLint.CLI.pas	TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck	exe	check-for-check
+autotest__run_lint_project_scope	bare run emitted parseable JSON	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	bare run sees all four units	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scoped run emitted parseable JSON	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scoped run KEEPS the project member	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scoped run KEEPS the transitive dependency	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scoped run DROPS the other project's unit	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scoped run DROPS the unreferenced stray	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scoping actually reduces the finding count	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	scope summary stays out of the JSON and out of stderr under --json	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	control: text mode prints the scope summary	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	AppB scope keeps UnitB	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	AppB scope drops UnitA	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_lint_project_scope	unresolvable --project exits 2 (usage), not 0	TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck	exe	check-for-check
+autotest__run_platform_divergent_define	RED: exactly 1 finding (one per symbol, not one per config)	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	RED: anchored at the IFDEF, line 7	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	RED: message names the symbol, Base_Win32 and Win64	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	RED: severity warning	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	DEFAULT ON: the rule runs with no --rule	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	REPLACE: exactly 1 finding for SHARED, naming Debug	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	CUSTOM: exactly 1 finding for PROF32, naming Profiling and Cfg_3_Win32	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(a) same define in both platform groups: 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(b) define moved to Base: 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(c) divergent but never tested (the RED project minus its IFDEF): 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(d) divergent, tested, but the unit DEFINEs it: 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(d2) divergent, tested, but the unit UNDEFs it: 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(e) symbol in platform_divergent_allow (case-insensitive): 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(f) no .dproj passed (the RED unit): 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	(g) a compiler built-in (CPUX86) in one platform group: 0	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_platform_divergent_define	lint-all: exactly 1 finding, in U.pas line 7	TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck	exe	check-for-check
+autotest__run_pp_directives	table exists and U.pas has rows	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	the 9 expected rows (directive, symbol, line, col, region, branch)	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	a file with no directive has no rows	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	<*> : findings identical, table vs scan	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	<*> : U.pas read from the table	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	<*> : U2.pas (no rows) scanned	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	<*> : DRAGLINT_PP_TABLE=0 scans U.pas	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	ifdef-undefined-symbol : the 4 expected findings at their line:col	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	platform-divergent-define : EUREKALOG at U.pas:6:1	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	stale U.pas -> scan fallback, same findings	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	no table -> scan	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	no table -> same findings	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_pp_directives	run_pp_directives	TDLT4e5PpDirectivesTest.T1PpDirectivesCheck	exe	check-for-check
+autotest__run_reconcile_apply_refuses_inc_files	1. the .dpr uses clause does NOT contain QDefs	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
+autotest__run_reconcile_apply_refuses_inc_files	2. positive control: the genuine missing unit App.Helper IS added	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
+autotest__run_reconcile_apply_refuses_inc_files	3. --apply names the refusal (`refused` in JSON)	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
+autotest__run_reconcile_apply_refuses_inc_files	3b. the refusal names the include specifically	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
+autotest__run_reconcile_apply_refuses_inc_files	4. the dry-run report still lists QDefs under missing	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
+autotest__run_reconcile_apply_refuses_inc_files	5. re-running no longer reports App.Helper as missing	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check

@@ -191,3 +191,13 @@ autotest__run_v167_RCG2_rules	fd67bec69	PASS	PASS	exe
 autotest__run_v167_RCG3_rules	fd67bec69	PASS	PASS	exe
 autotest__run_v167_RCG5	fd67bec69	PASS	PASS	exe
 autotest__run_v167_RG_D	fd67bec69	PASS	PASS	exe
+autotest__run_convert_link_class_scope	4c723a042	PASS	PASS	exe
+autotest__run_cyclefix_b4	4c723a042	PASS	PASS	exe
+autotest__run_formsmap_multidb	4c723a042	PASS	PASS	exe
+autotest__run_ifdef_undefined_symbol	4c723a042	PASS	PASS	exe
+autotest__run_index_all_project_version	4c723a042	PASS	PASS	exe
+autotest__run_index_stage_list_facts_inherited	4c723a042	PASS	PASS	exe
+autotest__run_lint_project_scope	4c723a042	PASS	PASS	exe
+autotest__run_platform_divergent_define	4c723a042	PASS	PASS	exe
+autotest__run_pp_directives	4c723a042	PASS	PASS	exe
+autotest__run_reconcile_apply_refuses_inc_files	4c723a042	PASS	PASS	exe

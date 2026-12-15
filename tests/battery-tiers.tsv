@@ -301,7 +301,6 @@ tests/autotest/run_convert_glyph_expr.ps1	release	default: fast (11.6 s)	11.6
 tests/autotest/run_convert_glyph_strip.ps1	release	default: fast (19.0 s)	19.0
 tests/autotest/run_convert_lazy_paths.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_convert_link_cast.ps1	weekly	rule realdb: needs a real project or library DB	3.3
-tests/autotest/run_convert_link_class_scope.ps1	release	default: fast (8.9 s)	8.9
 tests/autotest/run_convert_rules.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_convert_scaffold_assignability.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
@@ -322,7 +321,6 @@ tests/autotest/run_cyclefix_atomic.ps1	weekly	rule realdb: needs a real project 
 tests/autotest/run_cyclefix_b1_memberwrite_dcc.ps1	weekly	rule realdb: needs a real project or library DB	28.6
 tests/autotest/run_cyclefix_b1_memberwrite.ps1	weekly	rule realdb: needs a real project or library DB	58.1
 tests/autotest/run_cyclefix_b4_dcc.ps1	weekly	rule slow: 65.7 s >= 20 s	65.7
-tests/autotest/run_cyclefix_b4.ps1	weekly	rule slow: 50.3 s >= 20 s	50.3
 tests/autotest/run_cyclefix_b4d_dcc.ps1	weekly	rule realdb: needs a real project or library DB	48.6
 tests/autotest/run_cyclefix_b4d.ps1	weekly	rule realdb: needs a real project or library DB	68.6
 tests/autotest/run_cyclefix_c1_guarded_dcc.ps1	weekly	rule realdb: needs a real project or library DB	41.8
@@ -575,7 +573,6 @@ tests/autotest/run_forms_csv_v6.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_forms_csv_v8.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_forms_csv_v9.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_formsmap_dfm_nav_facts.ps1	weekly	rule slow: 60.9 s >= 20 s	60.9
-tests/autotest/run_formsmap_multidb.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_formsmap.ps1	weekly	rule slow: 205.2 s >= 20 s	205.2
 tests/autotest/run_forward_calltree.ps1	weekly	rule slow: 96.2 s >= 20 s	96.2
 tests/autotest/run_forward_decl_shadow.ps1	release	default: fast (3.6 s)	3.6
@@ -629,7 +626,6 @@ tests/autotest/run_hover_qname_row_order.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_hover_returns.ps1	release	default: fast (17.1 s)	17.1
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_ide_mainthread_cli_guard.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_ifdef_undefined_symbol.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_impact_all_projects.ps1	weekly	rule slow: 59.6 s >= 20 s	59.6
 tests/autotest/run_impl_header_type_refs.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_impl_only_signature_type_uses.ps1	release	default: fast (12.0 s)	12.0
@@ -643,7 +639,6 @@ tests/autotest/run_index_all_jobs_spawns_workers.ps1	weekly	rule slow: 106.0 s >
 tests/autotest/run_index_all_library_first.ps1	release	default: fast (14.7 s)	14.7
 tests/autotest/run_index_all_no_prune.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_index_all_project_tag_stamp.ps1	release	default: fast (8.0 s)	8.0
-tests/autotest/run_index_all_project_version.ps1	release	default: fast (18.5 s)	18.5
 tests/autotest/run_index_calls_resolve_announce.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_index_concurrent_lock.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_index_content_hash_skip.ps1	release	default: fast (4.6 s)	4.6
@@ -693,7 +688,6 @@ tests/autotest/run_index_scaling_guard.ps1	weekly	rule soak: load / soak / scali
 tests/autotest/run_index_scope_eviction.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_index_scope_listing_cap.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_index_section_summary_reconciles.ps1	release	default: fast (7.9 s)	7.9
-tests/autotest/run_index_stage_list_facts_inherited.ps1	release	default: fast (12.1 s)	12.1
 tests/autotest/run_index_stage_markers.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_index_stale_library_guard.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_index_stamp_fast_path.ps1	release	default: fast (5.2 s)	5.2
@@ -757,7 +751,6 @@ tests/autotest/run_lint_note_not_interleaved.ps1	release	default: fast (8.5 s)	8
 tests/autotest/run_lint_own_roots.ps1	release	default: fast (12.5 s)	12.5
 tests/autotest/run_lint_project_db_resolution.ps1	weekly	rule slow: 26.5 s >= 20 s	26.5
 tests/autotest/run_lint_project_note.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_lint_project_scope.ps1	weekly	rule slow: 21.1 s >= 20 s	21.1
 tests/autotest/run_lint_rule_cache_store_rules.ps1	weekly	rule slow: 24.8 s >= 20 s	24.8
 tests/autotest/run_lint_rule_cache.ps1	weekly	rule slow: 103.5 s >= 20 s	103.5
 tests/autotest/run_lint_rule_help.ps1	release	default: fast (17.4 s)	17.4
@@ -945,7 +938,6 @@ tests/autotest/run_path_separator_guard.ps1	weekly	rule slow: 28.1 s >= 20 s	28.
 tests/autotest/run_per_verb_help.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_pipemod_layout_guard.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_platform_divergent_define.ps1	release	default: fast (11.3 s)	11.3
 tests/autotest/run_plugin_cyclefix_args.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_plugin_cyclefix_summary.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_plugin_dbresolver_shared.ps1	release	default: fast (2.0 s)	2.0
@@ -954,7 +946,6 @@ tests/autotest/run_plugin_library_timeout_guard.ps1	release	default: fast (1.7 s
 tests/autotest/run_plugin_refresh_findings_queued.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_post_edit_hook_guard.ps1	weekly	rule node: runs node	13.1
 tests/autotest/run_pp_declared_no_library.ps1	release	default: fast (12.9 s)	12.9
-tests/autotest/run_pp_directives.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_preprocess_compiler_version.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_profile_calls_identity.ps1	release	default: fast (9.2 s)	9.2
@@ -1005,7 +996,6 @@ tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (
 tests/autotest/run_readonly_verbs.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
 tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_reconcile_applied_outcome.ps1	release	default: fast (4.3 s)	4.3
-tests/autotest/run_reconcile_apply_refuses_inc_files.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_reconcile_apply_writes_relative_paths.ps1	release	default: fast (1.8 s)	1.8
 tests/autotest/run_reconcile_only_selection.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_reconcile_project_or_library.ps1	release	default: fast (12.7 s)	12.7

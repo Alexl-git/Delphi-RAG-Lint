@@ -1,0 +1,13 @@
+POSITIVE: {$IFDEF EUREKALGO} fires on line 11	static+runtime	1	
+POSITIVE: the typo message suggests EUREKALOG (edit distance 2)	static+runtime	1	
+POSITIVE: {$IF defined(NOPE)} fires on line 13	static+runtime	1	
+POSITIVE: not Defined(TYPOO) fires (mixed-case defined)	static+runtime	1	
+POSITIVE: {$ELSEIF defined(ELSEIFTYPO)} fires on line 33	static+runtime	1	
+NEGATIVE: exactly 4 findings -- every legitimate definition is silent	static+runtime	1	
+NEGATIVE: <*> is not reported	static+runtime	16	
+CONTROL: without ifdef_allow, THIRDPARTY_VER7 fires	static+runtime	1	
+CONTROL: without DEBUG in the .dproj, DEBUG fires (it is not compiler-predefined)	static+runtime	1	
+CONTROL: exactly 6 findings (the 4 typos + those two)	static+runtime	1	
+NO PROJECT: 0 findings (EUREKALGO would fire if the gate were missing)	static+runtime	1	
+lint-all: exactly 4 findings, all in U.pas	static+runtime	1	
+NEGATIVE: {$IFDEF EUREKALOG} in the .dpr (Base_Win32/Base_Win64 only) is silent	static+runtime	1	

@@ -1,0 +1,6 @@
+1. the .dpr uses clause does NOT contain QDefs	static+runtime	1	
+2. positive control: the genuine missing unit App.Helper IS added	static+runtime	1	
+3. --apply names the refusal (`refused` in JSON)	static+runtime	1	
+3b. the refusal names the include specifically	static+runtime	1	
+4. the dry-run report still lists QDefs under missing	static+runtime	1	
+5. re-running no longer reports App.Helper as missing	static+runtime	1	
