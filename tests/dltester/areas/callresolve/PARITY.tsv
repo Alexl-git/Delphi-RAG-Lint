@@ -183,3 +183,210 @@ callresolve__run_interface_dispatch_bind	<*> -> ICopy.TransferFile, certain	TDLC
 callresolve__run_interface_dispatch_bind	NOFAN no interface-typed site binds an implementor	TDLCrInterfaceDispatchBindTest.IndexExitsZero	exe	check-for-check
 callresolve__run_interface_dispatch_bind	<*> -> <*>, certain	TDLCrInterfaceDispatchBindTest.IndexExitsZero	exe	check-for-check
 callresolve__run_interface_dispatch_bind	find-callers TransferFile lists all 13 sites	TDLCrInterfaceDispatchBindTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	index exits 0	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	<*> -> <*>, certain	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	IMPL IStore.<*> -> <*>.<*> implements certain	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	NOLEAK IStore.<*> has no edge to TOtherStore	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	CTRL IOther.Get -> TOtherStore.Get only, certain	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	OVL fixture has 4 IReader overloads	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_generic	OVL<*> IReader.<*><*> -> one certain edge, same types	TDLCrInterfaceDispatchGenericTest.IndexExitsZero	exe	check-for-check
+callresolve__run_overload_exact_var_type	fixture produced call rows	TDLCrOverloadExactVarTypeTest.FixtureProducedCallRows	exe	check-for-check
+callresolve__run_overload_exact_var_type	<*> binds <*>, certain, ref bound	TDLCrOverloadExactVarTypeTest.FixtureProducedCallRows	exe	check-for-check
+callresolve__run_overload_exact_var_type	<*> stays ambiguous (<*>)	TDLCrOverloadExactVarTypeTest.FixtureProducedCallRows	exe	check-for-check
+callresolve__run_persist_arg_mode	V the fixture index was built	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	{0} {1} stored accessor_kind = {2}	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	U1 usages --rw FCount writers: V1 var-arg, O1 out-arg, I1 inc-dec	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	U1 usages --rw FCount readers hold V1 (var-arg) and C1	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	U2 STORED: after the V1 line is rewritten (no reindex), usages --rw still lists V1 as a var-arg writer	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	V1 FCount stored accessor_kind = var-arg rows=1 mode=read kind=var-arg	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	O1 FCount stored accessor_kind = out-arg rows=1 mode=read kind=out-arg	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	V2 GVal stored accessor_kind = var-arg rows=1 mode=read kind=var-arg	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	O2 GVal stored accessor_kind = out-arg rows=1 mode=read kind=out-arg	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	C1 FCount stored accessor_kind = NULL rows=1 mode=read kind=	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_persist_arg_mode	I1 FCount stored accessor_kind = NULL rows=1 mode=read kind=	TDLCrPersistArgModeTest.IndexBuilt	exe	check-for-check
+callresolve__run_purge_locals	BEFORE: AAlpha present as skParam	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	BEFORE: B present as skLocalVar	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	BEFORE: call_edges populated (>= 5)	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	purge-locals exit 0	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	purge reported >= 2 rows removed	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	AFTER: AAlpha (param) gone	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	AFTER: B (local_var) gone	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	CRITICAL: dump-call-edges IDENTICAL before==after	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	find-callers --resolved IDENTICAL before==after	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	find-callees IDENTICAL before==after	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	DB size not larger than one page after purge+VACUUM	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	MUTATION: purged DB + 2 pages must FAIL the slack check (sizeAfter {0}, mutant {1}, sizeBefore {2})	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	second purge exit 0 (idempotent)	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	second purge removed 0 rows	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	--json: parses as an object	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	--json: removed >= 2	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	--json: has size_before/size_after	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_purge_locals	MUTATION: purged DB + 2 pages must FAIL the slack check (sizeAfter 962560, mutant 974848, sizeBefore 966656)	TDLCrPurgeLocalsTest.BeforeParamPresent	exe	check-for-check
+callresolve__run_rbb_class_arg_overload	the probe returned edges (instrument check)	TDLCrRbbClassArgOverloadTest.ProbeReturnedEdges	exe	check-for-check
+callresolve__run_rbb_class_arg_overload	<*> binds <*>, CERTAIN, ref bound	TDLCrRbbClassArgOverloadTest.ProbeReturnedEdges	exe	check-for-check
+callresolve__run_rbb_class_arg_overload	<*> stays ambiguous (<*>)	TDLCrRbbClassArgOverloadTest.ProbeReturnedEdges	exe	check-for-check
+callresolve__run_emit_params	Handle.AItem is param, type contains TThing	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Handle.ACount is param, type = Integer	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Combine.A is param, type contains TThing	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Combine.B is param, type contains TThing	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	grouped A,B share the same type text	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Fill.AList is param, var stripped -> type = TThing	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Fill.ACount is param, out stripped -> type = Integer	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Raw.E is param (untyped var still emitted)	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_emit_params	Raw.E has EMPTY Signature (untyped)	TDLCrEmitParamsTest.HandleAItemTyped	exe	check-for-check
+callresolve__run_forin_element_bind	V the fixture index was built	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	{0} {1} binds {2}	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	{0} {1}: no edge, type text {2}: {3}	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	{0} {1} stays unbound: {2}	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	C1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F4B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F4C Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F5B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F8 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F8B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F9 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F12 Ping binds uDefs.TInner.Ping rows=1 tq=uDefs.TInner.Ping rtt=TInner	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F13 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F14 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F15 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F15B Ping binds uDefs.TInner.Ping rows=1 tq=uDefs.TInner.Ping rtt=TInner	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F10 Foo: no edge, type text string: an element type outside the project rows=1 tq= rtt=string	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	F11 Add: no edge, type text TNotHere: an element type outside the project rows=1 tq= rtt=TNotHere	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF1 Bar stays unbound: TArray<T> of the class's generic T (uUse.T exists) rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF2 Bar stays unbound: TArray<K> of the method's generic K (uUse.K exists) rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF3 Bar stays unbound: FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF4 Bar stays unbound: a generic class, not an array rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF5 Bar stays unbound: array of array: the element is no plain type name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF6 Bar stays unbound: a multi-dimensional array rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF7 Bar stays unbound: array of const rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF8 Bar stays unbound: a with target declares the collection's name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF9 Bar stays unbound: a self reference, which must also terminate rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF10 Bar binds uAmb2.TAmb.Bar rows=1 tq=uAmb2.TAmb.Bar rtt=TAmb	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF11 Bar stays unbound: the element name means another type at the loop than at the alias rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF12 Bar stays unbound: a library ancestor may declare the name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF13 Bar stays unbound: a local const shadows the unit var rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF14 Bar stays unbound: a method of the class shadows the unit var rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF15 Bar stays unbound: a used unit declares a routine of the name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF16 Bar stays unbound: for var I := 0 to n is no for-in rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF16B Bar stays unbound: an array constructor is not a bare identifier rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF16C Bar stays unbound: a selector is not a bare identifier rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF17 Bar stays unbound: an untyped collection local rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NF19 Bar stays unbound: a string is no array rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I1B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I4 Ping binds uDefs.TInner.Ping rows=1 tq=uDefs.TInner.Ping rtt=TInner	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I8 Foo: no edge, type text string: an element type outside the project rows=1 tq= rtt=string	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	I9 Add: no edge, type text TNotHere: an element type outside the project rows=1 tq= rtt=TNotHere	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI1 Bar stays unbound: an indexed property: its signature is the ELEMENT's type, not an array rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI2 Bar stays unbound: a string subscript rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI3 Bar stays unbound: a default property of a generic class rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI4 Bar stays unbound: a member after the subscript rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI5 Bar stays unbound: two subscripts in one group rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI6 Bar stays unbound: the element is itself array of T rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI7 Bar stays unbound: a dereference after the subscript rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI8 Bar stays unbound: an operator after the subscript rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI9 Bar stays unbound: two subscript groups rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NI10 Bar stays unbound: a self reference rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L8 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	L9 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL1 Bar stays unbound: a project type of a library list's name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL2 Bar stays unbound: a dictionary enumerates pairs rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL3 Bar stays unbound: a queue is not modelled rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL5 Bar stays unbound: TList<T> in a unit that does not use the library unit rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL6 Bar stays unbound: TList<T> of the class's generic T (uGen.T exists) rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NL7 Bar stays unbound: TList<T> inherited from TGenBox<TFoo>, substitution not modelled rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	A1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	A2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	A3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	A4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA1 Bar stays unbound: an operator before the cast: `as` binds to its right operand only rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA2 Bar stays unbound: two casts rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA3 Bar stays unbound: a member after the parenthesised cast rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA4 Bar stays unbound: a cast to the class's generic T (uGen.T exists) rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA5 Bar binds uAmb2.TAmb.Bar rows=1 tq=uAmb2.TAmb.Bar rtt=TAmb	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA6 Bar stays unbound: `is` is no cast rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NA7 Bar stays unbound: a `not` before the cast rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R2B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R6B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R8 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R9 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R10 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R11 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	R12 Foo: no edge, type text string: an element type outside the project rows=1 tq= rtt=string	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR1 Bar stays unbound: an overloaded routine: the other overload is another element rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR2 Bar stays unbound: TArray<T> of a generic class, substitution not modelled rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR2B Bar stays unbound: a bare call to the same, inside the generic class (uGen.T exists) rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR3 Bar stays unbound: inherited from TGenBox<TFoo>, bare rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR3B Bar stays unbound: inherited from TGenBox<TFoo>, through a receiver rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR3C Bar stays unbound: a field inherited from TGenBox<TFoo>, through a receiver rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR4 Bar stays unbound: two visible routines of the name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR5 Bar stays unbound: the element name means another type at the local than at the routine rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR5B Bar stays unbound: the same, read directly rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR6 Bar stays unbound: a parameter of the name called as a value rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR7 Bar stays unbound: a with target declares the routine's name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	NR8 Bar stays unbound: a library ancestor may declare the routine's name rows=1 tq= rtt=	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_named_iterable	index exits 0	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_forin_named_iterable	E1 9 implied refs over arrays named Current / MoveNext / GetEnumerator bind the intrinsic	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_forin_named_iterable	E2 `for I in Current` (TFnColl): the 3 implied refs bind the enumerator members	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_forin_named_iterable	E3 rename TFnEnum.Current refused [for-in-site] at uFnColl.pas:27:12	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_forin_named_iterable	NC2 the explicit E.Current at 30:29 is still a planned edit	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_forin_named_iterable	NC1 rename the field TFnHost.Current: no for-in-site refusal	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_forin_named_iterable	F1 rename the field TFnHost.Current: 27:12 is an edit, not a refusal	TDLCrForinNamedIterableTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	index exits 0	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC1 <*> has '<*>: 8 site(s)'	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC1 <*> via sites are the 8 interface-typed lines	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC2 TImplCopy direct rows = the 4 class-typed lines	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC2 control: no class-typed line is in the via block	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC2 TOtherCopy direct = the shadowed site only	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC3 json: 16 via rows (8 per implementor)	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC3 json: every via row names the interface method, kind interface	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC3 json: no row to the interface itself carries via	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	IM1 impact on the interface method lists both implementors	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	IM2 impact on an implementor: via interface dispatch, 8 site(s)	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	IM1 json carries an implementors array	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX1 context has the via section	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX1 via section = the 8 interface-typed lines	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX1 control: no class-typed line in the via section	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX2 default cap (5): header still reports the true 8 site(s)	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CP1 interface-typed caller reaches the implementor	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CP2 control: class-typed caller does NOT reach the other implementor	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	seed index (current exe) exits 0	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	seed db created	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	v13 mutation script exits 0	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	BEFORE: schema_version == 13	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	BEFORE: call_edges table ABSENT	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	migrate reindex exits 0	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	AFTER: schema_version >= 14	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	AFTER: call_edges table EXISTS	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	AFTER: idx_call_edges_target created	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	AFTER: idx_call_edges_ref created	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	AFTER: call_edges POPULATED (> 0 rows)	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	AFTER: call_edges has expected columns	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check
+callresolve__run_migrate_v13_to_v14	find-callers --resolved exits 0 on migrated db	TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	exe	check-for-check

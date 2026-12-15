@@ -21,22 +21,22 @@ run_implements_delegation.ps1 -> DLT.CR.ImplementsDelegation DELETED 1.69 TEST-C
 run_include_decl_bind.ps1 -> DLT.CR.IncludeDeclBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 24)
 run_interface_dispatch_attribution.ps1 -> DLT.CR.InterfaceDispatchAttribution DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 18)
 run_interface_dispatch_bind.ps1 -> DLT.CR.InterfaceDispatchBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 16)
-run_interface_dispatch_generic.ps1 -> DLT.CR.InterfaceDispatchGeneric
-run_overload_exact_var_type.ps1 -> DLT.CR.OverloadExactVarType
-run_persist_arg_mode.ps1 -> DLT.CR.PersistArgMode
-run_purge_locals.ps1 -> DLT.CR.PurgeLocals
-run_rbb_class_arg_overload.ps1 -> DLT.CR.RbbClassArgOverload
+run_interface_dispatch_generic.ps1 -> DLT.CR.InterfaceDispatchGeneric DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 18)
+run_overload_exact_var_type.ps1 -> DLT.CR.OverloadExactVarType DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 15)
+run_persist_arg_mode.ps1 -> DLT.CR.PersistArgMode DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 10)
+run_purge_locals.ps1 -> DLT.CR.PurgeLocals DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 17)
+run_rbb_class_arg_overload.ps1 -> DLT.CR.RbbClassArgOverload DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
 run_receiver_cst_capture.ps1 -> DLT.CR.ReceiverCstCapture
 run_bind_nearest_dcc.ps1 -> DLT.CR.BindNearestDcc
 run_callsite_kind_universe.ps1 -> DLT.CR.CallsiteKindUniverse
 run_chain_continued_bind.ps1 -> DLT.CR.ChainContinuedBind
 run_dispatch_edges.ps1 -> DLT.CR.DispatchEdges
-run_emit_params.ps1 -> DLT.CR.EmitParams
-run_forin_element_bind.ps1 -> DLT.CR.ForinElementBind
-run_forin_named_iterable.ps1 -> DLT.CR.ForinNamedIterable
+run_emit_params.ps1 -> DLT.CR.EmitParams DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 9)
+run_forin_element_bind.ps1 -> DLT.CR.ForinElementBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 115)
+run_forin_named_iterable.ps1 -> DLT.CR.ForinNamedIterable DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
 run_in_class_field_bind.ps1 -> DLT.CR.InClassFieldBind
-run_interface_dispatch_consumers.ps1 -> DLT.CR.InterfaceDispatchConsumers
-run_migrate_v13_to_v14.ps1 -> DLT.CR.MigrateV13ToV14
+run_interface_dispatch_consumers.ps1 -> DLT.CR.InterfaceDispatchConsumers DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 20)
+run_migrate_v13_to_v14.ps1 -> DLT.CR.MigrateV13ToV14 DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 13)
 run_nested_outer_local_bind.ps1 -> DLT.CR.NestedOuterLocalBind
 run_overload_argshape.ps1 -> DLT.CR.OverloadArgshape
 run_proc_value_bind.ps1 -> DLT.CR.ProcValueBind

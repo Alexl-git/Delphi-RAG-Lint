@@ -1085,38 +1085,28 @@ tests/callresolve/run_chain_continued_bind.ps1	release	default: fast (3.2 s)	3.2
 tests/callresolve/run_crossdb_external_target.ps1	release	default: fast (4.6 s)	4.6
 tests/callresolve/run_dispatch_edges.ps1	release	default: fast (4.3 s)	4.3
 tests/callresolve/run_emit_locals.ps1	release	default: fast (2.9 s)	2.9
-tests/callresolve/run_emit_params.ps1	release	default: fast (2.7 s)	2.7
 tests/callresolve/run_enum_value_refs_bind.ps1	release	default: fast (12.4 s)	12.4
 tests/callresolve/run_find_callers_reports_bound_writes.ps1	release	default: fast (4.1 s)	4.1
 tests/callresolve/run_find_callers_resolved.ps1	release	default: fast (1.9 s)	1.9
 tests/callresolve/run_find_callers_site_line.ps1	release	default: fast (2.6 s)	2.6
 tests/callresolve/run_forin_anon_array_field.ps1	release	default: fast (1.6 s)	1.6
-tests/callresolve/run_forin_element_bind.ps1	release	default: fast (18.2 s)	18.2
-tests/callresolve/run_forin_named_iterable.ps1	release	default: fast (2.8 s)	2.8
 tests/callresolve/run_forward_generic_twin_type.ps1	release	default: fast (3.2 s)	3.2
 tests/callresolve/run_global_receiver_forward_bind.ps1	release	default: fast (4.1 s)	4.1
 tests/callresolve/run_in_class_field_bind.ps1	release	default: fast (6.4 s)	6.4
 tests/callresolve/run_include_host_refs.ps1	release	default: fast (2.2 s)	2.2
 tests/callresolve/run_inline_var_ctor_bind.ps1	release	default: fast (7.9 s)	7.9
-tests/callresolve/run_interface_dispatch_consumers.ps1	release	default: fast (2.8 s)	2.8
-tests/callresolve/run_interface_dispatch_generic.ps1	release	default: fast (3.2 s)	3.2
 tests/callresolve/run_library_cast_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	6.3
 tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	3.4
 tests/callresolve/run_library_type_uses_order_bind.ps1	weekly	rule realdb: needs a real project or library DB	3.8
 tests/callresolve/run_local_read_chain_bind.ps1	release	default: fast (3.9 s)	3.9
 tests/callresolve/run_method_resolution_dispatch.ps1	release	default: fast (2.2 s)	2.2
-tests/callresolve/run_migrate_v13_to_v14.ps1	release	default: fast (3.1 s)	3.1
 tests/callresolve/run_nested_outer_local_bind.ps1	release	default: fast (3.7 s)	3.7
 tests/callresolve/run_overload_argshape.ps1	release	default: fast (1.7 s)	1.7
 tests/callresolve/run_overload_arity.ps1	release	default: fast (2.4 s)	2.4
-tests/callresolve/run_overload_exact_var_type.ps1	release	default: fast (1.8 s)	1.8
 tests/callresolve/run_parenless_call_bind.ps1	release	default: fast (7.9 s)	7.9
-tests/callresolve/run_persist_arg_mode.ps1	release	default: fast (4.5 s)	4.5
 tests/callresolve/run_proc_value_bind.ps1	release	default: fast (2.4 s)	2.4
 tests/callresolve/run_property_redeclare_accessor.ps1	release	default: fast (2.0 s)	2.0
 tests/callresolve/run_property_refs_resolve.ps1	release	default: fast (4.4 s)	4.4
-tests/callresolve/run_purge_locals.ps1	release	default: fast (7.3 s)	7.3
-tests/callresolve/run_rbb_class_arg_overload.ps1	release	default: fast (3.0 s)	3.0
 tests/callresolve/run_receiver_bucket.ps1	release	default: fast (4.8 s)	4.8
 tests/callresolve/run_receiver_cst_capture.ps1	release	default: fast (7.6 s)	7.6
 tests/callresolve/run_receiver_text_long.ps1	release	default: fast (4.9 s)	4.9

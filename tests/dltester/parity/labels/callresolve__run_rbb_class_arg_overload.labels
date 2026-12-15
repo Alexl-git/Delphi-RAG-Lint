@@ -1,0 +1,3 @@
+the probe returned edges (instrument check)	static+runtime	1	
+<*> binds <*>, CERTAIN, ref bound	static+runtime	3	
+<*> stays ambiguous (<*>)	static+runtime	3	

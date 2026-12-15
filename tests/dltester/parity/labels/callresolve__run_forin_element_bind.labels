@@ -1,0 +1,118 @@
+V the fixture index was built	static+runtime	1	
+{0} {1} binds {2}	static	1	SKIP-ARM not printed in the seed run
+{0} {1}: no edge, type text {2}: {3}	static	1	SKIP-ARM not printed in the seed run
+{0} {1} stays unbound: {2}	static	1	SKIP-ARM not printed in the seed run
+C1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F4B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F4C Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F5B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F8 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F8B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F9 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F12 Ping binds uDefs.TInner.Ping rows=1 tq=uDefs.TInner.Ping rtt=TInner	runtime	1	
+F13 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F14 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F15 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+F15B Ping binds uDefs.TInner.Ping rows=1 tq=uDefs.TInner.Ping rtt=TInner	runtime	1	
+F10 Foo: no edge, type text string: an element type outside the project rows=1 tq= rtt=string	runtime	1	
+F11 Add: no edge, type text TNotHere: an element type outside the project rows=1 tq= rtt=TNotHere	runtime	1	
+NF1 Bar stays unbound: TArray<T> of the class's generic T (uUse.T exists) rows=1 tq= rtt=	runtime	1	
+NF2 Bar stays unbound: TArray<K> of the method's generic K (uUse.K exists) rows=1 tq= rtt=	runtime	1	
+NF3 Bar stays unbound: FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled rows=1 tq= rtt=	runtime	1	
+NF4 Bar stays unbound: a generic class, not an array rows=1 tq= rtt=	runtime	1	
+NF5 Bar stays unbound: array of array: the element is no plain type name rows=1 tq= rtt=	runtime	1	
+NF6 Bar stays unbound: a multi-dimensional array rows=1 tq= rtt=	runtime	1	
+NF7 Bar stays unbound: array of const rows=1 tq= rtt=	runtime	1	
+NF8 Bar stays unbound: a with target declares the collection's name rows=1 tq= rtt=	runtime	1	
+NF9 Bar stays unbound: a self reference, which must also terminate rows=1 tq= rtt=	runtime	1	
+NF10 Bar binds uAmb2.TAmb.Bar rows=1 tq=uAmb2.TAmb.Bar rtt=TAmb	runtime	1	
+NF11 Bar stays unbound: the element name means another type at the loop than at the alias rows=1 tq= rtt=	runtime	1	
+NF12 Bar stays unbound: a library ancestor may declare the name rows=1 tq= rtt=	runtime	1	
+NF13 Bar stays unbound: a local const shadows the unit var rows=1 tq= rtt=	runtime	1	
+NF14 Bar stays unbound: a method of the class shadows the unit var rows=1 tq= rtt=	runtime	1	
+NF15 Bar stays unbound: a used unit declares a routine of the name rows=1 tq= rtt=	runtime	1	
+NF16 Bar stays unbound: for var I := 0 to n is no for-in rows=1 tq= rtt=	runtime	1	
+NF16B Bar stays unbound: an array constructor is not a bare identifier rows=1 tq= rtt=	runtime	1	
+NF16C Bar stays unbound: a selector is not a bare identifier rows=1 tq= rtt=	runtime	1	
+NF17 Bar stays unbound: an untyped collection local rows=1 tq= rtt=	runtime	1	
+NF19 Bar stays unbound: a string is no array rows=1 tq= rtt=	runtime	1	
+I1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I1B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I4 Ping binds uDefs.TInner.Ping rows=1 tq=uDefs.TInner.Ping rtt=TInner	runtime	1	
+I5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+I8 Foo: no edge, type text string: an element type outside the project rows=1 tq= rtt=string	runtime	1	
+I9 Add: no edge, type text TNotHere: an element type outside the project rows=1 tq= rtt=TNotHere	runtime	1	
+NI1 Bar stays unbound: an indexed property: its signature is the ELEMENT's type, not an array rows=1 tq= rtt=	runtime	1	
+NI2 Bar stays unbound: a string subscript rows=1 tq= rtt=	runtime	1	
+NI3 Bar stays unbound: a default property of a generic class rows=1 tq= rtt=	runtime	1	
+NI4 Bar stays unbound: a member after the subscript rows=1 tq= rtt=	runtime	1	
+NI5 Bar stays unbound: two subscripts in one group rows=1 tq= rtt=	runtime	1	
+NI6 Bar stays unbound: the element is itself array of T rows=1 tq= rtt=	runtime	1	
+NI7 Bar stays unbound: a dereference after the subscript rows=1 tq= rtt=	runtime	1	
+NI8 Bar stays unbound: an operator after the subscript rows=1 tq= rtt=	runtime	1	
+NI9 Bar stays unbound: two subscript groups rows=1 tq= rtt=	runtime	1	
+NI10 Bar stays unbound: a self reference rows=1 tq= rtt=	runtime	1	
+L1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L8 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+L9 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+NL1 Bar stays unbound: a project type of a library list's name rows=1 tq= rtt=	runtime	1	
+NL2 Bar stays unbound: a dictionary enumerates pairs rows=1 tq= rtt=	runtime	1	
+NL3 Bar stays unbound: a queue is not modelled rows=1 tq= rtt=	runtime	1	
+NL4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+NL5 Bar stays unbound: TList<T> in a unit that does not use the library unit rows=1 tq= rtt=	runtime	1	
+NL6 Bar stays unbound: TList<T> of the class's generic T (uGen.T exists) rows=1 tq= rtt=	runtime	1	
+NL7 Bar stays unbound: TList<T> inherited from TGenBox<TFoo>, substitution not modelled rows=1 tq= rtt=	runtime	1	
+A1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+A2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+A3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+A4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+NA1 Bar stays unbound: an operator before the cast: `as` binds to its right operand only rows=1 tq= rtt=	runtime	1	
+NA2 Bar stays unbound: two casts rows=1 tq= rtt=	runtime	1	
+NA3 Bar stays unbound: a member after the parenthesised cast rows=1 tq= rtt=	runtime	1	
+NA4 Bar stays unbound: a cast to the class's generic T (uGen.T exists) rows=1 tq= rtt=	runtime	1	
+NA5 Bar binds uAmb2.TAmb.Bar rows=1 tq=uAmb2.TAmb.Bar rtt=TAmb	runtime	1	
+NA6 Bar stays unbound: `is` is no cast rows=1 tq= rtt=	runtime	1	
+NA7 Bar stays unbound: a `not` before the cast rows=1 tq= rtt=	runtime	1	
+R1 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R2 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R2B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R3 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R4 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R5 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R6 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R6B Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R7 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R8 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R9 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R10 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R11 Bar binds uDefs.TFoo.Bar rows=1 tq=uDefs.TFoo.Bar rtt=TFoo	runtime	1	
+R12 Foo: no edge, type text string: an element type outside the project rows=1 tq= rtt=string	runtime	1	
+NR1 Bar stays unbound: an overloaded routine: the other overload is another element rows=1 tq= rtt=	runtime	1	
+NR2 Bar stays unbound: TArray<T> of a generic class, substitution not modelled rows=1 tq= rtt=	runtime	1	
+NR2B Bar stays unbound: a bare call to the same, inside the generic class (uGen.T exists) rows=1 tq= rtt=	runtime	1	
+NR3 Bar stays unbound: inherited from TGenBox<TFoo>, bare rows=1 tq= rtt=	runtime	1	
+NR3B Bar stays unbound: inherited from TGenBox<TFoo>, through a receiver rows=1 tq= rtt=	runtime	1	
+NR3C Bar stays unbound: a field inherited from TGenBox<TFoo>, through a receiver rows=1 tq= rtt=	runtime	1	
+NR4 Bar stays unbound: two visible routines of the name rows=1 tq= rtt=	runtime	1	
+NR5 Bar stays unbound: the element name means another type at the local than at the routine rows=1 tq= rtt=	runtime	1	
+NR5B Bar stays unbound: the same, read directly rows=1 tq= rtt=	runtime	1	
+NR6 Bar stays unbound: a parameter of the name called as a value rows=1 tq= rtt=	runtime	1	
+NR7 Bar stays unbound: a with target declares the routine's name rows=1 tq= rtt=	runtime	1	
+NR8 Bar stays unbound: a library ancestor may declare the routine's name rows=1 tq= rtt=	runtime	1	
