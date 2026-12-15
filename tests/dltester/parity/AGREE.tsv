@@ -54,3 +54,8 @@ autotest__run_cyclefix_c1_guarded	5e81d68c6	PASS	PASS	exe
 autotest__run_cyclefix_c7_typecast	5e81d68c6	PASS	PASS	exe
 autotest__run_cyclefix_instmethod	5e81d68c6	PASS	PASS	exe
 autotest__run_marker_span	5e81d68c6	PASS	PASS	exe
+autotest__run_resolver_advice_names_project_form	5e81d68c6	PASS	PASS	exe
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	5e81d68c6	PASS	PASS	exe
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	5e81d68c6	PASS	PASS	exe
+autotest__run_v1511_DOCAPPLY_y10_shared_converge	5e81d68c6	PASS	PASS	exe
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	5e81d68c6	PASS	PASS	exe

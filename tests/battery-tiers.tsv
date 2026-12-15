@@ -1112,7 +1112,6 @@ tests/autotest/run_resolve_only_stale_stamp_guard.ps1	weekly	rule slow: 41.0 s >
 tests/autotest/run_resolve_reason_text.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_resolve_stale_receiver_guard.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_resolve_uses_multidb.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_resolver_advice_names_project_form.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_resolver_note_names_versions.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_resolver_stamp_absent_is_stale.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_resolver_version_guard.ps1	weekly	rule slow: 30.1 s >= 20 s	30.1
@@ -1293,15 +1292,11 @@ tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
 tests/autotest/run_v1511_CLI_b03_deadcode_used_unit.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v1511_CLI_b16_rule_list_narrows.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_CLI_d01_d02_info_index.ps1	release	default: fast (3.8 s)	3.8
-tests/autotest/run_v1511_CLI_f1_copy_skips_real_peers.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v1511_CLI_f3_resolve_only_no_library_warns.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v1511_CLI_r10_fix_hint.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v1511_CLI_r9_rules_filter.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_v1511_CYC_fix_hubsurface.ps1	weekly	rule slow: 23.2 s >= 20 s	23.2
 tests/autotest/run_v1511_CYC_loader_gate.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_v1511_DOCAPPLY_y10_reindex_facts.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_v1511_DOCAPPLY_y10_shared_converge.ps1	release	default: fast (14.1 s)	14.1
-tests/autotest/run_v1511_DOCAPPLY_y9_excluderoots.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_v1511_DOCLINT_missingdoc.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v1511_ENC_bom_invalid_byte.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_v1511_EXT_refs.ps1	release	default: fast (2.5 s)	2.5
