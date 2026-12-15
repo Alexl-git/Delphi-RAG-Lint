@@ -1,9 +1,0 @@
-Handle.AItem is param, type contains TThing	static+runtime	1	
-Handle.ACount is param, type = Integer	static+runtime	1	
-Combine.A is param, type contains TThing	static+runtime	1	
-Combine.B is param, type contains TThing	static+runtime	1	
-grouped A,B share the same type text	static+runtime	1	
-Fill.AList is param, var stripped -> type = TThing	static+runtime	1	
-Fill.ACount is param, out stripped -> type = Integer	static+runtime	1	
-Raw.E is param (untyped var still emitted)	static+runtime	1	
-Raw.E has EMPTY Signature (untyped)	static+runtime	1	

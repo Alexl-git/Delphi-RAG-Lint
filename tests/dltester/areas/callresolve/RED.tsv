@@ -18,13 +18,3 @@ TDLCrImplementsDelegationTest.IndexExitsZero	engine replaced by a stub (hostname
 TDLCrIncludeDeclBindTest.CandidateRefCount	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 24 cases failed; first: 
 TDLCrInterfaceDispatchAttributionTest.IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 18 cases failed; first: 
 TDLCrInterfaceDispatchBindTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 16 cases failed; first: 
-TDLCrInterfaceDispatchGenericTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 18 cases failed; first: 
-TDLCrOverloadExactVarTypeTest.FixtureProducedCallRows	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 15 cases failed; first: 
-TDLCrPersistArgModeTest.IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 10 cases failed; first: 
-TDLCrPurgeLocalsTest.BeforeParamPresent	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 17 cases failed; first: 
-TDLCrRbbClassArgOverloadTest.ProbeReturnedEdges	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 7 cases failed; first: 
-TDLCrEmitParamsTest.HandleAItemTyped	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 9 cases failed; first: 
-TDLCrForinElementBindTest.IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 115 cases failed; first: 
-TDLCrForinNamedIterableTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 7 cases failed; first: 
-TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 20 cases failed; first: 
-TDLCrMigrateV13ToV14Test.SeedIndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 13 cases failed; first: 

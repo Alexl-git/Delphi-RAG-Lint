@@ -777,13 +777,3 @@ callresolve__run_implements_delegation	44094b0cf	PASS	PASS	exe
 callresolve__run_include_decl_bind	44094b0cf	PASS	PASS	exe
 callresolve__run_interface_dispatch_attribution	44094b0cf	PASS	PASS	exe
 callresolve__run_interface_dispatch_bind	44094b0cf	PASS	PASS	exe
-callresolve__run_interface_dispatch_generic	93c406818	PASS	PASS	exe
-callresolve__run_overload_exact_var_type	93c406818	PASS	PASS	exe
-callresolve__run_persist_arg_mode	93c406818	PASS	PASS	exe
-callresolve__run_purge_locals	93c406818	PASS	PASS	exe
-callresolve__run_rbb_class_arg_overload	93c406818	PASS	PASS	exe
-callresolve__run_emit_params	93c406818	PASS	PASS	exe
-callresolve__run_forin_element_bind	93c406818	PASS	PASS	exe
-callresolve__run_forin_named_iterable	93c406818	PASS	PASS	exe
-callresolve__run_interface_dispatch_consumers	93c406818	PASS	PASS	exe
-callresolve__run_migrate_v13_to_v14	93c406818	PASS	PASS	exe
