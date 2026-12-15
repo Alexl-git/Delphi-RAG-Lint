@@ -1,0 +1,8 @@
+I1 the fixture indexes	runtime	1	
+J1 both plans parse as JSON	runtime	1	
+PC 21 F.X is an edit of TFoo.X	runtime	1	
+A1 17 L[i].X is an edit of TFoo.X	runtime	1	
+A1 17 L[i].X is not refused	runtime	1	
+N1 18 M[i].X is neither edit nor refusal of TFoo.X	runtime	1	
+N2 18 M[i].X is an edit of TBar.X, 17 is not	runtime	1	
+N3 19 V[i].X (Variant) stays refused receiver-untyped	runtime	1	

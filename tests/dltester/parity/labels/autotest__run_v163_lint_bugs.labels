@@ -1,0 +1,5 @@
+<*> has firing controls	static+runtime	3	
+fires <*>	static+runtime	5	
+<*> is silent elsewhere	static+runtime	3	
+lint verb reports the dead marker on the /// line	static+runtime	1	
+used marker on a /// line suppresses its finding	static+runtime	1	

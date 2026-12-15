@@ -1,0 +1,7 @@
+fixture indexed	static+runtime	1	
+site exits 0	static+runtime	1	
+P1 profile line reports the distinct symbols read	static+runtime	1	
+P2 positive control: the cache read at least one symbol and at most the 40 the fixture can hold	static+runtime	1	
+P2 control: TStore page lists callers and impact rows	static+runtime	1	
+P3 base engine site exits 0	static	1	SKIP-ARM not printed in the seed run
+P3 site tree byte-identical to the base engine tree	static	1	SKIP-ARM not printed in the seed run

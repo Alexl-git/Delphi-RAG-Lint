@@ -1,0 +1,6 @@
+H: hardcoded-string v163 fixtures (excl negatives + pos controls)	static+runtime	1	
+D SANITY: lint-all JSON parsed	static+runtime	1	
+D1: AfterScroll-bound qryafterScroll not method-pascalcase	static+runtime	1	
+D2: BeforePost-bound checkBeforePost not method-pascalcase	static+runtime	1	
+D3 CONTROL: afterward named by non-event property Afterward still fires	static+runtime	1	
+D4 CONTROL: unbound notBound still fires	static+runtime	1	
