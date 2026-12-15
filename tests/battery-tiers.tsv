@@ -1520,8 +1520,6 @@ tests/autotest/run_v156_GCS.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_v156_GCW.ps1	release	default: fast (14.6 s)	14.6
 tests/autotest/run_v156_GLYPH.ps1	release	default: fast (16.0 s)	16.0
 tests/autotest/run_v156_HB4.ps1	release	default: fast (10.3 s)	10.3
-tests/autotest/run_v156_HB5.ps1	weekly	rule slow: 21.2 s >= 20 s	21.2
-tests/autotest/run_v156_HB6.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_v156_IDXU.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_v156_LEAKFP.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_v156_LIN1.ps1	release	default: fast (4.1 s)	4.1

@@ -33,3 +33,5 @@ autotest__run_control_channel_guard	5e81d68c6	PASS	PASS	exe
 autotest__run_cyclefix_metaclass_initorder	5e81d68c6	PASS	PASS	exe
 autotest__run_convert_book_split	5e81d68c6	PASS	PASS	exe
 autotest__run_index_file_failure_exit	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_HB5	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_HB6	5e81d68c6	PASS	PASS	exe
