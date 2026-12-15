@@ -969,16 +969,9 @@ tests/autotest/run_register_project_guard.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_rename_delegation.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_rename_dotted_specifier.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_rename_element_type.ps1	weekly	rule slow: 37.8 s >= 20 s	37.8
-tests/autotest/run_rename_encoding.ps1	release	default: fast (15.8 s)	15.8
 tests/autotest/run_rename_field_dirword.ps1	weekly	rule slow: 588.9 s >= 20 s	588.9
 tests/autotest/run_rename_form_component.ps1	release	default: fast (11.1 s)	11.1
-tests/autotest/run_rename_implheader.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_rename_inactive_local.ps1	release	default: fast (10.2 s)	10.2
-tests/autotest/run_rename_inc_refuse.ps1	weekly	rule slow: 29.0 s >= 20 s	29.0
-tests/autotest/run_rename_local_scope.ps1	weekly	rule slow: 32.6 s >= 20 s	32.6
-tests/autotest/run_rename_missing_db_exit.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_rename_multiproject_gate.ps1	weekly	rule slow: 45.2 s >= 20 s	45.2
-tests/autotest/run_rename_nested_local.ps1	release	default: fast (7.4 s)	7.4
 tests/autotest/run_rename_other_paths.ps1	weekly	rule slow: 36.5 s >= 20 s	36.5
 tests/autotest/run_rename_owners_harness.ps1	weekly	rule realdb: needs a real project or library DB	626.6
 tests/autotest/run_rename_precise.ps1	weekly	rule slow: 111.9 s >= 20 s	111.9
@@ -986,8 +979,6 @@ tests/autotest/run_rename_qname_local_hints.ps1	weekly	rule slow: 295.5 s >= 20 
 tests/autotest/run_rename_ranges_dfm.ps1	weekly	rule slow: 467.9 s >= 20 s	467.9
 tests/autotest/run_rename_recpath.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_rename_residue.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
-tests/autotest/run_rename_same_name_handlers.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
-tests/autotest/run_rename_unresolved_by_name.ps1	release	default: fast (11.5 s)	11.5
 tests/autotest/run_rename_write_explicit_library.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_reparse_acceptance_selftest.ps1	weekly	rule slow: 58.6 s >= 20 s	58.6
 tests/autotest/run_reparse_libraries_guard.ps1	weekly	rule slow: 105.9 s >= 20 s	105.9
@@ -995,7 +986,6 @@ tests/autotest/run_repo_cli_alter.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_repo_cli_backup.ps1	weekly	rule slow: 23.3 s >= 20 s	23.3
 tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_repo_cli_roundtrip.ps1	release	default: fast (6.8 s)	6.8
-tests/autotest/run_repo_cli_schema.ps1	weekly	rule slow: 25.4 s >= 20 s	25.4
 tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_repo_ownroots_tracked.ps1	release	default: fast (12.3 s)	12.3
 tests/autotest/run_report_encoding.ps1	release	default: fast (6.9 s)	6.9

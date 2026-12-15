@@ -1,0 +1,127 @@
+autotest__run_rename_encoding	<*> index exits 0	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	<*> --json exits 0	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	<*> --json has 3 edits	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	<*> range {0}:{1} is the name	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	<*> --apply exits 0	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	<*> --apply bytes are exact	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	U	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	U2 non-ASCII new name	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	A	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	B	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_encoding	C	TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck	exe	check-for-check
+autotest__run_rename_implheader	index exits 0	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	db built	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	rename exits 0	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	interface declaration renamed to DoItNow	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	implementation header renamed to TThing.DoItNow (the bug)	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	call site renamed to t.DoItNow	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	no stale TThing.DoIt impl header remains	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	no stale t.DoIt call site remains	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_implheader	no stale interface "procedure DoIt;" decl remains	TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck	exe	check-for-check
+autotest__run_rename_inactive_local	local via <*>: 5 edits incl. the inactive branch, no refusal	TDLT4cs5RenameInactiveLocalTest.T1InactiveLocalCheck	exe	check-for-check
+autotest__run_rename_inactive_local	control: a unit-level variable stays refused [no-ref-occurrence]	TDLT4cs5RenameInactiveLocalTest.T1InactiveLocalCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	<*> index exits 0	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	A <*> exits 2	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	A <*> names body.inc	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	A <*> says include	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	A sources unchanged	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	B legacy --apply exits 0	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	B declaration rewritten	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	C index exits 0	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	C rename of unit IncA exits 2	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	C names shared\IncB.Uses.inc	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	C sources unchanged	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_local_scope	l1 --kind symbol: 4 edits, 0 undecided	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l2 --qname --dry-run: exit 0, 4 edits	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l2 --qname --dry-run: no refusal notes	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l3 --kind param: 4 edits, 0 undecided	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l3b --qname applies, exit 0	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l3b the routine renamed	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l3b the other unit untouched	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l3b TA.Capt's own R untouched	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l4 the routine already uses the new name: [capture-local]	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l4 apply refuses, exit 2, bytes same	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l8 an include inside the routine: [no-ref-occurrence]	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l9 a unit-level symbol still answers for the other unit: [bare-unbound]	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l5 the implementation header is an edit	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l5 declaration + header + 2 body sites, 0 undecided	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l6 TB.Go's header is not an edit	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	l7 a field of the class named the new name, unused in the routine: 0 undecided	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s1 the method's own declaration is an edit	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s1 own header and body are edits	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s1 the sibling overload is not touched	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s1 another class's method is not touched	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s2 a free routine: its own forward header, not the overload's	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s3 a default value only in the declaration still matches	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s4 an implementation header with no list still finds the declaration	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	s5 grouped and ungrouped lists match	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	b1 <*> plan by character column: 4 edits, 0 undecided	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	b1 <*> the column is the character's	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	b2 <*> the byte column finds it too (a lint finding's)	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	b3 <*> applies, exit 0	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	b3 <*> every site rewritten	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_local_scope	b3 <*> encoding kept	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
+autotest__run_rename_missing_db_exit	T1 legacy --qname path: a missing DB exits 2 (got <*>)	TDLT4cs5RenameMissingDbExitTest.T1MissingDbCheck	exe	check-for-check
+autotest__run_rename_missing_db_exit	T1b and says Database not found	TDLT4cs5RenameMissingDbExitTest.T1MissingDbCheck	exe	check-for-check
+autotest__run_rename_missing_db_exit	V the missing DB was not created	TDLT4cs5RenameMissingDbExitTest.T1MissingDbCheck	exe	check-for-check
+autotest__run_rename_missing_db_exit	C1 CONTROL --kind symbol path: a missing DB exits 2 (got <*>)	TDLT4cs5RenameMissingDbExitTest.T1MissingDbCheck	exe	check-for-check
+autotest__run_rename_nested_local	<*> n0 plan parsed	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_nested_local	<*> n1 no edit in a nested routine's own var R	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_nested_local	<*> n2 no edit in a nested routine's own const R	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_nested_local	<*> p1 POSITIVE CONTROL: every outer R use incl. nested UsesOuter edited (5 edits)	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_nested_local	<*> p2 header-arg shadowing holds (OwnArg R:= 9 untouched)	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_nested_local	a1 outer renamed	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_nested_local	a2 nested own R kept	TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	<*> index exits 0	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	json exits 0	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	json edit set is exact	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	json has no Unit2 edit	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	json has no Unit4 edit	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	dry run exits 0	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	dry run names Unit1.dfm	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	dry run names Unit3.dfm	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	dry run does not name Unit2	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	dry run does not name Unit4	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	dry run writes nothing	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	apply exits 0	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	<*> byte-identical	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	Unit1.pas decl renamed	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	Unit1.pas impl renamed	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	Unit1.dfm binding rewritten	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	Unit3.dfm binding rewritten	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	Unit3.pas byte-identical	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	U apply exits 0	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	U Unit1.pas keeps its UTF-8 BOM	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	U Unit1.pas non-ASCII comment intact	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	U Unit1.pas renamed	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	U Unit1.dfm binding rewritten	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_same_name_handlers	U Unit1.dfm still LF-only	TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	precondition: Unit3.pas:16 A.Process is bound	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	precondition: Unit3.pas:17 ExtThing.Process is unbound	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	J json exits 0	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	J edit set is exact (no Unit3.pas:17, no Unit2)	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	J note names the candidate (E5, wired in CLI)	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	A apply refuses (lane 144: exit 2, a candidate is not proved), naming it	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	A nothing written: the bound call too	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	A Unit3 unbound candidate kept	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	A Unit2.pas byte-identical	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	P edit set leaves the unbound ref out: no other bearer is no proof (lane 144)	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_rename_unresolved_by_name	P still noted as refused	TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C1 seed-fb --ddl without --apply is a dry run (exit 0, change lines, no byte written)	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C1b --dry-run wins over --apply (exit 0, no byte written)	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C2 seed-fb --ddl --apply writes the fields	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C3 seed-fb on a filled repository -> exit 1, nothing written	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C4 refresh dry run: the vanished column is a delete, (unchecked), counted in the header	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C5a refresh --apply keeps the vanished row	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C5b refresh --select <file> naming the delete removes the row	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C6 --select with an unknown id -> exit 2 (v2 design: usage error), nothing written	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C6b --json: stdout is exactly one JSON document, the dry-run notice goes to stderr	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C6c --json with --apply: stdout is one JSON document, the applied lines go to stderr	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C7 no source / two sources -> exit 1	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C8 a failed connect exits 1 and never echoes the Password	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C8b an error text holding the password is masked in any case	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C8c positive control: the same text shows when it is not the password	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C8d <*> refuses <*> (exit 1, names the key, no password, file survives)	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C8e fb-snapshot refuses DropDatabase (non-zero exit, names the key, no password, file survives)	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C9a resolve-dbs --project --json carries the manifest repository	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_repo_cli_schema	C9b resolve-dbs --project without a repository says `repo: none`	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check

@@ -1,0 +1,18 @@
+C1 seed-fb --ddl without --apply is a dry run (exit 0, change lines, no byte written)	static+runtime	1	
+C1b --dry-run wins over --apply (exit 0, no byte written)	static+runtime	1	
+C2 seed-fb --ddl --apply writes the fields	static+runtime	1	
+C3 seed-fb on a filled repository -> exit 1, nothing written	static+runtime	1	
+C4 refresh dry run: the vanished column is a delete, (unchecked), counted in the header	static+runtime	1	
+C5a refresh --apply keeps the vanished row	static+runtime	1	
+C5b refresh --select <file> naming the delete removes the row	static+runtime	1	
+C6 --select with an unknown id -> exit 2 (v2 design: usage error), nothing written	static+runtime	1	
+C6b --json: stdout is exactly one JSON document, the dry-run notice goes to stderr	static+runtime	1	
+C6c --json with --apply: stdout is one JSON document, the applied lines go to stderr	static+runtime	1	
+C7 no source / two sources -> exit 1	static+runtime	1	
+C8 a failed connect exits 1 and never echoes the Password	static+runtime	1	
+C8b an error text holding the password is masked in any case	static+runtime	1	
+C8c positive control: the same text shows when it is not the password	static+runtime	1	
+C8d <*> refuses <*> (exit 1, names the key, no password, file survives)	static+runtime	15	
+C8e fb-snapshot refuses DropDatabase (non-zero exit, names the key, no password, file survives)	static+runtime	1	
+C9a resolve-dbs --project --json carries the manifest repository	static+runtime	1	
+C9b resolve-dbs --project without a repository says `repo: none`	static+runtime	1	

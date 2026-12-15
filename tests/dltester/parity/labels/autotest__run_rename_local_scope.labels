@@ -1,0 +1,30 @@
+l1 --kind symbol: 4 edits, 0 undecided	static+runtime	1	
+l2 --qname --dry-run: exit 0, 4 edits	static+runtime	1	
+l2 --qname --dry-run: no refusal notes	static+runtime	1	
+l3 --kind param: 4 edits, 0 undecided	static+runtime	1	
+l3b --qname applies, exit 0	static+runtime	1	
+l3b the routine renamed	static+runtime	1	
+l3b the other unit untouched	static+runtime	1	
+l3b TA.Capt's own R untouched	static+runtime	1	
+l4 the routine already uses the new name: [capture-local]	static+runtime	1	
+l4 apply refuses, exit 2, bytes same	static+runtime	1	
+l8 an include inside the routine: [no-ref-occurrence]	static+runtime	1	
+l9 a unit-level symbol still answers for the other unit: [bare-unbound]	static+runtime	1	
+l5 the implementation header is an edit	static+runtime	1	
+l5 declaration + header + 2 body sites, 0 undecided	static+runtime	1	
+l6 TB.Go's header is not an edit	static+runtime	1	
+l7 a field of the class named the new name, unused in the routine: 0 undecided	static+runtime	1	
+s1 the method's own declaration is an edit	static+runtime	1	
+s1 own header and body are edits	static+runtime	1	
+s1 the sibling overload is not touched	static+runtime	1	
+s1 another class's method is not touched	static+runtime	1	
+s2 a free routine: its own forward header, not the overload's	static+runtime	1	
+s3 a default value only in the declaration still matches	static+runtime	1	
+s4 an implementation header with no list still finds the declaration	static+runtime	1	
+s5 grouped and ungrouped lists match	static+runtime	1	
+b1 <*> plan by character column: 4 edits, 0 undecided	static+runtime	2	
+b1 <*> the column is the character's	static+runtime	2	
+b2 <*> the byte column finds it too (a lint finding's)	static+runtime	2	
+b3 <*> applies, exit 0	static+runtime	2	
+b3 <*> every site rewritten	static+runtime	2	
+b3 <*> encoding kept	static+runtime	2	

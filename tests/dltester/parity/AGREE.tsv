@@ -260,3 +260,13 @@ autotest__run_redcast_library_identity	2b994b52c	PASS	PASS	exe
 autotest__run_regen_verify_exit_codes	2b994b52c	PASS	PASS	exe
 autotest__run_release_ships_wiki_guide_guard	2b994b52c	PASS	PASS	exe
 autotest__run_rename_dfm_skipped	2b994b52c	PASS	PASS	exe
+autotest__run_rename_encoding	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_implheader	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_inactive_local	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_inc_refuse	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_local_scope	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_missing_db_exit	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_nested_local	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_same_name_handlers	dd45cdb1a	PASS	PASS	exe
+autotest__run_rename_unresolved_by_name	dd45cdb1a	PASS	PASS	exe
+autotest__run_repo_cli_schema	dd45cdb1a	PASS	PASS	exe

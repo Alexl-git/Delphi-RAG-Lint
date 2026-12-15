@@ -1,0 +1,11 @@
+precondition: Unit3.pas:16 A.Process is bound	static+runtime	1	
+precondition: Unit3.pas:17 ExtThing.Process is unbound	static+runtime	1	
+J json exits 0	static+runtime	1	
+J edit set is exact (no Unit3.pas:17, no Unit2)	static+runtime	1	
+J note names the candidate (E5, wired in CLI)	static+runtime	1	
+A apply refuses (lane 144: exit 2, a candidate is not proved), naming it	static+runtime	1	
+A nothing written: the bound call too	static+runtime	1	
+A Unit3 unbound candidate kept	static+runtime	1	
+A Unit2.pas byte-identical	static+runtime	1	
+P edit set leaves the unbound ref out: no other bearer is no proof (lane 144)	static+runtime	1	
+P still noted as refused	static+runtime	1	

@@ -1,0 +1,11 @@
+<*> index exits 0	static+runtime	2	
+A <*> exits 2	static+runtime	4	
+A <*> names body.inc	static+runtime	4	
+A <*> says include	static+runtime	4	
+A sources unchanged	static+runtime	1	
+B legacy --apply exits 0	static+runtime	1	
+B declaration rewritten	static+runtime	1	
+C index exits 0	static+runtime	1	
+C rename of unit IncA exits 2	static+runtime	1	
+C names shared\IncB.Uses.inc	static+runtime	1	
+C sources unchanged	static+runtime	1	
