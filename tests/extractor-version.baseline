@@ -1371,4 +1371,6 @@
 # superseded (hash-only): 1.69.0-alpha|34456b871e446ffc33647cc0334dac60f39be0767909870f9c3c20fd11b8d8fb
 # 2026-12-14 v169 INT-ROLL5: hash-only re-pin under the same unreleased 1.69.0 bump -- merged E-RENAME-RESIDUE (generic type-argument substitution, wrapped params, result-type overloads), L-OPAQUE-REST (parenless initialisers, nested-routine calls, parenless getter flow), PP-INC (preprocessor include handling), INHERIT-FIX (unbound bare inherited is no self-caller).
 # superseded (hash-only): 1.69.0-alpha|99ca0348449366cb1c470f61f69342b6e2a57cf47c840b7e523957afd12f2350
-1.69.0-alpha|24d40dd9c0ed14e056fdfe5517403beeedc64829f1bf43f77b46b709ca632227
+# 2026-12-15 v169 INT-ROLL5 (ext): hash-only re-pin under the same unreleased 1.69.0 bump -- merged PERF-DATAFLOW3 7e556d9e4 (data_flows independent of the solver visit order: rows sorted by source position under a deterministic cap, monotone PARAMCHAIN-LOCAL MUST-set gate). Resolver surface unchanged.
+# superseded (hash-only): 1.69.0-alpha|24d40dd9c0ed14e056fdfe5517403beeedc64829f1bf43f77b46b709ca632227
+1.69.0-alpha|98ff50f6d0776d774e9d36062f24c4eb4292d28c0f2b429a72255ff0b67fcf3f
