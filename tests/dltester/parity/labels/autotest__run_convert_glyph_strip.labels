@@ -1,0 +1,56 @@
+V1 the three fixture indexes were built	static+runtime	1	
+O1 without the switch a G-link book is still REFUSED (exit 1, not yet realised)	static+runtime	1	
+I1 info --json advertises glyph_stitch (1.56 GLYPH promotion; the switch stays OFF by default per run)	static+runtime	1	
+A0 dry run exits 0 with a parsed apply/1	static+runtime	1	
+A1 N=4: glyph-stitched, identity, no dropped slot, rule line 3	static+runtime	1	
+A2 N=5: glyph-stitched, slots 1-4, dropped_slots [5], named to the rule line	static+runtime	1	
+A3 N=2: glyph-no-alternative with source_n	static+runtime	1	
+A4 N=3 on a 64 wide bitmap: glyph-not-a-strip	static+runtime	1	
+A5 a PNG payload: glyph-format-unsupported	static+runtime	1	
+A6 count property ABSENT = the declared default 1: no N=1 alternative here, so glyph-no-alternative with source_n 1	static+runtime	1	
+A7 an EMPTY source glyph is not an error: no outcome at all	static+runtime	1	
+A8 a count link produces no outcome of its own (one per instance with a glyph)	static+runtime	1	
+A9 invariant 1 holds: items[] = the sum of the six arrays	static+runtime	1	
+A10 converted[] still counts INSTANCES (13), not outcomes	static+runtime	1	
+A11 three TODO kinds are items with field todos	static+runtime	1	
+A12 the source count property is not reported dropped: G[count] replaced it	static+runtime	1	
+A13 Picture.Data is not reported dropped or mismatched	static+runtime	1	
+W0 --apply exits 0 and wrote the target type	static+runtime	1	
+W1 the converted .dfm parses (DfmLoadCheck)	static+runtime	1	
+W2 <*>: stitched pixels equal the source columns (N=<*>, slots <*>, <*>)bpp)	static	1	SKIP-ARM not printed in the seed run
+W3 POSITIVE CONTROL the pixel compare FAILS on the wrong slot order	static+runtime	1	
+W4 <*>: a TODO outcome writes neither the image nor the count	static+runtime	4	
+W5 btnNone: no source glyph, no target leaf	static+runtime	1	
+C1 <*>: G[count] = <*>, the chosen alternative's slots	static+runtime	4	
+C2 <*>: the count leaf is AFTER the image leaf	static+runtime	4	
+T1 one TODO line per TODO outcome, in the unit	static+runtime	1	
+T2 the TODOs sit at the TOP of the implementation section	static+runtime	1	
+T3 each TODO names instance, source path and rule line	static+runtime	1	
+T4 text mode prints a prominent GLYPH TODO line per TODO outcome	static+runtime	1	
+T5 text mode prints the ruled glyph-stitched sentence	static+runtime	1	
+P1 a book with no G-link has no glyph outcome and no glyph TODO	static+runtime	1	
+P2 glyphs[] is present and empty with the switch off too (additive)	static+runtime	1	
+K1 no --castlib: nothing is stitched, every glyph is a TODO naming the cast library	static+runtime	1	
+V2 a descendant of a table class validates under the switch	static+runtime	1	
+V3 a class outside the table is a validate ERROR under the switch, naming the class	static+runtime	1	
+V4 POSITIVE CONTROL without the switch the same book is not refused for its reader	static+runtime	1	
+V5 parse-only stays silent: nothing to resolve	static+runtime	1	
+S1 a plain-path G-link does NOT rename its .pas access site	static+runtime	1	
+S2 the site is reported, never silent	static+runtime	1	
+S3 a no-cast G-link across different leaf types writes nothing (no identity to keep the framing by)	static+runtime	1	
+D0 the decode checker builds (RAD Studio + DevExpress dcus)	static+runtime	1	
+D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL	static+runtime	1	
+D2 TdxSmartGlyph reads <*>	static+runtime	4	
+D3 no glyph on the converted form fails to decode	static+runtime	1	
+R1 all <*> real VARINSP buttons stitch (want 20)	static+runtime	1	
+R2 every real payload: slot 2 then slot 1 equal the source columns, pixel by pixel	static+runtime	1	
+R3 all 20 real results DECODE in TdxSmartGlyph: half the source width, same height, two glyphs	static+runtime	1	
+R4 no real glyph fails to decode	static+runtime	1	
+W2 btn4: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 24bpp)	runtime	1	
+W2 btn5: stitched pixels equal the source columns (N=5, slots 1,2,3,4, 24bpp)	runtime	1	
+W2 btn3: stitched pixels equal the source columns (N=3, slots 3,1, 24bpp)	runtime	1	
+W2 btnP8: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 8bpp)	runtime	1	
+W2 btnP4: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 4bpp)	runtime	1	
+W2 btnP1: stitched pixels equal the source columns (N=5, slots 1,2,3,4, 1bpp)	runtime	1	
+W2 btn16: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 16bpp)	runtime	1	
+W2 btn32: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 32bpp)	runtime	1	
