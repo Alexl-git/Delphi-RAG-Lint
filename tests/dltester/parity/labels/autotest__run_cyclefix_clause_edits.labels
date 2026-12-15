@@ -1,0 +1,27 @@
+<*> indexed	static+runtime	2	
+<*> plan exit 0	static+runtime	19	
+control: the 2-unit cycle exists before the plan	static+runtime	2	
+verdict mechanical	static+runtime	1	
+no refusal kinds	static+runtime	1	
+no manual uses-clause step	static+runtime	1	
+CfAlpha has an edit block	static+runtime	1	
+CfAlpha: Replace line 17 (the trailing-comment line)	static+runtime	1	
+New text keeps `// why`	static+runtime	1	
+New text names CfBeta.Untangle	static+runtime	1	
+New text drops the CfBeta entry	static+runtime	1	
+the comment line 16 is in no edit	static+runtime	1	
+follow-cycle-plan applies every step (exit 0)	static+runtime	1	
+applied CfAlpha keeps the comment line	static+runtime	1	
+applied CfAlpha keeps the trailing comment	static+runtime	1	
+after the plan: no cycle	static+runtime	1	
+prints refused: directive naming CfAlpha line 16	static+runtime	1	
+verdict refused	static+runtime	1	
+refusal kind directive	static+runtime	1	
+CfAlpha gets no Replace/Delete edit (the directive is never rewritten)	static+runtime	1	
+variants: the commentclause clause block is where the cases expect it	static+runtime	1	
+<*>: control -- the cycle exists before the plan	static+runtime	17	
+<*>: verdict mechanical, no refusal	static+runtime	17	
+<*>: follower applies every step (exit 0)	static+runtime	17	
+<*>: applied clause is exactly the expected text	static+runtime	17	
+<*>: the comment line survives right after the clause	static+runtime	1	
+<*>: after the plan, no cycle	static+runtime	17	

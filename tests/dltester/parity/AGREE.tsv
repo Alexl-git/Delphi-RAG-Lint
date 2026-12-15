@@ -437,3 +437,5 @@ autotest__run_lsp_library_fallback_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_library_flow_timeout_guard	94c98295b	PASS	PASS	exe
 autotest__run_lintall_no_library_warning	bb65388d2	PASS	PASS	exe
 autotest__run_lintall_nolibrary_warning	23b626997	PASS	PASS	exe
+autotest__run_cyclefix_r1	34e47d23c	PASS	PASS	exe
+autotest__run_cyclefix_clause_edits	34e47d23c	PASS	PASS	exe

@@ -1,0 +1,52 @@
+a0 demo indexed	static+runtime	1	
+a1 cycles --plan exit 0	static+runtime	1	
+a2 Step 4 of cycle 3 equals the oracle (blank / comment lines ignored)	static+runtime	1	
+a2c positive control: a one-line oracle change is detected	static+runtime	1	
+a3 the plan of cycle 3 is mechanical, no refusal (plan dump)	static+runtime	1	
+a4 the follower applies cycle 3 (exit 0)	static+runtime	1	
+a5 the pointer type mirrors the signature verbatim (J3)	static+runtime	1	
+a6 DemoBlueprint.ViewModel assigns it in a new initialization section	static+runtime	1	
+a7 DemoBlueprint no longer names DemoBlueprint.ViewModel	static+runtime	1	
+a8 re-indexed	static+runtime	1	
+a9 `cycles` prints 2 groups, [4] and [2], as the plan predicts	static+runtime	1	
+b0 indexed	static+runtime	1	
+b1 the routine edge is refused: init-order	static+runtime	1	
+b2 the plan is refused with init-order (plan dump) and prints no Step 4	static+runtime	1	
+b3 control copy indexed	static+runtime	1	
+b4 positive control: without `Show` in the initialization the same edge IS cut by R1	static+runtime	1	
+c0 indexed	static+runtime	1	
+c1 refused: signature-in-cycle, naming TDemoBlueprintViewModel	static+runtime	1	
+c2 the plan is refused with signature-in-cycle (plan dump)	static+runtime	1	
+d0 indexed	static+runtime	1	
+d1 Step 3: R1Title.Untangle already exists, no new unit	static+runtime	1	
+d2 the insert goes after line 10 (its last interface declaration), inside its type block	static+runtime	1	
+d3 the leaf gains System.SysUtils in a new interface uses clause	static+runtime	1	
+d4 the follower applies it (exit 0)	static+runtime	1	
+d5 no R1Title.Untangle2.pas was created	static+runtime	1	
+d6 re-indexed	static+runtime	1	
+d7 no cycle remains, as predicted	static+runtime	1	
+e0 control copy indexed	static+runtime	1	
+e1 W6 C2: a DIFFERENT TR1TitleOfPtr is not refused -- the lowest free suffix names the pointer (TR1TitleOfPtr2); identical text is reused (run_cyclefix_w6_rest.ps1 c2)	static+runtime	1	
+f0 indexed	static+runtime	1	
+f1 Step 3 creates R1Title.Untangle with the pointer type and System.SysUtils	static+runtime	1	
+f2 the .dproj registers it	static+runtime	1	
+f3 the follower applies it (exit 0) and the unit exists	static+runtime	1	
+f4 re-indexed	static+runtime	1	
+f5 no cycle remains	static+runtime	1	
+g0 indexed	static+runtime	1	
+g1 TR1TitleOfPtr carries `stdcall;`	static+runtime	1	
+h1 a directive that does not change the type (`overload` on a single routine) is skipped, not refused	static+runtime	1	
+i1 `varargs` on the declaration: refused: unsupported-directive	static+runtime	1	
+j1 W6 C7: the unit-qualified call of the inverted routine is redirected to the pointer, not refused (run_cyclefix_w6_rest.ps1 c7a holds the controls)	static+runtime	1	
+k1 refused: overloaded-routine (the index binds an overload by name)	static+runtime	1	
+l0 indexed	static+runtime	1	
+l1 C3: the inherited R1Note is a class member, not a use of R1Title -- the edge is cut (run_cyclefix_c3_false_positives.ps1 holds the control)	static+runtime	1	
+n1 (C7) `export; stdcall;`: mechanical, export is neutral and stdcall is still carried into the pointer type	static+runtime	1	
+n2 control: an unknown directive `bogusdir; stdcall;` still refuses unsupported-directive naming it	static+runtime	1	
+n3 (C7) <*>; is neutral: mechanical	static+runtime	3	
+o1 refused: qualified-ref naming R1TitleCount (that use needs the uses entry the cut removes)	static+runtime	1	
+p1 `TR1Local.R1TitleOf` is no unit-qualified call: still cut by R1, no refusal	static+runtime	1	
+q1 A2: mechanical -- R1Title is registered in the .dpr uses and the .dproj (was refused: unit-leaves-program)	static+runtime	1	
+q2 positive control: listed in the .dpr (no DCCReference) -- cut by R1 with NO program edit	static+runtime	1	
+q3 a DCCReference alone does not link it: the .dpr line is added, no second DCCReference	static+runtime	1	
+q4 package .dpk copy: neither the unit-leaves-program refusal nor a program edit	static+runtime	1	
