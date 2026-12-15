@@ -739,3 +739,5 @@ autodoc__run_doc_legacy_pure_untouched	cfd8987f9	PASS	PASS	exe
 autodoc__run_doc_multiline	cfd8987f9	PASS	PASS	exe
 autodoc__run_doc_no_fabricated_callers	cfd8987f9	PASS	PASS	exe
 autodoc__run_doc_p2_dfm	cfd8987f9	PASS	PASS	exe
+autotest__run_v165_X16_comment_edit_guard	0939a4fd8	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_filtered_rule	ddace8700	PASS	PASS	exe

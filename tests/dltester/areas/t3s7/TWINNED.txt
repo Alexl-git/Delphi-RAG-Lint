@@ -1,5 +1,5 @@
 DTEST3 slice 7 (1.67) -- DLTester twins, area t3s7, 362 tests (362/362 GREEN on the lane engine 1.66.0-alpha after a -Rebuild)
-run_fieldrepo_lookup_filtered_rule.ps1 -> DLT.T3s7.FieldrepoLookupFilteredRule   (12 tests, 1:1)   runner 12/0   AGREE
+run_fieldrepo_lookup_filtered_rule.ps1 -> DLT.T3s7.FieldrepoLookupFilteredRule   (12 tests, 1:1)   runner 12/0   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 12)
 run_doc_p3_idempotency_sweep.ps1 -> DLT.T3s7.DocP3IdempotencySweep   (54 tests, 1:1)   runner 54/0   AGREE
 run_shared_unit_staleness.ps1 -> DLT.T3s7.SharedUnitStaleness   (35 tests, 1:1)   runner 35/0   AGREE
 run_v152_XCONST_fix.ps1 -> DLT.T3s7.V152XconstFix   PARTIAL (33 of 36 checks; a13 / b5 / e4 build with dcc and stay in the runner)   runner 36/0 (3 build checks vacuous: run with -Rsvars C:\nonexistent\rsvars.bat, its no-compiler arm)   AGREE on the 33
