@@ -117,3 +117,13 @@ autotest__run_sql_json_cap_reported	d4f76db15	PASS	PASS	exe
 autotest__run_sql_quoted_identifiers	d4f76db15	PASS	PASS	exe
 autotest__run_sql_column_position	d4f76db15	PASS	PASS	exe
 autotest__run_required_text_prefilter	d4f76db15	PASS	PASS	exe
+autotest__run_uses_movable_to_implementation	bf744ef34	PASS	PASS	exe
+autotest__run_uses_recover_write_guard	bf744ef34	PASS	PASS	exe
+autotest__run_uses_report_name_no_match	bf744ef34	PASS	PASS	exe
+autotest__run_v151_RMU_unknown_rule_id	bf744ef34	PASS	PASS	exe
+autotest__run_v151_RTL-COLL_random-without-randomize	bf744ef34	PASS	PASS	exe
+autotest__run_v1511_CLI_b03_deadcode_used_unit	bf744ef34	PASS	PASS	exe
+autotest__run_v1511_CLI_d01_d02_info_index	bf744ef34	PASS	PASS	exe
+autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	bf744ef34	PASS	PASS	exe
+autotest__run_v1511_CLI_r10_fix_hint	bf744ef34	PASS	PASS	exe
+autotest__run_v1511_CLI_r9_rules_filter	bf744ef34	PASS	PASS	exe

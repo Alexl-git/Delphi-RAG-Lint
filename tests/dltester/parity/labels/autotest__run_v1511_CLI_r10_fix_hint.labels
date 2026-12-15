@@ -1,0 +1,5 @@
+lint --fix: stderr names lint-all --fix	static+runtime	1	
+lint --fix: stderr names review-marker-unused	static+runtime	1	
+lint --fix: stderr names a lint-all-only rule (duplicate-code)	static+runtime	1	
+control: lint without --fix has no lint-all --fix note	static+runtime	1	
+lint --fix --json: stdout is still JSON	static+runtime	1	

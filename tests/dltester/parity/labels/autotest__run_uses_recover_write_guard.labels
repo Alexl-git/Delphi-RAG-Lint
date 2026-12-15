@@ -1,0 +1,35 @@
+setup: project fixture indexed	static+runtime	1	
+setup: control project fixture indexed	static+runtime	1	
+setup: library fixture indexed	static+runtime	1	
+setup: read report recovers FixLibA + FixLibB	static+runtime	1	
+1 read run exits 0	static+runtime	1	
+1 read run: DB bytes unchanged	static+runtime	1	
+1 read run: 0 header rows	static+runtime	1	
+1 read run: no "applied" member	static+runtime	1	
+2 apply exits 0	static+runtime	1	
+2 json reports applied files=2	static+runtime	1	
+2 two header file rows (FixLibA.hpp, FixLibB.hpp)	static+runtime	1	
+2 FixLibA.hpp -> FixLibB, FixRtl (no System/SysInit)	static+runtime	1	
+2 header rows are section interface	static+runtime	1	
+2 header rows carry origin_path = the header	static+runtime	1	
+2 Probe.dpr uses FixLibA -> FixLibA.hpp (target_file_id bound)	static+runtime	1	
+2 FixLibA.hpp uses FixLibB -> FixLibB.hpp	static+runtime	1	
+2 FixRtl (library) stays unbound in the project DB	static+runtime	1	
+2 NoHdrLib (no header) stays unbound	static+runtime	1	
+3 second apply exits 0	static+runtime	1	
+3 rows identical after a second apply	static+runtime	1	
+3 read report after apply = before apply	static+runtime	1	
+4 without --library-db FixRtl.hpp is stored too	static+runtime	1	
+4 with --library-db again FixRtl.hpp is removed	static+runtime	1	
+4 rows back to the step-2 state	static+runtime	1	
+5 re-index exits 0	static+runtime	1	
+5 Probe.dpr uses FixLibA still -> FixLibA.hpp	static+runtime	1	
+5 header rows survive the re-index	static+runtime	1	
+6 alias fixture indexed	static+runtime	1	
+6 control: without --project OldName is under no_header	static+runtime	1	
+6 --project exits 0	static+runtime	1	
+6 with --project OldName is no longer under no_header	static+runtime	1	
+6 aliases lists OldName -> FixRtl (library)	static+runtime	1	
+6 Delphi-targets default alias WinProcs -> Winapi.Windows	static+runtime	1	
+6 control: without --project WinProcs is under no_header	static+runtime	1	
+6 missing --project file exits 2	static+runtime	1	

@@ -1,0 +1,5 @@
+sanity: the project DB has external targets after a run with --library-db	static+runtime	1	
+control: --resolve-only WITH --library-db keeps the external targets	static+runtime	1	
+control: --resolve-only WITH --library-db prints no warning	static+runtime	1	
+case: the run without a library KEEPS the stored targets (1.52 EXTR; 1.51.1 cleared them)	static+runtime	1	
+case: stderr warns "no library store attached ... pass --library-db"	static+runtime	1	

@@ -1,0 +1,6 @@
+library: uT2LibUnit (in T2Lib uses) is not a dead-code candidate	static+runtime	1	
+library: positive control -- the orphan unit IS listed	static+runtime	1	
+library: the library root T2Lib is not listed	static+runtime	1	
+program: uT2LibUnit (in P2 uses) is not a dead-code candidate	static+runtime	1	
+program: T2Twice (never called) is still listed	static+runtime	1	
+--kind unit: only the orphan unit	static+runtime	1	

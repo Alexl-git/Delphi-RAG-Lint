@@ -1,0 +1,10 @@
+lint --json parses	static	1	SKIP-ARM not printed in the seed run
+lint returned findings (non-empty answer)	static+runtime	1	
+A: dl:ok typo reported (line <*>)	static+runtime	1	
+A: suggests empty-except	static+runtime	1	
+B: drag-lint:ignore typo reported (line <*>)	static+runtime	1	
+B: suggests empty-except	static+runtime	1	
+C: far-off id reported (line <*>)	static+runtime	1	
+C: no guess offered	static+runtime	1	
+D: known id + reason not reported (line <*>)	static+runtime	1	
+P: positive control -- rule disabled, A and B gone	static+runtime	1	

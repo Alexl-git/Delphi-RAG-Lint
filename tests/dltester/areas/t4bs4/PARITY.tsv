@@ -1,0 +1,110 @@
+autotest__run_uses_movable_to_implementation	index exits 0	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	positive: uB flagged on uA.pas line 6	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	positive: uB flagged on uE.pas line 11 (last entry)	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	positive: leading-comma uB flagged in uF/uG/uH/uI (line 10)	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	positive: aligned dotted name + trailing comment, and the next entry, flagged in uL	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	negative: uC (used in the interface) and uD (unused) not flagged	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	message names the unit and points at uses-fix	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	severity is hint	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	fix: result is byte-identical to expected\uA.fixed.pas	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	fix: last entry -- result is byte-identical to expected\uE.fixed.pas	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	fix: leading-comma -- result is byte-identical to expected\<*>.fixed.pas	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	fix: second run leaves the bytes unchanged	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	fix: reindexed fixed file no longer fires	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	drift: index exits 0	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	drift: uB flagged on uJ.pas line 7 (positive control)	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	utf8: the file is still valid UTF-8 and keeps its non-ASCII comment	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	utf8: uB left the interface uses AND joined the implementation uses (whole fix, no half)	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	utf8: --json row says applied, not declined	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	ON by default: no config, no --rule -> fires	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_movable_to_implementation	config enabled -> fires without --rule	TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	setup: project fixture indexed	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	setup: control project fixture indexed	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	setup: library fixture indexed	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	setup: read report recovers FixLibA + FixLibB	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	1 read run exits 0	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	1 read run: DB bytes unchanged	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	1 read run: 0 header rows	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	1 read run: no "applied" member	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 apply exits 0	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 json reports applied files=2	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 two header file rows (FixLibA.hpp, FixLibB.hpp)	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 FixLibA.hpp -> FixLibB, FixRtl (no System/SysInit)	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 header rows are section interface	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 header rows carry origin_path = the header	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 Probe.dpr uses FixLibA -> FixLibA.hpp (target_file_id bound)	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 FixLibA.hpp uses FixLibB -> FixLibB.hpp	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 FixRtl (library) stays unbound in the project DB	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	2 NoHdrLib (no header) stays unbound	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	3 second apply exits 0	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	3 rows identical after a second apply	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	3 read report after apply = before apply	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	4 without --library-db FixRtl.hpp is stored too	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	4 with --library-db again FixRtl.hpp is removed	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	4 rows back to the step-2 state	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	5 re-index exits 0	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	5 Probe.dpr uses FixLibA still -> FixLibA.hpp	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	5 header rows survive the re-index	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 alias fixture indexed	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 control: without --project OldName is under no_header	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 --project exits 0	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 with --project OldName is no longer under no_header	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 aliases lists OldName -> FixRtl (library)	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 Delphi-targets default alias WinProcs -> Winapi.Windows	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 control: without --project WinProcs is under no_header	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_recover_write_guard	6 missing --project file exits 2	TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	s [int] cast. Out = [string](Get-Content $out -Raw -ErrorAction SilentlyContinue) Err = [string](Get-Content $err -Raw -ErrorAction SilentlyContinue) } } Push-Location C:\TEMP try { & { $ErrorActionPreference =	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	index exits 0	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	1a --name urA exits 0	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	1b --name urA writes >= 1 data row (urA -> urB)	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	1c summary line is "uses-report: 1 source units, N rows written to <csv>"	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	2a --name NoSuchUnit exits 2	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	2b stderr carries "ERROR: uses-report: no index passed contains a source unit named NoSuchUnit"	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	2c no output file is written	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	2d stdout does NOT carry the "0 source units" summary	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	2e pre-existing output file is untouched on refusal	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	3a no --name exits 0	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	3b no --name reports 2 source units with the normal summary	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_uses_report_name_no_match	3c no --name writes the output file	TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	lint --json parses	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	lint returned findings (non-empty answer)	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	A: dl:ok typo reported (line <*>)	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	A: suggests empty-except	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	B: drag-lint:ignore typo reported (line <*>)	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	B: suggests empty-except	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	C: far-off id reported (line <*>)	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	C: no guess offered	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	D: known id + reason not reported (line <*>)	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RMU_unknown_rule_id	P: positive control -- rule disabled, A and B gone	TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	unseeded: exactly one finding	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	unseeded: at uDice.pas:11	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	seeded (Randomize in another unit): silent	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	positive control: disabled rule reports nothing	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v1511_CLI_b03_deadcode_used_unit	library: uT2LibUnit (in T2Lib uses) is not a dead-code candidate	TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck	exe	check-for-check
+autotest__run_v1511_CLI_b03_deadcode_used_unit	library: positive control -- the orphan unit IS listed	TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck	exe	check-for-check
+autotest__run_v1511_CLI_b03_deadcode_used_unit	library: the library root T2Lib is not listed	TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck	exe	check-for-check
+autotest__run_v1511_CLI_b03_deadcode_used_unit	program: uT2LibUnit (in P2 uses) is not a dead-code candidate	TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck	exe	check-for-check
+autotest__run_v1511_CLI_b03_deadcode_used_unit	program: T2Twice (never called) is still listed	TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck	exe	check-for-check
+autotest__run_v1511_CLI_b03_deadcode_used_unit	--kind unit: only the orphan unit	TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck	exe	check-for-check
+autotest__run_v1511_CLI_d01_d02_info_index	D02: index --project Done line carries parse-errors=0	TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck	exe	check-for-check
+autotest__run_v1511_CLI_d01_d02_info_index	D02: index <dir> Done line counts the broken file (parse-errors=1)	TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck	exe	check-for-check
+autotest__run_v1511_CLI_d01_d02_info_index	D01: info text prints the extractor version (= info --json)	TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck	exe	check-for-check
+autotest__run_v1511_CLI_d01_d02_info_index	D01: info text prints the resolver version (= info --json)	TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck	exe	check-for-check
+autotest__run_v1511_CLI_d01_d02_info_index	D01: info text prints the grammar DLL identity	TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck	exe	check-for-check
+autotest__run_v1511_CLI_d01_d02_info_index	D01: the ABI line is still labelled as an ABI	TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck	exe	check-for-check
+autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	sanity: the project DB has external targets after a run with --library-db	TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck	exe	check-for-check
+autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	control: --resolve-only WITH --library-db keeps the external targets	TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck	exe	check-for-check
+autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	control: --resolve-only WITH --library-db prints no warning	TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck	exe	check-for-check
+autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	case: the run without a library KEEPS the stored targets (1.52 EXTR; 1.51.1 cleared them)	TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck	exe	check-for-check
+autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	case: stderr warns "no library store attached ... pass --library-db"	TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck	exe	check-for-check
+autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names lint-all --fix	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
+autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names review-marker-unused	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
+autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names a lint-all-only rule (duplicate-code)	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
+autotest__run_v1511_CLI_r10_fix_hint	control: lint without --fix has no lint-all --fix note	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
+autotest__run_v1511_CLI_r10_fix_hint	lint --fix --json: stdout is still JSON	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
+autotest__run_v1511_CLI_r9_rules_filter	control: rules --json lists more than 100 rules	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
+autotest__run_v1511_CLI_r9_rules_filter	rules --rule <id> --json: exactly that rule	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
+autotest__run_v1511_CLI_r9_rules_filter	rules --rule <id> --json: summary.total = 1	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
+autotest__run_v1511_CLI_r9_rules_filter	rules --rule <id> text: 1 rule, the id is listed	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
+autotest__run_v1511_CLI_r9_rules_filter	rules --rule a,b --json: both, nothing else	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
+autotest__run_v1511_CLI_r9_rules_filter	rules --rule <unknown>: exit 2	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
