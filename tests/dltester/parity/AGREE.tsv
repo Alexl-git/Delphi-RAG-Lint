@@ -176,3 +176,11 @@ autotest__run_resolve_dbs_in_uncovered	5e81d68c6	PASS	PASS	exe
 autotest__run_resolver_stamp_absent_is_stale	5e81d68c6	PASS	PASS	exe
 autotest__run_schema_semantics	5e81d68c6	PASS	PASS	exe
 autotest__run_shared_marker_unjudged	5e81d68c6	PASS	PASS	exe
+autotest__run_shared_via_property_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_uba_with_record	5e81d68c6	PASS	PASS	exe
+autotest__run_usages_json_alias	5e81d68c6	PASS	PASS	exe
+autotest__run_usages_project_context	5e81d68c6	PASS	PASS	exe
+autotest__run_v151_NARROW_narrow_param	5e81d68c6	PASS	PASS	exe
+autotest__run_v151_OO_dupguid_crossunit	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_BK-TAILS-ENG	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_BK-XPROJ	5e81d68c6	PASS	PASS	exe

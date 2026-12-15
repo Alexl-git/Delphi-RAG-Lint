@@ -1068,7 +1068,6 @@ tests/autotest/run_shared_unit_addproject.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_shared_unit_marker.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_shared_unit_scope.ps1	weekly	rule lintall: lint-all with extra rules, 16.1 s >= 15 s	16.1
 tests/autotest/run_shared_unit_staleness.ps1	weekly	rule slow: 74.8 s >= 20 s	74.8
-tests/autotest/run_shared_via_property_guard.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_shellexec_fixed_scheme.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_shellexec_precision.ps1	release	default: fast (2.3 s)	2.3
@@ -1125,7 +1124,6 @@ tests/autotest/run_uba_method_homonym.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_uba_out_param_datacopy_shape.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_uba_param_modes.ps1	release	default: fast (12.3 s)	12.3
 tests/autotest/run_uba_typed_method_modes.ps1	release	default: fast (12.2 s)	12.2
-tests/autotest/run_uba_with_record.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_uba_witness_pairing_proven.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_unit_missing_bound_refs.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_unit_missing_from_uses.ps1	release	default: fast (10.2 s)	10.2
@@ -1152,9 +1150,7 @@ tests/autotest/run_uri_handler.ps1	weekly	rule realdb: needs a real project or l
 tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_usages_access_tag.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_usages_field_access.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_usages_json_alias.ps1	weekly	rule realdb: needs a real project or library DB	1.1
 tests/autotest/run_usages_no_db_guard.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_usages_project_context.ps1	release	default: fast (15.8 s)	15.8
 tests/autotest/run_usages_rw.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_use_edges_bare_write.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_used_before_assignment_arrays.ps1	release	default: fast (3.4 s)	3.4
@@ -1185,8 +1181,6 @@ tests/autotest/run_v151_GATE_compile_gate.ps1	weekly	rule slow: 25.3 s >= 20 s	2
 tests/autotest/run_v151_GR11_grammar_shapes.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_v151_INC_seal_forward.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v151_LIBFX_lib_effects.ps1	release	default: fast (6.4 s)	6.4
-tests/autotest/run_v151_NARROW_narrow_param.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_v151_OO_dupguid_crossunit.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v151_REPARENT_retype_consumer.ps1	weekly	rule slow: 35.7 s >= 20 s	35.7
 tests/autotest/run_v151_RMU_unknown_rule_id.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_v151_RTL-COLL_random-without-randomize.ps1	release	default: fast (6.8 s)	6.8
@@ -1239,14 +1233,12 @@ tests/autotest/run_v152_BK-RULEFP-S.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v152_BK-RULEFP.ps1	release	default: fast (18.6 s)	18.6
 tests/autotest/run_v152_BK-SCOPEUI_lsp_refs.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v152_BK-SCOPEUI.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_v152_BK-TAILS-ENG.ps1	release	default: fast (11.3 s)	11.3
 tests/autotest/run_v152_BK-TAILS-LSP.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v152_BK-TOOLING.ps1	weekly	rule slow: 55.3 s >= 20 s	55.3
 tests/autotest/run_v152_BK-TOOLING2.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v152_BK-USEEDGES_used_in_args.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v152_BK-VERIFY.ps1	weekly	rule slow: 44.1 s >= 20 s	44.1
-tests/autotest/run_v152_BK-XPROJ.ps1	release	default: fast (18.2 s)	18.2
 tests/autotest/run_v152_BUDGET.ps1	weekly	rule slow: 154.1 s >= 20 s	154.1
 tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or library DB	5.0
 tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
