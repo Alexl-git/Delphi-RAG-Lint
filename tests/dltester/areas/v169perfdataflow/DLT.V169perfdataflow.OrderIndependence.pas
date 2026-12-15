@@ -170,7 +170,7 @@ begin
       GDataFlowSweep:= ORDERS[I];
       var LDb: string:= TPath.Combine(FDir, Format('o%d.sqlite', [I]));
       var R: TDLRunResult:= TDLEngine.Run(['index', LSrc, '--db', LDb], FDir);
-      FErr:= FErr + R.StdErr;  // dl:ok concat-in-loop -- REVIEWED 2026-12-15 v169 PERF-DATAFLOW3: four iterations (one per sweep order), a few lines of stderr each
+      FErr:= FErr + R.StdErr;  // dl:ok concat-in-loop@de0b -- REVIEWED 2026-12-15 v169 INT-ROLL5: four iterations (one per sweep order), a few lines of stderr each
       FDump[I]:= SqlDump(LDb, DUMP_QUERY, FDir);
     end;
   finally

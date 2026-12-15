@@ -10753,7 +10753,7 @@ end;
 // cast, selector chain, unit-qualified type, local/field/Result, function result, ordinary name, ...) answers
 // and leaves; the body is the old TypeReceiver unchanged, renamed so TypeReceiver can apply the implicit
 // dereference once. One exit would thread a found flag through a dozen rungs whose order IS the contract.
-function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@fb32, cyclomatic-complexity@b811, method-too-long@4439, cognitive-complexity@f761 -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung)
+function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@99c9, cyclomatic-complexity@846e, method-too-long@0209, cognitive-complexity@367e -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169 INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung (Unit.Hook:= Handler), still one rung per receiver kind
   out AText: TRcvTypeText): Int64;
 var
   Encl    : TSymbol;
