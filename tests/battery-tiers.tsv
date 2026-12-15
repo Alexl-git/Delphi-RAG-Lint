@@ -213,15 +213,9 @@ tests/autotest/run_context_type_body_cap.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_context_type_surface.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_context_via_callers_guard.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_convert_apply_backup_set.ps1	release	default: fast (5.1 s)	5.1
-tests/autotest/run_convert_apply_encoding.ps1	weekly	rule slow: 21.8 s >= 20 s	21.8
-tests/autotest/run_convert_apply_glyph_framing.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_convert_apply_index_precondition.ps1	release	default: fast (4.7 s)	4.7
-tests/autotest/run_convert_apply_inherited_chain_bytes.ps1	weekly	rule slow: 22.8 s >= 20 s	22.8
-tests/autotest/run_convert_apply_inherited_collection.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_convert_apply_inherited_retype.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_convert_apply_inherited.ps1	release	default: fast (5.2 s)	5.2
-tests/autotest/run_convert_apply_interface_uses.ps1	release	default: fast (4.3 s)	4.3
-tests/autotest/run_convert_apply_link_carry.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_convert_apply_migrate_type.ps1	release	default: fast (11.5 s)	11.5
 tests/autotest/run_convert_apply_migrate.ps1	release	default: fast (8.7 s)	8.7
 tests/autotest/run_convert_apply_moved_tree.ps1	release	default: fast (3.4 s)	3.4

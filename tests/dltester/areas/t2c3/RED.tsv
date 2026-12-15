@@ -8,3 +8,9 @@ TDLT2c3CollectionsTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: pri
 TDLT2c3DefaultValuesTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 8 cases failed; first: 
 TDLT2c3DescendantsTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 28 cases failed; first: 
 TDLT2c3DfmFactsTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 21 cases failed; first: 
+TDLT2c3EncodingTest.CAP_Capability	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 30 cases failed; first: 
+TDLT2c3GlyphFramingTest.V1_IndexesBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 11 cases failed; first: 
+TDLT2c3InheritedChainBytesTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 50 cases failed; first: 
+TDLT2c3InheritedCollectionTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 13 cases failed; first: 
+TDLT2c3InterfaceUsesTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 26 cases failed; first: 
+TDLT2c3LinkCarryTest.Index_Exit0	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 26 cases failed; first: 

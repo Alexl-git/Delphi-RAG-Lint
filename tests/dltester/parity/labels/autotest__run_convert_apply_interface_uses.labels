@@ -1,0 +1,27 @@
+V the fixture index was built	static+runtime	1	
+A1 interface field, #convert-only book: --apply exits 0	static+runtime	1	
+A2 ... LibB lands in the INTERFACE uses	static+runtime	1	
+A3 ... the implementation uses is untouched	static+runtime	1	
+A4 ... the field was retyped	static+runtime	1	
+B1 implementation field, #convert-only book: --apply exits 0	static+runtime	1	
+B2 ... LibB stays in the IMPLEMENTATION uses (control)	static+runtime	1	
+B3 ... the interface uses is untouched	static+runtime	1	
+C1 interface field, book with #use: --apply exits 0	static+runtime	1	
+C2 ... LibB lands in the INTERFACE uses	static+runtime	1	
+C3 ... #use ExtraU still lands in the IMPLEMENTATION uses	static+runtime	1	
+C4 ... LibB appears exactly once	static+runtime	1	
+D1 implementation field, book with #use: --apply exits 0	static+runtime	1	
+D2 ... LibB and ExtraU both in the IMPLEMENTATION uses (control)	static+runtime	1	
+D3 ... the interface uses is untouched	static+runtime	1	
+M1 #convert-only book, LibB already in the implementation uses: exit 0	static+runtime	1	
+M2 ... LibB MOVED to the interface uses	static+runtime	1	
+M3 ... and removed from the implementation uses (ImplU kept), exactly once in the file	static+runtime	1	
+M4 ... (C9, 1.27.0) the move is ONE uses[] row: moved LibB to the interface, source convert	static+runtime	1	
+M5 book with #use: LibB moved to the interface, ExtraU added to the implementation beside ImplU	static+runtime	1	
+M6 LibB was the implementation clause's only entry: the clause goes, LibB is in the interface	static+runtime	1	
+M7 move of a {$IFDEF}-guarded implementation entry: REFUSED (exit 1) with the conditional-entry reason	static+runtime	1	
+M8 ... IntfMoveIf.pas byte-identical	static+runtime	1	
+P1 #unuse OldU (interface) + interface field: 5 edits planned (dfm 2, retype 1, ONE interface clause rewrite 2)	static+runtime	1	
+P2 text plan: no edit of the implementation clause (lines 15..16)	static+runtime	1	
+P3 --apply: interface uses is Classes, LibA, LibB (OldU gone), implementation uses ImplU untouched	static+runtime	1	
+J1 every converted unit compiles with dcc64 (private -E/-NU)	static+runtime	1	

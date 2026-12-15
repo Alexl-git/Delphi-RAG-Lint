@@ -751,3 +751,9 @@ autotest__run_convert_apply_collections	4f2f71c54	PASS	PASS	exe
 autotest__run_convert_apply_default_values	4f2f71c54	PASS	PASS	exe
 autotest__run_convert_apply_descendants	4f2f71c54	PASS	PASS	exe
 autotest__run_convert_apply_dfm_facts	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_encoding	5ee3d2cdd	PASS	PASS	exe
+autotest__run_convert_apply_glyph_framing	5ee3d2cdd	PASS	PASS	exe
+autotest__run_convert_apply_inherited_chain_bytes	5ee3d2cdd	PASS	PASS	exe
+autotest__run_convert_apply_inherited_collection	5ee3d2cdd	PASS	PASS	exe
+autotest__run_convert_apply_interface_uses	5ee3d2cdd	PASS	PASS	exe
+autotest__run_convert_apply_link_carry	5ee3d2cdd	PASS	PASS	exe

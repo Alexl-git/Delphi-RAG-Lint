@@ -169,3 +169,147 @@ autotest__run_convert_apply_dfm_facts	<*> OFF1 DRAGLINT_NO_FILE_FACTS=1 answered
 autotest__run_convert_apply_dfm_facts	<*> the declaring ancestor was found	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_dfm_facts	STALE1 an ancestor edited after the index falls back to the scan	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_dfm_facts	STALE1 the plan reports the EDITED class, not the indexed one	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_encoding	CAP info --json: capabilities.convert_encoding_guard is JSON true	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1a ansi .pas --apply: exit 1, ok false, refused true, refusal_kind encoding_refused	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1b encoding_refused: file, file_encoding ansi, raise_to utf8-bom, chars_total 2	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1c chars[]: U+0413 and U+0414 (the e-acute that fits is NOT listed), text + 1-based line	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1d reason names the count, the file, the encoding and the way out	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1e refusal writes nothing: every file byte-identical, no .BCK backup	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1f dry run (no --apply) reports the same refusal, exit 1, nothing written	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E1g text mode prints REFUSED: encoding: ...	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	NC1 e-acute unit name in an ANSI file (fits): exit 0, applied, no refusal key, file still ANSI (E9, no BOM)	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	NC2 BOM-less UTF-8 .pas + .dfm with U+0413 U+0414: never refuses, exit 0, applied, still no BOM	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	NC3 UTF-8 + BOM .pas/.dfm, value U+0413 U+0414 in the .dfm: never refuses, exit 0, raw characters (no #codes), BOM kept	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2a --raise-encoding .pas + .dfm: exit 0, both files written UTF-8 + BOM, the new unit name is in the .pas	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2b the raise keeps the editor backup: a .BCK file exists	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2c raise when every value would have fitted: still honoured (UTF-8 + BOM), e-acute intact	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2d raising a file that is already UTF-8 + BOM: exit 0, exactly one BOM (idempotent)	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2e raise without --apply writes nothing	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2f raise of a file that is not a file of this run: exit 2, "is not a file of this run", nothing written	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2g any level other than utf8-bom: exit 2, nothing written	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E2h an entry without =<level>: exit 2, nothing written	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E3a ANSI text .dfm, value U+0413 U+0414: exit 0, never refuses, the .dfm holds #1043#1044, no ? corruption, still ANSI	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E3b negative control: a value the ANSI .dfm holds (e-acute) is written as is, no #code	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E3e ANSI text .dfm, bare IDENTIFIER value ab+U+0414 (no #code possible): exit 1, refused, encoding_refused names the .dfm, chars_total 1, nothing written (was: silently written as ab?)	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E3f the same identifier with --raise-encoding on the .dfm: exit 0, .dfm UTF-8 + BOM, raw identifier written	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	U1 UTF-8 + BOM .pas + #use: exit 0, applied (was: refused "not a unit"), UnitBom in the uses, exactly one BOM	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	L1a BOM-less UTF-8 .pas, non-ASCII comment BEFORE the field on its line: the retype lands on the type token (was: column drift)	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	L1c UTF-16 LE + BOM .pas with a non-ASCII comment before the field: retyped on the token, still UTF-16 + BOM	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	L1b BOM-less UTF-8 .dfm, non-ASCII caption in the converted block: re-emitted intact (was: mojibake), still no BOM	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	L1d UTF-8 + BOM .dfm, non-ASCII caption in the converted block: re-emitted intact, one BOM	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E3c binary (TPF0) .dfm: never compared and never rewritten -- no refusal key, nothing written even with --raise-encoding on it (the planner skips a binary .dfm: ok false, no convertible instance)	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_encoding	E3d --raise-encoding naming the binary .dfm: not rewritten (bytes identical, still TPF0)	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	V0 the decode checker builds (RAD Studio + DevExpress dcus)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	V1 the three fixture indexes were built	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	D0 POSITIVE CONTROL the hand-built TPicture payloads decode in the VCL (bmp 64x16, png 48x16)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	P1 the fixture converts all five instances	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	P2 the bmp and png payloads are carried to the target	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	P3 an ico payload is REFUSED -- ico is not in the compat list -- with the cast todo	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	P4 an UNKNOWN graphic class in the TPicture wrapper is reported by name, not carried	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	P5 a TBitmap size field that does not match its bytes is reported, not carried	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	N1 an unknown TARGET filer format refuses to carry and names the dfmdata key	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W0 --apply exits 0 and wrote the target type	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W1 the converted .dfm parses (DfmLoadCheck)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W2 the carried bmp is the BARE file: no class name, no size field -- it starts BM	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W3 the carried png is the bare PNG file	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W4 the refused payloads are written NOWHERE	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W5 the converted bmp glyph DECODES in TdxSmartGlyph, original size and NumGlyphs	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W6 the converted png glyph DECODES in TdxSmartGlyph, original size	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	W7 no glyph on the converted form fails to decode	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	PC POSITIVE CONTROL the 1.25.2 wrapped bytes FAIL the decode (Unsupported image format)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	R1 a root streaming ClientHeight/ClientWidth loads as a FORM (whatever its name)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_glyph_framing	R2 a root named Frm* with no ClientHeight of its own loads as a DATA MODULE	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> no From type, From property or old unit is left in any unit	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: inherited Q1 retyped, keyword kept, override converted	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: order-only [1] kept on the retype	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: own instance is an object block, Size default carried	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: a property the block does not stream stays inherited (no Size written)	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> host: inline frame child retyped, keyword kept	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> root: To unit in the INTERFACE uses, implementation uses untouched	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: To unit in the INTERFACE uses (own field Q2), once	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: code sites rewritten	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> the chain compiles with dcc64	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	<*> RUN TIME: Delphi streams every written .dfm; the leaf overrides the root, the root's Size is inherited	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	V the fixture index was built	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RF batch root-first --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RV batch reversed --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RS one process per unit, no reindex: each exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RI one process per unit, reindex between: each exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD redeclared field: --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD the root class's redeclared field is retyped	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD CONTROL another class's same-named field is left alone	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD the To unit is in the INTERFACE uses, the implementation uses untouched	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD the .dfm block is retyped, keyword kept	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD it compiles with dcc64 and streams: f1=44	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	RD CONTROL a descendant with no redeclaration: no field edit, no field warning	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	CN CONTROL ancestor unconverted: Q1 skipped, state unconverted	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	CN CONTROL ... --apply keeps the inherited blocks byte-unchanged	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL root alone --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL the unconverted leaf compiles under the converted root	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL ... and DIES at load: Delphi reads the From property on the converted component	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	V the fixture index was built	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q1 dry run: exit 0, ok	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q2 ... Q and F retyped (ancestor CvBase, converted)	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q3 ... one reemit note: collection ParamData carried, 1 item	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q4 --apply exits 0	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q5 root header kept: inherited CvChild: TCvChild	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q6 inherited Q retyped, keyword kept: inherited Q: TNewQuery	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q7 order-only entry retyped, [5] kept: inherited F: TNewField [5]	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q8 ParamData item carried: Name kept, DataType -> ParamType	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q9 the child F keeps its own Size = 8	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	Q10 file-scope #migrate renamed the child code: C: TScreenCursorNew; C:= scnWait;	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	C1 CONTROL unconverted ancestor: Q and F skipped, ancestor_state unconverted	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited_collection	C2 CONTROL ... --apply leaves the child .dfm byte-unchanged	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	V the fixture index was built	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	A1 interface field, #convert-only book: --apply exits 0	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	A2 ... LibB lands in the INTERFACE uses	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	A3 ... the implementation uses is untouched	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	A4 ... the field was retyped	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	B1 implementation field, #convert-only book: --apply exits 0	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	B2 ... LibB stays in the IMPLEMENTATION uses (control)	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	B3 ... the interface uses is untouched	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	C1 interface field, book with #use: --apply exits 0	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	C2 ... LibB lands in the INTERFACE uses	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	C3 ... #use ExtraU still lands in the IMPLEMENTATION uses	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	C4 ... LibB appears exactly once	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	D1 implementation field, book with #use: --apply exits 0	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	D2 ... LibB and ExtraU both in the IMPLEMENTATION uses (control)	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	D3 ... the interface uses is untouched	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M1 #convert-only book, LibB already in the implementation uses: exit 0	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M2 ... LibB MOVED to the interface uses	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M3 ... and removed from the implementation uses (ImplU kept), exactly once in the file	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M4 ... (C9, 1.27.0) the move is ONE uses[] row: moved LibB to the interface, source convert	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M5 book with #use: LibB moved to the interface, ExtraU added to the implementation beside ImplU	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M6 LibB was the implementation clause's only entry: the clause goes, LibB is in the interface	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M7 move of a {$IFDEF}-guarded implementation entry: REFUSED (exit 1) with the conditional-entry reason	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	M8 ... IntfMoveIf.pas byte-identical	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	P1 #unuse OldU (interface) + interface field: 5 edits planned (dfm 2, retype 1, ONE interface clause rewrite 2)	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	P2 text plan: no edit of the implementation clause (lines 15..16)	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	P3 --apply: interface uses is Classes, LibA, LibB (OldU gone), implementation uses ImplU untouched	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_interface_uses	J1 every converted unit compiles with dcc64 (private -E/-NU)	TDLT2c3InterfaceUsesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_link_carry	index exits 0	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	dry-run exits 0	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	Font.Name is carried into the T block (nobody typed it)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	Font.Size lands too (explicit leaf link)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	Font.Color does NOT land (explicit #ignore wins over the carry)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	Glyph.Kind does NOT land (TPicX <> TGlyphY: different types carry nothing)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	ReemitNotes says Font.Name was carried, citing the parent #link line 2 and TFontX	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	ReemitNotes does NOT call Font.Size carried (explicit is not implicit)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	ReemitNotes reports Glyph.Kind DROPPED	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	no Font leaf is reported dropped	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	no Font.Name in the unlinked warning	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	the unlinked warning names TOldBtn.Glyph.Kind	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	no defaults-may-diverge note (containers and dotted leaves are not absent)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	json parses	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	exactly ONE sub-leaf-carried item	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	its path is Font.Name (structured, not parsed from prose)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	its rule_line is 2 (the parent #link)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	its field is reemit_notes (info, not remainder)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	unmapped-property items are exactly [Glyph.Kind]	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	items.length = sum of the six arrays	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	convert-reemit json parses	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	report.carried has one entry	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	carried[0] = {Font.Name -> Font.Name, ruleLine 2, type TFontX}	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	report.dropped = [Glyph.Kind]	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	report.ignored = [Font.Color]	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_apply_link_carry	emitted dfm has Font.Name = 'Tahoma' as a DOTTED line (no classless object block)	TDLT2c3LinkCarryTest.Index_Exit0	exe	check-for-check
