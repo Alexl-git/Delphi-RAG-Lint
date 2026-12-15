@@ -1,0 +1,6 @@
+fixture indexed	static+runtime	1	
+unchanged DB: reason names the clear	static+runtime	1	
+unchanged DB: the vague reason is gone	static+runtime	1	
+stale file: WITHHELD line present (control that the scenario fires)	static+runtime	1	
+stale file: text does not claim edges were left alone	static+runtime	1	
+stale file: text says the clear removed them	static+runtime	1	

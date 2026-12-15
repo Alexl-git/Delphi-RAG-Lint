@@ -1,0 +1,4 @@
+Result.F := x counts as a write (class function of the type)	static+runtime	1	
+Self.F := x counts as a write	static+runtime	1	
+a genuinely never-written field IS still reported	static+runtime	1	
+exactly one finding remains	static+runtime	1	

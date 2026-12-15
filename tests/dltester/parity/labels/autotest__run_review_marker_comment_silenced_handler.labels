@@ -1,0 +1,11 @@
+index exit 0	static+runtime	1	
+lint --json parses	static	1	SKIP-ARM not printed in the seed run
+lint returned findings (non-empty answer)	static+runtime	1	
+A: no review-marker-unused on the comment-silenced handler (line <*>)	static+runtime	1	
+A: no empty-on-handler warning on line <*>	static+runtime	1	
+B: control -- empty-on-handler fires on the bare handler (line <*>)	static+runtime	1	
+C: control -- marker with no handler still reported unused (line <*>)	static+runtime	1	
+D: control -- marker on a non-empty handler still reported unused (line <*>)	static+runtime	1	
+A2: the A marker meets a live finding, not an exemption (line <*>)	static+runtime	1	
+F: a plain comment between do and ; no longer silences the rule (line <*>)	static+runtime	1	
+E: control -- wrong @hash on a live finding still stale (line <*>)	static+runtime	1	

@@ -1,0 +1,15 @@
+all fixture lines located	static+runtime	1	
+unmarked statement (line <*>) still fires	static+runtime	1	
+@0000 on a // marker with a finding (line <*>) is reported as a placeholder	static+runtime	1	
+...and its finding is still reported (a placeholder suppresses nothing)	static+runtime	1	
+...and it is NOT misreported as review-marker-stale	static+runtime	1	
+@xxxx (malformed) on line <*> is reported as a placeholder	static+runtime	1	
+...and its finding is still reported	static+runtime	1	
+@0000 with no finding (line <*>) is reported as a placeholder	static+runtime	1	
+...and NOT as review-marker-unused	static+runtime	1	
+@0000 in a BRACE comment (line <*>) is reported -- the LintTree.pas shape	static+runtime	1	
+...and the message says why a brace comment never works	static+runtime	1	
+brace-comment PROSE with a realistic hash (line <*>) is not reported	static+runtime	1	
+a well-formed wrong hash (line <*>) is NOT a placeholder	static+runtime	1	
+...it stays review-marker-stale	static+runtime	1	
+review-marker-placeholder-hash	runtime	1	

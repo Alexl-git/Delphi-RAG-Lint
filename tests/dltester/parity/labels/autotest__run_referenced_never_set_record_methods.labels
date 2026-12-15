@@ -1,0 +1,6 @@
+a paren-less member call (FRec.Reset;) counts as a write	static+runtime	1	
+a member call in an expression (FRec.Consider(x)) is a write	static+runtime	1	
+Self.FRec.Reset; counts as a write	static+runtime	1	
+a member READ in value position is NOT a write	static+runtime	1	
+a plain field nothing ever writes IS reported	static+runtime	1	
+exactly two findings remain	static+runtime	1	

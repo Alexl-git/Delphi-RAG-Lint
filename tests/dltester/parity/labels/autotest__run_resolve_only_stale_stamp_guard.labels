@@ -1,0 +1,32 @@
+S1a the process was alive when killed in the walk	static+runtime	1	
+S1b setup: some files committed current, some not	static+runtime	1	
+S1c --resolve-only succeeded and did not claim a re-parse	static+runtime	1	
+S1d ... and names the count owed	static+runtime	1	
+S1e indexer_fingerprint is still the old one	static+runtime	1	
+S1f the pass really completed, so the resolver stamp is written	static+runtime	1	
+S1g --resolve-only touched no per-file stamp	static+runtime	1	
+S1h the next plain run parses exactly the files not stamped current	static+runtime	1	
+S1i ... promotes the fingerprint	static+runtime	1	
+S1j ... and ends row-identical to a clean index	static+runtime	1	
+S2a the process was alive when killed in the calls pass	static+runtime	1	
+S2b setup: every file carries the current stamp	static+runtime	1	
+S2c --resolve-only succeeded and did not claim a re-parse	static+runtime	1	
+S2d the fingerprint is promoted: every parse is current	static+runtime	1	
+S2e the next plain run parses 0 and skips the calls pass	static+runtime	1	
+S2f ... and ends row-identical to a clean index	static+runtime	1	
+S3a positive control: a healthy --resolve-only runs the pass, no note	static+runtime	1	
+S3b fingerprint unchanged	static+runtime	1	
+S3c the next plain run parses 0	static+runtime	1	
+S4a the process was alive when killed in the walk	static+runtime	1	
+S4b setup: the rebuild marker is set	static+runtime	1	
+S4c --resolve-only succeeded	static+runtime	1	
+S4d the rebuild marker is STILL set: the walk never completed	static+runtime	1	
+S4e the next plain run clears the marker	static+runtime	1	
+S4f ... and ends row-identical to a clean index	static+runtime	1	
+S5a --resolve-only leaves the old fingerprint	static+runtime	1	
+S5b the next plain run parses every file	static+runtime	1	
+S5c ... and ends row-identical to a clean index	static+runtime	1	
+S6a index --all --resolve-only ran the pass without claiming a re-parse	static+runtime	1	
+S6b ... names the count owed	static+runtime	1	
+S6c ... leaves the old fingerprint	static+runtime	1	
+S6d the next manifest run parses every file	static+runtime	1	
