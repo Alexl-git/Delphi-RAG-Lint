@@ -1,5 +1,5 @@
 run_v156_WIKIGEN.ps1	TWINNED	DLT.T4fs16.Wikigen
-run_dfm_reemit.ps1	TWINNED	DLT.T4fs16.DfmReemit
+run_dfm_reemit.ps1	TWINNED	DLT.T4fs16.DfmReemit DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v153_GH18_SYMID.ps1	TWINNED	DLT.T4fs16.Gh18Symid
 run_v156_FUSAGE.ps1	TWINNED	DLT.T4fs16.Fusage
 run_v156_FB2.ps1	TWINNED	DLT.T4fs16.V156Fb2
