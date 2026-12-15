@@ -28,8 +28,7 @@ type
   /// line.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoAllow (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.InsertIntoSegmented (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse (DRagLint.Lint.ReviewMarker.pas), [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.RemoveFrom (DRagLint.Lint.ReviewMarker.pas) ?,
-  /// [drag-lint]DRagLint.Lint.ReviewMarker.TReviewMarkers.Suppresses (DRagLint.Lint.ReviewMarker.pas) ?, [drag-lint]DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas) ?</para>
+  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) ?, DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas) ?, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse (DRagLint.Lint.ReviewMarker.pas) (+11 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RuleScope, DRagLint.Lint.ReviewMarker, DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -67,9 +66,8 @@ type
   /// <remarks>
   /// Thread-safe: no shared state.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoAllow (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IsInUsesClause (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), [drag-lint]DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), [drag-lint]DRagLint.FieldRepo.DataServiceGen.MarkDIUnits (DRagLint.FieldRepo.DataServiceGen.pas), [drag-lint]DRagLint.FieldRepo.OrmGen.TOrmGenerator.MarkWideDataClass (DRagLint.FieldRepo.OrmGen.pas), [drag-lint]DRagLint.FieldRepo.OrmTestGen.StampMarkers (DRagLint.FieldRepo.OrmTestGen.pas), [drag-lint]DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas),
-  /// [drag-lint]DRagLint.Lint.MarkerHash.ExpectedHash (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.MarkerHash.LegacyExpectedHash (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.MarkerHash.LegacyRecordedHigher (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.MarkerHash.MarkerVerdict (DRagLint.Lint.MarkerHash.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectUsesGlobalCensus (DRagLint.Lint.ProjectRules.pas) ?, [drag-lint]DRagLint.Lint.ReviewMarker.InsertIntoSegmented (DRagLint.Lint.ReviewMarker.pas), [drag-lint]DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.RuleScope, [drag-lint]DRagLint.FieldRepo.DataServiceGen, [drag-lint]DRagLint.FieldRepo.OrmGen, [drag-lint]DRagLint.FieldRepo.OrmTestGen, [drag-lint]DRagLint.Fix.Hygiene, [drag-lint]DRagLint.Lint.MarkerHash, [drag-lint]DRagLint.Lint.ProjectRules, [drag-lint]DRagLint.Lint.ReviewMarker, [drag-lint]DRagLint.LSP.Completion</para>
+  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) (+15 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RuleScope, DRagLint.FieldRepo.OrmGen, DRagLint.Fix.Hygiene, DRagLint.Lint.MarkerHash, DRagLint.Lint.ProjectRules, DRagLint.Lint.ReviewMarker, DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReviewMarkers = class  // dl:ok high-response@140c -- REVIEWED 2026-11-21 SLZ-S05: RFC 56; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -106,15 +104,15 @@ type
     /// makes the first colon unambiguous.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse (DRagLint.Lint.ReviewMarker.pas)</para>
-    /// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
+    /// <para>Calls: CharInSet, Copy, Pos, Trim</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
     /// <para>Mutates: ARules (out), AReason (out)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
-    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure SplitReason(const AText: string; out ARules, AReason: string); static;
@@ -150,15 +148,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.MarkerBearingLines (DRagLint.Lint.ReviewMarker.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.DocLineCarriesMarker, Odd, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.Lint.ReviewMarker.DocLineCarriesMarker, Odd, Trim</para>
     /// <para>Complexity: 33 (cyclomatic, outer body), 116 lines (full implementation)</para>
     /// <para>Mutates: AInBlockAtStart (out), ACanBear (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.DocLineCarriesMarker"/>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
-    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ScanCommentState(const ALines: TArray<string>;
@@ -240,20 +238,19 @@ type
     /// programs and must not share a hash.</summary>
     /// <param name="ALineText">One source line, without its line terminator.</param>
     /// <returns>The normalized token string; '' for a blank or comment-only line.</returns>
-    /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.CLI.IsInUsesClause (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine (DRagLint.Lint.ReviewMarker.pas) (+1 more)</para>
-    /// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
+    /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow (DRagLint.Lint.ReviewMarker.pas)</para>
+    /// <para>Calls: CharInSet, LowerCase</para>
     /// <para>Returns: SB.ToString</para>
     /// <para>Complexity: 34 (cyclomatic, outer body), 115 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
-    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
-    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NormalizeLine(const ALineText: string): string; static;
@@ -266,15 +263,15 @@ type
     /// hash at all, and more characters buy only line noise.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto (DRagLint.Lint.ReviewMarker.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, LowerCase</para>
     /// <para>Returns: LowerCase(Copy(THashSHA2.GetHashString(NormalizeLine(ALineText)), 1, 4))</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function HashLine(const ALineText: string): string; static;
@@ -308,8 +305,8 @@ type
     /// block state here would mean a second implementation of what
     /// MarkerBearingLines already does; do that only if the noise is observed.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.FieldRepo.DataServiceGen.MarkDIUnits (DRagLint.FieldRepo.DataServiceGen.pas) (+9 more)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.NormalizedIsAttributeOnly, DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.MarkWideDataClass (DRagLint.FieldRepo.OrmGen.pas) (+7 more)</para>
+    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.NormalizedIsAttributeOnly, DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, LowerCase</para>
     /// <para>Returns: HashLine(ALines[AStartIdx]); LowerCase(Copy(THashSHA2.GetHashString(SB.ToString), 1, 4))</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 69 lines (full implementation)</para>
     /// <para>Pure</para>
@@ -318,7 +315,7 @@ type
     /// <seealso cref="DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function HashWindow(const ALines: TArray<string>; AStartIdx: Integer;
@@ -333,14 +330,14 @@ type
     /// `dl:ok` inside a reason that is NOT led by its own `//` stays prose.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) (+11 more)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Lint.ReviewMarker.NextLineCommentTag, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.SplitReason, Pos, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Calls: Copy, Default, DRagLint.Lint.ReviewMarker.NextLineCommentTag, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.SplitReason, LowerCase, Pos, Trim</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.NextLineCommentTag"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.SplitReason"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Parse(const ALineText: string): TArray<TReviewMarker>; static;
@@ -366,14 +363,14 @@ type
     /// all-zero hash. Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, Pos, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, LowerCase, Pos, SameText</para>
     /// <para>Complexity: 24 (cyclomatic, outer body), 47 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EmbeddedMarkers(const ALineText: string;
@@ -410,15 +407,14 @@ type
     /// Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas)</para>
-    /// <para>Calls: System.SysUtils.CharInSet/2</para>
+    /// <para>Calls: CharInSet</para>
     /// <para>Returns: False</para>
-    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsMalformedHash(const AHash: string): Boolean; static;
@@ -446,16 +442,16 @@ type
     /// run_review_marker_reason_unreviewed.ps1. Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.ReviewMarker.TryParseIsoDateAt, Pos, System.SysUtils.CharInSet/2</para>
+    /// <para>Calls: CharInSet, DRagLint.Lint.ReviewMarker.TryParseIsoDateAt, Pos</para>
     /// <para>Returns: rssFuture; rssExpired; rssCurrent</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <para>Mutates: AStampDate (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TryParseIsoDateAt"/>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ReviewStamp(const AReason: string; AToday: TDate; AMaxAgeDays: Integer;
@@ -471,14 +467,14 @@ type
     /// and the Delphi IDE plugin panel must both come through here rather than
     /// building the text a second time.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, System.SysUtils.Trim</para>
+    /// <para>Calls: DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, Trim</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken"/>
-    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FormatMarker(const ARuleId, ALineText, AReason: string): string; static;
@@ -497,7 +493,7 @@ type
     /// comment held nothing else. Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, Pos, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TrimRight</para>
+    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, LowerCase, Pos, SameText, Trim, TrimRight</para>
     /// <para>Returns: ALineText; TrimRight(Copy(ALineText, 1, CStart - 3)); TrimRight(Prefix); TrimRight(Prefix + Body)</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Pure</para>
@@ -505,8 +501,8 @@ type
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RemoveFrom(const ALineText, ARuleId: string): string; static;
@@ -561,7 +557,7 @@ type
     /// insertion.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.ReviewMarker.InsertIntoSegmented (DRagLint.Lint.ReviewMarker.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.InsertIntoSegmented, DRagLint.Lint.ReviewMarker.StripReviewStamp, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, Pos, System.StrUtils.IndexStr, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.InsertIntoSegmented, DRagLint.Lint.ReviewMarker.StripReviewStamp, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, IndexStr, LowerCase, Pos, SameText, Trim, TrimRight</para>
     /// <para>Returns: TrimRight(Result); TrimRight(Prefix + Body)</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 105 lines (full implementation)</para>
     /// <para>Directives: static</para>
@@ -590,14 +586,14 @@ type
     /// ---------------------------------------------------------------------------
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.Suppresses (DRagLint.Lint.ReviewMarker.pas)</para>
-    /// <para>Calls: Copy, Pos, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Calls: Copy, LowerCase, Pos, SameText, Trim</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
-    /// <seealso cref="System.SysUtils.Trim"/>
-    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IgnoreDirectiveCovers(const ALineText, ARuleId: string): Boolean; static;
@@ -625,15 +621,15 @@ type
     /// this finding suppressed". Pure; thread-safe.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: DRagLint.Lint.ReviewMarker.TReviewMarkers.IgnoreDirectiveCovers, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Lint.ReviewMarker.TReviewMarkers.IgnoreDirectiveCovers, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, SameText</para>
     /// <para>Returns: False</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.IgnoreDirectiveCovers"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Suppresses(const ALines: TArray<string>; const ARuleId: string;

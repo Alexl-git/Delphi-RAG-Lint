@@ -310,7 +310,9 @@ $Generic = @('fb_columns', 'fb_datasets', 'fb_enum_values', 'fb_field_info', 'fb
              'concept_fields', 'concept_texts')   # 1.56 CONCEPT: no per-file rows; ids are excluded
 # closure_cache (2026-10-14) is a cache of the compile-closure walk, not index data: a fresh copy
 # has none, a run that walked has it.
-$Skip = @('sqlite_stat1', 'sqlite_sequence', 'closure_cache')
+# classref_args_v169 (1.69 EXT169-STORE2, SCHEMA_DDL_V169_CLASSREF_REBUILD) exists only inside the migration that
+# rebuilds classref_args: created, filled, then renamed to classref_args -- never present in an indexed database.
+$Skip = @('sqlite_stat1', 'sqlite_sequence', 'closure_cache', 'classref_args_v169')
 $FtsShadowSuffixes = @('_data', '_idx', '_config', '_content', '_docsize')
 
 function Get-FtsTables([long]$H) {
