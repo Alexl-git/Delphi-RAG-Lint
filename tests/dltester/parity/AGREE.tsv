@@ -25,3 +25,4 @@ autotest__run_v153_BUGS_config_indexed_project	26cea63b0	PASS	PASS	exe
 autotest__run_v153_SETTINGS	26cea63b0	PASS	PASS	exe
 autotest__run_v166_CH2a_relations_and_form_map	26cea63b0	PASS	PASS	exe
 autotest__run_lint_all_config_db_anchor	26cea63b0	PASS	PASS	exe
+autotest__run_dfm_properties_151	5e81d68c6	PASS	PASS	exe

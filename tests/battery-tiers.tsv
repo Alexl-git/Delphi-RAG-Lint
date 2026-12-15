@@ -416,7 +416,6 @@ tests/autotest/run_dfm_nonascii_identifier.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_dfm_object_type_is_searchable.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_dfm_password_edit_unmasked.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_dfm_prop_all_value_kinds.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_dfm_properties_151.ps1	weekly	rule slow: 33.8 s >= 20 s	33.8
 tests/autotest/run_dfm_reemit.ps1	release	default: fast (11.2 s)	11.2
 tests/autotest/run_diag_context_no_dbargs_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_diaglist_harness.ps1	weekly	rule realdb: needs a real project or library DB	4.1
