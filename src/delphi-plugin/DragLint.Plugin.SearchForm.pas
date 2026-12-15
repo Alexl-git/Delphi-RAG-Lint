@@ -53,7 +53,7 @@ type
     FTextMode  : TComboBox ;
     FTextSource: TComboBox ;
     FWidth     : TComboBox ;
-    FScope     : TComboBox ; { 1.52 BK-SCOPEUI: the Usages kind's scope, as in the Find Usages panel }  // dl:ok public-field@7f6c -- same as every sibling field of this handler: the factory below wires them
+    FScope     : TComboBox ; { 1.52 BK-SCOPEUI: the Usages kind's scope, as in the Find Usages panel }
     FList      : TListView ;
     FStatus    : TLabel    ;
     FDebounce  : TTimer    ;

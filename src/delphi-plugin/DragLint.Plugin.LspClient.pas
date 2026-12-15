@@ -945,15 +945,15 @@ type
   { Holder object so the dictionaries can carry an interface + closure. }
   TDLAsyncEntry = class
     public
-      Callback: TLspReplyProc; // dl:ok public-field@873a -- implementation-only holder for a dictionary value; no behaviour to encapsulate
-      Deadline: UInt64       ; // dl:ok public-field@320e -- implementation-only holder for a dictionary value; no behaviour to encapsulate
-      Late    : Boolean      ; // dl:ok public-field@d74f -- implementation-only holder for a dictionary value; True once the lrsTimeout notice went out
-      Flag    : IDLReplyFlag ; // dl:ok public-field@b0b0 -- implementation-only holder for a dictionary value; no behaviour to encapsulate
+      Callback: TLspReplyProc;
+      Deadline: UInt64       ;
+      Late    : Boolean      ;
+      Flag    : IDLReplyFlag ;
   end;
 
   TDLFlagHolder = class
     public
-      Flag: IDLReplyFlag; // dl:ok public-field@b0b0 -- implementation-only holder for a dictionary value; no behaviour to encapsulate
+      Flag: IDLReplyFlag;
   end;
 
   TDLLspTickerThread = class(TThread)

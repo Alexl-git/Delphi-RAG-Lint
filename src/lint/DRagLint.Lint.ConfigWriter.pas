@@ -513,7 +513,7 @@ begin
   end;
 end;
 
-class procedure TLintConfigWriter.SetRuleEnabled(var ACfg: TLintConfig;  // dl:ok duplicate-code@724e -- REVIEWED 2026-11-21 SLZ-S05: 111 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class procedure TLintConfigWriter.SetRuleEnabled(var ACfg: TLintConfig;
   const AId: string; AEnabled: Boolean);
 var
   DisArr, EnArr: TArray<string>;

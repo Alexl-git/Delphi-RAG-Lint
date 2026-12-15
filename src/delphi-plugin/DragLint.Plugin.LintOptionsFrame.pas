@@ -1293,7 +1293,7 @@ begin
   FFrame:= AFrame;
   FIds  := TList<string>.Create;
 
-  BtnShut:= TButton.Create(ADlg);  // dl:ok object-leak@95c1 -- owned by the dialog form (Create(ADlg)); the form frees it
+  BtnShut:= TButton.Create(ADlg);
   BtnShut.Parent     := ADlg;
   BtnShut.Caption    := 'Close';
   BtnShut.ModalResult:= mrCancel;
