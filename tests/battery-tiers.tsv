@@ -1353,7 +1353,6 @@ tests/autotest/run_v166_RG_C_legacy.ps1	weekly	rule slow: 28.9 s >= 20 s	28.9
 tests/autotest/run_v166_SBOM_VEX.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_v166_TAILS_F_lsp.ps1	weekly	rule slow: 39.9 s >= 20 s	39.9
 tests/autotest/run_v166_TAILS_F.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_v166_TAILS_outline_namesake.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_v167_AUTOFIX_FIX_dcc.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_DATAMOD1.ps1	release	default: fast (3.5 s)	3.5

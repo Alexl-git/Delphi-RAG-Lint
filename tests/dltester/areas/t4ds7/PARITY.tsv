@@ -249,3 +249,4 @@ autotest__run_v166_TAILS166I_fix_seam_user_temp	A user temp, TEMP redirected to 
 autotest__run_v166_TAILS166I_fix_seam_user_temp	B TEMP spelled 8.3 (<*>), fixture spelled long: fix applied	TDLT4ds7Tails166iFixSeamTest.T1Tails166iFixSeamCheck	exe	check-for-check
 autotest__run_v166_TAILS166I_fix_seam_user_temp	C control: seam OFF -> REFUSED (no-project), file untouched	TDLT4ds7Tails166iFixSeamTest.T1Tails166iFixSeamCheck	exe	check-for-check
 autotest__run_v166_TAILS166I_fix_seam_user_temp	D control: LOCALAPPDATA but not Temp -> REFUSED, file untouched	TDLT4ds7Tails166iFixSeamTest.T1Tails166iFixSeamCheck	exe	check-for-check
+
