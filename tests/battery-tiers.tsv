@@ -983,7 +983,6 @@ tests/autotest/run_unit_level_call_resolution.ps1	release	default: fast (3.0 s)	
 tests/autotest/run_unit_missing_bound_refs.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_unit_qualified_routine_refs.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_unit_uses_targets.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_unused_public_shared_siblings.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_unused_unit_init_section.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_unwith_disk_proof.ps1	weekly	rule realdb: needs a real project or library DB	25.6
 tests/autotest/run_unwith.ps1	weekly	rule realdb: needs a real project or library DB	46.6
