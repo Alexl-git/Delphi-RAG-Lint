@@ -1,0 +1,13 @@
+<*> has firing controls	static+runtime	2	
+fires <*>	static+runtime	5	
+<*> is silent elsewhere (the near-miss and good control cases included)	static+runtime	2	
+<*> fires in a plain lint-all (ON by default)	static+runtime	2	
+rules lists <*> as a <*> warning, default_enabled=true	static+runtime	4	
+rule fires once on FocusForm.pas before the fix	static+runtime	1	
+dry run proposes exactly one edit	static+runtime	1	
+dry run flags the fix risky	static+runtime	1	
+the OnCreate call became ActiveControl := Edit1;	static+runtime	1	
+the FormShow call and the unbound TOther call are untouched	static+runtime	1	
+the rule is silent after the fix	static+runtime	1	
+second --fix applies nothing	static+runtime	1	
+(22 checks)	runtime	1	

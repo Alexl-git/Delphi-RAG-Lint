@@ -499,3 +499,9 @@ autotest__run_v165_ORMTC_enum_bytetag	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCA_loopfix	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCA	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCB	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_RCC	6f4f1f621	PASS	PASS	exe
+autotest__run_v165_RCD	6f4f1f621	PASS	PASS	exe
+autotest__run_v165_S2a_sonar2	6f4f1f621	PASS	PASS	exe
+autotest__run_v165_S2b_divzflow	6f4f1f621	PASS	PASS	exe
+autotest__run_v165_W2_orphan_owner_perf	6f4f1f621	PASS	PASS	exe
+autotest__run_v165_X11_nested_include	6f4f1f621	PASS	PASS	exe

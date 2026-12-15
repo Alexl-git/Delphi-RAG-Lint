@@ -1,0 +1,4 @@
+GR11 orphan member parented to its class	runtime	1	
+GR11 class range ends with the orphan body	runtime	1	
+orphan after an alias keeps its field at unit level	runtime	1	
+orphan owner lookup not quadratic (slow/fast < 1.5)	runtime	1	

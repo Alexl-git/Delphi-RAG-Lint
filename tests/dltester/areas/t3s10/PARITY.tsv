@@ -240,3 +240,50 @@ autotest__run_v165_RCB	<*> is silent in a plain lint-all (OFF by default)	TDLT3s
 autotest__run_v165_RCB	<*> is silent when the index does not know the classes	TDLT3s10V165RcbTest.T1RcbCheck	exe	check-for-check
 autotest__run_v165_RCB	rules lists <*> as a bug-patterns warning, default_enabled=<*>	TDLT3s10V165RcbTest.T1RcbCheck	exe	check-for-check
 autotest__run_v165_RCB	(26 checks)	TDLT3s10V165RcbTest.T1RcbCheck	exe	check-for-check
+autotest__run_v165_RCC	<*> has firing controls	TDLT3s10V165RccTest.T1RccCheck	exe	check-for-check
+autotest__run_v165_RCC	fires <*>	TDLT3s10V165RccTest.T1RccCheck	exe	check-for-check
+autotest__run_v165_RCC	<*> is silent elsewhere (the near-miss and good control cases included)	TDLT3s10V165RccTest.T1RccCheck	exe	check-for-check
+autotest__run_v165_RCC	<*> fires in a plain lint-all (ON by default)	TDLT3s10V165RccTest.T1RccCheck	exe	check-for-check
+autotest__run_v165_RCC	rules lists <*> as a bug-patterns warning, default_enabled=<*>	TDLT3s10V165RccTest.T1RccCheck	exe	check-for-check
+autotest__run_v165_RCC	(7 checks)	TDLT3s10V165RccTest.T1RccCheck	exe	check-for-check
+autotest__run_v165_RCD	<*> has firing controls	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	fires <*>	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	<*> is silent elsewhere (the near-miss and good control cases included)	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	<*> fires in a plain lint-all (ON by default)	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	rules lists <*> as a <*> warning, default_enabled=true	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	rule fires once on FocusForm.pas before the fix	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	dry run proposes exactly one edit	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	dry run flags the fix risky	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	the OnCreate call became ActiveControl := Edit1;	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	the FormShow call and the unbound TOther call are untouched	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	the rule is silent after the fix	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	second --fix applies nothing	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_RCD	(22 checks)	TDLT3s10V165RcdTest.T1RcdCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	<*> has firing controls	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	fires <*>	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	<*> is silent elsewhere (Sonar2Neg control cases included)	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	<*> fires in a plain lint-all (ON by default)	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	<*> is silent in a plain lint-all (OFF by default)	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	rules lists <*> as a <*> warning, default enabled = <*>	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2a_sonar2	(19 checks)	TDLT3s10V165S2aSonar2Test.T1S2aCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	<*> has firing controls	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	fires <*>	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	<*> is silent elsewhere (DivZeroNeg control cases included)	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	<*> is silent on every DivZeroNeg control	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	lint <file> --rule <*> reports the same <*> lines	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	<*> is silent in a plain lint-all (OFF by default)	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	rules lists <*> as a bug-patterns warning, default enabled = False	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_S2b_divzflow	(13 checks)	TDLT3s10V165S2bDivzflowTest.T1S2bCheck	exe	check-for-check
+autotest__run_v165_W2_orphan_owner_perf	GR11 orphan member parented to its class	TDLT3s10V165W2OrphanOwnerPerfTest.T1W2Check	exe	check-for-check
+autotest__run_v165_W2_orphan_owner_perf	GR11 class range ends with the orphan body	TDLT3s10V165W2OrphanOwnerPerfTest.T1W2Check	exe	check-for-check
+autotest__run_v165_W2_orphan_owner_perf	orphan after an alias keeps its field at unit level	TDLT3s10V165W2OrphanOwnerPerfTest.T1W2Check	exe	check-for-check
+autotest__run_v165_W2_orphan_owner_perf	orphan owner lookup not quadratic (slow/fast < 1.5)	TDLT3s10V165W2OrphanOwnerPerfTest.T1W2Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	reference: inline hosts parse-errors=0	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	positive control: depth-0 include symbols equal the inline twin	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	positive control: depth-0 uses-list include yields Types	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	X11 uNestBody.pas no parse error through a nested include	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	X11 uNestExpr.pas no parse error through a nested include	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	X11 uNestUses.pas no parse error through a nested include	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	X11 nested-include host symbols equal the inline twin	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	X11 uNestExpr.W survives the nested expression include	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
+autotest__run_v165_X11_nested_include	X11 nested uses-list include yields Types	TDLT3s10V165X11NestedIncludeTest.T1X11Check	exe	check-for-check
