@@ -1,0 +1,3 @@
+A1 no throw	static+runtime	1	
+B1 throws (a stale DLL is not kept silently)	static+runtime	1	
+C1 copied	static+runtime	1	

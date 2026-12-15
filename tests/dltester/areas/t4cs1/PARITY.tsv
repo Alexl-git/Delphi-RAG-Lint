@@ -96,3 +96,44 @@ autotest__run_context_library_calls	PLATFORM CONTROL: that bundle still resolved
 autotest__run_context_library_calls	PLATFORM: a section that does not target the platform is not opened	TDLT4cs1ContextLibraryCallsTest.T1LibCallsCheck	exe	check-for-check
 autotest__run_context_library_calls	KIND: a project section named like a library is not opened	TDLT4cs1ContextLibraryCallsTest.T1LibCallsCheck	exe	check-for-check
 autotest__run_context_library_calls	SELF: the project DB is never its own library	TDLT4cs1ContextLibraryCallsTest.T1LibCallsCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	A1 no throw	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	B1 throws (a stale DLL is not kept silently)	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	C1 copied	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
+autotest__run_dotted_lhs_uses_scope_guard	both indexes built	TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck	exe	check-for-check
+autotest__run_dotted_lhs_uses_scope_guard	member resolves on the USED unit type	TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck	exe	check-for-check
+autotest__run_dotted_lhs_uses_scope_guard	it is NOT the decoy the file never uses	TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck	exe	check-for-check
+autotest__run_dotted_lhs_uses_scope_guard	CONTROL A: the file OWN field beats a same-named field in a USED unit	TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck	exe	check-for-check
+autotest__run_dotted_lhs_uses_scope_guard	CONTROL B: an UNCONTESTED member from an unused unit still resolves	TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck	exe	check-for-check
+autotest__run_dotted_lhs_uses_scope_guard	CONTROL C: hovering the LHS type names the SAME unit as the member	TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck	exe	check-for-check
+autotest__run_fixutf8_uses	<*> index	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U1 positive control: rule reports uUtf8Helper (ASCII twin)	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U1 positive control: rule reports uUtf8Helper (UTF-8 file)	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U2 ASCII twin: unit entry removed	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U3 UTF-8 file: unit entry removed	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U4 still valid UTF-8 with both non-ASCII comments	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U5 only the helper line(s) left the file; all others byte-identical	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_fixutf8_uses	U5 only the helper line(s) left the file	TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	index the copy	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root run on a second copy exits 0	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root: copy2 got the 3 new files	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root: copy2 changed	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root: the original copy is byte-unchanged	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root with no common directory: exit 2 with REFUSE	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 1 follows: exit 0	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 1 created 3 new files	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	POSITIVE CONTROL: without -Root the plan changed its own tree (copy)	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	POSITIVE CONTROL: without -Root the plan did not touch copy3	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 2 is refused (exit 2)	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 2 says no mechanical steps	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 3 follows mechanically (R1): exit 0	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 3 is not refused	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 3 changed its copy	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	Cycle 1 has a predicted block	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	predicted block == actual cycles output, group order included	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	POSITIVE CONTROL: swapped group lines no longer compare equal	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root with exactly one new unit and one edit: exit 0	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root one new unit: file created under the new root	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root one new unit: original root untouched	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	-Root with exactly one new unit and no edits: exit 0	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	REFUSE exits 2: <*>	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check
+autotest__run_follow_cycle_plan_selftest	REFUSE exits 2: cycle not in plan	TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck	exe	check-for-check

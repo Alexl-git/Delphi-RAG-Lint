@@ -297,7 +297,6 @@ tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_convert_single_pass.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_convert_tag_directive.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_convert_validate_raw_arrow.ps1	release	default: fast (0.9 s)	0.9
-tests/autotest/run_copy_treesitter_dlls_locked.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_coverage.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_cq_library_defaults.ps1	weekly	rule slow: 27.9 s >= 20 s	27.9
 tests/autotest/run_csv_driver_tests.ps1	release	default: fast (4.2 s)	4.2
@@ -464,7 +463,6 @@ tests/autotest/run_document_glued_block_skips.ps1	release	default: fast (3.4 s)	
 tests/autotest/run_document_qname_all_overloads.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_document_two_decls_one_line.ps1	release	default: fast (12.2 s)	12.2
 tests/autotest/run_dotted_lhs_ref_kind.ps1	release	default: fast (6.4 s)	6.4
-tests/autotest/run_dotted_lhs_uses_scope_guard.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_double_free_loops_and_members.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_dpk_project_target.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_dpr_own_calls.ps1	release	default: fast (4.4 s)	4.4
@@ -543,7 +541,6 @@ tests/autotest/run_find_callers_json_one_document.ps1	release	default: fast (6.5
 tests/autotest/run_find_callers_kind_blind.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_find_unit_multidb.ps1	release	default: fast (18.2 s)	18.2
-tests/autotest/run_fixutf8_uses.ps1	weekly	rule slow: 26.9 s >= 20 s	26.9
 tests/autotest/run_flag_verb_map.ps1	weekly	rule slow: 32.8 s >= 20 s	32.8
 tests/autotest/run_flow_correlated_else_arms.ps1	release	default: fast (14.4 s)	14.4
 tests/autotest/run_flow_inline_vardef_not_a_read.ps1	release	default: fast (11.2 s)	11.2
@@ -555,7 +552,6 @@ tests/autotest/run_flow_out_arg_rules.ps1	weekly	rule lintall: lint-all with ext
 tests/autotest/run_flow_same_predicate_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_flow_store_precision.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_flow_typeref_not_a_read.ps1	release	default: fast (5.0 s)	5.0
-tests/autotest/run_follow_cycle_plan_selftest.ps1	weekly	rule slow: 28.3 s >= 20 s	28.3
 tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_format_verb_guard.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_forms_csv_v10.ps1	release	default: fast (3.4 s)	3.4

@@ -1,0 +1,8 @@
+<*> index	static+runtime	2	
+U1 positive control: rule reports uUtf8Helper (ASCII twin)	static+runtime	1	
+U1 positive control: rule reports uUtf8Helper (UTF-8 file)	static+runtime	1	
+U2 ASCII twin: unit entry removed	static+runtime	1	
+U3 UTF-8 file: unit entry removed	static+runtime	1	
+U4 still valid UTF-8 with both non-ASCII comments	static+runtime	1	
+U5 only the helper line(s) left the file; all others byte-identical	static+runtime	1	
+U5 only the helper line(s) left the file	static	1	SKIP-ARM not printed in the seed run

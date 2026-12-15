@@ -217,3 +217,7 @@ autotest__run_battery_timeout_budget_guard	b0f3c6fba	PASS	PASS	exe
 autotest__run_cli_flag_audit_help_surface	b0f3c6fba	PASS	PASS	exe
 autotest__run_cli_narrowing_is_reported	b0f3c6fba	PASS	PASS	exe
 autotest__run_context_library_calls	b0f3c6fba	PASS	PASS	exe
+autotest__run_copy_treesitter_dlls_locked	13b5b7fb3	PASS	PASS	exe
+autotest__run_dotted_lhs_uses_scope_guard	13b5b7fb3	PASS	PASS	exe
+autotest__run_fixutf8_uses	13b5b7fb3	PASS	PASS	exe
+autotest__run_follow_cycle_plan_selftest	13b5b7fb3	PASS	PASS	exe
