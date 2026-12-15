@@ -70,3 +70,12 @@ autotest__run_pas_uses_with_members	5e81d68c6	PASS	PASS	exe
 autotest__run_proptree_duplicate_copy_guard	5e81d68c6	PASS	PASS	exe
 autotest__run_proptree_framework_anchor	5e81d68c6	PASS	PASS	exe
 autotest__run_proptree_output_speed	5e81d68c6	PASS	PASS	exe
+autotest__run_purity_shallow_library	5e81d68c6	PASS	PASS	exe
+autotest__run_qname_row_order	5e81d68c6	PASS	PASS	exe
+autotest__run_query_decl_contains	5e81d68c6	PASS	PASS	exe
+autotest__run_query_framework_preference	5e81d68c6	PASS	PASS	exe
+autotest__run_resolve_dbs_library_contract	5e81d68c6	PASS	PASS	exe
+autotest__run_resolve_dbs_missing_path	5e81d68c6	PASS	PASS	exe
+autotest__run_rules_fix_default_on	5e81d68c6	PASS	PASS	exe
+autotest__run_unit_uses_targets	5e81d68c6	PASS	PASS	exe
+autotest__run_uses_padded_name	5e81d68c6	PASS	PASS	exe
