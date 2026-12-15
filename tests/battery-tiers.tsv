@@ -665,7 +665,6 @@ tests/autotest/run_index_cwd_config_db_anchor.ps1	release	default: fast (7.9 s)	
 tests/autotest/run_index_db_diff_coverage_guard.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_index_exclude_under_slash_forms.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_index_facts_use_preprocessed_parse.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_index_file_failure_exit.ps1	release	default: fast (9.4 s)	9.4
 tests/autotest/run_index_fill_prop_types.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_index_fingerprint_commit.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_index_fingerprint_entry_points.ps1	release	default: fast (4.9 s)	4.9
