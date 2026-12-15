@@ -168,3 +168,80 @@ autotest__run_v167_TAILS167_classref_library_case	r2 --case-sensitive: rows for 
 autotest__run_v167_TAILS167_classref_library_case	c2 --case-sensitive: the project class-ref row stays	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
 autotest__run_v167_TAILS167_classref_library_case	c3 plain library: classref-args=3	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
 autotest__run_v167_TAILS167_classref_library_case	c4 plain library: rows for tlibbaseclass, TLibBaseClass, TLocalBaseClass	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	index fixture exits 0	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r1 Second: Item.BetaField -> TBeta.BetaField (not First.Item: TAlpha)	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r2 Third: Gadget.BetaField -> unit var Gadget: TBeta (not First.Gadget)	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r3 Third: bare Pos is not First.Pos	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r4 Inner: Item.BetaField -> Outer local Item: TBeta	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r5 Second declaration line: Item -> Second.Item	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r6 Zeta: own param Shade: TBeta shadows unit var Shade: TAlpha (sorts first by name)	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c1 First: own param Item.AlphaField -> TAlpha.AlphaField	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c2 Second: bare Item -> Second.Item	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c3 Third: bare Gadget -> unit var HijackFixture.Gadget	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c4 First declaration line: Item -> First.Item	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c5 First: own param Gadget shadows unit var -> TAlpha.AlphaField	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I0 fixture markers U1..U8, V1..V3, InCopy, InImpl found	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I1 private library (lib\LibCopy + lib2\LibCore) built	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I2 ProjT indexed against the private library	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I3 the project index holds LibCopy.pas (search path) and not LibCore.pas (library only)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I4 type_use refs read back (>= 11)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I5 project_copies rows for LibCopy.pas and LibCopy2.pas written by hand	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I6 resolve pass with the copy row	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P8 a generic class of the copy never gets a library target (U7 TCopyGen<Integer>): bound by symbol or declined	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I7 resolve pass without the copy row	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P1 a visible project class wins by symbol_id (U5 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P2 a project class the site cannot see still declines the library one (V1 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P3 an UNSCOPED project enum value still declines (U4 TLoose)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P4 a PROJECT unit's implementation-section record still declines (U3 TComparer, LibCopy not a copy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P5 a PROJECT unit's class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P11 two project units declaring TDup: the one used last wins by symbol_id (U8)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X9 a library type in the IMPLEMENTATION of a used unit is not visible: LibHidden used last, still LibCore.TStore (V3)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P1 (copy) a visible project class wins by symbol_id (U5 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P2 (copy) a project class the site cannot see still declines the library one (V1 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P3 (copy) an UNSCOPED project enum value still declines (U4 TLoose)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P6 the copy's visible class stays the project type stream's (U6 TCopyThing -> LibCopy.TCopyThing)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P7 a site in the copy binds the copy's own implementation record (InImpl TComparer)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P12 two COPIES declaring TDup stay the project type stream's: the one used last by symbol_id, no target (U8)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X4 a copy's implementation-section record is not a project declaration -> LibCore.TComparer (U3)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X5 a copy's class the site cannot see is not a project declaration -> LibCore.TCopyThing (V2)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X6 the copy's scoped value still hides nothing -> LibCore.TBase (U1)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X7 a site inside the copy (System.JSON's shape in Loader) -> LibCore.TBase (InCopy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X8 the scoped project value with the copy row -> LibCore.TPlain (U2)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P9 without the row U3 TComparer declines again (the stream cleared its own target)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P10 without the row V2 TCopyThing declines again	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	index built	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R1 find-callees text marks the address target [address]	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P1 find-callees text: the real call Execute is listed, unmarked	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R2 find-callees --json: "edge":"address" on the address target	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P2 find-callees --json: no "edge" key on a call; "resolution" stays the LAST key	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R3 find-callees --calls-only leaves the address target out, keeps Execute	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R4 call-path walks an address edge by default (Run -> HandlePage found)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R5b call-path --calls-only: no path through an address edge (exit 1)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P3 call-path --calls-only still finds a real call (Run -> Execute)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R6a callgraph callees walks the address edge (HandlePage, then Save under it)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R6b callgraph --calls-only: no HandlePage subtree, Execute kept	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R6c callgraph callers --calls-only: Run / Run2 are not callers of HandlePage (root printed, exit 0)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R7a reverse-calltree walks the address edge (Run and Run2 above HandlePage)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R7b reverse-calltree --calls-only: neither Run nor Run2 (root printed, exit 0)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R8a butterfly walks the address edge (Run in the callers wing, Save in the callees wing)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R8b butterfly --calls-only: no Run in the callers wing, Save kept	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R9 find-callers --resolved: both address sites are [callback] rows (the 1.65 shape), none [certain]	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R10 find-callers --resolved --json: confidence callback, "edge":"address", resolution name-only on both rows	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R11 find-callers --resolved: the member-access address site pO.Tick is a [callback] row with "edge":"address"	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P4 find-callers --resolved: a real call (HandlePage -> Save) stays certain, no "edge" key	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R12 find-deadcode: an address-taken routine is reached (HandlePage, Tick, Helper not dead)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P5 find-deadcode: a routine nobody references stays dead (Ev.TOwner.Run4)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	C1 metrics fan_out of Ev.TOwner.Run counts Execute only (an address take is not a call)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	C2 metrics fan_out of Ev.TOwner.Run2 counts Attach only	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	C3 metrics fan_in of Ev.TOwner.HandlePage is 0 (nobody calls it)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P6 metrics fan_out of Ev.TOwner.Run4 keeps the paren-less call GetValue	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	O0 the -OldExe index has no edge_kind column (else O1-O2 prove nothing)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	O1 find-callees --calls-only on an old index: no SQL error, Execute listed	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	O2 metrics on an old index: no SQL error	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	index built	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	P2 the index holds the .dpk contains rows (section package)	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	X1 B (listed by P.dpr and Pk.dpk, named by nobody) is reported "listed only by P.dpr"	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	P1 A (called by the program body) is not reported	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check

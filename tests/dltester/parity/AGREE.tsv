@@ -144,3 +144,7 @@ autotest__run_v167_dot_default_guard	f1c3ee678	PASS	PASS	exe
 autotest__run_v167_PIN_purity_address	f1c3ee678	PASS	PASS	exe
 autotest__run_v167_PTR167	f1c3ee678	PASS	PASS	exe
 autotest__run_v167_TAILS167_classref_library_case	f1c3ee678	PASS	PASS	exe
+autotest__run_v167_TAILS167_typeat_param_scope	039adc0ae	PASS	PASS	exe
+autotest__run_v167_TYU1B	039adc0ae	PASS	PASS	exe
+autotest__run_v168_READ168_address_readers	039adc0ae	PASS	PASS	exe
+autotest__run_v168_READ168_proj2_package	039adc0ae	PASS	PASS	exe

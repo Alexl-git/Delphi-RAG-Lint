@@ -1,0 +1,12 @@
+index fixture exits 0	static+runtime	1	
+r1 Second: Item.BetaField -> TBeta.BetaField (not First.Item: TAlpha)	static+runtime	1	
+r2 Third: Gadget.BetaField -> unit var Gadget: TBeta (not First.Gadget)	static+runtime	1	
+r3 Third: bare Pos is not First.Pos	static+runtime	1	
+r4 Inner: Item.BetaField -> Outer local Item: TBeta	static+runtime	1	
+r5 Second declaration line: Item -> Second.Item	static+runtime	1	
+r6 Zeta: own param Shade: TBeta shadows unit var Shade: TAlpha (sorts first by name)	static+runtime	1	
+c1 First: own param Item.AlphaField -> TAlpha.AlphaField	static+runtime	1	
+c2 Second: bare Item -> Second.Item	static+runtime	1	
+c3 Third: bare Gadget -> unit var HijackFixture.Gadget	static+runtime	1	
+c4 First declaration line: Item -> First.Item	static+runtime	1	
+c5 First: own param Gadget shadows unit var -> TAlpha.AlphaField	static+runtime	1	

@@ -1647,10 +1647,8 @@ tests/autotest/run_v167_REAL167_case_rename.ps1	release	default: fast (4.9 s)	4.
 tests/autotest/run_v167_RG_D.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_STORE_CASE.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_TAILS167_LINT.ps1	weekly	rule slow: 80.6 s >= 20 s	80.6
-tests/autotest/run_v167_TAILS167_typeat_param_scope.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_TT1.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v167_TT2.ps1	release	default: fast (10.8 s)	10.8
-tests/autotest/run_v167_TYU1B.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_ANONREC_RES.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_ANONREC.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_EXT_CLSABSTRACT.ps1	release	default: fast (no timing on record)	-1.0
@@ -1665,8 +1663,6 @@ tests/autotest/run_v168_EXT168_STORE_notx.ps1	release	default: fast (no timing o
 tests/autotest/run_v168_GAPS168_dbtaint.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_HBLOGIN.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_LIBSHARE.ps1	release	default: fast (9.7 s)	9.7
-tests/autotest/run_v168_READ168_address_readers.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v168_READ168_proj2_package.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_verify_index_tests.ps1	weekly	rule slow: 21.7 s >= 20 s	21.7

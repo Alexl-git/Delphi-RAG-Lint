@@ -1,0 +1,29 @@
+index built	static+runtime	1	
+R1 find-callees text marks the address target [address]	static+runtime	1	
+P1 find-callees text: the real call Execute is listed, unmarked	static+runtime	1	
+R2 find-callees --json: "edge":"address" on the address target	static+runtime	1	
+P2 find-callees --json: no "edge" key on a call; "resolution" stays the LAST key	static+runtime	1	
+R3 find-callees --calls-only leaves the address target out, keeps Execute	static+runtime	1	
+R4 call-path walks an address edge by default (Run -> HandlePage found)	static+runtime	1	
+R5b call-path --calls-only: no path through an address edge (exit 1)	static+runtime	1	
+P3 call-path --calls-only still finds a real call (Run -> Execute)	static+runtime	1	
+R6a callgraph callees walks the address edge (HandlePage, then Save under it)	static+runtime	1	
+R6b callgraph --calls-only: no HandlePage subtree, Execute kept	static+runtime	1	
+R6c callgraph callers --calls-only: Run / Run2 are not callers of HandlePage (root printed, exit 0)	static+runtime	1	
+R7a reverse-calltree walks the address edge (Run and Run2 above HandlePage)	static+runtime	1	
+R7b reverse-calltree --calls-only: neither Run nor Run2 (root printed, exit 0)	static+runtime	1	
+R8a butterfly walks the address edge (Run in the callers wing, Save in the callees wing)	static+runtime	1	
+R8b butterfly --calls-only: no Run in the callers wing, Save kept	static+runtime	1	
+R9 find-callers --resolved: both address sites are [callback] rows (the 1.65 shape), none [certain]	static+runtime	1	
+R10 find-callers --resolved --json: confidence callback, "edge":"address", resolution name-only on both rows	static+runtime	1	
+R11 find-callers --resolved: the member-access address site pO.Tick is a [callback] row with "edge":"address"	static+runtime	1	
+P4 find-callers --resolved: a real call (HandlePage -> Save) stays certain, no "edge" key	static+runtime	1	
+R12 find-deadcode: an address-taken routine is reached (HandlePage, Tick, Helper not dead)	static+runtime	1	
+P5 find-deadcode: a routine nobody references stays dead (Ev.TOwner.Run4)	static+runtime	1	
+C1 metrics fan_out of Ev.TOwner.Run counts Execute only (an address take is not a call)	static+runtime	1	
+C2 metrics fan_out of Ev.TOwner.Run2 counts Attach only	static+runtime	1	
+C3 metrics fan_in of Ev.TOwner.HandlePage is 0 (nobody calls it)	static+runtime	1	
+P6 metrics fan_out of Ev.TOwner.Run4 keeps the paren-less call GetValue	static+runtime	1	
+O0 the -OldExe index has no edge_kind column (else O1-O2 prove nothing)	static	1	SKIP-ARM not printed in the seed run
+O1 find-callees --calls-only on an old index: no SQL error, Execute listed	static	1	SKIP-ARM not printed in the seed run
+O2 metrics on an old index: no SQL error	static	1	SKIP-ARM not printed in the seed run

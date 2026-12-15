@@ -1,0 +1,32 @@
+I0 fixture markers U1..U8, V1..V3, InCopy, InImpl found	static+runtime	1	
+I1 private library (lib\LibCopy + lib2\LibCore) built	static+runtime	1	
+I2 ProjT indexed against the private library	static+runtime	1	
+I3 the project index holds LibCopy.pas (search path) and not LibCore.pas (library only)	static+runtime	1	
+I4 type_use refs read back (>= 11)	static+runtime	1	
+I5 project_copies rows for LibCopy.pas and LibCopy2.pas written by hand	static+runtime	1	
+I6 resolve pass with the copy row	static+runtime	1	
+P8 a generic class of the copy never gets a library target (U7 TCopyGen<Integer>): bound by symbol or declined	static+runtime	1	
+I7 resolve pass without the copy row	static+runtime	1	
+P1 a visible project class wins by symbol_id (U5 TShadowed)	runtime	1	
+P2 a project class the site cannot see still declines the library one (V1 TShadowed)	runtime	1	
+P3 an UNSCOPED project enum value still declines (U4 TLoose)	runtime	1	
+P4 a PROJECT unit's implementation-section record still declines (U3 TComparer, LibCopy not a copy)	runtime	1	
+P5 a PROJECT unit's class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)	runtime	1	
+P11 two project units declaring TDup: the one used last wins by symbol_id (U8)	runtime	1	
+X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)	runtime	1	
+X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)	runtime	1	
+X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)	runtime	1	
+X9 a library type in the IMPLEMENTATION of a used unit is not visible: LibHidden used last, still LibCore.TStore (V3)	runtime	1	
+P1 (copy) a visible project class wins by symbol_id (U5 TShadowed)	runtime	1	
+P2 (copy) a project class the site cannot see still declines the library one (V1 TShadowed)	runtime	1	
+P3 (copy) an UNSCOPED project enum value still declines (U4 TLoose)	runtime	1	
+P6 the copy's visible class stays the project type stream's (U6 TCopyThing -> LibCopy.TCopyThing)	runtime	1	
+P7 a site in the copy binds the copy's own implementation record (InImpl TComparer)	runtime	1	
+P12 two COPIES declaring TDup stay the project type stream's: the one used last by symbol_id, no target (U8)	runtime	1	
+X4 a copy's implementation-section record is not a project declaration -> LibCore.TComparer (U3)	runtime	1	
+X5 a copy's class the site cannot see is not a project declaration -> LibCore.TCopyThing (V2)	runtime	1	
+X6 the copy's scoped value still hides nothing -> LibCore.TBase (U1)	runtime	1	
+X7 a site inside the copy (System.JSON's shape in Loader) -> LibCore.TBase (InCopy)	runtime	1	
+X8 the scoped project value with the copy row -> LibCore.TPlain (U2)	runtime	1	
+P9 without the row U3 TComparer declines again (the stream cleared its own target)	runtime	1	
+P10 without the row V2 TCopyThing declines again	runtime	1	
