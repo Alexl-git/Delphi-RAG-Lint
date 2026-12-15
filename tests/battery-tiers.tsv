@@ -441,7 +441,6 @@ tests/autotest/run_docdrift_fix_removal.ps1	weekly	rule slow: 24.1 s >= 20 s	24.
 tests/autotest/run_docregions_equivalence.ps1	weekly	rule realdb: needs a real project or library DB	1.3
 tests/autotest/run_docs_manifest_roundtrip.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_docs_surface_harvest_lib.ps1	weekly	rule realdb: needs a real project or library DB	15.0
-tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
 tests/autotest/run_document_glued_block_skips.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_document_qname_all_overloads.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_document_two_decls_one_line.ps1	release	default: fast (12.2 s)	12.2

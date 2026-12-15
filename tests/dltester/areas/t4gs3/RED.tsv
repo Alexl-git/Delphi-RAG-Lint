@@ -1,0 +1,1 @@
+TDLT4gs3DocsSyncGuardTest.T1DocsSyncGuardCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	132 of 133 cases failed; first: engine companion DLLs beside -Exe (01)  Failure:  Condition is False when True expected. [engine companion DLLs beside -Exe failed: C:\TEMP\claude\lanes\v169\TEST-CONV4] 

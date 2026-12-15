@@ -532,3 +532,4 @@ autotest__run_v163_T6b_redcast_lib	adb857075	PASS	PASS	exe
 autotest__run_v163_VREC_variant_path	adb857075	PASS	PASS	exe
 autotest__run_v163_X1_kept_update	adb857075	PASS	PASS	exe
 autotest__run_formsmap	f5952c928	PASS	PASS	exe
+autotest__run_docs_sync_guard	57c5430d1	PASS	PASS	exe
