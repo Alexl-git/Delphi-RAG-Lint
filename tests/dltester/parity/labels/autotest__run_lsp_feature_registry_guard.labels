@@ -1,0 +1,27 @@
+fixture indexed	static+runtime	1	
+the --version banner names a version	static+runtime	1	
+initialize answered	static+runtime	1	
+capabilities.draglint.ping == true (added by the Ping feature)	static+runtime	1	
+CONTROL: built-in capabilities still present (hoverProvider)	static+runtime	1	
+draglint/ping answers pong=true	static+runtime	1	
+draglint/ping version equals the --version banner	static+runtime	1	
+CONTROL: ping reports stores = 1 before any loose file	static+runtime	1	
+CONTROL: the loose file was indexed (hover names LooseProc)	static+runtime	1	
+Stores excludes the cached loose-file index (stores still 1)	static+runtime	1	
+NEGATIVE CONTROL: draglint/nosuch is still -32601	static+runtime	1	
+baseline file present	static	1	SKIP-ARM not printed in the seed run
+$(<*>[	static	1	SKIP-ARM not printed in the seed run
+CONTROL: baseline hover has markdown	static+runtime	1	
+CONTROL: baseline definition has a location	static+runtime	1	
+CONTROL: baseline callerCounts has a 3	static+runtime	1	
+S8: the raising feature answers error -32603	static+runtime	1	
+S8: the server is still alive -- the next request (ping) is answered	static+runtime	1	
+S8: shutdown still answered after the failure	static+runtime	1	
+S8: a raising NOTIFICATION is logged to stderr (not swallowed silently)	static+runtime	1	
+S8 CONTROL: without the test env var the hook does not exist (-32601)	static+runtime	1	
+hover (call site) unchanged	runtime	1	
+hover (blank line, null) unchanged	runtime	1	
+definition unchanged	runtime	1	
+references +decl unchanged	runtime	1	
+references -decl unchanged	runtime	1	
+callerCounts unchanged	runtime	1	

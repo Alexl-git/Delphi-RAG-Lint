@@ -1,0 +1,13 @@
+unrelated unit indexed (the fixture itself is not)	static+runtime	1	
+initialize advertises foldingRangeProvider	static+runtime	1	
+foldingRange answered (not -32601)	static+runtime	1	
+uses clause folds, kind imports, ending on its last line	static+runtime	1	
+class folds from its header to the line before end;	static+runtime	1	
+routine folds from its header, leaving the final end; visible	static+runtime	1	
+the nested begin..end block folds from its begin	static+runtime	1	
+multi-line { } comment folds, kind comment	static+runtime	1	
+one-line comment does not fold	static+runtime	1	
+one-line class forward does not fold	static+runtime	1	
+one-line begin end does not fold	static+runtime	1	
+every fold spans at least two lines and stays inside the file	static+runtime	1	
+an unreadable path answers [] (not an error)	static+runtime	1	

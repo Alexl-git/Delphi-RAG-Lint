@@ -1,0 +1,11 @@
+fixture indexed	static+runtime	1	
+initialize advertises codeLensProvider {resolveProvider:false}	static+runtime	1	
+the method answered (not -32601)	static+runtime	1	
+exactly four lenses: the three methods plus Driver (routines only)	static+runtime	1	
+lens on the '<*>' declaration line (<*>)	static+runtime	3	
+title of '<*>' is '<*>'	static+runtime	3	
+range of '<*>' is zero-width at character 0	static+runtime	3	
+command of '<*>' is draglint.showCallers	static+runtime	3	
+arguments of '<*>' = [uri, line]	static+runtime	3	
+no lens on the field or property line	static+runtime	1	
+unknown URI answers [] (not an error)	static+runtime	1	

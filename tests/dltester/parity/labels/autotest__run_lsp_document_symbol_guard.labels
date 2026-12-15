@@ -1,0 +1,33 @@
+fixture indexed	static+runtime	1	
+initialize advertises documentSymbolProvider	static+runtime	1	
+the method answered (not -32601)	static+runtime	1	
+top level = unit members in source order	static+runtime	1	
+the unit symbol is not a root	static+runtime	1	
+kind of <*> is <*>	static+runtime	5	
+TThing.children names	static+runtime	1	
+TThing.children kinds 8,6,6,6,7	static+runtime	1	
+TThing range.start.line is the declaration line (0-based)	static+runtime	1	
+TThing range ends after it starts	static+runtime	1	
+TThing selectionRange line	static+runtime	1	
+TThing selectionRange is the name token	static+runtime	1	
+Thrice line is its interface declaration line	static+runtime	1	
+Thrice selectionRange is the name token (not the keyword)	static+runtime	1	
+Count line	static+runtime	1	
+Driver line is its interface declaration line	static+runtime	1	
+no local variable T anywhere	static+runtime	1	
+CONTROL: the routine Driver does appear	static+runtime	1	
+Driver has no children	static+runtime	1	
+range contains selectionRange for every symbol (uLens)	static+runtime	1	
+edge file answered	static+runtime	1	
+edge control: top level = TEdge,Spare,Wrapped2	static+runtime	1	
+range contains selectionRange for every symbol (uEdge)	static+runtime	1	
+overload pair: two Over children plus Make	static+runtime	1	
+overload 1 on its own declaration line	static+runtime	1	
+overload 2 on its own declaration line	static+runtime	1	
+overload 2 selectionRange is the name token	static+runtime	1	
+class procedure: kind 6, selectionRange is Make (not the keyword)	static+runtime	1	
+name in a comment before the declaration: selectionRange is the declared name	static+runtime	1	
+multi-line declaration: selectionRange stays on the declaration line (keyword-column fallback)	static+runtime	1	
+S6: selectionRange follows the OPEN BUFFER, not the disk file	static+runtime	1	
+S6: documentSymbol answered with an open buffer	static	1	SKIP-ARM not printed in the seed run
+unknown URI answers [] (not an error)	static+runtime	1	

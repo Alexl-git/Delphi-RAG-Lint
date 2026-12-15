@@ -415,3 +415,13 @@ autotest__run_rename_owners_harness	ad69038b5	PASS	PASS	exe
 autotest__run_rename_field_dirword	ad69038b5	PASS	PASS	exe
 autotest__run_rename_ranges_dfm	ad69038b5	PASS	PASS	exe
 autotest__run_rename_qname_local_hints	ad69038b5	PASS	PASS	exe
+autotest__run_lsp_code_lens_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_dlok_filtering_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_document_highlight_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_document_symbol_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_execute_command_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_feature_registry_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_fix_code_action_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_folding_range_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_full_rules_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_hover_called_from_guard	81f94a19a	PASS	PASS	exe

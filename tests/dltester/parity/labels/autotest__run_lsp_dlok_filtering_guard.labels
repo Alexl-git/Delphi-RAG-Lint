@@ -1,0 +1,15 @@
+<*> : LSP publishes <*> <*>	static+runtime	17	
+<*> : parity with lint --json	static+runtime	17	
+SETUP: allow --apply wrote a hashed marker on line 11	static+runtime	1	
+hashed : the UNMARKED line 13 is still published (not a blanket drop)	static+runtime	1	
+SETUP: the staged engine holds the rule twice	static+runtime	1	
+codeAction returned a text edit	static+runtime	1	
+codeaction : the other finding (line 13) is still published	static+runtime	1	
+SETUP: lint reports exactly one duplicate-code finding	static+runtime	1	
+SETUP: allow wrote the anchor marker	static+runtime	1	
+SETUP: the partner line is known	static+runtime	1	
+SETUP: allow wrote the partner marker	static+runtime	1	
+<*> : the finding is published	static+runtime	2	
+<*> : codeAction returned a text edit	static+runtime	2	
+metric rule without data.metric : NO marker action offered	static+runtime	1	
+metric rule without data.metric : unit + project disable still offered	static+runtime	1	

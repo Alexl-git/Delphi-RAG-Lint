@@ -1,0 +1,9 @@
+fixture indexed	static+runtime	1	
+initialize advertises documentHighlightProvider	static+runtime	1	
+documentHighlight answered (not -32601)	static+runtime	1	
+request <*>: highlights include the declaration and both calls	static+runtime	2	
+request <*>: the decoy Helper2 line is not highlighted	static+runtime	2	
+request <*>: every highlight is kind 1 and the answer is not just the whole file	static+runtime	2	
+request <*>: every highlight sits on a line that names Helper in THIS file (uOther's call is not mixed in)	static+runtime	2	
+whitespace -> []	static+runtime	1	
+unindexed file -> []	static+runtime	1	

@@ -1,0 +1,198 @@
+autotest__run_lsp_code_lens_guard	fixture indexed	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	initialize advertises codeLensProvider {resolveProvider:false}	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	the method answered (not -32601)	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	exactly four lenses: the three methods plus Driver (routines only)	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	lens on the '<*>' declaration line (<*>)	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	title of '<*>' is '<*>'	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	range of '<*>' is zero-width at character 0	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	command of '<*>' is draglint.showCallers	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	arguments of '<*>' = [uri, line]	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	no lens on the field or property line	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_code_lens_guard	unknown URI answers [] (not an error)	TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	<*> : LSP publishes <*> <*>	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	<*> : parity with lint --json	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	SETUP: allow --apply wrote a hashed marker on line 11	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	hashed : the UNMARKED line 13 is still published (not a blanket drop)	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	SETUP: the staged engine holds the rule twice	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	codeAction returned a text edit	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	codeaction : the other finding (line 13) is still published	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	SETUP: lint reports exactly one duplicate-code finding	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	SETUP: allow wrote the anchor marker	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	SETUP: the partner line is known	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	SETUP: allow wrote the partner marker	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	<*> : the finding is published	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	<*> : codeAction returned a text edit	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	metric rule without data.metric : NO marker action offered	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_dlok_filtering_guard	metric rule without data.metric : unit + project disable still offered	TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	fixture indexed	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	initialize advertises documentHighlightProvider	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	documentHighlight answered (not -32601)	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	request <*>: highlights include the declaration and both calls	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	request <*>: the decoy Helper2 line is not highlighted	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	request <*>: every highlight is kind 1 and the answer is not just the whole file	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	request <*>: every highlight sits on a line that names Helper in THIS file (uOther's call is not mixed in)	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	whitespace -> []	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_highlight_guard	unindexed file -> []	TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	fixture indexed	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	initialize advertises documentSymbolProvider	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	the method answered (not -32601)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	top level = unit members in source order	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	the unit symbol is not a root	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	kind of <*> is <*>	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	TThing.children names	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	TThing.children kinds 8,6,6,6,7	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	TThing range.start.line is the declaration line (0-based)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	TThing range ends after it starts	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	TThing selectionRange line	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	TThing selectionRange is the name token	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	Thrice line is its interface declaration line	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	Thrice selectionRange is the name token (not the keyword)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	Count line	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	Driver line is its interface declaration line	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	no local variable T anywhere	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	CONTROL: the routine Driver does appear	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	Driver has no children	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	range contains selectionRange for every symbol (uLens)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	edge file answered	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	edge control: top level = TEdge,Spare,Wrapped2	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	range contains selectionRange for every symbol (uEdge)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	overload pair: two Over children plus Make	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	overload 1 on its own declaration line	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	overload 2 on its own declaration line	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	overload 2 selectionRange is the name token	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	class procedure: kind 6, selectionRange is Make (not the keyword)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	name in a comment before the declaration: selectionRange is the declared name	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	multi-line declaration: selectionRange stays on the declaration line (keyword-column fallback)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	S6: selectionRange follows the OPEN BUFFER, not the disk file	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	S6: documentSymbol answered with an open buffer	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_document_symbol_guard	unknown URI answers [] (not an error)	TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	fixture indexed	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	initialize advertises executeCommandProvider.commands with draglint.showCallers	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	the method answered (not -32601)	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	Thrice: exactly three call-site rows (file,line dedup)	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	Thrice: the rows are the call-site lines (<*>)	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	Thrice: every row names uLens.pas and has a character	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	Once: one row on line <*>	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	Never: []	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	unknown command answers -32601	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	one argument answers -32602	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_execute_command_guard	ill-typed arguments answer -32602	TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	fixture indexed	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	the --version banner names a version	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	initialize answered	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	capabilities.draglint.ping == true (added by the Ping feature)	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	CONTROL: built-in capabilities still present (hoverProvider)	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	draglint/ping answers pong=true	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	draglint/ping version equals the --version banner	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	CONTROL: ping reports stores = 1 before any loose file	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	CONTROL: the loose file was indexed (hover names LooseProc)	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	Stores excludes the cached loose-file index (stores still 1)	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	NEGATIVE CONTROL: draglint/nosuch is still -32601	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	baseline file present	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	$(<*>[	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	CONTROL: baseline hover has markdown	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	CONTROL: baseline definition has a location	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	CONTROL: baseline callerCounts has a 3	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	S8: the raising feature answers error -32603	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	S8: the server is still alive -- the next request (ping) is answered	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	S8: shutdown still answered after the failure	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	S8: a raising NOTIFICATION is logged to stderr (not swallowed silently)	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	S8 CONTROL: without the test env var the hook does not exist (-32601)	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	hover (call site) unchanged	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	hover (blank line, null) unchanged	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	definition unchanged	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	references +decl unchanged	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	references -decl unchanged	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_feature_registry_guard	callerCounts unchanged	TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	fixture indexed	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	the edit stays on one line	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: the server publishes it	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: a Fix action is offered	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: Mark as reviewed still there	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: kind quickfix	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: one edit, on the document's URI	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: the edit does the job	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: byte-identical to lint --fix --apply	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	<*>: re-lint sees it gone, and still sees the others	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	plain lsp publishes mixed-case-hex	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	plain lsp offers Fix: mixed-case-hex	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	stale span: no Fix action	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	stale span: answered, no error	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	the buffer is what the edit reads	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	another line requested: no Fix action for this finding	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	POSITIVE CONTROL: Mark as reviewed offered for the unlisted rule	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	no Fix action for a rule off the list	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	no Fix action for a risky fix	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_fix_code_action_guard	a diagnostic another server published: no Fix action	TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	unrelated unit indexed (the fixture itself is not)	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	initialize advertises foldingRangeProvider	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	foldingRange answered (not -32601)	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	uses clause folds, kind imports, ending on its last line	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	class folds from its header to the line before end;	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	routine folds from its header, leaving the final end; visible	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	the nested begin..end block folds from its begin	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	multi-line { } comment folds, kind comment	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	one-line comment does not fold	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	one-line class forward does not fold	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	one-line begin end does not fold	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	every fold spans at least two lines and stays inside the file	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_folding_range_guard	an unreadable path answers [] (not an error)	TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	CONTROL: `lint --json` reports missing-inherited-ctor on the fixture	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF: missing-inherited-ctor is NOT published (baseline shape)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF: no full-rules cost line on stderr	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON: missing-inherited-ctor IS published	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON: code-after-exit IS published	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON: source is drag-lint (unowned)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON: stderr carries the cost line with numeric ms and count	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON: reported finding count equals the published diagnostic count	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON, clean fixture: publishes an empty diagnostics array	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON, clean fixture: cost line reports 0 findings	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON, missing file: server survives and publishes an empty set	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	CONTROL: lint --json WITHOUT --db lacks used-unit-not-resolvable	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	CONTROL: lint --json WITH --db reports used-unit-not-resolvable	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag ON with --db: the DB-dependent finding used-unit-not-resolvable IS published	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 the timeout budget constants were read (LintBudget.pas + Server.pas)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 the stub child compiled (csc.exe found and FullRulesChildStub.cs built)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 engine honours DRAGLINT_FULLRULES_CHILD_EXE	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 CONTROL: substitute child is used (synthetic rule id published)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 CONTROL: the real rule id is not published when the stub answered	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 timeout: the child ran	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 timeout: server waited out the budget (>= budget-1 s), then gave up well before the 60 s stub sleep	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 timeout: stderr reports the fallback to the subset	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 timeout: a publishDiagnostics frame is still sent (subset)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 timeout: no full-rules-only rule id is published	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 timeout: the timed-out child was terminated (no orphan stub)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	L1 slow-but-working child (CPU busy for budget+4 s): findings ARRIVE (not killed at the budget)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	L1 slow-but-working child: no fallback to the subset	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	L1 slow-but-working child: it really ran longer than the old wall-clock budget	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	S1 superseded child: stderr says the first save was superseded	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	S1 superseded child: the newer save is not held for the first child (killed, not waited out)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	S1 superseded child: the newer save's findings are published	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	S1 superseded child: no orphan stub	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	E1 non-ASCII finding text round-trips (child run with --output-encoding utf8)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	E1 CONTROL: without utf8 the stub would have answered '?' (the flag is what makes the difference)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 invalid JSON: the child ran	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 invalid JSON: stderr reports the fallback to the subset	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 invalid JSON: a publishDiagnostics frame is still sent	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 invalid JSON: nothing from the bad child is published	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	T1 CONTROL: emit-mode run did NOT fall back (the fallback line is not unconditional)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF: publish stdout is byte-identical to the pre-change engine (-BaselineExe)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	baseline compare control: both outputs carry publishDiagnostics and capabilities	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	baseline compare control: the baseline output holds at least one finding	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF with findings: publish stdout is byte-identical to the pre-change engine (-BaselineExe)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	baseline compare control: a one-byte mutation of a diagnostic is DETECTED (compare can fail)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF: publish stdout is byte-identical to the recorded baseline fixture	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF: the recorded baseline is not vacuous (initialize result + publishDiagnostics)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_full_rules_guard	flag OFF: byte-identity baseline present (-BaselineExe or fixtures\lsp\c1-off-baseline.txt)	TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	fixture indexed	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L0 every hover answered (non-empty markdown)	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L1 Target (no-doc path): one Called from: line naming CallerA and CallerB	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L2 DocTarget (doc path): one Called from: line naming CallerA and CallerB	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L2 control: the doc path really is the doc path (summary shown)	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L3 Lonely (no callers): no Called from: line	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L4 Applied (block already holds the line): exactly one Called from:	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L5 hoverBundle answered with a model	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L5 hoverBundle model facts carry NO Called from: (the popup has its resolvedCallers grid)	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	L5 hoverBundle resolvedCallers still lists both callers	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	C1 CLI hover --format md Target: one Called from: naming CallerA and CallerB	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check
+autotest__run_lsp_hover_called_from_guard	C2 CLI hover Lonely: answered, no Called from:	TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck	exe	check-for-check

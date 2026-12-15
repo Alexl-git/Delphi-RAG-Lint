@@ -682,19 +682,9 @@ tests/autotest/run_lsp_call_hierarchy_guard.ps1	release	default: fast (3.2 s)	3.
 tests/autotest/run_lsp_caller_counts_guard.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_lsp_caller_counts_perf_guard.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_lsp_clear_diags_guard.ps1	release	default: fast (6.6 s)	6.6
-tests/autotest/run_lsp_code_lens_guard.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_lsp_context_isolation_guard.ps1	weekly	rule slow: 20.5 s >= 20 s	20.5
 tests/autotest/run_lsp_context_reindex_guard.ps1	weekly	rule slow: 30.1 s >= 20 s	30.1
-tests/autotest/run_lsp_dlok_filtering_guard.ps1	weekly	rule slow: 85.7 s >= 20 s	85.7
-tests/autotest/run_lsp_document_highlight_guard.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_lsp_document_symbol_guard.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_lsp_execute_command_guard.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_lsp_feature_registry_guard.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_lsp_file_context_guard.ps1	weekly	rule slow: 37.2 s >= 20 s	37.2
-tests/autotest/run_lsp_fix_code_action_guard.ps1	weekly	rule slow: 43.6 s >= 20 s	43.6
-tests/autotest/run_lsp_folding_range_guard.ps1	release	default: fast (1.9 s)	1.9
-tests/autotest/run_lsp_full_rules_guard.ps1	weekly	rule slow: 86.5 s >= 20 s	86.5
-tests/autotest/run_lsp_hover_called_from_guard.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_lsp_hover_directives_no_doc_guard.ps1	release	default: fast (10.7 s)	10.7
 tests/autotest/run_lsp_hover_exceptions_guard.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_lsp_hover_unindexed_file.ps1	weekly	rule slow: 25.9 s >= 20 s	25.9
