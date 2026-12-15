@@ -35,7 +35,7 @@ uses
 /// Pinned by tests\autotest\run_sql_json_cap_reported.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.Sql.DoSql.CellJson, DRagLint.CLI.Sql.DoSql.CellText, DRagLint.CLI.Sql.SqlTotalRowsPhrase, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Sql.Guarded.IsSingleStatement, DRagLint.Sql.Guarded.TSqlGuard.Create, DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs (+8 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.Sql.DoSql.CellJson, DRagLint.CLI.Sql.DoSql.CellText, DRagLint.CLI.Sql.SqlTotalRowsPhrase, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Sql.Guarded.IsSingleStatement, DRagLint.Sql.Guarded.TSqlGuard.Create, DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs (+25 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 54 (cyclomatic, outer body), 389 lines (full implementation)</para>
 /// <para>Catches: ESqlGuardError (swallowed); Exception (swallowed)</para>

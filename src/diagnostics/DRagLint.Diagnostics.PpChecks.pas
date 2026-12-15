@@ -40,9 +40,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs, Format</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs, System.SysUtils.Format/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ACfg: TLintConfig;

@@ -48,8 +48,11 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <seealso cref="DRagLint.LSP.Feature.InlayHint.TLspInlayHintFeature.Handle"/>
     /// <seealso cref="DRagLint.LSP.Feature.InlayHint.TLspInlayHintFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
@@ -69,7 +72,7 @@ type
     /// unknown/unreadable file or a missing range answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.InlayHint.GetPos, DRagLint.LSP.Feature.InlayHint.RequestPath, DRagLint.LSP.Feature.InlayHint.THintWalker.Create, DRagLint.LSP.Feature.InlayHint.THintWalker.SetRange, DRagLint.LSP.Feature.InlayHint.THintWalker.WalkSource</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.InlayHint.GetPos, DRagLint.LSP.Feature.InlayHint.RequestPath, DRagLint.LSP.Feature.InlayHint.THintWalker.Create, DRagLint.LSP.Feature.InlayHint.THintWalker.SetRange, DRagLint.LSP.Feature.InlayHint.THintWalker.WalkSource, System.JSON.TJSONArray.Create/0</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: override</para>
@@ -92,9 +95,14 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.InlayHint.THintWalker.Lookup (DRagLint.LSP.Feature.InlayHint.pas)</para>
-/// <para>Calls: CharInSet, Copy, Pos, SameText, Trim</para>
+/// <para>Calls: Copy, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 53 lines (full implementation)</para>
 /// <para>Mutates: AHasList (out)</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParamNamesOfSignature(const ASignature: string; out AHasList: Boolean): TArray<string>;

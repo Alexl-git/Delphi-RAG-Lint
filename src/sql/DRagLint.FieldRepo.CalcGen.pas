@@ -60,12 +60,14 @@ type
 /// Region rules: Handlers.PlanVolatileCalc.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.CalcGen.BytesHash, DRagLint.FieldRepo.CalcGen.RenderCalcGenJson, DRagLint.FieldRepo.Handlers.PlanVolatileCalc, ExpandFileName</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.CalcGen.BytesHash, DRagLint.FieldRepo.CalcGen.RenderCalcGenJson, DRagLint.FieldRepo.Handlers.PlanVolatileCalc, System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: Default(TCalcGenPlan)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.BytesHash"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.RenderCalcGenJson"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.PlanVolatileCalc"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanCalcGen(pRepo: TFDConnection; const pDfm, pUnit, pDataset: string): TCalcGenPlan;
@@ -91,8 +93,11 @@ function CalcGenDefaultIds(const pPlan: TCalcGenPlan): TArray<Integer>;
 /// The caller checks that the file holds a `# plan` line at all.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoCalcGen.ChosenIds (DRagLint.CLI.RepoCalcGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectCalcGen(const pPlan: TCalcGenPlan; const pLines: TArray<string>): TArray<Integer>;
@@ -107,9 +112,12 @@ function SelectCalcGen(const pPlan: TCalcGenPlan; const pLines: TArray<string>):
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Handlers.PlanVolatileCalc, LeftStr</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.PlanVolatileCalc, System.StrUtils.LeftStr/2, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: pPlan.Plan.OldText; pPlan.Plan.NewText; VPart.NewText</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.PlanVolatileCalc"/>
+/// <seealso cref="System.StrUtils.LeftStr"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CalcGenTextFor(pRepo: TFDConnection; const pPlan: TCalcGenPlan; const pIds: TArray<Integer>): string;
@@ -122,10 +130,11 @@ function CalcGenTextFor(pRepo: TFDConnection; const pPlan: TCalcGenPlan; const p
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoCalcGen.PrintResult (DRagLint.CLI.RepoCalcGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.CalcGen.CalcGenRefused, DRagLint.FieldRepo.CalcGen.ChangeIdOf, DRagLint.FieldRepo.CalcGen.CountState, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcGen.CalcGenRefused, DRagLint.FieldRepo.CalcGen.ChangeIdOf, DRagLint.FieldRepo.CalcGen.CountState, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.CalcGenRefused"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.ChangeIdOf"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.CountState"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderCalcGenText(const pPlan: TCalcGenPlan): TArray<string>;
@@ -137,10 +146,13 @@ function RenderCalcGenText(const pPlan: TCalcGenPlan): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoCalcGen.PrintResult (DRagLint.CLI.RepoCalcGen.pas), DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.CalcGen.CalcGenRefused, DRagLint.FieldRepo.CalcGen.ChangeIdOf</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcGen.CalcGenRefused, DRagLint.FieldRepo.CalcGen.ChangeIdOf, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.CalcGenRefused"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.ChangeIdOf"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.Add"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderCalcGenJson(const pPlan: TCalcGenPlan): string;

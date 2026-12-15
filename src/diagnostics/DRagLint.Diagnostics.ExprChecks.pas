@@ -52,12 +52,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ArgsKey, BitMaskPieces, CheckBitMask, CheckCase, CheckDoubleLookup, CheckIndent, CheckRegex, CollectContainsKey, Copy, CreateStoreTypeOracle (+20 more)</para>
+    /// <para>Calls: ArgsKey, BitMaskPieces, CheckBitMask, CheckCase, CheckDoubleLookup, CheckIndent, CheckRegex, CollectContainsKey, Copy, CreateStoreTypeOracle (+22 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ExprChecks.TExprChecker.Check.Visit"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>

@@ -46,9 +46,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.Halstead.THalsteadCounts.Effort (DRagLint.Query.Halstead.pas), DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
-    /// <para>Calls: Log2</para>
+    /// <para>Calls: System.Math.Log2/1</para>
     /// <para>Returns: if LVocabulary &lt; 2 then 0.0</para>
     /// <para>Reads: DistinctOperators, DistinctOperands, TotalOperators, TotalOperands</para>
+    /// <seealso cref="System.Math.Log2"/>
     /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Difficulty"/>
     /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Effort"/>
     /// <!-- drag-lint:auto END -->
@@ -105,10 +106,12 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
-/// <para>Calls: DRagLint.Query.Halstead.THalsteadWalker.Collect, DRagLint.Query.Halstead.THalsteadWalker.Create, TreeSitter.TTSNodeHelper.IsNull</para>
+/// <para>Calls: DRagLint.Query.Halstead.THalsteadWalker.Collect, DRagLint.Query.Halstead.THalsteadWalker.Create, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.IsNull</para>
 /// <para>Returns: nil; LList.ToArray</para>
 /// <seealso cref="DRagLint.Query.Halstead.THalsteadWalker.Collect"/>
 /// <seealso cref="DRagLint.Query.Halstead.THalsteadWalker.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -122,9 +125,10 @@ function HalsteadOfRoutines(const pSrc: TBytes; const pRoot: TTSNode): TArray<TH
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
-/// <para>Calls: Default, InRange</para>
+/// <para>Calls: Default, System.Math.InRange/3</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pSpan (out)</para>
+/// <seealso cref="System.Math.InRange"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindHalsteadSpan(const pSpans: TArray<THalsteadSpan>; pLine: Integer; out pSpan: THalsteadSpan): Boolean;
@@ -137,8 +141,9 @@ function FindHalsteadSpan(const pSpans: TArray<THalsteadSpan>; pLine: Integer; o
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
-/// <para>Calls: Ln, Max</para>
+/// <para>Calls: Ln, System.Math.Max/2</para>
 /// <para>Returns: Max(0.0, LRaw * MI_SCALE / MI_BASE)</para>
+/// <seealso cref="System.Math.Max"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MaintainabilityIndex(pVolume: Double; pCyclomatic, pLoc: Integer): Double;

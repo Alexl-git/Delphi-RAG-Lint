@@ -162,13 +162,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+44 more)</para>
-    /// <para>Calls: IntToStr</para>
+    /// <para>Calls: System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Bool"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Null"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Obj"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Real"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.RealJson"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Int(const pName: string; pValue: Int64): TMetaField; static;
@@ -247,13 +247,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Question.PsJsonString</para>
+    /// <para>Calls: DRagLint.Charts.Question.PsJsonString, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Bool"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Int"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Null"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Real"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Obj(const pName: string; const pFields: TArray<TMetaField>): TMetaField; static;
@@ -266,13 +266,13 @@ type
     /// empty; a one-element array stays an array (measured 2026-10-17 under pwsh 7). Mirrors Obj's indentation.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Cycles.Emit (DRagLint.Charts.Q.Cycles.pas), DRagLint.Charts.Q.MemberAccess.Emit (DRagLint.Charts.Q.MemberAccess.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ResultFields (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Question.PsJsonString</para>
+    /// <para>Calls: DRagLint.Charts.Question.PsJsonString, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Bool"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Int"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Null"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Obj"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StrList(const pName: string; const pValues: TArray<string>): TMetaField; static;
@@ -282,14 +282,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Question.TMetaField.Real (DRagLint.Charts.Question.pas)</para>
-    /// <para>Calls: FloatToStr, IntToStr</para>
+    /// <para>Calls: System.SysUtils.FloatToStr/2, System.SysUtils.IntToStr/1, System.SysUtils.TFormatSettings.Invariant</para>
     /// <para>Returns: IntToStr(Trunc(pValue)) + '.0'; FloatToStr(pValue, TFormatSettings.Invariant)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.FloatToStr"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="System.SysUtils.TFormatSettings.Invariant"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Bool"/>
     /// <seealso cref="DRagLint.Charts.Question.TMetaField.Int"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Null"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Obj"/>
-    /// <seealso cref="DRagLint.Charts.Question.TMetaField.Real"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RealJson(pValue: Double): string; static;
@@ -370,6 +370,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ArchDelta.initialization (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.initialization (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.initialization (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.initialization (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.initialization (DRagLint.Charts.Q.ChangeImpact.pas) (+38 more)</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/1</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter);
@@ -381,8 +384,10 @@ procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.AnswersInProcess (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <para>Returns: (GRegistry &lt;&gt; nil) and GRegistry.TryGetValue(pId, pEmitter)</para>
 /// <para>Mutates: pEmitter (out)</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindChartQuestion(const pId: string; out pEmitter: TChartEmitter): Boolean;
@@ -392,7 +397,10 @@ function FindChartQuestion(const pId: string; out pEmitter: TChartEmitter): Bool
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Describe (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
+/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetKeys</para>
 /// <para>Returns: nil; GRegistry.Keys.ToArray</para>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PortedQuestionIds: TArray<string>;
@@ -404,8 +412,12 @@ function PortedQuestionIds: TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.FormatAskAnswer (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: DRagLint.Charts.Question.LiveV156Row, SameText</para>
+/// <para>Calls: DRagLint.Charts.Question.LiveV156Row, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.GetLength, System.SysUtils.TStringHelper.Substring/2</para>
 /// <seealso cref="DRagLint.Charts.Question.LiveV156Row"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.GetLength"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuestionPhrase(const pId: string): string;
@@ -433,10 +445,11 @@ function QuestionIds: TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Question.LiveV156Row, SameText</para>
+/// <para>Calls: DRagLint.Charts.Question.LiveV156Row, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pLeft (out), pRight (out)</para>
 /// <seealso cref="DRagLint.Charts.Question.LiveV156Row"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuestionVocab(const pId: string; out pLeft, pRight: string): Boolean;
@@ -449,8 +462,9 @@ function QuestionVocab(const pId: string; out pLeft, pRight: string): Boolean;
 /// Ask-Report's 'INDEX ... (server)' line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AnswerIndexLines (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuestionReadsServerIndex(const pId: string): Boolean;
@@ -463,8 +477,9 @@ function QuestionReadsServerIndex(const pId: string): Boolean;
 /// Ask-Report's 'INDEX ... (sql)' line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AnswerIndexLines (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuestionReadsSqlIndex(const pId: string): Boolean;
@@ -476,8 +491,9 @@ function QuestionReadsSqlIndex(const pId: string): Boolean;
 /// The value the emitter walks, meta.json's depth and the regenerate line's -Depth.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: DEFAULT_DEPTH; D.Depth</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuestionDefaultDepth(const pId: string): Integer;
@@ -489,8 +505,13 @@ function QuestionDefaultDepth(const pId: string): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.JsonPair (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.Charts.Question.TMetaField.Obj (DRagLint.Charts.Question.pas), DRagLint.Charts.Question.TMetaField.Str (DRagLint.Charts.Question.pas), DRagLint.Charts.Question.TMetaField.StrList (DRagLint.Charts.Question.pas) (+1 more)</para>
-/// <para>Calls: IntToHex</para>
+/// <para>Calls: System.SysUtils.IntToHex/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.IntToHex"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToLower"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PsJsonString(const pValue: string): string;

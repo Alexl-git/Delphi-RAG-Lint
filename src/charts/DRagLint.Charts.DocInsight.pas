@@ -61,7 +61,7 @@ const
 /// Pure function; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.Charts.AskVerb.FormatAskAnswer (DRagLint.Charts.AskVerb.pas), [drag-lint]DRagLint.Charts.Compare.UpdateDoc (DRagLint.Charts.Compare.pas), [dclDragLintWizard]DragLint.Plugin.ReportText.FormatReportAsDocInsight (DragLint.Plugin.ReportText.pas)</para>
-/// <para>Calls: DRagLint.Charts.DocInsight.EmitWrapped, DRagLint.Charts.DocInsight.RemoveAutodocMarker, DRagLint.Charts.DocInsight.RenderAnswerLine, DRagLint.Charts.DocInsight.ScrubLine, DRagLint.Charts.DocInsight.SplitAnswerLines, DRagLint.Charts.DocInsight.XmlEscape, Format, FormatDateTime, Trim, TrimRight</para>
+/// <para>Calls: DRagLint.Charts.DocInsight.EmitWrapped, DRagLint.Charts.DocInsight.RemoveAutodocMarker, DRagLint.Charts.DocInsight.RenderAnswerLine, DRagLint.Charts.DocInsight.ScrubLine, DRagLint.Charts.DocInsight.SplitAnswerLines, DRagLint.Charts.DocInsight.XmlEscape, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.Trim, System.SysUtils.TrimRight, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: RemoveAutodocMarker(SB.ToString)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 56 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.DocInsight.EmitWrapped"/>
@@ -89,9 +89,12 @@ function FormatAnswerAsDocInsight(const pPhrase, pQuestionId, pTarget: string; p
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.CollectPlain (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Adapter.Text.NormaliseKey (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.DocInsight.FormatAnswerAsDocInsight (DRagLint.Charts.DocInsight.pas)</para>
-/// <para>Calls: DRagLint.Charts.DocInsight.ScrubChar</para>
+/// <para>Calls: DRagLint.Charts.DocInsight.ScrubChar, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="DRagLint.Charts.DocInsight.ScrubChar"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ScrubLine(const pLine: string): string;
@@ -105,7 +108,9 @@ function ScrubLine(const pLine: string): string;
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.MapPlainLine (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.DocInsight.FormatAnswerAsDocInsight (DRagLint.Charts.DocInsight.pas)</para>
-/// <para>Calls: ContainsText, StringReplace</para>
+/// <para>Calls: System.StrUtils.ContainsText, System.SysUtils.StringReplace</para>
+/// <seealso cref="System.StrUtils.ContainsText"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoveAutodocMarker(const pText: string): string;
@@ -129,8 +134,10 @@ function LeadingSpaces(const pLine: string): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.Charts.Adapter.Text.SplitPhysical (DRagLint.Charts.Adapter.Text.pas), [drag-lint]DRagLint.Charts.AskVerb.AnswerLines (DRagLint.Charts.AskVerb.pas), [drag-lint]DRagLint.Charts.Compare.HeaderOf (DRagLint.Charts.Compare.pas), [drag-lint]DRagLint.Charts.Compare.LoadRemarksSide (DRagLint.Charts.Compare.pas), [dclDragLintWizard,drag-lint]DRagLint.Charts.DocInsight.FormatAnswerAsDocInsight (DRagLint.Charts.DocInsight.pas), [drag-lint]DRagLint.Charts.Pairs.EngineJson (DRagLint.Charts.Pairs.pas)</para>
-/// <para>Calls: StringReplace</para>
+/// <para>Calls: System.SysUtils.StringReplace, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: StringReplace(StringReplace(pText, #13#10, #10, [rfReplaceAll]), #13, #10, [rfReplaceAll]).Split([#10])</para>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitAnswerLines(const pText: string): TArray<string>;
@@ -152,12 +159,15 @@ function SplitAnswerLines(const pText: string): TArray<string>;
 /// 'Selected: x', and anchors are rendered by RenderAnchors. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.MapPlainLine (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.DocInsight.FormatAnswerAsDocInsight (DRagLint.Charts.DocInsight.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.DocInsight.LeadingSpaces, DRagLint.Charts.DocInsight.RenderAnchors, Pos, StartsStr, StartsText, Trim</para>
+/// <para>Calls: Copy, DRagLint.Charts.DocInsight.LeadingSpaces, DRagLint.Charts.DocInsight.RenderAnchors, Pos, System.StrUtils.StartsStr, System.StrUtils.StartsText, System.SysUtils.Trim</para>
 /// <para>Returns: False; True; pText &lt;&gt; ''</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 24 lines (full implementation)</para>
 /// <para>Mutates: pIndent (out), pText (out)</para>
 /// <seealso cref="DRagLint.Charts.DocInsight.LeadingSpaces"/>
 /// <seealso cref="DRagLint.Charts.DocInsight.RenderAnchors"/>
+/// <seealso cref="System.StrUtils.StartsStr"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderAnswerLine(const pRaw: string; out pIndent, pText: string): Boolean;

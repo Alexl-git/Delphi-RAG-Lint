@@ -59,13 +59,13 @@ type
       /// ('error', 'warning', 'info', 'hint').
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: SameText</para>
+      /// <para>Calls: System.SysUtils.SameText/2</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildFixActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function MapLintSeverityToLspSeverity(const ASevText: string): Integer;
@@ -80,13 +80,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: SameText</para>
+      /// <para>Calls: System.SysUtils.SameText/2</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildFixActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function MapCompilerSeverityToLspSeverity(const ASev: string)                                       : Integer    ;
@@ -126,7 +126,7 @@ type
       /// <remarks>
       /// Prefer this overload. The single-store one delegates here.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CharInSet, Copy, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Query.CopyShadow.KeepSymbols (+6 more)</para>
+      /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Query.CopyShadow.KeepSymbols, DRagLint.Query.CopyShadow.LoadShadow/1 (+9 more)</para>
       /// <para>Overload 2 of 2</para>
       /// <para>Complexity: 31 (cyclomatic, outer body), 158 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
@@ -149,7 +149,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleSignatureHelp (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: CharInSet, Copy, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp, DRagLint.LSP.Completion.TLspCompletion.StripParamModifier, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, Pos, SplitString, Trim</para>
+      /// <para>Calls: Copy, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp, DRagLint.LSP.Completion.TLspCompletion.StripParamModifier, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0 (+11 more)</para>
       /// <para>Complexity: 38 (cyclomatic, outer body), 195 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
@@ -193,12 +193,13 @@ type
       /// <param name="AGate">The gate of the file's target compiler (BuildTargetGate).
       /// Default(TTargetRuleGate) drops nothing and forces nothing on.</param>
       /// <returns>A new array; the caller owns it.</returns>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
       /// The 3-argument overload is this one with an inactive gate, so a
       /// run at the default target (37) publishes exactly what it did before.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware, DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Config.TLintConfig.Load, DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (+21 more)</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware, DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Config.TLintConfig.Load, DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (+29 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Overload 2 of 2</para>
       /// <para>Complexity: 31 (cyclomatic, outer body), 290 lines (full implementation)</para>
@@ -263,13 +264,13 @@ type
       /// Pure. Findings without a rule id are skipped.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity, TJSONArray, TJSONObject</para>
+      /// <para>Calls: DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2 (+6 more)</para>
       /// <para>Returns: nil; TJSONArray.Create</para>
       /// <seealso cref="DRagLint.Lint.RuleCatalog.IsRoutineMetricRule"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function DiagnosticsFromLintJson(const AJson: string): TJSONArray;
@@ -286,7 +287,7 @@ type
       /// Pure function. Insertion must use TReviewMarkers.InsertInto().
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.MarkerHash.ExpectedHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.PathToFileUri, Format, SameText, StrToIntDef</para>
+      /// <para>Calls: DRagLint.Lint.MarkerHash.ExpectedHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.PathToFileUri, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount (+15 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Complexity: 23 (cyclomatic, outer body), 157 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
@@ -313,7 +314,7 @@ type
       /// "line", "character" (0-based), "newText", "isPreferred"}]}.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.UsesInsert.TUsesText.SectionWord, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Config.TLintConfig.Load, DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze, DRagLint.LSP.Completion.DiscoverLintConfig, DRagLint.LSP.Completion.MarkerReviews, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics.Pos0, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.UsesInsert.TUsesText.SectionWord, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Config.TLintConfig.Load, DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze, DRagLint.LSP.Completion.DiscoverLintConfig, DRagLint.LSP.Completion.MarkerReviews, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics.Pos0 (+7 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
@@ -337,15 +338,15 @@ type
       /// TextEdit), so the editor keeps the rest of the buffer untouched.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction, SameText</para>
+      /// <para>Calls: DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Clone, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.SysUtils.SameText/2</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 50 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <seealso cref="DRagLint.LSP.Completion.PathToFileUri"/>
       /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
+      /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+      /// <seealso cref="System.JSON.TJSONArray.Create"/>
+      /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildMissingUsesActions(const AFile: string; AStartLine, AEndLine: Integer;
@@ -366,7 +367,7 @@ type
       /// list is never offered; "Fix it" in the IDE and `lint --fix` remain for those.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Lint.Autofix.BuildBufferFixEdits, DRagLint.LSP.Completion.EditsHoldOn, DRagLint.LSP.Completion.FixableFindingOf, DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions.Pos0</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Lint.Autofix.BuildBufferFixEdits, DRagLint.LSP.Completion.EditsHoldOn, DRagLint.LSP.Completion.FixableFindingOf, DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions.Pos0, System.Classes.TStringList.AddStrings, System.Classes.TStringList.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
@@ -385,7 +386,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.MapSymbolKindToLspKind, DRagLint.Symbol.Describe.DescribeTypeKind, LowerCase, Trim</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.MapSymbolKindToLspKind, DRagLint.Symbol.Describe.DescribeTypeKind, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
       /// <para>Complexity: 15 (cyclomatic, outer body), 101 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
@@ -393,7 +394,7 @@ type
       /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.MapSymbolKindToLspKind"/>
       /// <seealso cref="DRagLint.Symbol.Describe.DescribeTypeKind"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
+      /// <seealso cref="System.JSON.TJSONNumber.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function MakeCompletionItem(const ASym: TSymbol; const AStore: ISymbolStore): TJSONObject;
@@ -402,13 +403,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas)</para>
+      /// <para>Calls: System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.JSON.TJSONArray.Create"/>
+      /// <seealso cref="System.JSON.TJSONNumber.Create"/>
+      /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+      /// <seealso cref="System.JSON.TJSONObject.Create"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildFixActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function EmptySigHelp                                                       : TJSONObject;
@@ -417,13 +419,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: Copy, StartsText, Trim</para>
+      /// <para>Calls: Copy, System.StrUtils.StartsText, System.SysUtils.Trim</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.StrUtils.StartsText"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildFixActions"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function StripParamModifier(const AName: string)                            : string     ;
@@ -438,8 +440,11 @@ type
 /// on the request thread only; not guarded for concurrent writers.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.FileFromUri (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.LSP.Completion.IsDriveLetter, SameText, StartsText</para>
+/// <para>Calls: Copy, DRagLint.LSP.Completion.IsDriveLetter, System.StrUtils.StartsText, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.LSP.Completion.IsDriveLetter"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure NoteClientFileUri(const AUri: string);
@@ -453,9 +458,13 @@ procedure NoteClientFileUri(const AUri: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.FileToUri (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: Copy, DRagLint.LSP.Completion.IsDriveLetter, LowerCase, StringReplace, UpperCase</para>
+/// <para>Calls: Copy, DRagLint.LSP.Completion.IsDriveLetter, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: FILE_URI_PREFIX + Encoded</para>
 /// <seealso cref="DRagLint.LSP.Completion.IsDriveLetter"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PathToFileUri(const APath: string): string;

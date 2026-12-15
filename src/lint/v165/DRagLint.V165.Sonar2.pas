@@ -39,8 +39,8 @@ type
   /// <remarks>
   /// Stateless; class methods only. Never touches the index.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile (DRagLint.V165.Sonar2.pas)</para>
-  /// <para>Used in units: DRagLint.V165.Sonar2</para>
+  /// <para>Used by: DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile (DRagLint.V165.Sonar2.pas), DRagLint.V169.Sonar4.TSonar4Checks.ScanConfigText (DRagLint.V169.Sonar4.pas)</para>
+  /// <para>Used in units: DRagLint.V165.Sonar2, DRagLint.V169.Sonar4</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSonar2Checks = class
@@ -50,11 +50,12 @@ type
     /// <returns>True when secret-literal-value must fire; False for a documentation placeholder.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.V165.Sonar2.HasRepeatedRun</para>
+    /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas), DRagLint.V169.Sonar4.TSonar4Checks.ScanConfigText (DRagLint.V169.Sonar4.pas)</para>
+    /// <para>Calls: DRagLint.V165.Sonar2.HasRepeatedRun, System.StrUtils.ContainsText</para>
     /// <para>Returns: False; True</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V165.Sonar2.HasRepeatedRun"/>
+    /// <seealso cref="System.StrUtils.ContainsText"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.HandlerIgnoresException"/>
     /// <!-- drag-lint:auto END -->
@@ -66,10 +67,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas)</para>
-    /// <para>Calls: DRagLint.V165.Sonar2.StripCommentsAndStrings, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.V165.Sonar2.StripCommentsAndStrings, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>Returns: False; True</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V165.Sonar2.StripCommentsAndStrings"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.IsSecretShaped"/>
     /// <!-- drag-lint:auto END -->
@@ -85,10 +88,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile (DRagLint.V165.Sonar2.pas)</para>
-    /// <para>Calls: CmpFinding, CmpText, DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk, HandlerIgnoresException, IsSecretShaped</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk, HandlerIgnoresException, IsSecretShaped, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.HandlerIgnoresException"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.IsSecretShaped"/>
     /// <!-- drag-lint:auto END -->
@@ -113,13 +118,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

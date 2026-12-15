@@ -44,8 +44,12 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <seealso cref="DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle"/>
     /// <seealso cref="DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
@@ -67,7 +71,7 @@ type
     /// <param name="AParams">{textDocument:{uri}}; a missing uri answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.CallerCounts, DRagLint.LSP.Context.ILspServerContext.ExceptionLenses, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Feature.CodeLens.BuildLens, DRagLint.Query.Implementors.ImplementorCountsForFile</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.CallerCounts, DRagLint.LSP.Context.ILspServerContext.ExceptionLenses, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Feature.CodeLens.BuildLens, DRagLint.Query.Implementors.ImplementorCountsForFile, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: override</para>

@@ -49,8 +49,11 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <seealso cref="DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Handle"/>
     /// <seealso cref="DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
@@ -63,7 +66,7 @@ type
     /// <param name="AParams">textDocument + position; a missing field answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.References, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.HierarchyUtil.HierIntField, SameText</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.References, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.HierarchyUtil.HierIntField, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/1 (+10 more)</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 67 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise)</para>
@@ -72,7 +75,7 @@ type
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.References"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Reply"/>
     /// <seealso cref="DRagLint.LSP.HierarchyUtil.HierIntField"/>
-    /// <seealso cref="DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.AddCapabilities"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject); override;

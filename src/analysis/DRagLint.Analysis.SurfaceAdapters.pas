@@ -78,10 +78,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Returns: (ExtractorVersion &lt;&gt; '')</para>
     /// <para>Reads: ExtractorVersion, SchemaVersion</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Analysis.SurfaceAdapters.TIndexerProfile.Describe"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -91,10 +92,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2</para>
     /// <para>Returns: Format('v=%s schema=%d', [VersionText, SchemaVersion])</para>
     /// <para>Reads: ExtractorVersion, SchemaVersion</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.Analysis.SurfaceAdapters.TIndexerProfile.Matches"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -113,9 +115,13 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.SurfaceAdapters.IndexProfileOf (DRagLint.Analysis.SurfaceAdapters.pas)</para>
-/// <para>Calls: Copy, Default, LowerCase, Pos, StrToIntDef, Trim</para>
+/// <para>Calls: Copy, Default, Pos, System.SysUtils.LowerCase/1, System.SysUtils.StrToIntDef, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: Default(TIndexerProfile)</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseIndexerFingerprint(const pRaw: string): TIndexerProfile;  // dl:ok unused-public-symbol@1ac6 -- public so the test project tests\SurfaceAdaptersTests.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22
@@ -159,11 +165,14 @@ function IndexProfileOf(const pStore: ISymbolStore): TIndexerProfile;
 /// one wrongly excluded is a silent all-clear.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.SurfaceAdapters.FingerprintOfParse (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.Analysis.SurfaceAdapters.TryFingerprintOfIndex (DRagLint.Analysis.SurfaceAdapters.pas)</para>
-/// <para>Calls: Default, DRagLint.Analysis.SurfaceAdapters.IsExpansionVisible, DRagLint.Analysis.SurfaceAdapters.SpanText, SameText</para>
+/// <para>Calls: Default, DRagLint.Analysis.SurfaceAdapters.IsExpansionVisible, DRagLint.Analysis.SurfaceAdapters.SpanText, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
 /// <para>Returns: Acc.ToArray</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.SurfaceAdapters.IsExpansionVisible"/>
 /// <seealso cref="DRagLint.Analysis.SurfaceAdapters.SpanText"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectInlineBodies(const pSymbols: TArray<TSymbol>;

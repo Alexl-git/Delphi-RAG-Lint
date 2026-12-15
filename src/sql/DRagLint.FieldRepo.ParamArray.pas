@@ -198,8 +198,9 @@ function PAParamArrayAccessor(pType: TPAFieldType): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.PADiscoverNamed (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.Prepare.TPrepareRun.ParamDataLines (DRagLint.FieldRepo.ParamArray.Prepare.pas)</para>
-/// <para>Calls: Copy, SameText</para>
+/// <para>Calls: Copy, System.SysUtils.SameText/2</para>
 /// <para>Returns: FIELD_CLASSES[LIdx].Typ; LType; pftUnknown</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PATypeFromDfmToken(const pToken: string): TPAFieldType;
@@ -237,7 +238,7 @@ function PADiscoverFromDfm(const pDfm: string; out pQueryName, pTableName: strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PADiscoverFromDfm (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.AddColumn, DRagLint.FieldRepo.ParamArray.PATypeFromDfmToken, DRagLint.FieldRepo.ParamArray.PickNamed, DRagLint.FieldRepo.ParamArray.RememberComponent, DRagLint.FieldRepo.ParamArray.UnquoteValue, EndsStr, Pos, SameText, StartsText, Trim</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.AddColumn, DRagLint.FieldRepo.ParamArray.PATypeFromDfmToken, DRagLint.FieldRepo.ParamArray.PickNamed, DRagLint.FieldRepo.ParamArray.RememberComponent, DRagLint.FieldRepo.ParamArray.UnquoteValue, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetTextStr (+12 more)</para>
 /// <para>Returns: (LCurTable &lt;&gt; '') and (LGoodQuery &lt;&gt; '')</para>
 /// <para>Complexity: 36 (cyclomatic, outer body), 134 lines (full implementation)</para>
 /// <para>Mutates: pQueryName (out), pTableName (out), pSrc (out), pDst (out)</para>
@@ -257,7 +258,9 @@ function PADiscoverNamed(const pDfm, pWantQuery, pWantTable: string; out pQueryN
 /// <returns>True when at least one marker line is present.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: ContainsStr</para>
+/// <para>Calls: System.StrUtils.ContainsStr</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.StrUtils.ContainsStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PABlockHasMarkers(const pBlock: string): Boolean;
@@ -280,7 +283,7 @@ function PABlockHasMarkers(const pBlock: string): Boolean;
 /// "##### TYPE MISMATCH #####" line plus a commented assignment.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PARunProject (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ParamArray.AddPairLine, DRagLint.FieldRepo.ParamArray.AddTail, DRagLint.FieldRepo.ParamArray.MatchColumns, DRagLint.FieldRepo.ParamArray.MissingValue, DRagLint.FieldRepo.ParamArray.PAParamArrayAccessor, DRagLint.FieldRepo.ParamArray.PATypeName, DRagLint.FieldRepo.ParamArray.SortedIndices, Format, TrimRight, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.ParamArray.AddPairLine, DRagLint.FieldRepo.ParamArray.AddTail, DRagLint.FieldRepo.ParamArray.MatchColumns, DRagLint.FieldRepo.ParamArray.MissingValue, DRagLint.FieldRepo.ParamArray.PAParamArrayAccessor, DRagLint.FieldRepo.ParamArray.PATypeName, DRagLint.FieldRepo.ParamArray.SortedIndices, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get (+7 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 80 lines (full implementation)</para>
 /// <para>Mutates: pBlock (out), pError (out)</para>
@@ -302,11 +305,13 @@ function PABuildBlock(const pQueryName, pTableName: string; const pSrc, pDst: TP
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PARunProject (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.CountLines, DRagLint.FieldRepo.ParamArray.FindInsertPos, DRagLint.FieldRepo.ParamArray.InsertText, Format</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.CountLines, DRagLint.FieldRepo.ParamArray.FindInsertPos, DRagLint.FieldRepo.ParamArray.InsertText, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.SysUtils.Format/2</para>
 /// <para>Returns: ''; LOut.Text</para>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.CountLines"/>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.FindInsertPos"/>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.InsertText"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PABuildPlan(const pUnitName, pSource, pBlock: string): string;
@@ -338,8 +343,10 @@ function PAApplyPlan(const pSource, pBlock: string; const pGate: TPAGate;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PARunProject (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Calls: SameText, StartsText</para>
+/// <para>Calls: System.StrUtils.StartsText, System.SysUtils.SameText/2</para>
 /// <para>Returns: (pModuleName &lt;&gt; '') and StartsText('u', pModuleName); False</para>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PAProjectEligible(const pModuleName: string): Boolean;

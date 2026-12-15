@@ -98,7 +98,7 @@ type
 /// Writes only <db>.coverage.json. The summary goes to stdout (text, or one JSON document with --json).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Coverage.Execute, DRagLint.CLI.Coverage.ParseArgs, DRagLint.CLI.Coverage.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, FileExists, ParamStr, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Coverage.Execute, DRagLint.CLI.Coverage.ParseArgs, DRagLint.CLI.Coverage.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, ParamStr, System.SysUtils.FileExists, Writeln</para>
 /// <para>Returns: CExitUnknownFlag; Usage(Err); CExitOk; Usage('give --in &lt;report.xml&gt;'); Usage('give --db &lt;file.sqlite&gt;'); Usage('report not found: ' + Opts.FilePath); Execute(Opts)</para>
 /// <seealso cref="DRagLint.CLI.Coverage.Execute"/>
 /// <seealso cref="DRagLint.CLI.Coverage.ParseArgs"/>
@@ -113,14 +113,19 @@ function RunCoverageVerb: Integer;
 /// <param name="pDbPath">The index file.</param>
 /// <param name="pData">The stored records on success.</param>
 /// <returns>False when there is no sidecar or it is not a coverage/1 document.</returns>
+/// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, FileExists</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pData (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Coverage.CoverageSidecarPath"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONObject.GetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): Boolean;
@@ -130,15 +135,19 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 /// <param name="pIndexedFiles">The file paths of the index, for the unmatched-file list.</param>
 /// <param name="pData">The report.</param>
 /// <returns>One entry per routine plus the lists of what did not match; no record is dropped.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// A record is used at most once; the first routine in order wins an ambiguous name.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Coverage.BaseKey, DRagLint.CLI.Coverage.NamesMatch</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.BaseKey, DRagLint.CLI.Coverage.NamesMatch, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
 /// <para>Returns: Default(TCoverageMatch)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Coverage.BaseKey"/>
 /// <seealso cref="DRagLint.CLI.Coverage.NamesMatch"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MatchCoverage(const pRoutines: TArray<TMetricRow>; const pIndexedFiles: TArray<string>;

@@ -31,13 +31,14 @@ uses
 /// (`(not (A = B))` becomes `(A &lt;&gt; B)`, never `((A &lt;&gt; B))`). Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.Expr.FixNonminimalBool (DRagLint.Fix.Expr.pas), DRagLint.Fix.Templates.initialization (DRagLint.Fix.Templates.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Fix.Templates.IsAtomicCall, DRagLint.Fix.Templates.IsGroupedSpan, DRagLint.Fix.Templates.IsWrappedInParens, DRagLint.Lint.Autofix.DeleteStatement</para>
+/// <para>Calls: Copy, Default, DRagLint.Fix.Templates.IsAtomicCall, DRagLint.Fix.Templates.IsGroupedSpan, DRagLint.Fix.Templates.IsWrappedInParens, DRagLint.Lint.Autofix.DeleteStatement, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: nil; [E]</para>
 /// <para>Complexity: 22 (cyclomatic, outer body), 57 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Fix.Templates.IsAtomicCall"/>
 /// <seealso cref="DRagLint.Fix.Templates.IsGroupedSpan"/>
 /// <seealso cref="DRagLint.Fix.Templates.IsWrappedInParens"/>
 /// <seealso cref="DRagLint.Lint.Autofix.DeleteStatement"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildSidecarFixEdits(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;

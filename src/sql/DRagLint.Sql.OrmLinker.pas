@@ -66,7 +66,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLinkOrm (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-      /// <para>Calls: DateTimeToUnix, Default, DRagLint.Sql.OrmLinker.ClassKey, DRagLint.Sql.OrmLinker.TOrmLinker.Run.EmitLink, DRagLint.Sql.OrmLinker.TOrmLinker.Run.LoadFromStore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate, StripPrefix, UpperCase</para>
+      /// <para>Calls: DateTimeToUnix, Default, DRagLint.Sql.OrmLinker.ClassKey, DRagLint.Sql.OrmLinker.TOrmLinker.Run.EmitLink, DRagLint.Sql.OrmLinker.TOrmLinker.Run.LoadFromStore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate, StripPrefix, System.Classes.TStrings.SetTextStr (+10 more)</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 245 lines (full implementation)</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: writes ORM_LINKS</para>

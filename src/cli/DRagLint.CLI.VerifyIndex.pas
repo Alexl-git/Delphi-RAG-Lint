@@ -122,8 +122,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.SysUtils.IntToStr/1</para>
 /// <para>SQL: reads CALL_EDGES, FILES, REFS, SYMBOLS</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function VerifySampleSql(pSample, pSeed: Integer): string;  // dl:ok unused-public-symbol@0956 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
@@ -134,8 +135,11 @@ function VerifySampleSql(pSample, pSeed: Integer): string;  // dl:ok unused-publ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: DRagLint.CLI.VerifyIndex.LocationOf, TJSONArray, TJSONObject</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.LocationOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, TJSONArray, TJSONObject</para>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.LocationOf"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLocation>;  // dl:ok unused-public-symbol@1322 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
@@ -148,8 +152,11 @@ function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLoca
 /// Paths are compared after ExpandFileName, case-insensitively.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: ExpandFileName, InRange, SameText</para>
+/// <para>Calls: System.Math.InRange/3, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: voMatch; voMismatch</para>
+/// <seealso cref="System.Math.InRange"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassifyLocations(const pRow: TVerifyRow; const pLocs: TArray<TVerifyLocation>): TVerifyOutcome;  // dl:ok unused-public-symbol@8d0d -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
@@ -161,8 +168,9 @@ function ClassifyLocations(const pRow: TVerifyRow; const pLocs: TArray<TVerifyLo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.RowIsAskable (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: Copy, SameText</para>
+/// <para>Calls: Copy, System.SysUtils.SameText/2</para>
 /// <para>Returns: if SameText(Copy(pLineText, pRow.Col, Length(pRow.Name)), pRow.Name) and (pRow.Name &lt;&gt; '') then ''</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SkipReason(const pRow: TVerifyRow; const pLineText: string): string;  // dl:ok unused-public-symbol@5a3c -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
@@ -188,8 +196,11 @@ function MismatchRate(const pCounts: TVerifyCounts): Double;  // dl:ok unused-pu
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: DRagLint.CLI.VerifyIndex.MismatchRate, Format, FormatFloat</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.MismatchRate, System.SysUtils.Format/2, System.SysUtils.FormatFloat/3, System.SysUtils.TFormatSettings.Invariant</para>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.MismatchRate"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.FormatFloat"/>
+/// <seealso cref="System.SysUtils.TFormatSettings.Invariant"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SummaryLine(const pDb: string; pSample, pSeed: Integer; const pCounts: TVerifyCounts): string;
@@ -200,8 +211,10 @@ function SummaryLine(const pDb: string; pSample, pSeed: Integer; const pCounts: 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: DRagLint.CLI.VerifyIndex.LspText, Format, IntToStr</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.LspText, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.LspText"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RowLine(const pRow: TVerifyRow): string;
@@ -215,10 +228,14 @@ function RowLine(const pRow: TVerifyRow): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: DRagLint.CLI.VerifyIndex.MismatchRate, RoundTo</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.MismatchRate, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.Math.RoundTo</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.MismatchRate"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReportJson(const pOpts: TVerifyOptions; const pExe: string; const pCounts: TVerifyCounts;  // dl:ok unused-public-symbol@f2e4 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
@@ -251,11 +268,13 @@ function RunVerifyIndex(const pOpts: TVerifyOptions): Integer;  // dl:ok unused-
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.VerifyIndex.FlagInt, DRagLint.CLI.VerifyIndex.FlagValue, DRagLint.CLI.VerifyIndex.RunVerifyIndex, SameText</para>
+/// <para>Calls: Default, DRagLint.CLI.VerifyIndex.FlagInt, DRagLint.CLI.VerifyIndex.FlagValue, DRagLint.CLI.VerifyIndex.RunVerifyIndex, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: RunVerifyIndex(Opts)</para>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.FlagInt"/>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.FlagValue"/>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.RunVerifyIndex"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunVerifyIndexVerb(const pArgs: TArgs): Integer;

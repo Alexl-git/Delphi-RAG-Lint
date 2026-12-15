@@ -78,8 +78,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FCalls, FAssigns, FArgs, FTries</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsFacts.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -125,14 +128,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Run (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts, DRagLint.V151.DS.Support.TDsFacts.Create, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts, DRagLint.V151.DS.Support.TDsFacts.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains (+7 more)</para>
     /// <para>Reads: FPosted</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Collect"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsFacts.Create"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PreScanPosts(const N: TTSNode);
@@ -142,31 +145,32 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls, DRagLint.V151.DS.Support.TDsAnalysis.Norm, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls, DRagLint.V151.DS.Support.TDsAnalysis.Norm, System.Generics.Collections.TDictionary.AddOrSetValue, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 25 lines (full implementation)</para>
     /// <para>Reads: FDecl</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Norm"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectDecls(const N: TTSNode);
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: '';
     /// TEncoding.UTF8.GetString(FSrc, S, E - S).</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Emit (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.EndsLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Norm (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FSrc</para>
+    /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Txt(const N: TTSNode): string;
@@ -177,12 +181,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AddArgs (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CallOf (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.EofReceiver (DRagLint.V151.DS.Support.pas) (+1 more)</para>
-    /// <para>Calls: CharInSet, DRagLint.V151.DS.Support.TDsAnalysis.Txt, LowerCase</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.Txt, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Txt"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Norm(const N: TTSNode): string;
@@ -191,12 +195,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CallOf (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.EofReceiver (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Last</para>
     /// <para>Reads: FWith</para>
+    /// <seealso cref="System.Generics.Collections.TList.Last"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WithTop: string;
@@ -206,13 +211,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckTransactions (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V151.DS.Support.TDsAnalysis.Txt, Integer, TreeSitter.TTSNodeHelper.StartPoint, Trim</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V151.DS.Support.TDsAnalysis.Txt, Integer, System.Generics.Collections.TList.Add, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FFile, FFindings</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Txt"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Emit(const ANode: TTSNode; const ARuleId, AMessage: string);
@@ -225,7 +230,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.AddArgs, DRagLint.V151.DS.Support.TDsAnalysis.CallOf, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.Norm, DRagLint.V151.DS.Support.TDsAnalysis.WithTop, Integer, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.AddArgs, DRagLint.V151.DS.Support.TDsAnalysis.CallOf, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.Norm, DRagLint.V151.DS.Support.TDsAnalysis.WithTop, Integer, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildByField/1 (+7 more)</para>
     /// <para>Complexity: 21 (cyclomatic, outer body), 60 lines (full implementation)</para>
     /// <para>Reads: FWith</para>
     /// <para>Recursive</para>
@@ -233,7 +238,7 @@ type
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Norm"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.WithTop"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Collect(const N: TTSNode; AFacts: TDsFacts; ARoot: Boolean);
@@ -260,12 +265,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.Norm, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.Norm, System.Generics.Collections.TDictionary.AddOrSetValue, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Norm"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddArgs(const AArgs: TTSNode; AFacts: TDsFacts);
@@ -312,12 +317,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.IsAdvance</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.IsAdvance, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.IsAdvance"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasAdvance(const AFacts: TDsFacts; const ARecv: string): Boolean;
@@ -332,12 +337,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.HasLoopExit (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.StartsWithAny, DRagLint.V151.DS.Support.TDsAnalysis.Txt, LowerCase, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, Trim</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.StartsWithAny, DRagLint.V151.DS.Support.TDsAnalysis.Txt, System.SysUtils.LowerCase/1, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V151.DS.Support.StartsWithAny"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Txt"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function EndsLoop(const N: TTSNode; AInner: Integer): Boolean;
@@ -391,7 +396,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.IsLoopNode, DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.HasAdvance, DRagLint.V151.DS.Support.TDsAnalysis.IsAdvanceStmt, DRagLint.V151.DS.Support.TDsAnalysis.Txt, DRagLint.V151.DS.Support.TDsFacts.Create, Integer, SameText (+8 more)</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.IsLoopNode, DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.HasAdvance, DRagLint.V151.DS.Support.TDsAnalysis.IsAdvanceStmt, DRagLint.V151.DS.Support.TDsAnalysis.Txt, DRagLint.V151.DS.Support.TDsFacts.Create, Integer, System.SysUtils.SameText/2 (+8 more)</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.DS.Support.IsLoopNode"/>
@@ -406,7 +411,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.Visit (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CallOf, DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.EofReceiver, DRagLint.V151.DS.Support.TDsAnalysis.HasAdvance, DRagLint.V151.DS.Support.TDsAnalysis.HasLoopExit, DRagLint.V151.DS.Support.TDsAnalysis.IsAdvance, DRagLint.V151.DS.Support.TDsFacts.Create, Format (+8 more)</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CallOf, DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.EofReceiver, DRagLint.V151.DS.Support.TDsAnalysis.HasAdvance, DRagLint.V151.DS.Support.TDsAnalysis.HasLoopExit, DRagLint.V151.DS.Support.TDsAnalysis.IsAdvance, DRagLint.V151.DS.Support.TDsFacts.Create, FWanted (+14 more)</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Reads: FWanted</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
@@ -425,12 +430,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean; static;
@@ -440,14 +446,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite, Format</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 29 lines (full implementation)</para>
     /// <para>Reads: FDecl, FPosted</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Emit"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckEdits(AFacts: TDsFacts);
@@ -458,13 +464,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.RelatedRecv, DRagLint.V151.DS.Support.TDsAnalysis.Emit, Format</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.RelatedRecv, DRagLint.V151.DS.Support.TDsAnalysis.Emit, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.RelatedRecv"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Emit"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckTransactions(AFacts: TDsFacts);
@@ -472,7 +478,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.Visit (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits, DRagLint.V151.DS.Support.TDsAnalysis.CheckTransactions, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls, DRagLint.V151.DS.Support.TDsFacts.Create, FWanted, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits, DRagLint.V151.DS.Support.TDsAnalysis.CheckTransactions, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls, DRagLint.V151.DS.Support.TDsFacts.Create, FWanted, System.Generics.Collections.TDictionary.Clear, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FDecl, FWanted</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckTransactions"/>
@@ -486,15 +492,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.Run (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Visit (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop, DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine, DRagLint.V151.DS.Support.TDsAnalysis.Norm, DRagLint.V151.DS.Support.TDsAnalysis.Visit, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop, DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine, DRagLint.V151.DS.Support.TDsAnalysis.Norm, DRagLint.V151.DS.Support.TDsAnalysis.Visit, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
     /// <para>Reads: FWith   Writes: FWith</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Norm"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Visit(const N: TTSNode);
@@ -506,13 +512,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.DsCheckFile (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FFile, FSrc, FWanted, FFindings, FWith, FPosted, FDecl</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AFile: string; const ASrc: TBytes; const AWanted: TFunc<string, Boolean>);
@@ -534,14 +541,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V151.DS.Support.DsCheckFile (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts, DRagLint.V151.DS.Support.TDsAnalysis.Visit, FWanted</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts, DRagLint.V151.DS.Support.TDsAnalysis.Visit, FWanted, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: FFindings.ToArray</para>
     /// <para>Reads: FWanted, FFindings</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Visit"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
-    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;

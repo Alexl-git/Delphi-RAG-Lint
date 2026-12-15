@@ -196,10 +196,12 @@ function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pF
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.AddRow"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: string): TArray<TEventGenRow>;
@@ -212,7 +214,8 @@ function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Trim</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TArray<string>;
@@ -267,8 +270,12 @@ function EventGenDefaultIds(const pPlan: TEventGenPlan): TArray<Integer>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>): TArray<Integer>;
@@ -285,7 +292,7 @@ function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.EventGen.IndexOfId</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.EventGen.IndexOfId, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: nil; [VOutput, VUnitOutput]</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
@@ -304,10 +311,12 @@ function ApplyEventGen(const pPlan: TEventGenPlan; const pIds: TArray<Integer>):
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.EventGen.BlockedCount, DRagLint.FieldRepo.EventGen.PlanViewClassName, ExtractFileName, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.EventGen.BlockedCount, DRagLint.FieldRepo.EventGen.PlanViewClassName, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetText"/>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.BlockedCount"/>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.PlanViewClassName"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
@@ -320,11 +329,13 @@ function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.Seal (DRagLint.FieldRepo.EventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetJson, DRagLint.FieldRepo.EventGen.PlanViewClassName, DRagLint.FieldRepo.EventGen.StringsJson</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetJson, DRagLint.FieldRepo.EventGen.PlanViewClassName, DRagLint.FieldRepo.EventGen.StringsJson, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetJson"/>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.PlanViewClassName"/>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.StringsJson"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderEventGenJson(const pPlan: TEventGenPlan): string;

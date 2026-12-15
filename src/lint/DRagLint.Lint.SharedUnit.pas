@@ -147,13 +147,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText (DRagLint.Lint.SharedUnit.pas), DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (DRagLint.Lint.SharedUnit.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, Trim</para>
+    /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.LineRangeAt"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ScanHeader"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.SplitCommentTail"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProject"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ProjectsOfText(const AText: string): TArray<string>;
@@ -174,14 +174,14 @@ type
     /// the first token of a comment.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProject (DRagLint.Lint.SharedUnit.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText, SameText, Trim, TrimLeft, TrimRight</para>
+    /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TrimLeft, System.SysUtils.TrimRight</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Mutates: ANewText (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.LineRangeAt"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ScanHeader"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.SplitCommentTail"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProject"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function AddProjectToText(const AText, AProject: string; out ANewText: string): Boolean;  // dl:ok shared-marker-legacy-shape@5423 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

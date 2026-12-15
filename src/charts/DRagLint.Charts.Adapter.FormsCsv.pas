@@ -41,8 +41,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.DetectFormat (DRagLint.Charts.Adapters.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Adapter.FormsCsv.StripBom, Trim</para>
+/// <para>Calls: Copy, DRagLint.Charts.Adapter.FormsCsv.StripBom, System.SysUtils.Trim</para>
 /// <seealso cref="DRagLint.Charts.Adapter.FormsCsv.StripBom"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsFormsCsv(const pText: string): Boolean;
@@ -62,11 +63,12 @@ function IsFormsCsv(const pText: string): Boolean;
 /// row. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.ItemsFor (DRagLint.Charts.Adapters.pas)</para>
-/// <para>Calls: DRagLint.Charts.Adapter.FormsCsv.CellAt, DRagLint.Charts.Adapter.FormsCsv.IsFooter, DRagLint.Charts.Adapter.FormsCsv.ParseRecords, DRagLint.Charts.Diff.TDiffItem.Make, Trim</para>
+/// <para>Calls: DRagLint.Charts.Adapter.FormsCsv.CellAt, DRagLint.Charts.Adapter.FormsCsv.IsFooter, DRagLint.Charts.Adapter.FormsCsv.ParseRecords, DRagLint.Charts.Diff.TDiffItem.Make, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/0, System.Generics.Collections.TPair.Create, System.SysUtils.Trim</para>
 /// <seealso cref="DRagLint.Charts.Adapter.FormsCsv.CellAt"/>
 /// <seealso cref="DRagLint.Charts.Adapter.FormsCsv.IsFooter"/>
 /// <seealso cref="DRagLint.Charts.Adapter.FormsCsv.ParseRecords"/>
 /// <seealso cref="DRagLint.Charts.Diff.TDiffItem.Make"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormsCsvItems(const pText: string): TArray<TDiffItem>;

@@ -112,11 +112,12 @@ const
 /// <param name="pRepo">Open repository connection (read only is enough).</param>
 /// <param name="pOnly">Upper-case table names to keep; empty = all tables.</param>
 /// <returns>Tables sorted by name; CandidateTables is counted over ALL repository tables, before the filter.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Optional columns (NOTES, DOMAIN_NAME) are used when the repository has them.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.WikiGen.CompareUpper, DRagLint.FieldRepo.WikiGen.Fld, DRagLint.FieldRepo.WikiGen.KindText, DRagLint.FieldRepo.WikiGen.OneLine, DRagLint.FieldRepo.WikiGen.ReadDescriptions, DRagLint.FieldRepo.WikiGen.SkipDefault, SameText, Trim, UpperCase</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.WikiGen.CompareUpper, DRagLint.FieldRepo.WikiGen.Fld, DRagLint.FieldRepo.WikiGen.KindText, DRagLint.FieldRepo.WikiGen.OneLine, DRagLint.FieldRepo.WikiGen.ReadDescriptions, DRagLint.FieldRepo.WikiGen.SkipDefault, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+13 more)</para>
 /// <para>Returns: VOut.ToArray</para>
 /// <para>SQL: reads DL_FIELDS_INFO</para>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.CompareUpper"/>
@@ -149,9 +150,11 @@ function WikiProjectHasConcepts(pProject: TFDConnection): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas)</para>
+/// <para>Calls: System.Classes.TStrings.SetTextStr</para>
 /// <para>Returns: not VQuery.Eof</para>
 /// <para>SQL: reads REPO_COPY</para>
 /// <para>Mutates: pSha (out), pCopiedAt (out)</para>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WikiRepoCopyState(pProject: TFDConnection; out pSha: string; out pCopiedAt: Int64): Boolean;
@@ -162,10 +165,12 @@ function WikiRepoCopyState(pProject: TFDConnection; out pSha: string; out pCopie
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.WikiGen.CompareLink, DRagLint.FieldRepo.WikiGen.ReadAlsoShown, DRagLint.FieldRepo.WikiGen.ReadLinks</para>
+/// <para>Calls: DRagLint.FieldRepo.WikiGen.CompareLink, DRagLint.FieldRepo.WikiGen.ReadAlsoShown, DRagLint.FieldRepo.WikiGen.ReadLinks, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray</para>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.CompareLink"/>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.ReadAlsoShown"/>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.ReadLinks"/>
+/// <seealso cref="System.Generics.Collections.TList.AddRange"/>
+/// <seealso cref="System.Generics.Collections.TList.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AttachWikiProject(pProject: TFDConnection; var pTables: TArray<TWikiTable>);
@@ -177,10 +182,13 @@ procedure AttachWikiProject(pProject: TFDConnection; var pTables: TArray<TWikiTa
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.WikiGen.FieldPage, DRagLint.FieldRepo.WikiGen.TablePage</para>
+/// <para>Calls: DRagLint.FieldRepo.WikiGen.FieldPage, DRagLint.FieldRepo.WikiGen.TablePage, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: VList.ToArray</para>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.FieldPage"/>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.TablePage"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildWikiPages(const pTables: TArray<TWikiTable>; pPerField: Boolean): TArray<TWikiPage>;

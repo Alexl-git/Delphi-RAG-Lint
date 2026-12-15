@@ -91,12 +91,17 @@ type
 /// <returns>One input per file name on either side, sorted by name; a name only on the after side is new, one only on
 /// the before side is missing.</returns>
 /// <exception cref="EOrmPreserveError">A path does not exist, or one is a file and the other a folder.</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.OrmPreserve.ReadUnit, ExtractFileName</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmPreserve.ReadUnit, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/0, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExtractFileName, System.SysUtils.TStringHelper.ToUpper/0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmPreserve.ReadUnit"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PreserveInputsFromPaths(const pBefore, pAfter: string): TArray<TOrmPreserveInput>;
@@ -125,11 +130,14 @@ function VerifyPreserve(const pInputs: TArray<TOrmPreserveInput>): TArray<TOrmPr
 /// unit(s), &lt;n&gt; outside the regions changed, &lt;f&gt; failing, &lt;m&gt; missing, &lt;k&gt; new'.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmPreserve.JsonStrings, DRagLint.FieldRepo.OrmPreserve.UsesNote, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmPreserve.JsonStrings, DRagLint.FieldRepo.OrmPreserve.UsesNote, System.Classes.TStrings.Add, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2</para>
 /// <para>Returns: if (VFailing = 0) and (VMissing = 0) then EXIT_PRESERVED</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmPreserve.JsonStrings"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmPreserve.UsesNote"/>
+/// <seealso cref="System.Classes.TStrings.Add"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReportPreserve(const pResults: TArray<TOrmPreserveResult>; pJson: Boolean; pOut: TStrings): Integer;

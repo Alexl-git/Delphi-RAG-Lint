@@ -308,21 +308,23 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: FFullLock, FFullQueue, FFullReady</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Delete"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure QueueFullRules(AState: TObject; const APath: string; AGen: Integer);
     /// <summary>Full-rules thread body: runs the queued jobs one at a time until
     /// the thread is terminated.</summary>
+    /// <exception cref="EThreadExternalException"><!-- drag-lint:auto exc -->via System.Classes.TThread.CheckTerminated</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Execute (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: Default, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RunFullRulesChild, Format, TDiagState</para>
+    /// <para>Calls: Default, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RunFullRulesChild, System.Classes.TThread.CheckTerminated, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.GetCount, System.SysUtils.Format/2, TDiagState</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Reads: FFullReady, FFullLock, FFullQueue, FDiagLock</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -330,7 +332,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RunFullRulesChild"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
+    /// <seealso cref="System.Classes.TThread.CheckTerminated"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure FullRulesLoop;
@@ -341,10 +343,11 @@ type
     /// <returns>True when the child exited 0 or 1 with a JSON array; False when
     /// it failed, stalled past LintChildTimeoutMs, was superseded or the engine
     /// is stopping.</returns>
+    /// <exception cref="EThreadExternalException"><!-- drag-lint:auto exc -->via System.Classes.TThread.CheckTerminated</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: CloseHandle, CreateFile, CreateProcess, DRagLint.Core.LintBudget.LintChildTimeoutMs, DRagLint.LSP.Proxy.Merge.FullJobStale, FillChar, GetEnvironmentVariable, GetExitCodeProcess, GetFileSize, GetProcessTimes (+7 more)</para>
+    /// <para>Calls: CloseHandle, CreateFile, CreateProcess, DRagLint.Core.LintBudget.LintChildTimeoutMs, DRagLint.LSP.Proxy.Merge.FullJobStale, FillChar, GetExitCodeProcess, GetFileSize, GetProcessTimes, ParamStr (+12 more)</para>
     /// <para>Returns: False; (Code &lt;= 1) and AJson.TrimLeft.StartsWith('[')</para>
     /// <para>Complexity: 21 (cyclomatic, outer body), 107 lines (full implementation)</para>
     /// <para>Reads: FDiagLock, FOptions, FFullLock   Writes: FFullProcess</para>
@@ -353,9 +356,9 @@ type
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.LintBudget.LintChildTimeoutMs"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FullJobStale"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
+    /// <seealso cref="System.Classes.TThread.CheckTerminated"/>
+    /// <seealso cref="System.SysUtils.DeleteFile"/>
+    /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  RunFullRulesChild(const AJob: TFullJob; out AJson: string): Boolean;
@@ -405,6 +408,7 @@ type
     /// <param name="AUri">The document URI as the client sent it.</param>
     /// <param name="APath">The file the URI names.</param>
     /// <param name="ACold">True only for the didOpen that queued the warm-up.</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Never waits. A URI DelphiLSP has not published for gets an
     /// empty publish body for its state, so the worker's frame carries drag-lint's
@@ -416,13 +420,13 @@ type
     /// a publish that overruns its budget on it reports no over-budget line.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.TDiagState.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint, TDiagState</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.TDiagState.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, TDiagState</para>
     /// <para>Reads: FDiagLock, FDiagStates, FWarming</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.DocKey"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TDiagState.Create"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LintOnDocEvent(const AUri, APath: string; ACold: Boolean);
@@ -435,7 +439,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3, DRagLint.LSP.Proxy.Merge.ComposePublish, DRagLint.LSP.Proxy.Merge.HasFindings, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ProgressBegin, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ProgressEnd, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.QueueFullRules, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint, ExtractFileName, FClientLocker, FClientWriter, Publish, Sleep, TDiagState</para>
+    /// <para>Calls: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3, DRagLint.LSP.Proxy.Merge.ComposePublish, DRagLint.LSP.Proxy.Merge.HasFindings, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ProgressBegin, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ProgressEnd, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.QueueFullRules, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint, FClientLocker (+6 more)</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 88 lines (full implementation)</para>
     /// <para>Reads: FDiagLock, FTestLintDelayMs, FLinter, FWarming, FClientWriter, FClientLocker, FFullRules</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -451,32 +455,34 @@ type
     /// AUnit" when the client advertised window.workDoneProgress.</summary>
     /// <param name="AUnit"><!-- drag-lint:auto type -->const string</param>
     /// <returns>The progress token; '' when no progress was started.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, FClientWriter, IntToStr</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, FClientWriter, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: ''; PROGRESS_TOKEN_PREFIX + IntToStr(N)</para>
     /// <para>Reads: FClientProgress, FClientWriter, FProgressSeq, FPendingLock, FProgressIds</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.BuildFrame"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  ProgressBegin(const AUnit: string): string;
     /// <summary>Ends the work-done progress AToken ('' = none).</summary>
     /// <param name="AToken"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, FClientWriter</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, FClientWriter, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Reads: FClientWriter</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.BuildFrame"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ProgressEnd(const AToken: string);
@@ -490,14 +496,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, TJSONObject</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Remove, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, TJSONObject</para>
     /// <para>Reads: FPendingLock, FProgressIds</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameBody"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameContains"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  TakeProgressReply(const AFrame: TBytes; ALen: Integer; const AOnTake: TProc): Boolean;
@@ -510,7 +516,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Server.TLSPServer.FileFromUri, TJSONObject</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Server.TLSPServer.FileFromUri, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONObject</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 28 lines (full implementation)</para>
     /// <para>Reads: FOptions   Writes: FDeferKey, FDeferHovers</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -518,7 +524,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameContains"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.HoverKey"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileFromUri"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  TakeDeferHover(const AFrame: TBytes; ALen: Integer; const AOnTake: TProc): Boolean;
@@ -529,14 +535,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1</para>
     /// <para>Reads: FOptions, FClientProgress</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameBody"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameContains"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
+    /// <seealso cref="System.JSON.TJSONValue.TryGetValue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NoteClientCapabilities(const AFrame: TBytes; ALen: Integer);
@@ -545,13 +551,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.Remove, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Reads: FPendingLock, FHoverCache</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.DocKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ForgetHovers(const APath: string);
@@ -561,12 +567,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear</para>
     /// <para>Reads: FPendingLock, FHoverCache</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CacheHover(const AKey, AMarkdown: string);
@@ -577,13 +584,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FHoverCache.TryGetValue(AKey, AMarkdown)</para>
     /// <para>Reads: FPendingLock, FHoverCache</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CacheHover"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  CachedHover(const AKey: string; out AMarkdown: string): Boolean;
@@ -595,12 +603,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CacheHover, DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CacheHover, DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.HoverKey"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CacheHover"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  HoverAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string;
@@ -614,14 +622,14 @@ type
     /// (already written or still on the worker) is unaffected.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, TJSONObject</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Remove, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONValue.FindValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, TJSONObject</para>
     /// <para>Reads: FAnsweredIds</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameBody"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameContains"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  TakeCancel(const AFrame: TBytes; ALen: Integer; const AOnTake: TProc): Boolean;
@@ -670,27 +678,28 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeFeatureResult</para>
+    /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeFeatureResult, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONValue.ParseJSONValue/3</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeFeatureResult"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function  NavAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string; static;
+    /// <exception cref="EThreadExternalException"><!-- drag-lint:auto exc -->via System.Classes.TThread.CheckTerminated</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TMergeWorker.Execute (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, Work</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, System.Classes.TThread.CheckTerminated, System.Generics.Collections.TQueue.Dequeue, Work</para>
     /// <para>Reads: FJobReady, FStateLock, FQueue</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
+    /// <seealso cref="System.Classes.TThread.CheckTerminated"/>
+    /// <seealso cref="System.Generics.Collections.TQueue.Dequeue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WorkerLoop;
@@ -761,13 +770,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Reads: FDirtyLock, FDirty</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.DocKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  IsDirty(const APath: string): Boolean;
@@ -783,7 +792,7 @@ type
     /// DB). Needs the server, so only when an index-backed merge is on and a writer is set.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen, DRagLint.LSP.Server.TLSPServer.EnableProxyNotices, FClientWriter</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen, DRagLint.LSP.Server.TLSPServer.EnableProxyNotices, FClientWriter, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Reads: FOptions, FClientWriter</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.BuildFrame"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue"/>
@@ -798,7 +807,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HeadStringValue, DRagLint.LSP.Proxy.Merge.LintableDoc, DRagLint.LSP.Proxy.Merge.LiveUpdateOf, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ForgetHovers, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnDocEvent, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.QueueDocUpdate, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WarmUp, DRagLint.LSP.Server.TLSPServer.FileFromUri</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HeadStringValue, DRagLint.LSP.Proxy.Merge.LintableDoc, DRagLint.LSP.Proxy.Merge.LiveUpdateOf, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ForgetHovers, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnDocEvent (+7 more)</para>
     /// <para>Complexity: 32 (cyclomatic, outer body), 75 lines (full implementation)</para>
     /// <para>Reads: FOptions, FTestFastPath, FDirtyLock, FDirty, FWarmQueued</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -823,7 +832,7 @@ type
     /// one shown. Runs on the C&gt;S pump thread; fail-open (a bad frame is logged, never raised).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint, DRagLint.LSP.Server.TLSPServer.FileFromUri, TDiagState</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint, DRagLint.LSP.Server.TLSPServer.FileFromUri, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TDiagState</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 60 lines (full implementation)</para>
     /// <para>Reads: FDirtyLock, FDirty, FDiagLock, FDiagStates</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -846,14 +855,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Server.TLSPServer.FileFromUri</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Server.TLSPServer.FileFromUri, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.TStringHelper.StartsWith/2</para>
     /// <para>Reads: FServerLock   Writes: FPendingSettingsFile</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameBody"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameContains"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileFromUri"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PickupContext(const AFrame: TBytes; ALen: Integer);
@@ -866,13 +875,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, System.Generics.Collections.TDictionary.AddOrSetValue</para>
     /// <para>Reads: FDocLock, FDocUpdates</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.DocKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure QueueDocUpdate(const APath: string; ARemove: Boolean; const AText: string);
@@ -881,13 +890,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText</para>
+    /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.GetValues</para>
     /// <para>Reads: FDocLock, FDocUpdates</para>
     /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Remove"/>
     /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.SetText"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure FlushDocUpdates;
@@ -900,7 +909,7 @@ type
     /// beyond one JSON parse.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.PrefixOf, DRagLint.LSP.Proxy.Merge.TPendingRequest.AddRef, DRagLint.LSP.Proxy.Merge.TPendingRequest.Create, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (+6 more)</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.PrefixOf, DRagLint.LSP.Proxy.Merge.TPendingRequest.AddRef, DRagLint.LSP.Proxy.Merge.TPendingRequest.Create, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (+13 more)</para>
     /// <para>Complexity: 41 (cyclomatic, outer body), 119 lines (full implementation)</para>
     /// <para>Reads: FOptions, FCompletionOff, FHoverOff, FDefinitionOff, FPendingLock, FPending</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -920,7 +929,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.StoresForFile, TPendingRequest</para>
+    /// <para>Calls: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.JSON.TJSONAncestor.ToJSON/0, TPendingRequest</para>
     /// <para>Reads: FCompletionOff</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
@@ -958,14 +967,14 @@ type
     /// (Server reports the failure once).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeDefinition, TPendingRequest</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeDefinition, System.JSON.TJSONAncestor.ToJSON/0, TPendingRequest</para>
     /// <para>Reads: FDefinitionOff</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TPendingRequest.Release"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeDefinition"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ComputeDefinition(APending: TObject);
@@ -978,14 +987,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeReply (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.Advertises, TJSONObject</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.Advertises, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONObject.RemovePair, TJSONObject</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 46 lines (full implementation)</para>
     /// <para>Reads: FOptions, FTheirReferences, FTheirSymbols, FTheirNavigation</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.Advertises"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  MergeInitialize(const AReply: TJSONObject): Boolean;
@@ -995,7 +1004,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EndAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.SendAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeReferences, DRagLint.LSP.Server.TLSPServer.ComputeWorkspaceSymbols</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EndAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.SendAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeReferences, DRagLint.LSP.Server.TLSPServer.ComputeWorkspaceSymbols, System.JSON.TJSONAncestor.ToJSON/0</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 39 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
@@ -1013,14 +1022,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.MergeErrLine, FClientWriter</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.MergeErrLine, FClientWriter, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Reads: FClientWriter</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.BuildFrame"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SendAnswer(const AId, AResultJson: string);
@@ -1049,7 +1058,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: Cardinal, DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.IsEmptyLocations, DRagLint.LSP.Proxy.Merge.KindName, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.MergeHoverResult, DRagLint.LSP.Proxy.Merge.PrefixOf, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release (+9 more)</para>
+    /// <para>Calls: Cardinal, DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.IsEmptyLocations, DRagLint.LSP.Proxy.Merge.KindName, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.MergeHoverResult, DRagLint.LSP.Proxy.Merge.PrefixOf, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release (+21 more)</para>
     /// <para>Complexity: 37 (cyclomatic, outer body), 140 lines (full implementation)</para>
     /// <para>Reads: FPendingLock, FPending, FHoverErrWarned, FOptions, FHoverWarned, FDefinitionWarned, FCompletionWarned</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -1072,7 +1081,7 @@ type
     /// the budget.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: Cardinal, DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HasFindings, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TDiagState.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.IsDirty, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics.Skip (+6 more)</para>
+    /// <para>Calls: Cardinal, DRagLint.LSP.Proxy.Merge.BuildFrame, DRagLint.LSP.Proxy.Merge.DocKey, DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HasFindings, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TDiagState.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.IsDirty, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics.Skip (+18 more)</para>
     /// <para>Complexity: 27 (cyclomatic, outer body), 134 lines (full implementation)</para>
     /// <para>Reads: FDiagLock, FDiagStates, FOptions, FBudgetWarned, FWarming   Writes: FPublishPending, FPublishOurs, FBudgetWarned</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -1101,29 +1110,30 @@ type
     /// first, so a guard can force a lint past its budget (case l).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Create, DRagLint.LSP.Proxy.Merge.TMergeWorker.Create, GetEnvironmentVariable, StrToIntDef</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Create, DRagLint.LSP.Proxy.Merge.TMergeWorker.Create, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TQueue.Create/0, System.SysUtils.GetEnvironmentVariable, System.SysUtils.StrToIntDef</para>
     /// <para>constructor</para>
     /// <para>Reads: FFullRules   Writes: FFullLock, FFullReady, FFullQueue, FOptions, FServerLock, FStateLock, FJobReady, FWorker (+20 more)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Create"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TMergeWorker.Create"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TQueue.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AOptions: TLspProxyOptions);
     /// <summary>Stops the worker (waiting for a running job) and frees the
     /// server.</summary>
+    /// <exception cref="EThread"><!-- drag-lint:auto exc -->via System.Classes.TThread.Terminate; via System.Classes.TThread.WaitFor</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, TerminateProcess, TPendingRequest</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, System.Classes.TThread.Terminate, System.Classes.TThread.WaitFor, System.Generics.Collections.TDictionary.GetValues, TerminateProcess, TPendingRequest</para>
     /// <para>Reads: FWorker, FJobReady, FFullThread, FFullLock, FFullProcess, FFullReady, FFullQueue, FServer (+16 more)</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TPendingRequest.Release"/>
+    /// <seealso cref="System.Classes.TThread.Terminate"/>
+    /// <seealso cref="System.Classes.TThread.WaitFor"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -1230,7 +1240,7 @@ type
     /// C&gt;S pump, as the queue-full path does (run_lsp_proxy_trace_guard.ps1).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EndAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MayBeNavRequest, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavMethodIndex, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.SendAnswer (+6 more)</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EndAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MayBeNavRequest, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavMethodIndex, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.SendAnswer (+13 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 47 (cyclomatic, outer body), 115 lines (full implementation)</para>
     /// <para>Reads: FClientWriter, FOptions, FTheirReferences, FTheirSymbols, FDeferKey, FDeferHovers, FAnsweredIds, FStateLock (+2 more)   Writes: FDeferHovers, FDeferKey, FAnswersOut</para>
@@ -1301,7 +1311,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.Create/1, FileExists</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.Create/1, System.SysUtils.FileExists</para>
     /// <para>Returns: FServer</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Reads: FServerLock, FServerTried, FOptions, FServer, FPendingSettingsFile   Writes: FServerTried, FServer, FPendingSettingsFile</para>
@@ -1310,8 +1320,8 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.Create"/>
+    /// <seealso cref="System.SysUtils.FileExists"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Server: TLSPServer;
@@ -1324,10 +1334,14 @@ type
 /// <param name="ALen">Byte length of the frame in AFrame.</param>
 /// <returns>The text after the blank line that ends the headers; an empty
 /// string when no header terminator lies within ALen.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeReply (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteClientCapabilities (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas) (+6 more)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: ''; TEncoding.UTF8.GetString(AFrame, I + Length(HEADER_END), ALen - I - Length(HEADER_END))</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FrameBody(const AFrame: TBytes; ALen: Integer): string;
@@ -1339,8 +1353,11 @@ function FrameBody(const AFrame: TBytes; ALen: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Proxy.Merge.ComposePublish (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeReply (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ProgressBegin (DRagLint.LSP.Proxy.Merge.pas) (+2 more)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
 /// <para>Returns: Hdr + ABodyUtf8</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildFrame(const ABodyUtf8: TBytes): TBytes;

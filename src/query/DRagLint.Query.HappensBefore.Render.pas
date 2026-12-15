@@ -20,7 +20,7 @@ uses
 /// test for absence. Literals come from the Types code functions.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HoverModel.BuildSetBy (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Render.ReasonsJson, DRagLint.Query.HappensBefore.Render.StringsJson, DRagLint.Query.HappensBefore.Render.TargetJson, DRagLint.Query.HappensBefore.Render.UseJson, DRagLint.Query.HappensBefore.Render.WriterJson, DRagLint.Query.HappensBefore.Types.ScopeCode, DRagLint.Query.HappensBefore.Types.VerdictCode</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Render.ReasonsJson, DRagLint.Query.HappensBefore.Render.StringsJson, DRagLint.Query.HappensBefore.Render.TargetJson, DRagLint.Query.HappensBefore.Render.UseJson, DRagLint.Query.HappensBefore.Render.WriterJson, DRagLint.Query.HappensBefore.Types.ScopeCode, DRagLint.Query.HappensBefore.Types.VerdictCode, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Root.ToJSON</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Render.ReasonsJson"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Render.StringsJson"/>
@@ -39,7 +39,7 @@ function HbAnswerJson(const pAnswer: THbAnswer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Render.WriteHbAnswer (DRagLint.Query.HappensBefore.Render.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Render.ReasonsText, DRagLint.Query.HappensBefore.Render.SiteText, DRagLint.Query.HappensBefore.Render.WriterText, DRagLint.Query.HappensBefore.Types.TargetKindCode, DRagLint.Query.HappensBefore.Types.VerdictCode, ExtractFileName, Format, IntToStr, StringOfChar</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Render.ReasonsText, DRagLint.Query.HappensBefore.Render.SiteText, DRagLint.Query.HappensBefore.Render.WriterText, DRagLint.Query.HappensBefore.Types.TargetKindCode, DRagLint.Query.HappensBefore.Types.VerdictCode, StringOfChar, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.TrimRight/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 22 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Render.ReasonsText"/>

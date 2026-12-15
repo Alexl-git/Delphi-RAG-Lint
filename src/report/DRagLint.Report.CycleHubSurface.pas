@@ -110,13 +110,14 @@ type
 /// that spoke's uses edge.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Write, Format, MatchText</para>
+/// <para>Calls: DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Write, System.Classes.TStrings.Add, System.Generics.Collections.TList.GetItem, System.StrUtils.MatchText, System.SysUtils.Format/2</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.RenderGroup"/>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create"/>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup"/>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Write"/>
+/// <seealso cref="System.Classes.TStrings.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunHubSurface(const pStore: ISymbolStore; const pSccs: TList<TArray<string>>;
@@ -135,11 +136,12 @@ function RunHubSurface(const pStore: ISymbolStore; const pSccs: TList<TArray<str
 /// False = the default dry run (1.51, phase P6): a group is taken only when R3 predicts that it BREAKS; any other
 /// group adds no line, so its plan is byte-identical to `--no-hub-surface`.</param>
 /// <returns>True when R3 planned the group (one hub, one global, at least one spoke) and, when not pAsked, predicts that the group breaks.</returns>
+/// <exception cref="EArgumentOutOfRangeException"><!-- drag-lint:auto exc -->via System.Classes.TStrings.AddStrings</exception>
 /// <remarks>
 /// Writes nothing (a dry run); a group R3 refuses gets nothing here and the planner as before.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHub.AnalyseCycleHubs, DRagLint.Report.CycleHub.CycleHubLines, DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, Format</para>
+/// <para>Calls: DRagLint.Report.CycleHub.AnalyseCycleHubs, DRagLint.Report.CycleHub.CycleHubLines, DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, System.Classes.TStrings.Add, System.Classes.TStrings.AddStrings/1, System.SysUtils.Format/2</para>
 /// <para>Returns: (Plan.Refusal = '') and (Length(Plan.Spokes) &gt; 0) and (pAsked or Plan.Breaks)</para>
 /// <seealso cref="DRagLint.Report.CycleHub.AnalyseCycleHubs"/>
 /// <seealso cref="DRagLint.Report.CycleHub.CycleHubLines"/>
@@ -167,11 +169,14 @@ function HubSurfaceGroupLines(const pStore, pLibrary: ISymbolStore; const pGroup
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.HubSurfaceFixHook (DRagLint.CLI.CycleFix.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, ExtractFileName, Format</para>
+/// <para>Calls: DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: (Plan.Refusal = '') and (Length(Plan.Spokes) &gt; 0)</para>
 /// <para>Mutates: pFix (out)</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create"/>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONBool.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HubSurfaceFixJson(const pStore, pLibrary: ISymbolStore; const pGroup: TArray<string>; pIndex: Integer;
@@ -190,7 +195,7 @@ function HubSurfaceFixJson(const pStore, pLibrary: ISymbolStore; const pGroup: T
 /// sources; writes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.R3DefaultGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RunHubSurfaceFix (DRagLint.CLI.CycleFix.pas)</para>
-/// <para>Calls: Default, DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.EncodingOf, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, DRagLint.Report.CyclePlan.EncodeSource, Format</para>
+/// <para>Calls: Default, DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.EncodingOf, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, DRagLint.Report.CyclePlan.EncodeSource, System.Classes.TStringList.Create/0, System.Classes.TStrings.ToStringArray, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(THubSurfaceRewrite)</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.RenderGroup"/>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create"/>

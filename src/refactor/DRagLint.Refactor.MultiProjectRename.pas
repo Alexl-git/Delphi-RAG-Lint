@@ -279,7 +279,7 @@ type
 /// ResolvePlan is not; touches no shared state of its own.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.OwnerOf, DRagLint.Refactor.MultiProjectRename.UnindexedGateProject, DRagLint.Storage.FileMembership.DbMembership, FileExists, SameText</para>
+/// <para>Calls: Default, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.OwnerOf, DRagLint.Refactor.MultiProjectRename.UnindexedGateProject, DRagLint.Storage.FileMembership.DbMembership, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Move, System.Generics.Collections.TList.ToArray, System.SysUtils.FileExists, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TOwnerDiscovery)</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.Plan.ResolvePlan"/>
@@ -338,7 +338,7 @@ function FindRenameOwners(const AManifest: TIndexManifest; const APlatform, AFil
 /// The store is opened read-only and released before AReindex runs.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: AReindex, DRagLint.Refactor.MultiProjectRename.PreviewStaleText, DRagLint.Refactor.MultiProjectRename.StaleEvidence, DRagLint.Refactor.MultiProjectRename.TagMismatch, Format</para>
+/// <para>Calls: AReindex, DRagLint.Refactor.MultiProjectRename.PreviewStaleText, DRagLint.Refactor.MultiProjectRename.StaleEvidence, DRagLint.Refactor.MultiProjectRename.TagMismatch, System.SysUtils.Format/2</para>
 /// <para>Returns: ofUnverified; ofStale; if Evidence = '' then ofReindexed</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 46 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -346,6 +346,7 @@ function FindRenameOwners(const AManifest: TIndexManifest; const APlatform, AFil
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.PreviewStaleText"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.StaleEvidence"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.TagMismatch"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RefreshOwner(const AOwner: TRenameOwner; const AReindex: TFunc<string, string, Boolean>;  // dl:ok unused-public-symbol@d2a7 -- public so the test project tests\autotest\fixtures\renameowners\RenameOwnersHarness.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22
@@ -392,7 +393,7 @@ function RefreshOwner(const AOwner: TRenameOwner; const AReindex: TFunc<string, 
 /// Pinned by tests\autotest\run_multi_project_rename.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.MultiProjectRename.BlockReason, DRagLint.Refactor.MultiProjectRename.FindingKey, DRagLint.Refactor.MultiProjectRename.OpenOwners, DRagLint.Refactor.MultiProjectRename.PlanGlobal, DRagLint.Refactor.MultiProjectRename.PlanLocal, DRagLint.Refactor.MultiProjectRename.UnplannedTarget</para>
+/// <para>Calls: Default, DRagLint.Refactor.MultiProjectRename.BlockReason, DRagLint.Refactor.MultiProjectRename.FindingKey, DRagLint.Refactor.MultiProjectRename.OpenOwners, DRagLint.Refactor.MultiProjectRename.PlanGlobal, DRagLint.Refactor.MultiProjectRename.PlanLocal, DRagLint.Refactor.MultiProjectRename.UnplannedTarget, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0</para>
 /// <para>Returns: Default(TMultiRenamePlan)</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.BlockReason"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.FindingKey"/>
@@ -411,6 +412,7 @@ function PlanMultiProjectRename(const ADiscovery: TOwnerDiscovery;
 /// <returns>The proof with every other owner's edits merged and its refusals added, each naming the project; the
 /// .dproj files the compile gate must also build; notes for what cannot be built or is stale. Refusals added:
 /// CRefuseOwnerLibrary, CRefuseOwnerUnknown, CRefuseOwnerUnverified.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Same owner authority as the naming fix: the manifest's DBs, each file looked up by full path (no disk sweep).
 /// A QName = '' rename is routine-local: no other project can name it, so only the build widens. Writes no index unless
@@ -418,7 +420,7 @@ function PlanMultiProjectRename(const ADiscovery: TOwnerDiscovery;
 /// a store that cannot be opened is a refusal. Pinned by tests\autotest\run_rename_multiproject_gate.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RenameReach (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: ChangeFileExt, CompareText, Default, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.FindRenameOwners, DRagLint.Refactor.MultiProjectRename.ProjectReason, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner (+8 more)</para>
+/// <para>Calls: Default, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.FindRenameOwners, DRagLint.Refactor.MultiProjectRename.ProjectReason, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner, IntToStr, ProveRename (+16 more)</para>
 /// <para>Returns: Default(TRenameReach)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 136 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -440,14 +442,19 @@ function RenameAcrossOwners(const AOwners: TRenameOwnersRequest; const AProof: T
 /// beside it -- for the caller to print.</param>
 /// <returns>The .dproj files to build besides APrimaryProject, each once, in plan order. An owner the manifest names
 /// by its .dpr is built through the .dproj beside it.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Pure but for FileExists on a .dpr owner's .dproj. A library owner never reaches an applied plan (it drops
 /// the target), so none is listed. Pinned by tests\autotest\run_v1511_RENAME_t09_gate.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Refactor.MultiProjectRename.ProjectReason, ExpandFileName, ExtractFileName, FileExists, LowerCase, MatchText</para>
+/// <para>Calls: DRagLint.Refactor.MultiProjectRename.ProjectReason, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.FileExists, System.SysUtils.LowerCase/1</para>
 /// <para>Mutates: ANotes (out)</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.ProjectReason"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NamingGateAlsoProjects(const APlans: TArray<TTargetPlan>; const APrimaryProject: string;
@@ -461,9 +468,14 @@ function NamingGateAlsoProjects(const APlans: TArray<TTargetPlan>; const APrimar
 /// Reads only the file system. The same rule `rename --apply` uses (DRagLint.CLI.RenameGateProject).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.NamingFixGateProject (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectFilesOfStore (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileName, ExtractFilePath, FileExists, SameText</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.FileExists, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''; Candidate</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectOfDb(const ADbPath: string): string;
@@ -489,6 +501,7 @@ function OwnerFreshnessText(AFreshness: TOwnerFreshness): string;
 /// first spelling any owner used.</param>
 /// <param name="AMerged">Out: the merged edits; nil when the result is a conflict.</param>
 /// <returns>'' on success; otherwise why the edits conflict.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// An exact duplicate (same file case-insensitively, line, col, end
 /// col and text) is kept once; two DIFFERENT edits at one file/line/col are a
@@ -498,9 +511,14 @@ function OwnerFreshnessText(AFreshness: TOwnerFreshness): string;
 /// its edits together. Pure; pinned by run_rename_owners_harness.ps1 P1-P2.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.PlanGlobal (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: Format, IntToStr, LowerCase</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: ''; Format('two projects edit %s line %d col %d differently', [E.FilePath, E.Line, E.Col])</para>
 /// <para>Mutates: AMerged (out)</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MergeEdits(const AParts: TArray<TArray<TTextEdit>>; const APreferredPath: string;
@@ -525,9 +543,13 @@ function MergeEdits(const AParts: TArray<TArray<TTextEdit>>; const APreferredPat
 /// nothing. Pinned by run_rename_owners_harness.ps1 checks AW1-AW4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.GuardRenameWrites (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Refactor.MultiProjectRename.FindStaleEdit, Format</para>
+/// <para>Calls: DRagLint.Refactor.MultiProjectRename.FindStaleEdit, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Mutates: AEdits (out), ANotes (out)</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.FindStaleEdit"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.AddRange"/>
+/// <seealso cref="System.Generics.Collections.TList.Clear"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GuardPlansAtWrite(var APlans: TArray<TTargetPlan>; AAllOrNothing: Boolean;
@@ -542,6 +564,7 @@ function GuardPlansAtWrite(var APlans: TArray<TTargetPlan>; AAllOrNothing: Boole
 /// it at [Col, EndCol) of Line (case-insensitive -- the same rule
 /// TTextEditApplier applies per edit), or its file is gone. Edits of other
 /// kinds, and unguarded ones, are not checked.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// The applier drops a stale edit and writes the rest; for a rename
 /// that crosses projects that is a half-rename, so the caller checks the
@@ -550,12 +573,15 @@ function GuardPlansAtWrite(var APlans: TArray<TTargetPlan>; AAllOrNothing: Boole
 /// run_rename_owners_harness.ps1 checks G1-G4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.GuardPlansAtWrite (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Refactor.MultiProjectRename.SpanHolds, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Refactor.MultiProjectRename.SpanHolds, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: AStale (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.SpanHolds"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindStaleEdit(const AEdits: TArray<TTextEdit>; out AStale: TTextEdit): Boolean;  // dl:ok unused-public-symbol@d099 -- public so the test project tests\autotest\fixtures\renameowners\RenameOwnersHarness.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22
@@ -576,8 +602,11 @@ function FindStaleEdit(const AEdits: TArray<TTextEdit>; out AStale: TTextEdit): 
 /// boundary. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: DRagLint.Refactor.MultiProjectRename.ProjectOwnedMembers.Norm, IncludeTrailingPathDelimiter, LowerCase, StringReplace, Trim</para>
+/// <para>Calls: DRagLint.Refactor.MultiProjectRename.ProjectOwnedMembers.Norm, LowerCase, StringReplace, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.ProjectOwnedMembers.Norm"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectOwnedMembers(const ADeclared, ALibraryRoots: TArray<string>): TArray<string>;  // dl:ok unused-public-symbol@71b8 -- public so the test project tests\autotest\fixtures\renameowners\RenameOwnersHarness.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22

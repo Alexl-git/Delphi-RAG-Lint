@@ -62,7 +62,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.CallersOfTarget, DRagLint.Context.Bundler.CapTypeBodies, DRagLint.Context.Bundler.ChunkHeaderLine, DRagLint.Context.Bundler.CollectLibraryCalls, DRagLint.Context.Bundler.DistinctCallSites, DRagLint.Context.Bundler.DropCappedMemberDocs, DRagLint.Context.Bundler.HeaderLeafName, DRagLint.Context.Bundler.OwnerIsClassKind (+20 more)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.CallersOfTarget, DRagLint.Context.Bundler.CapTypeBodies, DRagLint.Context.Bundler.ChunkHeaderLine, DRagLint.Context.Bundler.CollectLibraryCalls, DRagLint.Context.Bundler.DistinctCallSites, DRagLint.Context.Bundler.DropCappedMemberDocs, DRagLint.Context.Bundler.HeaderLeafName, DRagLint.Context.Bundler.OwnerIsClassKind (+28 more)</para>
       /// <para>Complexity: 46 (cyclomatic, outer body), 362 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Context.Bundler.CallersOfTarget"/>
@@ -94,14 +94,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.CapOmittedNote, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, Format, FormatDateTime, IfThen</para>
+      /// <para>Calls: DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.CapOmittedNote, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.TStringBuilder.AppendLine/0, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <para>Complexity: 33 (cyclomatic, outer body), 175 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Context.Bundler.OmittedMethodCount"/>
       /// <seealso cref="DRagLint.Core.Model.CapOmittedNote"/>
       /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.EstimateTokens"/>
+      /// <seealso cref="System.StrUtils.IfThen"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RenderMarkdown(const ABundle: TContextBundle): string ;
@@ -110,14 +110,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.JsonEscape, DRagLint.Query.Callers.TResolutionTally.Add, Format, IfThen</para>
+      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.JsonEscape, DRagLint.Query.Callers.TResolutionTally.Add, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.StrUtils.IfThen, System.SysUtils.Format/2</para>
       /// <para>Pure</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 133 lines (full implementation)</para>
       /// <seealso cref="DRagLint.Context.Bundler.OmittedMethodCount"/>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.Query.Callers.TResolutionTally.Add"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.EstimateTokens"/>
+      /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+      /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RenderJson(const ABundle: TContextBundle)    : string ;
@@ -127,11 +127,12 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas)</para>
       /// <para>Pure</para>
-      /// <para>Calls: Format</para>
+      /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/0, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+      /// <seealso cref="System.SysUtils.Format"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.EstimateTokens"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.RenderJson"/>
-      /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.RenderMarkdown"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RenderRaw(const ABundle: TContextBundle)     : string ;

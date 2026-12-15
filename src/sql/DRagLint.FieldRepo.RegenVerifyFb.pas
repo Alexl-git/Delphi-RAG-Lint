@@ -99,7 +99,7 @@ procedure ReadSourceForPlan(pConnection: TFDConnection; out pModel: TFbSchemaMod
 /// Read only on both databases. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenVerify (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, DRagLint.FieldRepo.RegenVerify.ParseLoadMap, DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan, DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs, DRagLint.FieldRepo.RegenVerifyFb.ReadDbFacts, DRagLint.FieldRepo.RegenVerifyFb.ReadPlanText, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, ExpandFileName, SameText</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, DRagLint.FieldRepo.RegenVerify.ParseLoadMap, DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan, DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs, DRagLint.FieldRepo.RegenVerifyFb.ReadDbFacts, DRagLint.FieldRepo.RegenVerifyFb.ReadPlanText, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TRgVerifyResult)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.OpenSourceConnection"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.CheckPlanDir"/>

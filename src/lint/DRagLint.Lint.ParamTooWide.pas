@@ -38,8 +38,10 @@ const
 /// file read per examined routine, so it is OptedIn-gated (lint-all / lint-project opt it in by default since 1.52; `lint <file>` only with --rule).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.NarrowParam.PlanNarrowParams, Format, GetEnvironmentVariable, Writeln</para>
+/// <para>Calls: Default, DRagLint.Refactor.NarrowParam.PlanNarrowParams, System.SysUtils.Format/2, System.SysUtils.GetEnvironmentVariable, Writeln</para>
 /// <seealso cref="DRagLint.Refactor.NarrowParam.PlanNarrowParams"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectParamTooWide(const AStore, ALibraryStore: ISymbolStore; AOnlyFileId: Int64 = 0): TArray<TLintFinding>;

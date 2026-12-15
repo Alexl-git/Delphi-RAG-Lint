@@ -15,13 +15,14 @@ interface
 /// <param name="pApply">--apply: write the sidecar, then the sources; False = dry run, writes nothing.</param>
 /// <param name="pJson">--json: one JSON object on stdout.</param>
 /// <returns>0 anchors found, 3 none, 1 usage (or the sidecar exists), 2 path not found.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Files are read and written as raw bytes (code page 28591 maps every byte to one
 /// character), so line endings, a BOM and non-ASCII bytes are kept. The sidecar is written
 /// BEFORE any source, so an interrupted run can lose no anchor.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Bookmarks.EditToJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Lint.Bookmarks.TBookmarks.Strip, FileExists, Format, FormatDateTime, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Bookmarks.EditToJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Lint.Bookmarks.TBookmarks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+15 more)</para>
 /// <para>Returns: EXIT_USAGE; EXIT_NOT_FOUND; if Count &gt; 0 then 0</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 109 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -40,13 +41,14 @@ function RunBookmarksStrip(const pIn, pOut, pName: string; pApply, pJson: Boolea
 /// <param name="pJson">--json: one JSON object on stdout.</param>
 /// <returns>0 every anchor restored / already there, 4 one or more unplaced or a file missing,
 /// 1 usage, 2 sidecar not found or unreadable.</returns>
+/// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
 /// <remarks>
 /// A file already equal to its original bytes is 'already'. A file with one anchor
 /// that cannot be placed is not written at all: that anchor is 'unplaced', its siblings 'held'.
 /// The sidecar is never deleted.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Bookmarks.EditFromJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Lint.Bookmarks.TBookmarks.Restore, FileExists, Format, TJSONObject, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Bookmarks.EditFromJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Lint.Bookmarks.TBookmarks.Restore, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create (+11 more)</para>
 /// <para>Returns: EXIT_USAGE; EXIT_NOT_FOUND; if NUnplaced &gt; 0 then EXIT_UNPLACED</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 106 lines (full implementation)</para>
 /// <para>Touches: file system</para>

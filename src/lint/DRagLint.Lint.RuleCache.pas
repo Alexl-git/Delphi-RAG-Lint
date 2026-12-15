@@ -107,9 +107,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas)</para>
-    /// <para>Calls: MatchText</para>
+    /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(ARuleId, RuleIds)</para>
     /// <para>Reads: RuleIds</para>
+    /// <seealso cref="System.StrUtils.MatchText"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCacheEntry.FindingsFor"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -120,8 +121,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Reads: Findings</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCacheEntry.Holds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -145,9 +147,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCacheAfterIndex (DRagLint.CLI.pas)</para>
-    /// <para>Calls: GetEnvironmentVariable</para>
+    /// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
     /// <para>Returns: GetEnvironmentVariable('DRAGLINT_RULE_CACHE') &lt;&gt; '0'</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Save"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp"/>
@@ -161,14 +164,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.RuleCache.TRuleCache.Save (DRagLint.Lint.RuleCache.pas), DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp (DRagLint.Lint.RuleCache.pas), DRagLint.Lint.RuleCache.TRuleCache.TryLoad (DRagLint.Lint.RuleCache.pas)</para>
-    /// <para>Calls: Copy, ExpandFileName, GetEnvironmentVariable, LowerCase</para>
+    /// <para>Calls: Copy, System.SysUtils.ExpandFileName, System.SysUtils.GetEnvironmentVariable, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: TPath.Combine(Dir, 'rules-' + Copy(H, 1, HASH_HEX_CHARS) + '.json')</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
+    /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Enabled"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Save"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.TryLoad"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function PathFor(const AProjectDb: string): string; static;
@@ -181,7 +185,7 @@ type
     /// Never raises: a missing, truncated or malformed file is a miss.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.RuleCache.FindingFromJson, DRagLint.Lint.RuleCache.TRuleCache.PathFor</para>
+    /// <para>Calls: Default, DRagLint.Lint.RuleCache.FindingFromJson, DRagLint.Lint.RuleCache.TRuleCache.PathFor, System.JSON.TJSONAncestor.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: AEntry (out), AWhy (out)</para>
@@ -189,9 +193,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.FindingFromJson"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Enabled"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Save"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Value"/>
+    /// <seealso cref="System.JSON.TJSONValue.GetValue"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function TryLoad(const AProjectDb: string; out AEntry: TRuleCacheEntry; out AWhy: string): Boolean; static;
@@ -203,7 +207,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DeleteFile, DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.TRuleCache.PathFor, ExtractFileDir, IntToStr, MoveFileEx, PChar, SysErrorMessage</para>
+    /// <para>Calls: DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.TRuleCache.PathFor, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2 (+6 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: AWhy (out)</para>
@@ -211,9 +215,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.FindingToJson"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Enabled"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.TryLoad"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
+    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Save(const AProjectDb: string; const AEntry: TRuleCacheEntry; out AWhy: string): Boolean; static;
@@ -226,14 +230,15 @@ type
     /// is left alone (a running writer owns it); so is this process's own. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, ExtractFileDir, ExtractFileName, OpenProcess, PChar, StrToIntDef, WaitForSingleObject</para>
+    /// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.Lint.RuleCache.TRuleCache.PathFor, OpenProcess, PChar, System.SysUtils.DeleteFile, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.StrToIntDef, WaitForSingleObject</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Enabled"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Save"/>
-    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.TryLoad"/>
+    /// <seealso cref="System.SysUtils.DeleteFile"/>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
+    /// <seealso cref="System.SysUtils.ExtractFileName"/>
+    /// <seealso cref="System.SysUtils.StrToIntDef"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SweepStaleTmp(const AProjectDb: string): Integer; static;

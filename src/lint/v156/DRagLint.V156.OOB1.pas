@@ -40,13 +40,13 @@ type
     /// The scaffold declares nothing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -56,14 +56,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOB1.Support.TOOB1Checks.FieldsCouldBeLocal, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOB1.Support.TOOB1Checks.FieldsCouldBeLocal, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; TOOB1Checks.FieldsCouldBeLocal(ACtx.Store, ACtx.FileId, ACtx.Path, RULE_FIELD_COULD_BE_LOCAL)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V156.OOB1.Support.TOOB1Checks.FieldsCouldBeLocal"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.Catalog"/>
-    /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.CheckDfm"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
@@ -107,14 +107,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOB1.Support.TOOB1Checks.RepeatedLiterals, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOB1.Support.TOOB1Checks.RepeatedLiterals, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; TOOB1Checks.RepeatedLiterals(ACtx.Store, RULE_REPEATED_STRING_LITERAL)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
     /// <seealso cref="DRagLint.V156.OOB1.Support.TOOB1Checks.RepeatedLiterals"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.Catalog"/>
-    /// <seealso cref="DRagLint.V156.OOB1.TV156OOB1Rules.CheckDfm"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

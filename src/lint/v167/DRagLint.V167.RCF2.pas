@@ -78,14 +78,14 @@ type
     /// the first line whose text, after leading blanks, starts with the same run.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Fix.V167.RCF2.LineInfo (DRagLint.Fix.V167.RCF2.pas), DRagLint.V167.RCF2.TRcf2Checks.TextLines (DRagLint.V167.RCF2.pas)</para>
-    /// <para>Calls: Default, DRagLint.V167.RCF2.IsBlank, DRagLint.V167.RCF2.LexCode, DRagLint.V167.RCF2.QuoteRun, Pos</para>
+    /// <para>Calls: Default, DRagLint.V167.RCF2.IsBlank, DRagLint.V167.RCF2.LexCode, DRagLint.V167.RCF2.QuoteRun, Pos, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCF2.IsBlank"/>
     /// <seealso cref="DRagLint.V167.RCF2.LexCode"/>
     /// <seealso cref="DRagLint.V167.RCF2.QuoteRun"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
     /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.Semicolons"/>
-    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.TextLines"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ScanLines(const ALines: TArray<string>): TArray<TRcf2LineInfo>; static;
@@ -118,14 +118,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF2.TV167RCF2Rules.CheckRawBytes (DRagLint.V167.RCF2.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.V167.RCF2.Finding, DRagLint.V167.RCF2.IsBlank, DRagLint.V167.RCF2.TRcf2Checks.ScanLines, Format, Pos</para>
+    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.V167.RCF2.Finding, DRagLint.V167.RCF2.IsBlank, DRagLint.V167.RCF2.TRcf2Checks.ScanLines, Pos, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
     /// <seealso cref="DRagLint.V167.RCF2.Finding"/>
     /// <seealso cref="DRagLint.V167.RCF2.IsBlank"/>
     /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.ScanLines"/>
-    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.Semicolons"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function TextLines(const AFile: string; const ABytes: TBytes; ATabs, ATrailing: Boolean;
@@ -148,13 +148,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule, DRagLint.V167.RCF2.TabWidthParam</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, DRagLint.V167.RCF2.TabWidthParam, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
     /// <seealso cref="DRagLint.V167.RCF2.TabWidthParam"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckFile"/>
-    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -199,14 +199,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V167.RCF2.Enabled, DRagLint.V167.RCF2.TRcf2Checks.TextLines, ExtractFileExt, MatchText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V167.RCF2.Enabled, DRagLint.V167.RCF2.TRcf2Checks.TextLines, System.StrUtils.MatchText, System.SysUtils.ExtractFileExt</para>
     /// <para>Returns: nil; TRcf2Checks.TextLines(AFilePath, ABytes, LTabs, LTrailing, LWidth)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ThresholdFor"/>
     /// <seealso cref="DRagLint.V167.RCF2.Enabled"/>
     /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.TextLines"/>
-    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.Catalog"/>
-    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckDfm"/>
+    /// <seealso cref="System.StrUtils.MatchText"/>
+    /// <seealso cref="System.SysUtils.ExtractFileExt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;

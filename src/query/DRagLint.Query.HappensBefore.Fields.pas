@@ -74,11 +74,13 @@ const
 /// then the use).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: Default, DRagLint.Query.HappensBefore.Fields.SortedReasons, DRagLint.Query.HappensBefore.Fields.TFieldSolver.Create, DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run, ExtractFileName, Format</para>
+/// <para>Calls: Default, DRagLint.Query.HappensBefore.Fields.SortedReasons, DRagLint.Query.HappensBefore.Fields.TFieldSolver.Create, DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(THbAnswer)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Fields.SortedReasons"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Fields.TFieldSolver.Create"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckInstanceField(const pIndex: TChartsIndex; const pStore: ISymbolStore; const pEvents: THbEvents;

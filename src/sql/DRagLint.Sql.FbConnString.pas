@@ -31,8 +31,12 @@ const
 /// result is safe to print.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Sql.FbConnString.RequireFbConnectionSafe (DRagLint.Sql.FbConnString.pas)</para>
-/// <para>Calls: Copy, Pos, SameText, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: KEY_LINE_BREAK; VForbidden; ''</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FbForbiddenKey(const pConnection: string): string;  // dl:ok unused-public-symbol@7975 -- REVIEWED 2026-11-23 INT-FINAL: the pure key check is the public test seam; tests\fieldrepo\FbConnStringTests.dpr (outside the indexed project) calls it directly, RequireFbConnectionSafe is the production entry
@@ -45,8 +49,9 @@ function FbForbiddenKey(const pConnection: string): string;  // dl:ok unused-pub
 /// Call it before the first TFDConnection is created: nothing is opened when it raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.EnumCandDb.OpenFb (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas) (+6 more)</para>
-/// <para>Calls: DRagLint.Sql.FbConnString.FbForbiddenKey</para>
+/// <para>Calls: DRagLint.Sql.FbConnString.FbForbiddenKey, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.Sql.FbConnString.FbForbiddenKey"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RequireFbConnectionSafe(const pConnection: string);
@@ -63,8 +68,9 @@ procedure RequireFbConnectionSafe(const pConnection: string);
 /// raise this text instead of the FireDAC set_bind message.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbImport.OpenSourceConnection (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.RegenBuildFb.OpenFb (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: ContainsText</para>
+/// <para>Calls: System.StrUtils.ContainsText</para>
 /// <para>Returns: ''</para>
+/// <seealso cref="System.StrUtils.ContainsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FbDialectRefusal(const pServerMessage, pDatabase: string): string;

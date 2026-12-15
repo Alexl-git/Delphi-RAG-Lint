@@ -18,8 +18,9 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.GeneratedCode.EntryOf (DRagLint.Lint.GeneratedCode.pas)</para>
-/// <para>Calls: Copy, Pos, PosEx</para>
+/// <para>Calls: Copy, Pos, System.StrUtils.PosEx</para>
 /// <para>Returns: True; False</para>
+/// <seealso cref="System.StrUtils.PosEx"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-public-symbol@52d7 -- public for tests\fieldrepo\OrmGenTests.dpr GC1/GC2
@@ -38,10 +39,12 @@ function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-publi
 /// Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, InRange, MatchText</para>
+/// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, System.Math.InRange/3, System.StrUtils.MatchText</para>
 /// <para>Returns: False; MatchText(pRuleId, LEGACY_UNIT_RULES); True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.EntryOf"/>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule"/>
+/// <seealso cref="System.Math.InRange"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;

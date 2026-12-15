@@ -61,7 +61,9 @@ const
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.FileMembership.ConnectReader (DRagLint.Storage.FileMembership.pas), DRagLint.Storage.FileMembership.ConnectWriter (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.Classes.TStrings.SetValue, System.SysUtils.IntToStr/1</para>
+/// <seealso cref="System.Classes.TStrings.SetValue"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT_BUSY_TIMEOUT_MS);
@@ -224,10 +226,11 @@ function IsImmutableIndexFile(const APath: string): Boolean;
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs, System.Classes.TStrings.SetValue</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ArmBusyTimeout"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.EnsureUriFilenames"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.WriterBusyTimeoutMs"/>
+/// <seealso cref="System.Classes.TStrings.SetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ConnectWriter(AConn: TFDConnection; const ADbPath: string;
@@ -251,10 +254,11 @@ procedure ConnectWriter(AConn: TFDConnection; const ADbPath: string;
 /// guard tests\autotest\run_busy_beat_guard.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>
-/// <para>Calls: Dispose, DRagLint.Core.ControlChannel.BeatWriterOpened, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs, ExpandFileName, Fn, GetProcAddress, New, TObject, TSQLiteDatabase</para>
+/// <para>Calls: Dispose, DRagLint.Core.ControlChannel.BeatWriterOpened, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs, Fn, GetProcAddress, New, System.SysUtils.ExpandFileName, TObject, TSQLiteDatabase</para>
 /// <para>Returns: nil; W</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatWriterOpened"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.WriterBusyTimeoutMs"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ArmBeatAwareWait(AConn: TFDConnection; const ADbPath: string): Pointer;
@@ -313,7 +317,7 @@ type
 /// remarks). Thread-safe: no shared state; each call owns its connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Storage.FileMembership.DbContainsFile (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Storage.FileMembership.LongPathForLookup, DRagLint.Storage.FileMembership.NormalizeForLookup, DRagLint.Storage.FileMembership.RebuildInProgress, ExtractFileName, SameText, StringReplace</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Storage.FileMembership.LongPathForLookup, DRagLint.Storage.FileMembership.NormalizeForLookup, DRagLint.Storage.FileMembership.RebuildInProgress, System.Classes.TStrings.SetTextStr, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
 /// <para>Returns: dmUnknown; if Found then dmMember</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 115 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -324,6 +328,7 @@ type
 /// <seealso cref="DRagLint.Storage.FileMembership.LongPathForLookup"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.NormalizeForLookup"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.RebuildInProgress"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DbMembership(const ADbPath, AFilePath: string; out AReason: string): TDbMembership;
@@ -390,8 +395,11 @@ function DbContainsFile(const ADbPath, AFilePath: string): Boolean;
 /// Thread-safe: no shared state.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.FileMembership.ConnectReader (DRagLint.Storage.FileMembership.pas)</para>
+/// <para>Calls: System.Classes.TFileStream.Create/2, System.Classes.THandleStream.Read</para>
 /// <para>Returns: False; (F.Read(Hdr, SizeOf(Hdr)) = SizeOf(Hdr))</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="System.Classes.TFileStream.Create"/>
+/// <seealso cref="System.Classes.THandleStream.Read"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HeaderSaysWal(const APath: string): Boolean;

@@ -113,11 +113,12 @@ type
 /// and dropping it would delete their code.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-/// <para>Calls: ContainsText, DRagLint.Lint.ExceptionUnitWriter.ParseDeclLine, DRagLint.Lint.ExceptionUnitWriter.SplitLines, DRagLint.Lint.Linter.NormalizeExcMessage</para>
+/// <para>Calls: DRagLint.Lint.ExceptionUnitWriter.ParseDeclLine, DRagLint.Lint.ExceptionUnitWriter.SplitLines, DRagLint.Lint.Linter.NormalizeExcMessage, System.StrUtils.ContainsText</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.ParseDeclLine"/>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.SplitLines"/>
 /// <seealso cref="DRagLint.Lint.Linter.NormalizeExcMessage"/>
+/// <seealso cref="System.StrUtils.ContainsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseExceptionBlock(const AUnitText: string): TArray<TExcEntry>;
@@ -133,9 +134,14 @@ function ParseExceptionBlock(const AUnitText: string): TArray<TExcEntry>;
 /// empty in exactly the case that matters -- a freshly created unit.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-/// <para>Calls: Format, Trim</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderExceptionBlock(const AEntries: TArray<TExcEntry>; const ARoot: string): string;
@@ -159,11 +165,14 @@ function RenderExceptionBlock(const AEntries: TArray<TExcEntry>; const ARoot: st
 /// is still an actual check rather than an assumption.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-/// <para>Calls: AIsTakenElsewhere, DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, Trim</para>
+/// <para>Calls: AIsTakenElsewhere, DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.SysUtils.Trim</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 90 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStringList.IndexOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure PlanExceptionEntries(const AExisting: TArray<TExcEntry>;
@@ -182,11 +191,15 @@ procedure PlanExceptionEntries(const AExisting: TArray<TExcEntry>;
 /// section is still legal and nothing of the user's is displaced.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-/// <para>Calls: ContainsText, Copy, DRagLint.Lint.ExceptionUnitWriter.SplitLines, SameText, StartsStr, Trim</para>
+/// <para>Calls: Copy, DRagLint.Lint.ExceptionUnitWriter.SplitLines, System.StrUtils.ContainsText, System.StrUtils.StartsStr, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.SplitLines"/>
+/// <seealso cref="System.StrUtils.ContainsText"/>
+/// <seealso cref="System.StrUtils.StartsStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SpliceExceptionBlock(const AUnitText, ABody: string): string;
@@ -212,12 +225,15 @@ function SpliceExceptionBlock(const AUnitText, ABody: string): string;
 /// `Exceptions` is not considered present because `CommonExceptions` is.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Lint.ExceptionUnitWriter.MentionsUnit, DRagLint.Lint.ExceptionUnitWriter.SplitLines, LowerCase, Pos, SameText, Trim</para>
+/// <para>Calls: DRagLint.Lint.ExceptionUnitWriter.MentionsUnit, DRagLint.Lint.ExceptionUnitWriter.SplitLines, Pos, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: AUnitText; SB.ToString</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 60 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.MentionsUnit"/>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.SplitLines"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnsureUsesEntry(const AUnitText, AUnitName: string): string;
@@ -229,8 +245,13 @@ function EnsureUsesEntry(const AUnitText, AUnitName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, SameText, StartsStr</para>
+/// <para>Calls: Copy, System.StrUtils.StartsStr, System.SysUtils.SameText/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Pure</para>
+/// <seealso cref="System.StrUtils.StartsStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderNewExceptionUnit(const AUnitName, ARootUnit, ABody: string): string;

@@ -172,7 +172,7 @@ type
 /// leaves Command empty and is not counted in HeaderLines. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.HeaderRange (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Compare.HeaderOf (DRagLint.Charts.Compare.pas), DRagLint.Charts.Remarks.RemarksBlockIsReport (DRagLint.Charts.Remarks.pas), DRagLint.CLI.MigrateReports.MigrateReportText (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.ReportHeader.BodyAt, DRagLint.Charts.ReportHeader.IsContinuation, DRagLint.Charts.ReportHeader.LeadingSpaces, DRagLint.Charts.ReportHeader.ParseCommandLine, DRagLint.Charts.ReportHeader.StripDocPrefix, DRagLint.Charts.ReportHeader.XmlUnescape</para>
+/// <para>Calls: Default, DRagLint.Charts.ReportHeader.BodyAt, DRagLint.Charts.ReportHeader.IsContinuation, DRagLint.Charts.ReportHeader.LeadingSpaces, DRagLint.Charts.ReportHeader.ParseCommandLine, DRagLint.Charts.ReportHeader.StripDocPrefix, DRagLint.Charts.ReportHeader.XmlUnescape, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Trim/0</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 55 lines (full implementation)</para>
 /// <para>Mutates: pHeader (out)</para>
@@ -202,7 +202,7 @@ function ParseReportHeader(const pLines: TArray<string>; out pHeader: TReportHea
 /// and takes the last value; a value with no name before it is ignored.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.CliFlag (DRagLint.Charts.Compare.pas), DRagLint.Charts.ReportHeader.ParseReportHeader (DRagLint.Charts.ReportHeader.pas), DRagLint.CLI.Compare.CompareBuildCommand (DRagLint.CLI.Compare.pas), DRagLint.CLI.MigrateReports.BuildNewCommand (DRagLint.CLI.MigrateReports.pas), DRagLint.CLI.MigrateReports.SameCommand (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.ReportHeader.ArgIndex, DRagLint.Charts.ReportHeader.CommandTokens, DRagLint.Charts.ReportHeader.DisplayName, DRagLint.Charts.ReportHeader.IsName, DRagLint.Charts.ReportHeader.NameMarks</para>
+/// <para>Calls: Default, DRagLint.Charts.ReportHeader.ArgIndex, DRagLint.Charts.ReportHeader.CommandTokens, DRagLint.Charts.ReportHeader.DisplayName, DRagLint.Charts.ReportHeader.IsName, DRagLint.Charts.ReportHeader.NameMarks, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Substring/1</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pCmd (out)</para>
 /// <seealso cref="DRagLint.Charts.ReportHeader.ArgIndex"/>
@@ -231,7 +231,7 @@ function ParseCommandLine(const pText: string; out pCmd: TReportCommand): Boolea
 /// that again gives the same text. The PowerShell style is never written.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Compare.CliFlag (DRagLint.Charts.Compare.pas), DRagLint.Charts.Render.CommandText (DRagLint.Charts.Render.pas), DRagLint.CLI.MigrateReports.BuildNewCommand (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: DRagLint.Charts.ReportHeader.CliName, DRagLint.Charts.ReportHeader.IndexOfName, DRagLint.Charts.ReportHeader.NeedsQuotes, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has</para>
+/// <para>Calls: DRagLint.Charts.ReportHeader.CliName, DRagLint.Charts.ReportHeader.IndexOfName, DRagLint.Charts.ReportHeader.NeedsQuotes, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="DRagLint.Charts.ReportHeader.CliName"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.IndexOfName"/>
@@ -277,13 +277,15 @@ function DetectCommandStyle(const pText: string): TCommandStyle;
 /// case-insensitive and coerces '03' -eq 3; both behaviours are kept.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.ChooseCommand (DRagLint.Charts.Compare.pas), DRagLint.CLI.MigrateReports.SameCommand (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: DRagLint.Charts.ReportHeader.DisplayName, DRagLint.Charts.ReportHeader.NameKey, DRagLint.Charts.ReportHeader.ValuesMatch, SameText</para>
+/// <para>Calls: DRagLint.Charts.ReportHeader.DisplayName, DRagLint.Charts.ReportHeader.NameKey, DRagLint.Charts.ReportHeader.ValuesMatch, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add (+6 more)</para>
 /// <para>Returns: SameText(pA.Question, pB.Question) and (Diff.Count = 0)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <para>Mutates: pDiffering (out)</para>
 /// <seealso cref="DRagLint.Charts.ReportHeader.DisplayName"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.NameKey"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.ValuesMatch"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SameQuestion(const pA, pB: TReportCommand; out pDiffering: TArray<string>): Boolean;
@@ -296,8 +298,10 @@ function SameQuestion(const pA, pB: TReportCommand; out pDiffering: TArray<strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.CollectDocInsight (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Adapter.Text.DetectFormOf (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Adapter.Text.HeaderRange (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.ReportHeader.BodyAt (DRagLint.Charts.ReportHeader.pas), DRagLint.CLI.MigrateReports.BodyOf (DRagLint.CLI.MigrateReports.pas) (+1 more)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.TrimLeft/0</para>
 /// <para>Returns: S.StartsWith(DOC_PREFIX) and not S.StartsWith(DOC_PREFIX + '/')</para>
 /// <para>Mutates: pBody (out)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimLeft"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StripDocPrefix(const pLine: string; out pBody: string): Boolean;
@@ -306,11 +310,15 @@ function StripDocPrefix(const pLine: string; out pBody: string): Boolean;
 /// <param name="pText">Escaped text.</param>
 /// <returns>pText with &amp;lt; &amp;gt; &amp;amp; &amp;quot; decoded in one left-to-right
 /// pass ('&amp;amp;lt;' gives '&amp;lt;'); any other '&amp;' is kept as is.</returns>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.CollectDocInsight (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.ReportHeader.ParseReportHeader (DRagLint.Charts.ReportHeader.pas), DRagLint.CLI.MigrateReports.MigrateReportText (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: Copy</para>
+/// <para>Calls: Copy, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XmlUnescape(const pText: string): string;

@@ -56,8 +56,9 @@ function ParseHppIncludeLines(const pText: string): TArray<THppInclude>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.UsesRecover.TUsesRecoverRun.Recover (DRagLint.CLI.UsesRecover.pas), DRagLint.Index.UsesRecoverWrite.HeaderRow (DRagLint.Index.UsesRecoverWrite.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pName, 'System') or SameText(pName, 'SysInit')</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsImplicitUnit(const pName: string): Boolean;

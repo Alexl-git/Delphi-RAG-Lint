@@ -189,11 +189,12 @@ const
 /// Pascal LSP to x64, which is the build that copes with a large project.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.ResolveSetup (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
-/// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot, DRagLint.LSP.Proxy.StdErrLine, FileExists</para>
+/// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot, DRagLint.LSP.Proxy.StdErrLine, System.SysUtils.FileExists</para>
 /// <para>Returns: ''; Root + '\' + Sub + '\DelphiLSP.exe'</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.TryRoot"/>
 /// <seealso cref="DRagLint.LSP.Proxy.StdErrLine"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS_64): string;
@@ -205,6 +206,7 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// `shutdown` request passed through before the child ended, whatever the child
 /// exited with (the non-zero code is reported on stderr); 3 when the child could
 /// not be found or spawned (criterion 3), which is reported on stderr.</returns>
+/// <exception cref="EThread"><!-- drag-lint:auto exc -->via System.Classes.TThread.WaitFor</exception>
 /// <remarks>
 /// PROXY-AV (1.52.3): DelphiLSP.exe exits 0xC0000005 or 1 in about a third of
 /// sessions AFTER a correct shutdown/exit sequence. The LSP contract (exit 0
@@ -216,7 +218,7 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// JSON-RPC stream and desynchronise the client.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AProc, CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FinishServerFrame, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WaitForAnswers (+21 more)</para>
+/// <para>Calls: AProc, CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FinishServerFrame, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WaitForAnswers (+22 more)</para>
 /// <para>Returns: EXIT_SPAWN_FAILED; Integer(Code); 0</para>
 /// <para>Complexity: 28 (cyclomatic, outer body), 243 lines (full implementation)</para>
 /// <para>Pure</para>

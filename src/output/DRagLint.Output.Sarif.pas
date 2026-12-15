@@ -49,9 +49,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.BuildResult (DRagLint.Output.Sarif.pas), DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject (DRagLint.Output.Sarif.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildResult"/>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject"/>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies"/>
@@ -66,14 +67,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
-    /// <para>Calls: DRagLint.Output.Sarif.TSarifWriter.SarifLevel, Max</para>
+    /// <para>Calls: DRagLint.Output.Sarif.TSarifWriter.SarifLevel, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.Math.Max/2</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.SarifLevel"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.ToJson"/>
+    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONNumber.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BuildResult(const AFinding: TLintFinding): TJSONObject; static;
@@ -85,7 +87,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
-    /// <para>Calls: DRagLint.Output.Sarif.SecuritySeverity, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.SarifLevel, LowerCase</para>
+    /// <para>Calls: DRagLint.Output.Sarif.SecuritySeverity, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.SarifLevel, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: TJSONObject.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
@@ -93,7 +95,7 @@ type
     /// <seealso cref="DRagLint.Output.Sarif.StdIds"/>
     /// <seealso cref="DRagLint.Output.Sarif.TaxonId"/>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.SarifLevel"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildResult"/>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BuildRuleObject(const AId: string; const AMeta: TSarifRuleMeta;
@@ -106,14 +108,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
+    /// <para>Calls: System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Returns: TJSONArray.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Mutates: ATaxIndex (out)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildResult"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.SarifLevel"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.ToJson"/>
+    /// <seealso cref="System.Classes.TStrings.GetCount"/>
+    /// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
+    /// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Classes.TStringsEnumerator.MoveNext"/>
+    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BuildTaxonomies(const ATaxa: TArray<TStringList>; out ATaxIndex: TArray<Integer>): TJSONArray; static;  public
@@ -147,11 +151,12 @@ type
     /// (error 8.0, warning 5.0, else 2.0) and relationships to run.taxonomies (CWE/MITRE, CERT/SEI,
     /// MISRA/MISRA; only standards with at least one id in the run). A rule without labels has no
     /// relationships key.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Weak labels are emitted like confident ones: SARIF has no per-relationship confidence.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/2 (DRagLint.Output.Sarif.pas)</para>
-    /// <para>Calls: ALookup, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.BuildResult, DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject, DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies</para>
+    /// <para>Calls: ALookup, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.BuildResult, DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject, DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies, System.Classes.TStringList.Add, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf (+11 more)</para>
     /// <para>Returns: Root.Format(2)</para>
     /// <para>Overload 2 of 2</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 88 lines (full implementation)</para>

@@ -122,6 +122,7 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// <param name="pTable">The table id (the table name with '$' as '_') the unit belongs to.</param>
 /// <param name="pColumns">The column names of the table.</param>
 /// <returns>Each such line of pOld, trimmed, in order; empty when every line is generator output.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// 1.66 ORMT2-E (ORM redo T3 for update-orm). A line is generator output when either
 /// (1) under ORM_LEGACY_ALL its token sequence occurs contiguously in the token stream of one pGenerated text -- so a
@@ -133,7 +134,7 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions.KeepsForeign (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmLegacyForm.FormTokens, DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf, DRagLint.FieldRepo.OrmLegacyForm.LineKey, DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm, DRagLint.FieldRepo.OrmLegacyForm.TokenPiece, DRagLint.FieldRepo.OrmLegacyForm.WithoutAutoDoc</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmLegacyForm.FormTokens, DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf, DRagLint.FieldRepo.OrmLegacyForm.LineKey, DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm, DRagLint.FieldRepo.OrmLegacyForm.TokenPiece, DRagLint.FieldRepo.OrmLegacyForm.WithoutAutoDoc, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue (+8 more)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.FormTokens"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.LineKey"/>

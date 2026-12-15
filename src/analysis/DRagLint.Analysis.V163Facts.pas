@@ -64,14 +64,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts (DRagLint.Analysis.V163Facts.pas)</para>
-    /// <para>Calls: VarToStrDef</para>
+    /// <para>Calls: System.Variants.VarToStrDef</para>
     /// <para>Reads: FConn</para>
     /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="System.Variants.VarToStrDef"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Scalar(const ASql: string): string;
@@ -132,15 +132,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker (DRagLint.Analysis.V163Facts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts (DRagLint.FieldRepo.LookupFacts.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Analysis.V163Facts.TV163FactReader.Scalar, DRagLint.Core.Versions.CompareDottedVersions, StartsText</para>
+    /// <para>Calls: Copy, DRagLint.Analysis.V163Facts.TV163FactReader.Scalar, DRagLint.Core.Versions.CompareDottedVersions, System.StrUtils.StartsText, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: FProbed = 1</para>
     /// <para>Reads: FProbed, FMinExt   Writes: FProbed</para>
     /// <para>SQL: reads SCHEMA_META, SQLITE_MASTER</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Scalar"/>
     /// <seealso cref="DRagLint.Core.Versions.CompareDottedVersions"/>
+    /// <seealso cref="System.StrUtils.StartsText"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasV163Facts: Boolean;
@@ -152,15 +152,15 @@ type
     /// site otherwise, and on a pre-1.63 index.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, Format</para>
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2</para>
     /// <para>Returns: Doubt(Format('%s %s at %s:%d', [Q.Fields[0].AsString, Q.Fields[1].AsString, Q.Fields[2].AsString, Q.Fields[3].AsInteger]))</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads FILES, REFS</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemberOnlyRead(const AName: string): TV163Answer;
@@ -174,7 +174,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings (DRagLint.FieldRepo.LookupFacts.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker.FmtArgAt, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, EndsText, IntToStr, Pos, UpperCase</para>
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker.FmtArgAt, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, Pos, System.Classes.TStrings.SetTextStr, System.StrUtils.EndsText, System.SysUtils.IntToStr/1, System.SysUtils.UpperCase/1</para>
     /// <para>Returns: Proved(IntToStr(Parts[I + 1].ParamIdx), 'concatenation: the literal ends in the marker'); Proved(IntToStr(Parts[J].ParamIdx), 'Format: the directive after the marker takes a parameter'); Doubt('no expression of ' + ARoutine + ' puts a parameter right after ' + AMarker)</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 79 lines (full implementation)</para>
     /// <para>Reads: FConn</para>
@@ -183,7 +183,7 @@ type
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker.FmtArgAt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParamAfterMarker(const ARoutine, AMarker: string): TV163Answer;
@@ -194,15 +194,15 @@ type
     /// (complete = 0), and on a pre-1.63 index.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, Format</para>
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2</para>
     /// <para>Returns: Doubt(Format('not foldable at parse time: %s:%d', [Q.Fields[2].AsString, Q.Fields[3].AsInteger])); Proved(string.Join(LINE_FEED, Vals), 'every assignment of ' + ATarget + ' folds')</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads FILES, MEMBER_STRING_WRITES</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemberStringValues(const ATarget: string): TV163Answer;
@@ -215,15 +215,15 @@ type
     /// ("count unknown", never 0), and on a pre-1.63 index.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved</para>
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, System.Classes.TStrings.SetTextStr</para>
     /// <para>Returns: Proved(Q.Fields[0].AsString, 'call_arg_counts')</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads CALL_ARG_COUNTS, FILES</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
-    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ArgCountAt(const APathSuffix: string; ALine, ACol: Integer): TV163Answer;

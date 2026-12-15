@@ -18,8 +18,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsV162LaneSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_NAME)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoLookupLayerSub(const pSub: string): Boolean;
@@ -36,7 +37,7 @@ function IsRepoLookupLayerSub(const pSub: string): Boolean;
 /// with their own generators). Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoLookupLayer.CommandLineFlag, DRagLint.CLI.RepoLookupLayer.JsonOf, DRagLint.CLI.RepoLookupLayer.PrintText, DRagLint.CLI.RepoLookupLayer.ReadOptions, DRagLint.FieldRepo.LookupLayer.PlanLookupLayer, DRagLint.FieldRepo.OrmGen.ApplyOrmChanges, DRagLint.FieldRepo.Schema.OpenRepository, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoLookupLayer.CommandLineFlag, DRagLint.CLI.RepoLookupLayer.JsonOf, DRagLint.CLI.RepoLookupLayer.PrintText, DRagLint.CLI.RepoLookupLayer.ReadOptions, DRagLint.FieldRepo.LookupLayer.PlanLookupLayer, DRagLint.FieldRepo.OrmGen.ApplyOrmChanges, DRagLint.FieldRepo.Schema.OpenRepository, System.Classes.TStringList.Create/0, Writeln</para>
 /// <para>Returns: EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: EInOutError (swallowed); EOrmGenError (swallowed); ERepoError (swallowed); EStreamError (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoLookupLayer.CommandLineFlag"/>

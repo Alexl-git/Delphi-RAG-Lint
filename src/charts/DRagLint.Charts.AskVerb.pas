@@ -130,13 +130,15 @@ type
 /// Flags are case-sensitive, as every other engine flag. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskVerbFromCommandLine (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.AskVerb.ApplySwitch, DRagLint.Charts.AskVerb.ApplyValue, DRagLint.Charts.AskVerb.FindFlag, TryStrToInt</para>
+/// <para>Calls: Default, DRagLint.Charts.AskVerb.ApplySwitch, DRagLint.Charts.AskVerb.ApplyValue, DRagLint.Charts.AskVerb.FindFlag, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: True</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 27 lines (full implementation)</para>
 /// <para>Mutates: pArgs (out), pError (out)</para>
 /// <seealso cref="DRagLint.Charts.AskVerb.ApplySwitch"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.ApplyValue"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.FindFlag"/>
+/// <seealso cref="System.SysUtils.TryStrToInt"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out pError: string): Boolean;
@@ -148,10 +150,12 @@ function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: DRagLint.Charts.Question.QuestionIds, SameText</para>
+/// <para>Calls: DRagLint.Charts.Question.QuestionIds, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pId (out)</para>
 /// <seealso cref="DRagLint.Charts.Question.QuestionIds"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToLower"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormaliseAskQuestion(const pTyped: string; out pId: string): Boolean;
@@ -168,9 +172,10 @@ function NormaliseAskQuestion(const pTyped: string; out pId: string): Boolean;
 /// flags that ask the same question again.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.AskVerb.AddArg, ExpandFileName</para>
+/// <para>Calls: Default, DRagLint.Charts.AskVerb.AddArg, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: Default(TReportCommand)</para>
 /// <seealso cref="DRagLint.Charts.AskVerb.AddArg"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AskCommandOf(const pArgs: TAskVerbArgs): TReportCommand;

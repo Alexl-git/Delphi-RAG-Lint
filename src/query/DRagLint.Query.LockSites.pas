@@ -146,7 +146,7 @@ type
     /// <returns>False for the two call positions themselves.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoUsesFix.UnitsDefining (DRagLint.CLI.pas) ?, DRagLint.CLI.DoUsesFixSweep.UnitsDefining (DRagLint.CLI.pas) ?, DRagLint.CLI.ErrorSignatures (DRagLint.CLI.pas) ?, DRagLint.Query.LockSites.CallNameList (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.TRoutineLockSites.HeldAt (DRagLint.Query.LockSites.pas)</para>
+    /// <para>Called from: DRagLint.Query.LockSites.TRoutineLockSites.HeldAt (DRagLint.Query.LockSites.pas)</para>
     /// <para>Calls: DRagLint.Query.LockSites.Before</para>
     /// <para>Returns: Before(StartLine, StartCol, pLine, pCol) and Before(pLine, pCol, EndLine, EndCol)</para>
     /// <para>Reads: StartLine, StartCol, EndLine, EndCol</para>
@@ -216,9 +216,10 @@ function LockSitesOfProject(const pStore: ISymbolStore): TArray<TRoutineLockSite
 /// <remarks>
 /// Read-only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.Query.LockSites.LoadSites, Format</para>
+/// <para>Calls: DRagLint.Query.LockSites.LoadSites, System.SysUtils.Format/2</para>
 /// <para>Returns: LoadSites(pStore, Format(SCOPE_FILE, [pFileId]))</para>
 /// <seealso cref="DRagLint.Query.LockSites.LoadSites"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LockSitesOfFile(const pStore: ISymbolStore; pFileId: Int64): TArray<TRoutineLockSites>;  // dl:ok unused-public-symbol@47c9 -- LINTFIX-A: the documented lock-site API; called by the THRS driver (tests\fixtures\lock-sites), not by the verbs
@@ -230,9 +231,10 @@ function LockSitesOfFile(const pStore: ISymbolStore; pFileId: Int64): TArray<TRo
 /// <remarks>
 /// Read-only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: Default, DRagLint.Query.LockSites.LoadSites, Format</para>
+/// <para>Calls: Default, DRagLint.Query.LockSites.LoadSites, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TRoutineLockSites); Found[0]</para>
 /// <seealso cref="DRagLint.Query.LockSites.LoadSites"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LockSitesOfRoutine(const pStore: ISymbolStore; pRoutineId: Int64): TRoutineLockSites;  // dl:ok unused-public-symbol@e413 -- LINTFIX-A: the documented lock-site API; called by the THRS driver (tests\fixtures\lock-sites), not by the verbs
@@ -242,10 +244,13 @@ function LockSitesOfRoutine(const pStore: ISymbolStore; pRoutineId: Int64): TRou
 /// <returns>Compact JSON; enum values as lower-case words (LockSiteKindName and the others).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.Query.LockSites.RegionJson, DRagLint.Query.LockSites.SiteJson</para>
+/// <para>Calls: DRagLint.Query.LockSites.RegionJson, DRagLint.Query.LockSites.SiteJson, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Doc.ToJSON</para>
 /// <seealso cref="DRagLint.Query.LockSites.RegionJson"/>
 /// <seealso cref="DRagLint.Query.LockSites.SiteJson"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LockSitesJson(const pRoutines: TArray<TRoutineLockSites>): string;  // dl:ok unused-public-symbol@7da1 -- LINTFIX-A: the documented lock-site API; called by the THRS driver and run_v156_THRS_lock_sites.ps1, not by the verbs

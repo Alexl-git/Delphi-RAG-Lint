@@ -274,8 +274,10 @@ const
 /// TIndexer.ApplyInheritedFieldFacts re-joins with the same rule.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge (DRagLint.Core.Indexer.pas), DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeUiAffinity (DRagLint.Doc.SymbolFacts.pas) (+1 more)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <para>Pure</para>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function JoinCappedDisplay(AItems: TList<string>; ACap: Integer): string;
@@ -304,8 +306,10 @@ function SymbolFactsCsvJoin(const AItems: TArray<string>): string;
 /// ',').</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: SplitString, Trim</para>
+/// <para>Calls: System.StrUtils.SplitString, System.SysUtils.Trim</para>
 /// <para>Pure</para>
+/// <seealso cref="System.StrUtils.SplitString"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SymbolFactsCsvSplit(const ACsv: string): TArray<string>;
@@ -332,16 +336,18 @@ function SymbolFactsCsvSplit(const ACsv: string): TArray<string>;
 /// a resolved-only reverse tree misses the realistic DUnitX case). '' when
 /// ASym.Id &lt;= 0, ASym is not routine-like, or no caller (at any hop) is
 /// detected as a test -- see IsTestRoutine for the two detection rules.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: CbKey, DRagLint.Core.Interfaces.ISymbolStore.HasTestRoutineMarkers, DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.SymbolFacts.ComputeCoveredBy.Walk, DRagLint.Doc.SymbolFacts.JoinCappedDisplay, IntToStr, LastSegment, LowerCase, MemoIsTestRoutine, MemoNameCallers, MemoResolvedCallers, MemoSymbolById, TargetIsMethodOf, Trim</para>
+/// <para>Calls: CbKey, DRagLint.Core.Interfaces.ISymbolStore.HasTestRoutineMarkers, DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.SymbolFacts.ComputeCoveredBy.Walk, DRagLint.Doc.SymbolFacts.JoinCappedDisplay, IntToStr, LastSegment, MemoIsTestRoutine, MemoNameCallers, MemoResolvedCallers (+14 more)</para>
 /// <para>Returns: ''; JoinCappedDisplay(Capped, COVERED_BY_CAP)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasTestRoutineMarkers"/>
 /// <seealso cref="DRagLint.Core.Model.CanBeCallTarget"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.ComputeCoveredBy.Walk"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.JoinCappedDisplay"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComputeCoveredBy(const AStore: ISymbolStore; const ASym: TSymbol): string;
@@ -362,11 +368,14 @@ function ComputeCoveredBy(const AStore: ISymbolStore; const ASym: TSymbol): stri
 /// HWND / DWORD-like alias is not. Guard: tests\autotest\run_returns_owner_order.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Doc.SymbolFacts.IsBuiltinValueTypeName, Trim</para>
+/// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Doc.SymbolFacts.IsBuiltinValueTypeName, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.LastDelimiter/1</para>
 /// <para>Returns: False; (Length(Bare) &gt;= 2) and CharInSet(Bare[1], ['T', 'I'])</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 31 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.IsBuiltinValueTypeName"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string;
@@ -381,6 +390,8 @@ function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string
 /// thread-safe: the doc-facts path runs on one thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.ClearMemoTables (DRagLint.Doc.Facts.pas)</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ClearCoveredByMemos;
@@ -391,16 +402,20 @@ procedure ClearCoveredByMemos;
 /// <param name="AStore">Open symbol store; not owned. Must not be nil.</param>
 /// <param name="ASymbolId">Target symbol id in AStore.</param>
 /// <returns>The store's answer, unchanged.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Doc.Facts TDocFactsBuilder.Build asks it for the declaration's own
 /// 'Called from:' rows, so ComputeCoveredBy's first hop for the same symbol is a memo hit.
 /// Cleared by ClearCoveredByMemos. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), DRagLint.Doc.SymbolFacts.ComputeCoveredBy.Walk (DRagLint.Doc.SymbolFacts.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Doc.SymbolFacts.CbKey, IntToStr</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Doc.SymbolFacts.CbKey, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: AStore.FindResolvedCallers(ASymbolId)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.CbKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MemoResolvedCallers(const AStore: ISymbolStore; ASymbolId: Int64): TArray<TResolvedCaller>;
@@ -440,13 +455,15 @@ function MemoResolvedCallers(const AStore: ISymbolStore; ASymbolId: Int64): TArr
 /// attach either.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, Format, Trim</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf, System.Classes.TStrings.GetCount, System.Classes.TStrings.ToStringArray, System.SysUtils.Format/2, System.SysUtils.Trim</para>
 /// <para>Returns: ''; string.Join('; ', Entries.ToStringArray)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComputeWiring(const AStore: ISymbolStore; const ASym: TSymbol): string;
@@ -584,8 +601,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Batch.ReleaseDocParseCaches (DRagLint.Doc.Batch.pas)</para>
-/// <para>Calls: DRagLint.Doc.SymbolFacts.ResetProcsForFileCache</para>
+/// <para>Calls: DRagLint.Doc.SymbolFacts.ResetProcsForFileCache, System.Generics.Collections.TDictionary.Clear</para>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.ResetProcsForFileCache"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResetSymbolFactsFileCaches;

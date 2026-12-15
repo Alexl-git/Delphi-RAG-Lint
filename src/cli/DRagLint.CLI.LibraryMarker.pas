@@ -54,7 +54,12 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoInfo (DRagLint.CLI.pas), DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas)</para>
+/// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: J.ToJSON</para>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LibraryMarkerToJson(const AMarker: TLibraryMarker): string;
@@ -65,9 +70,11 @@ function LibraryMarkerToJson(const AMarker: TLibraryMarker): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, TJSONObject</para>
+/// <para>Calls: Default, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, TJSONObject</para>
 /// <para>Returns: Default(TLibraryMarker)</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="System.JSON.TJSONValue.GetValue"/>
+/// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LibraryMarkerFromJson(const AText: string): TLibraryMarker;
@@ -96,7 +103,9 @@ function DecideLibraryResolve(AWanted: Boolean; const AOldState: string; AHasBou
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas)</para>
-/// <para>Calls: Format, FormatDateTime, UnixToDateTime</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, UnixToDateTime</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LibraryPendingNote(const AMarker: TLibraryMarker; const ADb, ARemedy: string): string;

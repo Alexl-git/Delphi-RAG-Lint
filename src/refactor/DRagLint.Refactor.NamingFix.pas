@@ -25,8 +25,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.NamingFix.ConstCaseCandidates (DRagLint.Refactor.NamingFix.pas), DRagLint.Refactor.NamingFix.NamingCandidates (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StyleFromConfigText(const AConfigCase: string): TNameStyle;  // dl:ok unused-public-symbol@7d1f -- public so the test project tests\autotest\fixtures\namesynth\NameSynthHarness.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22
@@ -45,9 +46,11 @@ function StyleFromConfigText(const AConfigCase: string): TNameStyle;  // dl:ok u
 /// collision-free and mechanical).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.NamingFix.NamingCandidates (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Copy, LowerCase, UpperCase</para>
+/// <para>Calls: Copy, System.SysUtils.LowerCase/1, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: UpperCase(AOldName); LowerCase(AOldName[1]) + Copy(AOldName, 2, MaxInt); UpperCase(AOldName[1]) + Copy(AOldName, 2, MaxInt)</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SynthesizeCasedName(const AOldName: string; AStyle: TNameStyle): string;  // dl:ok unused-public-symbol@bb30 -- public so the test project tests\autotest\fixtures\namesynth\NameSynthHarness.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22
@@ -127,7 +130,7 @@ type
 /// and run_naming_fix_stale_position.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.NamingFix.DeclaredInFile, DRagLint.Refactor.NamingFix.NamingCandidates, DRagLint.Refactor.NamingFix.ReadIdentifierAt, DRagLint.Refactor.NamingFix.ResolveAccessor, DRagLint.Refactor.NamingFix.ResolveSymbolAt, IntToStr, LowerCase, SameText</para>
+/// <para>Calls: Default, DRagLint.Refactor.NamingFix.DeclaredInFile, DRagLint.Refactor.NamingFix.NamingCandidates, DRagLint.Refactor.NamingFix.ReadIdentifierAt, DRagLint.Refactor.NamingFix.ResolveAccessor, DRagLint.Refactor.NamingFix.ResolveSymbolAt, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 70 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.DeclaredInFile"/>
@@ -157,9 +160,10 @@ function BuildNamingTargets(const AStore: ISymbolStore; const AFindings: TArray<
 /// StationName already exists).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: DRagLint.Refactor.NamingFix.LocalNameCollides, DRagLint.Refactor.Rename.TRenameRefactoring.ConflictReason, SameText</para>
+/// <para>Calls: DRagLint.Refactor.NamingFix.LocalNameCollides, DRagLint.Refactor.Rename.TRenameRefactoring.ConflictReason, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.LocalNameCollides"/>
 /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.ConflictReason"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FreeCandidates(const AStore: ISymbolStore; const ATarget: TNamingTarget): TArray<string>;
@@ -191,7 +195,7 @@ function FreeCandidates(const AStore: ISymbolStore; const ATarget: TNamingTarget
 /// by run_autofix_apply_accounting.ps1 and the naming autofix suites.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (+7 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (+14 more)</para>
 /// <para>Returns: nil; Edits.ToArray</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 227 lines (full implementation)</para>
 /// <para>Mutates: ASkipped (out), ARefusal (out)</para>
@@ -273,13 +277,14 @@ function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<I
 /// candidate; a tsStalePosition target increments AStaleCount.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Refactor.NamingFix.BuildNamingTargets, DRagLint.Refactor.NamingFix.BuildTargetEdits, DRagLint.Refactor.NamingFix.FreeCandidates, SameText</para>
+/// <para>Calls: DRagLint.Refactor.NamingFix.BuildNamingTargets, DRagLint.Refactor.NamingFix.BuildTargetEdits, DRagLint.Refactor.NamingFix.FreeCandidates, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>Mutates: AFixCount (out), ASkippedCount (out), AStaleCount (out), ARefusals (out)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildNamingTargets"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.FreeCandidates"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildNamingFixEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>;
@@ -295,9 +300,10 @@ function BuildNamingFixEdits(const AStore: ISymbolStore; const ALibraries: TArra
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.NamingFixIdentifier (DRagLint.CLI.pas), DRagLint.Refactor.NamingFix.BuildNamingTargets (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Copy, DRagLint.Refactor.NamingFix.FindingLine, Min</para>
+/// <para>Calls: Copy, DRagLint.Refactor.NamingFix.FindingLine, System.Math.Min/2</para>
 /// <para>Returns: ''; Copy(LnText, CharCol, Len)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.FindingLine"/>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadIdentifierAt(const AFile: string; ALine, AStartCol, AEndCol: Integer): string;

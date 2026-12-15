@@ -65,7 +65,7 @@ const
 /// Not thread-safe; writes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.RttiRules.CollectRttiUnavailable.Seed, DRagLint.Lint.RttiRules.InList, DRagLint.Lint.RttiRules.TRttiScan.Create, DRagLint.Lint.RttiRules.TRttiScan.Run, ExtractFileExt, LowerCase</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.RttiRules.CollectRttiUnavailable.Seed, DRagLint.Lint.RttiRules.InList, DRagLint.Lint.RttiRules.TRttiScan.Create, DRagLint.Lint.RttiRules.TRttiScan.Run, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: nil; Sh.Findings.ToArray</para>
 /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>

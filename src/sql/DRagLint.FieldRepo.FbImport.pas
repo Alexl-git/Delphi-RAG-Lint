@@ -39,10 +39,11 @@ type
 /// of pTable (schema 8, PLAN-163 N1) is read from the source field FIB$VERSION.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbImport.ImportTableFromDataSet (DRagLint.FieldRepo.FbImport.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbImport.SourceField, DRagLint.FieldRepo.Schema.TRepoTable.FindColumn, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.FbImport.SourceField, DRagLint.FieldRepo.Schema.TRepoTable.FindColumn, System.SysUtils.SameText/2</para>
 /// <para>Mutates: pExtra (out), pMissing (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.SourceField"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.TRepoTable.FindColumn"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure CheckSourceColumns(pSource: TDataSet; const pTable: TRepoTable;  // dl:ok unused-public-symbol@4a7c -- public API; callers arrive with lane TTE (repo import-fb)
@@ -59,7 +60,7 @@ procedure CheckSourceColumns(pSource: TDataSet; const pTable: TRepoTable;  // dl
 /// transaction: the caller owns it. A duplicate key raises the driver's exception.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbImport.ImportSourceDataSet (DRagLint.FieldRepo.FbImport.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbImport.BindRow, DRagLint.FieldRepo.FbImport.CheckSourceColumns, DRagLint.FieldRepo.FbImport.InsertSql, DRagLint.FieldRepo.FbImport.JoinNames, DRagLint.FieldRepo.FbImport.PrepareParams, DRagLint.FieldRepo.FbImport.SourceField</para>
+/// <para>Calls: DRagLint.FieldRepo.FbImport.BindRow, DRagLint.FieldRepo.FbImport.CheckSourceColumns, DRagLint.FieldRepo.FbImport.InsertSql, DRagLint.FieldRepo.FbImport.JoinNames, DRagLint.FieldRepo.FbImport.PrepareParams, DRagLint.FieldRepo.FbImport.SourceField, System.Classes.TStrings.SetTextStr, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.BindRow"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.CheckSourceColumns"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.InsertSql"/>
@@ -84,11 +85,13 @@ function ImportTableFromDataSet(pSource: TDataSet; pTarget: TFDConnection;  // d
 /// has the column (schema 8: DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ERROR_MESSAGES); otherwise ignored.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbImport.ImportOneTable (DRagLint.FieldRepo.FbImport.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbImport.ImportTableFromDataSet, DRagLint.FieldRepo.FbImport.TargetFibVersionColumn, DRagLint.FieldRepo.Schema.RepoTablesFor, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.FbImport.ImportTableFromDataSet, DRagLint.FieldRepo.FbImport.TargetFibVersionColumn, DRagLint.FieldRepo.Schema.RepoTablesFor, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
 /// <para>Returns: ImportTableFromDataSet(pSource, pTarget, Work)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.ImportTableFromDataSet"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.TargetFibVersionColumn"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;  // dl:ok unused-public-symbol@9e0e -- REVIEWED 2026-11-23: public API of the importer: tests/fieldrepo/FbImportTests.dpr calls it directly (error paths); outside this project index
@@ -105,7 +108,7 @@ function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pT
 /// (the Database value only, never the password), imported_at_utc and fb_field_info_version.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DateToISO8601, DRagLint.FieldRepo.FbImport.FieldInfoVersion, DRagLint.FieldRepo.FbImport.ImportOneTable, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.FbImport.StartSourceSnapshot, DRagLint.FieldRepo.Schema.FindRepoTable, DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.SetRepoMeta</para>
+/// <para>Calls: DateToISO8601, DRagLint.FieldRepo.FbImport.FieldInfoVersion, DRagLint.FieldRepo.FbImport.ImportOneTable, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.FbImport.StartSourceSnapshot, DRagLint.FieldRepo.Schema.FindRepoTable, DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.SetRepoMeta, System.SysUtils.Exception.Create/1, System.SysUtils.Now</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.FieldInfoVersion"/>
@@ -128,12 +131,15 @@ function ImportFromFirebird(const pConnectionString: string; pTarget: TFDConnect
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas) (+3 more)</para>
-/// <para>Calls: Copy, DRagLint.Sql.FbConnString.FbDialectRefusal, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, Pos, Trim</para>
+/// <para>Calls: Copy, DRagLint.Sql.FbConnString.FbDialectRefusal, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Assign, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOfName, System.Classes.TStrings.GetValue, System.SysUtils.Exception.Create/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: TFDConnection.Create(nil)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Mutates: pDatabase (out)</para>
 /// <seealso cref="DRagLint.Sql.FbConnString.FbDialectRefusal"/>
 /// <seealso cref="DRagLint.Sql.FbConnString.RequireFbConnectionSafe"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Assign"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenSourceConnection(const pConnectionString: string; out pDatabase: string): TFDConnection;

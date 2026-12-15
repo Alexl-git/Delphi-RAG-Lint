@@ -137,16 +137,17 @@ type
     FProgressMs: Integer;                  // AOpts.ProgressIntervalMs
     /// <param name="AClass"><!-- drag-lint:auto type -->const TSymbol</param>
     /// <returns><!-- drag-lint:auto -->TClassMembers -- Observed: Default(TClassMembers).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.MembersOf (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FById, FResolver, FSymById   Writes: FBuilt</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Create"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.DescendsFrom"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MembersOfSym(const AClass: TSymbol): TClassMembers;
@@ -155,13 +156,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.MembersOf (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FSymById</para>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Create"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.DescendsFrom"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MembersOfId(AClassId: Int64): TClassMembers;
@@ -174,14 +175,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.CacheFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.Create</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.Create, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FResolver, FIdByQName, FById, FSymById, FOnProgress, FProgressMs</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.DescendsFrom"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Destroy"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.MembersOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore; const AOpts: TPropTreeOptions);
@@ -202,19 +203,20 @@ type
     /// <param name="AClassQName">A fully-qualified class name.</param>
     /// <returns>The class's members; RootType = '' (and no members) when the
     /// name resolves to no class in this store.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Cached by class id: each class is resolved once per cache, an
     /// unresolved name is remembered too.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.Convert.PropCache.TClassRef.RootType (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.BuildTree (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName, Trim, UpperCase</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
     /// <para>Returns: MembersOfSym(Sym)</para>
     /// <para>Reads: FIdByQName, FResolver</para>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MembersOf(const AClassQName: string): TClassMembers;
@@ -229,14 +231,14 @@ type
     /// more derived than the source's.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TClassRef.DescendsFrom (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName, SameText, Trim</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FResolver</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Create"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DescendsFrom(const AClassQName, AAncestorQName: string): Boolean;
@@ -294,7 +296,7 @@ type
     /// cache only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TClassRef.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePath (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropCache.IndexOfHidden, DRagLint.Convert.PropCache.IndexOfMember, DRagLint.Convert.PropCache.IsDescendable, DRagLint.Convert.PropCache.PassesSurface, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId, DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx.Offend, LowerCase, Trim</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropCache.IndexOfHidden, DRagLint.Convert.PropCache.IndexOfMember, DRagLint.Convert.PropCache.IsDescendable, DRagLint.Convert.PropCache.PassesSurface, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId, DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx.Offend, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: Default(TPathResolution)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Convert.PropCache.IndexOfHidden"/>
@@ -313,6 +315,7 @@ type
     /// &lt;= 0 gives the root's members only.</param>
     /// <returns>The tree BuildPropTree documents; RootType = '' with no nodes
     /// when the name resolves to no class.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Two phases. EXPAND: every class within ADepth hops of the root (through
     /// class-typed properties) is resolved once, breadth-first, level by level;
@@ -329,13 +332,13 @@ type
     /// one full interval), on this thread; the tree itself is unaffected.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, FOnProgress, IsDescendable, LowerCase, MembersOfId, Tick</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, FOnProgress, IsDescendable, MembersOfId, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, Tick</para>
     /// <para>Returns: Default(TPropTree)</para>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.MembersOf"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Create"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.DescendsFrom"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BuildTree(const AClassQName: string; ADepth: Integer): TPropTree;

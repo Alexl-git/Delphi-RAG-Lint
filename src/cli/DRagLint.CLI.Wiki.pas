@@ -21,7 +21,7 @@ uses
 /// branch on "this word is not in the wiki" without parsing the output.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Wiki.CollectWikiTopics, DRagLint.CLI.Wiki.PrintWikiTopic, DRagLint.CLI.Wiki.ResolveSeeCode, DRagLint.CLI.Wiki.WikiTopicToJson, DRagLint.Doc.Wiki.TWikiParser.CompareRanked, DRagLint.Doc.Wiki.TWikiParser.MatchScore, Format, LowerCase, SameText, Trim, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Wiki.CollectWikiTopics, DRagLint.CLI.Wiki.PrintWikiTopic, DRagLint.CLI.Wiki.ResolveSeeCode, DRagLint.CLI.Wiki.WikiTopicToJson, DRagLint.Doc.Wiki.TWikiParser.CompareRanked, DRagLint.Doc.Wiki.TWikiParser.MatchScore, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue (+12 more)</para>
 /// <para>Returns: 2; 0; if Matched = 0 then 1</para>
 /// <para>Complexity: 35 (cyclomatic, outer body), 212 lines (full implementation)</para>
 /// <para>Touches: file system</para>

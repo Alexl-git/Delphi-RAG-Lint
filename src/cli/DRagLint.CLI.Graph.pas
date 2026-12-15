@@ -16,7 +16,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.DotGraph.TDotGraph.AddWeightedEdge, DRagLint.Report.DotGraph.TDotGraph.Create (+10 more)</para>
+/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.DotGraph.TDotGraph.AddWeightedEdge, DRagLint.Report.DotGraph.TDotGraph.Create (+19 more)</para>
 /// <para>Returns: 2; 0; RenderGraphBundle(Output, AArgs.RenderDir, 'Unit Graph' + (if RootSubstr &lt;&gt; '' then ' ' + RootSubstr else ''))</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 140 lines (full implementation)</para>
 /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
@@ -53,15 +53,20 @@ function DoArchDiagram(const AArgs: TArgs): Integer;
 /// <summary>drag-lint diff --db old --db new: symbols added, removed and signature-changed between two indexes, by qualified name.</summary>
 /// <param name="AArgs">Two --db paths, old first.</param>
 /// <returns>0; 2 without two --db or when one is missing.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, Format, Writeln</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 140 lines (full implementation)</para>
 /// <para>SQL: reads SYMBOLS</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <seealso cref="System.Classes.TStrings.GetTextStr"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoDiff(const AArgs: TArgs): Integer;
@@ -72,11 +77,16 @@ function DoDiff(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, Format, StringReplace, Trim, UpperCase, Writeln</para>
+/// <para>Calls: Copy, Default, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+9 more)</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 110 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoTodos(const AArgs: TArgs): Integer;

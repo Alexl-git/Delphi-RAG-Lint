@@ -204,15 +204,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.CreateCompiled (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.ExtractRequiredLiteral, DRagLint.Lint.QueryRules.ParseSidecarFix, DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule, Format, LowerCase, SameText, Trim</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.ExtractRequiredLiteral, DRagLint.Lint.QueryRules.ParseSidecarFix, DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.Trim</para>
       /// <para>Complexity: 18 (cyclomatic, outer body), 80 lines (full implementation)</para>
       /// <para>Reads: FId, FExcludeAncestors, FExcludeArgOf, FExcludePrecededBy, FRequireAncestors, FRequireFileText, FFixes   Writes: FSourcePath, FId, FSeverity, FMessage, FWarnCapture, FEnabled, FRequiredText, FRuleId (+7 more)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.ExtractRequiredLiteral"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.ParseSidecarFix"/>
       /// <seealso cref="DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AttachFix"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure InitFromSidecar(const AQuerySource, AScmPath, AJsonPath: string);
@@ -231,13 +231,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.CreateCompiled (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRuleLoader.CompilePending (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.UnknownPredicate, Format</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.UnknownPredicate, System.SysUtils.Format/2</para>
       /// <para>Reads: FQuery, FId, FSourcePath   Writes: FQuery, FOwnsQuery, FQuerySource, FCompileState</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.UnknownPredicate"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AttachFix"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.Create"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.CreateCompiled"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function AdoptQuery(const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean): string;
@@ -256,14 +256,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: SameText, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+      /// <para>Calls: System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
       /// <para>Reads: FExcludeAncestors</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AttachFix"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function InExcludedAncestor(const ANode: TTSNode): Boolean;
@@ -282,14 +282,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: SameText, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+      /// <para>Calls: System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
       /// <para>Reads: FRequireAncestors</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AttachFix"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasRequiredAncestor(const ANode: TTSNode): Boolean;
@@ -307,15 +307,15 @@ type
       /// Pure.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.NodeText, SameText, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, Trim</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.NodeText, System.SysUtils.SameText/2, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
       /// <para>Returns: False</para>
       /// <para>Reads: FExcludeArgOf</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.NodeText"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsArgumentOfExcludedCallee(const ANode: TTSNode; const ASource: TBytes): Boolean;
@@ -328,17 +328,18 @@ type
       /// <param name="ACaptures"><!-- drag-lint:auto type -->const TTSQueryCaptureArray</param>
       /// <param name="ASource"><!-- drag-lint:auto type -->const TBytes</param>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+      /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.NodeText, Integer, StringReplace, TreeSitter.Query.TTSQuery.CaptureNameForID, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte, Trim</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.NodeText, Integer, System.SysUtils.StringReplace, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1, TreeSitter.Query.TTSQuery.CaptureNameForID, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
       /// <para>Complexity: 17 (cyclomatic, outer body), 59 lines (full implementation)</para>
       /// <para>Reads: FExcludePrecededBy, FQuery</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.NodeText"/>
-      /// <seealso cref="TreeSitter.Query.TTSQuery.CaptureNameForID"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
+      /// <seealso cref="System.SysUtils.StringReplace"/>
+      /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+      /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsPrecededByExcludedText(const APicked: TTSNode; const ACaptures: TTSQueryCaptureArray; const ASource: TBytes): Boolean;
@@ -354,13 +355,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.ExpandFixTemplate, DRagLint.Lint.QueryRules.NodeText, DRagLint.Lint.TargetCompiler.ActiveTargetCompiler, DRagLint.Lint.TargetCompiler.IsGatedByTarget, IndexText, TreeSitter.Query.TTSQuery.CaptureNameForID</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.ExpandFixTemplate, DRagLint.Lint.QueryRules.NodeText, DRagLint.Lint.TargetCompiler.ActiveTargetCompiler, DRagLint.Lint.TargetCompiler.IsGatedByTarget, System.StrUtils.IndexText, TreeSitter.Query.TTSQuery.CaptureNameForID</para>
       /// <para>Reads: FQuery, FFixes</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.ExpandFixTemplate"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.NodeText"/>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.ActiveTargetCompiler"/>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.IsGatedByTarget"/>
-      /// <seealso cref="TreeSitter.Query.TTSQuery.CaptureNameForID"/>
+      /// <seealso cref="System.StrUtils.IndexText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function AttachFix(var AFinding: TLintFinding; const ACaptures: TTSQueryCaptureArray; const ASource: TBytes): Boolean;
@@ -399,14 +400,14 @@ type
       /// Same observable effects, in the same order, as Create.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.Create (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, DRagLint.Lint.QueryRules.TQueryRule.InitFromSidecar</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, DRagLint.Lint.QueryRules.TQueryRule.InitFromSidecar, System.SysUtils.Exception.Create/1</para>
       /// <para>constructor</para>
       /// <para>Writes: FQuery, FOwnsQuery</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.InitFromSidecar"/>
+      /// <seealso cref="System.SysUtils.Exception.Create"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AttachFix"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.Create"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean = True);
@@ -460,7 +461,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Lint.QueryRules.AllPredicatesPass, DRagLint.Lint.QueryRules.NoteRuleTicks, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TDeclScopeCache.Create, DRagLint.Lint.QueryRules.TQueryRule.AttachFix, DRagLint.Lint.QueryRules.TQueryRule.HasReadOnlyFacade, DRagLint.Lint.QueryRules.TQueryRule.HasRequiredAncestor, DRagLint.Lint.QueryRules.TQueryRule.InExcludedAncestor (+15 more)</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Lint.QueryRules.AllPredicatesPass, DRagLint.Lint.QueryRules.NoteRuleTicks, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TDeclScopeCache.Create, DRagLint.Lint.QueryRules.TQueryRule.AttachFix, DRagLint.Lint.QueryRules.TQueryRule.HasReadOnlyFacade, DRagLint.Lint.QueryRules.TQueryRule.HasRequiredAncestor, DRagLint.Lint.QueryRules.TQueryRule.InExcludedAncestor (+18 more)</para>
       /// <para>Complexity: 22 (cyclomatic, outer body), 98 lines (full implementation)</para>
       /// <para>Reads: FCompileState, FQuery, FWarnCapture, FId, FSeverity, FMessage, FMessageWritable, FFixes (+1 more)</para>
       /// <para>Pure</para>
@@ -551,14 +552,14 @@ type
       /// ts_query_new was ~all of a single-file lint's fixed start (114 rules, 1.3-3.1 s wall).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.Create (DRagLint.Lint.Linter.pas), DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: ChangeFileExt, DRagLint.Lint.QueryRules.IsUnderNestedRulesDir, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred, ExtractFileName, Format, FreeAndNil, LowerCase, Writeln</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.IsUnderNestedRulesDir, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray (+9 more)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.IsUnderNestedRulesDir"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.RuleProfileArmed"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.CreateDeferred"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.ClearCompiledCache"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.CompiledCacheCount"/>
+      /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadDeferred(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
@@ -571,14 +572,14 @@ type
       /// call that compiled something.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.CachedQuery, DRagLint.Lint.QueryRules.PublishQuery, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, Format, TreeSitter.Query.TTSQuery.Create, Writeln</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.CachedQuery, DRagLint.Lint.QueryRules.PublishQuery, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, System.SysUtils.Format/2, System.SysUtils.Format/3, System.SysUtils.TFormatSettings.Invariant, TreeSitter.Query.TTSQuery.Create, Writeln</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 76 lines (full implementation)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.CachedQuery"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.PublishQuery"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.RuleProfileArmed"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
-      /// <seealso cref="TreeSitter.Query.TTSQuery.Create"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure CompilePending(const ARules: TArray<TQueryRule>);
@@ -603,7 +604,8 @@ type
       /// finalization as well.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.finalization (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: FreeAndNil</para>
+      /// <para>Calls: System.SysUtils.FreeAndNil</para>
+      /// <seealso cref="System.SysUtils.FreeAndNil"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.CompiledCacheCount"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.CompilePending"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll"/>
@@ -657,8 +659,12 @@ type
 /// Not thread-safe; lint-all is single-threaded here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: CompareText</para>
+/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareText/2</para>
 /// <para>Pure</para>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.CompareText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QueryRuleTimings: TArray<TQueryRuleTiming>;
@@ -762,14 +768,14 @@ function CreateStoreTypeOracle(const AStore: ISymbolStore; AFileId: Int64; const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.ExprChecks.TExprChecker.Check.CheckDoubleLookup (DRagLint.Diagnostics.ExprChecks.pas), DRagLint.Lint.Linter.EmitFieldByNameLoopFinding (DRagLint.Lint.Linter.pas)</para>
-/// <para>Calls: Copy, DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Lint.QueryRules.ITypeOracle.ClassDescends, DRagLint.Lint.QueryRules.ITypeOracle.TypeAt, DRagLint.Lint.QueryRules.NodeText, Integer, Pos, SameText, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte, TreeSitter.TTSNodeHelper.StartPoint</para>
+/// <para>Calls: Copy, DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Lint.QueryRules.ITypeOracle.ClassDescends, DRagLint.Lint.QueryRules.ITypeOracle.TypeAt, DRagLint.Lint.QueryRules.NodeText, Integer, Pos, System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <para>Returns: False; AOracle.ClassDescends(Leaf, 'TObject')</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Encoding.Utf8ByteColToCharCol"/>
 /// <seealso cref="DRagLint.Lint.QueryRules.ITypeOracle.ClassDescends"/>
 /// <seealso cref="DRagLint.Lint.QueryRules.ITypeOracle.TypeAt"/>
 /// <seealso cref="DRagLint.Lint.QueryRules.NodeText"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReceiverProvenOtherClass(const AOracle: ITypeOracle; const ARecv: TTSNode; const ASource: TBytes; const ARoots: array of string): Boolean;

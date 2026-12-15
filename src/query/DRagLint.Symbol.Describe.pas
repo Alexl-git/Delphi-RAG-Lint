@@ -92,9 +92,11 @@ type
 /// INVENTED: an untyped const or a type nobody declares stays ''.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.DeclLineFor (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Convert.PropTree.ResolvePropertyDeclaredType, Pos, Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.Convert.PropTree.ResolvePropertyDeclaredType, Pos, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: Default(TDeclaredType)</para>
 /// <seealso cref="DRagLint.Convert.PropTree.ResolvePropertyDeclaredType"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DescribeDeclaredType(const ASym: TSymbol; const AStore: ISymbolStore): TDeclaredType;

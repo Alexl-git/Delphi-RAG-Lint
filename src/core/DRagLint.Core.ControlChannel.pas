@@ -132,7 +132,8 @@ const
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
 /// <para>Pure</para>
-/// <para>Calls: MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ControlChannelEnabledFor(const ACommand: string): Boolean;
@@ -196,9 +197,13 @@ function ControlPipeNameFor(APid: Cardinal): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.ControlChannel.ListControlPipesForThisUser (DRagLint.Core.ControlChannel.pas)</para>
-/// <para>Calls: StrToIntDef</para>
+/// <para>Calls: System.SysUtils.StrToIntDef, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.StartsWith/2, System.SysUtils.TStringHelper.Substring/1</para>
 /// <para>Pure</para>
 /// <para>Returns: 0; StrToIntDef(APipeLeaf.Substring(P + 2), 0)</para>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PidFromControlPipeLeaf(const APipeLeaf: string): Cardinal;
@@ -210,11 +215,13 @@ function PidFromControlPipeLeaf(const APipeLeaf: string): Cardinal;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoShutdown (DRagLint.CLI.Shutdown.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.PidFromControlPipeLeaf, FindFirstFileW, FindNextFileW, IntToStr</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.PidFromControlPipeLeaf, FindFirstFileW, FindNextFileW, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.StartsWith/2</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.CurrentSessionId"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.CurrentUserSidString"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.PidFromControlPipeLeaf"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ListControlPipesForThisUser: TArray<string>;
@@ -229,16 +236,20 @@ function ListControlPipesForThisUser: TArray<string>;
 /// engine takes. A timeout cancels the I/O, closes the pipe and fails with "no reply within N ms" (v167 TAILS167B B5:
 /// an engine whose listener never answered held `stop-now` forever).</param>
 /// <returns>True when a reply was read.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
 /// <remarks>
 /// Without AReplyTimeoutMs the read blocks until the engine replies; for <c>shutdown</c>
 /// that is bounded by the wait-ms the message itself carries.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.CLI.Common.StopStaleWarm (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ForwardStandDownToChildren (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryFresh.ForwardStandDown (DRagLint.CLI.LibraryFresh.pas), [drag-lint]DRagLint.CLI.Shutdown.DoShutdown (DRagLint.CLI.Shutdown.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.RequestEngineBeat (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.SnapshotWritingBeats (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard]DragLint.Plugin.ProcRun.StartStandDown (DragLint.Plugin.ProcRun.pas), [drag-lint]DRagLint.Refactor.CompileGate.StandDownChild (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: Cardinal, CloseHandle, CreateFileW, DRagLint.Core.ControlChannel.ReadLineFromPipe, DRagLint.Core.ControlChannel.TimedExchange, IntToStr, PChar, SysErrorMessage, WaitNamedPipeW, WriteFile</para>
+/// <para>Calls: Cardinal, CloseHandle, CreateFileW, DRagLint.Core.ControlChannel.ReadLineFromPipe, DRagLint.Core.ControlChannel.TimedExchange, PChar, System.SysUtils.IntToStr/1, System.SysUtils.SysErrorMessage, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.TrimRight/1, WaitNamedPipeW, WriteFile</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: AReply (out), AError (out)</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.ReadLineFromPipe"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TimedExchange"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.SysErrorMessage"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string;
@@ -249,9 +260,10 @@ function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: In
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.ControlChannel.Audit (DRagLint.Core.ControlChannel.pas)</para>
-/// <para>Calls: GetEnvironmentVariable</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: TPath.Combine(TPath.Combine(Base, AUDIT_DIR_NAME), AUDIT_FILE_NAME)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ControlAuditLogPath: string;
@@ -365,8 +377,11 @@ function BeatSnapshot: TEngineBeat;
 /// guards that use it can change without touching resolver surface.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.BeatProgress, GetEnvironmentVariable, Sleep, StrToIntDef, UInt64</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.BeatProgress, System.SysUtils.GetEnvironmentVariable, System.SysUtils.Sleep/1, System.SysUtils.StrToIntDef, UInt64</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.Sleep"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BeatTestHold;
@@ -381,8 +396,11 @@ procedure BeatTestHold;
 /// two gates of one name; the index runs one resolve pass at a time.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.SQLite.PersistGlobalArgWrites (DRagLint.Storage.SQLite.pas)</para>
-/// <para>Calls: FileExists, GetEnvironmentVariable, Sleep</para>
+/// <para>Calls: System.SysUtils.FileExists, System.SysUtils.GetEnvironmentVariable, System.SysUtils.Sleep/1</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.FileExists"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.Sleep"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TestGate(const AName: string);
@@ -393,7 +411,8 @@ procedure TestGate(const AName: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.CLI.Shutdown.DoShutdown (DRagLint.CLI.Shutdown.pas), [dclDragLintWizard]DragLint.Plugin.LspClient.TDragLintLspClient.SampleEngineBeat (DragLint.Plugin.LspClient.pas), [dclDragLintWizard]DragLint.Plugin.ProcRun.RunCore.CheckBeat (DragLint.Plugin.ProcRun.pas), [drag-lint]DRagLint.Storage.FileMembership.BeatAwareBusy (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.SysUtils.IntToStr/1</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BeatDisplayText(const ABeat: TEngineBeat): string;
@@ -432,12 +451,13 @@ function RequestEngineBeat(APid: Cardinal; AConnectTimeoutMs: Integer; out ABeat
 /// Main thread only. The pipe closes at unit finalization. Its name: <c>\\.\pipe\drag-lint-beat-&lt;sid&gt;-s&lt;session&gt;-p&lt;pid&gt;</c>.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.BeatBegin, DRagLint.Core.ControlChannel.BeatChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, FreeAndNil</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.BeatBegin, DRagLint.Core.ControlChannel.BeatChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, System.SysUtils.FreeAndNil</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatBegin"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatChannelEnabledFor"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Start"/>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BeatChannelOpen(const ACommand, AVersion, AExtractor: string): Boolean;
@@ -477,20 +497,26 @@ type
 /// Thread-safe. Pair every call with BeatWriterClosed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.FileMembership.ArmBeatAwareWait (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.WriterKey</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.WriterKey, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.WriterKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BeatWriterOpened(const ADbPath: string);
 
 /// <summary>Undoes one BeatWriterOpened for ADbPath; the path leaves the writer field at refcount 0.</summary>
 /// <param name="ADbPath">The database path given to BeatWriterOpened.</param>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.SetItem</exception>
 /// <remarks>
 /// Thread-safe; a path that was never opened is ignored.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.FileMembership.DisarmBeatAwareWait (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.WriterKey</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.WriterKey, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.WriterKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BeatWriterClosed(const ADbPath: string);
@@ -505,7 +531,7 @@ procedure BeatWriterClosed(const ADbPath: string);
 /// Any thread. Blocks at most about AConnectTimeoutMs per listed pipe. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.FileMembership.BeatAwareBusy (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.ParseBeatReply, DRagLint.Core.ControlChannel.ReplyWrites, DRagLint.Core.ControlChannel.WriterKey, FindFirstFileW, FindNextFileW, IntToStr, SameText, StrToIntDef</para>
+/// <para>Calls: Default, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.ParseBeatReply, DRagLint.Core.ControlChannel.ReplyWrites, DRagLint.Core.ControlChannel.WriterKey, FindFirstFileW, FindNextFileW, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, System.SysUtils.StrToIntDef, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.StartsWith/2, System.SysUtils.TStringHelper.Substring/1</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.ControlRequest"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.CurrentSessionId"/>
@@ -567,13 +593,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.ControlChannel.TControlChannel.Start (DRagLint.Core.ControlChannel.pas), DRagLint.Core.ControlChannel.TControlListener.AcceptAndServe (DRagLint.Core.ControlChannel.pas), DRagLint.Core.ControlChannel.TControlListener.Execute (DRagLint.Core.ControlChannel.pas)</para>
-      /// <para>Calls: CreateNamedPipeW, PChar, SysErrorMessage</para>
+      /// <para>Calls: CreateNamedPipeW, PChar, System.SysUtils.SysErrorMessage</para>
       /// <para>Mutates: AError (out)</para>
+      /// <seealso cref="System.SysUtils.SysErrorMessage"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.BeginWork"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.CurrentWork"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Destroy"/>
-      /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.EndWork"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CreatePipeInstance(AFirst: Boolean; out AError: string): THandle;
@@ -606,30 +632,31 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Core.ControlChannel.BeatPipeNameFor, DRagLint.Core.ControlChannel.ControlPipeNameFor, DRagLint.Core.ControlChannel.CurrentUserSidString</para>
+      /// <para>Calls: Copy, DRagLint.Core.ControlChannel.BeatPipeNameFor, DRagLint.Core.ControlChannel.ControlPipeNameFor, DRagLint.Core.ControlChannel.CurrentUserSidString, System.SysUtils.Exception.Create/1</para>
       /// <para>Pure</para>
       /// <para>constructor</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatPipeNameFor"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.ControlPipeNameFor"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.CurrentUserSidString"/>
+      /// <seealso cref="System.SysUtils.Exception.Create"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.BeginWork"/>
-      /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.CreatePipeInstance"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbs: TArray<string>; const AVersion, AExtractor: string; const ARole: string = '';
         AStatusOnly: Boolean = False);
       /// <summary>Stops the listener (bounded wait) and releases the pipe.</summary>
+      /// <exception cref="EThread"><!-- drag-lint:auto exc -->via System.Classes.TThread.Terminate</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CloseHandle, CreateFileW, FreeAndNil, HLOCAL, InterlockedCompareExchange, LocalFree, PChar, WaitForSingleObject, WaitNamedPipeW</para>
+      /// <para>Calls: CloseHandle, CreateFileW, HLOCAL, InterlockedCompareExchange, LocalFree, PChar, System.Classes.TThread.SetFreeOnTerminate, System.Classes.TThread.Terminate, System.SysUtils.FreeAndNil, WaitForSingleObject, WaitNamedPipeW</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 42 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: override</para>
+      /// <seealso cref="System.Classes.TThread.SetFreeOnTerminate"/>
+      /// <seealso cref="System.Classes.TThread.Terminate"/>
+      /// <seealso cref="System.SysUtils.FreeAndNil"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.BeginWork"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
-      /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.CreatePipeInstance"/>
-      /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.CurrentWork"/>
-      /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.EndWork"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -639,16 +666,16 @@ type
       /// <returns>True when listening.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.LSP.Proxy.StartStandDownWatcher (DRagLint.LSP.Proxy.pas) ?, [dclDragLintWizard]DragLint.Plugin.About.StartBackgroundSelfInfoFetch (DragLint.Plugin.About.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.InvokeReverseCallTreeMessages (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunCompileDiagnoseAsync (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunFullCompileSweepAsync (DragLint.Plugin.Editor.pas) ?,
-      /// [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostCheckAsync (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostRecoverFor (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas) ?, [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Site.Model.TSiteLoader.ReadCallers (DRagLint.Site.Model.pas) ?</para>
-      /// <para>Calls: DRagLint.Core.ControlChannel.ConvertStringSecurityDescriptorToSecurityDescriptorW, DRagLint.Core.ControlChannel.TControlChannel.CreatePipeInstance, DRagLint.Core.ControlChannel.TControlListener.Create, DuplicateHandle, PChar, SysErrorMessage</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard]DragLint.Plugin.About.StartBackgroundSelfInfoFetch (DragLint.Plugin.About.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.InvokeReverseCallTreeMessages (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunCompileDiagnoseAsync (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunFullCompileSweepAsync (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostCheckAsync (DragLint.Plugin.Editor.pas) ?,
+      /// [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostRecoverFor (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas) ?, [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Site.Model.TSiteLoader.ReadCallers (DRagLint.Site.Model.pas) ?</para>
+      /// <para>Calls: DRagLint.Core.ControlChannel.ConvertStringSecurityDescriptorToSecurityDescriptorW, DRagLint.Core.ControlChannel.TControlChannel.CreatePipeInstance, DRagLint.Core.ControlChannel.TControlListener.Create, DuplicateHandle, PChar, System.SysUtils.SysErrorMessage</para>
       /// <para>Returns: False; True</para>
       /// <para>Mutates: AError (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.ConvertStringSecurityDescriptorToSecurityDescriptorW"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.CreatePipeInstance"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlListener.Create"/>
+      /// <seealso cref="System.SysUtils.SysErrorMessage"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.BeginWork"/>
-      /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Start(out AError: string): Boolean;
@@ -781,11 +808,12 @@ const
 /// Main thread only. Pair with BatchChannelClose in a finally.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Data.RunJob (DRagLint.CLI.Data.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.LibraryFresh.RunLibraryFresh (DRagLint.CLI.LibraryFresh.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.ControlChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, FreeAndNil, Writeln</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.ControlChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, System.SysUtils.FreeAndNil, Writeln</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.ControlChannelEnabledFor"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Start"/>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BatchChannelOpen(const ACommand: string; const ADbs: TArray<string>; const AVersion, AExtractor: string; ASilent: Boolean = False): Boolean;
@@ -837,8 +865,9 @@ procedure BatchStandDownExit(AStore: TObject);
 /// Call AFTER every store is closed. Safe when no channel is open.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Data.RunJob (DRagLint.CLI.Data.pas), DRagLint.CLI.LibraryFresh.RunLibraryFresh (DRagLint.CLI.LibraryFresh.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.StandDownIndexStore (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete, FreeAndNil</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete, System.SysUtils.FreeAndNil</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete"/>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BatchChannelClose;

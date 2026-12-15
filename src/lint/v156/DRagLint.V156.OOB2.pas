@@ -33,13 +33,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V156.OOB2.TV156OOB2Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V156.OOB2.TV156OOB2Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V156.OOB2.TV156OOB2Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -49,13 +49,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check, DRagLint.V156.OOB2.Support.TOob2Variant.Check, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check, DRagLint.V156.OOB2.Support.TOob2Variant.Check, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2Dunitx.Check"/>
     /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2Variant.Check"/>
-    /// <seealso cref="DRagLint.V156.OOB2.TV156OOB2Rules.Catalog"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

@@ -97,7 +97,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoGlyphVacuum (DRagLint.CLI.Convert.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.GlyphVacuum.CompareRowsForWrite, DRagLint.Convert.GlyphVacuum.HarvestFile, DRagLint.Convert.GlyphVacuum.LoadExistingRows, DRagLint.Convert.GlyphVacuum.RowKey, DRagLint.Convert.GlyphVacuum.RowLine, DRagLint.Convert.GlyphVacuum.WriteClassesTsv, DRagLint.Convert.GlyphVacuum.WriteGalleryHtml, DRagLint.Convert.GlyphVacuum.WriteSkippedTsv, DRagLint.Convert.GlyphVacuum.WriteUtf8NoBom</para>
+/// <para>Calls: Default, DRagLint.Convert.GlyphVacuum.CompareRowsForWrite, DRagLint.Convert.GlyphVacuum.HarvestFile, DRagLint.Convert.GlyphVacuum.LoadExistingRows, DRagLint.Convert.GlyphVacuum.RowKey, DRagLint.Convert.GlyphVacuum.RowLine, DRagLint.Convert.GlyphVacuum.WriteClassesTsv, DRagLint.Convert.GlyphVacuum.WriteGalleryHtml, DRagLint.Convert.GlyphVacuum.WriteSkippedTsv, DRagLint.Convert.GlyphVacuum.WriteUtf8NoBom (+12 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AError (out), ASummary (out)</para>

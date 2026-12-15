@@ -393,7 +393,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.DecodeSource (DRagLint.Report.CyclePlan.pas)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: if (Length(pBytes) &gt;= CBomLen) and (pBytes[0] = CBomEF) and (pBytes[1] = CBomBB) and (pBytes[2] = CBomBF) then TEncoding.UTF8</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SourceEncodingOf(const pBytes: TBytes): TEncoding;
@@ -402,13 +405,18 @@ function SourceEncodingOf(const pBytes: TBytes): TEncoding;
 /// <param name="pBytes">The file's raw bytes.</param>
 /// <param name="pEncoding">Receives the encoding used (SourceEncodingOf).</param>
 /// <returns>The text without the BOM.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TRepairFile.Create (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.BuildGateFiles (DRagLint.Refactor.RedundantCast.pas) (+3 more)</para>
-/// <para>Calls: DRagLint.Report.CyclePlan.SourceEncodingOf</para>
+/// <para>Calls: DRagLint.Report.CyclePlan.SourceEncodingOf, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetPreamble, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: if pEncoding = TEncoding.UTF8 then TEncoding.UTF8.GetString(pBytes, Length(TEncoding.UTF8.GetPreamble), Length(pBytes) - Length(TEncoding.UTF8.GetPreamble))</para>
 /// <para>Mutates: pEncoding (out)</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.SourceEncodingOf"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetPreamble"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
@@ -420,6 +428,10 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TRepairFile.Save (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas) (+3 more)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetPreamble, System.SysUtils.TEncoding.GetUTF8</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetPreamble"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
@@ -431,10 +443,13 @@ function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.TCyclePlanner.BuildView (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.GetFile (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.RegisterDeclUnit (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.RegisterLeaves (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.RenderEdits (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: DRagLint.Report.CyclePlan.DecodeSource</para>
+/// <para>Calls: DRagLint.Report.CyclePlan.DecodeSource, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray</para>
 /// <para>Returns: Lines.ToStringArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.DecodeSource"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.Classes.TStrings.ToStringArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadSourceLines(const pPath: string): TArray<string>;
@@ -451,7 +466,7 @@ function ReadSourceLines(const pPath: string): TArray<string>;
 /// Writes nothing. Groups after the one that made pVisit return False are not planned.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CyclePlan.TCycleFixPlan.Release, DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan, DRagLint.Report.CyclePlan.TCyclePlanner.BuildView, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.RenderPlan, pVisit</para>
+/// <para>Calls: DRagLint.Report.CyclePlan.TCycleFixPlan.Release, DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan, DRagLint.Report.CyclePlan.TCyclePlanner.BuildView, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.RenderPlan, pVisit, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0, System.Classes.TStrings.ToStringArray</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCycleFixPlan.Release"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCyclePlanner.BuildView"/>
@@ -547,7 +562,7 @@ end;
 /// Part A group `followup` {from,to,recipe} when Part B cuts an edge afterwards.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CyclePlan.AddCycleFixHints.EdgeJson, DRagLint.Report.CyclePlan.FixCommandText, DRagLint.Report.CyclePlan.TCycleFixPlan.Release, DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.FixHintOf, LowerCase</para>
+/// <para>Calls: DRagLint.Report.CyclePlan.AddCycleFixHints.EdgeJson, DRagLint.Report.CyclePlan.FixCommandText, DRagLint.Report.CyclePlan.TCycleFixPlan.Release, DRagLint.Report.CyclePlan.TCyclePlanner.BuildPlan, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.FixHintOf, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetValue, System.JSON.TJSONBool.Create (+6 more)</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.AddCycleFixHints.EdgeJson"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.FixCommandText"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCycleFixPlan.Release"/>
@@ -570,10 +585,12 @@ procedure AddCycleFixHints(const pIn: TCycleFixHintInput; const pGroups: TJSONAr
 /// order the impl-cycle planner weighs them. Reads every member_accesses row once.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleEdge.EdgeSurfaceToJson, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.EdgeSurfacesOf</para>
+/// <para>Calls: DRagLint.Report.CycleEdge.EdgeSurfaceToJson, DRagLint.Report.CyclePlan.TCyclePlanner.Create, DRagLint.Report.CyclePlan.TCyclePlanner.EdgeSurfacesOf, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.AddPair/2</para>
 /// <seealso cref="DRagLint.Report.CycleEdge.EdgeSurfaceToJson"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCyclePlanner.Create"/>
 /// <seealso cref="DRagLint.Report.CyclePlan.TCyclePlanner.EdgeSurfacesOf"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddCycleEdgeSurfaces(const pStore: ISymbolStore; const pSccs: TList<TArray<string>>;
@@ -591,7 +608,7 @@ procedure AddCycleEdgeSurfaces(const pStore: ISymbolStore; const pSccs: TList<TA
 /// hoisted out of DoCycles so `lint &lt;file&gt;` builds the same graph.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CyclePlan.ComputeSccs/1 (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Report.CycleEdge.BareUsesBinding, DRagLint.Report.CycleEdge.ProjectUnitScopes, DRagLint.Report.CyclePlan.FreeCycleGraph, ExtractFileExt, ExtractFileName, LowerCase, SameText, StringReplace</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Report.CycleEdge.BareUsesBinding, DRagLint.Report.CycleEdge.ProjectUnitScopes, DRagLint.Report.CyclePlan.FreeCycleGraph, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue (+9 more)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 63 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
@@ -670,7 +687,9 @@ function CycleSymbolsByExactName(const pGraph: TCycleGraph; const pStore: ISymbo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CyclePlan.BuildCycleGraph (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.ComputeSccs/1 (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: FreeAndNil</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.GetValues, System.SysUtils.FreeAndNil</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure FreeCycleGraph(var pGraph: TCycleGraph);
@@ -685,11 +704,15 @@ procedure FreeCycleGraph(var pGraph: TCycleGraph);
 /// `lint &lt;file&gt;` (E18 T15b), so the two cannot disagree on which units cycle.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CyclePlan.ComputeInterfaceSccs (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.ComputeSccs/1 (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: DRagLint.Report.CyclePlan.ComputeSccs.StrongConnect, FreeAndNil</para>
+/// <para>Calls: DRagLint.Report.CyclePlan.ComputeSccs.StrongConnect, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TList.Create/0, System.SysUtils.FreeAndNil</para>
 /// <para>Returns: Sccs</para>
 /// <para>Overload 1 of 2</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.ComputeSccs.StrongConnect"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComputeSccs(const pGraph: TCycleGraph): TList<TArray<string>>; overload;
@@ -715,15 +738,20 @@ function ComputeSccs(const pStore: ISymbolStore): TList<TArray<string>>; overloa
 /// (of more than one unit) of the INTERFACE-uses edges alone.</summary>
 /// <param name="pGraph">A graph from BuildCycleGraph; read only.</param>
 /// <returns>A NEW list owned by the caller, one array of lower-case stems per group.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// `cycles --f2047` (N-09). Every group here is also inside one group of
 /// ComputeSccs(pGraph); a group there with an implementation edge on every loop is not
 /// here, because the compiler accepts it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles.ReportF2047 (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CyclePlan.ComputeSccs/1</para>
+/// <para>Calls: DRagLint.Report.CyclePlan.ComputeSccs/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
 /// <para>Returns: ComputeSccs(IntfOnly)</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.ComputeSccs"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComputeInterfaceSccs(const pGraph: TCycleGraph): TList<TArray<string>>;

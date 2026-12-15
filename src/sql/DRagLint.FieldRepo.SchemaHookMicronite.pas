@@ -44,10 +44,14 @@ type
 /// left them. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb, Format, pRun, SameText, Trim</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb, pRun, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.GetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
+/// <seealso cref="System.Classes.TStrings.GetTextStr"/>
+/// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MicroniteOrmFollowUp(const pHook: string; pApplied: Boolean; const pRepo, pTable, pCodeDir, pServerDir, pClientDir: string;

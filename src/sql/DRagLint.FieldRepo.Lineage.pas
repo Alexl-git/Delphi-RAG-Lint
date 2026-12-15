@@ -211,10 +211,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage (DRagLint.FieldRepo.Lineage.pas)</para>
-    /// <para>Calls: Default, IndexText, SameText</para>
+    /// <para>Calls: Default, System.StrUtils.IndexText, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: False; True</para>
     /// <para>Reads: Fields</para>
     /// <para>Mutates: pField (out)</para>
+    /// <seealso cref="System.StrUtils.IndexText"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Find(const pDataset, pFieldName: string; out pField: TLineageField): Boolean;
@@ -261,7 +264,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.Storage.FileMembership.ConnectReadOnly</para>
+    /// <para>Calls: DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Exception.CreateFmt</para>
     /// <para>constructor</para>
     /// <para>Reads: FConn   Writes: FCache, FConn</para>
     /// <para>Catches: EDatabaseError (raises ELineageError)</para>
@@ -269,9 +272,9 @@ type
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.OpenQuery"/>
     /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ExternalWriters"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pIndexDb: string);
@@ -295,15 +298,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage (DRagLint.FieldRepo.Lineage.pas)</para>
-    /// <para>Calls: ChangeFileExt, Default, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, DRagLint.FieldRepo.Lineage.TUnitReader.Create, DRagLint.FieldRepo.Lineage.TUnitReader.Run, Format, LowerCase, SameText</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, DRagLint.FieldRepo.Lineage.TUnitReader.Create, DRagLint.FieldRepo.Lineage.TUnitReader.Run, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: Default(TLineageUnit)</para>
     /// <para>Reads: FCache, FConn</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TUnitReader.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TUnitReader.Run"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadUnit(const pUnitPath: string): TLineageUnit;
@@ -332,14 +335,14 @@ type
     /// qualifier must be its root object name; without one every `X.pComponent` write counts.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: ChangeFileExt, Copy, DRagLint.FieldRepo.Lineage.LastSegment, DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, EndsText, IndexStr, SameText</para>
+    /// <para>Calls: Copy, DRagLint.FieldRepo.Lineage.LastSegment, DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, System.StrUtils.EndsText, System.StrUtils.IndexStr, System.SysUtils.ChangeFileExt, System.SysUtils.SameText/2</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads DFM_OBJECTS, DS_FIELD_ACCESSES, SYMBOLS</para>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.LastSegment"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.OpenQuery"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <seealso cref="System.StrUtils.EndsText"/>
+    /// <seealso cref="System.StrUtils.IndexStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExternalWriters(const pUnitPath, pComponent: string): TArray<string>;

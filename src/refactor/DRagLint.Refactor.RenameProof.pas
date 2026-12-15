@@ -213,13 +213,15 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: AddRefusal, Default, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan, DRagLint.Refactor.RenameProof.ProofOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, ExpandFileName, Format</para>
+/// <para>Calls: AddRefusal, Default, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan, DRagLint.Refactor.RenameProof.ProofOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.SysUtils.ExpandFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TRenameProof); ProofOf(Edits, Refusals)</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 126 lines (full implementation)</para>
 /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
 /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan"/>
 /// <seealso cref="DRagLint.Refactor.RenameProof.ProofOf"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
@@ -231,8 +233,9 @@ function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), DRagLint.Refactor.RenameProof.RenderRenamePlan (DRagLint.Refactor.RenameProof.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: Format('%srefused [%s]: %s', [Place, pRefusal.Kind, pRefusal.Why])</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RefusalLine(const pRefusal: TRenameRefusal): string;
@@ -245,9 +248,13 @@ function RefusalLine(const pRefusal: TRenameRefusal): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Refactor.RenameProof.RefusalLine, Format</para>
+/// <para>Calls: DRagLint.Refactor.RenameProof.RefusalLine, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="DRagLint.Refactor.RenameProof.RefusalLine"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderRenamePlan(const pProof: TRenameProof; const pQName, pNewName: string): string;
@@ -260,7 +267,13 @@ function RenderRenamePlan(const pProof: TRenameProof; const pQName, pNewName: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
+/// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: O.ToJSON</para>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.Add"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenamePlanJson(const pProof: TRenameProof; const pQName, pNewName: string): string;
@@ -273,13 +286,15 @@ function RenamePlanJson(const pProof: TRenameProof; const pQName, pNewName: stri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RenameProof.RenameGateFiles, ExpandFileName, Format, FormatDateTime, Writeln</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RenameProof.RenameGateFiles, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.Now, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(Req)</para>
 /// <para>Catches: EInOutError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.RenameProof.RenameGateFiles"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenameGateOptions): TGateOutcome;
@@ -290,14 +305,18 @@ function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenam
 /// <returns>One TGateFile per distinct file, path expanded; nil for no edits.</returns>
 /// <exception cref="Exception">Raised when a file cannot be read or an edit no longer matches its text
 /// (TTextEditApplier.ApplyToText).</exception>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, ExpandFileName</para>
+/// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.ExpandFileName</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
@@ -308,9 +327,10 @@ function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp, GetEnvironmentVariable</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: GetEnvironmentVariable(CSeamVar) = '1'</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenameUngatedSeam(const pEdits: TArray<TRenameEdit>): Boolean;

@@ -49,8 +49,9 @@ type
     /// <returns>The UTF-8-ready text; never contains a TAB or LF inside a field (ParseDragLintUri refused them).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: IntToStr</para>
+    /// <para>Calls: System.SysUtils.IntToStr/1</para>
     /// <para>Reads: File_, Line, Col</para>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Payload: string;
@@ -71,12 +72,14 @@ type
 /// most once -- never last-wins. Percent decoding (%XX as UTF-8 only) happens once; an invalid UTF-8 sequence stays
 /// literal; a decoded control character is refused, a '+' is not a space.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: Copy, Default, DRagLint.Core.DragLintUri.CheckTarget, DRagLint.Core.DragLintUri.SplitQuery, DRagLint.Core.DragLintUri.TrimWhiteSpace, EndsStr, Pos, StartsText</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DragLintUri.CheckTarget, DRagLint.Core.DragLintUri.SplitQuery, DRagLint.Core.DragLintUri.TrimWhiteSpace, Pos, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.EndsStr, System.StrUtils.StartsText</para>
 /// <para>Returns: pReason = ''</para>
 /// <para>Mutates: pTarget (out), pReason (out)</para>
 /// <seealso cref="DRagLint.Core.DragLintUri.CheckTarget"/>
 /// <seealso cref="DRagLint.Core.DragLintUri.SplitQuery"/>
 /// <seealso cref="DRagLint.Core.DragLintUri.TrimWhiteSpace"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseDragLintUri(const pUri: string; out pTarget: TDragLintTarget; out pReason: string): Boolean;  // dl:ok unused-public-symbol@0cc2 -- REVIEWED 2026-10-14: called by drag-lint-open.exe (its own project) and T68, neither in this index

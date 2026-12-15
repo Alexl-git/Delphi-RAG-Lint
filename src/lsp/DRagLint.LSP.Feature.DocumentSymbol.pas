@@ -42,8 +42,11 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <seealso cref="DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle"/>
     /// <seealso cref="DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
@@ -58,9 +61,10 @@ type
     /// <param name="AMethod">Always `textDocument/documentSymbol`.</param>
     /// <param name="AId">The request id; a notification gets no reply.</param>
     /// <param name="AParams">{textDocument:{uri}}; a missing uri answers [].</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.DocumentSymbol.BuildNode, DRagLint.LSP.Feature.DocumentSymbol.Wanted</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.DocumentSymbol.BuildNode, DRagLint.LSP.Feature.DocumentSymbol.Wanted, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+11 more)</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise); Exception (swallowed)</para>

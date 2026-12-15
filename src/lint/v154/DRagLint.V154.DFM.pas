@@ -48,13 +48,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V154.DFM.TV154DFMRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V154.DFM.TV154DFMRules.CheckFile"/>
-    /// <seealso cref="DRagLint.V154.DFM.TV154DFMRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -82,7 +82,7 @@ type
     /// dfm-hint-inactive and db-component-on-form; silent for those when the source cannot be read.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V154.DFM.CheckAccelerators, DRagLint.V154.DFM.CheckActionOnClick, DRagLint.V154.DFM.CheckDbOnForm, DRagLint.V154.DFM.CheckDefaultNames, DRagLint.V154.DFM.CheckDefaultPolicy, DRagLint.V154.DFM.CheckHintInactive, DRagLint.V154.DFM.CheckShortcuts, DRagLint.V154.DFM.CheckTabOrder, DRagLint.V154.DFM.Support.ReadSource</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V154.DFM.CheckAccelerators, DRagLint.V154.DFM.CheckActionOnClick, DRagLint.V154.DFM.CheckDbOnForm, DRagLint.V154.DFM.CheckDefaultNames, DRagLint.V154.DFM.CheckDefaultPolicy, DRagLint.V154.DFM.CheckHintInactive, DRagLint.V154.DFM.CheckShortcuts (+6 more)</para>
     /// <para>Returns: nil; Run.Found.ToArray</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 28 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>

@@ -54,7 +54,7 @@ function TxtIsBinaryDfm(const ABytes: TBytes): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: DRagLint.V151.TXT.Support.DecodeAt, DRagLint.V151.TXT.Support.IsBidi, DRagLint.V151.TXT.Support.IsControl, DRagLint.V151.TXT.Support.IsInvisible, DRagLint.V151.TXT.Support.MakeFinding, Format</para>
+/// <para>Calls: DRagLint.V151.TXT.Support.DecodeAt, DRagLint.V151.TXT.Support.IsBidi, DRagLint.V151.TXT.Support.IsControl, DRagLint.V151.TXT.Support.IsInvisible, DRagLint.V151.TXT.Support.MakeFinding, System.Generics.Collections.TList.Add, System.SysUtils.Format/2</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 59 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.DecodeAt"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsBidi"/>
@@ -88,7 +88,7 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.StartsSqlWord, DRagLint.V151.TXT.Support.TodoContinuesProse, DRagLint.V151.TXT.Support.TodoMarker, LowerCase, MatchStr</para>
+/// <para>Calls: Copy, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.StartsSqlWord, DRagLint.V151.TXT.Support.TodoContinuesProse (+10 more)</para>
 /// <para>Complexity: 109 (cyclomatic, outer body), 225 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.CodeLocationOutsideDialog"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.ExcludedCallee"/>
@@ -112,7 +112,7 @@ procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Bo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.HeaderOptionIsText, DRagLint.V151.TXT.Support.HeaderOptionPath, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, ExtractFileName, Format</para>
+/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.HeaderOptionIsText, DRagLint.V151.TXT.Support.HeaderOptionPath, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, System.Generics.Collections.TList.Add, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.FindTemplate"/>

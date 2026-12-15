@@ -35,9 +35,10 @@ type
 /// which folds ASCII only); `$_.Kind -eq 'g'` is case-insensitive.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Effects.Emit (DRagLint.Charts.Q.Effects.pas)</para>
-/// <para>Calls: DRagLint.Charts.Checks.SameOrdinalIgnoreCase, SameText</para>
+/// <para>Calls: DRagLint.Charts.Checks.SameOrdinalIgnoreCase, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Charts.Checks.SameOrdinalIgnoreCase"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TestD12OwnNameWrite(const pName, pWitness: string; const pEffectKinds: TArray<string>): Boolean;
@@ -86,8 +87,10 @@ type
 /// many rows carry it; 0 is neither.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.ReadConsumers (DRagLint.Charts.Q.Consumers.pas)</para>
-/// <para>Calls: Default</para>
+/// <para>Calls: Default, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryAdd</para>
 /// <para>Returns: Default(TConsumerKeys)</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryAdd"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MeasureConsumerKeys(const pCertKeys, pLitKeys: TArray<Integer>): TConsumerKeys;

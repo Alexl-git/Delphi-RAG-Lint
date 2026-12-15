@@ -35,7 +35,7 @@ interface
 /// FRAME contract). seed-fb and refresh-schema are DRY RUNS unless --apply or --select is given (DRagLint.CLI.RepoSchema). Never prints a connection string or password. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Repo.DispatchRepo, DRagLint.CLI.Repo.IsImplementedSub, DRagLint.CLI.Repo.PrintError, DRagLint.CLI.Repo.ResolveRepoPath, DRagLint.CLI.RepoAlter.IsAlterToBytetag, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag, DRagLint.CLI.RepoBackup.IsRepoDbBackup, DRagLint.CLI.RepoBackup.RunRepoDbBackup, DRagLint.CLI.RepoEnumCand.IsRepoEnumCandSub, DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (+16 more)</para>
+/// <para>Calls: DRagLint.CLI.Repo.DispatchRepo, DRagLint.CLI.Repo.IsImplementedSub, DRagLint.CLI.Repo.PrintError, DRagLint.CLI.Repo.ResolveRepoPath, DRagLint.CLI.RepoAlter.IsAlterToBytetag, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag, DRagLint.CLI.RepoBackup.IsRepoDbBackup, DRagLint.CLI.RepoBackup.RunRepoDbBackup, DRagLint.CLI.RepoEnumCand.IsRepoEnumCandSub, DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (+17 more)</para>
 /// <para>Returns: if ResolveRepoPath(pRepo, pProject, P) then OrmRunDefaultDir(P); EXIT_FAIL; DispatchRepo(pSub, pRepo, pProject, pConnection, pInFile, pOutFile, pReplace, pJson); EXIT_FORMAT; if (E is ERepoError) and E.Message.Contains('does not match') then EXIT_FORMAT</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <para>Catches: ERepoBackupFormatError (swallowed); Exception (swallowed)</para>

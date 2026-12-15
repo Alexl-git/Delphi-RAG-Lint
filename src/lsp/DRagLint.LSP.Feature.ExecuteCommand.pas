@@ -46,10 +46,14 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <seealso cref="DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Handle"/>
-    /// <seealso cref="DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure AddCapabilities(ACaps: TJSONObject); override;
@@ -72,7 +76,7 @@ type
     /// -32601; a missing command, or arguments that are not [string, number],
     /// answer -32602.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.ReplyError, DRagLint.LSP.Feature.ExecuteCommand.ShowCallers, TJSONArray, TJSONNumber</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.ReplyError, DRagLint.LSP.Feature.ExecuteCommand.ShowCallers, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONNumber.GetAsInt, System.JSON.TJSONObject.GetValue, TJSONArray, TJSONNumber</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 25 lines (full implementation)</para>
     /// <para>Directives: override</para>

@@ -96,11 +96,12 @@ function FrDirectionName(pDirection: TFrDirection): string;  // dl:ok unused-pub
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintText (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas) (+3 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.EscapeValue, DRagLint.FieldRepo.ChangeSet.FrDirectionName, DRagLint.FieldRepo.ChangeSet.UncheckedCount, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.EscapeValue, DRagLint.FieldRepo.ChangeSet.FrDirectionName, DRagLint.FieldRepo.ChangeSet.UncheckedCount, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.BlockedCount"/>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.EscapeValue"/>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.FrDirectionName"/>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.UncheckedCount"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderChangeSetText(const pSet: TFrChangeSet): TArray<string>;
@@ -111,10 +112,13 @@ function RenderChangeSetText(const pSet: TFrChangeSet): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfm.PrintJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintJson (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoGridRead.PrintJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanId (DRagLint.FieldRepo.DfmWritePlan.pas) (+3 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.FrDirectionName</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.FrDirectionName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.BlockedCount"/>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.FrDirectionName"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderChangeSetJson(const pSet: TFrChangeSet): string;
@@ -129,9 +133,13 @@ function RenderChangeSetJson(const pSet: TFrChangeSet): string;
 /// A blocked change is never selected by `all`. Without `--apply` the caller writes nothing anyway.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.ChosenChanges (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoSchema.ChosenChanges (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.AlterApply.SelectAlterIds (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.CalcGen.SelectCalcGen (DRagLint.FieldRepo.CalcGen.pas) (+4 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.FindChange, SameText, Trim, TryStrToInt</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.FindChange, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.IndexOf, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 37 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.FindChange"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.IndexOf"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectChanges(const pSet: TFrChangeSet; const pLines: TArray<string>): TArray<TFrChange>;

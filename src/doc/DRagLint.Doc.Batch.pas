@@ -224,7 +224,7 @@ type
     /// and an in-process reindex must parse the edited text, not the cached one.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Doc.Batch.DocumentOneUnit, DRagLint.Doc.Batch.ReleaseDocParseCaches, DRagLint.Doc.Batch.WithoutProjectCopies, DRagLint.Project.OwnRoots.TOwnRoots.IsOurs, DRagLint.Project.OwnRoots.TOwnRoots.Load, ExpandFileName, Format, Writeln</para>
+    /// <para>Calls: Default, DRagLint.Doc.Batch.DocumentOneUnit, DRagLint.Doc.Batch.ReleaseDocParseCaches, DRagLint.Doc.Batch.WithoutProjectCopies, DRagLint.Project.OwnRoots.TOwnRoots.IsOurs, DRagLint.Project.OwnRoots.TOwnRoots.Load, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, Writeln</para>
     /// <para>Returns: Default(TDocBatchResult); DocumentOneUnit(AStore, AUnitFile, AOptions)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Batch.DocumentOneUnit"/>
@@ -253,7 +253,7 @@ type
     /// Not thread-safe; call from the owning thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Doc.Batch.WithoutProjectCopies, DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots, DRagLint.Project.TargetStudio.ResolveTargetStudio, DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver, ExpandFileName, ExtractFilePath</para>
+    /// <para>Calls: DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Doc.Batch.WithoutProjectCopies, DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots, DRagLint.Project.TargetStudio.ResolveTargetStudio, DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFilePath</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Batch.AggregateOverFiles"/>
     /// <seealso cref="DRagLint.Doc.Batch.FilterToOwnRoots"/>
@@ -280,7 +280,7 @@ type
     /// Not thread-safe; call from the owning thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Doc.Batch.WithoutProjectCopies</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Batch.AggregateOverFiles, DRagLint.Doc.Batch.FilterToOwnRoots, DRagLint.Doc.Batch.WithoutProjectCopies, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: AggregateOverFiles(AStore, FilterToOwnRoots(WithoutProjectCopies(AStore, Paths.ToArray), AOptions.OwnAnchorDir, AOptions), AOptions)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
@@ -307,12 +307,14 @@ type
 /// restore, a sync tool) is the case this exists for. Caller rescans and warns.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Doc.Batch.DeclarationNames, DRagLint.Index.Freshness.ChangedFilePaths, ExpandFileName, SameText</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Doc.Batch.DeclarationNames, DRagLint.Index.Freshness.ChangedFilePaths, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 29 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
 /// <seealso cref="DRagLint.Doc.Batch.DeclarationNames"/>
 /// <seealso cref="DRagLint.Index.Freshness.ChangedFilePaths"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DocFilesDisagreeingWithSource(const AStore: ISymbolStore;

@@ -97,13 +97,14 @@ type
 /// <returns>Distinct mined returns with their first-seen line offset. Expr is
 /// always the LITERAL source RHS: the IDE plugin matches on that string to
 /// find the line to navigate to, so nothing may be prefixed onto it.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Same suppression rules as MineReturnExpressions -- see there.
 /// Masking never changes the line COUNT, so LineOffset still indexes
 /// ABodyLines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Hover.Returns.MineReturnExpressions (DRagLint.Hover.Returns.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: DRagLint.Hover.Returns.CollapseCommentGaps, DRagLint.Hover.Returns.ExitRhs, DRagLint.Hover.Returns.HasResultMutation, DRagLint.Hover.Returns.MaskNestedRoutines, DRagLint.Hover.Returns.ResultRhs</para>
+/// <para>Calls: DRagLint.Hover.Returns.CollapseCommentGaps, DRagLint.Hover.Returns.ExitRhs, DRagLint.Hover.Returns.HasResultMutation, DRagLint.Hover.Returns.MaskNestedRoutines, DRagLint.Hover.Returns.ResultRhs, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: nil; Ordered.ToArray</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Hover.Returns.CollapseCommentGaps"/>

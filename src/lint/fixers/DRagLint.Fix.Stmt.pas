@@ -38,14 +38,14 @@ uses
 /// identical-then-else. Shared with G9's block-shaped identical-then-else.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.Stmt.DeadAssignment (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.FixCaseFewBranches (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.FixIdenticalAssignmentBranches (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.IsSideEffectFree (DRagLint.Fix.Stmt.pas)</para>
-/// <para>Calls: DRagLint.Fix.Stmt.IsKeywordType, DRagLint.Fix.Stmt.IsSideEffectFree, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+/// <para>Calls: DRagLint.Fix.Stmt.IsKeywordType, DRagLint.Fix.Stmt.IsSideEffectFree, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Returns: True</para>
 /// <para>Recursive</para>
 /// <seealso cref="DRagLint.Fix.Stmt.IsKeywordType"/>
+/// <seealso cref="System.StrUtils.MatchStr"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsSideEffectFree(const ANode: TTSNode): Boolean;  // dl:ok unused-public-symbol@28a4 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

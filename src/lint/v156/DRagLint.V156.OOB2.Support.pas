@@ -35,6 +35,7 @@ type
     /// <summary>Reports the fixtures of ACtx.Path that break the DUnitX attribute rules.</summary>
     /// <param name="ACtx">The file; Store and FileId must be set, else nothing is reported.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// A fixture is a class that carries [TestFixture]. Three findings: a fixture with no [Test],
     /// [TestCase] or [TestCaseSource] method, no published method and no ancestor but TObject (inherited tests
@@ -42,7 +43,7 @@ type
     /// [SetupFixture] or [TearDownFixture] on two methods of one fixture (reported on the later ones).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas)</para>
-    /// <para>Calls: CanonAttribute, Default, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB2.Support.NoReason, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.InFixture, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Load, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.MayHaveOtherTests, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Report, Format, IntToStr, MakeFinding, MatchStr, OpenQuery, SameText</para>
+    /// <para>Calls: CanonAttribute, Default, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB2.Support.NoReason, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.InFixture, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Load, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.MayHaveOtherTests, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Report, MakeFinding, OpenQuery (+16 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 121 lines (full implementation)</para>
     /// <para>Directives: static</para>

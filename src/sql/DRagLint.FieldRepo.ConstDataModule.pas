@@ -34,7 +34,10 @@ type
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.EmitTableObject (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstDataModule.TableContent (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.FibConsumer.DfmLocator (DRagLint.FieldRepo.FibConsumer.pas)</para>
-/// <para>Calls: Copy, LowerCase, UpperCase</para>
+/// <para>Calls: Copy, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.UpperCase/1</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConstMemTableName(const pTableName: string): string;  // dl:ok unused-public-symbol@405b -- REVIEWED 2026-11-23 FR-PRELOAD: the naming rule a reader of the generated module needs; used by the compiled probe ConstProbe.dpr
@@ -52,7 +55,7 @@ function ConstMemTableName(const pTableName: string): string;  // dl:ok unused-p
 /// tables are read only (EnableInsert / EnableUpdate / EnableDelete off). Not thread-safe over one connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoConstGen.WriteSources (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstDataModule.FormText, DRagLint.FieldRepo.ConstDataModule.UnitText, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.ConstMark.ConstTableMarks, DRagLint.FieldRepo.ConstMark.FormTextHash, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstDataModule.FormText, DRagLint.FieldRepo.ConstDataModule.UnitText, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.ConstMark.ConstTableMarks, DRagLint.FieldRepo.ConstMark.FormTextHash, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstDataModule.FormText"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstDataModule.UnitText"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPasIdent"/>

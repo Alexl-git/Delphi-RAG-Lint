@@ -32,13 +32,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile"/>
-    /// <seealso cref="DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -96,10 +96,11 @@ type
     /// <summary>Project-wide check, lint-all only, run once after the per-file loop.</summary>
     /// <param name="ACtx">The project; Store is not nil.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V151.RTLCOLL.Support.FindFirstRandomCall, DRagLint.V151.RTLCOLL.Support.MaskSource, DRagLint.V151.RTLCOLL.Support.OffsetToLineCol, DRagLint.V151.RTLCOLL.Support.ReadSourceText, DRagLint.V151.RTLCOLL.Support.SeedsRandom, SameText</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V151.RTLCOLL.Support.FindFirstRandomCall, DRagLint.V151.RTLCOLL.Support.MaskSource, DRagLint.V151.RTLCOLL.Support.OffsetToLineCol, DRagLint.V151.RTLCOLL.Support.ReadSourceText, DRagLint.V151.RTLCOLL.Support.SeedsRandom, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>

@@ -79,7 +79,7 @@ type
 /// Not thread-safe; call from the owning thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Coverage.IsBuiltinPrune, DRagLint.Index.Coverage.IsUnderRoot, DRagLint.Index.Coverage.NormPath, DRagLint.Index.Glob.TGlob.Matches, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Index.Coverage.IsBuiltinPrune, DRagLint.Index.Coverage.IsUnderRoot, DRagLint.Index.Coverage.NormPath, DRagLint.Index.Glob.TGlob.Matches, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf (+7 more)</para>
 /// <para>Returns: nil; Results.ToArray</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 185 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>

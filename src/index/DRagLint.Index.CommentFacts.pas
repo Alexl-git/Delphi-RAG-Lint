@@ -22,8 +22,10 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Index.CommentFacts.ExtractCommentFacts (DRagLint.Index.CommentFacts.pas)</para>
-/// <para>Calls: ExtractFileExt, MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText, System.SysUtils.ExtractFileExt</para>
 /// <para>Returns: MatchText(Ext, COMMENT_FACT_EXTS)</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsCommentFactsFile(const AFilePath: string): Boolean;  // dl:ok unused-public-symbol@8666 -- public on purpose: the parity harness (tests\fixtures\comment-facts-151) and future table readers pick files by it
@@ -63,7 +65,7 @@ function IsCommentFactsFile(const AFilePath: string): Boolean;  // dl:ok unused-
 /// TDocCommentScanner rule). Col is 1-based in UTF-8 bytes. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-/// <para>Calls: Copy, Default, DocRegionInGapWindow, DRagLint.Index.CommentFacts.ExtractCommentFacts.DeclBelow, DRagLint.Index.CommentFacts.ExtractCommentFacts.NoteDecl, DRagLint.Index.CommentFacts.IsCommentFactsFile, DRagLint.Index.CommentFacts.LexComments, DRagLint.Index.CommentFacts.LineOf, DRagLint.Index.CommentFacts.LineStarts, DRagLint.Index.CommentFacts.Utf8Len, InRange</para>
+/// <para>Calls: Copy, Default, DocRegionInGapWindow, DRagLint.Index.CommentFacts.ExtractCommentFacts.DeclBelow, DRagLint.Index.CommentFacts.ExtractCommentFacts.NoteDecl, DRagLint.Index.CommentFacts.IsCommentFactsFile, DRagLint.Index.CommentFacts.LexComments, DRagLint.Index.CommentFacts.LineOf, DRagLint.Index.CommentFacts.LineStarts, DRagLint.Index.CommentFacts.Utf8Len (+8 more)</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 121 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.CommentFacts.ExtractCommentFacts.DeclBelow"/>
 /// <seealso cref="DRagLint.Index.CommentFacts.ExtractCommentFacts.NoteDecl"/>

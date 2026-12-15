@@ -87,14 +87,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: TJSONObject</para>
+    /// <para>Calls: System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Clone, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.GetValue/1, TJSONObject</para>
     /// <para>Returns: nil; TJSONObject.Create</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedImportAction"/>
+    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetValue"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function AddMissingImportAction(const ADiag: TJSONObject; const AFixes: TJSONArray;
@@ -138,15 +138,15 @@ type
     /// strings are skipped, so a comment never opens or closes a clause.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate (DRagLint.LSP.UsesOnSave.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.LSP.UsesOnSave.SkipTrivia, InRange, SameText</para>
+    /// <para>Calls: Copy, DRagLint.LSP.UsesOnSave.SkipTrivia, System.Math.InRange/3, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2</para>
     /// <para>Returns: False</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.SkipTrivia"/>
+    /// <seealso cref="System.Math.InRange"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UsesClauseHasDirectiveAt(const AText: string; ALine: Integer): Boolean; static;
@@ -163,14 +163,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.JSON.TJSONArray.Clone, System.JSON.TJSONArray.GetCount, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Clone, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2</para>
     /// <para>Returns: nil; TJSONObject.Create</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries"/>
+    /// <seealso cref="System.JSON.TJSONArray.Clone"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Clone"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RemoveUnusedImportAction(const ADiags: TJSONArray; const AEdit: TJSONObject;
@@ -187,15 +187,15 @@ type
     /// LSP's default position encoding.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedQuickfixes (DRagLint.LSP.UsesOnSave.pas)</para>
-    /// <para>Calls: Copy, DRagLint.LSP.UsesOnSave.TUsesOnSave.TextChangeEdit.PosOf</para>
+    /// <para>Calls: Copy, DRagLint.LSP.UsesOnSave.TUsesOnSave.TextChangeEdit.PosOf, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Returns: nil; TJSONObject.Create</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 41 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.TextChangeEdit.PosOf"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
+    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function TextChangeEdit(const AFileUri, AOldText, ANewText: string): TJSONObject; static;
@@ -212,15 +212,15 @@ type
     /// with its overlap check), on AText instead of the disk copy.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedQuickfixes (DRagLint.LSP.UsesOnSave.pas)</para>
-    /// <para>Calls: ContainsText, Copy, DRagLint.Fix.ProjectWide.RemoveUsesEntry, DRagLint.Fix.ProjectWide.WithCharColumns, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, Max, SameText, StringReplace</para>
+    /// <para>Calls: Copy, DRagLint.Fix.ProjectWide.RemoveUsesEntry, DRagLint.Fix.ProjectWide.WithCharColumns, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+10 more)</para>
     /// <para>Returns: AText; TTextEditApplier.ApplyToText(APath, AText, All.ToArray)</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Fix.ProjectWide.RemoveUsesEntry"/>
     /// <seealso cref="DRagLint.Fix.ProjectWide.WithCharColumns"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="System.Classes.TStrings.Get"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RemoveUnusedEntries(const APath, AText: string; const AFindings: TArray<TLintFinding>): string; static;
@@ -232,13 +232,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas)</para>
-    /// <para>Calls: Default, ExpandFileName, SameText, TJSONArray, TJSONObject</para>
+    /// <para>Calls: Default, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2, TJSONArray, TJSONObject</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+    /// <seealso cref="System.JSON.TJSONValue.GetValue"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UnusedFindingsFromLintJson(const AJson, APath: string): TArray<TLintFinding>; static;
@@ -251,14 +251,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedQuickfixes (DRagLint.LSP.UsesOnSave.pas)</para>
-    /// <para>Calls: Default</para>
+    /// <para>Calls: Default, System.JSON.TJSONValue.GetValue/1</para>
     /// <para>Returns: Default(TLintFinding)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.JSON.TJSONValue.GetValue"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedImportAction"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FindingOfDiagnostic(const ADiag: TJSONObject; const APath: string): TLintFinding; static;
@@ -270,15 +270,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas)</para>
-    /// <para>Calls: DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding.Pos0</para>
+    /// <para>Calls: DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding.Pos0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Returns: TJSONObject.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.DiagnosticOfFinding.Pos0"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DiagnosticOfFinding(const AFinding: TLintFinding): TJSONObject; static;
@@ -295,15 +295,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-    /// <para>Calls: DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic, DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries, DRagLint.LSP.UsesOnSave.TUsesOnSave.TextChangeEdit, Format, SameText, TJSONObject</para>
+    /// <para>Calls: DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic, DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries, DRagLint.LSP.UsesOnSave.TUsesOnSave.TextChangeEdit, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Clone, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, System.SysUtils.SameText/2, TJSONObject</para>
     /// <para>Returns: TJSONArray.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.FindingOfDiagnostic"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries"/>
     /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.TextChangeEdit"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction"/>
-    /// <seealso cref="DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate"/>
+    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RemoveUnusedQuickfixes(const APath, AFileUri, ABufferText: string;

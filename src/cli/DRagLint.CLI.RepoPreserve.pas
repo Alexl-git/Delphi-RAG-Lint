@@ -19,9 +19,10 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoPreserve.ArgValue, SameText</para>
+/// <para>Calls: DRagLint.CLI.RepoPreserve.ArgValue, System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERIFY) or (SameText(pSub, SUB_RESTORE) and (ArgValue('--run') &lt;&gt; ''))</para>
 /// <seealso cref="DRagLint.CLI.RepoPreserve.ArgValue"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoPreserveSub(const pSub: string): Boolean;
@@ -38,13 +39,14 @@ function IsRepoPreserveSub(const pSub: string): Boolean;
 /// Reads no repository. Output on stdout when the exit code is 0 or the output is JSON, else on stderr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoPreserve.ArgFlag, DRagLint.CLI.RepoPreserve.RunManifest, DRagLint.CLI.RepoPreserve.Verify, DRagLint.FieldRepo.OrmRun.RestoreOrmRun, Format, SameText, Write</para>
+/// <para>Calls: DRagLint.CLI.RepoPreserve.ArgFlag, DRagLint.CLI.RepoPreserve.RunManifest, DRagLint.CLI.RepoPreserve.Verify, DRagLint.FieldRepo.OrmRun.RestoreOrmRun, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.SysUtils.Format/2, System.SysUtils.SameText/2, Write</para>
 /// <para>Returns: if SameText(pSub, SUB_VERIFY) then Verify(pDefaultRunDir, pJson, VOut); EXIT_BAD_ARGS</para>
 /// <para>Catches: EInOutError (swallowed); EOrmPreserveError (swallowed); EOrmRunError (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoPreserve.ArgFlag"/>
 /// <seealso cref="DRagLint.CLI.RepoPreserve.RunManifest"/>
 /// <seealso cref="DRagLint.CLI.RepoPreserve.Verify"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmRun.RestoreOrmRun"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoPreserveVerb(const pSub: string; const pDefaultRunDir: TFunc<string>; pJson: Boolean): Integer;

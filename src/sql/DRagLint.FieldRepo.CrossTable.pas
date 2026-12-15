@@ -90,7 +90,9 @@ function JoinInputPath(const pFirst, pSecond: string): string;  // dl:ok unused-
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.CheckInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.ApplyInput (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UncheckOrphanInputs (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitInputPath(const pPath: string): TArray<string>;
@@ -121,9 +123,12 @@ function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;  //
 /// than any searched path. Cycle guard over (table, field) on the current chain: A.X -> B.Y -> A.X stops at the second
 /// A.X, which is still listed once.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: CalcInputs, DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit, FieldKey, InputAliases, JoinInputPath, pBodyOf, pInputsOf, SameText, UpperCase</para>
+/// <para>Calls: CalcInputs, DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit, FieldKey, InputAliases, JoinInputPath, pBodyOf, pInputsOf, SameText, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, UpperCase</para>
 /// <para>Returns: VNeeds.ToArray</para>
 /// <seealso cref="DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CrossTableClosure(const pTable, pField: string; const pBodyOf: TFrBodyFunc;  // dl:ok unused-public-symbol@1fdd, doc-drift@1fdd -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog); EFrKindError is raised by the body-parsing helper this routine calls; the documented contract is the propagated exception

@@ -196,8 +196,10 @@ function NewDeferredHoverSlot: IDeferredHoverSlot;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleDeferHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: AnsiLowerCase, Format</para>
+/// <para>Calls: System.SysUtils.AnsiLowerCase, System.SysUtils.Format/2</para>
 /// <para>Returns: Format('%s|%d|%d', [AnsiLowerCase(APath), ALine0, ACol0])</para>
+/// <seealso cref="System.SysUtils.AnsiLowerCase"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HoverKey(const APath: string; ALine0, ACol0: Integer): string;
@@ -208,8 +210,10 @@ function HoverKey(const APath: string; ALine0, ACol0: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HoverSlowWork (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: GetEnvironmentVariable, StrToIntDef</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable, System.SysUtils.StrToIntDef</para>
 /// <para>Returns: StrToIntDef(GetEnvironmentVariable(ENV_TEST_HOVER_SLOW_MS), 0); 0</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function InjectedHoverSlowMs: Integer;

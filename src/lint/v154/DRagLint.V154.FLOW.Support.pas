@@ -51,8 +51,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddClass (DRagLint.V154.FLOW.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FFields</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowClass.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -102,13 +104,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.Create (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.Collect.Next, DRagLint.V154.FLOW.Support.TFlowRun.Collect.Symbol, DRagLint.V154.FLOW.Support.TFlowRun.Lower, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.Symbol, TreeSitter.TTSTreeCursor.Create/1, TreeSitter.TTSTreeCursor.GetCurrentNode</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.Collect.Next, DRagLint.V154.FLOW.Support.TFlowRun.Collect.Symbol, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.Symbol, TreeSitter.TTSTreeCursor.Create/1, TreeSitter.TTSTreeCursor.GetCurrentNode</para>
     /// <para>Reads: FRoutines, FCalls, FTypes, FAddresses, FOverlays</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Collect.Next"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Collect.Symbol"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Collect(const ARoot: TTSNode);
@@ -119,13 +121,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckCallArgs (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckConstructor (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckNestedAddresses (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckOverlays (DRagLint.V154.FLOW.Support.pas) (+3 more)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FCtx, FFindings</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Emit(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
@@ -149,12 +151,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddConstants (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CalledName (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant (DRagLint.V154.FLOW.Support.pas) (+15 more)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.Text, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.Text, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Text"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Lower(const ANode: TTSNode): string;
@@ -180,14 +182,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckResults (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.Conflict.Clears (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.ManagedDecl (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.ManagedName (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V154.FLOW.Support.TFlowRun.ManagedName, MatchStr, StartsStr</para>
+    /// <para>Calls: Copy, DRagLint.V154.FLOW.Support.TFlowRun.ManagedName, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr, System.StrUtils.StartsStr, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 13 lines (full implementation)</para>
     /// <para>Reads: FManaged</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ManagedName"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ManagedText(const AType: string; ADepth: Integer): Boolean;
@@ -201,13 +203,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.ManagedText (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.V154.FLOW.Support.FlatText, DRagLint.V154.FLOW.Support.TFlowRun.ManagedDecl, DRagLint.V154.FLOW.Support.TFlowRun.ManagedText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.V154.FLOW.Support.FlatText, DRagLint.V154.FLOW.Support.TFlowRun.ManagedDecl, DRagLint.V154.FLOW.Support.TFlowRun.ManagedText, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FTypes, FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.FlatText"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ManagedDecl"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ManagedText"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ManagedName(const AType: string; ADepth: Integer): Boolean;
@@ -235,7 +237,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.FilledEarlier (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.IsFreshSet (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CalleeName, DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.IsAddressOf, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CalleeName, DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.IsAddressOf, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.Parent</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CalleeName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallOfArgument"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsAddressOf"/>
@@ -249,13 +251,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.ResultReads (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.IsMemberName, DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads, DRagLint.V154.FLOW.Support.TFlowRun.IsResultRead, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.IsMemberName, DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads, DRagLint.V154.FLOW.Support.TFlowRun.IsResultRead, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.Generics.Collections.TList.Add, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsMemberName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.IsResultRead"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddResultReads(const ANode: TTSNode; AList: TList<TTSNode>);
@@ -264,12 +266,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Judge (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResults (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.IsFreshSet (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.BodyNeverReturns"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResultReads(const ANode: TTSNode): TArray<TTSNode>;
@@ -281,13 +283,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckResults (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SetAtOnce(const ABody: TTSNode): Boolean;
@@ -316,7 +318,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.ReachedUnset (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.IsFreshSet, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.IsFreshSet, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.MatchStr (+6 more)</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
@@ -337,14 +339,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.ReachedUnset (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.IsBehind, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.IsBehind, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 18 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsBehind"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsConditional(const ARoutine, ANode: TTSNode): Boolean; static;
@@ -372,12 +374,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.BranchOf (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.TFlowRun.HasEnumLabels, MatchStr, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.TFlowRun.HasEnumLabels, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.HasEnumLabels"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsBlind(const ANode: TTSNode): Boolean;
@@ -390,13 +392,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.OneBranch (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V154.FLOW.Support.TFlowRun.IsBlind, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: Default, DRagLint.V154.FLOW.Support.TFlowRun.IsBlind, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
     /// <para>Mutates: ABranch (out)</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.IsBlind"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BranchOf(const ARoutine, ASet: TTSNode; out ABranch: TTSNode): Boolean;
@@ -428,13 +430,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.LeavesBefore (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.ReachedUnset (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.LeavesBefore, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.LeavesBefore, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LeavesBefore(const ANode: TTSNode; AByte: UInt32): Boolean;
@@ -464,13 +466,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.NeverReturns (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.V154.FLOW.Support.TFlowRun.CutRaising</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.V154.FLOW.Support.TFlowRun.CutRaising, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CutRaising"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BodyNeverReturns(const ARoutine: TTSNode): Boolean;
@@ -482,13 +484,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.NeverReturns (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, MatchText, SplitString</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, System.StrUtils.MatchText, System.StrUtils.SplitString</para>
     /// <para>Reads: FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="System.StrUtils.MatchText"/>
+    /// <seealso cref="System.StrUtils.SplitString"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IndexedNeverReturns(const AName: string): Boolean;
@@ -498,10 +500,11 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True;
     /// BodyNeverReturns(Routine); MatchStr(AName, RAISE_CALLS) or
     /// IndexedNeverReturns(AName).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.SetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CutRaising (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.BodyNeverReturns, DRagLint.V154.FLOW.Support.TFlowRun.IndexedNeverReturns, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.BodyNeverReturns, DRagLint.V154.FLOW.Support.TFlowRun.IndexedNeverReturns, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FNoReturn, FRoutines   Writes: FNoReturn</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.LastName"/>
@@ -519,12 +522,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CutRaising (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Flat"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalledName(const AStatement: TTSNode): string;
@@ -533,12 +536,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.BodyNeverReturns (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.V154.FLOW.Support.TFlowRun.CalledName, DRagLint.V154.FLOW.Support.TFlowRun.NeverReturns, MatchStr, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.V154.FLOW.Support.TFlowRun.CalledName, DRagLint.V154.FLOW.Support.TFlowRun.NeverReturns, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.SetCount, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CalledName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.NeverReturns"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CutRaising(ACfg: TCfg);
@@ -553,7 +556,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Judge (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.IsResultRead, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.IsResultRead, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallOfArgument"/>
@@ -581,14 +584,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V154.FLOW.Support.SiteKey</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V154.FLOW.Support.SiteKey, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>Reads: FEdges, FCtx   Writes: FEdges</para>
     /// <para>SQL: reads CALL_EDGES, REFS</para>
     /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.SiteKey"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadEdges;
@@ -598,10 +601,11 @@ type
     /// <returns><!-- drag-lint:auto -->TV154ParamList -- Observed:
     /// Default(TV154ParamList); V154RoutineParams(FCtx.Store,
     /// FCtx.Store.GetSymbolById(Id)).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckCallArgs (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.SetsParam (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.CalleeName, DRagLint.V154.FLOW.Support.SiteKey, DRagLint.V154.FLOW.Support.TFlowRun.LoadEdges, DRagLint.V154.ParamModes.V154RoutineParams, Integer, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.CalleeName, DRagLint.V154.FLOW.Support.SiteKey, DRagLint.V154.FLOW.Support.TFlowRun.LoadEdges, DRagLint.V154.ParamModes.V154RoutineParams, Integer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FCtx, FEdges, FParams</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
@@ -636,12 +640,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckCallArgs (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Delete, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.Flat, MatchStr, StartsStr, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Delete, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.Flat, System.StrUtils.MatchStr, System.StrUtils.StartsStr, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Flat"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VariableText(const AArg: TTSNode): string;
@@ -649,7 +653,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckArguments (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.CalleeName, DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams, DRagLint.V154.FLOW.Support.TFlowRun.Conflict, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.VariableText, Format</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.CalleeName, DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams, DRagLint.V154.FLOW.Support.TFlowRun.Conflict, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.VariableText, System.SysUtils.Format/2</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallArguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CalleeName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams"/>
@@ -684,7 +688,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckNestedAddresses (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.Lower, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
     /// <para>Reads: FRoutines</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallOfArgument"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
@@ -702,14 +706,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.Lower, Integer, SameText, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.Lower, Integer, System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FCtx</para>
     /// <para>Mutates: ASymbol (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.LastName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RoutineSymbol(const ARoutine: TTSNode; out ASymbol: TSymbol): Boolean;
@@ -720,7 +724,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V154.FLOW.Support.FlatText, DRagLint.V154.FLOW.Support.TFlowRun.HasRows, DRagLint.V154.FLOW.Support.TFlowRun.MethodFixed, MatchStr, SplitString</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V154.FLOW.Support.FlatText, DRagLint.V154.FLOW.Support.TFlowRun.HasRows, DRagLint.V154.FLOW.Support.TFlowRun.MethodFixed, System.StrUtils.MatchStr, System.StrUtils.SplitString, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Reads: FCtx</para>
     /// <para>SQL: reads REFS</para>
     /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
@@ -738,14 +742,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.V154.FLOW.Support.TFlowRun.HasRows, MatchStr, Trim</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.V154.FLOW.Support.TFlowRun.HasRows, System.StrUtils.MatchStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Reads: FCtx</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.HasRows"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MethodFixed(const ASymbol: TSymbol): Boolean;
@@ -755,13 +759,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.MethodFixed (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
+    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr</para>
     /// <para>Reads: FCtx</para>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasRows(const ASql, AName: string): Boolean;
@@ -774,7 +778,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.ParamModes.TV154Param.IsUntyped, DRagLint.V154.ParamModes.TV154ParamList.ModeAt, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.ParamModes.TV154Param.IsUntyped, DRagLint.V154.ParamModes.TV154ParamList.ModeAt, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallArguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
@@ -809,7 +813,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.IsAddressOf, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead, DRagLint.V154.FLOW.Support.TFlowRun.MemberOnlyRead, DRagLint.V154.FLOW.Support.TFlowRun.Text, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.IsAddressOf, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead, DRagLint.V154.FLOW.Support.TFlowRun.MemberOnlyRead, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsAddressOf"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsAssignTarget"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.PathOf"/>
@@ -824,7 +828,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads, DRagLint.V154.ParamModes.TV154ParamList.IndexOf, DRagLint.V154.ParamModes.V154RoutineParams, Format</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads, DRagLint.V154.ParamModes.TV154ParamList.IndexOf, DRagLint.V154.ParamModes.V154RoutineParams, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
     /// <para>Reads: FSrc, FCtx</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Emit"/>
@@ -844,13 +848,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckValueParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.LastName</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.LastName, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FTypes, FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.LastName"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RecordType(const AType: string): Boolean;
@@ -862,7 +866,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckValueParam (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.ParamModes.TV154ParamList.ModeAt, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.CallOfArgument, DRagLint.V154.FLOW.Support.IsAssignTarget, DRagLint.V154.FLOW.Support.PathOf, DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.ParamModes.TV154ParamList.ModeAt, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 17 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallArguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallOfArgument"/>
@@ -878,13 +882,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckValueParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.SetsParam, DRagLint.V154.FLOW.Support.TFlowRun.Text, Format</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.SetsParam, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Emit"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.SetsParam"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Text"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean);
@@ -895,12 +899,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddConstants (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.TFlowRun.Lower, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Default, DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.TFlowRun.Lower, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallArguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReturnedValue(const ANode: TTSNode; const AOwnName: string): TTSNode;
@@ -913,7 +917,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddConstants (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.IsMemberName, DRagLint.V154.FLOW.Support.TFlowRun.AddConstants, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.ReturnedValue, DRagLint.V154.FLOW.Support.TFlowRun.Text, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.IsMemberName, DRagLint.V154.FLOW.Support.TFlowRun.AddConstants, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.ReturnedValue, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.Generics.Collections.TList.Add, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Recursive</para>
     /// <para>Mutates: ABad (var)</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsMemberName"/>
@@ -928,7 +932,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckConstants (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.AddConstants, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, Format, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.LastName, DRagLint.V154.FLOW.Support.TFlowRun.AddConstants, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+8 more)</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.LastName"/>
@@ -943,7 +947,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.AddClass (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.ReadMembers (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.IsInterfaceName, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.ReadMembers, DRagLint.V154.FLOW.Support.TFlowRun.Text, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.IsInterfaceName, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.ReadMembers, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.Generics.Collections.TDictionary.AddOrSetValue, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 20 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.DeclaredNames"/>
@@ -960,7 +964,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckFieldInits (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.TFlowClass.Create, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.ReadMembers, DRagLint.V154.FLOW.Support.WithoutGenerics, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.TFlowClass.Create, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.ReadMembers, DRagLint.V154.FLOW.Support.WithoutGenerics, System.Generics.Collections.TDictionary.AddOrSetValue, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
     /// <para>Reads: FClasses</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowClass.Create"/>
@@ -978,7 +982,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckConstructor (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.WithoutGenerics, StartsStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.WithoutGenerics, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.StartsStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FRoutines, FSrc</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
@@ -997,7 +1001,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckConstructor (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.PlainInherited (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.PlainValue (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.Declares, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.PlainValue, DRagLint.V154.FLOW.Support.TFlowRun.Text, MatchStr, SameText, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.Declares, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.PlainValue, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.StrUtils.MatchStr, System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FSrc</para>
     /// <para>Recursive</para>
     /// <para>Mutates: AOutside (var)</para>
@@ -1005,7 +1009,7 @@ type
     /// <seealso cref="DRagLint.V154.FLOW.Support.Declares"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Lower"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Text"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PlainValue(const ANode, ARoutine: TTSNode; var AOutside: Boolean): Boolean;
@@ -1033,7 +1037,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckFieldInits (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: Copy, Delete, DRagLint.V154.FLOW.Support.Declares, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.NamedElsewhere, DRagLint.V154.FLOW.Support.TFlowRun.PlainInherited, DRagLint.V154.FLOW.Support.TFlowRun.PlainValue (+11 more)</para>
+    /// <para>Calls: Copy, Delete, DRagLint.V154.FLOW.Support.Declares, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.NamedElsewhere, DRagLint.V154.FLOW.Support.TFlowRun.PlainInherited, DRagLint.V154.FLOW.Support.TFlowRun.PlainValue (+12 more)</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <para>Reads: FClasses, FSrc, FCtx</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Declares"/>
@@ -1069,13 +1073,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.OverlayExpected (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.V154.FLOW.Support.HasNode, MatchStr</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.V154.FLOW.Support.HasNode, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr</para>
     /// <para>Reads: FTypes, FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ClassLike(const AType: string): Boolean;
@@ -1105,14 +1109,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile.Wanted (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.FLOW.Support.TFlowRun.Collect, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.FLOW.Support.TFlowRun.Collect, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, TreeSitter.TTSTree.RootNode</para>
     /// <para>constructor</para>
     /// <para>Writes: FCtx, FRoutines, FCalls, FAddresses, FOverlays, FTypes, FManaged, FParams (+3 more)</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Collect"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const ACtx: TV151FileCtx);
@@ -1132,7 +1136,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.CheckResult, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.ManagedText, DRagLint.V154.FLOW.Support.TFlowRun.ResultReads, DRagLint.V154.FLOW.Support.TFlowRun.SetAtOnce, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.CheckResult, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.ManagedText, DRagLint.V154.FLOW.Support.TFlowRun.ResultReads, DRagLint.V154.FLOW.Support.TFlowRun.SetAtOnce, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FRoutines</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CheckResult"/>
@@ -1146,13 +1150,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.CheckCallArgs</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.CheckCallArgs, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Reads: FCtx, FCalls</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CheckCallArgs"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckArguments;
@@ -1160,7 +1164,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.IsAddressOf, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.NestedOwner, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.ThroughAsm, Format, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.CallArguments, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.IsAddressOf, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.Lower, DRagLint.V154.FLOW.Support.TFlowRun.NestedOwner, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.ThroughAsm, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+9 more)</para>
     /// <para>Reads: FAddresses, FCalls</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.CallArguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
@@ -1174,7 +1178,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.Arguments, DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam, DRagLint.V154.FLOW.Support.TFlowRun.Text, TreeSitter.TTSNodeHelper.ChildByField/1, Trim</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.Arguments, DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FCtx, FRoutines</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Arguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.DeclaredNames"/>
@@ -1188,7 +1192,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.Arguments, DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.TFlowRun.CheckValueParam, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.RecordType, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.Arguments, DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.TFlowRun.CheckValueParam, DRagLint.V154.FLOW.Support.TFlowRun.Flat, DRagLint.V154.FLOW.Support.TFlowRun.RecordType, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FRoutines</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Arguments"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.DeclaredNames"/>
@@ -1202,27 +1206,28 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FCtx, FRoutines</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckConstants;
     /// <summary>redundant-field-init.</summary>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.AddClass, DRagLint.V154.FLOW.Support.TFlowRun.CheckConstructor, FreeAndNil</para>
+    /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.Header, DRagLint.V154.FLOW.Support.TFlowRun.AddClass, DRagLint.V154.FLOW.Support.TFlowRun.CheckConstructor, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.FreeAndNil</para>
     /// <para>Reads: FClasses, FTypes, FRoutines   Writes: FClasses</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.Header"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CheckConstructor"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckFieldInits;
@@ -1230,13 +1235,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
-    /// <para>Calls: Default, DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.OverlayExpected, DRagLint.V154.FLOW.Support.TFlowRun.Text, Format, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Default, DRagLint.V154.FLOW.Support.DeclaredNames, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.OverlayExpected, DRagLint.V154.FLOW.Support.TFlowRun.Text, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FOverlays</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.DeclaredNames"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Emit"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.OverlayExpected"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Text"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckOverlays;
@@ -1245,13 +1250,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.TV154FLOWRules.CheckFile (DRagLint.V154.FLOW.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: FFindings.ToArray</para>
     /// <para>Reads: FFindings</para>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.ArgumentOnlyRead"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.BodyNeverReturns"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Findings: TArray<TLintFinding>;

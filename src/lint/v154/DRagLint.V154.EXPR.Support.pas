@@ -33,7 +33,7 @@ const
 /// everything in it is effect-free (no call outside a short list of pure RTL routines).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CheckContradictions, DRagLint.V154.EXPR.Support.CheckDuplicates, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.Flatten, DRagLint.V154.EXPR.Support.IsChainRoot, DRagLint.V154.EXPR.Support.OpOf, TreeSitter.TTSTree.RootNode</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CheckContradictions, DRagLint.V154.EXPR.Support.CheckDuplicates, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.Flatten, DRagLint.V154.EXPR.Support.IsChainRoot, DRagLint.V154.EXPR.Support.OpOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -54,7 +54,7 @@ function CheckLogicalChains(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 /// member of another object, an address-of or inside a nested routine / anonymous method is left alone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsFunctionHeader, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.RoutineName, DRagLint.V154.EXPR.Support.WalkBody, Format, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsFunctionHeader, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.RoutineName, DRagLint.V154.EXPR.Support.WalkBody, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add (+9 more)</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 41 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -74,7 +74,7 @@ function CheckFunctionNameReads(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 /// `Flags and 4 = 0` (bitwise) and any parenthesised form stay silent.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
-/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsBoolLiteral, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.OpOf, DRagLint.V154.EXPR.Support.Squash, DRagLint.V154.EXPR.Support.SrcText, Format (+6 more)</para>
+/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsBoolLiteral, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.OpOf, DRagLint.V154.EXPR.Support.Squash, DRagLint.V154.EXPR.Support.SrcText, System.Generics.Collections.TEnumerator.DoGetCurrent (+12 more)</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -90,16 +90,19 @@ function CheckBooleanPrecedence(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 /// <param name="AFilePath">The .pas / .dpr the bytes come from.</param>
 /// <param name="ABytes">The file as on disk.</param>
 /// <returns>At most one finding per unrestored switch-off, at the directive; nil when none.</returns>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.ToString: StartIndex; via System.SysUtils.TStringBuilder.ToString: StrLength</exception>
 /// <remarks>
 /// Directives inside strings and comments do not count. A switch-off followed by nothing but the final
 /// `end.` is harmless and not reported. Include files are never linted on their own, so they are not judged here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckRawBytes (DRagLint.V154.EXPR.pas)</para>
-/// <para>Calls: ContainsText, Default, DRagLint.V154.EXPR.Support.DecodeSource, DRagLint.V154.EXPR.Support.LexSource, DRagLint.V154.EXPR.Support.NewFinding, ExtractFileExt, MatchText</para>
+/// <para>Calls: Default, DRagLint.V154.EXPR.Support.DecodeSource, DRagLint.V154.EXPR.Support.LexSource, DRagLint.V154.EXPR.Support.NewFinding, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.ContainsText, System.StrUtils.MatchText, System.SysUtils.ExtractFileExt, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.V154.EXPR.Support.DecodeSource"/>
 /// <seealso cref="DRagLint.V154.EXPR.Support.LexSource"/>
 /// <seealso cref="DRagLint.V154.EXPR.Support.NewFinding"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
@@ -113,12 +116,13 @@ function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): T
 /// non-ASCII letter in it looks like a Latin letter. A name written in one script, and strings and comments, are left alone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckRawBytes (DRagLint.V154.EXPR.pas)</para>
-/// <para>Calls: DRagLint.V154.EXPR.Support.DecodeSource, DRagLint.V154.EXPR.Support.LexSource, DRagLint.V154.EXPR.Support.MixesScripts, DRagLint.V154.EXPR.Support.NewFinding, ExtractFileExt, Format, MatchText</para>
+/// <para>Calls: DRagLint.V154.EXPR.Support.DecodeSource, DRagLint.V154.EXPR.Support.LexSource, DRagLint.V154.EXPR.Support.MixesScripts, DRagLint.V154.EXPR.Support.NewFinding, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.StrUtils.MatchText, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Create/0</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <seealso cref="DRagLint.V154.EXPR.Support.DecodeSource"/>
 /// <seealso cref="DRagLint.V154.EXPR.Support.LexSource"/>
 /// <seealso cref="DRagLint.V154.EXPR.Support.MixesScripts"/>
 /// <seealso cref="DRagLint.V154.EXPR.Support.NewFinding"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckHomoglyphs(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;

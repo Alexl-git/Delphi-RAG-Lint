@@ -60,7 +60,7 @@ type
     /// the file. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: ARuleKept, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, Connected, Copy, Default, DelegateBaseField, DelegationField (+46 more)</para>
+    /// <para>Calls: ARuleKept, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, Connected, Copy, Default, DelegateBaseField, DelegationField (+51 more)</para>
     /// <para>Returns: Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
     /// <para>Complexity: 33 (cyclomatic, outer body), 1233 lines (full implementation)</para>
     /// <para>Pure</para>

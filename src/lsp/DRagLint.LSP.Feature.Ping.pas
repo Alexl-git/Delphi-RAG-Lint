@@ -52,10 +52,14 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
     /// <seealso cref="DRagLint.LSP.Feature.Ping.TPingFeature.Handle"/>
-    /// <seealso cref="DRagLint.LSP.Feature.Ping.TPingFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure AddCapabilities(ACaps: TJSONObject); override;
@@ -68,13 +72,14 @@ type
     /// <param name="AParams">Ignored.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.Stores</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.Stores, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Reply"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Stores"/>
-    /// <seealso cref="DRagLint.LSP.Feature.Ping.TPingFeature.AddCapabilities"/>
-    /// <seealso cref="DRagLint.LSP.Feature.Ping.TPingFeature.Methods"/>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONNumber.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject); override;
@@ -126,8 +131,10 @@ type
     /// <exception cref="ETestRaise">Always.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.SysUtils.Exception.Create/1</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <seealso cref="DRagLint.LSP.Feature.Ping.TLspTestRaiseFeature.AddCapabilities"/>
     /// <seealso cref="DRagLint.LSP.Feature.Ping.TLspTestRaiseFeature.Methods"/>
     /// <!-- drag-lint:auto END -->

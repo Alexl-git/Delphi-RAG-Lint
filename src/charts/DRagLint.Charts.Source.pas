@@ -74,13 +74,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Source.TSourceReader.SourceFresh (DRagLint.Charts.Source.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, SameText</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
     /// <para>Reads: FIndex</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DbPathText: string;
@@ -89,12 +89,12 @@ type
     /// V.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: CharInSet, StringOfChar</para>
+    /// <para>Calls: StringOfChar, System.SysUtils.CharInSet/2</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BlankMatch(const pMatch: TMatch): string;
@@ -106,13 +106,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.Create (DRagLint.Charts.Q.ExceptionPaths.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FIndex, FOverrides, FFresh, FStripped</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(pIndex: TChartsIndex);
@@ -139,16 +140,16 @@ type
     /// The parallel path -> id map the PS also built is not ported (nothing here reads it).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.ReadBinding (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Source.TSourceReader.FileId (DRagLint.Charts.Source.pas), DRagLint.Charts.Source.TSourceReader.IndexedPath (DRagLint.Charts.Source.pas), DRagLint.Charts.Source.TSourceReader.SourceFresh (DRagLint.Charts.Source.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Exception.Create/1</para>
     /// <para>Returns: FShas</para>
     /// <para>Reads: FShas, FIndex, FIds, FPaths   Writes: FShas, FIds, FPaths</para>
     /// <para>Owns returned: borrowed</para>
     /// <para>SQL: reads FILES</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IndexedFileShas: TDictionary<string, string>;
@@ -161,14 +162,14 @@ type
     /// ported in step 2 for the datasource chain; loaded with the shas, case-insensitive.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.PickRootDecl (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepLocateForm (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.DataSetSites (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointChain (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointSites (DRagLint.Charts.Chain.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Source.TSourceReader.IndexedFileShas</para>
+    /// <para>Calls: DRagLint.Charts.Source.TSourceReader.IndexedFileShas, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: 0</para>
     /// <para>Reads: FIds</para>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.IndexedFileShas"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FileId(const pPath: string): Integer;
@@ -181,14 +182,14 @@ type
     /// Stands in for the PS @(.Keys | Where-Object { Equals(OrdinalIgnoreCase) }).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.StepDataSource (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepLocateForm (DRagLint.Charts.Chain.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Source.TSourceReader.IndexedFileShas</para>
+    /// <para>Calls: DRagLint.Charts.Source.TSourceReader.IndexedFileShas, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FPaths.TryGetValue(pPath, pStored)</para>
     /// <para>Reads: FPaths</para>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.IndexedFileShas"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IndexedPath(const pPath: string; out pStored: string): Boolean;
@@ -200,12 +201,13 @@ type
     /// so a test can manufacture a stale file deterministically. PS trap closed: the keys are
     /// compared OrdinalIgnoreCase, so the dictionary is case-insensitive.
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue</para>
     /// <para>Reads: FOverrides</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddOverride(const pIndexedPath, pReadPath: string);
@@ -217,13 +219,14 @@ type
     /// readers (DRagLint.Charts.Sql) read the same file this reader hashes.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.PropertyField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas), DRagLint.Charts.Exceptions.TExceptionIndex.SourceRows (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.SqlLineText (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.ReadCallers (DRagLint.Charts.Q.ExceptionPaths.pas) (+6 more)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: pPath</para>
     /// <para>Reads: FOverrides</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadPath(const pPath: string): string;
@@ -232,6 +235,7 @@ type
     /// <returns>True when the hashes match; False when they differ or the read file is missing.</returns>
     /// <exception cref="EChartsIndex">'Test-SourceFresh: &lt;path&gt; is not a file of this index (&lt;db&gt;)'
     /// when pPath is not a file of the index -- a caller bug, not a staleness verdict.</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Port of Test-SourceFresh (Emit-Common.ps1:815). Cached per pPath and read path.
     /// PS traps closed: Get-FileHash answers UPPER-case hex and THashSHA2 lower-case, and the PS
@@ -240,15 +244,15 @@ type
     /// A directory at the read path reads as missing (False) where the PS Get-FileHash would fail.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.PropertyField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointPick (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas), DRagLint.Charts.Exceptions.TExceptionIndex.FactIndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.TExceptionIndex.IndexStats (DRagLint.Charts.Exceptions.pas) (+9 more)</para>
-    /// <para>Calls: DRagLint.Charts.Source.TSourceReader.DbPathText, DRagLint.Charts.Source.TSourceReader.IndexedFileShas, DRagLint.Charts.Source.TSourceReader.ReadPath, SameText</para>
+    /// <para>Calls: DRagLint.Charts.Source.TSourceReader.DbPathText, DRagLint.Charts.Source.TSourceReader.IndexedFileShas, DRagLint.Charts.Source.TSourceReader.ReadPath, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: False; SameText(THashSHA2.GetHashStringFromFile(Read), Sha)</para>
     /// <para>Reads: FFresh</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.IndexedFileShas"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ReadPath"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SourceFresh(const pPath: string): Boolean;
@@ -256,6 +260,7 @@ type
     /// <param name="pReadPath">The file to read.</param>
     /// <returns>The lines, each exactly as long as the original, newlines dropped; a final line
     /// break yields a final '' element. Cached per read path; the array is shared, do not modify it.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Port of Get-StrippedSourceLines (Emit-Common.ps1:840): ONE regex over the whole
     /// file, leftmost match wins (so `'{'` is a string and `{ ' }` a comment), regex verbatim:
@@ -267,14 +272,14 @@ type
     /// before it, keeping a lone CR in the text; the cache hashtable key is case-insensitive.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.PropertyField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Exceptions.TExceptionIndex.SourceRows (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.ReadCallers (DRagLint.Charts.Q.ExceptionPaths.pas), DRagLint.Charts.Source.TSourceReader.SourceContext (DRagLint.Charts.Source.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.PropertyReadField (DRagLint.Charts.Trace.Anchor.pas) (+2 more)</para>
-    /// <para>Calls: DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines</para>
+    /// <para>Calls: DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: SplitLines(TRegEx.Replace(ReadLatin1(pReadPath), STRIP_PATTERN, BlankMatch))</para>
     /// <para>Reads: FStripped</para>
     /// <seealso cref="DRagLint.Charts.Source.ReadLatin1"/>
     /// <seealso cref="DRagLint.Charts.Source.SplitLines"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StrippedSourceLines(const pReadPath: string): TArray<string>;
@@ -319,13 +324,13 @@ type
     /// trimmed and tested for blankness with the Unicode whitespace rule.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Source.TSourceReader.SourceContext (DRagLint.Charts.Source.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Charts.Source.PsTrim, Integer, Max, Min</para>
+    /// <para>Calls: Copy, Default, DRagLint.Charts.Source.PsTrim, Integer, System.Math.Max/2, System.Math.Min/2, System.SysUtils.Exception.CreateFmt</para>
     /// <para>Returns: Default(TSourceContext)</para>
     /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+    /// <seealso cref="System.Math.Max"/>
+    /// <seealso cref="System.Math.Min"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.BlankMatch"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ContextOfLines(const pPath: string; const pLines: TArray<string>; pLine, pCol, pLen: Integer;
@@ -335,13 +340,18 @@ type
 /// <summary>[IO.File]::ReadAllText(path, Latin-1): a UTF-8 or UTF-16 BOM still wins, else one byte is one char.</summary>
 /// <param name="pPath">The file.</param>
 /// <returns>The decoded text.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// Shared by the Pascal and SQL strippers (public since step 2). A UTF-32 BOM is not detected.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Source.TSourceReader.StrippedSourceLines (DRagLint.Charts.Source.pas), DRagLint.Charts.Sql.TSqlCatalog.StrippedSqlLines (DRagLint.Charts.Sql.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.TraceSource (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Char</para>
+/// <para>Calls: Char, System.SysUtils.TEncoding.GetBigEndianUnicode, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUnicode, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 13 lines (full implementation)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetBigEndianUnicode"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUnicode"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadLatin1(const pPath: string): string;
@@ -352,8 +362,11 @@ function ReadLatin1(const pPath: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Source.TSourceReader.StrippedSourceLines (DRagLint.Charts.Source.pas), DRagLint.Charts.Sql.TSqlCatalog.StrippedSqlLines (DRagLint.Charts.Sql.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.TraceSource (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Copy</para>
+/// <para>Calls: Copy, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: Parts.ToArray</para>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitLines(const pS: string): TArray<string>;

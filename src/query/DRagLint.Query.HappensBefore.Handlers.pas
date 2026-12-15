@@ -158,7 +158,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Query.HappensBefore.Handlers.CollectLeaves, DRagLint.Query.HappensBefore.Handlers.FindMainBlock, DRagLint.Query.HappensBefore.Handlers.LastSegment, DRagLint.Query.HappensBefore.Handlers.NodeText, DRagLint.Query.HappensBefore.Handlers.Squeezed, DRagLint.Query.HappensBefore.Pump.HbPumpText (+11 more)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Query.HappensBefore.Handlers.CollectLeaves, DRagLint.Query.HappensBefore.Handlers.FindMainBlock, DRagLint.Query.HappensBefore.Handlers.LastSegment, DRagLint.Query.HappensBefore.Handlers.NodeText, DRagLint.Query.HappensBefore.Handlers.Squeezed, DRagLint.Query.HappensBefore.Pump.HbPumpText (+12 more)</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 65 lines (full implementation)</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
@@ -173,17 +173,18 @@ type
     /// <param name="pLine"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: if InRange(pLine, 1,
     /// Length(L)) then L[pLine - 1].</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: FileExists, InRange</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Math.InRange/3, System.SysUtils.FileExists</para>
     /// <para>Catches: EFileStreamError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Math.InRange"/>
+    /// <seealso cref="System.SysUtils.FileExists"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Destroy"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SourceLine(const pPath: string; pLine: Integer): string;
@@ -197,14 +198,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.SourceLine, Trim</para>
+    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.SourceLine, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Trim</para>
     /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
     /// <para>Mutates: pBindings (out), pEvents (out)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.SourceLine"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindingsOf(const pClass, pMethod: string; out pBindings, pEvents: TArray<string>): Boolean;
@@ -218,12 +219,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.CallsOnlySql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, IntToStr</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.CallsOnlySql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, System.SysUtils.IntToStr/1</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CodeRefCount(pRoutineId: Int64; const pMethod: string): Integer;
@@ -233,12 +234,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveAppRun (DRagLint.Query.HappensBefore.Verb.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.Destroy"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ModalSitesOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pIndex: TChartsIndex);
@@ -289,7 +291,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.HandlerOrder (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.HbIsUnorderedEvent, DRagLint.Query.HappensBefore.Handlers.HbIsUnorderedHandlerName, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts, Format, IntToStr, SameText</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.HbIsUnorderedEvent, DRagLint.Query.HappensBefore.Handlers.HbIsUnorderedHandlerName, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: Default(THbHandlerOrder)</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 71 lines (full implementation)</para>
     /// <para>SQL: reads SYMBOLS</para>
@@ -384,10 +386,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertyWhyNot (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotOf (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot (DRagLint.Query.HappensBefore.Handlers.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: FIndex</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
@@ -400,13 +402,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, StrToInt64Def</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.StrToInt64Def</para>
     /// <para>Reads: FIndex</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.StrToInt64Def"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Ids(const pSql: string): TArray<Int64>;
@@ -415,13 +417,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesIn (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available, Format, StrToInt64Def</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.StrToInt64Def</para>
     /// <para>Reads: FIndex</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadSites(const pWhere: string): TArray<THbIndirectSite>;
@@ -435,13 +437,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids, IntToStr</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids, System.SysUtils.IntToStr/1</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SlotOf(const pSite: THbIndirectSite): Int64;
@@ -455,14 +457,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids, IntToStr</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids, System.Generics.Collections.TArray.Contains/2, System.SysUtils.IntToStr/1</para>
     /// <para>SQL: reads REFS, SYMBOLS</para>
     /// <para>Mutates: pComplete (out)</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids"/>
+    /// <seealso cref="System.Generics.Collections.TArray.Contains"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PropertiesOver(pSlotId: Int64; out pComplete: Boolean): TArray<Int64>;
@@ -476,14 +478,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, Format, IntToStr</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: FIndex</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PropertyWhyNot(pPropertyId: Int64; const pSlotName: string): string;
@@ -494,18 +496,19 @@ type
     /// index'; Name + ' is read as a value (it can be copied or passed on)'; 'an
     /// unresolved reference is named ' + Name; PropertyWhyNot(P, Name); 'a property over
     /// ' + Name + ' could not be placed'.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertyWhyNot, Format, IntToStr</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertyWhyNot, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 34 lines (full implementation)</para>
     /// <para>Reads: FSlotWhy, FIndex</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertyWhyNot"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SlotWhyNot(pSlotId: Int64): string;
@@ -519,13 +522,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver, IntToStr</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver, System.SysUtils.IntToStr/1</para>
     /// <para>SQL: reads CALL_EDGES, REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BoundDirectly(const pSite: THbIndirectSite; pSlotId: Int64): Boolean;
@@ -538,14 +541,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, IntToStr</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, System.Generics.Collections.TList.GetItem, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: FIndex</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnpairedCalls(pTargetId, pSlotId: Int64): Integer;
@@ -560,14 +563,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, ExtractFileName, Format, IntToStr, StrToInt64Def</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.StrToInt64Def</para>
     /// <para>Reads: FIndex</para>
     /// <para>SQL: reads CALL_EDGES, FILES, REFS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.ExtractFileName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnboundNaming(pTargetId: Int64; const pSites: TArray<THbIndirectSite>): string;
@@ -613,13 +616,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FIndex, FAvailable, FOf, FIn, FWhyNot, FSlotWhy</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pIndex: TChartsIndex);
@@ -656,34 +660,36 @@ type
     /// <summary>Every edge that can run a routine, with and without a call site.</summary>
     /// <param name="pTargetId">symbols.id of the routine that can run.</param>
     /// <returns>Rows ordered by call position; empty when there is none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.TSolver.CallersOf (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.ReliedIndirectOf (DRagLint.Query.HappensBefore.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites, IntToStr</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: ReadSites('e.target_symbol_id = ' + IntToStr(pTargetId))</para>
     /// <para>Reads: FOf</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SitesOf(pTargetId: Int64): TArray<THbIndirectSite>;
     /// <summary>Every call through a slot inside one routine, one row per routine it can run.</summary>
     /// <param name="pCallerId">symbols.id of the routine that holds the calls.</param>
     /// <returns>Rows ordered by call position; empty when there is none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.CallsIn (DRagLint.Query.HappensBefore.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites, IntToStr</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: ReadSites('e.caller_symbol_id = ' + IntToStr(pCallerId) + ' AND e.ref_id IS NOT NULL')</para>
     /// <para>Reads: FIn</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SitesIn(pCallerId: Int64): TArray<THbIndirectSite>;
@@ -692,18 +698,19 @@ type
     /// <param name="pTargetId">symbols.id of a routine.</param>
     /// <param name="pWhyNot">'' when True; else the first condition that failed, as a sentence part.</param>
     /// <returns>False on any doubt and on an index without the table.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.SlotOnly (DRagLint.Query.HappensBefore.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: pWhyNot = ''</para>
     /// <para>Reads: FWhyNot</para>
     /// <para>Mutates: pWhyNot (out)</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OnlyThroughSlots(pTargetId: Int64; out pWhyNot: string): Boolean;
@@ -716,9 +723,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-/// <para>Calls: CharInSet, DRagLint.Query.HappensBefore.Handlers.InList, Trim</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Handlers.InList, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.InList"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbIsUnorderedEvent(const pEvent: string): Boolean;  // dl:ok unused-public-symbol@6826 -- REVIEWED 2026-11-17 v152 HBEVORD: HB5 contract; called by HandlersHarness.dpr (fixture, not in the project index) and by OrderOf
@@ -729,9 +738,10 @@ function HbIsUnorderedEvent(const pEvent: string): Boolean;  // dl:ok unused-pub
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Handlers.InList, Trim</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Handlers.InList, System.SysUtils.Trim</para>
 /// <para>Returns: InList(Trim(pName), HB_UNORDERED_HANDLER_NAMES)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.InList"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbIsUnorderedHandlerName(const pName: string): Boolean;  // dl:ok unused-public-symbol@51a2 -- REVIEWED 2026-11-17 v152 HBEVORD: HB5 contract; called by HandlersHarness.dpr (fixture, not in the project index) and by OrderOf
@@ -745,7 +755,9 @@ function HbIsUnorderedHandlerName(const pName: string): Boolean;  // dl:ok unuse
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.JudgeUse (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: ExtractFileName, Format</para>
+/// <para>Calls: System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbReliedText(const pOrder: THbHandlerOrder): string;
@@ -758,7 +770,9 @@ function HbReliedText(const pOrder: THbHandlerOrder): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: ExtractFileName, Format</para>
+/// <para>Calls: System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbPrefixMissText(const pOrder: THbHandlerOrder; const pTarget: string): string;

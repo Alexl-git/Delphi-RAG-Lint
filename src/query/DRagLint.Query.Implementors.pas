@@ -128,9 +128,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas)</para>
-    /// <para>Calls: Create</para>
+    /// <para>Calls: System.SysUtils.Exception.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FAmbiguous</para>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateFor(const pMsg: string; pAmbiguous: Boolean);
@@ -151,7 +152,7 @@ type
 /// Read-only. Not thread-safe; call from the store's owning thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AddLibrary, DRagLint.Query.Implementors.AddSitesOf, DRagLint.Query.Implementors.EImplementorsTarget.CreateFor, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.KindText, DRagLint.Query.Implementors.ReportClass, DRagLint.Query.Implementors.ReportImplementor, DRagLint.Query.Implementors.ReportInterface, DRagLint.Query.Implementors.ReportMember, DRagLint.Query.Implementors.TargetCandidates, DRagLint.Query.Implementors.TCtx.Create, DRagLint.Query.Implementors.TCtx.FilePathOf</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AddLibrary, DRagLint.Query.Implementors.AddSitesOf, DRagLint.Query.Implementors.EImplementorsTarget.CreateFor, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.KindText, DRagLint.Query.Implementors.ReportClass, DRagLint.Query.Implementors.ReportImplementor (+6 more)</para>
 /// <para>Returns: Default(TImplementorsReport)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
@@ -168,11 +169,12 @@ function BuildImplementorsReport(const pStore: ISymbolStore; const pTarget: stri
 /// <param name="pStore">The project index.</param>
 /// <param name="pMember">An interface method; any other symbol answers [].</param>
 /// <returns>The answering method symbols (for a resolution clause: the named method).</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Backs LSP textDocument/implementation and the code lens count.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.ImplDecl.AddInterfaceImplementations (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.Implementors.ImplementorCountsForFile (DRagLint.Query.Implementors.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AnswerFor, DRagLint.Query.Implementors.ImplementingClassesOfCtx, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.TCtx.Create</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AnswerFor, DRagLint.Query.Implementors.ImplementingClassesOfCtx, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.TCtx.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Query.Implementors.AnswerFor"/>
@@ -203,11 +205,12 @@ function ImplementingClassesOf(const pStore: ISymbolStore; const pIntf: TSymbol)
 /// <param name="pStores">The stores that index the file; the first that knows it answers.</param>
 /// <param name="pPath">The file's full path.</param>
 /// <returns>A new array of {line (0-based), count}, count &gt; 0 only; the caller owns it.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Read-only. One entry per line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Server.TLSPServer.HandleCallerCounts (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.ImplementingClassesOf, DRagLint.Query.Implementors.ImplementingMethodsOf, DRagLint.Query.Implementors.IsRoutineKind</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.ImplementingClassesOf, DRagLint.Query.Implementors.ImplementingMethodsOf, DRagLint.Query.Implementors.IsRoutineKind, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONArray.Create</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
@@ -225,10 +228,14 @@ function ImplementorCountsForFile(const pStores: TArray<ISymbolStore>; const pPa
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.Implementors.RowJson</para>
+/// <para>Calls: DRagLint.Query.Implementors.RowJson, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <seealso cref="DRagLint.Query.Implementors.RowJson"/>
+/// <seealso cref="System.JSON.TJSONArray.Add"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ImplementorsReportToJson(const pReport: TImplementorsReport): TJSONObject;
@@ -239,13 +246,14 @@ function ImplementorsReportToJson(const pReport: TImplementorsReport): TJSONObje
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.HowText, DRagLint.Query.Implementors.Loc, DRagLint.Query.Implementors.Short</para>
+/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.HowText, DRagLint.Query.Implementors.Loc, DRagLint.Query.Implementors.Short, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.Implementors.Bare"/>
 /// <seealso cref="DRagLint.Query.Implementors.HowText"/>
 /// <seealso cref="DRagLint.Query.Implementors.Loc"/>
 /// <seealso cref="DRagLint.Query.Implementors.Short"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ImplementorsReportToText(const pReport: TImplementorsReport): string;
@@ -262,7 +270,7 @@ function ImplementorsReportToText(const pReport: TImplementorsReport): string;
 /// then (sites present) the calling routines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.ChartId, DRagLint.Query.Implementors.ImplementorsReportToChart.Edge, DRagLint.Query.Implementors.ImplementorsReportToChart.Node, DRagLint.Query.Implementors.ImplementorsReportToSharedDot, DRagLint.Query.Implementors.Short, ExtractFileName, pHref, Xml</para>
+/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.ChartId, DRagLint.Query.Implementors.ImplementorsReportToChart.Edge, DRagLint.Query.Implementors.ImplementorsReportToChart.Node, DRagLint.Query.Implementors.ImplementorsReportToSharedDot, DRagLint.Query.Implementors.Short, ExtractFileName, pHref, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, Xml</para>
 /// <para>Returns: Sb.ToString</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.Implementors.Bare"/>

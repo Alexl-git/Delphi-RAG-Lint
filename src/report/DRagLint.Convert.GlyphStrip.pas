@@ -53,7 +53,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.RealiseGlyphLink.ReadStrip (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.TranscodeKeptBytes (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphVacuum.HarvestCollection (DRagLint.Convert.GlyphVacuum.pas), DRagLint.Convert.GlyphVacuum.HarvestObject (DRagLint.Convert.GlyphVacuum.pas)</para>
-/// <para>Calls: Byte, CharInSet, Copy, StrToIntDef, UpCase</para>
+/// <para>Calls: Byte, Copy, System.SysUtils.CharInSet/2, System.SysUtils.StrToIntDef, UpCase</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DecodeDfmHex(const AValueText: string): TBytes;
@@ -127,9 +129,10 @@ type
 /// way to know whether a class it never read overrides ReadData.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.CastTargetFraming (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.GlyphTargetFraming (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphStrip.UnwrapPictureInner (DRagLint.Convert.GlyphStrip.pas), DRagLint.Convert.GlyphStrip.WrapGraphicData (DRagLint.Convert.GlyphStrip.pas)</para>
-/// <para>Calls: DRagLint.Convert.GlyphStrip.BareClassName, SameText</para>
+/// <para>Calls: DRagLint.Convert.GlyphStrip.BareClassName, System.SysUtils.SameText/2</para>
 /// <para>Returns: gdfPicture; gdfSized; gdfSizedInclusive; gdfGraphic; gdfUnknown</para>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.BareClassName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GraphicClassFraming(const AClassName: string): TGraphicDataFraming;
@@ -140,8 +143,10 @@ function GraphicClassFraming(const AClassName: string): TGraphicDataFraming;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.CastTargetFraming (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: SameText, Trim</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: gdfGraphic; gdfSized; gdfSizedInclusive; gdfPicture; gdfUnknown</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseDataFraming(const AKeyword: string): TGraphicDataFraming;
@@ -161,13 +166,14 @@ function ParseDataFraming(const AKeyword: string): TGraphicDataFraming;
 /// and inner bytes that are not a recognised image.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.RealiseGlyphLink.ReadStrip (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.TranscodeKeptBytes (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphStrip.ParseStreamedGraphic (DRagLint.Convert.GlyphStrip.pas)</para>
-/// <para>Calls: Copy, DRagLint.Convert.GlyphStrip.IsLengthPrefixedImage, DRagLint.Convert.GlyphStrip.ReadPictureClassName, DRagLint.Convert.GlyphStrip.SniffImageFormat, DRagLint.Convert.GlyphStrip.UnwrapPictureInner, Format</para>
+/// <para>Calls: Copy, DRagLint.Convert.GlyphStrip.IsLengthPrefixedImage, DRagLint.Convert.GlyphStrip.ReadPictureClassName, DRagLint.Convert.GlyphStrip.SniffImageFormat, DRagLint.Convert.GlyphStrip.UnwrapPictureInner, System.SysUtils.Format/2</para>
 /// <para>Returns: AReason = ''</para>
 /// <para>Mutates: AImage (out), AFormat (out), AWrapper (out), AReason (out)</para>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.IsLengthPrefixedImage"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.ReadPictureClassName"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.SniffImageFormat"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.UnwrapPictureInner"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnwrapGraphicData(const APayload: TBytes; out AImage: TBytes;
@@ -184,13 +190,15 @@ function UnwrapGraphicData(const APayload: TBytes; out AImage: TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.RealiseGlyphLink (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.TranscodeKeptBytes (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphStrip.WrapGraphicData (DRagLint.Convert.GlyphStrip.pas)</para>
-/// <para>Calls: Byte, Copy, DRagLint.Convert.GlyphStrip.GraphicClassFraming, DRagLint.Convert.GlyphStrip.Int32Bytes, DRagLint.Convert.GlyphStrip.PictureClassForFormat, DRagLint.Convert.GlyphStrip.WrapGraphicData, Format</para>
+/// <para>Calls: Byte, Copy, DRagLint.Convert.GlyphStrip.GraphicClassFraming, DRagLint.Convert.GlyphStrip.Int32Bytes, DRagLint.Convert.GlyphStrip.PictureClassForFormat, DRagLint.Convert.GlyphStrip.WrapGraphicData, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
 /// <para>Returns: True; (Cls &lt;&gt; '') and WrapGraphicData(AImage, AFormat, GraphicClassFraming(Cls), Inner, AReason); False</para>
 /// <para>Recursive</para>
 /// <para>Mutates: AData (out), AReason (out)</para>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.GraphicClassFraming"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.Int32Bytes"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.PictureClassForFormat"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WrapGraphicData(const AImage: TBytes; const AFormat: string;
@@ -204,8 +212,12 @@ function WrapGraphicData(const AImage: TBytes; const AFormat: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.RealiseGlyphLink (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.TranscodeKeptBytes (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: IntToHex</para>
+/// <para>Calls: System.SysUtils.IntToHex/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.IntToHex"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EncodeDfmHex(const ABytes: TBytes; const AIndent: string): string;
@@ -232,13 +244,14 @@ type
 /// slicing them needs more than moving columns.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.RealiseGlyphLink.ReadStrip (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphStrip.StitchBitmapSlots (DRagLint.Convert.GlyphStrip.pas)</para>
-/// <para>Calls: DRagLint.Convert.GlyphStrip.BmpInt32At, DRagLint.Convert.GlyphStrip.BmpStride, DRagLint.Convert.GlyphStrip.StartsWith, Format, Int64</para>
+/// <para>Calls: DRagLint.Convert.GlyphStrip.BmpInt32At, DRagLint.Convert.GlyphStrip.BmpStride, DRagLint.Convert.GlyphStrip.StartsWith, Int64, System.SysUtils.Format/2</para>
 /// <para>Returns: gsfFormat; gsfNotAStrip; gsfNone</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <para>Mutates: AReason (out)</para>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.BmpInt32At"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.BmpStride"/>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.StartsWith"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckBitmapStrip(const ABmp: TBytes; ASourceN: Integer; out AReason: string): TGlyphStripFailure;
@@ -258,7 +271,7 @@ function CheckBitmapStrip(const ABmp: TBytes; ASourceN: Integer; out AReason: st
 /// there. Row padding is zero.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.RealiseGlyphLink (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: DRagLint.Convert.GlyphStrip.BmpInt32At, DRagLint.Convert.GlyphStrip.BmpSetInt32At, DRagLint.Convert.GlyphStrip.BmpStride, DRagLint.Convert.GlyphStrip.CheckBitmapStrip, DRagLint.Convert.GlyphStrip.CopyRowBits, FillChar, Format, Int64, Move</para>
+/// <para>Calls: DRagLint.Convert.GlyphStrip.BmpInt32At, DRagLint.Convert.GlyphStrip.BmpSetInt32At, DRagLint.Convert.GlyphStrip.BmpStride, DRagLint.Convert.GlyphStrip.CheckBitmapStrip, DRagLint.Convert.GlyphStrip.CopyRowBits, FillChar, Int64, Move, System.SysUtils.Format/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: AStitched (out), AReason (out)</para>
 /// <seealso cref="DRagLint.Convert.GlyphStrip.BmpInt32At"/>

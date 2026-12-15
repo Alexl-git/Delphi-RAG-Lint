@@ -25,6 +25,8 @@ const
 /// <summary>Reports every unit a program file (.dpr) of the index lists that nothing else reaches.</summary>
 /// <param name="AStore">Project index; nil gives no finding.</param>
 /// <returns>One warning per unreachable unit, anchored on its `unit` line; nil when none.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// A candidate is a .pas the .dpr lists in its uses clause, that no other indexed file
 /// uses, and none of whose symbols the program code references. Exempt: a self-registering unit
@@ -36,7 +38,7 @@ const
 /// them. Read-only; stateless.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.PROJ2.TV152PROJ2Rules.CheckProject (DRagLint.V152.PROJ2.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.V152.PROJ2.Support.ClassNamedElsewhere, DRagLint.V152.PROJ2.Support.HasTestFixtureAttribute, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, DRagLint.V152.PROJ2.Support.MakeFinding, DRagLint.V152.PROJ2.Support.RegistersInContainer, DRagLint.V152.PROJ2.Support.SiblingFormPath, ExtractFileName</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.V152.PROJ2.Support.ClassNamedElsewhere, DRagLint.V152.PROJ2.Support.HasTestFixtureAttribute, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, DRagLint.V152.PROJ2.Support.MakeFinding, DRagLint.V152.PROJ2.Support.RegistersInContainer (+16 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 99 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -66,7 +68,7 @@ function FindUnitsUsedByNoUnit(const AStore: ISymbolStore): TArray<TLintFinding>
 /// twice. Reads the project files from disk.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.PROJ2.TV152PROJ2Rules.CheckProject (DRagLint.V152.PROJ2.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, LowerCase</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: nil; Kept</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 53 lines (full implementation)</para>
 /// <para>Touches: file system</para>

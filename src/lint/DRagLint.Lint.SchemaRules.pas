@@ -96,13 +96,14 @@ function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
 /// DRagLint.V154.SCHEMA.Support.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V164.RepoFacts.LintRepoFactsOf (DRagLint.V164.RepoFacts.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.Lint.SchemaRules.ProjectOfCommandLine, DRagLint.Lint.SchemaRules.ProjectOfIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, ExpandFileName</para>
+/// <para>Calls: DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.Lint.SchemaRules.ProjectOfCommandLine, DRagLint.Lint.SchemaRules.ProjectOfIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ''; LocateFieldRepository(VProject, '')</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.Locate.LocateFieldRepository"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.ProjectOfCommandLine"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.ProjectOfIndex"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;
@@ -120,11 +121,14 @@ function SchemaRepositoryOf(const pStore: ISymbolStore): string;
 /// and project_settings tables. Thread-safe (own connection).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.IfdefProjectFile (DRagLint.CLI.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Storage.FileMembership.ConnectReadOnly, ExpandFileName</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, System.Classes.TStrings.SetTextStr, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ''; ExpandFileName(VPick)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IndexRecordedProject(const pDb: string): string;
@@ -136,12 +140,13 @@ function IndexRecordedProject(const pDb: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.SchemaRules.RunLocalNaming (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.LoadKeyed (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckConstraints (DRagLint.V165.REPO.Ext2.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.OpenRepository, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.OpenRepository, System.SysUtils.Format/2</para>
 /// <para>Returns: nil; OpenRepository(pRepoFile, True)</para>
 /// <para>Catches: EFDException (swallowed); ERepoError (swallowed)</para>
 /// <para>Mutates: pNote (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenSchemaRepository(const pRepoFile: string; out pNote: string): TFDConnection;
@@ -152,8 +157,10 @@ function OpenSchemaRepository(const pRepoFile: string; out pNote: string): TFDCo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
-/// <para>Calls: ExtractFileName, Format</para>
+/// <para>Calls: System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: Format(NOTE_NO_FACTS, [ExtractFileName(pRepoFile)])</para>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NoSchemaFactsNote(const pRepoFile: string): string;
@@ -165,9 +172,11 @@ function NoSchemaFactsNote(const pRepoFile: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.SchemaInfo, ExtractFileName, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.SchemaInfo, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: Format('schema facts %s (%s) from %s', [VInfo.ReadAtUtc, VInfo.Source, ExtractFileName(pRepoFile)])</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.SchemaInfo"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SchemaFactsBanner(pRepo: TFDConnection; const pRepoFile: string): string;
@@ -201,7 +210,8 @@ function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFi
 /// Not thread-safe; call from the main thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
-/// <para>Calls: GetEnvironmentVariable, Writeln</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable, Writeln</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);

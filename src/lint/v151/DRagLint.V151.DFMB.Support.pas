@@ -47,12 +47,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DFMB.Support.ParseHeader (DRagLint.V151.DFMB.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FProps, FKids</para>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Destroy"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Has"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Val"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -73,12 +75,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DFMB.Support.BindFieldLine (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Has (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Val (DRagLint.V151.DFMB.Support.pas) (+2 more)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0 to Props.Count - 1 do; -1</para>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Create"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Destroy"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Has"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Val"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IndexOfProp(const AName: string): Integer;
@@ -88,9 +91,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DFMB.Support.BindField (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.BindSource (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckCircular.Visit (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckDupBinding (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas) (+11 more)</para>
-    /// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp</para>
+    /// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: if I &lt; 0 then ''</para>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Create"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Destroy"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Has"/>
@@ -129,12 +133,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FRoots, FAll, FByName</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Add"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Destroy"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Find"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Parse"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -155,7 +161,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.DFMB.Support.ParseHeader, DRagLint.V151.DFMB.Support.ScanSegment, DRagLint.V151.DFMB.Support.StartsWordCI, DRagLint.V151.DFMB.Support.TDfmModel.Add, DRagLint.V151.DFMB.Support.TDfmModel.Create, Pos, SameText, StartsStr, Trim, TrimLeft</para>
+    /// <para>Calls: Copy, DRagLint.V151.DFMB.Support.ParseHeader, DRagLint.V151.DFMB.Support.ScanSegment, DRagLint.V151.DFMB.Support.StartsWordCI, DRagLint.V151.DFMB.Support.TDfmModel.Add, DRagLint.V151.DFMB.Support.TDfmModel.Create, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount (+9 more)</para>
     /// <para>Returns: TDfmModel.Create</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 61 lines (full implementation)</para>
     /// <para>Owns returned: new (caller owns)</para>
@@ -176,13 +182,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DFMB.Support.CheckCircular.Visit (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckTypeMismatch (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas)</para>
-    /// <para>Calls: LowerCase, Trim</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FByName</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Add"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Create"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Destroy"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Parse"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Find(const AName: string): TDfmObj;
@@ -217,10 +224,11 @@ type
     /// <param name="ADfmPath">The form file; read from disk.</param>
     /// <param name="AWants">Predicate: does this run report the rule id.</param>
     /// <returns>Findings located in ADfmPath.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V151.DFMB.TV151DFMBRules.CheckDfm (DRagLint.V151.DFMB.pas)</para>
-    /// <para>Calls: AWants, DRagLint.V151.DFMB.Support.CheckCircular, DRagLint.V151.DFMB.Support.CheckDisallowed, DRagLint.V151.DFMB.Support.CheckDupBinding, DRagLint.V151.DFMB.Support.CheckMasterFields, DRagLint.V151.DFMB.Support.CheckRequired, DRagLint.V151.DFMB.Support.CheckTypeMismatch, DRagLint.V151.DFMB.Support.CodeBoundFields, DRagLint.V151.DFMB.Support.TDfmModel.Parse</para>
+    /// <para>Calls: AWants, DRagLint.V151.DFMB.Support.CheckCircular, DRagLint.V151.DFMB.Support.CheckDisallowed, DRagLint.V151.DFMB.Support.CheckDupBinding, DRagLint.V151.DFMB.Support.CheckMasterFields, DRagLint.V151.DFMB.Support.CheckRequired, DRagLint.V151.DFMB.Support.CheckTypeMismatch, DRagLint.V151.DFMB.Support.CodeBoundFields, DRagLint.V151.DFMB.Support.TDfmModel.Parse, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

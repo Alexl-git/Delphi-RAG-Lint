@@ -325,11 +325,13 @@ function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out p
 /// schema-6 repository).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.LoadGridColumns, DRagLint.FieldRepo.Kinds.FrKindFromCode, SameText</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.LoadGridColumns, DRagLint.FieldRepo.Kinds.FrKindFromCode, System.Classes.TStrings.SetTextStr, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 73 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindFromName"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.LoadGridColumns"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindFromCode"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadGridWriteRows(pConn: TFDConnection; const pFormName, pViewName, pTableName: string): TArray<TGridWriteRow>;
@@ -428,9 +430,11 @@ function GridWriteDefaultIds(const pPlan: TGridWritePlan): TArray<Integer>;
 /// `all` takes the property rows too (ChangeSet semantics).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, DRagLint.FieldRepo.GridWrite.CheckRequires, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, DRagLint.FieldRepo.GridWrite.CheckRequires, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
 /// <seealso cref="DRagLint.FieldRepo.GridWrite.CheckRequires"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<string>): TArray<Integer>;
@@ -469,10 +473,12 @@ function ApplyGridWrite(const pPlan: TGridWritePlan; const pIds: TArray<Integer>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.PrintResult (DRagLint.CLI.RepoGridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.GridWrite.BlockedCount, DRagLint.FieldRepo.GridWrite.PlanClassName, ExtractFileName, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.GridWrite.BlockedCount, DRagLint.FieldRepo.GridWrite.PlanClassName, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetText"/>
 /// <seealso cref="DRagLint.FieldRepo.GridWrite.BlockedCount"/>
 /// <seealso cref="DRagLint.FieldRepo.GridWrite.PlanClassName"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderGridWriteText(const pPlan: TGridWritePlan): TArray<string>;
@@ -518,13 +524,15 @@ function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 /// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderBody (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanProviderHandler (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.GridWrite.ProviderMacroText, DRagLint.FieldRepo.Kinds.ForeignMacros, DRagLint.FieldRepo.Kinds.ParseMacros, Format, MatchText, QuotedStr</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.GridWrite.ProviderMacroText, DRagLint.FieldRepo.Kinds.ForeignMacros, DRagLint.FieldRepo.Kinds.ParseMacros, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.QuotedStr</para>
 /// <para>Returns: False; True</para>
 /// <para>Catches: EFrKindError (swallowed)</para>
 /// <para>Mutates: pCode (out), pReason (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.GridWrite.ProviderMacroText"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.ForeignMacros"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.ParseMacros"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;

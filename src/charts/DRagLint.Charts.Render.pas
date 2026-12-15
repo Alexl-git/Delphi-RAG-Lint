@@ -36,11 +36,13 @@ uses
 /// line to stderr. Reads a chart's two SVG files (never writes); thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: DRagLint.Charts.Render.AddBodyLines, DRagLint.Charts.Render.HasBody, DRagLint.Charts.Render.OutputWarnings</para>
+/// <para>Calls: DRagLint.Charts.Render.AddBodyLines, DRagLint.Charts.Render.HasBody, DRagLint.Charts.Render.OutputWarnings, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: string.Join(CRLF, Lines.ToArray) + CRLF</para>
 /// <seealso cref="DRagLint.Charts.Render.AddBodyLines"/>
 /// <seealso cref="DRagLint.Charts.Render.HasBody"/>
 /// <seealso cref="DRagLint.Charts.Render.OutputWarnings"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderCompareText(const pR: TCompareResult): string;
@@ -59,7 +61,7 @@ function RenderCompareText(const pR: TCompareResult): string;
 /// flushed. Reads a chart's two SVG files (never writes); thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: DRagLint.Charts.Adapters.FormatName, DRagLint.Charts.Render.CountsObject, DRagLint.Charts.Render.GraphObject, DRagLint.Charts.Render.HunksArray, DRagLint.Charts.Render.NewObject, DRagLint.Charts.Render.OldObject, DRagLint.Charts.Render.OutputWarnings, DRagLint.Charts.Render.StringArray</para>
+/// <para>Calls: DRagLint.Charts.Adapters.FormatName, DRagLint.Charts.Render.CountsObject, DRagLint.Charts.Render.GraphObject, DRagLint.Charts.Render.HunksArray, DRagLint.Charts.Render.NewObject, DRagLint.Charts.Render.OldObject, DRagLint.Charts.Render.OutputWarnings, DRagLint.Charts.Render.StringArray, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Root.ToJSON</para>
 /// <seealso cref="DRagLint.Charts.Adapters.FormatName"/>
 /// <seealso cref="DRagLint.Charts.Render.CountsObject"/>

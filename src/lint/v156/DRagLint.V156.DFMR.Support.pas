@@ -61,14 +61,19 @@ const
 /// <param name="AModel">Parsed form file.</param>
 /// <param name="AThreshold">Fewest bindings that count (values below 2 are treated as 2).</param>
 /// <returns>One entry per handler, in file order of its first binding.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// A handler shared by many controls for ONE event (every OnClick of a row of buttons, a Sender
 /// dispatcher) is the common deliberate pattern and is not reported.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
-/// <para>Calls: Default, DRagLint.V156.DFMR.Support.IsEventBinding, LowerCase, Max, Trim</para>
+/// <para>Calls: Default, DRagLint.V156.DFMR.Support.IsEventBinding, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0 (+7 more)</para>
 /// <para>Returns: Found.ToArray</para>
 /// <seealso cref="DRagLint.V156.DFMR.Support.IsEventBinding"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindGodHandlers(const AModel: TDfmModel; AThreshold: Integer): TArray<TGodHandler>;
@@ -82,11 +87,13 @@ function FindGodHandlers(const AModel: TDfmModel; AThreshold: Integer): TArray<T
 /// paint box or frame; a list, combo or check box is a control like any other.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
-/// <para>Calls: Default, DRagLint.V156.DFMR.Support.Covers, DRagLint.V156.DFMR.Support.FixedRect, DRagLint.V156.DFMR.Support.IsStackingParent</para>
+/// <para>Calls: Default, DRagLint.V156.DFMR.Support.Covers, DRagLint.V156.DFMR.Support.FixedRect, DRagLint.V156.DFMR.Support.IsStackingParent, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: Found.ToArray</para>
 /// <seealso cref="DRagLint.V156.DFMR.Support.Covers"/>
 /// <seealso cref="DRagLint.V156.DFMR.Support.FixedRect"/>
 /// <seealso cref="DRagLint.V156.DFMR.Support.IsStackingParent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindOverlaps(const AModel: TDfmModel): TArray<TOverlap>;

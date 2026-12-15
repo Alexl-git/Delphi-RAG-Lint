@@ -97,13 +97,14 @@ type
 /// raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ParseLookupSettings, DRagLint.FieldRepo.LookupTier.Warn</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ParseLookupSettings, DRagLint.FieldRepo.LookupTier.Warn, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: DefaultLookupSettings; ParseLookupSettings(Text)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.DefaultLookupSettings"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.ParseLookupSettings"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.Warn"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadLookupSettings(pSettings: TProjectSettings): TLookupSettings;
@@ -115,13 +116,14 @@ function ReadLookupSettings(pSettings: TProjectSettings): TLookupSettings;
 /// The seam ReadLookupSettings and the tests share. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.LookupTier.ReadLookupSettings (DRagLint.FieldRepo.LookupTier.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupTier.Child, DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ReadLookupObject, DRagLint.FieldRepo.LookupTier.Warn, TJSONObject</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupTier.Child, DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ReadLookupObject, DRagLint.FieldRepo.LookupTier.Warn, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.TStringHelper.Trim/0, TJSONObject</para>
 /// <para>Returns: DefaultLookupSettings</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.Child"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.DefaultLookupSettings"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.ReadLookupObject"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.Warn"/>
+/// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseLookupSettings(const pJson: string): TLookupSettings;  // dl:ok unused-public-symbol@acf2 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162

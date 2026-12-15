@@ -86,13 +86,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

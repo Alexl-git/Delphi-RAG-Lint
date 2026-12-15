@@ -42,11 +42,13 @@ const
 /// variable. All 75 are real data-module reaches into frmLoader2019_Main.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
-/// <para>Calls: Default, DfmBindingNote, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, Trim, UpperCase, VarVisibleFrom</para>
+/// <para>Calls: Default, DfmBindingNote, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, Trim, UpperCase, VarVisibleFrom</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars"/>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules"/>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectDataModuleFormGlobal(const AStore: ISymbolStore; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;

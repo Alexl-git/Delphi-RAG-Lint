@@ -67,7 +67,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoBackup.RunBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderBackupText(const pBackup: TFrAlterBackup): TArray<string>;
@@ -78,8 +80,12 @@ function RenderBackupText(const pBackup: TFrAlterBackup): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RunBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas)</para>
+/// <para>Calls: System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupToJson(const pBackup: TFrAlterBackup): TJSONObject;
@@ -90,7 +96,7 @@ function BackupToJson(const pBackup: TFrAlterBackup): TJSONObject;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.PrintReport (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet, DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.AlterReport.IdText, DRagLint.FieldRepo.AlterReport.NotApplied, DRagLint.FieldRepo.AlterReport.OutcomeLines, DRagLint.FieldRepo.AlterReport.PrecheckLines, DRagLint.FieldRepo.AlterReport.Prefixed, DRagLint.FieldRepo.AlterReport.RenderBackupText, DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet, DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.AlterReport.IdText, DRagLint.FieldRepo.AlterReport.NotApplied, DRagLint.FieldRepo.AlterReport.OutcomeLines, DRagLint.FieldRepo.AlterReport.PrecheckLines, DRagLint.FieldRepo.AlterReport.Prefixed, DRagLint.FieldRepo.AlterReport.RenderBackupText, DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
 /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
 /// <seealso cref="DRagLint.FieldRepo.AlterReport.IdText"/>
@@ -109,7 +115,7 @@ function RenderAlterText(const pReport: TFrAlterReport): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.PrintReport (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.AlterReport.BackupToJson, DRagLint.FieldRepo.AlterReport.JsonChange, DRagLint.FieldRepo.AlterReport.JsonInts, DRagLint.FieldRepo.AlterReport.JsonOutcome, DRagLint.FieldRepo.AlterReport.JsonStrings, DRagLint.FieldRepo.AlterReport.NotApplied, DRagLint.FieldRepo.ChangeSet.FrDirectionName</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.AlterReport.BackupToJson, DRagLint.FieldRepo.AlterReport.JsonChange, DRagLint.FieldRepo.AlterReport.JsonInts, DRagLint.FieldRepo.AlterReport.JsonOutcome, DRagLint.FieldRepo.AlterReport.JsonStrings, DRagLint.FieldRepo.AlterReport.NotApplied, DRagLint.FieldRepo.ChangeSet.FrDirectionName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
 /// <seealso cref="DRagLint.FieldRepo.AlterReport.BackupToJson"/>

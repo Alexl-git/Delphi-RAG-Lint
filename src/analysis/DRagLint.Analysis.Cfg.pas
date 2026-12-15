@@ -99,8 +99,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Cfg.TCfg.NewBlock (DRagLint.Analysis.Cfg.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Step (DRagLint.V154.FLOW.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: Index, Items, Succ, Pred</para>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.AddItem"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.AddSucc"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.Destroy"/>
@@ -126,8 +128,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Cfg.TBuilderState.EmitStmt (DRagLint.Analysis.Cfg.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add</para>
     /// <para>Reads: Items</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.AddSucc"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.Create"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.Destroy"/>
@@ -139,8 +143,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Cfg.TBuilderState.DivertVia (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Cfg.TBuilderState.EmitStmt (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Cfg.TCfgBuilder.Build (DRagLint.Analysis.Cfg.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.IndexOf</para>
     /// <para>Reads: Succ</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.IndexOf"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.AddItem"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.Create"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.Destroy"/>
@@ -176,12 +183,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Cfg.TCfgBuilder.Build (DRagLint.Analysis.Cfg.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: Blocks, ForVars</para>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.BlockCount"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.Destroy"/>
-    /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.NewBlock"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -203,15 +212,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Cfg.TBuilderState.DivertVia (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Cfg.TBuilderState.EmitStmt (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Cfg.TCfgBuilder.Build (DRagLint.Analysis.Cfg.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBlock.Create</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBlock.Create, System.Generics.Collections.TList.Add</para>
     /// <para>Reads: Blocks</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBlock.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.BlockCount"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.Create"/>
-    /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NewBlock: TCfgBlock;
@@ -233,12 +242,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Cfg.TCfgBuilder.Build (DRagLint.Analysis.Cfg.pas), DRagLint.Refactor.ExtractMethod.ResolveExtractSelection (DRagLint.Refactor.ExtractMethod.pas), DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas), DRagLint.V154.FLOW.Support.TFlowRun.CutRaising (DRagLint.V154.FLOW.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: Blocks</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Clear"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.BlockCount"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.Create"/>
-    /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.Destroy"/>
-    /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.NewBlock"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ComputePreds;
@@ -288,7 +299,7 @@ type
     /// historic one, bit for bit -- the index-time callers must stay on that.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.AnalyzeMustWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.Run (DRagLint.Index.DataFlowFacts.pas), DRagLint.Query.HappensBefore.Intra.SolveShared (DRagLint.Query.HappensBefore.Intra.pas) (+7 more)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.RoutineHasGotoOrAsm, DRagLint.Analysis.Cfg.TBuilderState.Create, DRagLint.Analysis.Cfg.TBuilderState.EmitStmt, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfg.Create, DRagLint.Analysis.Cfg.TCfg.NewBlock, DRagLint.Analysis.Cfg.TCfgBlock.AddSucc, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.RoutineHasGotoOrAsm, DRagLint.Analysis.Cfg.TBuilderState.Create, DRagLint.Analysis.Cfg.TBuilderState.EmitStmt, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfg.Create, DRagLint.Analysis.Cfg.TCfg.NewBlock, DRagLint.Analysis.Cfg.TCfgBlock.AddSucc, System.Generics.Collections.TList.GetItem, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.RoutineHasGotoOrAsm"/>
@@ -308,9 +319,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ControlFlow.FindRoutineNode (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Diagnostics.FlowChecks.NamedProcsOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.ProcsForFile (DRagLint.Doc.SymbolFacts.pas), DRagLint.Query.HappensBefore.Intra.FindDefProc (DRagLint.Query.HappensBefore.Intra.pas) (+4 more)</para>
-/// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs.Walk</para>
+/// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs.Walk, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs.Walk"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CfgFindProcs(const ARoot: TTSNode): TArray<TTSNode>;

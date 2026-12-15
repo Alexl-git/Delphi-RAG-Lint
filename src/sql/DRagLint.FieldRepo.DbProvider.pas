@@ -165,10 +165,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.CheckRequest (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.FinalNames (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.KeyTooLong.SegmentBytes (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanAdds (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanNullability (DRagLint.FieldRepo.Alter.pas) (+4 more)</para>
-    /// <para>Calls: Default, SameText</para>
+    /// <para>Calls: Default, System.SysUtils.SameText/2</para>
     /// <para>Returns: False; True</para>
     /// <para>Reads: Columns</para>
     /// <para>Mutates: pColumn (out)</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.TFrTableFacts.FindDomain"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.TFrTableFacts.IsPrimaryKey"/>
     /// <!-- drag-lint:auto END -->
@@ -181,10 +182,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.Verify (DRagLint.FieldRepo.AlterApply.pas)</para>
-    /// <para>Calls: Default, SameText</para>
+    /// <para>Calls: Default, System.SysUtils.SameText/2</para>
     /// <para>Returns: False; True</para>
     /// <para>Reads: Domains</para>
     /// <para>Mutates: pDomain (out)</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.TFrTableFacts.FindColumn"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.TFrTableFacts.IsPrimaryKey"/>
     /// <!-- drag-lint:auto END -->
@@ -196,9 +198,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.PlanNullability (DRagLint.FieldRepo.Alter.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Returns: False; True</para>
     /// <para>Reads: Keys</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.TFrTableFacts.FindColumn"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.TFrTableFacts.FindDomain"/>
     /// <!-- drag-lint:auto END -->

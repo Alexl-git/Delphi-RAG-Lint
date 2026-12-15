@@ -175,6 +175,7 @@ type
     /// <param name="AMaxCallers"><!-- drag-lint:auto type -->Integer = 5</param>
     /// <param name="AComplexityMin"><!-- drag-lint:auto type -->Integer = 10</param>
     /// <returns>The classified action plus file/line and the computed edits.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// Does not write files; TTextEditApplier.Apply performs any I/O.
     /// AIncludeSeeAlso / AIncludeSince / ABaseDir / AExtraStores /
@@ -183,7 +184,7 @@ type
     /// ASym.QualifiedName.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), DRagLint.Doc.Document.TDocumenter.BuildFor/10 (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas)</para>
-    /// <para>Calls: CharInSet, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.CommentLinesContain, DRagLint.Doc.Document.CommentLinesEqual, DRagLint.Doc.Document.CommentLinesIndentEqual, DRagLint.Doc.Document.CommentRunStartAbove, DRagLint.Doc.Document.DlMarkerRunStart, DRagLint.Doc.Document.ExtractSourceSpan (+33 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.CommentLinesContain, DRagLint.Doc.Document.CommentLinesEqual, DRagLint.Doc.Document.CommentLinesIndentEqual, DRagLint.Doc.Document.CommentRunStartAbove, DRagLint.Doc.Document.DlMarkerRunStart, DRagLint.Doc.Document.ExtractSourceSpan, DRagLint.Doc.Document.FindDocRegionAbove (+37 more)</para>
     /// <para>Returns: Default(TDocumentResult)</para>
     /// <para>Complexity: 35 (cyclomatic, outer body), 590 lines (full implementation)</para>
     /// <para>Touches: file system</para>
@@ -264,8 +265,9 @@ type
 /// Diagnostic only; thread-safe (reads the two counters under the memo lock).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: Format('%d file read(s) for %d decl(s)', [GExistingDocReads, GExistingDocCalls])</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExistingDocFileReads: string;
@@ -275,7 +277,8 @@ function ExistingDocFileReads: string;
 /// 1.66 INPROC: a store of another index at the same address read the old store's symbol lines; DRagLint.CLI.Run calls this after every command. Thread-safe (GExistingDocLock).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
-/// <para>Calls: FreeAndNil</para>
+/// <para>Calls: System.SysUtils.FreeAndNil</para>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResetExistingDocMemo;
@@ -288,7 +291,8 @@ procedure ResetExistingDocMemo;
 /// exit instead of in the Run's stderr. Not thread-safe against a Run in flight (one Run at a time).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas), DRagLint.Doc.Document.finalization (DRagLint.Doc.Document.pas)</para>
-/// <para>Calls: Format, Writeln</para>
+/// <para>Calls: System.SysUtils.Format/2, Writeln</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportSkippedCallers;

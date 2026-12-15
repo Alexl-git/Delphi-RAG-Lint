@@ -65,8 +65,9 @@ type
 /// Pure; O(n^2) over the rows of one lookup, which are few.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoOutline (DRagLint.CLI.pas), DRagLint.Core.ForwardStub.FoldForwardStubs (DRagLint.Core.ForwardStub.pas), DRagLint.Lint.ClassMetrics.TClassMetrics.Run.BuildInventory (DRagLint.Lint.ClassMetrics.pas)</para>
-/// <para>Calls: AHasChildren, SameText</para>
+/// <para>Calls: AHasChildren, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 26 lines (full implementation)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PairForwardStubs(const ARows: TArray<TSymbol>; const AHasChildren: THasChildrenFn): TArray<Integer>;

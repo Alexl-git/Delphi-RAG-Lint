@@ -82,11 +82,12 @@ type
 /// Reads the whole repository once. Deterministic over the content. Not thread-safe over one connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstMark.LayoutText, DRagLint.FieldRepo.ConstMark.TableSection, DRagLint.FieldRepo.Schema.RepoRowCount, DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstMark.LayoutText, DRagLint.FieldRepo.ConstMark.TableSection, DRagLint.FieldRepo.Schema.RepoRowCount, DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings, System.Classes.TStringList.Create/0, System.SysUtils.Exception.Create/1</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.LayoutText"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.TableSection"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoRowCount"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConstTableMarks(pConn: TFDConnection; const pTables: TArray<TRepoTable>): TArray<TConstTableMark>;
@@ -111,8 +112,9 @@ function ConstMarkHash(const pMarks: TArray<TConstTableMark>): string;
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstGen.ConstHeaderComment (DRagLint.FieldRepo.ConstGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstMark.ConstMarkHash, IntToStr</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstMark.ConstMarkHash, System.SysUtils.IntToStr/1</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHash"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConstMarkHeader(const pMarks: TArray<TConstTableMark>; const pFormHash: string): string;
@@ -124,7 +126,9 @@ function ConstMarkHeader(const pMarks: TArray<TConstTableMark>; const pFormHash:
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstMark.CheckForm (DRagLint.FieldRepo.ConstMark.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: THashSHA2.GetHashString(pText.Replace(#13, ''))</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormTextHash(const pText: string): string;
@@ -136,9 +140,13 @@ function FormTextHash(const pText: string): string;
 /// Pure; thread-safe. Reads up to the mark constant only, never the data below it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstMark.CheckConstUnit (DRagLint.FieldRepo.ConstMark.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.TryParseTable, Trim</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.TryParseTable, System.Classes.TStringReader.Create, System.Classes.TStringReader.Peek, System.Classes.TStringReader.ReadLine, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.TrimRight/1</para>
 /// <para>Returns: Default(TConstUnitMark)</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.TryParseTable"/>
+/// <seealso cref="System.Classes.TStringReader.Create"/>
+/// <seealso cref="System.Classes.TStringReader.Peek"/>
+/// <seealso cref="System.Classes.TStringReader.ReadLine"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseConstMark(const pSource: string): TConstUnitMark;  // dl:ok unused-public-symbol@fb9f -- REVIEWED 2026-11-23 FR-PRELOAD: the inverse of ConstMarkHeader, asserted directly by tests/fieldrepo/ConstGenTests.dpr
@@ -152,7 +160,7 @@ function ParseConstMark(const pSource: string): TConstUnitMark;  // dl:ok unused
 /// Never writes. Not thread-safe over one connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoConstGen.CheckUnitFile (DRagLint.CLI.RepoConstGen.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.AddReason, DRagLint.FieldRepo.ConstMark.CheckForm, DRagLint.FieldRepo.ConstMark.CheckTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ParseConstMark, ExtractFileName</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.AddReason, DRagLint.FieldRepo.ConstMark.CheckForm, DRagLint.FieldRepo.ConstMark.CheckTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ParseConstMark, System.SysUtils.ExtractFileName, System.SysUtils.TEncoding.GetANSI</para>
 /// <para>Returns: Default(TConstCheck)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.AddReason"/>

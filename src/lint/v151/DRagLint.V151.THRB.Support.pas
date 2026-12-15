@@ -67,14 +67,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.Create (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.Flatten (DRagLint.V151.THRB.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRB.Support.TThrbFile.Flatten, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Calls: DRagLint.V151.THRB.Support.TThrbFile.Flatten, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
     /// <para>Reads: FNodes</para>
     /// <para>Recursive</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Flatten(const ANode: TTSNode);
@@ -83,12 +83,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRB.Support.TThrbFile.Canon, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.THRB.Support.TThrbFile.Canon, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddFieldNames(const ADeclField: TTSNode; const AFields: TList<string>);
@@ -96,14 +96,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.Create (DRagLint.V151.THRB.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.THRB.Support.ThrbLeaf, DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames, DRagLint.V151.THRB.Support.TThrbFile.Canon, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Default, DRagLint.V151.THRB.Support.ThrbLeaf, DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames, DRagLint.V151.THRB.Support.TThrbFile.Canon, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Create/0, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 29 lines (full implementation)</para>
     /// <para>Reads: FParentOf, FFieldsOf</para>
     /// <seealso cref="DRagLint.V151.THRB.Support.ThrbLeaf"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectClass(const ADeclType: TTSNode);
@@ -111,14 +111,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.Create (DRagLint.V151.THRB.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRB.Support.TThrbFile.Canon, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: DRagLint.V151.THRB.Support.TThrbFile.Canon, System.Generics.Collections.TDictionary.AddOrSetValue, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 26 lines (full implementation)</para>
     /// <para>Reads: FGlobals</para>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectGlobals(const ADeclVars: TTSNode);
@@ -128,13 +128,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.IsFormClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.IsThreadClass (DRagLint.V151.THRB.Support.pas)</para>
-    /// <para>Calls: EndsText, StartsText</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.EndsText, System.StrUtils.StartsText</para>
     /// <para>Reads: FParentOf</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.StrUtils.EndsText"/>
+    /// <seealso cref="System.StrUtils.StartsText"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SpelledAncestorEndsWith(const AClass: string; const ASuffixes: array of string): Boolean;
@@ -144,17 +144,18 @@ type
     /// <param name="AStore">Project index or nil.</param>
     /// <param name="AFileId">APath's id in AStore, or 0.</param>
     /// <param name="ALibStore">Library index or nil.</param>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Create (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals (DRagLint.V169.RcH2.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.THRB.Support.TThrbFile.CollectClass, DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals, DRagLint.V151.THRB.Support.TThrbFile.Flatten, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.THRB.Support.TThrbFile.CollectClass, DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals, DRagLint.V151.THRB.Support.TThrbFile.Flatten, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TObjectDictionary.Create/2, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
     /// <para>constructor</para>
     /// <para>Reads: FOk, FRawSrc, FSrc, FRoot, FNodes   Writes: FPath, FStore, FLibStore, FFileId, FNodes, FParentOf, FFieldsOf, FGlobals (+5 more)</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Flatten"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const APath: string; const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore);
@@ -177,17 +178,18 @@ type
     /// <summary>The source text of a node, '' for a null node.</summary>
     /// <param name="ANode">Any node of this file.</param>
     /// <returns>The node's text as written.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.Canon (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkWrites (DRagLint.V151.THRB.pas) (+2 more)</para>
-    /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Returns: ''; TEncoding.UTF8.GetString(FSrc, S, E - S)</para>
     /// <para>Reads: FSrc</para>
+    /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Text(const ANode: TTSNode): string;
@@ -198,13 +200,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.Support.AddIdentChildren (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.CallName (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals (DRagLint.V151.THRB.Support.pas) (+14 more)</para>
-    /// <para>Calls: Delete, DRagLint.V151.THRB.Support.TThrbFile.Text, LowerCase, StartsText</para>
+    /// <para>Calls: Delete, DRagLint.V151.THRB.Support.TThrbFile.Text, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: SB.ToString</para>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Text"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Create"/>
+    /// <seealso cref="System.StrUtils.StartsText"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Canon(const ANode: TTSNode): string;
@@ -214,14 +216,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas)</para>
-    /// <para>Calls: ContainsText</para>
+    /// <para>Calls: System.StrUtils.ContainsText, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: ContainsText(TEncoding.UTF8.GetString(FRawSrc), ASub)</para>
     /// <para>Reads: FRawSrc</para>
+    /// <seealso cref="System.StrUtils.ContainsText"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SourceContains(const ASub: string): Boolean;
@@ -232,14 +234,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas)</para>
-    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith</para>
+    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: if SpelledAncestorEndsWith(AClass, ['thread']) then D &lt;&gt; tdNo</para>
     /// <para>Reads: FStore, FReader, FLibStore, FFileId, FSrc, FParentOf   Writes: FReader</para>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Create"/>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsThreadClass(const AClass: string): Boolean;
@@ -251,14 +253,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas)</para>
-    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith</para>
+    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: if SpelledAncestorEndsWith(AClass, ['form', 'frame']) then (DForm &lt;&gt; tdNo) or (DFrame &lt;&gt; tdNo)</para>
     /// <para>Reads: FStore, FReader, FLibStore, FFileId, FSrc, FParentOf   Writes: FReader</para>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Create"/>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsFormClass(const AClass: string): Boolean;
@@ -269,13 +271,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Scan.Visit (DRagLint.V169.RcH2.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FGlobals.ContainsKey(AName)</para>
     /// <para>Reads: FGlobals</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsGlobal(const AName: string): Boolean;
@@ -286,13 +289,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Scan.Visit (DRagLint.V169.RcH2.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.IndexOf</para>
     /// <para>Returns: FFieldsOf.TryGetValue(AClass, Fields) and (Fields.IndexOf(AName) &gt;= 0)</para>
     /// <para>Reads: FFieldsOf</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.IndexOf"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsFieldOf(const AClass, AName: string): Boolean;
@@ -303,13 +307,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkWrites (DRagLint.V151.THRB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FPath, FFindings</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Emit(const ANode: TTSNode; const ARule, AMsg: string);
@@ -318,13 +322,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRB.TV151THRBRules.CheckFile (DRagLint.V151.THRB.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: if FFindings.Count = 0 then nil</para>
     /// <para>Reads: FFindings</para>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Canon"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectClass"/>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals"/>
-    /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Findings: TArray<TLintFinding>;
@@ -353,8 +358,10 @@ function ThrbSameNode(const A, B: TTSNode): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRB.Support.ThrbTakesLock (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.RoutineBodyByName (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.TornDownInRoutine (DRagLint.V151.THRB.pas) (+2 more)</para>
-/// <para>Calls: Copy, LastDelimiter</para>
+/// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: Copy(AName, LastDelimiter('.', AName) + 1, MaxInt)</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ThrbLeaf(const AName: string): string;
@@ -365,8 +372,10 @@ function ThrbLeaf(const AName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRB.TThrbRun.TornDownInRoutine (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas)</para>
-/// <para>Calls: Copy, LastDelimiter</para>
+/// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: if K &gt; 0 then Copy(AName, 1, K - 1)</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ThrbReceiver(const AName: string): string;

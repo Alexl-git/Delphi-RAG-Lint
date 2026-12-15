@@ -51,13 +51,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.DFMA.TV151DFMARules.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.DFMA.TV151DFMARules.CheckFile"/>
-    /// <seealso cref="DRagLint.V151.DFMA.TV151DFMARules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -72,7 +72,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMA.CheckAccessBeforeCreate, DRagLint.V151.DFMA.CheckAutocreateAndManual, DRagLint.V151.DFMA.CheckForeignFormAccess, DRagLint.V151.DFMA.Support.FindDprFor, DRagLint.V151.DFMA.Support.LoadPas, SameText</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMA.CheckAccessBeforeCreate, DRagLint.V151.DFMA.CheckAutocreateAndManual, DRagLint.V151.DFMA.CheckForeignFormAccess, DRagLint.V151.DFMA.Support.FindDprFor, DRagLint.V151.DFMA.Support.LoadPas, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 17 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

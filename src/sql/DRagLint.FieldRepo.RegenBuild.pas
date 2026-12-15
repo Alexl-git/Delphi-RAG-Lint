@@ -287,10 +287,11 @@ type
 /// statement.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenBuild.SplitIsql, DRagLint.FieldRepo.RegenBuild.SplitTerminated</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.SplitIsql, DRagLint.FieldRepo.RegenBuild.SplitTerminated, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: SplitIsql(pText); SplitTerminated(pText)</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.SplitIsql"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.SplitTerminated"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitPlanSql(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@d623 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
@@ -302,8 +303,12 @@ function SplitPlanSql(const pText: string): TArray<string>;  // dl:ok unused-pub
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.JsonText, TJSONArray, TJSONNumber, TJSONObject</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.JsonText, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONNumber.GetAsInt64, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, TJSONArray, TJSONNumber, TJSONObject</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.JsonText"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONNumber.GetAsInt64"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;  // dl:ok unused-public-symbol@5695 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
@@ -327,7 +332,7 @@ function LoadedColumns(const pLoad: TRgLoad): TArray<TRgLoadColumn>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: CompareStr, Default, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads, DRagLint.FieldRepo.RegenBuild.ReadAscii, DRagLint.FieldRepo.RegenBuild.ReadPlanJson, DRagLint.FieldRepo.RegenBuild.SplitPlanSql, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, ExpandFileName, ExtractFileName</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads, DRagLint.FieldRepo.RegenBuild.ReadAscii, DRagLint.FieldRepo.RegenBuild.ReadPlanJson, DRagLint.FieldRepo.RegenBuild.SplitPlanSql, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: Default(TRgPlanDir)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseBuildLoads"/>
@@ -374,11 +379,14 @@ function ConnDatabase(const pConnection: string): string;
 /// only); a relative path; the source file itself. Whether the file exists is checked by the caller.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnDatabase, DRagLint.FieldRepo.RegenBuild.ConnValue, ExpandFileName, Format, Pos, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnDatabase, DRagLint.FieldRepo.RegenBuild.ConnValue, Pos, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: '--target has no Database=&lt;new file&gt;'; Format('--target names %s: regen-build creates a LOCAL file only (1.65); build it here, copy it later', [VKey]); '--target names a server or share (' + VFile + '): regen-build creates a LOCAL file only (1.65)'; '--target needs a full local path with a drive letter: ' + VFile; '--target is the source database: regen-build never writes the source'; ''</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnDatabase"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnValue"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TargetRefusal(const pTarget, pSourceDatabase: string): string;
@@ -391,8 +399,9 @@ function TargetRefusal(const pTarget, pSourceDatabase: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Journal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: FormatDateTime</para>
+/// <para>Calls: System.SysUtils.FormatDateTime/2</para>
 /// <para>Returns: FormatDateTime(JOURNAL_STAMP, pWhen) + ' ' + pWord + (if pDetail = '' then '' else ' ' + pDetail)</para>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function JournalLine(pWhen: TDateTime; const pWord, pDetail: string): string;
@@ -405,8 +414,10 @@ function JournalLine(pWhen: TDateTime; const pWord, pDetail: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: ExpandFileName</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: False; VClean.Contains(PLAN_KEY + pHash)</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
@@ -420,12 +431,15 @@ function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndField, DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow, Variant, VarIsNull, VarToStr</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndField, DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Exception.Create/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, Variant, VarIsNull, VarToStr</para>
 /// <para>Returns: VRows.ToArray</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <para>Mutates: pHeader (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndField"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseSeedCsv(const pText: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
@@ -437,9 +451,12 @@ function ParseSeedCsv(const pText: string; out pHeader: TArray<string>): TArray<
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.WriteDropped (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenBuild.CsvText, StringReplace, VarIsEmpty, VarIsNull</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.CsvText, System.SysUtils.StringReplace, System.Variants.VarIsEmpty, System.Variants.VarIsNull</para>
 /// <para>Returns: ''; QUOTE + StringReplace(CsvText(pValue), QUOTE, QUOTE + QUOTE, [rfReplaceAll]) + QUOTE</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.CsvText"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.Variants.VarIsEmpty"/>
+/// <seealso cref="System.Variants.VarIsNull"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CsvField(const pValue: Variant): string;
@@ -455,7 +472,7 @@ function CsvField(const pValue: Variant): string;
 /// The sink is not closed when the source raises; the caller's error path rolls back.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch, Max</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch, System.Math.Max/2</para>
 /// <para>Returns: pSink.CloseTable</para>
 /// <para>Mutates: pSourceRows (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable"/>

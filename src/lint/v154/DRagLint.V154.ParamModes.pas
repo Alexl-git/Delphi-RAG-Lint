@@ -95,10 +95,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.ParamModes.ApplyMutates (DRagLint.V154.ParamModes.pas)</para>
-    /// <para>Calls: DRagLint.V154.ParamModes.BareName, SameText</para>
+    /// <para>Calls: DRagLint.V154.ParamModes.BareName, System.SysUtils.SameText/2</para>
     /// <para>Returns: -1</para>
     /// <para>Reads: Params</para>
     /// <seealso cref="DRagLint.V154.ParamModes.BareName"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V154.ParamModes.TV154ParamList.ModeAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -116,7 +117,7 @@ type
 /// Pure; safe from any thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.ParamModes.V154RoutineParams (DRagLint.V154.ParamModes.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Hover.Renderer.ParseSignatureParams, DRagLint.V154.ParamModes.ApplyMutates, DRagLint.V154.ParamModes.BareName, DRagLint.V154.ParamModes.ModeOfModifier, DRagLint.V154.ParamModes.Refuse, DRagLint.V154.ParamModes.TSignatureText.Scan, IsValidIdent, Pos, Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.Hover.Renderer.ParseSignatureParams, DRagLint.V154.ParamModes.ApplyMutates, DRagLint.V154.ParamModes.BareName, DRagLint.V154.ParamModes.ModeOfModifier, DRagLint.V154.ParamModes.Refuse, DRagLint.V154.ParamModes.TSignatureText.Scan, Pos, System.SysUtils.IsValidIdent, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: Default(TV154ParamList); Refuse(Conflict)</para>
 /// <seealso cref="DRagLint.Hover.Renderer.ParseSignatureParams"/>
 /// <seealso cref="DRagLint.V154.ParamModes.ApplyMutates"/>

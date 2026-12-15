@@ -42,16 +42,17 @@ type
     FCatches : TDictionary<string, Boolean>;
     /// <param name="ARoutineId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto type -->TArray&lt;Int64&gt;</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Reachable (DRagLint.V156.TAINTEXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Model.CallEdgesOnly</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Model.CallEdgesOnly, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FCallees, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol"/>
     /// <seealso cref="DRagLint.Core.Model.CallEdgesOnly"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalleesOf(ARoutineId: Int64): TArray<Int64>;
@@ -62,13 +63,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.Create (DRagLint.V156.TAINTEXC.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FLibStore, FCallees, FCatches</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore);
@@ -91,14 +93,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches (DRagLint.V156.TAINTEXC.Support.pas)</para>
-    /// <para>Calls: Copy, LastDelimiter</para>
+    /// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
     /// <para>Returns: if P &gt; 0 then Copy(AName, P + 1)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.LastDelimiter"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LeafOf(const AName: string): string; static;
@@ -108,17 +111,18 @@ type
     /// <param name="ARaiseFileId">files.id of the raise site (scope of the ancestry lookup).</param>
     /// <returns>True for the same leaf name (case-insensitive), a handler of the root class, or
     /// ARaised descending from AHandled in the project or the library index.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf, IntToStr, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: FStore.IsDescendantOf(R, H, ARaiseFileId); FLibStore.IsDescendantOf(R, H, 0)</para>
     /// <para>Reads: FCatches, FStore, FLibStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Catches(const AHandled, ARaised: string; ARaiseFileId: Int64): Boolean;
@@ -127,15 +131,16 @@ type
     /// <param name="AFrom">symbols.id of the handler's routine.</param>
     /// <returns>AFrom first, then the callees breadth-first; at most TAINTEXC_MAX_NODES ids and
     /// TAINTEXC_MAX_DEPTH hops. Unresolved and run-time dispatched calls are not followed.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas)</para>
-    /// <para>Calls: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf</para>
+    /// <para>Calls: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Reachable(AFrom: Int64): TArray<Int64>;
@@ -148,16 +153,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas)</para>
-    /// <para>Calls: Default, EndsText, SameText</para>
+    /// <para>Calls: Default, System.StrUtils.EndsText, System.SysUtils.SameText/2</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 18 lines (full implementation)</para>
     /// <para>Mutates: AArg (out)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.StrUtils.EndsText"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CtorArgRow(const ARaise: TDataFlowRow; const ARows: TArray<TDataFlowRow>;

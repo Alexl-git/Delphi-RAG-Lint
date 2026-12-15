@@ -67,11 +67,14 @@ type
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstGen.ValueLiteral (DRagLint.FieldRepo.ConstGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstGen.CharCost, DRagLint.FieldRepo.ConstGen.IsPrintAscii, IntToStr</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.CharCost, DRagLint.FieldRepo.ConstGen.IsPrintAscii, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Clear, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: ''''''; VSb.ToString</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 54 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.CharCost"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPrintAscii"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PasStringLiteral(const pText: string; const pContIndent: string = ''): string;  // dl:ok unused-public-symbol@c059 -- REVIEWED 2026-11-23 FR-PRELOAD: the escaping rule, asserted directly by tests/fieldrepo/ConstGenTests.dpr
@@ -84,6 +87,7 @@ function PasStringLiteral(const pText: string; const pContIndent: string = ''): 
 /// <para>Called from: DRagLint.CLI.RepoConstGen.UsageError (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.ConstGen.IsIdentChar</para>
 /// <para>Returns: pName &lt;&gt; ''; False</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.IsIdentChar"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -98,11 +102,12 @@ function IsPasIdent(const pName: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.CountConstRows (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstGen.DefaultConstTables, DRagLint.FieldRepo.ConstGen.IsRefused, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTablesFor, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.DefaultConstTables, DRagLint.FieldRepo.ConstGen.IsRefused, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTablesFor, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.DefaultConstTables"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.IsRefused"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectConstTables(pConn: TFDConnection; const pOptions: TConstGenOptions): TArray<TRepoTable>;
@@ -114,11 +119,13 @@ function SelectConstTables(pConn: TFDConnection; const pOptions: TConstGenOption
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.LoadTable (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.EmitConsts (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.ScanTable (DRagLint.FieldRepo.ConstGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstGen.OrderBy, DRagLint.FieldRepo.Schema.QuoteRepoIdent, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.OrderBy, DRagLint.FieldRepo.Schema.QuoteRepoIdent, System.Classes.TStrings.SetTextStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: TFDQuery.Create(nil)</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.OrderBy"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NewConstQuery(pConn: TFDConnection; const pTable: TRepoTable): TFDQuery;
@@ -131,6 +138,8 @@ function NewConstQuery(pConn: TFDConnection; const pTable: TRepoTable): TFDQuery
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.LoadTable (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.EmitConsts (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.ScanTable (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <para>Calls: System.SysUtils.Exception.Create/1</para>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConstColumnFields(pQuery: TFDQuery; const pTable: TRepoTable): TArray<TField>;
@@ -143,10 +152,13 @@ function ConstColumnFields(pQuery: TFDQuery; const pTable: TRepoTable): TArray<T
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstGen.IsPrintAscii, DRagLint.FieldRepo.ConstMark.ConstMarkHeader</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.IsPrintAscii, DRagLint.FieldRepo.ConstMark.ConstMarkHeader, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VSb.ToString</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPrintAscii"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHeader"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConstHeaderComment(const pSourceName: string; const pMarks: TArray<TConstTableMark>; const pFormHash: string): string;
@@ -181,7 +193,7 @@ function CountConstRows(pConn: TFDConnection; const pOptions: TConstGenOptions):
 /// Not thread-safe over one connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoConstGen.WriteSources (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstGen.ConstHeaderComment, DRagLint.FieldRepo.ConstGen.EmitConsts, DRagLint.FieldRepo.ConstGen.EmitRecordType, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.ConstGen.ScanTable, DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ConstTableMarks</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.ConstHeaderComment, DRagLint.FieldRepo.ConstGen.EmitConsts, DRagLint.FieldRepo.ConstGen.EmitRecordType, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.ConstGen.ScanTable, DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ConstTableMarks, System.SysUtils.Exception.Create/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VSb.ToString</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.ConstHeaderComment"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.EmitConsts"/>

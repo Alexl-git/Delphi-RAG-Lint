@@ -234,7 +234,7 @@ function ChangeKindText(pKind: TRgChangeKind): string;
 /// A FOREIGN KEY whose referenced table or key is not in the target is left out (reported).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: CompareStr, DRagLint.FieldRepo.RegenPlan.BuildLoads, DRagLint.FieldRepo.RegenPlan.CommentStatementsOf, DRagLint.FieldRepo.RegenPlan.ComputedOf, DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind, DRagLint.FieldRepo.RegenPlan.DomainStatementsOf, DRagLint.FieldRepo.RegenPlan.IndexStatementsOf, DRagLint.FieldRepo.RegenPlan.LoadJson, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf (+13 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenPlan.BuildLoads, DRagLint.FieldRepo.RegenPlan.CommentStatementsOf, DRagLint.FieldRepo.RegenPlan.ComputedOf, DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind, DRagLint.FieldRepo.RegenPlan.DomainStatementsOf, DRagLint.FieldRepo.RegenPlan.IndexStatementsOf, DRagLint.FieldRepo.RegenPlan.LoadJson, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, DRagLint.FieldRepo.RegenPlan.PlanJson (+15 more)</para>
 /// <para>Returns: VPlanner.Run</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.BuildLoads"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.CommentStatementsOf"/>
@@ -254,10 +254,13 @@ function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
 /// the same text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.ReadSource (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.PlanJson (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenPlan.FactMap, DRagLint.FieldRepo.RegenPlan.SortedKeys</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenPlan.FactMap, DRagLint.FieldRepo.RegenPlan.SortedKeys, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VBuilder.ToString</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.FactMap"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.SortedKeys"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SchemaFactsText(const pModel: TFbSchemaModel): string;
@@ -265,11 +268,17 @@ function SchemaFactsText(const pModel: TFbSchemaModel): string;
 /// <summary>The plan hash: SHA-256 over name, LF, text, LF of every file except plan.json, in name order.</summary>
 /// <param name="pFiles">The files.</param>
 /// <returns>Lower-case hex.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.CheckPlanDir (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: CompareStr, Copy, LowerCase</para>
+/// <para>Calls: Copy, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
 /// <para>Returns: LowerCase(VHash.HashAsString)</para>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.SysUtils.CompareStr"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
@@ -295,7 +304,11 @@ function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgP
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteRegenPlan(const pPlan: TRgPlan; const pDir: string);
@@ -304,15 +317,19 @@ procedure WriteRegenPlan(const pPlan: TRgPlan; const pDir: string);
 /// <param name="pDir">The plan directory.</param>
 /// <param name="pHash">The recorded hash ('' when plan.json is missing or has none).</param>
 /// <returns>True when plan.json and every file it hashes exist and the recomputed hash equals the recorded one.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, Pos, PosEx</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, Pos, System.StrUtils.PosEx, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1</para>
 /// <para>Returns: False; (pHash &lt;&gt; '') and (PlanHashOf(VFiles) = pHash)</para>
 /// <para>Mutates: pHash (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.MakeFile"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.PlanHashOf"/>
+/// <seealso cref="System.StrUtils.PosEx"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckPlanDir(const pDir: string; out pHash: string): Boolean;

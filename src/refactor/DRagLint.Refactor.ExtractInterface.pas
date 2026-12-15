@@ -80,7 +80,7 @@ type
 /// --members or --reparent-interfaced is exit 2: one step per run.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExtractInterface (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.GateMessageReport, DRagLint.Refactor.ExtractInterface.PrintJson, DRagLint.Refactor.ExtractInterface.PrintText, DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Run, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format, ReportVerbError, Writeln</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.GateMessageReport, DRagLint.Refactor.ExtractInterface.PrintJson, DRagLint.Refactor.ExtractInterface.PrintText, DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Run, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, ReportVerbError, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: Fail(CVerb + ' --retype-consumer is a step of its own: extract (and reparent) first, re-index, then retype'); CExitOk; CExitRefused; if Gate.RollbackFailed then CExitError</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 48 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.GateMessageReport"/>

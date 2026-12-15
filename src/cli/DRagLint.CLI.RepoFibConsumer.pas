@@ -16,8 +16,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoFibConsumerSub(const pSub: string): Boolean;
@@ -34,7 +35,7 @@ function IsRepoFibConsumerSub(const pSub: string): Boolean;
 /// The repository is opened read only. Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: ChangeFileExt, Default, DRagLint.CLI.RepoFibConsumer.CommandLineValue, DRagLint.CLI.RepoFibConsumer.Generate, DRagLint.CLI.RepoFibConsumer.UsageError, DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode, ExpandFileName, ExtractFileName, Trim, Writeln</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoFibConsumer.CommandLineValue, DRagLint.CLI.RepoFibConsumer.Generate, DRagLint.CLI.RepoFibConsumer.UsageError, DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.Trim, Writeln</para>
 /// <para>Returns: EXIT_FAIL; EXIT_USAGE; Generate(pRepoPath, ExpandFileName(pOutFile), VOpt)</para>
 /// <para>Catches: EFibConsumerError (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -42,6 +43,7 @@ function IsRepoFibConsumerSub(const pSub: string): Boolean;
 /// <seealso cref="DRagLint.CLI.RepoFibConsumer.Generate"/>
 /// <seealso cref="DRagLint.CLI.RepoFibConsumer.UsageError"/>
 /// <seealso cref="DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoFibConsumerVerb(const pRepoPath, pOutFile: string): Integer;

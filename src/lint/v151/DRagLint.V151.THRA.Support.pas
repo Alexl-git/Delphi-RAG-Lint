@@ -143,14 +143,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.TThrScan.Parse (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.ParseRoutine (DRagLint.V151.THRA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRA.Support.IsRoutineKw, DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener, DRagLint.V151.THRA.Support.TThrScan.L</para>
+    /// <para>Calls: DRagLint.V151.THRA.Support.IsRoutineKw, DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener, DRagLint.V151.THRA.Support.TThrScan.L, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Complexity: 51 (cyclomatic, outer body), 112 lines (full implementation)</para>
     /// <para>Reads: FToks, FClasses</para>
     /// <seealso cref="DRagLint.V151.THRA.Support.IsRoutineKw"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.L"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParseClassDecl(AOpener: Integer): Integer;
@@ -159,7 +159,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.TThrScan.Parse (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.ParseRoutine (DRagLint.V151.THRA.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.TThrScan.IsRoutineStart, DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.MatchEnd, DRagLint.V151.THRA.Support.TThrScan.ParseClassDecl, DRagLint.V151.THRA.Support.TThrScan.ParseRoutine</para>
+    /// <para>Calls: Default, DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.TThrScan.IsRoutineStart, DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.MatchEnd, DRagLint.V151.THRA.Support.TThrScan.ParseClassDecl, DRagLint.V151.THRA.Support.TThrScan.ParseRoutine, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last</para>
     /// <para>Complexity: 35 (cyclomatic, outer body), 90 lines (full implementation)</para>
     /// <para>Reads: FToks, FRoutines</para>
     /// <para>Recursive</para>
@@ -174,14 +174,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.TThrScan.Create (DRagLint.V151.THRA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRA.Support.TThrScan.IsRoutineStart, DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener, DRagLint.V151.THRA.Support.TThrScan.ParseClassDecl, DRagLint.V151.THRA.Support.TThrScan.ParseRoutine</para>
+    /// <para>Calls: DRagLint.V151.THRA.Support.TThrScan.IsRoutineStart, DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener, DRagLint.V151.THRA.Support.TThrScan.ParseClassDecl, DRagLint.V151.THRA.Support.TThrScan.ParseRoutine, System.Generics.Collections.TDictionary.TryAdd</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 23 lines (full implementation)</para>
     /// <para>Reads: FToks, FTypeDefs, FImplIdx   Writes: FImplIdx</para>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.IsRoutineStart"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.IsTypeOpener"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.ParseClassDecl"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.ParseRoutine"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryAdd"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Parse;
@@ -227,14 +227,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRA.Support.Tokenize, DRagLint.V151.THRA.Support.TThrScan.Parse</para>
+    /// <para>Calls: DRagLint.V151.THRA.Support.Tokenize, DRagLint.V151.THRA.Support.TThrScan.Parse, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FRoutines, FClasses, FTypeDefs, FThreadMemo, FStore, FFileId, FToks</para>
     /// <seealso cref="DRagLint.V151.THRA.Support.Tokenize"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Parse"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const ASource: string; const AStore: ISymbolStore; AFileId: Int64);
@@ -324,13 +324,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated (DRagLint.V151.THRA.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FClasses.TryGetValue(ANameLow, AClass)</para>
     /// <para>Reads: FClasses</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EvalRecord"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TryGetClass(const ANameLow: string; out AClass: TThrClass): Boolean;
@@ -357,13 +358,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated (DRagLint.V151.THRA.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: Best</para>
     /// <para>Reads: FRoutines</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EvalRecord"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function EnclosingRoutine(AIdx: Integer): Integer;
@@ -373,15 +376,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor (DRagLint.V151.THRA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass.Walk</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass.Walk, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: Walk(ANameLow, 0, Unresolved); FStore.IsDescendantOf(C.Name, 'TThread', FFileId); False; True</para>
     /// <para>Reads: FThreadMemo, FClasses, FStore, FFileId</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.IsThreadClass.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsThreadClass(const ANameLow: string): Boolean;
@@ -393,7 +396,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.EvalRecord.ChunkManaged (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef (DRagLint.V151.THRA.Support.pas), DRagLint.V151.THRA.Support.TThrScan.TypeManaged (DRagLint.V151.THRA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.TThrScan.EvalRecord, DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.TypeManaged</para>
+    /// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.TThrScan.EvalRecord, DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.TypeManaged, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Returns: False</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 33 lines (full implementation)</para>
     /// <para>Reads: FToks, FTypeDefs</para>
@@ -402,7 +405,7 @@ type
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EvalRecord"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EvalTypeDef"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.L"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeManaged(AFrom, ATo, ADepth: Integer): Boolean;
@@ -482,14 +485,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.THRA.Support.UnitIsInPackage (DRagLint.V151.THRA.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: Res.ToArray</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 42 lines (full implementation)</para>
     /// <para>Reads: FToks</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EvalRecord"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UsesNames: TArray<string>;
@@ -503,7 +507,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.MatchParen, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, Format</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.MatchParen, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <para>Complexity: 37 (cyclomatic, outer body), 57 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.InArr"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>
@@ -521,11 +525,12 @@ procedure ThrCheckAnonymousNotStarted(const AScan: TThrScan; const APath: string
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor.FindSync, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass, DRagLint.V151.THRA.Support.TThrScan.Routines, Format</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor.FindSync, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass, DRagLint.V151.THRA.Support.TThrScan.Routines, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor.FindSync"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.IsThreadClass"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Routines"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ThrCheckSynchronizeInDestructor(const AScan: TThrScan; const APath: string; const AOut: TList<TLintFinding>);
@@ -537,7 +542,7 @@ procedure ThrCheckSynchronizeInDestructor(const AScan: TThrScan; const APath: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: ConstCond, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.TThrScan.TryGetClass, StmtEnd, ThrFinding</para>
+/// <para>Calls: ConstCond, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.TThrScan.TryGetClass, StmtEnd (+8 more)</para>
 /// <para>Complexity: 28 (cyclomatic, outer body), 172 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
@@ -555,12 +560,13 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, Format</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <para>Complexity: 22 (cyclomatic, outer body), 41 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.L"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Routines"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Tok"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; const AOut: TList<TLintFinding>);
@@ -572,7 +578,7 @@ procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.RunEnd, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.TThrScan.TypeManaged, Format</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.InArr, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.RunEnd, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.TThrScan.TypeManaged, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 47 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.InArr"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>
@@ -590,7 +596,7 @@ procedure ThrCheckThreadvarManaged(const AScan: TThrScan; const APath: string; c
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.UnitIsInPackage, Format</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.UnitIsInPackage, System.Generics.Collections.TList.Add, System.SysUtils.Format/2</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 23 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
@@ -607,9 +613,11 @@ procedure ThrCheckQueueNilInPackage(const AScan: TThrScan; const APath: string; 
 /// <param name="AHostRuleId">The host rule id the findings are emitted under.</param>
 /// <param name="AOut">Findings are appended.</param>
 /// <remarks>
+/// <!-- drag-lint:auto -->Expansion of freeonterminate-then-wait: FreeAndNil / DisposeOf
+/// -----------
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate.LocalOfFotClass, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, Format</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate.LocalOfFotClass, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <para>Complexity: 41 (cyclomatic, outer body), 85 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate.LocalOfFotClass"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>

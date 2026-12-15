@@ -301,7 +301,7 @@ const
 /// Deterministic except Ms.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.Types.HbStartClock, DRagLint.Query.HappensBefore.Verb.AddLimit, DRagLint.Query.HappensBefore.Verb.AddReason, DRagLint.Query.HappensBefore.Verb.Decide, DRagLint.Query.HappensBefore.Verb.DecideInForce, DRagLint.Query.HappensBefore.Verb.TEngine.Create, DRagLint.Query.HappensBefore.Verb.TEngine.Resolve, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, IsZero</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.Types.HbStartClock, DRagLint.Query.HappensBefore.Verb.AddLimit, DRagLint.Query.HappensBefore.Verb.AddReason, DRagLint.Query.HappensBefore.Verb.Decide, DRagLint.Query.HappensBefore.Verb.DecideInForce, DRagLint.Query.HappensBefore.Verb.TEngine.Create, DRagLint.Query.HappensBefore.Verb.TEngine.Resolve, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.Math.IsZero/2</para>
 /// <para>Returns: Default(THbvAnswer)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 32 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
@@ -320,9 +320,13 @@ function HappensBefore(const pDbPath, pA, pB: string; const pOptions: THbOptions
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Verb.EventJson</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Verb.EventJson, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Root.ToJSON</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Verb.EventJson"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.Add"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONBool.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbvAnswerJson(const pAnswer: THbvAnswer): string;
@@ -333,10 +337,11 @@ function HbvAnswerJson(const pAnswer: THbvAnswer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Verb.SiteText, DRagLint.Query.HappensBefore.Verb.WriteEventNotes, Format, Writeln</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Verb.SiteText, DRagLint.Query.HappensBefore.Verb.WriteEventNotes, System.SysUtils.Format/2, Writeln</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 19 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Verb.SiteText"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Verb.WriteEventNotes"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteHbvAnswer(const pAnswer: THbvAnswer);

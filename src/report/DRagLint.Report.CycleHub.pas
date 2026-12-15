@@ -138,10 +138,13 @@ function AnalyseCycleHubs(const pStore: ISymbolStore; const pGroup: TArray<strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CycleHubSurface.HubSurfaceGroupLines (DRagLint.Report.CycleHubSurface.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHub.SideText, DRagLint.Report.CycleHub.SurfaceText, Format</para>
+/// <para>Calls: DRagLint.Report.CycleHub.SideText, DRagLint.Report.CycleHub.SurfaceText, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Returns: L.ToArray</para>
 /// <seealso cref="DRagLint.Report.CycleHub.SideText"/>
 /// <seealso cref="DRagLint.Report.CycleHub.SurfaceText"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CycleHubLines(const pReport: TCycleHubReport): TArray<string>;
@@ -152,8 +155,12 @@ function CycleHubLines(const pReport: TCycleHubReport): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHub.HubToJson</para>
+/// <para>Calls: DRagLint.Report.CycleHub.HubToJson, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2</para>
 /// <seealso cref="DRagLint.Report.CycleHub.HubToJson"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddCycleHubJson(const pReport: TCycleHubReport; const pGroup: TJSONObject);

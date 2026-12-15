@@ -298,8 +298,10 @@ type
 /// three can never disagree about what a number is.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.ResolveProgressInterval (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.ResolveTreeDepth (DRagLint.CLI.Convert.pas), DRagLint.Convert.Rules.ParseConversionRules (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2</para>
 /// <para>Returns: S &lt;&gt; ''</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsDecimalDigits(const S: string): Boolean;
@@ -337,7 +339,7 @@ function IsDecimalDigits(const S: string): Boolean;
 /// recorded in ParseErrors. Pure; deterministic; no I/O.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.ResolveTreeDepth (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.DoConvertApply (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: CharInSet, Copy, Default, DRagLint.Convert.Rules.IsDecimalDigits, DRagLint.Convert.Rules.ParseConversionRules.AddError, DRagLint.Convert.Rules.ParseConversionRules.AddRule, DRagLint.Convert.Rules.ParseConversionRules.Directive, DRagLint.Convert.Rules.ParseConversionRules.ParseCheckRefDirective, DRagLint.Convert.Rules.ParseConversionRules.ParseMappingDirective, DRagLint.Convert.Rules.ParseConversionRules.ParseWarnDirective (+16 more)</para>
+/// <para>Calls: CharInSet, Copy, Default, DRagLint.Convert.Rules.IsDecimalDigits, DRagLint.Convert.Rules.ParseConversionRules.AddError, DRagLint.Convert.Rules.ParseConversionRules.AddRule, DRagLint.Convert.Rules.ParseConversionRules.Directive, DRagLint.Convert.Rules.ParseConversionRules.ParseCheckRefDirective, DRagLint.Convert.Rules.ParseConversionRules.ParseMappingDirective, DRagLint.Convert.Rules.ParseConversionRules.ParseWarnDirective (+20 more)</para>
 /// <para>Complexity: 39 (cyclomatic, outer body), 576 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.Rules.IsDecimalDigits"/>
 /// <seealso cref="DRagLint.Convert.Rules.ParseConversionRules.AddError"/>
@@ -463,10 +465,14 @@ function ValidateConversionRulesPerBlock(const ARules: TConversionRuleSet;
 /// never touched, so block numbering is unchanged. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.PlanAccessSites (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.CollectPasUses (DRagLint.Convert.Apply.pas), DRagLint.Convert.DfmReemit.ReemitComponent (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: DRagLint.Convert.Rules.WithoutUnreachableRules.TargetDead, SameText, UpperCase</para>
+/// <para>Calls: DRagLint.Convert.Rules.WithoutUnreachableRules.TargetDead, SameText, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: ARules</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 63 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.Rules.WithoutUnreachableRules.TargetDead"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WithoutUnreachableRules(const ARules: TConversionRuleSet;
@@ -484,7 +490,8 @@ function WithoutUnreachableRules(const ARules: TConversionRuleSet;
 /// type; the re-emit reads each from the source block.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.ReportBookChecks (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.Rules.ValidateBlocks (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: Copy, IsValidIdent, Pos</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.IsValidIdent</para>
+/// <seealso cref="System.SysUtils.IsValidIdent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WarnPlaceholders(const AText: string): TArray<string>;
@@ -494,9 +501,14 @@ function WarnPlaceholders(const AText: string): TArray<string>;
 /// <param name="AUnreachable">Validation's records (several per message
 /// when a #mapping line is unreachable in several blocks).</param>
 /// <returns>The first record of each distinct Message. Pure.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.DoConvertApply.MergeUnreachable (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApplyJson.EmitApplyJson (DRagLint.CLI.ConvertApplyJson.pas)</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DistinctUnreachable(const AUnreachable: TArray<TUnreachablePath>): TArray<TUnreachablePath>;
@@ -520,11 +532,12 @@ function DistinctUnreachable(const AUnreachable: TArray<TUnreachablePath>): TArr
 /// line is not executed by convert-apply ...' after the chain warnings.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.GlyphExpr.IsGlyphCountPropName, DRagLint.Convert.Rules.BookChainWarnings, DRagLint.Convert.Rules.ConvertBlocks, DRagLint.Convert.Rules.IsGlyphImageLink, Format</para>
+/// <para>Calls: Default, DRagLint.Convert.GlyphExpr.IsGlyphCountPropName, DRagLint.Convert.Rules.BookChainWarnings, DRagLint.Convert.Rules.ConvertBlocks, DRagLint.Convert.Rules.IsGlyphImageLink, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Convert.GlyphExpr.IsGlyphCountPropName"/>
 /// <seealso cref="DRagLint.Convert.Rules.BookChainWarnings"/>
 /// <seealso cref="DRagLint.Convert.Rules.ConvertBlocks"/>
 /// <seealso cref="DRagLint.Convert.Rules.IsGlyphImageLink"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConversionRuleWarnings(const ARules: TConversionRuleSet): TArray<TRuleError>;
@@ -545,9 +558,11 @@ function ConversionRuleWarnings(const ARules: TConversionRuleSet): TArray<TRuleE
 /// warning never changes an exit code. Pure; deterministic; no I/O.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.MergeBookChain (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.Rules.ConversionRuleWarnings (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.Rules.BookChainWarnings.Tail, Format, SameText</para>
+/// <para>Calls: Default, DRagLint.Convert.Rules.BookChainWarnings.Tail, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 49 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.Rules.BookChainWarnings.Tail"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BookChainWarnings(const ARules: TConversionRuleSet): TArray<TRuleError>;
@@ -565,7 +580,8 @@ function BookChainWarnings(const ARules: TConversionRuleSet): TArray<TRuleError>
 /// function when it realises the links. Pure; deterministic; no I/O.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.ValidateConvertBook (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: Default, Format</para>
+/// <para>Calls: Default, System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnrealisedGlyphLinks(const ARules: TConversionRuleSet): TArray<TRuleError>;
@@ -577,10 +593,11 @@ function UnrealisedGlyphLinks(const ARules: TConversionRuleSet): TArray<TRuleErr
 /// Reads the class graph through AClass's cache; no write.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.ReadGlyphCount (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.Rules.MissingGlyphCountReaders (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: DRagLint.Convert.GlyphExpr.GlyphCountReaders, DRagLint.Convert.PropCache.TClassRef.DescendsFrom, SameText</para>
+/// <para>Calls: DRagLint.Convert.GlyphExpr.GlyphCountReaders, DRagLint.Convert.PropCache.TClassRef.DescendsFrom, System.SysUtils.SameText/2</para>
 /// <para>Returns: -1</para>
 /// <seealso cref="DRagLint.Convert.GlyphExpr.GlyphCountReaders"/>
 /// <seealso cref="DRagLint.Convert.PropCache.TClassRef.DescendsFrom"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GlyphReaderIndexFor(const AClass: TClassRef): Integer;
@@ -596,10 +613,11 @@ function GlyphReaderIndexFor(const AClass: TClassRef): Integer;
 /// A G[count] link is not listed: its image link already is.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.ValidateConvertBook (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.PropCache.TClassRef.RootType, DRagLint.Convert.Rules.GlyphReaderIndexFor, DRagLint.Convert.Rules.IsGlyphImageLink, Format</para>
+/// <para>Calls: Default, DRagLint.Convert.PropCache.TClassRef.RootType, DRagLint.Convert.Rules.GlyphReaderIndexFor, DRagLint.Convert.Rules.IsGlyphImageLink, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Convert.PropCache.TClassRef.RootType"/>
 /// <seealso cref="DRagLint.Convert.Rules.GlyphReaderIndexFor"/>
 /// <seealso cref="DRagLint.Convert.Rules.IsGlyphImageLink"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MissingGlyphCountReaders(const ARules: TConversionRuleSet;

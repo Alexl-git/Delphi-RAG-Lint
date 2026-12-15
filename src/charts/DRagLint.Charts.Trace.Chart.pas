@@ -186,7 +186,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.Create (DRagLint.Charts.Trace.Chart.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.Chart.TChartManifest.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -224,9 +227,12 @@ type
 /// A breakable space is ONE space between two non-spaces, so rejoining the pieces with one space returns the text exactly (a condition holding two spaces keeps them). Port of Get-ChartBreaks.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Chart.ChartCellHtml (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Chart.ChartBreakable</para>
+/// <para>Calls: DRagLint.Charts.Trace.Chart.ChartBreakable, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: Cuts.ToArray</para>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.ChartBreakable"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ChartBreaks(const pText: string; pWidth: Integer): TArray<Integer>;
@@ -239,10 +245,13 @@ function ChartBreaks(const pText: string; pWidth: Integer): TArray<Integer>;
 /// Port of ConvertTo-ChartCellHtml.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.Charts.Text.XmlText, DRagLint.Charts.Trace.Chart.ChartBreaks, IntToStr</para>
+/// <para>Calls: DRagLint.Charts.Text.XmlText, DRagLint.Charts.Trace.Chart.ChartBreaks, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Clear, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.ChartBreaks"/>
+/// <seealso cref="System.Generics.Collections.TList.AddRange"/>
+/// <seealso cref="System.Generics.Collections.TList.Contains"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ChartCellHtml(const pSegs: TArray<TChartSeg>; pWidth: Integer = CHART_WIDTH): string;
@@ -254,9 +263,13 @@ function ChartCellHtml(const pSegs: TArray<TChartSeg>; pWidth: Integer = CHART_W
 /// Port of Format-ChartNumbers.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.Fold (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.FoldSummary (DRagLint.Charts.Trace.Chart.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Trace.Chart.Two</para>
+/// <para>Calls: Copy, DRagLint.Charts.Trace.Chart.Two, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: string.Join(', ', Parts.ToArray)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.Two"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormatChartNumbers(const pNums: TArray<Integer>): string;

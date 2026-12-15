@@ -113,7 +113,7 @@ type
 /// GenerateNewServerObject / GenerateNewClientObject for _SERVER / _CLIENT. Reads files only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: AdoptRegionsText, DRagLint.FieldRepo.OrmAdopt.CheckedTables, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, Format, IfThen, ReadSourceFileText</para>
+/// <para>Calls: AdoptRegionsText, DRagLint.FieldRepo.OrmAdopt.CheckedTables, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (+9 more)</para>
 /// <para>Returns: VList.ToArray</para>
 /// <para>Catches: EOrmRegionError (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -144,7 +144,7 @@ function PlanAdoptRegions(pRepo: TFDConnection; const pCodeDir, pServerDir, pCli
 /// written').
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.OrmAdopt.AddAdoptJson, DRagLint.FieldRepo.OrmGen.OrmChangeDiff, DRagLint.FieldRepo.OrmGen.OrmSplitLines, DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson, DRagLint.FieldRepo.OrmRun.AddOrmRunJson, DRagLint.FieldRepo.OrmRun.AddOrmRunLine, DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun, Format</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmAdopt.AddAdoptJson, DRagLint.FieldRepo.OrmGen.OrmChangeDiff, DRagLint.FieldRepo.OrmGen.OrmSplitLines, DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson, DRagLint.FieldRepo.OrmRun.AddOrmRunJson, DRagLint.FieldRepo.OrmRun.AddOrmRunLine, DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun, System.Classes.TStrings.Add, System.Classes.TStrings.GetCount (+9 more)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmAdopt.AddAdoptJson"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmChangeDiff"/>

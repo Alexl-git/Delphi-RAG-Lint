@@ -262,12 +262,14 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; ov
 /// already produced -- no second preprocess.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
+/// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, Report)</para>
 /// <para>Overload 3 of 3</para>
 /// <para>Mutates: ASites (out)</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Preprocess.PreprocessWithSites"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
@@ -292,11 +294,13 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
 /// a measurement aid.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) (+1 more)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.PPActiveCodeFingerprint, DRagLint.Preprocess.PreprocessWithSites</para>
+/// <para>Calls: Default, DRagLint.Preprocess.PPActiveCodeFingerprint, DRagLint.Preprocess.PreprocessWithSites, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, AReport)</para>
 /// <para>Mutates: AReport (out)</para>
 /// <seealso cref="DRagLint.Preprocess.PPActiveCodeFingerprint"/>
 /// <seealso cref="DRagLint.Preprocess.PreprocessWithSites"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PreprocessReport(const AUtf8: TBytes; const AOptions: TPPOptions;
@@ -367,8 +371,11 @@ function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
 /// TPPReport.ActiveFp with it, so a caller never recomputes it by hand.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas)</para>
-/// <para>Calls: Copy, LowerCase</para>
+/// <para>Calls: Copy, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Copy(LowerCase(H.HashAsString), 1, PP_ACTIVE_FP_LEN)</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string; // dl:ok unused-public-symbol@7c99 -- REVIEWED 2026-12-04 COND-EXT: public on purpose, the 1.67 project-copy stage (COND-SEL, another unit) fingerprints the library side with it

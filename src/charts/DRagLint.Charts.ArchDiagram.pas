@@ -150,12 +150,14 @@ type
 /// <param name="pDbPath">The index; opened read-only. Must exist: the caller checks.</param>
 /// <returns>The model.</returns>
 /// <exception cref="EArchDiagram">The index holds no unit symbols.</exception>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Layer = longest forward path down to a zone that uses nothing, over the strongly connected
 /// components of the forward arrows. Inside a row: two barycentre sweeps, ties by name.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Graph.DoArchDiagram (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.ArchDiagram.CommonRootOf, DRagLint.Charts.ArchDiagram.CountOf, DRagLint.Charts.ArchDiagram.DegreeOf, DRagLint.Charts.ArchDiagram.MetaValue, DRagLint.Charts.ArchDiagram.SegmentsFrom, DRagLint.Charts.ArchDiagram.SortedUnits, DRagLint.Charts.ArchDiagram.SortedZoneNames, DRagLint.Charts.ArchDiagram.TLayering.Create, DRagLint.Charts.ArchDiagram.TLayering.IsImplied (+9 more)</para>
+/// <para>Calls: Default, DRagLint.Charts.ArchDiagram.CommonRootOf, DRagLint.Charts.ArchDiagram.CountOf, DRagLint.Charts.ArchDiagram.DegreeOf, DRagLint.Charts.ArchDiagram.MetaValue, DRagLint.Charts.ArchDiagram.SegmentsFrom, DRagLint.Charts.ArchDiagram.SortedUnits, DRagLint.Charts.ArchDiagram.SortedZoneNames, DRagLint.Charts.ArchDiagram.TLayering.Create, DRagLint.Charts.ArchDiagram.TLayering.IsImplied (+25 more)</para>
 /// <para>Returns: Default(TArchModel)</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 141 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.CommonRootOf"/>
@@ -174,10 +176,13 @@ function BuildArchModel(const pDbPath: string): TArchModel;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.ArchDiagram.ArchDiagramHtml (DRagLint.Charts.ArchDiagram.pas), DRagLint.CLI.Graph.DoArchDiagram (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: DRagLint.Charts.ArchDiagram.EdgeJson, DRagLint.Charts.ArchDiagram.ZoneJson</para>
+/// <para>Calls: DRagLint.Charts.ArchDiagram.EdgeJson, DRagLint.Charts.ArchDiagram.ZoneJson, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Doc.ToJSON</para>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.EdgeJson"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.ZoneJson"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ArchModelJson(const pModel: TArchModel): string;
@@ -189,7 +194,7 @@ function ArchModelJson(const pModel: TArchModel): string;
 /// Without script the drawing and its tooltips still show; only the click panel needs it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Graph.DoArchDiagram (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: DRagLint.Charts.ArchDiagram.ArchModelJson, DRagLint.Charts.ArchDiagram.CountKind, DRagLint.Charts.ArchDiagram.DiagramSvg, DRagLint.Charts.ArchDiagram.Esc, DRagLint.Charts.ArchDiagram.KeySample, Format</para>
+/// <para>Calls: DRagLint.Charts.ArchDiagram.ArchModelJson, DRagLint.Charts.ArchDiagram.CountKind, DRagLint.Charts.ArchDiagram.DiagramSvg, DRagLint.Charts.ArchDiagram.Esc, DRagLint.Charts.ArchDiagram.KeySample, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Replace/2</para>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.ArchModelJson"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.CountKind"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.DiagramSvg"/>

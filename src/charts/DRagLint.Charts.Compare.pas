@@ -188,7 +188,7 @@ type
 /// two calls that update the same unit.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Compare.DoCompare (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Compare.ApplySideEffects, DRagLint.Charts.Compare.DiffSides, DRagLint.Charts.Compare.LoadNewSide, DRagLint.Charts.Compare.LoadOldSide, DRagLint.Charts.Compare.ValidateRequest</para>
+/// <para>Calls: Default, DRagLint.Charts.Compare.ApplySideEffects, DRagLint.Charts.Compare.DiffSides, DRagLint.Charts.Compare.LoadNewSide, DRagLint.Charts.Compare.LoadOldSide, DRagLint.Charts.Compare.ValidateRequest, System.SysUtils.Now</para>
 /// <para>Returns: R</para>
 /// <seealso cref="DRagLint.Charts.Compare.ApplySideEffects"/>
 /// <seealso cref="DRagLint.Charts.Compare.DiffSides"/>

@@ -204,7 +204,7 @@ type
 /// Read only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Form (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddModule (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Create (DRagLint.FieldRepo.Handlers.pas) (+5 more)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.DfmRead.AddPair, DRagLint.FieldRepo.DfmRead.IsView, DRagLint.FieldRepo.DfmRead.LoadRows, DRagLint.FieldRepo.DfmRead.ReadDataset, DRagLint.FieldRepo.DfmRead.ReadView, DRagLint.FieldRepo.DfmRead.TDfmRows.Prop, SameText</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmRead.AddPair, DRagLint.FieldRepo.DfmRead.IsView, DRagLint.FieldRepo.DfmRead.LoadRows, DRagLint.FieldRepo.DfmRead.ReadDataset, DRagLint.FieldRepo.DfmRead.ReadView, DRagLint.FieldRepo.DfmRead.TDfmRows.Prop, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TDfmrForm)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.AddPair"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.IsView"/>
@@ -222,9 +222,13 @@ function LoadDfmForm(const pFile: string): TDfmrForm;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ListRoots (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupLocal.RootNameOrEmpty (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmRead.DfmTextBytes</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmRead.DfmTextBytes, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.TStringHelper.Trim/0</para>
 /// <para>Returns: ''; VParts[1]</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.DfmTextBytes"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+/// <seealso cref="System.SysUtils.TStringHelper.IndexOf"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DfmRootName(const pFile: string): string;
@@ -237,8 +241,9 @@ function DfmRootName(const pFile: string): string;
 /// 1.56 GCR-2: the one list; the index (DRagLint.Index.RepoCopy) asks here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmRead.ReadDataset (DRagLint.FieldRepo.DfmRead.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
-/// <para>Calls: MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(pClass, DATASET_CLASSES)</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsDatasetClass(const pClass: string): Boolean;
@@ -251,9 +256,10 @@ function IsDatasetClass(const pClass: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmRead.IsFieldObject (DRagLint.FieldRepo.DfmRead.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmRead.FindFieldClass, EndsText</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmRead.FindFieldClass, System.StrUtils.EndsText</para>
 /// <para>Returns: EndsText(FIELD_SUFFIX, pClass) and (pOwnerIsDataset or FindFieldClass(pClass, VInfo))</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.FindFieldClass"/>
+/// <seealso cref="System.StrUtils.EndsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsPersistentFieldClass(const pClass: string; pOwnerIsDataset: Boolean): Boolean;
@@ -268,8 +274,9 @@ function IsPersistentFieldClass(const pClass: string; pOwnerIsDataset: Boolean):
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmRead.KindOf (DRagLint.FieldRepo.DfmRead.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: VKind; frkData; frkAggregate; frkLookup; frkCalc</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DfmFieldKind(const pFieldClass, pFieldKind, pLookup, pCalculated: string): TFrFieldKind;

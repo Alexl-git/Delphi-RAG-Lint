@@ -17,8 +17,10 @@ const
 /// The ONE definition; DRagLint.Project.ContextFile.DragLintLocalDataDir forwards here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.ManifestFile (DRagLint.CLI.RepoBackup.pas), DRagLint.Core.ContextDefaults.ContextDefaultsFile (DRagLint.Core.ContextDefaults.pas), DRagLint.Project.ContextFile.DragLintLocalDataDir (DRagLint.Project.ContextFile.pas)</para>
-/// <para>Calls: ExcludeTrailingPathDelimiter, GetEnvironmentVariable</para>
+/// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: ExcludeTrailingPathDelimiter(Base) + PathDelim + 'drag-lint'</para>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DragLintLocalDataDir: string;  // dl:ok duplicate-global-decl@87c8 -- v167 LOOPZERO-DL: DRagLint.Core.ContextFile re-exports this routine for its older callers; one implementation, two entry points by design
@@ -29,9 +31,10 @@ function DragLintLocalDataDir: string;  // dl:ok duplicate-global-decl@87c8 -- v
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.PublishLibraryDefaults (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Project.ContextFile.ContextDefaultsFile (DRagLint.Project.ContextFile.pas)</para>
-/// <para>Calls: DRagLint.Core.ContextDefaults.DragLintLocalDataDir, GetEnvironmentVariable</para>
+/// <para>Calls: DRagLint.Core.ContextDefaults.DragLintLocalDataDir, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: GetEnvironmentVariable(CORE_CONTEXT_DEFAULTS_ENV); Dir + PathDelim + DEFAULTS_FILE_NAME</para>
 /// <seealso cref="DRagLint.Core.ContextDefaults.DragLintLocalDataDir"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ContextDefaultsFile: string;  // dl:ok duplicate-global-decl@b555 -- v167 LOOPZERO-DL: DRagLint.Core.ContextFile re-exports this routine for its older callers; one implementation, two entry points by design
@@ -51,12 +54,14 @@ function ContextDefaultsFile: string;  // dl:ok duplicate-global-decl@b555 -- v1
 /// Not thread-safe across processes beyond the atomic rename; last writer wins.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DbResolver.PublishLibraryDefaults (DragLint.Plugin.DbResolver.pas)</para>
-/// <para>Calls: DRagLint.Core.ContextDefaults.ChildObject, DRagLint.Core.ContextDefaults.LoadOrNewRoot, DRagLint.Core.JsonFile.WriteJsonFileAtomic, ExtractFileDir, SameText</para>
+/// <para>Calls: DRagLint.Core.ContextDefaults.ChildObject, DRagLint.Core.ContextDefaults.LoadOrNewRoot, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.RemovePair, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.ContextDefaults.ChildObject"/>
 /// <seealso cref="DRagLint.Core.ContextDefaults.LoadOrNewRoot"/>
 /// <seealso cref="DRagLint.Core.JsonFile.WriteJsonFileAtomic"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.RemovePair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MergeLibraryDefault(const AFile, APlatform, ALibraryDb: string): Boolean;

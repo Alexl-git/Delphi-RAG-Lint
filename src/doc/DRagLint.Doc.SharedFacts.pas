@@ -145,7 +145,7 @@ type
     /// it; on an unmarked unit it is a stale entry and still drift.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-    /// <para>Calls: DRagLint.Doc.ProjectTags.SplitEntries, DRagLint.Doc.SharedFacts.CollapseWs, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.InboundLabelsInText, DRagLint.Doc.SharedFacts.IsTruncated, DRagLint.Doc.SharedFacts.IsUncertainEntry, DRagLint.Doc.SharedFacts.ParaLabelCount, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.Participates, DRagLint.Doc.SharedFacts.ReconciledDrift, DRagLint.Doc.SharedFacts.StripPara, DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries, DRagLint.Doc.SharedFacts.UnitVouchable, DRagLint.Doc.SharedFacts.WithoutStoredOnlyFacts, LowerCase</para>
+    /// <para>Calls: DRagLint.Doc.ProjectTags.SplitEntries, DRagLint.Doc.SharedFacts.CollapseWs, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.InboundLabelsInText, DRagLint.Doc.SharedFacts.IsTruncated, DRagLint.Doc.SharedFacts.IsUncertainEntry, DRagLint.Doc.SharedFacts.ParaLabelCount, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.Participates, DRagLint.Doc.SharedFacts.ReconciledDrift (+9 more)</para>
     /// <para>Returns: CollapseWs(StoredCmp) &lt;&gt; CollapseWs(FreshCmp); False</para>
     /// <para>Complexity: 27 (cyclomatic, outer body), 184 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Doc.ProjectTags.SplitEntries"/>
@@ -181,7 +181,7 @@ type
     /// wrap, so it is one physical line again whenever it fits.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable, DRagLint.Doc.SharedFacts.FenceBounds, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.InsertFactLines, DRagLint.Doc.SharedFacts.MergeFactLines, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.Participates, DRagLint.Doc.SharedFacts.ReconcileContent, DRagLint.Doc.SharedFacts.ReinsertAt, DRagLint.Doc.SharedFacts.TSharedFacts.StoredBlockBody, Pos</para>
+    /// <para>Calls: Copy, DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable, DRagLint.Doc.SharedFacts.FenceBounds, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.InsertFactLines, DRagLint.Doc.SharedFacts.MergeFactLines, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.Participates, DRagLint.Doc.SharedFacts.ReconcileContent, DRagLint.Doc.SharedFacts.ReinsertAt (+10 more)</para>
     /// <para>Returns: ADocText; Lines.Text</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 96 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable"/>
@@ -222,13 +222,13 @@ type
     /// fact replaces it, which the checker reads as the same claim.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Doc.SharedFacts.FenceBounds, DRagLint.Doc.SharedFacts.InsertFactLines, DRagLint.Doc.SharedFacts.ReinsertAt, DRagLint.Doc.SharedFacts.TSharedFacts.StoredBlockBody, Pos</para>
+    /// <para>Calls: Copy, DRagLint.Doc.SharedFacts.FenceBounds, DRagLint.Doc.SharedFacts.InsertFactLines, DRagLint.Doc.SharedFacts.ReinsertAt, DRagLint.Doc.SharedFacts.TSharedFacts.StoredBlockBody, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Returns: ADocText; Lines.Text</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.FenceBounds"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.InsertFactLines"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.ReinsertAt"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.StoredBlockBody"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function KeepLegacyPure(const ADocText, AStoredRemarks: string): string;
@@ -295,7 +295,7 @@ type
     /// drift. Caught by run_doc_drift_unseen_units (CASE-A) and run_doc_drift_extra_stores (#3).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted (DRagLint.Doc.SharedFacts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.ProjectTags.SplitEntries, DRagLint.Doc.ProjectTags.SplitTagged, DRagLint.Doc.ProjectTags.WithoutTag, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.IsTruncated, DRagLint.Doc.SharedFacts.IsUncertainEntry, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.UnitVouchable</para>
+    /// <para>Calls: DRagLint.Doc.ProjectTags.SplitEntries, DRagLint.Doc.ProjectTags.SplitTagged, DRagLint.Doc.ProjectTags.WithoutTag, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.IsTruncated, DRagLint.Doc.SharedFacts.IsUncertainEntry, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.UnitVouchable, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: False</para>
     /// <seealso cref="DRagLint.Doc.ProjectTags.SplitEntries"/>
     /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTagged"/>
@@ -384,14 +384,14 @@ type
     /// is deliberately only one, and both callers route through it.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
-    /// <para>Calls: CompareText, DRagLint.Doc.ProjectTags.BareEntry</para>
+    /// <para>Calls: DRagLint.Doc.ProjectTags.BareEntry, System.SysUtils.CompareText/2</para>
     /// <para>Returns: CompareText(BareEntry(X), BareEntry(Y)); CompareText(X, Y)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.ProjectTags.BareEntry"/>
+    /// <seealso cref="System.SysUtils.CompareText"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CompareInboundEntries(const X, Y: string): Integer; static;
@@ -461,13 +461,13 @@ type
     /// ReconcileContent instead; this is the outbound half.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.SharedFacts.UnitVouchable, IfThen, LowerCase, StartsStr, Trim</para>
+    /// <para>Calls: DRagLint.Doc.SharedFacts.UnitVouchable, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnitVouchable"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.StrUtils.IfThen"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CallsLostUnseen(const AStore: ISymbolStore; const AStoredBody,
@@ -582,7 +582,8 @@ type
 /// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
-/// <para>Calls: FreeAndNil</para>
+/// <para>Calls: System.SysUtils.FreeAndNil</para>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResetSharedFactsRunState;

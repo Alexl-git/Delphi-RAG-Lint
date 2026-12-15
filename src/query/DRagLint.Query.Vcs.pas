@@ -180,10 +180,15 @@ function VcsKindName(pKind: TVcsKind): string;
 /// Reads the file system only; starts no process.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
-/// <para>Calls: DirectoryExists, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, FileExists, Format, IncludeTrailingPathDelimiter, SameText</para>
+/// <para>Calls: System.SysUtils.DirectoryExists, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.FileExists, System.SysUtils.Format/2, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 34 lines (full implementation)</para>
 /// <para>Mutates: pRefusal (out)</para>
+/// <seealso cref="System.SysUtils.DirectoryExists"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindWorkingCopy(const pStartFolder: string; out pCopy: TVcsWorkingCopy; out pRefusal: string): Boolean;
@@ -200,7 +205,7 @@ function FindWorkingCopy(const pStartFolder: string; out pCopy: TVcsWorkingCopy;
 /// Runs one `git rev-parse` or `hg log`; read-only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.ChangedLinesSince (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadCommitLog (DRagLint.Query.Vcs.pas)</para>
-/// <para>Calls: DRagLint.Query.Vcs.IsPassableRevision, DRagLint.Query.Vcs.PickRevisionId, DRagLint.Query.Vcs.PrepareEnvironment, DRagLint.Query.Vcs.RunTool, DRagLint.Query.Vcs.VcsKindName, Format</para>
+/// <para>Calls: DRagLint.Query.Vcs.IsPassableRevision, DRagLint.Query.Vcs.PickRevisionId, DRagLint.Query.Vcs.PrepareEnvironment, DRagLint.Query.Vcs.RunTool, DRagLint.Query.Vcs.VcsKindName, System.SysUtils.Format/2</para>
 /// <para>Returns: False; PickRevisionId(pCopy, pRevision, Output, ExitCode, pRevisionId, pRefusal)</para>
 /// <para>Mutates: pRevisionId (out), pRefusal (out)</para>
 /// <seealso cref="DRagLint.Query.Vcs.IsPassableRevision"/>
@@ -226,7 +231,7 @@ function ResolveRevision(const pCopy: TVcsWorkingCopy; const pRevision: string; 
 /// and its repository. Sets GIT_OPTIONAL_LOCKS / HGPLAIN in this process's environment.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
-/// <para>Calls: DRagLint.Query.Vcs.ReadDiff, DRagLint.Query.Vcs.ReadUntracked, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, DRagLint.Query.Vcs.TVcsChangedLines.Create, Format</para>
+/// <para>Calls: DRagLint.Query.Vcs.ReadDiff, DRagLint.Query.Vcs.ReadUntracked, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, DRagLint.Query.Vcs.TVcsChangedLines.Create, System.SysUtils.Format/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pChanged (out)</para>
 /// <seealso cref="DRagLint.Query.Vcs.ReadDiff"/>
@@ -282,7 +287,7 @@ type
 /// Runs the tool once (twice for a revision); read-only. Renames are never detected by similarity.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas)</para>
-/// <para>Calls: DRagLint.Query.Vcs.DecodeBytes, DRagLint.Query.Vcs.IsIsoDay, DRagLint.Query.Vcs.ReadLogText, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, Format</para>
+/// <para>Calls: DRagLint.Query.Vcs.DecodeBytes, DRagLint.Query.Vcs.IsIsoDay, DRagLint.Query.Vcs.ReadLogText, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, System.SysUtils.Format/2</para>
 /// <para>Returns: False; ReadLogText(pCopy, DecodeBytes(Output, 0, Length(Output), pCopy.Kind), pCommits, pRefusal)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 26 lines (full implementation)</para>
 /// <para>Mutates: pCommits (out), pRefusal (out)</para>

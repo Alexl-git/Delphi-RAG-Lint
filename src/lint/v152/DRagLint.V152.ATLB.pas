@@ -34,13 +34,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V152.ATLB.TV152ATLBRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V152.ATLB.TV152ATLBRules.CheckFile"/>
     /// <seealso cref="DRagLint.V152.ATLB.TV152ATLBRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V152.ATLB.TV152ATLBRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -50,14 +50,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.ATLB.Support.TDebugDisplayCheck.Check, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.ATLB.Support.TDebugDisplayCheck.Check, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; TDebugDisplayCheck.Check(ACtx.Store, ACtx.LibStore, ACtx.FileId, ACtx.Path, RULE_DEBUG_DISPLAY)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V152.ATLB.Support.TDebugDisplayCheck.Check"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V152.ATLB.TV152ATLBRules.Catalog"/>
-    /// <seealso cref="DRagLint.V152.ATLB.TV152ATLBRules.CheckDfm"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
@@ -101,7 +101,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Create, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedScope.TSiblingRefsByName.Create, DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.ATLB.Support.TMemberPrivacy.Find, DRagLint.V152.ATLB.Support.TMemberPrivacy.FindTighter, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Create, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedScope.TSiblingRefsByName.Create, DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.ATLB.Support.TMemberPrivacy.Find, DRagLint.V152.ATLB.Support.TMemberPrivacy.FindTighter, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>

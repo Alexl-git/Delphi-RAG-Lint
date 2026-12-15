@@ -27,7 +27,7 @@ const
 /// overloaded name never counts as open. A static-method hide is treated as an override (conservative).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA2.TV156OOA2Rules.CheckFile (DRagLint.V156.OOA2.pas)</para>
-/// <para>Calls: Copy, DRagLint.V156.OOA2.Support.DeclaredAbstract, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.OpenMethods, DRagLint.V156.OOA2.Support.ReadSource, DRagLint.V156.OOA2.Support.ReadSpots, Format, IfThen</para>
+/// <para>Calls: Copy, DRagLint.V156.OOA2.Support.DeclaredAbstract, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.OpenMethods, DRagLint.V156.OOA2.Support.ReadSource, DRagLint.V156.OOA2.Support.ReadSpots, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>SQL: reads SYMBOLS</para>
 /// <seealso cref="DRagLint.V156.OOA2.Support.DeclaredAbstract"/>
@@ -48,7 +48,7 @@ function CheckAbstractNotOverridden(const ACtx: TV151FileCtx): TArray<TLintFindi
 /// variable, cast and class-reference mentions all count). A type declared in a `dl:shared` unit is never reported.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA2.TV156OOA2Rules.CheckFile (DRagLint.V156.OOA2.pas)</para>
-/// <para>Calls: DRagLint.V156.OOA2.Support.DeclaringSource, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.ReadSpots, DRagLint.V156.OOA2.Support.TypeIsUsedMemo, Format</para>
+/// <para>Calls: DRagLint.V156.OOA2.Support.DeclaringSource, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.ReadSpots, DRagLint.V156.OOA2.Support.TypeIsUsedMemo, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>SQL: reads REFS, SYMBOLS</para>
 /// <seealso cref="DRagLint.V156.OOA2.Support.DeclaringSource"/>

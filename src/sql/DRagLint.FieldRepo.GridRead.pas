@@ -133,8 +133,9 @@ function ReadGridForm(const pDfmBytes: TBytes; const pDfmFile, pViewName: string
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridRead.ClassifyColumn (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridReadPlan.RefineColumn (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: fukGraphic; fukText</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnboundKindOfEvents(const pEvents: TArray<TFrColumnEvent>): TFrUnboundKind;

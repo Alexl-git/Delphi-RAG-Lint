@@ -152,8 +152,9 @@ function SplitEntries(const AContent: string): TArray<string>;
 /// arguments.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
-/// <para>Calls: DRagLint.Doc.ProjectTags.SplitTopLevel</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.SplitTopLevel, System.SysUtils.TStringHelper.Replace/2</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTopLevel"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitWiringEntries(const AContent: string): TArray<string>;
@@ -167,8 +168,9 @@ function SplitWiringEntries(const AContent: string): TArray<string>;
 /// yields no tags and itself.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.AnyTagged (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.BareEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ListTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas) (+6 more)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.Trim</para>
 /// <para>Mutates: ATags (out), ABare (out)</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SplitTagged(const AEntry: string; out ATags: TArray<string>; out ABare: string);
@@ -192,8 +194,9 @@ function BareEntry(const AEntry: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.FormatTagged (DRagLint.Doc.ProjectTags.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HasTag(const ATags: TArray<string>; const AName: string): Boolean;
@@ -205,7 +208,8 @@ function HasTag(const ATags: TArray<string>; const AName: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WithoutTag(const ATags: TArray<string>; const AName: string): TArray<string>;
@@ -219,9 +223,13 @@ function WithoutTag(const ATags: TArray<string>; const AName: string): TArray<st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
-/// <para>Calls: CompareText, DRagLint.Doc.ProjectTags.HasTag</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.HasTag, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
 /// <para>Returns: TAG_OPEN + string.Join(',', L.ToArray) + TAG_CLOSE + ABare</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.HasTag"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Sort"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormatTagged(const ATags: TArray<string>; const ABare: string): string;
@@ -247,7 +255,10 @@ function AnyTagged(const AEntries: TArray<string>): Boolean;
 /// naming a unit called `+3 more` that no index holds.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.TryWindowHiddenCount (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.KeepUsedInClassesText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas) (+2 more)</para>
-/// <para>Calls: Copy, EndsText, TrimRight</para>
+/// <para>Calls: Copy, System.StrUtils.EndsText, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.LastIndexOf/1</para>
+/// <seealso cref="System.StrUtils.EndsText"/>
+/// <seealso cref="System.SysUtils.TrimRight"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WithoutMoreSuffix(const AContent: string): string;
@@ -262,9 +273,12 @@ function WithoutMoreSuffix(const AContent: string): string;
 /// from the count must treat False as a possible loss.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
-/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.WithoutMoreSuffix, Trim, TrimRight, TryStrToInt</para>
+/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.WithoutMoreSuffix, System.SysUtils.Trim, System.SysUtils.TrimRight, System.SysUtils.TryStrToInt</para>
 /// <para>Mutates: ACount (out)</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.WithoutMoreSuffix"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TrimRight"/>
+/// <seealso cref="System.SysUtils.TryStrToInt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryWindowHiddenCount(const AContent: string; out ACount: Integer): Boolean;
@@ -287,7 +301,7 @@ function TryWindowHiddenCount(const AContent: string; out ACount: Integer): Bool
 /// line of it (LinesDropped still counts one).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoDocForget (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Doc.ProjectTags.AddWrappedFact, DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ForgetEntry, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.Regions.FoldFactLine, EndsStr, Pos</para>
+/// <para>Calls: Default, DRagLint.Doc.ProjectTags.AddWrappedFact, DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ForgetEntry, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.Regions.FoldFactLine, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.EndsStr, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: string.Join(#10, Kept.ToArray)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Mutates: AStats (out)</para>
@@ -314,12 +328,13 @@ function ForgetTags(const AText: string; const AOptions: TDocForgetOptions;
 /// lines of a wrapped list are listed too.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DocForgetListTags (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.ProjectTags.SplitTagged, DRagLint.Doc.Regions.FoldFactLine, Pos</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.ProjectTags.SplitTagged, DRagLint.Doc.Regions.FoldFactLine, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: L.ToArray</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.FenceCarriesTags"/>
 /// <seealso cref="DRagLint.Doc.ProjectTags.ParseFactLine"/>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTagged"/>
 /// <seealso cref="DRagLint.Doc.Regions.FoldFactLine"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ListTags(const AText: string): TArray<string>;
@@ -337,10 +352,11 @@ function ListTags(const AText: string): TArray<string>;
 /// two labels start at one position.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.FindTaggedLabel (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.InboundLabelsInText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.MergedFactLine (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ParseBlock (DRagLint.Doc.SharedFacts.pas)</para>
-/// <para>Calls: DRagLint.Doc.ProjectTags.ViaLabelAt, PosEx</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.ViaLabelAt, System.StrUtils.PosEx</para>
 /// <para>Returns: 0; P; ViaAt</para>
 /// <para>Mutates: ALabel (out)</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.ViaLabelAt"/>
+/// <seealso cref="System.StrUtils.PosEx"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindInboundLabel(const AText: string; AFrom: Integer; out ALabel: string): Integer;
@@ -353,8 +369,10 @@ function FindInboundLabel(const AText: string; AFrom: Integer; out ALabel: strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.SharedFacts.InboundKeys (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.InboundLabelsInText (DRagLint.Doc.SharedFacts.pas)</para>
-/// <para>Calls: EndsStr, StartsStr</para>
+/// <para>Calls: System.StrUtils.EndsStr, System.StrUtils.StartsStr</para>
 /// <para>Returns: StartsStr(VIA_PROPERTY_LABEL_PREFIX, ALabel) and EndsStr(VIA_PROPERTY_LABEL_END, ALabel)</para>
+/// <seealso cref="System.StrUtils.EndsStr"/>
+/// <seealso cref="System.StrUtils.StartsStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsViaPropertyLabel(const ALabel: string): Boolean;

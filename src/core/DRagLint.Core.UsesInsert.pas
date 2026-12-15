@@ -75,14 +75,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze (DRagLint.Lint.MissingUses.pas)</para>
-    /// <para>Calls: DRagLint.Core.UsesInsert.Tokenize, SameText</para>
+    /// <para>Calls: DRagLint.Core.UsesInsert.Tokenize, System.SysUtils.SameText/2</para>
     /// <para>Returns: (Length(Toks) &gt; 0) and SameText(Toks[0].Text, 'unit')</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.UsesInsert.Tokenize"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ApplyToLine"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.BuildInsertion"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.FormatMessage"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ImplementationLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsUnitText(const ALines: TArray<string>): Boolean; static;
@@ -111,13 +111,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.UsesInsert.TUsesText.BuildInsertion (DRagLint.Core.UsesInsert.pas), DRagLint.Core.UsesInsert.TUsesText.UnitInUses (DRagLint.Core.UsesInsert.pas), DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze (DRagLint.Lint.MissingUses.pas)</para>
-    /// <para>Calls: DRagLint.Core.UsesInsert.ClauseEntries, DRagLint.Core.UsesInsert.Tokenize, SameText</para>
+    /// <para>Calls: DRagLint.Core.UsesInsert.ClauseEntries, DRagLint.Core.UsesInsert.Tokenize, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.UsesInsert.ClauseEntries"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.Tokenize"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ApplyToLine"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.BuildInsertion"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.FormatMessage"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UsesEntries(const ALines: TArray<string>): TArray<string>; static;
@@ -130,13 +130,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.UsesInsert.TUsesText.BuildInsertion (DRagLint.Core.UsesInsert.pas), DRagLint.Core.UsesInsert.TUsesText.UnitInUses (DRagLint.Core.UsesInsert.pas), DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.IsUsed (DRagLint.Lint.MissingUses.pas)</para>
-    /// <para>Calls: EndsText, SameText</para>
+    /// <para>Calls: System.StrUtils.EndsText, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.StrUtils.EndsText"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ApplyToLine"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.BuildInsertion"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.FormatMessage"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ImplementationLine"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.IsUnitText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SameUnit(const AEntry, AUnit: string): Boolean; static;
@@ -174,7 +174,7 @@ type
     /// CRLF CRLF `uses` CRLF ` X;`.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: [drag-lint]DRagLint.Lint.MissingUses.FixMissingUses (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.BuildFinding (DRagLint.Lint.MissingUses.pas), [dclDragLintWizard]DragLint.Plugin.MissingUses.DLAddUnitToUsesSection (DragLint.Plugin.MissingUses.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.UsesInsert.ClauseEntries, DRagLint.Core.UsesInsert.IndentBefore, DRagLint.Core.UsesInsert.SectionTokenIndex, DRagLint.Core.UsesInsert.Tokenize, DRagLint.Core.UsesInsert.TUsesText.SameUnit, DRagLint.Core.UsesInsert.TUsesText.UsesEntries, SameText, Trim</para>
+    /// <para>Calls: Default, DRagLint.Core.UsesInsert.ClauseEntries, DRagLint.Core.UsesInsert.IndentBefore, DRagLint.Core.UsesInsert.SectionTokenIndex, DRagLint.Core.UsesInsert.Tokenize, DRagLint.Core.UsesInsert.TUsesText.SameUnit, DRagLint.Core.UsesInsert.TUsesText.UsesEntries, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Mutates: AIns (out)</para>
@@ -237,15 +237,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: [drag-lint]DRagLint.Lint.MissingUses.FixMissingUses (DRagLint.Lint.MissingUses.pas), [dclDragLintWizard]DragLint.Plugin.MissingUses.DLCursorMissingUses (DragLint.Plugin.MissingUses.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.UsesInsert.IsIdentChar, Pos, PosEx, StartsText</para>
+    /// <para>Calls: Copy, DRagLint.Core.UsesInsert.IsIdentChar, Pos, System.StrUtils.PosEx, System.StrUtils.StartsText</para>
     /// <para>Returns: False; True</para>
     /// <para>Mutates: AUnit (out), ASection (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.UsesInsert.IsIdentChar"/>
+    /// <seealso cref="System.StrUtils.PosEx"/>
+    /// <seealso cref="System.StrUtils.StartsText"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ApplyToLine"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.BuildInsertion"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.FormatMessage"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ImplementationLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ParseMessage(const AMsg: string; out AUnit: string; out ASection: TUsesSection): Boolean; static;

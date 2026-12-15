@@ -15,16 +15,19 @@ interface
 /// <param name="pRepoPath">The repository file; must exist.</param>
 /// <param name="pFileName">The archive to write; an existing file is replaced.</param>
 /// <exception cref="ERepoError">The repository file does not exist or is not a repository.</exception>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
 /// <remarks>
 /// Reads the repository only. The archive is written beside the target and renamed over it, so a
 /// failed backup leaves an existing archive intact. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RunRepoFormatBackup (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.ZipBackup.DeleteIfThere, IntToStr, QuotedStr</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.ZipBackup.DeleteIfThere, System.SysUtils.Exception.Create/1, System.SysUtils.IntToStr/1, System.SysUtils.QuotedStr, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.ZipBackup.DeleteIfThere"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BackupRepositoryZip(const pRepoPath, pFileName: string);
@@ -41,11 +44,14 @@ procedure BackupRepositoryZip(const pRepoPath, pFileName: string);
 /// an older archive gives an older-schema repository (open it with `repo migrate`).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RunRepoFormatRestore (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ZipBackup.CheckExtractedRepository, DRagLint.FieldRepo.ZipBackup.DeleteIfThere</para>
+/// <para>Calls: DRagLint.FieldRepo.ZipBackup.CheckExtractedRepository, DRagLint.FieldRepo.ZipBackup.DeleteIfThere, System.SysUtils.Exception.Create/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Catches: ERepoBackupFormatError (re-raise); Exception (raises ERepoBackupFormatError)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.ZipBackup.CheckExtractedRepository"/>
 /// <seealso cref="DRagLint.FieldRepo.ZipBackup.DeleteIfThere"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RestoreRepositoryZip(const pFileName, pRepoPath: string; pReplace: Boolean);

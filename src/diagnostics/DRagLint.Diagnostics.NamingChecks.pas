@@ -59,6 +59,7 @@ type
     /// <returns>Array of findings (severity 'info', except the type-name-prefix
     /// index-gap finding, which is 'error'); empty when the file is clean or could
     /// not be parsed.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Thread-safe if the parse cache is thread-safe for the caller's
     /// use pattern; the checker itself has no shared mutable state.
@@ -75,13 +76,14 @@ type
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings, DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.Visit (+55 more)</para>
+    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings, DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.Visit (+61 more)</para>
     /// <para>Returns: nil; Deduped.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.ConfusableFindings"/>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.Visit"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
-    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ANaming: TNamingConfig;

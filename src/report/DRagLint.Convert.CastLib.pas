@@ -171,12 +171,14 @@ function LoadCastLibText(const AText: string): TArray<TCastDef>;
 /// this so the two can never disagree about the block grammar.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.CastLib.LoadCastLibText (DRagLint.Convert.CastLib.pas), DRagLint.Convert.CastLib.ParseCastLib (DRagLint.Convert.CastLib.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Convert.CastLib.SplitArrow, DRagLint.Convert.CastLib.SplitList, DRagLint.Convert.CastLib.Unquote, Format, LowerCase, Pos, SameText, Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.Convert.CastLib.SplitArrow, DRagLint.Convert.CastLib.SplitList, DRagLint.Convert.CastLib.Unquote, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.SetTextStr (+8 more)</para>
 /// <para>Complexity: 29 (cyclomatic, outer body), 129 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Convert.CastLib.SplitArrow"/>
 /// <seealso cref="DRagLint.Convert.CastLib.SplitList"/>
 /// <seealso cref="DRagLint.Convert.CastLib.Unquote"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseCastLibText(const AText: string): TCastLib;
@@ -245,9 +247,10 @@ function ClassCastFor(const ADefs: TArray<TCastDef>; const AFrom, ATo: string): 
 /// reason this unit exists: one parser, two consumers, no drift.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.PlanAccessSites (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.LinkPasStatus (DRagLint.Convert.Apply.pas), DRagLint.Convert.DfmReemit.ReemitBlock.ApplyEnumCast (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.ClassCastUnderPath (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.GlyphTargetFraming (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: Default, SameText</para>
+/// <para>Calls: Default, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: ADef (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindClassCast(const ALib: TCastLib; const AName: string; out ADef: TCastDef): Boolean;
@@ -260,9 +263,10 @@ function FindClassCast(const ALib: TCastLib; const AName: string; out ADef: TCas
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.ApplyEnumCast (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: Default, SameText</para>
+/// <para>Calls: Default, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: ADef (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindEnumCast(const ALib: TCastLib; const AName: string; out ADef: TEnumDef): Boolean;
@@ -278,9 +282,11 @@ function FindEnumCast(const ALib: TCastLib; const AName: string; out ADef: TEnum
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.ApplyEnumCast (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: SameText, Trim</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: AResult (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnumCastValue(const ADef: TEnumDef; const AValue: string; out AResult: string): Boolean;
@@ -305,10 +311,12 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Apply.PlanValueCastSites (DRagLint.Convert.Apply.pas), DRagLint.Convert.DfmReemit.ReemitBlock.ApplyEnumCast (DRagLint.Convert.DfmReemit.pas)</para>
-/// <para>Calls: Copy, DRagLint.Convert.CastLib.TryLiteralValue, EndsText, StringReplace</para>
+/// <para>Calls: Copy, DRagLint.Convert.CastLib.TryLiteralValue, System.StrUtils.EndsText, System.SysUtils.StringReplace</para>
 /// <para>Returns: vcoChanged</para>
 /// <para>Mutates: ANewLiteral (out)</para>
 /// <seealso cref="DRagLint.Convert.CastLib.TryLiteralValue"/>
+/// <seealso cref="System.StrUtils.EndsText"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyValueCast(const ADef: TCastDef; const ALiteral: string; out ANewLiteral: string): TValueCastOutcome;

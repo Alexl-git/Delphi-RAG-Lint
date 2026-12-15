@@ -28,14 +28,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintOf (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.FingerprintsWith (DRagLint.Lint.Baseline.pas)</para>
-    /// <para>Calls: ExpandFileName, LowerCase, StringReplace</para>
+    /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NormPath(const APath: string): string; static;
@@ -46,14 +46,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith (DRagLint.Lint.Baseline.pas)</para>
-    /// <para>Calls: LowerCase, StringReplace</para>
+    /// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.StringReplace</para>
     /// <para>Returns: LowerCase(StringReplace(APath, '/', '\', [rfReplaceAll]))</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LegacyNormPath(const APath: string): string; static;
@@ -65,13 +65,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.Filter (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.FingerprintsOf (DRagLint.Lint.Baseline.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.LegacyNormPath, DRagLint.Lint.Baseline.TBaseline.NormPath, DRagLint.Lint.Baseline.TBaseline.SourceLineText, IntToStr, LowerCase</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.LegacyNormPath, DRagLint.Lint.Baseline.TBaseline.NormPath, DRagLint.Lint.Baseline.TBaseline.SourceLineText, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FingerprintsWith(const AFindings: TArray<TLintFinding>; ALegacy: Boolean): TArray<string>; static;
@@ -81,17 +81,18 @@ type
     /// <param name="ALine"><!-- drag-lint:auto type -->Integer</param>
     /// <param name="ACache"><!-- drag-lint:auto type -->const TDictionary&lt;string, TArray&lt;string&gt;&gt;</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Trim(Lines[ALine - 1]).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith (DRagLint.Lint.Baseline.pas)</para>
-    /// <para>Calls: Trim</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.Trim</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SourceLineText(const AFile: string; ALine: Integer;
@@ -111,14 +112,14 @@ type
     /// Pure apart from reading the current directory. Callers that fingerprint text they hold in
     /// memory (the IDE new-only filter) call this instead of copying the recipe.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.NormPath, IntToStr, LowerCase</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.NormPath, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: THashSHA2.GetHashString(LowerCase(ARuleId) + '|' + NormPath(AFilePath) + '|' + ALineText + Ord)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FingerprintOf(const ARuleId, AFilePath, ALineText: string; AOccurrence: Integer): string; static;
@@ -165,14 +166,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas) ?, DRagLint.CLI.DoHealthReport (DRagLint.CLI.pas) ?, DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas) ?, DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas) ?, DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONNumber.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Write(const APath: string; const AFindings: TArray<TLintFinding>); static;
@@ -184,17 +185,18 @@ type
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLintFinding&gt;</returns>
+    /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf, DRagLint.Lint.Baseline.TBaseline.FingerprintsWith</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf, DRagLint.Lint.Baseline.TBaseline.FingerprintsWith, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Filter(const APath: string; const AFindings: TArray<TLintFinding>): TArray<TLintFinding>; static;

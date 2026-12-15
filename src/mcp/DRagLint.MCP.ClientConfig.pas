@@ -118,9 +118,10 @@ function ApplyMcpConfig(const pRequest: TMcpConfigRequest): TMcpConfigResult;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.MCP.ClientConfig.ApplyCore (DRagLint.MCP.ClientConfig.pas)</para>
-/// <para>Calls: DRagLint.MCP.ClientConfig.BuildEntry</para>
+/// <para>Calls: DRagLint.MCP.ClientConfig.BuildEntry, System.JSON.TJSONAncestor.ToJSON/0</para>
 /// <para>Returns: Entry.ToJSON</para>
 /// <seealso cref="DRagLint.MCP.ClientConfig.BuildEntry"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function McpEntryText(pClient: TMcpClient; const pEngine, pDbPath: string): string;
@@ -134,7 +135,7 @@ function McpEntryText(pClient: TMcpClient; const pEngine, pDbPath: string): stri
 /// array of those objects (plus Error and ExitCode). A refusal's reason also goes to stderr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.MCP.ClientConfig.ApplyMcpConfig, DRagLint.MCP.ClientConfig.ParseFlags, DRagLint.MCP.ClientConfig.ResultJson, DRagLint.MCP.ClientConfig.UsageError, DRagLint.MCP.ClientConfig.WriteResultText, Writeln</para>
+/// <para>Calls: Default, DRagLint.MCP.ClientConfig.ApplyMcpConfig, DRagLint.MCP.ClientConfig.ParseFlags, DRagLint.MCP.ClientConfig.ResultJson, DRagLint.MCP.ClientConfig.UsageError, DRagLint.MCP.ClientConfig.WriteResultText, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, Writeln</para>
 /// <para>Returns: EXIT_OK; Res.ExitCode</para>
 /// <seealso cref="DRagLint.MCP.ClientConfig.ApplyMcpConfig"/>
 /// <seealso cref="DRagLint.MCP.ClientConfig.ParseFlags"/>
@@ -158,7 +159,7 @@ function RunMcpConfigVerbFromCommandLine: Integer;
 /// files are looked for). Each step's output is echoed under a "step n/4" heading.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Process.QuoteArg, DRagLint.MCP.ClientConfig.EngineCommand, DRagLint.MCP.ClientConfig.IndexPathFrom, DRagLint.MCP.ClientConfig.InitUsage, DRagLint.MCP.ClientConfig.ParseInitFlags, DRagLint.MCP.ClientConfig.RunStep, ExpandFileName, Format, Writeln</para>
+/// <para>Calls: Default, DRagLint.Charts.Process.QuoteArg, DRagLint.MCP.ClientConfig.EngineCommand, DRagLint.MCP.ClientConfig.IndexPathFrom, DRagLint.MCP.ClientConfig.InitUsage, DRagLint.MCP.ClientConfig.ParseInitFlags, DRagLint.MCP.ClientConfig.RunStep, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: EXIT_SETUP; EXIT_OK; RunStep(STEP_REGISTER, 'register the project in the manifest', RegArgs, Out1); RunStep(STEP_INDEX, 'index the project', IdxArgs, Out1); RunStep(STEP_RESOLVE, 'find the project''s index', ResArgs, Out1); EXIT_REFUSED; RunStep(STEP_WIRE, 'wire Claude Code, VS Code and Cursor', 'mcp-config --all --db ' + QuoteArg(Db) + Homes, Out1)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Process.QuoteArg"/>

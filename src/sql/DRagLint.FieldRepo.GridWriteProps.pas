@@ -64,9 +64,11 @@ function BlockLines(const pBytes: TBytes; pStart, pFinish: Integer): TArray<stri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmLiteralText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmLiteralText, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: if pValue.StartsWith('''') or pValue.StartsWith('#') then DfmLiteralText(pValue)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmLiteralText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ShownValue(const pValue: string): string;
@@ -78,9 +80,13 @@ function ShownValue(const pValue: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmLiteralText, SameText, Trim, TryStrToInt64</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmLiteralText, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TryStrToInt64, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: pA = pB; DfmLiteralText(pA) = DfmLiteralText(pB); VA = VB; SameText(pA.Replace(' ', ''), pB.Replace(' ', ''))</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmLiteralText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TryStrToInt64"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SameDfmValue(const pA, pB: string): Boolean;
@@ -104,8 +110,9 @@ function EditorEntries(const pText: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.EntryIndex (DRagLint.FieldRepo.GridWriteProps.pas)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.Trim</para>
 /// <para>Returns: Trim(Copy(pEntry, 1, Pos('=', pEntry) - 1))</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EntryKey(const pEntry: string): string;
@@ -116,8 +123,9 @@ function EntryKey(const pEntry: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.Trim</para>
 /// <para>Returns: Trim(Copy(pEntry, Pos('=', pEntry) + 1, MaxInt))</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EntryValue(const pEntry: string): string;
@@ -129,9 +137,10 @@ function EntryValue(const pEntry: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.ComposeEditor (DRagLint.FieldRepo.GridWriteProps.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.EntryKey, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.EntryKey, System.SysUtils.SameText/2</para>
 /// <para>Returns: 0 to High(pEntries) do; -1</para>
 /// <seealso cref="DRagLint.FieldRepo.GridWriteProps.EntryKey"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer;
@@ -149,9 +158,12 @@ function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.AddPlacementObjects (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.RecordPropEdits (DRagLint.FieldRepo.GridWriteProps.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.BytesText, DRagLint.FieldRepo.GridWriteProps.EditGridItem, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.BytesText, DRagLint.FieldRepo.GridWriteProps.EditGridItem, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
 /// <seealso cref="DRagLint.FieldRepo.GridWriteProps.BytesText"/>
 /// <seealso cref="DRagLint.FieldRepo.GridWriteProps.EditGridItem"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ColumnsLiteral(const pBytes: TBytes; pDoc: TDfmDocument; pGrid: Integer; const pProp: string;
@@ -169,7 +181,7 @@ function ColumnsLiteral(const pBytes: TBytes; pDoc: TDfmDocument; pGrid: Integer
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.ApplyGridWrite (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ScratchLines (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor, DRagLint.FieldRepo.GridWriteProps.ColumnsLiteral, DRagLint.FieldRepo.GridWriteProps.ComposeEditor, DRagLint.FieldRepo.GridWriteProps.CxPropOrder, MatchText, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor, DRagLint.FieldRepo.GridWriteProps.ColumnsLiteral, DRagLint.FieldRepo.GridWriteProps.ComposeEditor, DRagLint.FieldRepo.GridWriteProps.CxPropOrder, System.StrUtils.MatchText, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp"/>

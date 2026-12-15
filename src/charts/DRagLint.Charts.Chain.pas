@@ -494,14 +494,14 @@ type
     /// Port of Get-RePointSites (Emit-Common.ps1:1593). A READ is not a re-pointing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.StepControls (DRagLint.Charts.Chain.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.FollowChain (DRagLint.Charts.Q.FeedsFrom.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Chain.InList, DRagLint.Charts.Chain.RePointControl, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Source.TSourceReader.FileId, DRagLint.Charts.Source.TSourceReader.SourceContext, Format</para>
+    /// <para>Calls: DRagLint.Charts.Chain.InList, DRagLint.Charts.Chain.RePointControl, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Source.TSourceReader.FileId, DRagLint.Charts.Source.TSourceReader.SourceContext, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Reads: FReader, FIndex</para>
     /// <para>SQL: reads REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Chain.InList"/>
     /// <seealso cref="DRagLint.Charts.Chain.RePointControl"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlInList"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RePointSites(const pPasPath: string; const pNames, pProps: TArray<string>): TArray<TRePointSite>;
@@ -515,14 +515,14 @@ type
     /// Port of Get-DataSetSites (Emit-Common.ps1:1631); the RHS is read with 5 following lines.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.RePointDataSet (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepDataSet (DRagLint.Charts.Chain.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Chain.ReceiverMatchSql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Source.TSourceReader.FileId, DRagLint.Charts.Source.TSourceReader.SourceContext, Format</para>
+    /// <para>Calls: Default, DRagLint.Charts.Chain.ReceiverMatchSql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Source.TSourceReader.FileId, DRagLint.Charts.Source.TSourceReader.SourceContext, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
     /// <para>Reads: FIndex, FReader</para>
     /// <para>SQL: reads REFS, STRING_LITERALS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Chain.ReceiverMatchSql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.FileId"/>
+    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.SourceContext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DataSetSites(pDsId: Integer; const pDsFile, pDsPas, pLocal: string): TArray<TDataSetSite>;
@@ -552,7 +552,7 @@ type
     /// Port of Get-RePointChain (Emit-Common.ps1:2018).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.ResolveRePointTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Chain.BareRhsStop, DRagLint.Charts.Chain.DotSegment, DRagLint.Charts.Chain.MakeHop, DRagLint.Charts.Chain.MemberIsDataSourceField, DRagLint.Charts.Chain.PropertyField, DRagLint.Charts.Chain.RePointDataSet, DRagLint.Charts.Chain.RePointMember, DRagLint.Charts.Chain.RhsRoot, DRagLint.Charts.Chain.TRePointBuild.Done (+6 more)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Chain.BareRhsStop, DRagLint.Charts.Chain.DotSegment, DRagLint.Charts.Chain.MakeHop, DRagLint.Charts.Chain.MemberIsDataSourceField, DRagLint.Charts.Chain.PropertyField, DRagLint.Charts.Chain.RePointDataSet, DRagLint.Charts.Chain.RePointMember, DRagLint.Charts.Chain.RhsRoot, DRagLint.Charts.Chain.TRePointBuild.Done (+7 more)</para>
     /// <para>Returns: B.Walk</para>
     /// <para>Reads: FReader, FIndex</para>
     /// <seealso cref="DRagLint.Charts.Chain.BareRhsStop"/>
@@ -572,15 +572,15 @@ type
     /// Port of Get-RePointPick (Emit-Common.ps1:2175).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.ResolveRePointTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Source.TSourceReader.SourceFresh, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Text.FileNameOf, Format, SameText</para>
+    /// <para>Calls: Default, DRagLint.Charts.Source.TSourceReader.SourceFresh, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Text.FileNameOf, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
     /// <para>Returns: Default(TRePointPick)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 42 lines (full implementation)</para>
     /// <para>Reads: FReader</para>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.SourceFresh"/>
     /// <seealso cref="DRagLint.Charts.Sql.SortUniqueNames"/>
     /// <seealso cref="DRagLint.Charts.Text.FileNameOf"/>
-    /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.Create"/>
-    /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.DataSetSites"/>
+    /// <seealso cref="System.SysUtils.Format"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RePointPick(const pChain: TDataSourceChain; const pOwner: string): TRePointPick;
@@ -591,7 +591,7 @@ type
     /// Port of Get-DataSetTableLiterals (Emit-Common.ps1:2201).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.ResolveRePointTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, Format</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
     /// <para>Reads: FSet, FIndex</para>
     /// <para>SQL: reads STRING_LITERALS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
@@ -610,13 +610,13 @@ type
     /// Port of Resolve-RePointTable (Emit-Common.ps1:2225).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.RePoint (DRagLint.Charts.Chain.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.FollowChain (DRagLint.Charts.Q.FeedsFrom.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals, DRagLint.Charts.Chain.TChainWalker.RePointChain, DRagLint.Charts.Chain.TChainWalker.RePointPick, DRagLint.Charts.Text.UnitNameOf, Format</para>
+    /// <para>Calls: Default, DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals, DRagLint.Charts.Chain.TChainWalker.RePointChain, DRagLint.Charts.Chain.TChainWalker.RePointPick, DRagLint.Charts.Text.UnitNameOf, System.SysUtils.Format/2</para>
     /// <para>Returns: Default(TRePointTable)</para>
     /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals"/>
     /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.RePointChain"/>
     /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.RePointPick"/>
     /// <seealso cref="DRagLint.Charts.Text.UnitNameOf"/>
-    /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.Create"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveRePointTable(const pChain: TDataSourceChain; const pOwner: string): TRePointTable;
@@ -627,7 +627,7 @@ type
     /// cache is not ported: a caller keeps the result.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.CountCoverage (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Emit (DRagLint.Charts.Q.LandsWhere.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Chain.BindingRow, DRagLint.Charts.Chain.ControlDataSourceSql, DRagLint.Charts.Chain.TBindingBuild.AddBinding, DRagLint.Charts.Chain.TBindingBuild.AddDataSource, DRagLint.Charts.Chain.TBindingBuild.Chain, DRagLint.Charts.Chain.TBindingBuild.Create, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.S</para>
+    /// <para>Calls: DRagLint.Charts.Chain.BindingRow, DRagLint.Charts.Chain.ControlDataSourceSql, DRagLint.Charts.Chain.TBindingBuild.AddBinding, DRagLint.Charts.Chain.TBindingBuild.AddDataSource, DRagLint.Charts.Chain.TBindingBuild.Chain, DRagLint.Charts.Chain.TBindingBuild.Create, DRagLint.Charts.Index.TChartsIndex.AllRows, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Returns: Build.Population</para>
     /// <para>Reads: FIndex</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
@@ -649,8 +649,9 @@ type
 /// Port of Get-ReceiverMatchSql (Emit-Common.ps1:1522).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.DataSetSites (DRagLint.Charts.Chain.pas)</para>
-/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.SqlText, Format</para>
+/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.SqlText, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReceiverMatchSql(const pReceiverSql, pName: string): string;
@@ -664,9 +665,12 @@ function ReceiverMatchSql(const pReceiverSql, pName: string): string;
 /// Port of Get-RePointControl (Emit-Common.ps1:1534).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.RePointSites (DRagLint.Charts.Chain.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, SameText</para>
+/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: Default(TRePointControl)</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RePointControl(const pReceiverText, pBefore: string; pHasBefore: Boolean): TRePointControl;
@@ -678,9 +682,10 @@ function RePointControl(const pReceiverText, pBefore: string; pHasBefore: Boolea
 /// Port of Get-RhsRoot (Emit-Common.ps1:1555).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.StepRhsType (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointChain (DRagLint.Charts.Chain.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, Format</para>
+/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TRhsRoot)</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RhsRoot(const pRhs: string): TRhsRoot;
@@ -693,8 +698,9 @@ function RhsRoot(const pRhs: string): TRhsRoot;
 /// Port of Get-ControlDataSourceSql (Emit-Common.ps1:1577).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.FieldBindingChains (DRagLint.Charts.Chain.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ReadBindings (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.ReadBinding (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas)</para>
-/// <para>Calls: DRagLint.Charts.Chain.ControlDataSourceSql.One, Format</para>
+/// <para>Calls: DRagLint.Charts.Chain.ControlDataSourceSql.One, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.Chain.ControlDataSourceSql.One"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ControlDataSourceSql(const pSlAlias: string = 'sl'; const pCtlAlias: string = 'c'): string;
@@ -720,12 +726,14 @@ function ChainKey(const pDfm, pDs: string): string;
 /// Get-CloneDb on its path; the caller guards the path before it opens the index.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.CheckRoles (DRagLint.Charts.Q.LandsWhere.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, SameText</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TOrmLinksState)</para>
 /// <para>SQL: reads ORM_LINKS</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-/// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-/// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmLinksState(pIndex: TChartsIndex): TOrmLinksState;

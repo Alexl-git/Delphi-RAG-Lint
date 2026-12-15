@@ -40,7 +40,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnits, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnits, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
@@ -127,7 +127,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, Format, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, System.Classes.TStringList.Create/0, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: 1; if pOptions.Apply and AnyRefused(Skipped) then 1</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
 /// <para>Catches: EOrmGenError (swallowed); ERepoError (swallowed)</para>

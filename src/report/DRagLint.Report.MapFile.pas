@@ -54,9 +54,11 @@ function ReadLinkerMapSizes(const pPath: string; out pSizes: TMapUnitSizes; out 
 /// Not thread-safe on one pUnits. A unit whose segments are all empty is NOT listed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Sbom.LoadMap (DRagLint.CLI.Sbom.pas)</para>
-/// <para>Calls: DRagLint.Report.MapFile.ReadLinkerMapSizes</para>
+/// <para>Calls: DRagLint.Report.MapFile.ReadLinkerMapSizes, System.Classes.TStrings.Add, System.Classes.TStrings.Clear</para>
 /// <para>Returns: ReadLinkerMapSizes(pPath, LSizes, pError)</para>
 /// <seealso cref="DRagLint.Report.MapFile.ReadLinkerMapSizes"/>
+/// <seealso cref="System.Classes.TStrings.Add"/>
+/// <seealso cref="System.Classes.TStrings.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadLinkerMap(const pPath: string; const pUnits: TStrings; out pError: string): Boolean;

@@ -37,10 +37,14 @@ uses
 /// (its comma goes); a last ` , B;` hands its ';' to the entry above.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.ProjectWide.FixUsesMovable (DRagLint.Fix.ProjectWide.pas), DRagLint.Fix.Store.FixUnusedUnits (DRagLint.Fix.Store.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries (DRagLint.LSP.UsesOnSave.pas)</para>
-/// <para>Calls: ContainsText, Copy, Default, DRagLint.Fix.ProjectWide.RemoveUsesEntry.Fresh, Pos, SameText, Trim, TrimLeft, TrimRight</para>
+/// <para>Calls: Copy, Default, DRagLint.Fix.ProjectWide.RemoveUsesEntry.Fresh, Pos, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TList.Add, System.StrUtils.ContainsText, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TrimLeft, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 49 (cyclomatic, outer body), 183 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Fix.ProjectWide.RemoveUsesEntry.Fresh"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
+/// <seealso cref="System.Classes.TStrings.GetCount"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.StrUtils.ContainsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoveUsesEntry(const AFinding: TLintFinding; ALines: TStringList; AEdits: TList<TTextEdit>): Boolean;

@@ -79,11 +79,12 @@ function DfmrLinkIsCopy(pKind: TDfmrLinkKind): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CodeLinksTo (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadLinks.CallSource, DRagLint.FieldRepo.DfmReadLinks.LineAt, DRagLint.FieldRepo.DfmReadLinks.Qualified, DRagLint.FieldRepo.HandlersRegions.ScanPascal, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadLinks.CallSource, DRagLint.FieldRepo.DfmReadLinks.LineAt, DRagLint.FieldRepo.DfmReadLinks.Qualified, DRagLint.FieldRepo.HandlersRegions.ScanPascal, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.CallSource"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.LineAt"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.Qualified"/>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadCodeLinks(const pText: string): TArray<TDfmrLink>;
@@ -97,12 +98,13 @@ function ReadCodeLinks(const pText: string): TArray<TDfmrLink>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadLinks.AddWrite, DRagLint.FieldRepo.DfmReadLinks.LineAt, DRagLint.FieldRepo.DfmReadLinks.LiteralAt, DRagLint.FieldRepo.HandlersRegions.ScanPascal, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadLinks.AddWrite, DRagLint.FieldRepo.DfmReadLinks.LineAt, DRagLint.FieldRepo.DfmReadLinks.LiteralAt, DRagLint.FieldRepo.HandlersRegions.ScanPascal, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.AddWrite"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.LineAt"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.LiteralAt"/>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadFieldWrites(const pText, pDataset: string; const pFields: TArray<TDfmrPair>): TArray<TDfmrPair>;

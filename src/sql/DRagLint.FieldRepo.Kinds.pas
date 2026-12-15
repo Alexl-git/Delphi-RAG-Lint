@@ -155,8 +155,11 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.CheckBodies (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadRows (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas) (+6 more)</para>
-/// <para>Calls: Integer, VarIsEmpty, VarIsNull</para>
+/// <para>Calls: Integer, System.SysUtils.Exception.CreateFmt, System.Variants.VarIsEmpty, System.Variants.VarIsNull</para>
 /// <para>Returns: frkData; frkCalc; frkLookup; frkInternalCalc; frkAggregate; frkGraphical</para>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.Variants.VarIsEmpty"/>
+/// <seealso cref="System.Variants.VarIsNull"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FrKindFromCode(const pCode: Variant): TFrFieldKind;
@@ -167,8 +170,10 @@ function FrKindFromCode(const pCode: Variant): TFrFieldKind;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.CheckBodies (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TableFieldsOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadRows (DRagLint.FieldRepo.DfmReadPlan.pas) (+2 more)</para>
-/// <para>Calls: Integer, VarIsEmpty, VarIsNull</para>
+/// <para>Calls: Integer, System.Variants.VarIsEmpty, System.Variants.VarIsNull</para>
 /// <para>Returns: True; Integer(pCode) in [CODE_DATA, CODE_CALC, CODE_LOOKUP, CODE_INTERNAL_CALC, CODE_AGGREGATE, CODE_GRAPHICAL]</para>
+/// <seealso cref="System.Variants.VarIsEmpty"/>
+/// <seealso cref="System.Variants.VarIsNull"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FrKindCodeKnown(const pCode: Variant): Boolean;
@@ -214,8 +219,9 @@ function FrKindHasBody(pKind: TFrFieldKind): Boolean;
 /// <returns>True for `direct`, `aggregate` and `unknown`; False for anything else, also for '' (not derived).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: MatchStr</para>
+/// <para>Calls: System.StrUtils.MatchStr</para>
 /// <para>Returns: MatchStr(pText, [FR_DERIVED_DIRECT, FR_DERIVED_AGGREGATE, FR_DERIVED_UNKNOWN])</para>
+/// <seealso cref="System.StrUtils.MatchStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FrDerivedKindKnown(const pText: string): Boolean;  // dl:ok unused-public-symbol@99f9 -- REVIEWED 2026-11-26 GC-S: public API of schema 5, called by tests\fieldrepo\GridCol2SchemaTests.dpr (outside this index) and by the 1.57 lineage slice (repo check derived-kind-invalid)
@@ -235,8 +241,10 @@ const
 /// <remarks>
 /// The one predicate of spec SPEC-TT-R1 section 4: codegen that targets Firebird skips such a table.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadColumnEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: pTableName.StartsWith(FR_DATASET_HOME_PREFIX)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsDatasetHome(const pTableName: string): Boolean;
@@ -285,10 +293,12 @@ function ParseMacros(const pBody: string): TArray<TFrMacro>;
 /// TOTAL -> TOTAL.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadSelection.DependenciesOf (DRagLint.FieldRepo.DfmReadSelection.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Kinds.BlankStringsAndComments, DRagLint.FieldRepo.Kinds.ParseMacros, DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead, MatchText, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.Kinds.BlankStringsAndComments, DRagLint.FieldRepo.Kinds.ParseMacros, DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.ParseMacros"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CalcDependencies(const pBody, pSelf: string): TArray<string>;
@@ -319,8 +329,10 @@ function ParseMacrosWithAliases(const pBody: string; const pAliases: array of st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadSelection.OwnBody (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, MatchText, Pos</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, Pos, System.StrUtils.MatchText, System.SysUtils.TStringHelper.Contains/1</para>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ForeignMacros(const pBody: string): TArray<string>;
@@ -335,10 +347,12 @@ function ForeignMacros(const pBody: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, DRagLint.FieldRepo.Kinds.ParseMacrosWithAliases, DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead, MatchText, SameText</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, DRagLint.FieldRepo.Kinds.ParseMacrosWithAliases, DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.ParseMacrosWithAliases"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CalcInputs(const pBody, pSelf: string; const pAliases: array of string): TArray<TFrInput>;

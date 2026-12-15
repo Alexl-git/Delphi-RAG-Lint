@@ -13,8 +13,9 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(pSub, [SUB_SEED, SUB_REFRESH])</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoSchemaSub(const pSub: string): Boolean;

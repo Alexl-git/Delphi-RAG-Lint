@@ -65,14 +65,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.VariantPunning.GroupHasOverlap (DRagLint.V166.VariantPunning.pas), DRagLint.V166.VariantPunning.TVrpWalk.Scan (DRagLint.V166.VariantPunning.pas)</para>
-    /// <para>Calls: DRagLint.V166.VariantPunning.IsBranchStep, Min, SameText</para>
+    /// <para>Calls: DRagLint.V166.VariantPunning.IsBranchStep, System.Math.Min/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.VariantPunning.IsBranchStep"/>
+    /// <seealso cref="System.Math.Min"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
     /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.Catalog"/>
-    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckDfm"/>
-    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
-    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BranchesOverlap(const APathA, APathB: string): Boolean; static;
@@ -82,13 +82,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.BranchesOverlap"/>
     /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
-    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -99,7 +99,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V166.VariantPunning.TVrpRun.Check, DRagLint.V166.VariantPunning.TVrpRun.Create, DRagLint.V166.VariantPunning.TVrpRun.Findings, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V166.VariantPunning.TVrpRun.Check, DRagLint.V166.VariantPunning.TVrpRun.Create, DRagLint.V166.VariantPunning.TVrpRun.Findings, System.SysUtils.SameText/2, TreeSitter.TTSTree.RootNode</para>
     /// <para>Returns: nil; Run.Findings</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>

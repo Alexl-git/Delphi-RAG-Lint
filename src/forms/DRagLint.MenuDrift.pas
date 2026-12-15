@@ -53,13 +53,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FSurfaces, FExempt</para>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.AddSurface"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Destroy"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.HasAppMenus"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFamilies"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFromDir"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -79,17 +80,18 @@ type
     /// children of pDir\generated\manifest.json and pDir\exemptions.json (the keys of "captions").</summary>
     /// <param name="pDir">A features directory (the repo's features\, or a fixture's registry\).</param>
     /// <exception cref="EMenuDriftSetup">pDir\entries is missing or an entry is not valid JSON.</exception>
+    /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.AddEntrySurfaces, DRagLint.MenuDrift.TMenuRegistry.LoadFamilies, TJSONObject</para>
+    /// <para>Calls: DRagLint.MenuDrift.AddEntrySurfaces, DRagLint.MenuDrift.TMenuRegistry.LoadFamilies, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetUTF8, TJSONObject</para>
     /// <para>Reads: FExempt</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.MenuDrift.AddEntrySurfaces"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFamilies"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.AddSurface"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Create"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadFromDir(const pDir: string);
@@ -100,13 +102,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.AddEntrySurfaces (DRagLint.MenuDrift.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.MenuFormPathKey</para>
+    /// <para>Calls: DRagLint.MenuDrift.MenuFormPathKey, System.Generics.Collections.TList.Add</para>
     /// <para>Reads: FSurfaces</para>
     /// <seealso cref="DRagLint.MenuDrift.MenuFormPathKey"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Create"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Destroy"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.HasAppMenus"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFamilies"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddSurface(const pEntryId, pPath: string; const pForm: string = '');
@@ -116,13 +118,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Reads: FSurfaces</para>
-    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.AddSurface"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Create"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Destroy"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFamilies"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFromDir"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasAppMenus: Boolean;
@@ -130,16 +132,17 @@ type
     /// manifest.json ("families": { name: [ child entries ] }) -- e.g. the
     /// chart-questions children, one per Reports item. A missing file adds nothing.</summary>
     /// <param name="pManifest">Path of features\generated\manifest.json.</param>
+    /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.TMenuRegistry.LoadFromDir (DRagLint.MenuDrift.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.AddEntrySurfaces, TJSONArray, TJSONObject</para>
+    /// <para>Calls: DRagLint.MenuDrift.AddEntrySurfaces, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.TEncoding.GetUTF8, TJSONArray, TJSONObject</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.MenuDrift.AddEntrySurfaces"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.AddSurface"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Create"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Destroy"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.HasAppMenus"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadFamilies(const pManifest: string);
@@ -208,13 +211,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.ComputeMenuDrift (DRagLint.MenuDrift.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FMissing, FMoved, FUnregistered, FNotes</para>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Destroy"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.HasDrift"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.SummaryLine"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.ToJson"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.ToText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -241,6 +245,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
     /// <para>Reads: FMissing, FMoved, FUnregistered</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Create"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Destroy"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.SummaryLine"/>
@@ -254,13 +259,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.TMenuDriftReport.ToText (DRagLint.MenuDrift.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2</para>
     /// <para>Reads: FMissing, FUnregistered, FMoved, FNotes</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Create"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Destroy"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.HasDrift"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.ToJson"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.ToText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SummaryLine: string;
@@ -269,13 +274,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.TMenuDriftReport.SummaryLine</para>
+    /// <para>Calls: DRagLint.MenuDrift.TMenuDriftReport.SummaryLine, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Reads: FMissing, FMoved, FUnregistered, FNotes</para>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.SummaryLine"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Create"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Destroy"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.HasDrift"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.ToJson"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToText: string;
@@ -284,12 +289,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Reads: FMissing, FMoved, FUnregistered, FNotes</para>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Create"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.Destroy"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.HasDrift"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.SummaryLine"/>
-    /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.ToText"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToJson: string;
@@ -314,7 +320,7 @@ type
 /// Order inside a submenu is not compared.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-/// <para>Calls: DRagLint.MenuDrift.CaptionMatch, DRagLint.MenuDrift.CollectContainers, DRagLint.MenuDrift.CollectStructural, DRagLint.MenuDrift.CommonPrefix, DRagLint.MenuDrift.JsonText, DRagLint.MenuDrift.LeafKey, DRagLint.MenuDrift.MenuFormPathKey, DRagLint.MenuDrift.ParentKey, DRagLint.MenuDrift.TMenuDriftReport.Create, DRagLint.MenuTree.MenuCaptionKey (+7 more)</para>
+/// <para>Calls: DRagLint.MenuDrift.CaptionMatch, DRagLint.MenuDrift.CollectContainers, DRagLint.MenuDrift.CollectStructural, DRagLint.MenuDrift.CommonPrefix, DRagLint.MenuDrift.JsonText, DRagLint.MenuDrift.LeafKey, DRagLint.MenuDrift.MenuFormPathKey, DRagLint.MenuDrift.ParentKey, DRagLint.MenuDrift.TMenuDriftReport.Create, DRagLint.MenuTree.MenuCaptionKey (+19 more)</para>
 /// <para>Returns: TMenuDriftReport.Create</para>
 /// <para>Complexity: 26 (cyclomatic, outer body), 133 lines (full implementation)</para>
 /// <para>Owns returned: new (caller owns)</para>

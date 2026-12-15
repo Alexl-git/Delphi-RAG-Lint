@@ -56,14 +56,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.DivZeroFlow.ApplyItem (DRagLint.V165.DivZeroFlow.pas), DRagLint.V165.DivZeroFlow.CollectZeroDefs (DRagLint.V165.DivZeroFlow.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpLow, DRagLint.V165.DivZeroFlow.Unparen, IsZero, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TryStrToFloat</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpLow, DRagLint.V165.DivZeroFlow.Unparen, System.Math.IsZero/2, System.SysUtils.TFormatSettings.Invariant, System.SysUtils.TryStrToFloat/3, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Trim/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Returns: False; LText.Substring(1).Trim(['0']) = ''; TryStrToFloat(LText, LValue, TFormatSettings.Invariant) and IsZero(LValue)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpLow"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.Unparen"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check"/>
+    /// <seealso cref="System.Math.IsZero"/>
+    /// <seealso cref="System.SysUtils.TFormatSettings.Invariant"/>
+    /// <seealso cref="System.SysUtils.TryStrToFloat"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsZeroLiteral(const ASrc: TBytes; const ANode: TTSNode): Boolean; static;
@@ -75,11 +75,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile (DRagLint.V165.DivZeroFlow.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.V165.DivZeroFlow.CheckRoutine</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.V165.DivZeroFlow.CheckRoutine, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.CheckRoutine"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.IsZeroLiteral"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -102,13 +104,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -118,14 +120,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check, System.SysUtils.SameText/2, TreeSitter.TTSTree.RootNode</para>
     /// <para>Returns: nil; TDivZeroFlowChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check"/>
-    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

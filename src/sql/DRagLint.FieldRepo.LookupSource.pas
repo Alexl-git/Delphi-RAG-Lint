@@ -311,7 +311,7 @@ type
 /// default (checked) with a warning. DFM scans are cached per file and file age. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.FieldRepo.DfmRead.LoadDfmForm, DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote, DRagLint.FieldRepo.LookupSource.Choose, DRagLint.FieldRepo.LookupSource.ChooseNamed, DRagLint.FieldRepo.LookupSource.CodeCandidates, DRagLint.FieldRepo.LookupSource.CodeProof, DRagLint.FieldRepo.LookupSource.CompareKeys, DRagLint.FieldRepo.LookupSource.DefaultFallback (+13 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.FieldRepo.DfmRead.LoadDfmForm, DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote, DRagLint.FieldRepo.LookupSource.Choose, DRagLint.FieldRepo.LookupSource.ChooseNamed, DRagLint.FieldRepo.LookupSource.CodeCandidates, DRagLint.FieldRepo.LookupSource.CodeProof, DRagLint.FieldRepo.LookupSource.CompareKeys, DRagLint.FieldRepo.LookupSource.DefaultFallback (+15 more)</para>
 /// <para>Returns: Default(TLookupResolution)</para>
 /// <para>Complexity: 38 (cyclomatic, outer body), 130 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -334,7 +334,7 @@ function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLo
 /// Reachability is not tested (there is no form). Reads; never writes. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex, DRagLint.FieldRepo.LookupSource.CodeCandidates, DRagLint.FieldRepo.LookupSource.CodeProof, DRagLint.FieldRepo.LookupSource.ModuleCandidates, DRagLint.FieldRepo.LookupSource.ProofOf, DRagLint.FieldRepo.LookupSource.SortCandidates, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex, DRagLint.FieldRepo.LookupSource.CodeCandidates, DRagLint.FieldRepo.LookupSource.CodeProof, DRagLint.FieldRepo.LookupSource.ModuleCandidates, DRagLint.FieldRepo.LookupSource.ProofOf, DRagLint.FieldRepo.LookupSource.SortCandidates, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.CodeCandidates"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.CodeProof"/>
@@ -354,12 +354,13 @@ function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): T
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupSource.IndexOfRef, DRagLint.FieldRepo.LookupSource.ModuleCandidates, DRagLint.FieldRepo.LookupSource.ScanDfm, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupSource.IndexOfRef, DRagLint.FieldRepo.LookupSource.ModuleCandidates, DRagLint.FieldRepo.LookupSource.ScanDfm, System.SysUtils.Format/2</para>
 /// <para>Returns: ''; VAll[VI].TableName</para>
 /// <para>Mutates: pReason (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.IndexOfRef"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.ModuleCandidates"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.ScanDfm"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;
@@ -378,11 +379,12 @@ function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOp
 /// DLLookupAnswerTableLoad answers only the tables the region registers. Never raises; thread-safe (no state).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.AddRoute (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.RepoLookup.RouteText (DRagLint.CLI.RepoLookup.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.FieldRepo.LookupSource.InList, FileExists, Pos</para>
+/// <para>Calls: Copy, Default, DRagLint.FieldRepo.LookupSource.InList, Pos, System.SysUtils.FileExists</para>
 /// <para>Returns: Default(TLookupRoute)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.InList"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LookupRouteProof(const pServerUnit, pTable: string): TLookupRoute;

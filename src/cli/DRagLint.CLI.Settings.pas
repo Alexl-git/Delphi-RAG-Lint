@@ -22,7 +22,7 @@ uses
 /// The key and value words and --local are taken from ParamStr after the sub-verb. Messages go to stderr; --json also writes {"ok":false,"error":...} to stdout.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Settings.DoGet, DRagLint.CLI.Settings.DoList, DRagLint.CLI.Settings.FailWith, DRagLint.CLI.Settings.ReadTail, DRagLint.CLI.Settings.ReportEdit, DRagLint.CLI.Settings.Usage, DRagLint.Project.Settings.TProjectSettings.Create, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor, DRagLint.Project.Settings.TProjectSettings.SetValue, DRagLint.Project.Settings.TProjectSettings.Unset, SameText</para>
+/// <para>Calls: DRagLint.CLI.Settings.DoGet, DRagLint.CLI.Settings.DoList, DRagLint.CLI.Settings.FailWith, DRagLint.CLI.Settings.ReadTail, DRagLint.CLI.Settings.ReportEdit, DRagLint.CLI.Settings.Usage, DRagLint.Project.Settings.TProjectSettings.Create, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor, DRagLint.Project.Settings.TProjectSettings.SetValue, DRagLint.Project.Settings.TProjectSettings.Unset, System.SysUtils.GetCurrentDir, System.SysUtils.SameText/2</para>
 /// <para>Returns: DoList(Store, pJson); DoGet(Store, Tail.Words[0], pJson); ReportEdit(Store, 'set', Tail.Words[0], Tail.Local, Changed, pJson); ReportEdit(Store, 'unset', Tail.Words[0], Tail.Local, Changed, pJson); FailWith(E.Message, pJson)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 35 lines (full implementation)</para>
 /// <para>Catches: ESettingsError (swallowed)</para>

@@ -96,14 +96,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines</para>
+    /// <para>Calls: Default, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount</para>
     /// <para>Returns: Default(TStripResult)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Strip.BuildDeleteEdits"/>
     /// <seealso cref="DRagLint.Doc.Strip.IsDocLine"/>
     /// <seealso cref="DRagLint.Doc.Strip.StripRegion"/>
     /// <seealso cref="DRagLint.Doc.Strip.TryLoadLines"/>
-    /// <seealso cref="DRagLint.Doc.Strip.TDocStripper.StripSymbolRegion"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripFile(const AFilePath: string): TStripResult;
@@ -167,7 +167,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Model.DocRegionFitsDecl, DRagLint.Core.Model.DocRegionInGapWindow, DRagLint.Doc.Harvest.EndPastBanners, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsBlankSourceLine, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines</para>
+    /// <para>Calls: Default, DRagLint.Core.Model.DocRegionFitsDecl, DRagLint.Core.Model.DocRegionInGapWindow, DRagLint.Doc.Harvest.EndPastBanners, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsBlankSourceLine, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.ToStringArray</para>
     /// <para>Returns: Default(TStripResult)</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 97 lines (full implementation)</para>
     /// <para>Mutates: ARegionStartLine (out), ARegionEndLine (out)</para>

@@ -78,9 +78,11 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: SameText, Trim</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: AScope (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryParseUsageScope(const AText: string; out AScope: TUsageScope): Boolean;
@@ -132,10 +134,11 @@ function BindUsageAt(const AStore: ISymbolStore; const AFile, AIdent: string; AL
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: CharInSet, DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt</para>
+/// <para>Calls: DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, System.SysUtils.CharInSet/2</para>
 /// <para>Returns: ''; TTypeAtResolver.ExtractTokenAt(Text, Col, PrecedingDot, Lhs)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IdentifierAtFilePosition(const AFile: string; ALine1, ACol1: Integer): string;
@@ -149,10 +152,11 @@ function IdentifierAtFilePosition(const AFile: string; ALine1, ACol1: Integer): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.Callers.UsageRefsForName</para>
+/// <para>Calls: DRagLint.Query.Callers.UsageRefsForName, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: nil; UsageRefsForName(AStore, QName, ADecls)</para>
 /// <para>Mutates: ADecls (out)</para>
 /// <seealso cref="DRagLint.Query.Callers.UsageRefsForName"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BoundUsageRefs(const AStore: ISymbolStore; const ABinding: TUsageBinding;
@@ -175,7 +179,7 @@ function BoundUsageRefs(const AStore: ISymbolStore; const ABinding: TUsageBindin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Query.UsageScope.AddUnique, DRagLint.Query.UsageScope.GroupMemberDb, DRagLint.Query.UsageScope.GroupProjectFiles, DRagLint.Query.UsageScope.UsageScopeExcludesLibraries, DRagLint.Query.UsageScope.WithoutLibraryDbs, ExtractFilePath, ParamStr</para>
+/// <para>Calls: Default, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Query.UsageScope.AddUnique, DRagLint.Query.UsageScope.GroupMemberDb, DRagLint.Query.UsageScope.GroupProjectFiles, DRagLint.Query.UsageScope.UsageScopeExcludesLibraries, DRagLint.Query.UsageScope.WithoutLibraryDbs, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.GetCurrentDir</para>
 /// <para>Returns: nil</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: ANote (out)</para>
@@ -197,8 +201,10 @@ function UsageScopeDbs(AScope: TUsageScope; const AProjectDbs: TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.Query.UsageScope.WithoutLibraryDbs (DRagLint.Query.UsageScope.pas)</para>
-/// <para>Calls: ExtractFileName, StartsText</para>
+/// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: StartsText('library-', ExtractFileName(APath))</para>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsLibraryDbPath(const APath: string): Boolean;

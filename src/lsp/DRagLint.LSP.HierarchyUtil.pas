@@ -23,8 +23,11 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.Prepare (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Handle (DRagLint.LSP.Feature.DocumentHighlight.pas), DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle (DRagLint.LSP.Feature.TypeDefinition.pas), DRagLint.LSP.Feature.TypeHierarchy.Prepare (DRagLint.LSP.Feature.TypeHierarchy.pas), DRagLint.LSP.HierarchyUtil.FindItemSymbol (DRagLint.LSP.HierarchyUtil.pas)</para>
+/// <para>Calls: System.JSON.TJSONNumber.GetAsInt, System.JSON.TJSONObject.GetValue</para>
 /// <para>Returns: V is TJSONNumber</para>
 /// <para>Mutates: AValue (out)</para>
+/// <seealso cref="System.JSON.TJSONNumber.GetAsInt"/>
+/// <seealso cref="System.JSON.TJSONObject.GetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HierIntField(const AObj: TJSONObject; const AName: string; out AValue: Integer): Boolean;
@@ -37,7 +40,7 @@ function HierIntField(const AObj: TJSONObject; const AName: string; out AValue: 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.NodesToJson (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Prepare (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.TypeDefinition.LocationOf (DRagLint.LSP.Feature.TypeDefinition.pas), DRagLint.LSP.Feature.TypeHierarchy.AddItem (DRagLint.LSP.Feature.TypeHierarchy.pas), DRagLint.LSP.Feature.TypeHierarchy.Prepare (DRagLint.LSP.Feature.TypeHierarchy.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Context.ILspServerContext.FileToUri, DRagLint.LSP.HierarchyUtil.HierRange, DRagLint.LSP.HierarchyUtil.LspKindOf, DRagLint.LSP.HierarchyUtil.NameCol</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Context.ILspServerContext.FileToUri, DRagLint.LSP.HierarchyUtil.HierRange, DRagLint.LSP.HierarchyUtil.LspKindOf, DRagLint.LSP.HierarchyUtil.NameCol, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: nil; TJSONObject.Create</para>
 /// <para>Catches: Exception (re-raise); Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -58,7 +61,7 @@ function BuildHierarchyItem(const ACtx: ILspServerContext; const AStore: ISymbol
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Handle (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.TypeHierarchy.TLspTypeHierarchyFeature.Handle (DRagLint.LSP.Feature.TypeHierarchy.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.HierarchyUtil.HierIntField, SameText</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.HierarchyUtil.HierIntField, System.JSON.TJSONObject.GetValue, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 25 lines (full implementation)</para>
 /// <para>Mutates: ASym (out), AStore (out)</para>
@@ -80,8 +83,12 @@ function FindItemSymbol(const ACtx: ILspServerContext; const AItem: TJSONObject;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.AddSite (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.HierarchyUtil.BuildHierarchyItem (DRagLint.LSP.HierarchyUtil.pas)</para>
+/// <para>Calls: System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Catches: Exception (re-raise)</para>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HierRange(ASLine, ASCol, AELine, AECol: Integer): TJSONObject;

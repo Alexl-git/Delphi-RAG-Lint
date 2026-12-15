@@ -18,8 +18,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoEnumCandSub(const pSub: string): Boolean;
@@ -39,7 +40,7 @@ function IsRepoEnumCandSub(const pSub: string): Boolean;
 /// Every --db is read (CLIENT + SERVER indexes in one run); a unit indexed by two is scanned once.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.RepoEnumCand.FlagValues, DRagLint.CLI.RepoEnumCand.ResolveDbs, DRagLint.CLI.RepoEnumCand.SplitFields, DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText, FileExists, Write, Writeln</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoEnumCand.FlagValues, DRagLint.CLI.RepoEnumCand.ResolveDbs, DRagLint.CLI.RepoEnumCand.SplitFields, DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8, Write, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>

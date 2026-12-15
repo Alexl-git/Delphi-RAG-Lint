@@ -136,7 +136,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, Trim</para>
+/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
 /// <para>Complexity: 45 (cyclomatic, outer body), 168 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Doc.Harvest.ClassifyLine"/>
@@ -169,13 +169,14 @@ function HarvestScan(const ASrcLines: TArray<string>; ADeclLine: Integer): THarv
 /// identifiers do: it is arbitrary human text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.Doc.Harvest.CollapseSpaces, DRagLint.Doc.Harvest.SeparatorShare, DRagLint.Doc.Harvest.StripMarkers, DRagLint.Doc.Regions.EscXml, Trim</para>
+/// <para>Calls: Copy, DRagLint.Doc.Harvest.CollapseSpaces, DRagLint.Doc.Harvest.SeparatorShare, DRagLint.Doc.Harvest.StripMarkers, DRagLint.Doc.Regions.EscXml, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 107 lines (full implementation)</para>
 /// <para>Mutates: ASummary (out), ARemarks (out)</para>
 /// <seealso cref="DRagLint.Doc.Harvest.CollapseSpaces"/>
 /// <seealso cref="DRagLint.Doc.Harvest.SeparatorShare"/>
 /// <seealso cref="DRagLint.Doc.Harvest.StripMarkers"/>
 /// <seealso cref="DRagLint.Doc.Regions.EscXml"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure HarvestText(const AResult: THarvestResult; out ASummary, ARemarks: string);
@@ -206,7 +207,9 @@ function HarvestReasonToString(const AReason: THarvestReason): string;
 /// DECISION-2026-10-28-comment-anchors, defect B).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Document.DlMarkerRunStart (DRagLint.Doc.Document.pas), DRagLint.Doc.Harvest.HarvestScan (DRagLint.Doc.Harvest.pas)</para>
-/// <para>Calls: Copy, Trim</para>
+/// <para>Calls: Copy, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsDlMarkerLine(const ALine: string): Boolean;
@@ -222,7 +225,9 @@ function IsDlMarkerLine(const ALine: string): Boolean;
 /// item 1: the banner was deleted and rewritten as a summary).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.DocCodeSkeleton (DRagLint.CLI.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.ScanDocRegions.HasBanner (DRagLint.Doc.Document.pas), DRagLint.Doc.Harvest.EndPastBanners (DRagLint.Doc.Harvest.pas) (+2 more)</para>
-/// <para>Calls: TrimLeft</para>
+/// <para>Calls: System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <seealso cref="System.SysUtils.TrimLeft"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsBannerSlashLine(const ALine: string): Boolean;

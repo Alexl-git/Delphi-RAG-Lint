@@ -118,17 +118,18 @@ type
     /// <param name="ABytes">The file's raw bytes (may be empty).</param>
     /// <param name="AText">Out: the text, without the BOM.</param>
     /// <returns>The format to hand to Encode when the text is written back.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.Convert.Apply.DecodeUnitBytes (DRagLint.Convert.Apply.pas), DRagLint.Convert.Backup.PrependConvertComment (DRagLint.Convert.Backup.pas) (+7 more)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Encoding.IsValidUtf8, DRagLint.Refactor.TextEdit.HasHighByte, DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.IsValidUtf8, DRagLint.Refactor.TextEdit.HasHighByte, DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetBufferEncoding/3, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Mutates: AText (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Encoding.IsValidUtf8"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.HasHighByte"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetBufferEncoding"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Decode(const ABytes: TBytes; out AText: string): TTextFileFormat; static;
@@ -158,8 +159,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Fix.ProjectWide.FixUsesMovable (DRagLint.Fix.ProjectWide.pas), DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup (DRagLint.Refactor.TextEdit.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
+    /// <para>Calls: System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Returns: if AText.Contains(#10) and (not AText.Contains(#13#10)) then #10</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
@@ -173,8 +177,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.Convert.Backup.PrependConvertComment (DRagLint.Convert.Backup.pas) (+4 more)</para>
+    /// <para>Calls: System.SysUtils.TEncoding.GetBytes/1</para>
     /// <para>Returns: Preamble + Encoding.GetBytes(AText)</para>
     /// <para>Reads: Preamble, Encoding</para>
+    /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
@@ -201,14 +207,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup (DRagLint.Refactor.TextEdit.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.ApplyReplaceLines, DRagLint.Refactor.TextEdit.ReplaceEditIsValid, InRange</para>
+    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.ApplyReplaceLines, DRagLint.Refactor.TextEdit.ReplaceEditIsValid, System.Classes.TStringList.Delete, System.Classes.TStringList.Insert, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.Put, System.Math.InRange/3, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Complexity: 23 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Mutates: AApplied (var), ASkippedEdits (var)</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.ApplyReplaceLines"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.ReplaceEditIsValid"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
+    /// <seealso cref="System.Classes.TStringList.Delete"/>
+    /// <seealso cref="System.Classes.TStringList.Insert"/>
+    /// <seealso cref="System.Classes.TStrings.Get"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ApplyOneEdit(ALines: TStringList; const AEdit: TTextEdit; var AApplied, ASkippedEdits: Integer);
@@ -228,7 +234,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/3 (DRagLint.Refactor.TextEdit.pas), DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText (DRagLint.Refactor.TextEdit.pas)</para>
-    /// <para>Calls: DRagLint.Refactor.TextEdit.AnchorIsValid, DRagLint.Refactor.TextEdit.CollectBrokenAtoms, DRagLint.Refactor.TextEdit.DeletesOverlap, DRagLint.Refactor.TextEdit.EditAtomKey, DRagLint.Refactor.TextEdit.EditTopLine, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyOneEdit, DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf, Format, Writeln</para>
+    /// <para>Calls: DRagLint.Refactor.TextEdit.AnchorIsValid, DRagLint.Refactor.TextEdit.CollectBrokenAtoms, DRagLint.Refactor.TextEdit.DeletesOverlap, DRagLint.Refactor.TextEdit.EditAtomKey, DRagLint.Refactor.TextEdit.EditTopLine, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyOneEdit, DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf, System.Classes.TStringList.Create/0, System.Classes.TStringList.Create/3, System.Classes.TStringList.IndexOf (+16 more)</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 122 lines (full implementation)</para>
     /// <para>Mutates: AApplied (out), ASkippedEdits (var)</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.AnchorIsValid"/>
@@ -256,13 +262,13 @@ type
     /// converted unit's uses clauses before anything is written.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedEntries (DRagLint.LSP.UsesOnSave.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup, SameText</para>
+    /// <para>Calls: DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.SameText/2</para>
     /// <para>Returns: ApplyGroup(AFilePath, AContent, Group, True, Skipped, Applied)</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyOneEdit"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.RefusalOf"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.RenderDryRun"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ApplyToText(const AFilePath, AContent: string; const AEdits: TArray<TTextEdit>): string;
@@ -310,6 +316,7 @@ type
     /// <returns>Number of files ACTUALLY modified -- a file whose every edit was
     /// rejected is not rewritten, backed up, or counted.</returns>
     /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->via DRagLint.Refactor.TextEdit.FailWriteForTests: %s=%d: simulated write failure on %s</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Edits are grouped by FilePath CASE-INSENSITIVELY (Ruling 13): one file
     /// spelled two ways is one group -- read once, its .bak written once from
@@ -317,7 +324,7 @@ type
     /// Pinned by run_rename_owners_harness.ps1 P3-P5.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/2 (DRagLint.Refactor.TextEdit.pas)</para>
-    /// <para>Calls: DRagLint.Refactor.TextEdit.FailWriteForTests, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode</para>
+    /// <para>Calls: DRagLint.Refactor.TextEdit.FailWriteForTests, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
     /// <para>Returns: Touched</para>
     /// <para>Overload 2 of 2</para>
     /// <para>Mutates: ASkippedEdits (out)</para>
@@ -327,7 +334,7 @@ type
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Apply(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean;
@@ -338,13 +345,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas) (+5 more)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2</para>
     /// <para>Pure</para>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyOneEdit"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.RefusalOf"/>
+    /// <seealso cref="System.SysUtils.Format"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RenderDryRun(const AEdits: TArray<TTextEdit>): string;
@@ -354,6 +361,8 @@ type
     /// <returns>'' or, for the first file whose edits Apply would refuse
     /// whole, 'refused N edit(s) to &lt;file&gt; -- overlapping delete ranges
     /// (an engine defect)'.</returns>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// The same overlap test Apply makes per file, without reading
     /// or writing anything, so a caller can refuse a multi-file plan BEFORE
@@ -363,13 +372,13 @@ type
     /// as Apply groups them (Ruling 13; run_rename_owners_harness.ps1 P6). Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConvertApply.RefuseUnapplicablePlan (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas)</para>
-    /// <para>Calls: DRagLint.Refactor.TextEdit.DeletesOverlap, Format</para>
+    /// <para>Calls: DRagLint.Refactor.TextEdit.DeletesOverlap, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.Format/2</para>
     /// <para>Returns: ''; Format('refused %d edit(s) to %s -- overlapping delete ranges (an engine defect)', [FileMap[P].Count, P])</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.DeletesOverlap"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyOneEdit"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RefusalOf(const AEdits: TArray<TTextEdit>): string;
@@ -380,6 +389,8 @@ type
     /// withdrawn edit, in plan order -- the findings to report as declined.</param>
     /// <returns>AEdits minus the withdrawn fixes' edits, order kept. Edits with
     /// no atom key (unattributed builders) always pass through.</returns>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// The check is the applier's own (EditWouldApply: the stale-anchor
     /// guard, the in-line span guard, the replace-lines whole-line guard, range
@@ -389,13 +400,13 @@ type
     /// files is withdrawn from all of them. Reads files; writes nothing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Refactor.TextEdit.CollectBrokenAtoms, DRagLint.Refactor.TextEdit.EditAtomKey, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, IndexText</para>
+    /// <para>Calls: DRagLint.Refactor.TextEdit.CollectBrokenAtoms, DRagLint.Refactor.TextEdit.EditAtomKey, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, System.Classes.TStringList.Create/0, System.Classes.TStringList.Create/3, System.Classes.TStringList.IndexOf, System.Classes.TStrings.GetCount, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.StrUtils.IndexText</para>
     /// <para>Mutates: AWithdrawnOwners (out)</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.CollectBrokenAtoms"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.EditAtomKey"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
-    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="System.Classes.TStringList.IndexOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function WithdrawBrokenFixes(const AEdits: TArray<TTextEdit>;
@@ -481,12 +492,13 @@ type
     /// there would be a second uses clause).</param>
     /// <param name="APreferInterface">As the two-store overload.</param>
     /// <returns>The edits; empty with AReason set on the include refusal.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// Include rows are never the insertion anchor: the edit goes after
     /// the last INLINE entry of the section.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.Refactor.TextEdit.TFindUnitRefactoring.Build/7 (DRagLint.Refactor.TextEdit.pas)</para>
-    /// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.IncludeUsesRefusal, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.TextEdit.PickUsesAnchor, ExtractFileName, LowerCase, SameText, Trim</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.IncludeUsesRefusal, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.TextEdit.PickUsesAnchor, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount (+13 more)</para>
     /// <para>Returns: nil; [Edit]</para>
     /// <para>Overload 3 of 3</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 159 lines (full implementation)</para>
@@ -526,13 +538,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoSafeDelete (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.TextEdit.LastSeg, Format</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.TextEdit.LastSeg, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 68 lines (full implementation)</para>
     /// <para>Mutates: ARefuseReason (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.LastSeg"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AStore: ISymbolStore; const AQName: string;
@@ -560,7 +573,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: 'ansi'; if Length(AFmt.Preamble) &gt; 0 then 'utf8-bom'; 'utf16-bom'</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TextFileEncodingName(const AFmt: TTextFileFormat): string;
@@ -573,10 +589,13 @@ function TextFileEncodingName(const AFmt: TTextFileFormat): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: Copy, DRagLint.Refactor.TextEdit.CodePointAt, DRagLint.Refactor.TextEdit.EncodingHolds</para>
+/// <para>Calls: Copy, DRagLint.Refactor.TextEdit.CodePointAt, DRagLint.Refactor.TextEdit.EncodingHolds, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetANSI</para>
 /// <para>Returns: nil; Seen.ToArray</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.CodePointAt"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.EncodingHolds"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Contains"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnfitCodePoints(const AFmt: TTextFileFormat; const AValues: TArray<string>): TArray<Integer>;
@@ -599,16 +618,18 @@ function FirstLineOfCodePoint(const AText: string; ACode: Integer): Integer;
 /// <param name="AEnc">The target file's encoding; a character that round-trips is left alone.</param>
 /// <returns>AText with unfit characters inside quoted literals replaced by #codes (one per UTF-16
 /// unit); AText unchanged when nothing needs it. Characters outside literals are never touched.</returns>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.SetLength; via System.SysUtils.TStringBuilder.SetLength: Value</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.Refactor.TextEdit.EscapeUnfitForPascal.FlushCode (DRagLint.Refactor.TextEdit.pas)</para>
-/// <para>Calls: Copy, DRagLint.Refactor.TextEdit.CodePointAt, DRagLint.Refactor.TextEdit.EncodingHolds, DRagLint.Refactor.TextEdit.EscapeUnfitForDfm.CloseOut, DRagLint.Refactor.TextEdit.EscapeUnfitForDfm.OpenOut</para>
+/// <para>Calls: Copy, DRagLint.Refactor.TextEdit.CodePointAt, DRagLint.Refactor.TextEdit.EncodingHolds, DRagLint.Refactor.TextEdit.EscapeUnfitForDfm.CloseOut, DRagLint.Refactor.TextEdit.EscapeUnfitForDfm.OpenOut, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.SetLength, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 86 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.CodePointAt"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.EncodingHolds"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.EscapeUnfitForDfm.CloseOut"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.EscapeUnfitForDfm.OpenOut"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EscapeUnfitForDfm(const AText: string; AEnc: TEncoding): string;
@@ -627,10 +648,14 @@ function EscapeUnfitForDfm(const AText: string; AEnc: TEncoding): string;
 /// never opens a literal. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.CheckInsertedText (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.EscapeInsertedText (DRagLint.CLI.CycleFix.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.Refactor.TextEdit.EscapeUnfitForPascal.FlushCode, EscapeUnfitForDfm, PosEx</para>
+/// <para>Calls: Copy, DRagLint.Refactor.TextEdit.EscapeUnfitForPascal.FlushCode, EscapeUnfitForDfm, System.StrUtils.PosEx, System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 66 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.EscapeUnfitForPascal.FlushCode"/>
+/// <seealso cref="System.StrUtils.PosEx"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EscapeUnfitForPascal(const AText: string; AEnc: TEncoding): string;
@@ -638,9 +663,13 @@ function EscapeUnfitForPascal(const AText: string; AEnc: TEncoding): string;
 /// <summary>True when bytes are a compiled (binary, TPF0 or resource-header) .dfm.</summary>
 /// <param name="ABytes">The file's raw bytes.</param>
 /// <returns>True for a binary form file; such a file has no text encoding.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/3</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsBinaryDfmFile(const ABytes: TBytes): Boolean;
@@ -651,9 +680,12 @@ function IsBinaryDfmFile(const ABytes: TBytes): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: DRagLint.Refactor.TextEdit.TTextFileFormat.Decode</para>
+/// <para>Calls: DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetPreamble, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Text)</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetPreamble"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RaiseBytesToUtf8Bom(const ABytes: TBytes): TBytes;
@@ -668,7 +700,10 @@ function RaiseBytesToUtf8Bom(const ABytes: TBytes): TBytes;
 /// (DRagLint.CLI.CycleFix.WriteAll), so their rollback can be proven by a test.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.CompileGate.WriteStaged.WriteOne (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/3 (DRagLint.Refactor.TextEdit.pas)</para>
-/// <para>Calls: GetEnvironmentVariable, IntToStr</para>
+/// <para>Calls: System.SysUtils.Exception.CreateFmt, System.SysUtils.GetEnvironmentVariable, System.SysUtils.IntToStr/1</para>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure FailWriteForTests(AWriteNo: Integer; const APath: string);
@@ -695,8 +730,10 @@ function EditAtomKey(const AEdit: TTextEdit): string;
 /// attribute and its heading: the stale-anchor guard here and Doc.Batch's tamper test read it alike.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Batch.DeclarationNames (DRagLint.Doc.Batch.pas), DRagLint.Refactor.TextEdit.TextAfterAttributes (DRagLint.Refactor.TextEdit.pas)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Mutates: AOpenCloser (var)</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SkipLeadingComments(const AText: string; var AOpenCloser: string): string;

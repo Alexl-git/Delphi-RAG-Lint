@@ -322,7 +322,7 @@ var
 /// `&lt;pWhat&gt; &lt;n&gt; s` (the IDE status strip).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.BaselineCompile (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.CompileAfterWith (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: ChangeFileExt, ContainsStr, Default, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.BuildTimeoutMs, DRagLint.Refactor.CompileGate.CiteScratch, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.CompileGate.DccErrorLines, DRagLint.Refactor.CompileGate.DccMessages, DRagLint.Refactor.CompileGate.MsBuildPlatform (+9 more)</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.BuildTimeoutMs, DRagLint.Refactor.CompileGate.CiteScratch, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.CompileGate.DccErrorLines, DRagLint.Refactor.CompileGate.DccMessages, DRagLint.Refactor.CompileGate.MsBuildPlatform, DRagLint.Refactor.CompileGate.OutputDirProps, DRagLint.Refactor.CompileGate.RunBounded (+12 more)</para>
 /// <para>Returns: Default(TBuildOutcome)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.BuildEnvBat"/>
@@ -375,7 +375,7 @@ function BuildEnvBat: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas) (+3 more)</para>
-/// <para>Calls: AssignProcessToJobObject, Cardinal, CloseHandle, CreateFile, CreateJobObject, CreateProcess, DRagLint.Core.ControlChannel.TControlChannel.RequestEvent, DRagLint.Refactor.CompileGate.ReportWaitProgress, DRagLint.Refactor.CompileGate.StandDownChild, DRagLint.Refactor.CompileGate.TakeStandDown (+16 more)</para>
+/// <para>Calls: AssignProcessToJobObject, Cardinal, CloseHandle, CreateFile, CreateJobObject, CreateProcess, DRagLint.Core.ControlChannel.TControlChannel.RequestEvent, DRagLint.Refactor.CompileGate.ReportWaitProgress, DRagLint.Refactor.CompileGate.StandDownChild, DRagLint.Refactor.CompileGate.TakeStandDown (+18 more)</para>
 /// <para>Returns: -1; Integer(Code)</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 87 lines (full implementation)</para>
 /// <para>Mutates: pTimedOut (out)</para>
@@ -383,6 +383,7 @@ function BuildEnvBat: string;
 /// <seealso cref="DRagLint.Refactor.CompileGate.ReportWaitProgress"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.StandDownChild"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.TakeStandDown"/>
+/// <seealso cref="System.Math.Max"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; out pTimedOut: Boolean;
@@ -402,10 +403,12 @@ function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; o
 /// Every caller still needs its own seam variable; this only widens WHERE a seam may act.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.FixEditsUnderTestSeam (DRagLint.CLI.pas) (+6 more)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp.Under, DRagLint.Refactor.CompileGate.LongSpelling, GetEnvironmentVariable, IncludeTrailingPathDelimiter, StartsText</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp.Under, DRagLint.Refactor.CompileGate.LongSpelling, IncludeTrailingPathDelimiter, System.StrUtils.StartsText, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp.Under"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.LongSpelling"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsUnderTemp(const pPath: string): Boolean;
@@ -417,9 +420,11 @@ function IsUnderTemp(const pPath: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.AnnounceSeams (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.ScratchGate.BuildMirror (DRagLint.Refactor.ScratchGate.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp, GetEnvironmentVariable, StrToIntDef</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp, System.SysUtils.GetEnvironmentVariable, System.SysUtils.StrToIntDef</para>
 /// <para>Returns: GBuildTimeoutMs; Seam</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildTimeoutMs(const pProject: string): Cardinal;
@@ -443,9 +448,10 @@ function TakeStandDown: Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: Format(pFmt, [pPath])</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CiteScratch(const pPath, pFmt: string): string;
@@ -456,9 +462,14 @@ function CiteScratch(const pPath, pFmt: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.CycleFix.BuildScratchDir (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.DefaultShadowDir (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas), DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas) (+5 more)</para>
-/// <para>Calls: Copy, Format, GetEnvironmentVariable, GUIDToString, IncludeTrailingPathDelimiter, IntToStr</para>
+/// <para>Calls: Copy, System.SysUtils.Format/2, System.SysUtils.GetEnvironmentVariable, System.SysUtils.GUIDToString/1, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: Format('%sdraglint_cyclefix_%s%s\', [Root, Pid, pTail]); Format('%sdraglint_cyclefix_%s_%s%s\', [Root, Pid, Copy(GUIDToString(TGUID.NewGuid), CGuidHexFrom, CGuidHexLen), pTail])</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.GUIDToString"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FreshScratchName(const pTail: string): string;
@@ -489,9 +500,12 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.DccErrorsToJson (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TryRepair (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.RepoParamArray.RefuseNamedUnits (DRagLint.CLI.RepoParamArray.pas)</para>
-/// <para>Calls: Default, StrToIntDef, Trim, UpperCase</para>
+/// <para>Calls: Default, System.SysUtils.StrToIntDef, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: M.Success</para>
 /// <para>Mutates: pLine (out)</para>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseDccLine(const pText: string; out pLine: TDccLine): Boolean;
@@ -505,7 +519,9 @@ function ParseDccLine(const pText: string; out pLine: TDccLine): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.TryRepair.RepairPointer (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.AddToUses (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.SectionNameOf (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.SectionRange (DRagLint.Refactor.CompileGate.pas)</para>
+/// <para>Calls: System.Classes.TStrings.Get</para>
 /// <para>Returns: -1</para>
+/// <seealso cref="System.Classes.TStrings.Get"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LineIndexOf(pLines: TStrings; const pPattern: string; pFrom, pTo: Integer): Integer;
@@ -517,9 +533,10 @@ function LineIndexOf(pLines: TStrings; const pPattern: string; pFrom, pTo: Integ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.TryRepair.QueueUses (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.LineIndexOf</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.LineIndexOf, System.Classes.TStrings.GetCount</para>
 /// <para>Returns: if LineIndexOf(pLines, '^\s*interface\b', 0, pLines.Count) &gt;= 0 then 'interface'</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.LineIndexOf"/>
+/// <seealso cref="System.Classes.TStrings.GetCount"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SectionNameOf(pLines: TStrings; pIdx: Integer): string;
@@ -532,11 +549,13 @@ function SectionNameOf(pLines: TStrings; pIdx: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.TryRepair (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.LineIndexOf, DRagLint.Refactor.CompileGate.SectionRange, DRagLint.Refactor.CompileGate.UsesEntries, MatchText, Trim</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.LineIndexOf, DRagLint.Refactor.CompileGate.SectionRange, DRagLint.Refactor.CompileGate.UsesEntries, System.Classes.TStrings.Get, System.Classes.TStrings.Insert, System.Classes.TStrings.Put, System.StrUtils.MatchText, System.SysUtils.Trim</para>
 /// <para>Returns: True</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.LineIndexOf"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.SectionRange"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.UsesEntries"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
+/// <seealso cref="System.Classes.TStrings.Insert"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AddToUses(pLines: TStrings; const pSection, pLeaf: string): Boolean;
@@ -547,7 +566,12 @@ function AddToUses(pLines: TStrings; const pSection, pLeaf: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.CompileGate.WriteStaged (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: ExpandFileName, LowerCase</para>
+/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1</para>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Contains"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DistinctPaths(const pPaths: TArray<string>): TArray<string>;  // dl:ok unused-public-symbol@64dc -- public API for the next gated rewrites (items 3 and 4) and the owed report rule
@@ -571,7 +595,7 @@ function DistinctPaths(const pPaths: TArray<string>): TArray<string>;  // dl:ok 
 /// (DRAGLINT_TEST_FAIL_WRITE_AT).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.WriteAll (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.BackUpChanged, DRagLint.Refactor.CompileGate.DistinctPaths, DRagLint.Refactor.CompileGate.MakeDirs, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.SameBytes, DRagLint.Refactor.CompileGate.WriteStaged.WriteOne, ExtractFilePath, FailWriteForTests, IsUnderTemp, LowerCase, pHeader, pStaged</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.BackUpChanged, DRagLint.Refactor.CompileGate.DistinctPaths, DRagLint.Refactor.CompileGate.MakeDirs, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.SameBytes, DRagLint.Refactor.CompileGate.WriteStaged.WriteOne, FailWriteForTests, IsUnderTemp, pHeader (+12 more)</para>
 /// <para>Returns: True; False</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: pTx (out)</para>
@@ -597,10 +621,11 @@ function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: st
 /// Pure. The caller decides the stream (the CLI writes them to stderr).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.NoteGate (DRagLint.CLI.RepoParamArray.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.GateMessageReport.Build, DRagLint.Refactor.CompileGate.GateMessageReport.Shown, Format, SameText</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.GateMessageReport.Build, DRagLint.Refactor.CompileGate.GateMessageReport.Shown, SameText, System.SysUtils.Format/2</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.GateMessageReport.Build"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.GateMessageReport.Shown"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GateMessageReport(const pOutcome: TGateOutcome): TArray<string>;
@@ -615,9 +640,11 @@ function GateMessageReport(const pOutcome: TGateOutcome): TArray<string>;
 /// Rolls nothing back: on not Ok the caller restores the transaction.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.CompileAfter (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.RunMsBuild, Format, IncludeTrailingPathDelimiter, pRepair</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.RunMsBuild, pRepair, System.SysUtils.Format/2, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: Default(TCompileAfterResult)</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.RunMsBuild"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const pRepair: TGateRepairFunc): TCompileAfterResult;
@@ -631,13 +658,15 @@ function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const
 /// deletes it when the write created it). Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.ApplyGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.CancelledApply (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.WriteStaged (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.Unwith.UnwithApply (DRagLint.Refactor.Unwith.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.DeleteIfPresent, DRagLint.Refactor.CompileGate.RollBack.Attempt, DRagLint.Refactor.CompileGate.SameBytes, pStep</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.DeleteIfPresent, DRagLint.Refactor.CompileGate.RollBack.Attempt, DRagLint.Refactor.CompileGate.SameBytes, pStep, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: string.Join('; ', Fails.ToArray)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.DeleteIfPresent"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.RollBack.Attempt"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.SameBytes"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RollBack(const pTx: TApplyTransaction): string;
@@ -655,7 +684,7 @@ function RollBack(const pTx: TApplyTransaction): string;
 /// prove the rollback on a rewrite that is itself sound.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas), DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas) (+3 more)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated.ProofRefused, DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.CompileAfterWith, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.CompileGate.IsProvable, DRagLint.Refactor.CompileGate.IsUnderTemp, DRagLint.Refactor.CompileGate.NewCompilerMessages (+17 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated.ProofRefused, DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.CompileAfterWith, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.CompileGate.IsProvable, DRagLint.Refactor.CompileGate.IsUnderTemp, DRagLint.Refactor.CompileGate.NewCompilerMessages (+23 more)</para>
 /// <para>Returns: Outcome</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 196 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
@@ -681,11 +710,12 @@ function ApplyGated(const pReq: TGateRequest): TGateOutcome;
 /// builds kills the build and rolls back: ApplyGated returns Refusal = CGateCancelled.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractInterface (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.DoLazyInit (DRagLint.CLI.pas), DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas) (+5 more)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.ControlChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, ExpandFileName, Writeln</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.ControlChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, System.SysUtils.ExpandFileName, Writeln</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.ControlChannelEnabledFor"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Start"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenGateStandDown(const pVerb, pDb: string): Boolean;

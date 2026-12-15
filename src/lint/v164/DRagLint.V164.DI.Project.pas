@@ -88,13 +88,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckFile"/>
     /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -160,7 +160,7 @@ type
     /// Reads the index and the registration source lines; writes nothing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.V164.DI.Project.TDiProject.CheckBuildMissing, DRagLint.V164.DI.Project.TDiProject.CheckCaptive, DRagLint.V164.DI.Project.TDiProject.CheckDuplicates, DRagLint.V164.DI.Project.TDiProject.CheckHotHandler, DRagLint.V164.DI.Project.TDiProject.CheckImplements, DRagLint.V164.DI.Project.TDiProject.CheckPerThreadInTask, DRagLint.V164.DI.Project.TDiProject.CheckRegisteredNeverResolved, DRagLint.V164.DI.Project.TDiProject.CheckUnreachable, DRagLint.V164.DI.Project.TDiProject.CheckUnregistered, DRagLint.V164.DI.Project.TDiProject.Create, DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject.Enabled, FileExists, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.V164.DI.Project.TDiProject.CheckBuildMissing, DRagLint.V164.DI.Project.TDiProject.CheckCaptive, DRagLint.V164.DI.Project.TDiProject.CheckDuplicates, DRagLint.V164.DI.Project.TDiProject.CheckHotHandler, DRagLint.V164.DI.Project.TDiProject.CheckImplements, DRagLint.V164.DI.Project.TDiProject.CheckPerThreadInTask, DRagLint.V164.DI.Project.TDiProject.CheckRegisteredNeverResolved, DRagLint.V164.DI.Project.TDiProject.CheckUnreachable, DRagLint.V164.DI.Project.TDiProject.CheckUnregistered, DRagLint.V164.DI.Project.TDiProject.Create, DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject.Enabled, SameText, System.SysUtils.FileExists</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 37 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>

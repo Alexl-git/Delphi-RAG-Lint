@@ -39,12 +39,14 @@ const
 /// AMaxRows rows, plus the first CNamesPerLayer unit names of each layer row.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.Overview.EmitText, DRagLint.Report.Overview.SectionToJson, DRagLint.Storage.FileMembership.ConnectReadOnly, Writeln</para>
+/// <para>Calls: DRagLint.Report.Overview.EmitText, DRagLint.Report.Overview.SectionToJson, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TObjectList.Create/0, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, Writeln</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Report.Overview.EmitText"/>
 /// <seealso cref="DRagLint.Report.Overview.SectionToJson"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunOverview(const ADbPath: string; AMaxRows: Integer; AJson: Boolean): Integer;

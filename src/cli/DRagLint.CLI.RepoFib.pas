@@ -18,8 +18,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoFibSub(const pSub: string): Boolean;
@@ -37,7 +38,7 @@ function IsRepoFibSub(const pSub: string): Boolean;
 /// report say `capped`.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.RepoFib.CommandLineFlag, DRagLint.CLI.RepoFib.CommandLineValue, DRagLint.CLI.RepoFib.EmitReport, DRagLint.CLI.RepoFib.ResolveFibDb, DRagLint.CLI.RepoFib.SearchFibHits, DRagLint.FieldRepo.FibReaders.FibReadersJson, DRagLint.FieldRepo.FibReaders.FibReadersLines, DRagLint.FieldRepo.FibReaders.GroupFibReaders, FileExists, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.RepoFib.CommandLineFlag, DRagLint.CLI.RepoFib.CommandLineValue, DRagLint.CLI.RepoFib.EmitReport, DRagLint.CLI.RepoFib.ResolveFibDb, DRagLint.CLI.RepoFib.SearchFibHits, DRagLint.FieldRepo.FibReaders.FibReadersJson, DRagLint.FieldRepo.FibReaders.FibReadersLines, DRagLint.FieldRepo.FibReaders.GroupFibReaders, System.SysUtils.FileExists, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>

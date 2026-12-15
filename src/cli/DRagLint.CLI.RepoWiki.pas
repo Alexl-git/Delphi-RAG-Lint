@@ -19,8 +19,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoWikiSub(const pSub: string): Boolean;
@@ -39,11 +40,12 @@ function IsRepoWikiSub(const pSub: string): Boolean;
 /// is listed as `stale page: FILE` (not checked when --table narrows the run). Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoWiki.FlagValue, DRagLint.CLI.RepoWiki.Generate, ExpandFileName, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoWiki.FlagValue, DRagLint.CLI.RepoWiki.Generate, System.SysUtils.ExpandFileName, Writeln</para>
 /// <para>Returns: EXIT_USAGE; Generate(pPath, ExpandFileName(VOut), pJson); EXIT_FAIL</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoWiki.FlagValue"/>
 /// <seealso cref="DRagLint.CLI.RepoWiki.Generate"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoWikiVerb(const pSub, pPath: string; pJson: Boolean): Integer;

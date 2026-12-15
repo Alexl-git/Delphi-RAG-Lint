@@ -105,15 +105,17 @@ type
       /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ACls"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ALowerType"><!-- drag-lint:auto type -->const string</param>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.SetItem</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Reads: FDeclCls, FDeclType   Writes: FDeclCls, FDeclType</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure NoteDeclared(AGroup: Char; const AScope, ALowerName, ACls, ALowerType: string);
@@ -121,15 +123,17 @@ type
       /// second type of the same bare name claims nothing.</summary>
       /// <param name="ALowerTypeName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AScope"><!-- drag-lint:auto type -->const string</param>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.SetItem</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Reads: FTypeScope   Writes: FTypeScope</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure NoteType(const ALowerTypeName, AScope: string);
@@ -137,13 +141,15 @@ type
       /// <summary>Frees the declared-class tables with the dictionary.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: System.Generics.Collections.TDictionary.Destroy</para>
+      /// <para>Overrides: System.Generics.Collections.TDictionary.Destroy</para>
       /// <para>Reads: FDeclCls, FDeclType, FTypeScope</para>
       /// <para>Directives: override</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Destroy"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -154,14 +160,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
-      /// <para>Calls: Copy, LastDelimiter, LowerCase</para>
+      /// <para>Calls: Copy, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
       /// <para>Returns: if Cut &gt; 1 then LowerCase(Copy(AQualifiedName, 1, Cut - 1))</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.LastDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ScopeOf(const AQualifiedName: string): string; static;
@@ -173,13 +179,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
-      /// <para>Calls: Copy, LastDelimiter, LowerCase, Pos, Trim</para>
+      /// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.LastDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BareTypeName(const ATypeText: string): string; static;
@@ -194,13 +200,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.GlobalCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.ScopedCls (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: ''</para>
       /// <para>Reads: FDeclCls</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DeclaredClass(AGroup: Char; const AScope, ALowerName: string): string;
@@ -212,13 +219,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.EvalDot (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
       /// <para>Returns: (FDeclCls &lt;&gt; nil) and FDeclCls.ContainsKey(AGroup + AScope + DF_SCOPE_SEP + ALowerName)</para>
       /// <para>Reads: FDeclCls</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Declares(AGroup: Char; const AScope, ALowerName: string): Boolean;
@@ -230,13 +238,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: ''</para>
       /// <para>Reads: FDeclType</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DeclaredType(AGroup: Char; const AScope, ALowerName: string): string;
@@ -247,13 +256,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: ''</para>
       /// <para>Reads: FTypeScope</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ScopeOfType(const ALowerTypeName: string): string;
@@ -526,15 +536,15 @@ type
       /// reads its outparam rows, so no taint the walk needs is lost.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock (DRagLint.Index.DataFlowFacts.pas)</para>
-      /// <para>Calls: DRagLint.Index.DataFlowFacts.TCollector.Create, DRagLint.Index.DataFlowFacts.TCollector.Rows, DRagLint.Index.DataFlowFacts.TCollector.Run, Format, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, Writeln</para>
+      /// <para>Calls: DRagLint.Index.DataFlowFacts.TCollector.Create, DRagLint.Index.DataFlowFacts.TCollector.Rows, DRagLint.Index.DataFlowFacts.TCollector.Run, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, Writeln</para>
       /// <para>Returns: nil; C.Rows</para>
       /// <para>Catches: EStandDownTaken (re-raise); Exception (swallowed)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Create"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Rows"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Run"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Collect(const ASym: TSymbol; const AProc, ABody: TTSNode; const ASrc: TBytes;
@@ -582,7 +592,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.ResultTypeOf, DRagLint.Index.DataFlowFacts.ScalarClass, DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType, DRagLint.Index.DataFlowFacts.TDataFlowCallees.ScopeOf, DRagLint.Index.DataFlowFacts.VarOutMask, LastDelimiter, LowerCase, Pos, Trim</para>
+      /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.ResultTypeOf, DRagLint.Index.DataFlowFacts.ScalarClass, DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType, DRagLint.Index.DataFlowFacts.TDataFlowCallees.ScopeOf, DRagLint.Index.DataFlowFacts.VarOutMask, Pos, System.Generics.Collections.TDictionary.AddOrSetValue (+6 more)</para>
       /// <para>Returns: TDataFlowCallees.Create</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 35 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>

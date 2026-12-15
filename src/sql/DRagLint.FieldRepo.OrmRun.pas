@@ -60,9 +60,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: ExpandFileName, ExtractFilePath</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.ExtractFilePath</para>
 /// <para>Returns: TPath.Combine(ExtractFilePath(ExpandFileName(pRepoPath)), ORM_RUN_FOLDER)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRunDefaultDir(const pRepoPath: string): string;
@@ -78,13 +80,15 @@ function OrmRunDefaultDir(const pRepoPath: string): string;
 /// The manifest and every snapshot are on disk before the first unit is written.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
-/// <para>Calls: DateToISO8601, Default, DRagLint.FieldRepo.OrmGen.ApplyOrmChanges, DRagLint.FieldRepo.OrmRun.NewRunId, DRagLint.FieldRepo.OrmRun.Sha256Hex, ExpandFileName, IntToStr</para>
+/// <para>Calls: DateToISO8601, Default, DRagLint.FieldRepo.OrmGen.ApplyOrmChanges, DRagLint.FieldRepo.OrmRun.NewRunId, DRagLint.FieldRepo.OrmRun.Sha256Hex, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2 (+6 more)</para>
 /// <para>Returns: ApplyOrmChanges(pChanges, pBackup)</para>
 /// <para>Mutates: pRun (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.ApplyOrmChanges"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmRun.NewRunId"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmRun.Sha256Hex"/>
+/// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyOrmChangesRun(const pChanges: TArray<TOrmFileChange>; pBackup: Boolean; const pRunDir, pVerb: string;
@@ -96,7 +100,9 @@ function ApplyOrmChangesRun(const pChanges: TArray<TOrmFileChange>; pBackup: Boo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.Classes.TStrings.Add, System.SysUtils.Format/2</para>
+/// <seealso cref="System.Classes.TStrings.Add"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddOrmRunLine(const pRun: TOrmRunInfo; pOut: TStrings);
@@ -107,6 +113,10 @@ procedure AddOrmRunLine(const pRun: TOrmRunInfo; pOut: TStrings);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Calls: System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddOrmRunJson(pRoot: TJSONObject; const pRun: TOrmRunInfo);
@@ -119,9 +129,12 @@ procedure AddOrmRunJson(pRoot: TJSONObject; const pRun: TOrmRunInfo);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoPreserve.RunManifest (DRagLint.CLI.RepoPreserve.pas)</para>
-/// <para>Calls: ExpandFileName</para>
+/// <para>Calls: System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ExpandFileName(pRun); TPath.Combine(pRun, ORM_RUN_MANIFEST); ExpandFileName(Result); TPath.Combine(TPath.Combine(pRunDir, pRun), ORM_RUN_MANIFEST)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveOrmRunManifest(const pRun, pRunDir: string): string;
@@ -133,9 +146,10 @@ function ResolveOrmRunManifest(const pRun, pRunDir: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.OrmRun.ReadRun</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmRun.ReadRun, System.SysUtils.TEncoding.GetANSI</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmRun.ReadRun"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRunPreserveInputs(const pManifest: string): TArray<TOrmPreserveInput>;
@@ -154,12 +168,15 @@ function OrmRunPreserveInputs(const pManifest: string): TArray<TOrmPreserveInput
 /// dry run' (or '; applied').
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoPreserve.RunRepoPreserveVerb (DRagLint.CLI.RepoPreserve.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmRun.PlanEntry, DRagLint.FieldRepo.OrmRun.ReadRun, FillChar, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmRun.PlanEntry, DRagLint.FieldRepo.OrmRun.ReadRun, FillChar, System.Classes.TStrings.Add, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2</para>
 /// <para>Returns: if pApply and (VCounts[raRefused] &gt; 0) then EXIT_REFUSED</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 59 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmRun.PlanEntry"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmRun.ReadRun"/>
+/// <seealso cref="System.Classes.TStrings.Add"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RestoreOrmRun(const pManifest: string; pApply, pJson: Boolean; pOut: TStrings): Integer;

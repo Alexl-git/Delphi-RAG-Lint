@@ -55,45 +55,48 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Send (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Reads: FTrace   Writes: FLastError</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure TraceFrame(const pTag, pBody: string);
     /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
     /// <exception cref="ELspClientError"><!-- drag-lint:auto exc -->write to server failed; via DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll: write to server failed</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll, DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame, DWORD, Integer, IntToStr, WriteFile</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll, DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame, DWORD, Integer, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, WriteFile</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Send(const pBody: string);
     /// <param name="pBody"><!-- drag-lint:auto type -->out string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: Copy, Move, StrToIntDef, Trim</para>
+    /// <para>Calls: Copy, Move, System.SysUtils.StrToIntDef, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 31 lines (full implementation)</para>
     /// <para>Reads: FAccLen, FAcc   Writes: FAccLen</para>
     /// <para>Mutates: pBody (out)</para>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <seealso cref="System.SysUtils.StrToIntDef"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TakeFrame(out pBody: string): Boolean;
@@ -104,15 +107,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.TakeFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame, Integer, PeekNamedPipe, ReadFile, Sleep</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.TakeFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame, Integer, PeekNamedPipe, ReadFile, System.SysUtils.Sleep/1</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Reads: FOut, FAccLen, FAcc   Writes: FAccLen</para>
     /// <para>Mutates: pError (out)</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.TakeFrame"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame"/>
+    /// <seealso cref="System.SysUtils.Sleep"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadFrame(pDeadline: UInt64; out pBody, pError: string): Boolean;
@@ -120,14 +123,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, FOnServerRequest</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, FOnServerRequest, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/1</para>
     /// <para>Reads: FOnServerRequest   Writes: FLastError</para>
     /// <para>Catches: ELspClientError (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
+    /// <seealso cref="System.JSON.TJSONValue.TryGetValue"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReplyToServer(pRequest: TJSONObject);
@@ -143,14 +146,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer, TJSONNumber, TJSONObject, TJSONValue</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer, FOnNotification, System.JSON.TJSONAncestor.Clone, System.JSON.TJSONAncestor.Create, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.GetAsInt, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONNumber, TJSONObject, TJSONValue</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 39 lines (full implementation)</para>
+    /// <para>Reads: FOnNotification</para>
     /// <para>Mutates: pResult (out), pError (out)</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Clone"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Create"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+    /// <seealso cref="System.JSON.TJSONNumber.GetAsInt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProcessFrame(const pBody: string; pAwaitId: Integer; out pResult: TJSONValue;
@@ -203,13 +207,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas)</para>
-    /// <para>Calls: CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, GetStdHandle, PChar, SetHandleInformation, UniqueString, ZeroMemory</para>
+    /// <para>Calls: CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, GetStdHandle, PChar, SetHandleInformation, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, UniqueString, ZeroMemory</para>
     /// <para>Reads: FExe   Writes: FProc, FIn, FOut</para>
     /// <seealso cref="DRagLint.Core.JobObject.AssignToDragLintJob"/>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Start;
@@ -223,7 +227,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, UInt64</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, UInt64</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FNextId   Writes: FNextId</para>
     /// <para>Catches: ELspClientError (swallowed)</para>
@@ -231,8 +235,8 @@ type
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+    /// <seealso cref="System.JSON.TJSONNumber.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Request(const pMethod: string; pParams: TJSONValue; pTimeoutMs: Integer;
@@ -243,14 +247,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Writes: FLastError</para>
     /// <para>Catches: ELspClientError (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Notify(const pMethod: string; pParams: TJSONValue);
@@ -259,12 +263,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, FreeAndNil, UInt64</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, System.SysUtils.FreeAndNil, UInt64</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame"/>
+    /// <seealso cref="System.SysUtils.FreeAndNil"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Pump(pMs: Integer);

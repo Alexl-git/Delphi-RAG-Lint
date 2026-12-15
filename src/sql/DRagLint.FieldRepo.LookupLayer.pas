@@ -85,8 +85,10 @@ function LookupLayerInterfaceUnit: string;  // dl:ok unused-public-symbol@8be9 -
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas)</para>
-/// <para>Calls: QuotedStr</para>
+/// <para>Calls: System.SysUtils.QuotedStr</para>
 /// <para>Returns: pDataset + pField + '.LookupDataSet := DLLookupLayer.LookupTable(' + QuotedStr(pTable) + ');'</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.QuotedStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LookupWireLine(const pDataset, pField, pTable: string): string;  // dl:ok unused-public-symbol@f515 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
@@ -116,7 +118,7 @@ function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>
 /// Calls the ORM3 generators only for Impl = 'orm3' and skips an empty text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupLayer.CheckOptions, DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.PlanFile, DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupServerUnit, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupLayer.CheckOptions, DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.PlanFile, DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupServerUnit, System.Classes.TStrings.Add, System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.CheckOptions"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit"/>

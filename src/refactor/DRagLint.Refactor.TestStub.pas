@@ -64,11 +64,15 @@ type
       /// deliberate -- see the unit header on invented assertions.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoGenerateTest (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Refactor.TestStub.ResolveTarget</para>
+      /// <para>Calls: DRagLint.Refactor.TestStub.ResolveTarget, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.TrimLeft/1</para>
       /// <para>Returns: ''; Sb.ToString</para>
       /// <para>Complexity: 19 (cyclomatic, outer body), 129 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Refactor.TestStub.ResolveTarget"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Generate(const AStore: ISymbolStore; const AQName: string; AFramework: TTestFramework): string;

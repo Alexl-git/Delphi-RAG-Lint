@@ -80,11 +80,12 @@ type
 /// OwnerName is always ''.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbDdl.TDdlParser.Create, DRagLint.FieldRepo.FbDdl.TDdlParser.Feed, DRagLint.FieldRepo.FbDdl.TDdlParser.Result</para>
+/// <para>Calls: DRagLint.FieldRepo.FbDdl.TDdlParser.Create, DRagLint.FieldRepo.FbDdl.TDdlParser.Feed, DRagLint.FieldRepo.FbDdl.TDdlParser.Result, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Feed"/>
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Result"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadDdlFiles(const pFiles: TArray<string>): TFbDdlResult;

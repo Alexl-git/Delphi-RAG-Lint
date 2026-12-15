@@ -266,7 +266,7 @@ function UnwithPlanFile(const pStore, pLib: ISymbolStore; const pFile: string; p
 /// rebind-after, which a compile gate alone can never see. The real DB is not written: reindex after a good apply.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Unwith.RunUnwith (DRagLint.CLI.Unwith.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, Format, ParamStr</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, ParamStr, System.SysUtils.DeleteFile, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TUnwithApplyResult)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 87 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
@@ -295,7 +295,7 @@ function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwith
 /// "after-proof-unavailable: ...", never an exception.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.CopySourceFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.RepointFileRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, ExtractFileName, Format, ParamStr</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.CopySourceFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.RepointFileRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, ParamStr, System.SysUtils.DeleteFile, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: False; pDetail = ''</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Mutates: pDetail (out)</para>

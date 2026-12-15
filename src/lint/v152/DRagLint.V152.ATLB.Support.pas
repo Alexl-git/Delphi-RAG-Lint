@@ -49,13 +49,14 @@ type
     /// <param name="ALibStore">Library index used to resolve interface ancestors; may be nil.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
     /// <returns>One hint per candidate member; nil when none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Cost: one GetReferencesFromFile per indexed file, plus a raw read of each indexed file
     /// when there is a candidate (preprocessed only when it spells a candidate's name): a candidate
     /// another file names inside an inactive conditional branch is dropped. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.HasAttributeAbove (+8 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.HasAttributeAbove (+14 more)</para>
     /// <para>Complexity: 30 (cyclomatic, outer body), 132 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
@@ -74,6 +75,7 @@ type
     /// <param name="ALibStore">Library index used to resolve interface ancestors; may be nil.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
     /// <returns>One hint per member; nil when none or when the index has no attributes table.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Judged on the references naming the member (by name, so an unrelated same-name symbol only makes it
     /// quieter): every one must sit in a routine of the member's own class (private: nothing else), or in a
@@ -86,7 +88,7 @@ type
     /// Reads the store, never writes it. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.GatherTightRefs, DRagLint.V152.ATLB.Support.HasExemptDirective (+8 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.GatherTightRefs, DRagLint.V152.ATLB.Support.HasExemptDirective (+19 more)</para>
     /// <para>Complexity: 30 (cyclomatic, outer body), 130 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
@@ -126,7 +128,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckFile (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V152.ATLB.Support.FirstStringLiteral, DRagLint.V152.ATLB.Support.IsDebugDisplayName, DRagLint.V152.ATLB.Support.MemberNamesOf, DRagLint.V152.ATLB.Support.PlaceholderNames, Format, LowerCase, SameText</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V152.ATLB.Support.FirstStringLiteral, DRagLint.V152.ATLB.Support.IsDebugDisplayName, DRagLint.V152.ATLB.Support.MemberNamesOf, DRagLint.V152.ATLB.Support.PlaceholderNames, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAttributes"/>

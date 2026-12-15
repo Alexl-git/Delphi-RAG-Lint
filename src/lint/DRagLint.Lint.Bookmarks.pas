@@ -78,13 +78,14 @@ type
     /// <param name="ACode">'' strips every anchor; otherwise only the anchors Find(AText, ACode) returns.</param>
     /// <param name="AEdits">One edit per removed anchor, in source order; [] when none.</param>
     /// <returns>The stripped text; equal to AText when AEdits is [].</returns>
+    /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
     /// <remarks>
     /// A trailing anchor loses the comment and the blanks before it; an anchor alone
     /// on its line loses the whole line including its line break. Lines end at #10 (a #13
     /// before it belongs to the break). Restore(Result, AEdits) returns AText exactly.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Bookmarks.RunBookmarksStrip (DRagLint.CLI.Bookmarks.pas)</para>
-    /// <para>Calls: CharInSet, Copy, Default, DRagLint.Lint.Bookmarks.IsBlankRun, DRagLint.Lint.Bookmarks.SplitLines, DRagLint.Lint.Bookmarks.TBookmarks.Find, DRagLint.Lint.Bookmarks.TBookmarks.Scan</para>
+    /// <para>Calls: Copy, Default, DRagLint.Lint.Bookmarks.IsBlankRun, DRagLint.Lint.Bookmarks.SplitLines, DRagLint.Lint.Bookmarks.TBookmarks.Find, DRagLint.Lint.Bookmarks.TBookmarks.Scan, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear (+6 more)</para>
     /// <para>Returns: Buf.ToString</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 84 lines (full implementation)</para>
     /// <para>Mutates: AEdits (out)</para>
@@ -93,7 +94,7 @@ type
     /// <seealso cref="DRagLint.Lint.Bookmarks.SplitLines"/>
     /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Find"/>
     /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Scan"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Restore"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Strip(const AText, ACode: string; out AEdits: TArray<TBookmarkEdit>): string; static;
@@ -103,6 +104,7 @@ type
     /// <param name="AEdits">The edits Strip returned, in source order.</param>
     /// <param name="ALines">Per edit, the 1-based line of the anchor in the result; 0 = unplaced.</param>
     /// <returns>The restored text when every edit was placed; ACurrent unchanged otherwise.</returns>
+    /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
     /// <remarks>
     /// An edit is placed on line StrippedLine when that line still reads Anchor, else on
     /// the ONE line that reads Anchor; no such line, several, or a second trailing anchor on the
@@ -111,15 +113,16 @@ type
     /// was, so the result is AText byte for byte.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Bookmarks.RunBookmarksRestore (DRagLint.CLI.Bookmarks.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.Bookmarks.SplitLines, InRange</para>
+    /// <para>Calls: Copy, DRagLint.Lint.Bookmarks.SplitLines, System.Math.InRange/3, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: if AllPlaced then Buf.ToString</para>
     /// <para>Complexity: 25 (cyclomatic, outer body), 75 lines (full implementation)</para>
     /// <para>Mutates: ALines (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Bookmarks.SplitLines"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Find"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Scan"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Strip"/>
+    /// <seealso cref="System.Math.InRange"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Restore(const ACurrent: string; const AEdits: TArray<TBookmarkEdit>;
@@ -133,14 +136,15 @@ type
     /// Thread-safe: no state.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas), DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.Lint.Bookmarks.ParseTail</para>
+    /// <para>Calls: Copy, DRagLint.Lint.Bookmarks.ParseTail, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.CharInSet/2</para>
     /// <para>Returns: Found.ToArray</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 78 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Bookmarks.ParseTail"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Find"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Restore"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Strip"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Scan(const AText: string): TArray<TBookmark>; static;
@@ -153,12 +157,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Bookmarks.TBookmarks.Scan, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Bookmarks.TBookmarks.Scan, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
     /// <para>Returns: Hits.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Scan"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Restore"/>
-    /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Strip"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Find(const AText, ACode: string): TArray<TBookmark>; static;

@@ -40,7 +40,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/1</para>
+    /// <para>Overrides: System.Generics.Collections.TDictionary.Create</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -70,10 +73,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmUses.TOrmUnitMap.Create</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmUses.TOrmUnitMap.Create, System.Generics.Collections.TDictionary.AddOrSetValue</para>
 /// <para>Returns: TOrmUnitMap.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.TOrmUnitMap.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmDefaultUnitMap: TOrmUnitMap;
@@ -86,10 +90,14 @@ function OrmDefaultUnitMap: TOrmUnitMap;
 /// 1.66 ORMT2-A made it public: update-orm finds the interface uses clause of a unit with it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.WithInterfaceUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUses.OrmComputeUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmNeededUnits (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmRefreshUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.ScanSection (DRagLint.FieldRepo.OrmUses.pas)</para>
-/// <para>Calls: CharInSet, DRagLint.FieldRepo.OrmUses.CodeOnly.Blank, PosEx</para>
+/// <para>Calls: CharInSet, DRagLint.FieldRepo.OrmUses.CodeOnly.Blank, System.StrUtils.PosEx, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 46 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.CodeOnly.Blank"/>
+/// <seealso cref="System.StrUtils.PosEx"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CodeOnly(const pText: string): string;
@@ -101,8 +109,9 @@ function CodeOnly(const pText: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmUses.OrmPickUnit (DRagLint.FieldRepo.OrmUses.pas)</para>
-/// <para>Calls: MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(pSymbol, COMPILER_INTRINSICS)</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;  // dl:ok unused-public-symbol@0382 -- REVIEWED v160 INT: public for tests\fieldrepo\OrmGenTests.dpr, which this project index does not cover
@@ -138,7 +147,7 @@ function OrmPickUnit(const pSymbol: string; const pHits: TArray<TOrmSymbolHit>; 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmNeededUnits, DRagLint.FieldRepo.OrmUses.ReplaceClause, DRagLint.FieldRepo.OrmUses.UnitName, MatchText</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmNeededUnits, DRagLint.FieldRepo.OrmUses.ReplaceClause, DRagLint.FieldRepo.OrmUses.UnitName, System.StrUtils.MatchText</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.CodeOnly"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.FindUses"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmNeededUnits"/>

@@ -102,8 +102,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RefTypeRuleDefaultOff(const ARuleId: string): Boolean;
@@ -121,12 +122,13 @@ function RefTypeRuleDefaultOff(const ARuleId: string): Boolean;
 /// Two queries per call, for rule candidates and not for every expression.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.FactTypeOf (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.DisallowedChecks.TypedReceiverHit (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle (DRagLint.LSP.Feature.TypeDefinition.pas), DRagLint.V156.G32.Support.ClassifyArg (DRagLint.V156.G32.Support.pas), DRagLint.V156.G32.Support.FeedsWideVariable (DRagLint.V156.G32.Support.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.Lint.RefTypeRules.LeafOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
+/// <para>Calls: DRagLint.Lint.RefTypeRules.LeafOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr</para>
 /// <para>Returns: False; True</para>
 /// <para>SQL: reads REF_TYPES, REFS, SQLITE_MASTER</para>
 /// <para>Mutates: ATypeLeaf (out)</para>
 /// <seealso cref="DRagLint.Lint.RefTypeRules.LeafOf"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RefStaticTypeAt(const AStore: ISymbolStore; AFileId: Int64; ALine, ACol: Integer; const AName: string;

@@ -125,7 +125,7 @@ type
 /// expanded; paths are reported as written.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Project.Facts.AddDefines, DRagLint.Project.Facts.AttrOf, DRagLint.Project.Facts.ConditionIsActive, DRagLint.Project.Facts.GroupBody, DRagLint.Project.Facts.ImportKind, DRagLint.Project.Facts.PostProcessorNotices (+6 more)</para>
+/// <para>Calls: Default, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Project.Facts.AddDefines, DRagLint.Project.Facts.AttrOf, DRagLint.Project.Facts.ConditionIsActive, DRagLint.Project.Facts.GroupBody, DRagLint.Project.Facts.ImportKind, DRagLint.Project.Facts.PostProcessorNotices (+11 more)</para>
 /// <para>Returns: Default(TProjectFacts)</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 91 lines (full implementation)</para>
 /// <para>Catches: EInOutError (swallowed)</para>
@@ -150,8 +150,10 @@ function KnownPostProcessors: TArray<TPostProcessor>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
-/// <para>Calls: DRagLint.Project.Facts.KnownPostProcessors, IndexText, StartsText</para>
+/// <para>Calls: DRagLint.Project.Facts.KnownPostProcessors, System.StrUtils.IndexText, System.StrUtils.StartsText</para>
 /// <seealso cref="DRagLint.Project.Facts.KnownPostProcessors"/>
+/// <seealso cref="System.StrUtils.IndexText"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ActivePostProcessors(const AFacts: TProjectFacts): TArray<TPostProcessor>;

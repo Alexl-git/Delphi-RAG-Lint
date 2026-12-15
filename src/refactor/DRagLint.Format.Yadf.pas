@@ -162,14 +162,14 @@ type
       /// why repointing them was rejected.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
-      /// <para>Calls: Trim</para>
+      /// <para>Calls: System.SysUtils.Trim</para>
       /// <para>Returns: ''; RegPath</para>
       /// <para>Touches: file system, registry</para>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FindYadfPath: string;
@@ -181,14 +181,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
-      /// <para>Calls: GetFileVersionInfoSizeW, GetFileVersionInfoW, HiWord, LoWord, Pointer, PWideChar, VerQueryValueW</para>
+      /// <para>Calls: GetFileVersionInfoSizeW, GetFileVersionInfoW, HiWord, LoWord, Pointer, PWideChar, System.SysUtils.Format/2, VerQueryValueW</para>
       /// <para>Returns: ''</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ReadFileVersion(const AExePath: string): string;
@@ -201,14 +201,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
-      /// <para>Calls: Trim, TryStrToInt</para>
+      /// <para>Calls: System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Returns: 0</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.SysUtils.Trim"/>
+      /// <seealso cref="System.SysUtils.TryStrToInt"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CompareVersionStr(const A, B: string): Integer;
@@ -226,14 +226,14 @@ type
       /// from "parsed to nothing".
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Parser.Delphi13.TDelphi13Parser.Create, IntToStr</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Parser.Delphi13.TDelphi13Parser.Create, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.Sort, System.Classes.TStrings.ToStringArray, System.SysUtils.IntToStr/1</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Mutates: AOk (out)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.IParser.Parse"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
+      /// <seealso cref="System.Classes.TStringList.Add"/>
+      /// <seealso cref="System.Classes.TStringList.Create"/>
+      /// <seealso cref="System.Classes.TStringList.Sort"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SymbolFingerprint(const ASource: TBytes; const AFilePath: string;
@@ -247,11 +247,12 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
       /// <para>Pure</para>
+      /// <para>Calls: System.SysUtils.Format/2</para>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FirstDivergence(const ABefore, AAfter: TArray<string>): string;
@@ -267,13 +268,14 @@ type
       /// for a display-only feature.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
+      /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 37 lines (full implementation)</para>
       /// <para>Pure</para>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion"/>
+      /// <seealso cref="System.SysUtils.Format"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SimpleDiff(const ABefore, AAfter, ALabel: string): string;
@@ -286,14 +288,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
-      /// <para>Calls: AnsiString, CloseHandle, Copy, CreatePipe, CreateProcessW, FillChar, GetExitCodeProcess, GetStdHandle, Integer, PAnsiChar (+6 more)</para>
+      /// <para>Calls: AnsiString, CloseHandle, Copy, CreatePipe, CreateProcessW, FillChar, GetExitCodeProcess, GetStdHandle, Integer, PAnsiChar (+11 more)</para>
       /// <para>Complexity: 10 (cyclomatic, outer body), 68 lines (full implementation)</para>
       /// <para>Mutates: AOutput (out)</para>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion"/>
+      /// <seealso cref="System.SysUtils.Exception.Create"/>
+      /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SpawnAndCapture(const ACmd: string; ATimeoutMs: DWORD; out AOutput: string): Integer;

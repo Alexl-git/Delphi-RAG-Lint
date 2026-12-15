@@ -230,16 +230,18 @@ type
     FCappedOf : TObjectDictionary<Integer, TList<Integer>>;
   public
     /// <summary>Constructor: an empty graph.</summary>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.Create (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
     /// <para>Writes: FCallersOf, FFetched, FCappedOf</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -260,30 +262,34 @@ type
     /// <param name="pCallee">The callee.</param>
     /// <param name="pCaller">The caller.</param>
     /// <param name="pSites">Its call sites.</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.WalkCallers (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
     /// <para>Reads: FCallersOf</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddCaller(pCallee, pCaller: Integer; const pSites: TArray<Int64>);
     /// <summary>Records a caller of pCallee kept out by the caller cap (once).</summary>
     /// <param name="pCallee">The callee.</param>
     /// <param name="pCaller">The capped caller.</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.WalkCallers (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0</para>
     /// <para>Reads: FCappedOf</para>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Contains"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddCapped(pCallee, pCaller: Integer);
@@ -292,12 +298,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.WalkCallers (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue</para>
     /// <para>Reads: FFetched</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure MarkFetched(pNode: Integer);
@@ -305,12 +312,13 @@ type
     /// <param name="pNode">The node.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.Generics.Collections.TDictionary.Remove</para>
     /// <para>Reads: FFetched</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure UnmarkFetched(pNode: Integer);
@@ -320,13 +328,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Exceptions.ClassifyBound (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.InvokeExceptionWalk (DRagLint.Charts.Exceptions.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FFetched.ContainsKey(pNode)</para>
     /// <para>Reads: FFetched</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Fetched(pNode: Integer): Boolean;
@@ -336,13 +345,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Exceptions.ClassifyBound (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.InvokeExceptionWalk (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.DrawCallers (DRagLint.Charts.Q.ExceptionPaths.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.WalkCallers (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: []; L.ToArray</para>
     /// <para>Reads: FCallersOf</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CallersOf(pCallee: Integer): TArray<TCallerEdge>;
@@ -352,13 +362,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Exceptions.ClassifyBound (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.InvokeExceptionWalk (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.EndNotes (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: []; L.ToArray</para>
     /// <para>Reads: FCappedOf</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCaller"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.AddCapped"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Create"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionGraph.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CappedOf(pCallee: Integer): TArray<Integer>;
@@ -417,18 +428,19 @@ type
     /// <returns><!-- drag-lint:auto -->TExceptionStats -- Observed:
     /// Default(TExceptionStats).</returns>
     /// <exception cref="EChartsIndex"><!-- drag-lint:auto exc -->via DRagLint.Charts.Source.TSourceReader.SourceFresh: Test-SourceFresh:</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Exceptions.TExceptionIndex.IndexStats (DRagLint.Charts.Exceptions.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Exceptions.ExceptionNameSql, DRagLint.Charts.Exceptions.TExceptionIndex.IsExceptionTypeName, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Source.TSourceReader.SourceFresh, Format, QuotedStr</para>
+    /// <para>Calls: Default, DRagLint.Charts.Exceptions.ExceptionNameSql, DRagLint.Charts.Exceptions.TExceptionIndex.IsExceptionTypeName, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Source.TSourceReader.SourceFresh, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.Create/1 (+6 more)</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 53 lines (full implementation)</para>
     /// <para>Reads: FIndex, FReader</para>
     /// <para>SQL: reads FILES, REFS</para>
     /// <seealso cref="DRagLint.Charts.Exceptions.ExceptionNameSql"/>
     /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionIndex.IsExceptionTypeName"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.SourceFresh"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FactIndexStats: TExceptionStats;
@@ -471,15 +483,15 @@ type
     /// case-SENSITIVE (-cnotmatch) and so is the set (a default HashSet).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Exceptions.TExceptionIndex.FactIndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.TExceptionIndex.IndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.BodyExceptions (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Exceptions.ExceptionNameSql, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.S</para>
+    /// <para>Calls: DRagLint.Charts.Exceptions.ExceptionNameSql, DRagLint.Charts.Index.TChartsIndex.AllRows, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Returns: False; not FNonClass.ContainsKey(pName)</para>
     /// <para>Reads: FNonClass, FIndex   Writes: FNonClass</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Exceptions.ExceptionNameSql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionIndex.Create"/>
-    /// <seealso cref="DRagLint.Charts.Exceptions.TExceptionIndex.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsExceptionTypeName(const pName: string): Boolean;
@@ -508,12 +520,13 @@ type
     /// <summary>The index-wide exception candidates, classified by their source token.</summary>
     /// <returns>The counts.</returns>
     /// <exception cref="EChartsIndex"><!-- drag-lint:auto exc -->via DRagLint.Charts.Source.TSourceReader.SourceFresh: Test-SourceFresh:</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Port of Get-ExceptionIndexStats (Emit-Common.ps1:2740). The PS per-run cache
     /// is not ported: a caller keeps the result.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.SelectFocus (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Exceptions.ExceptionFactKindsSql, DRagLint.Charts.Exceptions.ExceptionNameSql, DRagLint.Charts.Exceptions.ExceptionRefClass, DRagLint.Charts.Exceptions.TExceptionIndex.FactIndexStats, DRagLint.Charts.Exceptions.TExceptionIndex.HasRaiseHandleFacts, DRagLint.Charts.Exceptions.TExceptionIndex.IsExceptionTypeName, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Source.TSourceReader.SourceContext, DRagLint.Charts.Source.TSourceReader.SourceFresh</para>
+    /// <para>Calls: Default, DRagLint.Charts.Exceptions.ExceptionFactKindsSql, DRagLint.Charts.Exceptions.ExceptionNameSql, DRagLint.Charts.Exceptions.ExceptionRefClass, DRagLint.Charts.Exceptions.TExceptionIndex.FactIndexStats, DRagLint.Charts.Exceptions.TExceptionIndex.HasRaiseHandleFacts, DRagLint.Charts.Exceptions.TExceptionIndex.IsExceptionTypeName, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Source.TSourceReader.SourceContext, DRagLint.Charts.Source.TSourceReader.SourceFresh (+9 more)</para>
     /// <para>Returns: FactIndexStats; Default(TExceptionStats)</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 50 lines (full implementation)</para>
     /// <para>Reads: FIndex, FReader</para>
@@ -561,11 +574,12 @@ type
 /// skipped; when nothing (or only `E:`) precedes it, the previous line's tail is read in front.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Exceptions.TExceptionIndex.IndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.BodyExceptions (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: DRagLint.Charts.Exceptions.IsBlank, DRagLint.Charts.Source.PsTrim, SameText</para>
+/// <para>Calls: DRagLint.Charts.Exceptions.IsBlank, DRagLint.Charts.Source.PsTrim, System.SysUtils.SameText/2</para>
 /// <para>Returns: CLASS_STALE; CLASS_OTHER; CLASS_RAISE; CLASS_HANDLE</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 15 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Exceptions.IsBlank"/>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionRefClass(const pCtx: TSourceContext; const pKind: string): string;
@@ -580,10 +594,12 @@ function ExceptionRefClass(const pCtx: TSourceContext; const pKind: string): str
 /// Port of Get-ExceptionSourceRowsIn (Emit-Common.ps1:2462).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Exceptions.HandlerReraises (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.TExceptionIndex.SourceRows (DRagLint.Charts.Exceptions.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Exceptions.ClassifyRaise, DRagLint.Charts.Exceptions.RestAfter, DRagLint.Charts.Exceptions.Skipped, Max, Min, SameText</para>
+/// <para>Calls: Default, DRagLint.Charts.Exceptions.ClassifyRaise, DRagLint.Charts.Exceptions.RestAfter, DRagLint.Charts.Exceptions.Skipped, System.Math.Max/2, System.Math.Min/2, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.Charts.Exceptions.ClassifyRaise"/>
 /// <seealso cref="DRagLint.Charts.Exceptions.RestAfter"/>
 /// <seealso cref="DRagLint.Charts.Exceptions.Skipped"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionSourceRowsIn(const pLines: TArray<string>; pFrom, pTo: Integer; const pSkip: TArray<TLineSpan>): TArray<TExceptionSourceRow>;
@@ -595,8 +611,9 @@ function ExceptionSourceRowsIn(const pLines: TArray<string>; pFrom, pTo: Integer
 /// Port of Get-ExceptionNameSql (Emit-Common.ps1:2514).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Exceptions.TExceptionIndex.FactIndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.TExceptionIndex.IndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.TExceptionIndex.IsExceptionTypeName (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.BodyExceptions (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: Format('(%0:s GLOB ''E[A-Z]*[a-z]*'' OR %0:s = ''Exception'')', [pColumn])</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionNameSql(const pColumn: string): string;
@@ -610,7 +627,9 @@ function ExceptionNameSql(const pColumn: string): string;
 /// dropped candidate.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Exceptions.TExceptionIndex.HasRaiseHandleFacts (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Exceptions.TExceptionIndex.IndexStats (DRagLint.Charts.Exceptions.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.BodyExceptions (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: QuotedStr</para>
+/// <para>Calls: System.SysUtils.QuotedStr</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.QuotedStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionFactKindsSql: string;
@@ -625,8 +644,11 @@ function ExceptionFactKindsSql: string;
 /// character are identifiers; inside `asm` only `end` counts; a `case` inside a `record` opens nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.ReadCallers (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Exceptions.TTryScan.Token, Format, Int64, Max, Min</para>
+/// <para>Calls: Default, DRagLint.Charts.Exceptions.TTryScan.Token, Int64, System.Math.Max/2, System.Math.Min/2, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.Exceptions.TTryScan.Token"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.Math.Min"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryBlocks(const pLines: TArray<string>; pFrom, pTo: Integer): TTryBlocks;
@@ -657,10 +679,12 @@ function FindHandlerBlock(const pBlocks: TTryBlocks; pPos: Int64; out pBlock: TT
 /// Port of Test-HandlerReraises (Emit-Common.ps1:2621). Line-granular.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.CallerVerdict (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Exceptions.ExceptionSourceRowsIn, Integer, Max, SameText</para>
+/// <para>Calls: Copy, DRagLint.Charts.Exceptions.ExceptionSourceRowsIn, Integer, System.Math.Max/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 31 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Exceptions.ExceptionSourceRowsIn"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HandlerReraises(const pLines: TArray<string>; const pBlock: TTryBlock; pPos: Int64; pBare: Boolean): Boolean;
@@ -673,13 +697,14 @@ function HandlerReraises(const pLines: TArray<string>; const pBlock: TTryBlock; 
 /// <param name="pEvaluate">Edge evaluation.</param>
 /// <param name="pHasCallers">Caller existence at the bound.</param>
 /// <returns>The walk.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Port of Invoke-ExceptionWalk (Emit-Common.ps1:2671): every incoming edge is
 /// evaluated on its own; a node passes when ANY incoming edge is not stopped, and a passing node
 /// is expanded once (which also ends a cycle).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.HandledWhere (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Exceptions.ClassifyBound, DRagLint.Charts.Exceptions.SortedInts, DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf, DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf, DRagLint.Charts.Exceptions.TExceptionGraph.Fetched, DRagLint.Charts.Exceptions.TWalkState.Create, DRagLint.Charts.Exceptions.TWalkState.NoteCapped, pEvaluate</para>
+/// <para>Calls: Default, DRagLint.Charts.Exceptions.ClassifyBound, DRagLint.Charts.Exceptions.SortedInts, DRagLint.Charts.Exceptions.TExceptionGraph.CallersOf, DRagLint.Charts.Exceptions.TExceptionGraph.CappedOf, DRagLint.Charts.Exceptions.TExceptionGraph.Fetched, DRagLint.Charts.Exceptions.TWalkState.Create, DRagLint.Charts.Exceptions.TWalkState.NoteCapped, pEvaluate, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.Remove</para>
 /// <para>Returns: Default(TExceptionWalk)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 60 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Exceptions.ClassifyBound"/>
@@ -698,8 +723,9 @@ function InvokeExceptionWalk(pFocusId: Integer; pGraph: TExceptionGraph; pDepth:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.SortedIntsText (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.SysUtils.IntToStr/1</para>
 /// <para>Returns: string.Join(',', Parts)</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IntsText(const pValues: TArray<Integer>): string;

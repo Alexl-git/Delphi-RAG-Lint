@@ -32,13 +32,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.STY.TV151STYRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.STY.TV151STYRules.CheckFile"/>
     /// <seealso cref="DRagLint.V151.STY.TV151STYRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V151.STY.TV151STYRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -48,7 +48,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.STY.Support.StyFindHandlerProcessMessages, DRagLint.V151.STY.Support.StyFindMethodOrder, DRagLint.V151.STY.Support.StyMaskSource</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.STY.Support.StyFindHandlerProcessMessages, DRagLint.V151.STY.Support.StyFindMethodOrder, DRagLint.V151.STY.Support.StyMaskSource, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: nil; Res.ToArray</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

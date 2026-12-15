@@ -149,14 +149,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.TUsesLexer.SkipTrivia (DRagLint.Convert.UnitRules.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.TUsesLexer.SkipTo, Pos, UpperCase</para>
+    /// <para>Calls: Copy, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.TUsesLexer.SkipTo, Pos, System.Generics.Collections.TList.Add, System.SysUtils.UpperCase/1</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 16 lines (full implementation)</para>
     /// <para>Reads: FText, FDirectives, FDepth   Writes: FDepth, FPos</para>
     /// <seealso cref="DRagLint.Convert.UnitRules.IsIdentChar"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.SkipTo"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.UpperCase"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Create"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Destroy"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.DirectiveIn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Directive(AStart, ABodyStart: Integer; const ACloser: string);
@@ -197,13 +197,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.TUsesLexer.ReadString (DRagLint.Convert.UnitRules.pas)</para>
-    /// <para>Calls: CharInSet, Copy</para>
+    /// <para>Calls: Copy, System.SysUtils.CharInSet/2</para>
     /// <para>Reads: FText, FPos</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Create"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Destroy"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Directive"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.DirectiveIn"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Next"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsMultiLineOpener: Boolean;
@@ -226,13 +226,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.ImplementationKeywordLine (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.Create (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.ClauseEdit (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.ClauseKeepsOthers (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.EntryHasTrivia (DRagLint.Report.CyclePlan.pas) (+1 more)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FText, FPos, FDirectives</para>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Destroy"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Directive"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.DirectiveIn"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.IsMultiLineOpener"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Next"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AText: string);
@@ -256,7 +257,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.ImplementationKeywordLine (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.ParseClause (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.ReadUnit (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.EntryHasTrivia (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.ScanClause (DRagLint.Report.CyclePlan.pas) (+22 more)</para>
-    /// <para>Calls: CharInSet, Copy, Default, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.IsIdentStart, DRagLint.Convert.UnitRules.TUsesLexer.ReadString, DRagLint.Convert.UnitRules.TUsesLexer.SkipTrivia</para>
+    /// <para>Calls: Copy, Default, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.IsIdentStart, DRagLint.Convert.UnitRules.TUsesLexer.ReadString, DRagLint.Convert.UnitRules.TUsesLexer.SkipTrivia, System.SysUtils.CharInSet/2</para>
     /// <para>Returns: Default(TTok)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 43 lines (full implementation)</para>
     /// <para>Reads: FPos, FDepth, FText   Writes: FPos</para>
@@ -264,7 +265,7 @@ type
     /// <seealso cref="DRagLint.Convert.UnitRules.IsIdentStart"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.ReadString"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.SkipTrivia"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Create"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Next: TTok;
@@ -276,14 +277,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.TUnitRulePlanner.PlanClause (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.RemovalSpans.TryFollow (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.RemovalSpans.TryPrecede (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.AddClauseEntry (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.PrevAdjacent (DRagLint.Report.CyclePlan.pas) (+1 more)</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FDirectives</para>
-    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Create"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Destroy"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Directive"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.IsMultiLineOpener"/>
-    /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Next"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DirectiveIn(AFrom, ATo: Integer): Boolean;
@@ -634,11 +635,13 @@ function ImplementationKeywordLine(const AText: string): Integer;
 /// (E18 T3a), so the uses grammar lives in one place.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.UnitRules.TUnitRulePlanner.ReadUnit (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.ScanClause (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.UnitRules.IsSym, DRagLint.Convert.UnitRules.IsWord, DRagLint.Convert.UnitRules.TUsesLexer.Next</para>
+/// <para>Calls: Default, DRagLint.Convert.UnitRules.IsSym, DRagLint.Convert.UnitRules.IsWord, DRagLint.Convert.UnitRules.TUsesLexer.Next, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Convert.UnitRules.IsSym"/>
 /// <seealso cref="DRagLint.Convert.UnitRules.IsWord"/>
 /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Next"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseClause(ALex: TUsesLexer; const AUsesTok: TTok; var AClause: TUsesClause): Boolean;

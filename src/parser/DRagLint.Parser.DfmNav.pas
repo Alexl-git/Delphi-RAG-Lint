@@ -29,10 +29,12 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromFile (DRagLint.FormsMap.Dfm.pas), DRagLint.Parser.DFM.TDFMParser.Parse (DRagLint.Parser.DFM.pas), DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas)</para>
-/// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.DfmNav.DfmNavTextLines</para>
+/// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.DfmNav.DfmNavTextLines, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: DfmNavTextLines(TEncoding.UTF8.GetString(EnsureUtf8Bytes(ARaw)))</para>
 /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
 /// <seealso cref="DRagLint.Parser.DfmNav.DfmNavTextLines"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DfmNavLinesFromBytes(const ARaw: TBytes): TArray<string>;
@@ -51,11 +53,14 @@ function DfmNavLinesFromBytes(const ARaw: TBytes): TArray<string>;
 /// node. A property outside any node is dropped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines (DRagLint.FormsMap.Dfm.pas), DRagLint.Parser.DFM.TDFMParser.Parse (DRagLint.Parser.DFM.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Parser.DfmNav.IsDfmNavProp, DRagLint.Parser.DfmNav.ReadNavValue, Pos, SameText, StartsText, Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.Parser.DfmNav.IsDfmNavProp, DRagLint.Parser.DfmNav.ReadNavValue, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TStack.Create/0, System.Generics.Collections.TStack.Peek (+6 more)</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 89 lines (full implementation)</para>
 /// <para>Mutates: ANodes (out), AProps (out)</para>
 /// <seealso cref="DRagLint.Parser.DfmNav.IsDfmNavProp"/>
 /// <seealso cref="DRagLint.Parser.DfmNav.ReadNavValue"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ScanDfmNav(const ALines: TArray<string>; out ANodes: TArray<TDfmNavNodeRow>;

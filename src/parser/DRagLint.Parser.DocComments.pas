@@ -29,7 +29,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
-      /// <para>Calls: CharInSet, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.MergeAdjacentSameKind, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Peek, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.StartLineComment</para>
+      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.MergeAdjacentSameKind, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Peek, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.StartLineComment, System.Generics.Collections.TList.Create/0, System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Clear, System.SysUtils.TStringBuilder.Create/0</para>
       /// <para>Complexity: 35 (cyclomatic, outer body), 262 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
@@ -37,6 +37,7 @@ type
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentScanner.Scan.MergeAdjacentSameKind"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Peek"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentScanner.Scan.StartLineComment"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Scan(const ASource: string): TList<TDocCommentRegion>;
@@ -55,15 +56,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor (DRagLint.Doc.Regions.pas), DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Parser.DocComments.EnsureParserRegexes, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, FillChar, Pos, StartsText, Trim</para>
+      /// <para>Calls: Copy, DRagLint.Parser.DocComments.EnsureParserRegexes, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, FillChar, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.StartsText, System.SysUtils.Trim</para>
       /// <para>Complexity: 22 (cyclomatic, outer body), 180 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.EnsureParserRegexes"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose"/>
+      /// <seealso cref="System.Generics.Collections.TList.Add"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseXmlDoc(const ARaw: string)                         : TParsedDoc; static;
@@ -72,15 +73,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc.FlushTag, FillChar, LowerCase, Pos, Trim, TrimLeft</para>
+      /// <para>Calls: Copy, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc.FlushTag, FillChar, LowerCase, Pos, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Trim, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
       /// <para>Complexity: 17 (cyclomatic, outer body), 176 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc.FlushTag"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParsePasDoc(const ARaw: string)                         : TParsedDoc; static;
@@ -89,14 +90,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, FillChar</para>
+      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, FillChar, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.GetLength"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseOneline(const ARaw: string): TParsedDoc; static;
@@ -105,14 +106,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, FillChar, StartsText, TrimLeft</para>
+      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, FillChar, System.StrUtils.StartsText, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
+      /// <seealso cref="System.StrUtils.StartsText"/>
+      /// <seealso cref="System.SysUtils.TrimLeft"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseLoose(const ARaw: string)                          : TParsedDoc; static;
@@ -123,14 +124,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned (DRagLint.Parser.DocComments.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose (DRagLint.Parser.DocComments.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: Copy, TrimLeft</para>
+      /// <para>Calls: Copy, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.StartsWith/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.TrimLeft"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function StripXmlDocPrefix(const ALine: string): string; static;
@@ -139,14 +140,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Regions.NormalizeContainerBody (DRagLint.Doc.Regions.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline (DRagLint.Parser.DocComments.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc (DRagLint.Parser.DocComments.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: Trim</para>
+      /// <para>Calls: System.SysUtils.Trim</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CollapseWhitespace(const S: string)   : string; static;
@@ -168,14 +169,14 @@ type
       /// same reasoning as EnsureParserRegexes' single set of patterns.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Regions.TDocBlockScanner.StandaloneBodyOf (DRagLint.Doc.Regions.pas), DRagLint.Doc.Wiki.TWikiParser.Walk (DRagLint.Doc.Wiki.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix</para>
+      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.Dispatch"/>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose"/>
-      /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildCleaned(const ARaw: string): string; static;

@@ -47,9 +47,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.TargetStudio.TTargetStudio.SummaryLine (DRagLint.Project.TargetStudio.pas), DRagLint.Refactor.MultiProjectRename.LibraryRootsOf (DRagLint.Refactor.MultiProjectRename.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Returns: not SameText(UsedBds, DEFAULT_BDS_KEY)</para>
     /// <para>Reads: UsedBds</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver"/>
     /// <seealso cref="DRagLint.Project.TargetStudio.TTargetStudio.SummaryLine"/>
     /// <!-- drag-lint:auto END -->
@@ -74,10 +75,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.WriteIndexStudioSummary (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Project.TargetStudio.TTargetStudio.IsForeign, Format</para>
+    /// <para>Calls: DRagLint.Project.TargetStudio.TTargetStudio.IsForeign, System.SysUtils.Format/2</para>
     /// <para>Returns: if IsForeign then Format('Library path: BDS %s (target %s)', [UsedBds, TargetName])</para>
     /// <para>Reads: UsedBds, TargetName</para>
     /// <seealso cref="DRagLint.Project.TargetStudio.TTargetStudio.IsForeign"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -91,7 +93,8 @@ type
 /// flag on its command line, so its value matches its parent's.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Trim</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetRunTargetCompilerArg(const pTargetArg: string);
@@ -108,12 +111,13 @@ procedure SetRunTargetCompilerArg(const pTargetArg: string);
 /// registry; never raises for a missing file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.CLI.SectionTargetStudio (DRagLint.CLI.pas) (+5 more)</para>
-/// <para>Calls: Default, DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.Lint.TargetCompiler.ResolveTargetCompiler, DRagLint.Project.Resolver.IsBdsStudioInstalled, DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion, ExtractFileExt, Format, SameText</para>
+/// <para>Calls: Default, DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.Lint.TargetCompiler.ResolveTargetCompiler, DRagLint.Project.Resolver.IsBdsStudioInstalled, DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TTargetStudio)</para>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.CompilerDisplayName"/>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.ResolveTargetCompiler"/>
 /// <seealso cref="DRagLint.Project.Resolver.IsBdsStudioInstalled"/>
 /// <seealso cref="DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveTargetStudio(const pProjectFile: string): TTargetStudio;

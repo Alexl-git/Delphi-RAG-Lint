@@ -80,7 +80,8 @@ function NeedsRestampHint(AVerdict: TMarkerVerdict): Boolean;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemeasuredHintText(const ARuleId: string; AVerdict: TMarkerVerdict;
@@ -129,7 +130,7 @@ function ExpectedHash(const ALines: TArray<string>; const ARuleId: string;
 /// ExpectedHash would reject every legacy marker. Pure apart from the test hook.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas)</para>
-/// <para>Calls: Copy, DRagLint.Lint.MarkerHash.BodyPart, DRagLint.Lint.MarkerHash.CurrentMetric, DRagLint.Lint.MarkerHash.LegacyExpectedHash, DRagLint.Lint.MarkerHash.LegacyRecordedHigher, DRagLint.Lint.MarkerHash.MetricAlgoVersion, DRagLint.Lint.MarkerHash.MetricPart, DRagLint.Lint.MarkerHash.RoutineBodyHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, LowerCase</para>
+/// <para>Calls: Copy, DRagLint.Lint.MarkerHash.BodyPart, DRagLint.Lint.MarkerHash.CurrentMetric, DRagLint.Lint.MarkerHash.LegacyExpectedHash, DRagLint.Lint.MarkerHash.LegacyRecordedHigher, DRagLint.Lint.MarkerHash.MetricAlgoVersion, DRagLint.Lint.MarkerHash.MetricPart, DRagLint.Lint.MarkerHash.RoutineBodyHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: if IsRoutineMetricRule(ARuleId) then mvLegacy else mvVerified; mvStale</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 24 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Lint.MarkerHash.BodyPart"/>

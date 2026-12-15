@@ -47,18 +47,19 @@ type
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: nil;
     /// ReadSourceFileLines(Path).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.DeclText.TDeclTextReader.TextOf (DRagLint.Core.DeclText.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
+    /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FLines, FStore</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
-    /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Destroy"/>
-    /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.TextOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinesOf(AFileId: Int64): TArray<string>;
@@ -68,8 +69,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FLines</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Destroy"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.LinesOf"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.TextOf"/>
@@ -99,10 +102,11 @@ type
     /// ('property AutoSize;') report as having no default.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.DeclTextOf (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization.AccessorOf (DRagLint.Lint.InitSections.pas)</para>
-    /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.LinesOf, Trim</para>
+    /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.LinesOf, System.SysUtils.Trim</para>
     /// <para>Returns: ''; Trim(string.Join(' ', Span))</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.LinesOf"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Destroy"/>
     /// <!-- drag-lint:auto END -->

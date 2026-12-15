@@ -68,8 +68,9 @@ function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolea
 /// pinned by tests\autotest\run_index_utc_stamps.ps1). Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Core.UsageLog.RecordUsage (DRagLint.Core.UsageLog.pas), DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
-/// <para>Calls: GetSystemTime, SystemTimeToDateTime</para>
+/// <para>Calls: GetSystemTime, System.SysUtils.SystemTimeToDateTime</para>
 /// <para>Returns: SystemTimeToDateTime(ST)</para>
+/// <seealso cref="System.SysUtils.SystemTimeToDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NowUtc: TDateTime;
@@ -83,8 +84,10 @@ function NowUtc: TDateTime;
 /// pinned by tests\autotest\run_cli141_followups.ps1). Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) (+1 more)</para>
-/// <para>Calls: GetSystemTime, SystemTimeToDateTime, SystemTimeToTzSpecificLocalTime</para>
+/// <para>Calls: GetSystemTime, System.SysUtils.Now, System.SysUtils.SystemTimeToDateTime, SystemTimeToTzSpecificLocalTime</para>
 /// <para>Returns: if SystemTimeToTzSpecificLocalTime(nil, UtcST, LocalST) then SystemTimeToDateTime(LocalST)</para>
+/// <seealso cref="System.SysUtils.Now"/>
+/// <seealso cref="System.SysUtils.SystemTimeToDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NowLocal: TDateTime;
@@ -112,8 +115,9 @@ function NowUnixUtc: Int64;
 /// UTC FILETIME and never touches a time zone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.FileStampIsCurrent (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.FileStampIsCurrent (DRagLint.Convert.Apply.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.LoadDfmPropsView (DRagLint.FormsMap.pas) (+13 more)</para>
-/// <para>Calls: DRagLint.Core.FileTime.TryGetFileMTimeUnix</para>
+/// <para>Calls: DRagLint.Core.FileTime.TryGetFileMTimeUnix, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.Core.FileTime.TryGetFileMTimeUnix"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FileMTimeUnix(const APath: string): Int64;
@@ -137,11 +141,12 @@ function FileMTimeUnix(const APath: string): Int64;
 /// runs whole, never what it writes.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.LibraryDbStamp.FileStamp, DRagLint.Core.FileTime.LibraryDbStamp.WalStamp, FileExists, FindClose, FindFirst, Format, FormatDateTime, IntToStr, LowerCase</para>
+/// <para>Calls: DRagLint.Core.FileTime.LibraryDbStamp.FileStamp, DRagLint.Core.FileTime.LibraryDbStamp.WalStamp, FileExists, FindClose, FindFirst, Format, FormatDateTime, IntToStr, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: LowerCase(pLibPath) + '|' + FileStamp(pLibPath) + '|' + WalStamp(pLibPath + '-wal')</para>
 /// <para>Catches: EStreamError (swallowed)</para>
 /// <seealso cref="DRagLint.Core.FileTime.LibraryDbStamp.FileStamp"/>
 /// <seealso cref="DRagLint.Core.FileTime.LibraryDbStamp.WalStamp"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LibraryDbStamp(const pLibPath: string): string;implementation

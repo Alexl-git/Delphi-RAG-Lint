@@ -61,7 +61,7 @@ function IsAlterToBytetag: Boolean;
 /// byte) are BLOCKED until their own id is in --select.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoAlter.BytetagSelect, DRagLint.CLI.RepoAlter.CommandLineFlag, DRagLint.CLI.RepoAlter.CommandLineValue, DRagLint.CLI.RepoAlter.IsAsciiScript, DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Report, DRagLint.FieldRepo.EnumAlter.TEnumAlter.RollbackScript, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.ResultCode, ExpandFileName, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoAlter.BytetagSelect, DRagLint.CLI.RepoAlter.CommandLineFlag, DRagLint.CLI.RepoAlter.CommandLineValue, DRagLint.CLI.RepoAlter.IsAsciiScript, DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Report, DRagLint.FieldRepo.EnumAlter.TEnumAlter.RollbackScript, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.ResultCode, System.SysUtils.ExpandFileName, System.SysUtils.TEncoding.GetASCII, Write, Writeln</para>
 /// <para>Returns: EXIT_REFUSED; VPlan.ResultCode</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 48 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

@@ -154,7 +154,7 @@ function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.FieldSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/6 (DRagLint.FieldRepo.DfmReadSql.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.AddTable, DRagLint.FieldRepo.DfmReadSql.FromTables, DRagLint.FieldRepo.DfmReadSql.OriginColumn, DRagLint.FieldRepo.DfmReadSql.TableOfQualifier, DRagLint.FieldRepo.DfmReadSql.UniqueHolder, Format, MatchText, SameText, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.AddTable, DRagLint.FieldRepo.DfmReadSql.FromTables, DRagLint.FieldRepo.DfmReadSql.OriginColumn, DRagLint.FieldRepo.DfmReadSql.TableOfQualifier, DRagLint.FieldRepo.DfmReadSql.UniqueHolder, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: False; True; pTable &lt;&gt; ''</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 69 lines (full implementation)</para>
@@ -176,7 +176,12 @@ function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.FromEntry (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.TableOfQualifier (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmWritePlan.SourceOf (DRagLint.FieldRepo.DfmWritePlan.pas) (+4 more)</para>
-/// <para>Calls: MatchText, Trim, UpperCase</para>
+/// <para>Calls: System.StrUtils.MatchText, System.SysUtils.Trim, System.SysUtils.TStringHelper.DeQuotedString/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.LastIndexOfAny/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.UpperCase/1</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.DeQuotedString"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOfAny"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CleanTableName(const pName: string): string;

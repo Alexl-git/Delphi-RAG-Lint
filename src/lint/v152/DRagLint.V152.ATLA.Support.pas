@@ -48,13 +48,13 @@ type
     /// words and are never reported.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLA.TV152ATLARules.CheckFile (DRagLint.V152.ATLA.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V152.ATLA.Support.CheckDeclNames, DRagLint.V152.ATLA.Support.Gather, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V152.ATLA.Support.CheckDeclNames, DRagLint.V152.ATLA.Support.Gather, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSTree.RootNode</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.CheckDeclNames"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.Gather"/>
-    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ReservedIdentifiers(const APath: string; AOut: TList<TLintFinding>); static;
@@ -70,7 +70,7 @@ type
     /// `class of`, forward declarations, classes derived from Exception or E*.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLA.TV152ATLARules.CheckFile (DRagLint.V152.ATLA.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V152.ATLA.Support.ExemptClass, DRagLint.V152.ATLA.Support.FirstNamed, DRagLint.V152.ATLA.Support.Gather, DRagLint.V152.ATLA.Support.GlobOnlyContract, DRagLint.V152.ATLA.Support.MakeFinding, DRagLint.V152.ATLA.Support.NodeText, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V152.ATLA.Support.ExemptClass, DRagLint.V152.ATLA.Support.FirstNamed, DRagLint.V152.ATLA.Support.Gather, DRagLint.V152.ATLA.Support.GlobOnlyContract, DRagLint.V152.ATLA.Support.MakeFinding, DRagLint.V152.ATLA.Support.NodeText, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add (+9 more)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -89,15 +89,15 @@ type
     /// next lint; a malformed manifest yields an empty list, never an exception.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLA.TV152ATLARules.CheckFile (DRagLint.V152.ATLA.pas)</para>
-    /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, FileExists, TJSONArray, TJSONObject</para>
+    /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.FileExists, System.SysUtils.TStringHelper.Trim/0, TJSONArray, TJSONObject</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContractClasses"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.DpkVisibleFrom"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Value"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LoadContractGlobs(const AEngineDir: string): TArray<string>; static;
@@ -114,14 +114,14 @@ type
     /// from a required package and are never reported.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLA.TV152ATLARules.CheckFile (DRagLint.V152.ATLA.pas), DRagLint.V152.ATLA.TV152ATLARules.CheckProject (DRagLint.V152.ATLA.pas)</para>
-    /// <para>Calls: DRagLint.V152.ATLA.Support.CheckUnitAgainst, DRagLint.V152.ATLA.Support.DpkContainsFile, DRagLint.V152.ATLA.Support.ReadDpk, ExtractFileDir</para>
+    /// <para>Calls: DRagLint.V152.ATLA.Support.CheckUnitAgainst, DRagLint.V152.ATLA.Support.DpkContainsFile, DRagLint.V152.ATLA.Support.ReadDpk, System.SysUtils.ExtractFileDir</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V152.ATLA.Support.CheckUnitAgainst"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.DpkContainsFile"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.ReadDpk"/>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContractClasses"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ImplicitImports(const APath, ADpkPath: string; AOut: TList<TLintFinding>); static;
@@ -133,15 +133,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLA.TV152ATLARules.CheckProject (DRagLint.V152.ATLA.pas)</para>
-    /// <para>Calls: ExtractFileDir, SameText</para>
+    /// <para>Calls: System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2</para>
     /// <para>Returns: SameText(UnitDir, DpkDir) or SameText(ExtractFileDir(UnitDir), DpkDir)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContractClasses"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.LoadContractGlobs"/>
-    /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ReservedIdentifiers"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DpkVisibleFrom(const APath, ADpkPath: string): Boolean; static;

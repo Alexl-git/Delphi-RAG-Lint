@@ -21,8 +21,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoFieldUsageSub(const pSub: string): Boolean;
@@ -36,7 +37,7 @@ function IsRepoFieldUsageSub(const pSub: string): Boolean;
 /// The index is --db when given, else the one the manifest names for --project.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoFieldUsage.CommandLineValue, DRagLint.CLI.RepoFieldUsage.FieldUsageJson, DRagLint.CLI.RepoFieldUsage.KindWords, DRagLint.CLI.RepoFieldUsage.ResolveUsageDb, DRagLint.CLI.RepoFieldUsage.SplitFieldNames, DRagLint.FieldRepo.FieldUsage.FieldUseKinds, FileExists, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoFieldUsage.CommandLineValue, DRagLint.CLI.RepoFieldUsage.FieldUsageJson, DRagLint.CLI.RepoFieldUsage.KindWords, DRagLint.CLI.RepoFieldUsage.ResolveUsageDb, DRagLint.CLI.RepoFieldUsage.SplitFieldNames, DRagLint.FieldRepo.FieldUsage.FieldUseKinds, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetValue, System.SysUtils.FileExists, Write, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoFieldUsage.CommandLineValue"/>

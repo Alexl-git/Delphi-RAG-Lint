@@ -83,9 +83,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.WhoCalls.EmitTree (DRagLint.Charts.Q.WhoCalls.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Report.RCallTree.BuildReverseCallTree.Expand, Format, LastDelimiter, StrToIntDef</para>
+/// <para>Calls: Copy, Default, DRagLint.Report.RCallTree.BuildReverseCallTree.Expand, Format, LastDelimiter, StrToIntDef, System.Generics.Collections.TDictionary.Create/0</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Report.RCallTree.BuildReverseCallTree.Expand"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildReverseCallTree(const AStore: ISymbolStore; ARootId: Int64;
@@ -106,9 +107,10 @@ function BuildReverseCallTree(const AStore: ISymbolStore; ARootId: Int64;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.WhoCalls.EmitTree (DRagLint.Charts.Q.WhoCalls.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas)</para>
-/// <para>Calls: Default, DRagLint.Report.RCallTree.BuildForwardCallTree.Expand</para>
+/// <para>Calls: Default, DRagLint.Report.RCallTree.BuildForwardCallTree.Expand, System.Generics.Collections.TDictionary.Create/0</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Report.RCallTree.BuildForwardCallTree.Expand"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildForwardCallTree(const AStore: ISymbolStore; ARootId: Int64;

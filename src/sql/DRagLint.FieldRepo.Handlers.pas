@@ -222,7 +222,10 @@ function NewHandlerRegion(const pFields: TArray<TFrhField>; const pComponent, pE
 /// Pure: no I/O. The caller adds one unchecked insert per name; an assigned handler is never replaced.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanExistingColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
-/// <para>Calls: MatchText, Min, Trim</para>
+/// <para>Calls: System.Math.Min/2, System.StrUtils.MatchText, System.SysUtils.Trim</para>
+/// <seealso cref="System.Math.Min"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MissingGridEvents(const pRowEvents, pAssigned: TArray<string>): TArray<string>;
@@ -233,8 +236,9 @@ function MissingGridEvents(const pRowEvents, pAssigned: TArray<string>): TArray<
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
-/// <para>Calls: IndexText</para>
+/// <para>Calls: System.StrUtils.IndexText</para>
 /// <para>Returns: if VIndex &lt; 0 then ''</para>
+/// <seealso cref="System.StrUtils.IndexText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FieldEventParams(const pEvent: string): string;  // dl:ok unused-public-symbol@57e8 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
@@ -249,7 +253,7 @@ function FieldEventParams(const pEvent: string): string;  // dl:ok unused-public
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Handlers.SplitHandCode (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.Handlers.BlockHolds, DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.CanonicalCode, DRagLint.FieldRepo.Handlers.WithMethodBlock, DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, Trim</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.Handlers.BlockHolds, DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.CanonicalCode, DRagLint.FieldRepo.Handlers.WithMethodBlock, DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, System.SysUtils.Trim</para>
 /// <para>Returns: False; VHolds</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.BlockHolds"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.BlockText"/>

@@ -21,8 +21,9 @@ uses
 /// An estimate, printed as one; never a measurement. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.RepairTime.RepairMinutesOf (DRagLint.Lint.RepairTime.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: 0</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepairMinutes(const pRuleId: string): Integer;  // dl:ok unused-public-symbol@0c17 -- REVIEWED 2026-12-01 INT 3b:
@@ -35,9 +36,10 @@ function RepairMinutes(const pRuleId: string): Integer;  // dl:ok unused-public-
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.RepairTime.RepairTimeSummaryLine (DRagLint.Lint.RepairTime.pas), DRagLint.Lint.RepairTime.TotalRepairMinutes (DRagLint.Lint.RepairTime.pas)</para>
-/// <para>Calls: DRagLint.Lint.RepairTime.RepairMinutes, SameText</para>
+/// <para>Calls: DRagLint.Lint.RepairTime.RepairMinutes, System.SysUtils.SameText/2</para>
 /// <para>Returns: RepairMinutes(pRuleId); SEVERITY_ERROR_MINUTES; SEVERITY_WARNING_MINUTES; SEVERITY_INFO_MINUTES; SEVERITY_HINT_MINUTES</para>
 /// <seealso cref="DRagLint.Lint.RepairTime.RepairMinutes"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepairMinutesOf(const pRuleId, pSeverity: string): Integer;  // dl:ok unused-public-symbol@179a -- REVIEWED 2026-12-01 INT 3b:
@@ -63,11 +65,13 @@ function TotalRepairMinutes(const pFindings: TArray<TLintFinding>): Integer;  //
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: CompareStr, DRagLint.Lint.RepairTime.MinutesText, DRagLint.Lint.RepairTime.RepairMinutesOf, DRagLint.Lint.RepairTime.TotalRepairMinutes, Format</para>
+/// <para>Calls: DRagLint.Lint.RepairTime.MinutesText, DRagLint.Lint.RepairTime.RepairMinutesOf, DRagLint.Lint.RepairTime.TotalRepairMinutes, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareStr/2, System.SysUtils.Format/2</para>
 /// <para>Returns: ''</para>
 /// <seealso cref="DRagLint.Lint.RepairTime.MinutesText"/>
 /// <seealso cref="DRagLint.Lint.RepairTime.RepairMinutesOf"/>
 /// <seealso cref="DRagLint.Lint.RepairTime.TotalRepairMinutes"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepairTimeSummaryLine(const pFindings: TArray<TLintFinding>): string;

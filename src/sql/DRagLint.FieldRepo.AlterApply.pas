@@ -102,10 +102,11 @@ const
 /// Scans the table once per pre-check. A blocked change keeps its earlier reason and is not scanned.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.DbProvider.IFrDbProvider.ReadScalar, DRagLint.FieldRepo.DbProvider.IFrDbProvider.SessionId, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.DbProvider.IFrDbProvider.ReadScalar, DRagLint.FieldRepo.DbProvider.IFrDbProvider.SessionId, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
 /// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbProvider.ReadScalar"/>
 /// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbProvider.SessionId"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunPrechecks(const pProvider: IFrDbProvider; var pPlan: TFrAlterPlan): TFrPrecheckTicket;
@@ -120,9 +121,12 @@ function RunPrechecks(const pProvider: IFrDbProvider; var pPlan: TFrAlterPlan): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.ChosenIds (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet, DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet, DRagLint.FieldRepo.ChangeSet.SelectChanges, System.Generics.Collections.TArray.Contains/2, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <seealso cref="System.Generics.Collections.TArray.Contains"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectAlterIds(const pPlan: TFrAlterPlan; const pLines: TArray<string>): TArray<Integer>;

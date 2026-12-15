@@ -54,7 +54,7 @@ uses
 /// evidence, also when an untagged entry sorts first (1.54.1 review R1).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.AnyTagged, DRagLint.Doc.ProjectTags.SplitWiringEntries, DRagLint.Doc.SharedWiring.AddEntries, DRagLint.Doc.SharedWiring.MergedEntries, DRagLint.Doc.SharedWiring.SeenElsewhere, DRagLint.Doc.SharedWiring.StoredWiring, StartsStr</para>
+/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.AnyTagged, DRagLint.Doc.ProjectTags.SplitWiringEntries, DRagLint.Doc.SharedWiring.AddEntries, DRagLint.Doc.SharedWiring.MergedEntries, DRagLint.Doc.SharedWiring.SeenElsewhere, DRagLint.Doc.SharedWiring.StoredWiring, System.Generics.Collections.TList.Create/0, System.StrUtils.StartsStr, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: AWiring; string.Join(WIRING_SEP, Parts + Others)</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.AnyTagged"/>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitWiringEntries"/>

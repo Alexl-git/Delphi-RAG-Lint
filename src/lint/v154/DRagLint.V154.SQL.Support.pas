@@ -26,8 +26,10 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MayUseSql(const AFile: string): Boolean;
@@ -39,7 +41,7 @@ function MayUseSql(const AFile: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-/// <para>Calls: DRagLint.V154.SQL.Support.HasEventSetters, DRagLint.V154.SQL.Support.NameList, DRagLint.V154.SQL.Support.NeverSet, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.ParamsFollowSql, DRagLint.V154.SQL.Support.SettersSeen, DRagLint.V154.SqlText.TSqlDataset.Has, DRagLint.V154.SqlText.TSqlTextFacts.HasParam, Format</para>
+/// <para>Calls: DRagLint.V154.SQL.Support.HasEventSetters, DRagLint.V154.SQL.Support.NameList, DRagLint.V154.SQL.Support.NeverSet, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.ParamsFollowSql, DRagLint.V154.SQL.Support.SettersSeen, DRagLint.V154.SqlText.TSqlDataset.Has, DRagLint.V154.SqlText.TSqlTextFacts.HasParam, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 28 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V154.SQL.Support.HasEventSetters"/>
@@ -55,10 +57,11 @@ function CheckSqlParams(const ACtx: TV151FileCtx; const AScan: TSqlTextScan): TA
 /// <param name="ACtx">The file; the call part needs its Store.</param>
 /// <param name="AScan">Its datasets.</param>
 /// <returns>Findings; nil when none.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SQL.Support.CallsInLoop, DRagLint.V154.SQL.Support.LoopOwnsDataset, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.Repointed, DRagLint.V154.SQL.Support.RowLoop, DRagLint.V154.SQL.Support.RunsOnServer, DRagLint.V154.SQL.Support.RunsOtherStatement, DRagLint.V154.SQL.Support.SiteKey, DRagLint.V154.SQL.Support.SourceText, Format, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSTree.RootNode</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SQL.Support.CallsInLoop, DRagLint.V154.SQL.Support.LoopOwnsDataset, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.Repointed, DRagLint.V154.SQL.Support.RowLoop, DRagLint.V154.SQL.Support.RunsOnServer, DRagLint.V154.SQL.Support.RunsOtherStatement, DRagLint.V154.SQL.Support.SiteKey, DRagLint.V154.SQL.Support.SourceText (+9 more)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="DRagLint.V154.SQL.Support.CallsInLoop"/>
 /// <seealso cref="DRagLint.V154.SQL.Support.LoopOwnsDataset"/>
@@ -72,10 +75,12 @@ function CheckQueryInLoop(const ACtx: TV151FileCtx; const AScan: TSqlTextScan): 
 /// <param name="ACtx">The file.</param>
 /// <param name="AScan">Its datasets.</param>
 /// <returns>One finding per outermost loop; nil when none.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SQL.Support.LoopsAround, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.NewParamsInLoop, DRagLint.V154.SQL.Support.SourceText, DRagLint.V154.SqlText.IsSqlClass, Format, TreeSitter.TTSNodeHelper.StartByte</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SQL.Support.LoopsAround, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.NewParamsInLoop, DRagLint.V154.SQL.Support.SourceText, DRagLint.V154.SqlText.IsSqlClass, System.Classes.TStringList.Add, System.Classes.TStringList.Create/3, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TArray.Sort/1 (+13 more)</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 49 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>

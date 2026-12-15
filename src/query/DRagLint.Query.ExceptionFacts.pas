@@ -82,9 +82,10 @@ function ExceptionFactsOfIndex(const pIndex: TChartsIndex; const pRoutine, pType
 /// ExceptionFactsOf, so the lens and `exception-facts --target cannot disagree.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeExceptionFactsAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeExceptionLenses (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.ExceptionFacts.FactsWhere, QuotedStr</para>
+/// <para>Calls: DRagLint.Query.ExceptionFacts.FactsWhere, System.SysUtils.QuotedStr</para>
 /// <para>Returns: FactsWhere(pDbPath, ' AND r.file_id IN (SELECT id FROM files WHERE LOWER(path) = LOWER(' + QuotedStr(pFilePath) + '))', '')</para>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.FactsWhere"/>
+/// <seealso cref="System.SysUtils.QuotedStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionFactsOfFile(const pDbPath, pFilePath: string): TArray<TExceptionFact>;
@@ -94,13 +95,17 @@ function ExceptionFactsOfFile(const pDbPath, pFilePath: string): TArray<TExcepti
 /// <returns>One line naming each raised type once (raise, raise-expr and reraise sites), in
 /// source order, each with the Via of its first site; a site whose type is not known reads
 /// 'unknown'. '' when the routine raises nothing.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ExceptionFactLines (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.ExceptionFacts.IsRaiseAction, DRagLint.Query.ExceptionFacts.TypeKey</para>
+/// <para>Calls: DRagLint.Query.ExceptionFacts.IsRaiseAction, DRagLint.Query.ExceptionFacts.TypeKey, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: if Parts.Count = 0 then ''</para>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.IsRaiseAction"/>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.TypeKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionRaisesLine(const pFacts: TArray<TExceptionFact>): string;
@@ -112,10 +117,12 @@ function ExceptionRaisesLine(const pFacts: TArray<TExceptionFact>): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeExceptionLenses (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.ExceptionFacts.ExceptionLensTitle.Counted, DRagLint.Query.ExceptionFacts.IsRaiseAction, DRagLint.Query.ExceptionFacts.TypeKey, Format</para>
+/// <para>Calls: DRagLint.Query.ExceptionFacts.ExceptionLensTitle.Counted, DRagLint.Query.ExceptionFacts.IsRaiseAction, DRagLint.Query.ExceptionFacts.TypeKey, Format, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0</para>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.ExceptionLensTitle.Counted"/>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.IsRaiseAction"/>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.TypeKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionLensTitle(const pFacts: TArray<TExceptionFact>): string;
@@ -126,7 +133,13 @@ function ExceptionLensTitle(const pFacts: TArray<TExceptionFact>): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionFacts (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Root.ToJSON</para>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExceptionFactsJson(const pFacts: TArray<TExceptionFact>): string;
@@ -136,7 +149,8 @@ function ExceptionFactsJson(const pFacts: TArray<TExceptionFact>): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: Format, Writeln</para>
+/// <para>Calls: System.SysUtils.Format/2, Writeln</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteExceptionFacts(const pFacts: TArray<TExceptionFact>);

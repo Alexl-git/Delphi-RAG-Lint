@@ -18,8 +18,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsV162LaneSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, VERB_NAME)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoDescribeSub(const pSub: string): Boolean;
@@ -39,7 +40,7 @@ function IsRepoDescribeSub(const pSub: string): Boolean;
 /// reads DL_GRID_COLUMNS. Not thread-safe; reads ParamStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Describe.CommandLineValue, DRagLint.FieldRepo.Describe.Describe, DRagLint.FieldRepo.Describe.EDescribeError.CreateExit, DRagLint.FieldRepo.Describe.Fail, DRagLint.FieldRepo.Describe.ParseKinds, DRagLint.FieldRepo.Describe.WriteOut, DRagLint.FieldRepo.Schema.OpenRepository, ExpandFileName</para>
+/// <para>Calls: DRagLint.FieldRepo.Describe.CommandLineValue, DRagLint.FieldRepo.Describe.Describe, DRagLint.FieldRepo.Describe.EDescribeError.CreateExit, DRagLint.FieldRepo.Describe.Fail, DRagLint.FieldRepo.Describe.ParseKinds, DRagLint.FieldRepo.Describe.WriteOut, DRagLint.FieldRepo.Schema.OpenRepository, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: Fail(E.ExitCode, E.Message, pJson); Fail(EXIT_FAIL, E.Message, pJson); EXIT_OK</para>
 /// <para>Catches: EDescribeError (swallowed); Exception (swallowed)</para>
 /// <seealso cref="DRagLint.FieldRepo.Describe.CommandLineValue"/>

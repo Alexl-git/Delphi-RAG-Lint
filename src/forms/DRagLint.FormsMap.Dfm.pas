@@ -68,8 +68,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode (DRagLint.FormsMap.Dfm.pas)</para>
+    /// <para>Calls: System.Classes.TStringList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FParent, FProps</para>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Destroy"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <!-- drag-lint:auto END -->
@@ -91,8 +93,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.CaptionOf (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.FindBarLinkOwner (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LinksOf (DRagLint.FormsMap.Dfm.pas) (+3 more)</para>
+    /// <para>Calls: System.Classes.TStringList.IndexOfName, System.Classes.TStrings.GetValueFromIndex</para>
     /// <para>Returns: if I &gt;= 0 then FProps.ValueFromIndex[I]</para>
     /// <para>Reads: FProps</para>
+    /// <seealso cref="System.Classes.TStringList.IndexOfName"/>
+    /// <seealso cref="System.Classes.TStrings.GetValueFromIndex"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Create"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Destroy"/>
     /// <!-- drag-lint:auto END -->
@@ -177,30 +182,32 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromRows (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Create</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Create, System.Generics.Collections.TList.Add</para>
     /// <para>Reads: FNodes, FRoot   Writes: FRoot</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NewNode(AParent: TFormDfmNode): TFormDfmNode;
     /// <param name="AOwner"><!-- drag-lint:auto type -->TFormDfmNode</param>
     /// <returns><!-- drag-lint:auto -->TList&lt;TFormDfmNode&gt; -- Observed:
     /// TList&lt;TFormDfmNode&gt;.Create.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes (DRagLint.FormsMap.Dfm.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Create/0</para>
     /// <para>Reads: FLinkLists</para>
     /// <para>Owns returned: new (caller owns)</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinkListOf(AOwner: TFormDfmNode): TList<TFormDfmNode>;
@@ -210,42 +217,44 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.BarSurfaces (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.FindBarLinkOwner (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsBar(ANode: TFormDfmNode): Boolean; static;
     /// <param name="ADict"><!-- drag-lint:auto type -->TObjectDictionary&lt;string, TList&lt;TFormDfmNode&gt;&gt;</param>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ANode"><!-- drag-lint:auto type -->TFormDfmNode</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes (DRagLint.FormsMap.Dfm.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarSurfaces"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure AddMulti(ADict: TObjectDictionary<string, TList<TFormDfmNode>>; const AKey: string; ANode: TFormDfmNode); static;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromRows (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti, DRagLint.FormsMap.Dfm.TFormDfmTree.LinkListOf, SameText</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti, DRagLint.FormsMap.Dfm.TFormDfmTree.LinkListOf, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 31 lines (full implementation)</para>
     /// <para>Reads: FNodes, FLinkOwners, FBarTabs, FBackstage</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.LinkListOf"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BuildIndexes;
@@ -272,15 +281,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LinkedWays (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.SurfacePrefixes (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.FormsMap.Dfm.StripAccel, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes, SameText</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.StripAccel, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 48 lines (full implementation)</para>
     /// <para>Reads: FBarTabs, FLinkOwners, FBackstage</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.StripAccel"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BarPrefixes(AOwner: TFormDfmNode; ADepth: Integer): TArray<string>;
@@ -291,13 +300,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: Copy, DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes, StartsText</para>
+    /// <para>Calls: Copy, DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.StartsText</para>
     /// <para>Reads: FLinkOwners, FBackstage</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinkedWays(const ABase: TNavWay; ACtrl: TFormDfmNode; AList: TList<TNavWay>): Boolean;
@@ -308,29 +317,31 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.WaysForCaption (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.WaysForHandler (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: ContainsText, Default, DRagLint.FormsMap.Dfm.GestureOf, DRagLint.FormsMap.Dfm.IsAutomaticEvent, DRagLint.FormsMap.Dfm.TFormDfmTree.CaptionOf, DRagLint.FormsMap.Dfm.TFormDfmTree.LinkedWays, SameText</para>
+    /// <para>Calls: Default, DRagLint.FormsMap.Dfm.GestureOf, DRagLint.FormsMap.Dfm.IsAutomaticEvent, DRagLint.FormsMap.Dfm.TFormDfmTree.CaptionOf, DRagLint.FormsMap.Dfm.TFormDfmTree.LinkedWays, System.Generics.Collections.TList.Add, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 73 lines (full implementation)</para>
     /// <para>Reads: FRoot</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.GestureOf"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.IsAutomaticEvent"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.CaptionOf"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.LinkedWays"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddWaysFor(AList: TList<TNavWay>; ACtrl, AAction: TFormDfmNode; const AEvent: string);
   public
     /// <summary>Constructor: creates an empty tree with no nodes.</summary>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.TNavBuilder.TreeFor (DRagLint.FormsMap.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.DoForm (DRagLint.MenuTree.Dfm.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TObjectDictionary.Create/2, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FNodes, FLinkOwners, FBarTabs, FBackstage, FLinkLists</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -350,20 +361,21 @@ type
     /// <summary>Reads a text .dfm file with the text scan (DfmNav.ScanDfmNav); a
     /// missing or binary (TPF0) file leaves the tree empty.</summary>
     /// <param name="APath">Full path to the .dfm.</param>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// The bytes are decoded as the indexer decodes them
     /// (DfmNav.DfmNavLinesFromBytes: BOM stripped, UTF-16 transcoded, BOM-less
     /// non-UTF-8 read as Windows-1252), so a UTF-8 .dfm reads right and the
     /// result equals the stored rows of a current index.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas) ?, DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes</para>
+    /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas)</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/3</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines"/>
     /// <seealso cref="DRagLint.Parser.DfmNav.DfmNavLinesFromBytes"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadFromFile(const APath: string);
@@ -383,7 +395,7 @@ type
     /// Either way the tree is the same: both build from ScanDfmNav rows.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.TNavBuilder.TreeFor (DRagLint.FormsMap.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.DoForm (DRagLint.MenuTree.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromFile, DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FileStampIsCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindFileIdByPath, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDfmNav, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmNav, ExtractFileName, GetEnvironmentVariable, IfThen, Writeln</para>
+    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromFile, DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FileStampIsCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindFileIdByPath, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDfmNav, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmNav, System.StrUtils.IfThen, System.SysUtils.ExtractFileName, System.SysUtils.GetEnvironmentVariable, Writeln</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <para>Touches: file system</para>
@@ -402,12 +414,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes, DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode, InRange</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes, DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode, System.Classes.TStrings.AddPair/2, System.Math.InRange/3</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode"/>
+    /// <seealso cref="System.Classes.TStrings.AddPair"/>
+    /// <seealso cref="System.Math.InRange"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadFromRows(const ANodes: TArray<TDfmNavNodeRow>; const AProps: TArray<TDfmNavPropRow>);
@@ -435,15 +447,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.TNavBuilder.AddTextEdge (DRagLint.FormsMap.pas), DRagLint.FormsMap.TNavBuilder.TraceLaunch (DRagLint.FormsMap.pas)</para>
-    /// <para>Calls: ContainsText, Copy, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor, LastDelimiter, SameText, StartsStr</para>
+    /// <para>Calls: Copy, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetName, System.Classes.TStrings.GetValueFromIndex, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0 (+6 more)</para>
     /// <para>Returns: Sorted.ToArray</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 50 lines (full implementation)</para>
     /// <para>Reads: FNodes, FRoot</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
+    /// <seealso cref="System.Classes.TStrings.GetCount"/>
+    /// <seealso cref="System.Classes.TStrings.GetName"/>
+    /// <seealso cref="System.Classes.TStrings.GetValueFromIndex"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WaysForHandler(const AHandler: string): TArray<TNavWay>;
@@ -454,14 +466,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.TNavBuilder.AddTextEdge (DRagLint.FormsMap.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.StripAccel, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor, SameText</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.StripAccel, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
     /// <para>Returns: []; L.ToArray</para>
     /// <para>Reads: FNodes, FRoot</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.StripAccel"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WaysForCaption(const ACaption: string): TArray<TNavWay>;
@@ -473,14 +485,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.TNavBuilder.TreeFor (DRagLint.FormsMap.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.StartsWith/2, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FRoot, FNodes</para>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindMenuItem(const AName: string): TFormDfmNode;
@@ -496,13 +508,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.GraftCodeMenu (DRagLint.FormsMap.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode, System.Classes.TStringList.Add</para>
     /// <para>Returns: NewNode(AParent)</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode"/>
+    /// <seealso cref="System.Classes.TStringList.Add"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AddCodeMenuItem(AParent: TFormDfmNode; const ACaption, AHandler: string): TFormDfmNode;
@@ -533,14 +545,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuTree.Dfm.TDfmRootBuilder.DoForm (DRagLint.MenuTree.Dfm.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.FormsMap.Dfm.TFormDfmTree.IsBar, DRagLint.FormsMap.Dfm.TFormDfmTree.SurfacePrefixes, EndsText, SameText</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.IsBar, DRagLint.FormsMap.Dfm.TFormDfmTree.SurfacePrefixes, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsText, System.StrUtils.EndsText, System.SysUtils.SameText/2</para>
     /// <para>Returns: Acc.ToArray</para>
     /// <para>Reads: FNodes, FRoot</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.IsBar"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.SurfacePrefixes"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BarSurfaces: TArray<TBarSurface>;
@@ -553,14 +565,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuTree.Dfm.TDfmRootBuilder.AddLinks (DRagLint.MenuTree.Dfm.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.NodeForItem (DRagLint.MenuTree.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.ItemByName, SameText</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.ItemByName, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
     /// <para>Returns: []; Acc.ToArray</para>
     /// <para>Reads: FLinkLists, FNodes</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.ItemByName"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinksOf(AOwner: TFormDfmNode): TArray<TBarLink>;
@@ -570,14 +582,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.FindBarLinkOwner (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LinksOf (DRagLint.FormsMap.Dfm.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.NodeForItem (DRagLint.MenuTree.Dfm.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FNodes, FRoot</para>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ItemByName(const AName: string): TFormDfmNode;
@@ -590,13 +602,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.BarSurfaces (DRagLint.FormsMap.Dfm.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes, SameText</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
     /// <para>Returns: []; BarPrefixes(AOwner, 0)</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
+    /// <seealso cref="System.StrUtils.ContainsText"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SurfacePrefixes(AOwner: TFormDfmNode): TArray<string>;
@@ -613,7 +625,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.TNavBuilder.TreeFor (DRagLint.FormsMap.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.Graft (DRagLint.MenuTree.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.IsBar, DRagLint.FormsMap.Dfm.TFormDfmTree.ItemByName, SameText, StrToInt</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmNode.Prop, DRagLint.FormsMap.Dfm.TFormDfmTree.IsBar, DRagLint.FormsMap.Dfm.TFormDfmTree.ItemByName, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.StrToInt, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/2, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Returns: nil; N; ItemByName(Key)</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 50 lines (full implementation)</para>
     /// <para>Reads: FNodes, FRoot</para>
@@ -621,8 +633,8 @@ type
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.IsBar"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.ItemByName"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindBarLinkOwner(const AIdent: string; out ADerived: Boolean): TFormDfmNode;
@@ -639,14 +651,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.GraftCodeBar (DRagLint.FormsMap.pas)</para>
-    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti, DRagLint.FormsMap.Dfm.TFormDfmTree.LinkListOf, DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode, IntToStr</para>
+    /// <para>Calls: DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti, DRagLint.FormsMap.Dfm.TFormDfmTree.LinkListOf, DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode, System.Classes.TStringList.Add, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Insert, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: NewNode(FRoot)</para>
     /// <para>Reads: FRoot, FCodeCount, FLinkOwners   Writes: FCodeCount</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.LinkListOf"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.NewNode"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
-    /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
+    /// <seealso cref="System.Classes.TStringList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AddCodeBarItem(AOwner: TFormDfmNode; const ACaption, AHandler, AClass: string; AIndex: Integer): TFormDfmNode;

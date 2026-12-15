@@ -172,6 +172,7 @@ procedure AttachProjectNotes(var ANotes: TProjectNotes; var AAsm: THoverAssembly
 /// <param name="ASpentSeconds">v152 HOVERCACHE: seconds the hover already spent before this section (the
 /// facts build); the solve gets the cap minus this and minus HOVER_RENDER_HEADROOM_SECONDS, never less than
 /// HOVER_SETBY_MIN_SECONDS, so the WHOLE hover stays inside the cap. 0 (the LSP's deferred step) = the full cap.</param>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <para>The JSON `set_by` object: state (listed | never-set | budget-exceeded | error), verdict
 /// (SET, NEVER-SET, MAY-BE-UNSET, UNKNOWN-CALLEE), proven, summary, writers (byte-equal to
@@ -185,7 +186,7 @@ procedure AttachProjectNotes(var ANotes: TProjectNotes; var AAsm: THoverAssembly
 /// and the cache. LSP: call it in the deferred second step only (it can take a solve).</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.HoverSetByLines (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase, Max</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.TryGetValue (+6 more)</para>
 /// <para>Catches: EHbUsage (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>

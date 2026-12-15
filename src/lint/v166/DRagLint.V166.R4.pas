@@ -62,16 +62,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.IfCondition (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.CookieWithoutSecure (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.FixedCipherIv (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.RsaKeyTooShort (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.UnusedLabels (DRagLint.V166.R4.pas) (+1 more)</para>
-    /// <para>Calls: CharInSet</para>
+    /// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.ToCharArray/0</para>
     /// <para>Returns: string.Create(LChars)</para>
     /// <para>Complexity: 30 (cyclomatic, outer body), 57 lines (full implementation)</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.ToCharArray"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Strip(const AText: string): string; static;
@@ -82,14 +82,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, Format, Trim, TrimLeft</para>
+    /// <para>Calls: DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.SysUtils.Format/2, System.SysUtils.Trim, System.SysUtils.TrimLeft</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Locate"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UnusedLabels(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -100,14 +100,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize, DRagLint.V166.R4.TR4Checks.Strip, Format, MakeFinding, TryStrToInt</para>
+    /// <para>Calls: DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize, DRagLint.V166.R4.TR4Checks.Strip, Format, MakeFinding, System.SysUtils.TryStrToInt</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <seealso cref="System.SysUtils.TryStrToInt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RsaKeyTooShort(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -118,7 +118,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V166.R4.CloseParen, DRagLint.V166.R4.SplitArgs, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv, DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report, DRagLint.V166.R4.TR4Checks.Strip, LowerCase, MakeFinding, SameText, Trim, TrimLeft</para>
+    /// <para>Calls: Copy, DRagLint.V166.R4.CloseParen, DRagLint.V166.R4.SplitArgs, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv, DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report, DRagLint.V166.R4.TR4Checks.Strip, MakeFinding, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Trim, TrimLeft</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.CloseParen"/>
@@ -133,17 +133,18 @@ type
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
     /// <returns>One finding per cookie-adding routine missing a flag; nil when none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, Format, IfThen</para>
+    /// <para>Calls: Copy, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.SysUtils.Format/2</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Locate"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CookieWithoutSecure(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -154,14 +155,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: CmpFinding, DRagLint.V166.R4.TR4Checks.NestedTry.Walk, Format</para>
+    /// <para>Calls: CmpFinding, DRagLint.V166.R4.TR4Checks.NestedTry.Walk, Format, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NestedTry(const AFile: string; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -176,14 +177,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: CmpFinding, CmpText, DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk, IfCondition, IfHeaderIsVariant, IsElseIfLink, IsSingleNegation, StartsText, ThenIsInherited, Trim</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk, IfCondition, IfHeaderIsVariant, IsElseIfLink, IsSingleNegation, StartsText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, ThenIsInherited, Trim</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NegatedWithElse(const AFile: string; const ASrc, ARawSrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -205,13 +206,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -221,7 +222,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V166.R4.TR4Checks.CookieWithoutSecure, DRagLint.V166.R4.TR4Checks.FixedCipherIv, DRagLint.V166.R4.TR4Checks.NegatedWithElse, DRagLint.V166.R4.TR4Checks.NestedTry, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort, DRagLint.V166.R4.TR4Checks.UnusedLabels, DRagLint.V166.R4.TV166R4Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V166.R4.TR4Checks.CookieWithoutSecure, DRagLint.V166.R4.TR4Checks.FixedCipherIv, DRagLint.V166.R4.TR4Checks.NegatedWithElse, DRagLint.V166.R4.TR4Checks.NestedTry, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort, DRagLint.V166.R4.TR4Checks.UnusedLabels, DRagLint.V166.R4.TV166R4Rules.CheckFile.Enabled, SameText, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSTree.RootNode</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>

@@ -40,11 +40,15 @@ type
     /// <param name="APath">The file path stamped on each finding.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
     /// <returns>One hint per field, at its declaration; nil when none.</returns>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.OOB1.TV156OOB1Rules.CheckFile (DRagLint.V156.OOB1.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB1.Support.IsPrivateField, DRagLint.V156.OOB1.Support.RoutineHasAnonymous, DRagLint.V156.OOB1.Support.WriteIsUnconditional, Format, LowerCase</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 79 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB1.Support.IsPrivateField, DRagLint.V156.OOB1.Support.RoutineHasAnonymous, DRagLint.V156.OOB1.Support.WriteIsUnconditional, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+11 more)</para>
+    /// <para>Complexity: 33 (cyclomatic, outer body), 106 lines (full implementation)</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAttributes"/>
@@ -59,17 +63,19 @@ type
     /// <param name="AStore">Project index; nil returns nil.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
     /// <returns>One hint per repeated text, at its first site (file path, then line); nil when none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// Cost: one GetLiteralsByKind per indexed file. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.OOB1.TV156OOB1Rules.CheckProject (DRagLint.V156.OOB1.pas)</para>
-    /// <para>Calls: CompareText, Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetLiteralsByKind, ExtractFileName, Format, LowerCase</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetLiteralsByKind, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareText/2, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 60 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetLiteralsByKind"/>
-    /// <seealso cref="DRagLint.V156.OOB1.Support.TOOB1Checks.FieldsCouldBeLocal"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RepeatedLiterals(const AStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>; static;

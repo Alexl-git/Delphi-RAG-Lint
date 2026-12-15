@@ -46,13 +46,14 @@ type
 /// unit with two blocks never mixes them. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.LoadRemarksSide (DRagLint.Charts.Compare.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Charts.Remarks.IsDocLine, DRagLint.Charts.Remarks.IsTag, DRagLint.Charts.Remarks.LeadingWhitespace, Format</para>
+/// <para>Calls: Copy, Default, DRagLint.Charts.Remarks.IsDocLine, DRagLint.Charts.Remarks.IsTag, DRagLint.Charts.Remarks.LeadingWhitespace, System.SysUtils.Format/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 33 lines (full implementation)</para>
 /// <para>Mutates: pBlock (out), pWhyNot (out)</para>
 /// <seealso cref="DRagLint.Charts.Remarks.IsDocLine"/>
 /// <seealso cref="DRagLint.Charts.Remarks.IsTag"/>
 /// <seealso cref="DRagLint.Charts.Remarks.LeadingWhitespace"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRemarksBlockAt(const pLines: TArray<string>; pLine: Integer;
@@ -83,6 +84,7 @@ function RemarksBlockIsReport(const pBlock: TRemarksBlock; out pHeader: TReportH
 /// is ignored.</param>
 /// <param name="pWhyNot">The reason when the result is False, else ''.</param>
 /// <returns>True when the file was rewritten.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes; via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// Keeps every byte outside the block. Encoding: a UTF-8 BOM is kept; a file
 /// with no BOM that is valid UTF-8 and has high bytes stays UTF-8 without BOM; anything
@@ -93,7 +95,7 @@ function RemarksBlockIsReport(const pBlock: TRemarksBlock; out pHeader: TReportH
 /// equal pBlock.Lines, or the write fails. Not thread-safe per file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.UpdateDoc (DRagLint.Charts.Compare.pas)</para>
-/// <para>Calls: Copy, DeleteFile, DRagLint.Charts.Remarks.BytesAreValidUtf8, DRagLint.Charts.Remarks.FirstLineEnd, DRagLint.Charts.Remarks.HasBom, DRagLint.Charts.Remarks.HasHighByte, DRagLint.Charts.Remarks.SplitSpans, Format, Move, MoveFileEx, PChar, StringReplace</para>
+/// <para>Calls: Copy, DRagLint.Charts.Remarks.BytesAreValidUtf8, DRagLint.Charts.Remarks.FirstLineEnd, DRagLint.Charts.Remarks.HasBom, DRagLint.Charts.Remarks.HasHighByte, DRagLint.Charts.Remarks.SplitSpans, Move, MoveFileEx, PChar, System.SysUtils.DeleteFile (+7 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

@@ -121,14 +121,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.RedundantCast.TMaskedSource.Create (DRagLint.Refactor.RedundantCast.pas), DRagLint.Refactor.RedundantCast.TMaskedSource.CreateFromText (DRagLint.Refactor.RedundantCast.pas)</para>
-    /// <para>Calls: CharInSet, Copy, Directive, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.Blank, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.NewLine, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.SkipComment, MatchStr, PosEx, UniqueString, UpperCase</para>
+    /// <para>Calls: Copy, Directive, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.Blank, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.NewLine, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.SkipComment, MatchStr, PosEx, System.SysUtils.CharInSet/2, UniqueString, UpperCase</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 79 lines (full implementation)</para>
     /// <para>Reads: Text, Masked   Writes: Masked</para>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.Blank"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.NewLine"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.SkipComment"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Create"/>
-    /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.CreateFromText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Scan;
@@ -204,13 +204,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.QuietAddRef (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.FindEntryPoints (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.LazyInit.SplitStatements (DRagLint.Refactor.LazyInit.pas) (+5 more)</para>
-    /// <para>Calls: CharInSet</para>
+    /// <para>Calls: System.SysUtils.CharInSet/2</para>
     /// <para>Reads: Starts, Text</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Create"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.CreateFromText"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.LineOf"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.OffsetOf"/>
-    /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LineEnd(pLine: Integer): Integer;
@@ -291,7 +292,7 @@ function PlanRedundantCasts(const pStore: ISymbolStore; const pLibraries: TArray
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoRedundantCastFix (DRagLint.CLI.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RedundantCast.BuildGateFiles, DRagLint.Refactor.RedundantCast.PlanRedundantCasts, DRagLint.Refactor.RedundantCast.PrintPlanText, DRagLint.Refactor.RedundantCast.RunRedundantCastFix.SayError, DRagLint.Refactor.RedundantCast.SiteToJson, ExpandFileName, Format, FormatDateTime, StrToIntDef, Writeln</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RedundantCast.BuildGateFiles, DRagLint.Refactor.RedundantCast.PlanRedundantCasts, DRagLint.Refactor.RedundantCast.PrintPlanText, DRagLint.Refactor.RedundantCast.RunRedundantCastFix.SayError, DRagLint.Refactor.RedundantCast.SiteToJson, System.JSON.TJSONAncestor.Format/1 (+13 more)</para>
 /// <para>Returns: CExitOk; CExitError; CExitRefused; if Gate.RollbackFailed then CExitError</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 121 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); ENoRefTypes (swallowed)</para>
@@ -310,15 +311,18 @@ function RunRedundantCastFix(const pStore: ISymbolStore; const pLibraries: TArra
 /// <param name="pStore">The index.</param>
 /// <param name="pPath">The file; must exist.</param>
 /// <returns>False when it changed since it was indexed.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.TNarrowPlanner.FileCurrent (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.TCastPlanner.StampOk (DRagLint.Refactor.RedundantCast.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate</para>
+/// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
 /// <para>Returns: pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(pPath))))</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsFileCurrent(const pStore: ISymbolStore; const pPath: string): Boolean;
@@ -331,9 +335,10 @@ function IsFileCurrent(const pStore: ISymbolStore; const pPath: string): Boolean
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.NarrowParam.TNarrowPlanner.Decide (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.TCastPlanner.Decide (DRagLint.Refactor.RedundantCast.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2</para>
 /// <para>Returns: if pOffset &gt;= 1 then pMasked[pOffset]</para>
 /// <para>Mutates: pOffset (out)</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LastCodeChar(const pMasked: string; pAt: Integer; out pOffset: Integer): Char;

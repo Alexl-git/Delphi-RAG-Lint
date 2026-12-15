@@ -55,7 +55,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.OpenWritableStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoPropTree.KindLabel (+13 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.OpenWritableStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoPropTree.KindLabel (+22 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 193 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -96,7 +96,7 @@ function DoPropTree(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: ConvertClassIn, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.DoConvertValidate.ClassFor, DRagLint.CLI.Convert.DoConvertValidate.RuleSummary, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.Convert.Apply.MigrateRuleRefusal, DRagLint.Convert.Rules.ConversionRuleWarnings (+10 more)</para>
+/// <para>Calls: ConvertClassIn, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.DoConvertValidate.ClassFor, DRagLint.CLI.Convert.DoConvertValidate.RuleSummary, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.Convert.Apply.MigrateRuleRefusal, DRagLint.Convert.Rules.ConversionRuleWarnings (+13 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 225 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -125,7 +125,7 @@ function DoConvertValidate(const AArgs: TArgs): Integer;
 /// ReemitComponent, and serializes the result. Read-only against the store.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.ConvertClassIn, DRagLint.CLI.Convert.DoConvertReemit.ArrJson, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.CLI.Convert.UnreachableJson, DRagLint.Convert.CastLib.ParseCastLib (+7 more)</para>
+/// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.ConvertClassIn, DRagLint.CLI.Convert.DoConvertReemit.ArrJson, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.CLI.Convert.UnreachableJson, DRagLint.Convert.CastLib.ParseCastLib (+15 more)</para>
 /// <para>Returns: 2; 1</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 184 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -208,7 +208,7 @@ function DoConvertReemit(const AArgs: TArgs): Integer;
 /// convert-validate. Read-only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoConvertScaffold.FromCandidates, DRagLint.CLI.Convert.DoConvertScaffold.IsValidTarget, DRagLint.CLI.Convert.DoConvertScaffold.LeafLower (+17 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoConvertScaffold.FromCandidates, DRagLint.CLI.Convert.DoConvertScaffold.IsValidTarget, DRagLint.CLI.Convert.DoConvertScaffold.LeafLower (+20 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 30 (cyclomatic, outer body), 312 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -227,13 +227,14 @@ function DoConvertScaffold(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.Convert.GlyphVacuum.RunGlyphVacuum, Format, Writeln</para>
+/// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.Convert.GlyphVacuum.RunGlyphVacuum, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.CLI.Common.StaleDbRefusesRun"/>
 /// <seealso cref="DRagLint.Convert.GlyphVacuum.RunGlyphVacuum"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoGlyphVacuum(const AArgs: TArgs): Integer;
@@ -244,8 +245,14 @@ function DoGlyphVacuum(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApplyJson.EmitApplyJson (DRagLint.CLI.ConvertApplyJson.pas)</para>
+/// <para>Calls: System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONArray.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnreachableJson(const AItems: TArray<TUnreachablePath>): TJSONArray;
@@ -256,7 +263,10 @@ function UnreachableJson(const AItems: TArray<TUnreachablePath>): TJSONArray;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.MakeProgressWriter (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.DoConvertApply.ReportUnitProgress (DRagLint.CLI.ConvertApply.pas)</para>
+/// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONString.Create/1</para>
 /// <para>Returns: J.ToJSON</para>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONString.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProgressJsonStr(const S: string): string;

@@ -26,11 +26,14 @@ uses
 /// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine, DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine, DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson"/>
+/// <seealso cref="System.Classes.TStrings.GetCount"/>
+/// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
+/// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TOrmFileChange>; pSkipped: TStrings;
@@ -42,7 +45,10 @@ function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TO
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.AnyRefused (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson (DRagLint.FieldRepo.OrmPlanJson.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: pLine.Contains(REFUSED_MARK)</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRefusedLine(const pLine: string): Boolean;

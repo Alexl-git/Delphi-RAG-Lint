@@ -19,8 +19,12 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: Char, CharInSet, Copy, IfThen, StrToIntDef, Trim</para>
+/// <para>Calls: Char, Copy, System.StrUtils.IfThen, System.SysUtils.CharInSet/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <seealso cref="System.StrUtils.IfThen"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DecodeDfmString(const AValue: string): string;
@@ -43,8 +47,10 @@ function AcceleratorOf(const ACaption: string): Char;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.RootIsDataModule (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HasDefaultName (DRagLint.V154.DFM.Support.pas), DRagLint.V154.DFM.Support.IsAcceleratorClass (DRagLint.V154.DFM.Support.pas) (+5 more)</para>
-/// <para>Calls: Copy, LastDelimiter</para>
+/// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: Copy(AClass, LastDelimiter('.', AClass) + 1, MaxInt)</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassLeaf(const AClass: string): string;
@@ -55,9 +61,10 @@ function ClassLeaf(const AClass: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: ContainsText, DRagLint.V154.DFM.Support.ClassLeaf</para>
+/// <para>Calls: DRagLint.V154.DFM.Support.ClassLeaf, System.StrUtils.ContainsText</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
+/// <seealso cref="System.StrUtils.ContainsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsAcceleratorClass(const AClass: string): Boolean;
@@ -68,10 +75,13 @@ function IsAcceleratorClass(const AClass: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckDbOnForm (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: ContainsText, DRagLint.V154.DFM.Support.ClassLeaf, DRagLint.V154.DFM.Support.IsStoredDataClass, MatchText, StartsText</para>
+/// <para>Calls: DRagLint.V154.DFM.Support.ClassLeaf, DRagLint.V154.DFM.Support.IsStoredDataClass, System.StrUtils.ContainsText, System.StrUtils.MatchText, System.StrUtils.StartsText</para>
 /// <para>Returns: False; MatchText(C, ['TFDTable', 'TADOTable', 'TIBTable', 'TTable', 'TDatabase', 'TIBDatabase', 'TIBSQL', 'TUniTable', 'TSQLTable'])</para>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
 /// <seealso cref="DRagLint.V154.DFM.Support.IsStoredDataClass"/>
+/// <seealso cref="System.StrUtils.ContainsText"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsDbAccessClass(const AClass: string): Boolean;
@@ -82,9 +92,10 @@ function IsDbAccessClass(const AClass: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckDefaultNames (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: Copy, DRagLint.V154.DFM.Support.ClassLeaf, SameText</para>
+/// <para>Calls: Copy, DRagLint.V154.DFM.Support.ClassLeaf, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; (Length(N) &gt; Length(Base)) and SameText(Copy(N, 1, Length(Base)), Base)</para>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HasDefaultName(const AObj: TDfmObj): Boolean;
@@ -97,10 +108,13 @@ function HasDefaultName(const AObj: TDfmObj): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HintIsInactive (DRagLint.V154.DFM.Support.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.Has, DRagLint.V151.DFMB.Support.TDfmObj.Val, IfThen, SameText, Trim</para>
+/// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.Has, DRagLint.V151.DFMB.Support.TDfmObj.Val, System.StrUtils.IfThen, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: AObj.Has(AName) and SameText(Trim(AObj.Val(AName)), IfThen(AValue, 'True', 'False'))</para>
 /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Has"/>
 /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Val"/>
+/// <seealso cref="System.StrUtils.IfThen"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BoolPropIs(const AObj: TDfmObj; const AName: string; AValue: Boolean): Boolean;
@@ -124,8 +138,11 @@ function HintIsInactive(const AObj: TDfmObj): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: Char, CharInSet, InRange, IntToStr</para>
+/// <para>Calls: Char, System.Math.InRange/3, System.SysUtils.CharInSet/2, System.SysUtils.IntToStr/1</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 17 lines (full implementation)</para>
+/// <seealso cref="System.Math.InRange"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ShortCutName(AShortCut: Integer): string;
@@ -136,9 +153,12 @@ function ShortCutName(AShortCut: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
 /// <para>Returns: ''; TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath))</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadSource(const APath: string): string;
@@ -149,8 +169,11 @@ function ReadSource(const APath: string): string;
 /// <returns>Count of uses.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckDefaultNames (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: StartsStr, Trim</para>
+/// <para>Called from: DRagLint.V154.DFM.Support.TCodeUseIndex.Count (DRagLint.V154.DFM.Support.pas)</para>
+/// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <seealso cref="System.StrUtils.StartsStr"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CountCodeUses(const ASource, AName: string): Integer;

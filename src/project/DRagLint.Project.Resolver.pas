@@ -26,11 +26,12 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
-/// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.RootDir, Trim</para>
+/// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.RootDir, System.SysUtils.Trim</para>
 /// <para>Returns: (Root &lt;&gt; '') and TDirectory.Exists(Root)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
 /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.RootDir"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsBdsStudioInstalled(const AStudio: string): Boolean;
@@ -88,13 +89,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.ResolveNamedMacro (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.EnvironmentVariables, UpperCase</para>
+      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.EnvironmentVariables, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.UpperCase/1</para>
       /// <para>Reads: FEnvVarsLoaded, FStudio, FEnvVars   Writes: FEnvVarsLoaded</para>
       /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
       /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.EnvironmentVariables"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.SysUtils.UpperCase"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EnsureEnvVarsLoaded                     ;
@@ -104,14 +105,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.ExpandMacros (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.EnsureEnvVarsLoaded, GetEnvironmentVariable, UpperCase</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.EnsureEnvVarsLoaded, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.GetEnvironmentVariable, System.SysUtils.TStringHelper.Trim/0, System.SysUtils.UpperCase/1</para>
       /// <para>Reads: FEnvVars</para>
       /// <para>Mutates: AValue (out)</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnsureEnvVarsLoaded"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+      /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
+      /// <seealso cref="System.SysUtils.UpperCase"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveNamedMacro(const AName: string; out AValue: string): Boolean;
@@ -120,13 +121,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ResolveNamedMacro, DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir, StringReplace</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ResolveNamedMacro, DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.Contains/1</para>
       /// <para>Reads: FBDS, FCurrentPlatform</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ResolveNamedMacro"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir"/>
+      /// <seealso cref="System.SysUtils.StringReplace"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExpandMacros(const APath: string): string;
@@ -151,14 +152,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadDProj (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, SameText</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Trim/0</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ExpandMacros"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.Generics.Collections.TList.Add"/>
+      /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AddFolderIfReal(AList: TList<string>; const APath: string);
@@ -168,13 +169,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.ReadDProj (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3 (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, DRagLint.Project.Resolver.WarnSkippedPathEntry</para>
+      /// <para>Calls: DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, DRagLint.Project.Resolver.WarnSkippedPathEntry, System.SysUtils.TStringHelper.DeQuotedString/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.Trim/0</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUsablePathText"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ExpandMacros"/>
       /// <seealso cref="DRagLint.Project.Resolver.WarnSkippedPathEntry"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.DeQuotedString"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AddSemicolonList(AList: TList<string>; const ASemicolonList: string; const ABaseDir: string);
@@ -186,13 +187,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.EnumRegistryPlatforms (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.LibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms.AddUnique, SameText</para>
+      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.LibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms.AddUnique, SameText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Reads: FStudio</para>
       /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
       /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.LibraryPlatforms"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms.AddUnique"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function EnumLibraryPlatforms: TArray<string>;
@@ -239,13 +240,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList, Format</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
+      /// <seealso cref="System.SysUtils.Format"/>
+      /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ReadDProj       (const ADprojPath: string; AList: TList<string>);
@@ -254,13 +255,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, Pos, PosEx</para>
+      /// <para>Calls: Copy, DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, Pos, System.StrUtils.PosEx</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUsablePathText"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
+      /// <seealso cref="System.StrUtils.PosEx"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ReadDprUsesPaths(const ADprPath  : string; AList: TList<string>);
@@ -275,13 +276,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.Resolve (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ResolveCompilePaths (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ResolveProjectOnly (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ReadDProj, DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ReadDProj, DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths, System.SysUtils.Exception.CreateFmt</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadDProj"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths"/>
+      /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CollectProjectFolders(const ADprojPath: string; AList: TList<string>);
@@ -291,14 +292,14 @@ type
       /// <para>Called from: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas),
       /// [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.MissingDbBuildCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.CreateForStudio (DRagLint.Project.Resolver.pas),
       /// [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas)</para>
-      /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.BdsRegistryFixturePath, DRagLint.Project.Resolver.IBdsRegistry.RootDir, ExcludeTrailingPathDelimiter, Trim</para>
+      /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.BdsRegistryFixturePath, DRagLint.Project.Resolver.IBdsRegistry.RootDir, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.Trim</para>
       /// <para>constructor</para>
       /// <para>Writes: FStudio, FBDS, FCurrentPlatform, FEnvVars, FEnvVarsLoaded</para>
       /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
       /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
       /// <seealso cref="DRagLint.Project.Resolver.BdsRegistryFixturePath"/>
       /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.RootDir"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create;
@@ -312,14 +313,14 @@ type
       /// caller's decision. TStudioEnv and the compiler stay on 37.0.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver (DRagLint.Project.TargetStudio.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.RootDir, DRagLint.Project.Resolver.TProjectResolver.Create, ExcludeTrailingPathDelimiter, SameText, Trim</para>
+      /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.RootDir, DRagLint.Project.Resolver.TProjectResolver.Create, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
       /// <para>constructor</para>
       /// <para>Writes: FStudio, FBDS</para>
       /// <seealso cref="DRagLint.Project.Resolver.ActiveBdsRegistry"/>
       /// <seealso cref="DRagLint.Project.Resolver.IBdsRegistry.RootDir"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
+      /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor CreateForStudio(const AStudio: string);
@@ -349,14 +350,14 @@ type
       /// indexes the entire RTL/VCL and every installed component's source. Use
       /// <see cref="ResolveProjectOnly"/> to index a project.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Returns: List.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Resolve(const ADprojPath: string): TArray<string>;
@@ -373,13 +374,13 @@ type
     /// rebuild Spring4D from source on every invocation.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3</para>
+    /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders"/>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-    /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-    /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveCompilePaths(const ADprojPath, APlatform: string): TArray<string>;
@@ -398,14 +399,14 @@ type
       /// shared indexes; a consumer reaches it by passing a second --db.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Returns: List.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveProjectOnly(const ADprojPath: string): TArray<string>;
@@ -427,13 +428,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveLibraryPaths(AAllPlatforms: Boolean = False): TArray<string>;
@@ -463,14 +464,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable.EnsureDcuStems (DRagLint.Lint.ProjectChecks.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Returns: List.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ReadPlatformLibraryPaths(const APlatform: string): TArray<string>;
@@ -481,13 +482,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: ContainsText, DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, SameText</para>
+      /// <para>Calls: DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
       /// <para>Reads: FStudio, FBDS</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUnderAnyRoot"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
+      /// <seealso cref="System.StrUtils.ContainsText"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ClosureLibraryRoots: TArray<string>;
@@ -500,13 +501,13 @@ type
       /// and rename: a unit `index` added from the library path is not a project gap.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInDprLibraryRoots (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) (+1 more)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, SameText</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, System.SysUtils.SameText/2</para>
       /// <para>Reads: FStudio</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MembershipLibraryRoots: TArray<string>;
@@ -517,13 +518,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3, SameText</para>
+      /// <para>Calls: DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
       /// <para>Reads: FStudio</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUnderAnyRoot"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ClosureSearchTail(const APlatform: string): TArray<string>;

@@ -93,14 +93,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CanonicalWitnesses (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Purity.TEffectSummary.Encode.Add, IntToStr</para>
+    /// <para>Calls: DRagLint.Analysis.Purity.TEffectSummary.Encode.Add, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: ''</para>
     /// <para>Reads: Flags, Params</para>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Encode.Add"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddFlag"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddParam"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Decode"/>
-    /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.IsEffectFree"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Encode: string;
@@ -111,14 +111,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.StoredSummary (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.CollectPropertyGetterWithEffect (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.CollectSideEffectInShortCircuit (DRagLint.Lint.EffectRules.pas) (+2 more)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, LowerCase, Trim, TryStrToInt</para>
+    /// <para>Calls: Copy, Default, DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: Default(TEffectSummary)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddFlag"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddParam"/>
-    /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Encode"/>
-    /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.IsEffectFree"/>
-    /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.WritesParam"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="System.SysUtils.TryStrToInt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Decode(const AText: string): TEffectSummary; static;
@@ -239,8 +239,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsPurityAxiom(const AName: string): Boolean;
@@ -254,10 +255,11 @@ function IsPurityAxiom(const AName: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, SameText</para>
+/// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: ASummary (out)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Decode"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuiltinSummary(const AName: string; out ASummary: TEffectSummary): Boolean;
@@ -287,7 +289,7 @@ function BuiltinSummary(const AName: string; out ASummary: TEffectSummary): Bool
 /// skips comments and newlines before the parenthesis).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LexUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
-/// <para>Calls: CharInSet, DRagLint.Analysis.Purity.CloseOfStringLiteral, DRagLint.Analysis.Purity.LexCallArguments.AdvanceLine, DRagLint.Analysis.Purity.LexCallArguments.CloseParen, DRagLint.Analysis.Purity.LexCallArguments.Flush, DRagLint.Analysis.Purity.OpensComment, DRagLint.Analysis.Purity.SkipOpenComment, DRagLint.Analysis.Purity.StartsLineComment, Trim</para>
+/// <para>Calls: DRagLint.Analysis.Purity.CloseOfStringLiteral, DRagLint.Analysis.Purity.LexCallArguments.AdvanceLine, DRagLint.Analysis.Purity.LexCallArguments.CloseParen, DRagLint.Analysis.Purity.LexCallArguments.Flush, DRagLint.Analysis.Purity.OpensComment, DRagLint.Analysis.Purity.SkipOpenComment, DRagLint.Analysis.Purity.StartsLineComment, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Append/3, System.SysUtils.TStringBuilder.Create/0, Trim</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 127 lines (full implementation)</para>
 /// <para>Mutates: AArgs (out)</para>
@@ -311,9 +313,12 @@ function LexCallArguments(const ALines: TArray<string>; ALine, AColAfterName: In
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ScanBody (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: Default, DRagLint.Analysis.Purity.StripCommentsAndStrings, Max, Min, Trim</para>
+/// <para>Calls: Default, DRagLint.Analysis.Purity.StripCommentsAndStrings, System.Math.Max/2, System.Math.Min/2, System.SysUtils.Trim</para>
 /// <para>Returns: Default(TBodyScan)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.StripCommentsAndStrings"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.Math.Min"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ScanRoutineBody(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): TBodyScan;
@@ -375,9 +380,14 @@ function MaskLinePreservingColumns(const ALine: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.Classify (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: CharInSet, Copy, Default, LowerCase, SameText, Trim</para>
+/// <para>Calls: Copy, Default, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: Default(TArgInfo)</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassifyArgument(const AArgText: string; ALocals: TNameSet; AParams: TParamMap;
@@ -398,10 +408,12 @@ function ClassifyArgument(const AArgText: string; ALocals: TNameSet; AParams: TP
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: Copy, DRagLint.Analysis.Purity.MaskLine, TrimLeft</para>
+/// <para>Calls: Copy, DRagLint.Analysis.Purity.MaskLine, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: (I &gt; 0) and (Before[I] = '@')</para>
 /// <para>Mutates: AInsideCallArgs (out)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.MaskLine"/>
+/// <seealso cref="System.SysUtils.TrimLeft"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadEscapesOnLine(const ALine: string; AStartCol, ANameLen: Integer;
@@ -426,12 +438,13 @@ function ReadEscapesOnLine(const ALine: string; AStartCol, ANameLen: Integer;
 /// <c>calls </c>; the unbound form contains <c>(unbound</c>.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ApplyUse (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, DRagLint.Analysis.Purity.TranslateCallee.Calls, DRagLint.Analysis.Purity.TranslateCallee.Through, IntToStr</para>
+/// <para>Calls: DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, DRagLint.Analysis.Purity.TranslateCallee.Calls, DRagLint.Analysis.Purity.TranslateCallee.Through, System.SysUtils.IntToStr/1</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddFlag"/>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddParam"/>
 /// <seealso cref="DRagLint.Analysis.Purity.TranslateCallee.Calls"/>
 /// <seealso cref="DRagLint.Analysis.Purity.TranslateCallee.Through"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TranslateCallee(const ACallee: TEffectSummary; const ACalleeName: string;
@@ -449,9 +462,14 @@ procedure TranslateCallee(const ACallee: TEffectSummary; const ACalleeName: stri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.V154.ParamModes.ApplyMutates (DRagLint.V154.ParamModes.pas)</para>
-/// <para>Calls: Copy, EndsText, StartsStr, Trim</para>
+/// <para>Calls: Copy, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.EndsText, System.StrUtils.StartsStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: Names.ToArray</para>
 /// <para>Mutates: ACapped (out)</para>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.StrUtils.EndsText"/>
+/// <seealso cref="System.StrUtils.StartsStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boolean): TArray<string>;
@@ -466,9 +484,13 @@ function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boole
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Classify (DRagLint.Analysis.PurityStage.pas)</para>
-/// <para>Calls: Copy, DRagLint.Analysis.Purity.SignatureGroups, MatchText, Pos, StartsText, Trim</para>
+/// <para>Calls: Copy, DRagLint.Analysis.Purity.SignatureGroups, Pos, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: False; MatchText(TypeName, SCALAR_TYPES)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.SignatureGroups"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsByValueScalarParam(const ASignature: string; AOrdinal: Integer): Boolean;
