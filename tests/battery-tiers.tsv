@@ -1312,8 +1312,6 @@ tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3
 tests/autotest/run_wal_batch_threshold_guard.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_with_and_external_refs.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_with_fix_after_proof.ps1	weekly	rule realdb: needs a real project or library DB	14.5
-tests/autotest/run_with_self_prop.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_witness_flag_tiering.ps1	release	default: fast (5.3 s)	5.3
 tests/baseline/run_baseline_tests.ps1	release	default: fast (1.1 s)	1.1
 tests/callresolve/run_ambiguous_calls.ps1	release	default: fast (1.9 s)	1.9
 tests/callresolve/run_b1_residual_typing.ps1	release	default: fast (3.7 s)	3.7

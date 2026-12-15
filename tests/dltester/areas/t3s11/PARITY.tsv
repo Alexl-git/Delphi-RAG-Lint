@@ -175,3 +175,20 @@ autotest__run_with_hiding_rule	D2 --rule with-hides-outer-symbol reports the LOC
 autotest__run_with_hiding_rule	D2 --rule with-hides-outer-symbol reaches the cross-store BRIDGE finding	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
 autotest__run_with_hiding_rule	D2 --rule narrows: only the named rule is reported	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
 autotest__run_with_hiding_rule	D2 a DIFFERENT --rule does not report it	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_self_prop	library fixture indexed	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	app indexed without a library	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	app indexed with the library	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	shape: rows came back keyed by site/name	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	no library: <*> stays unbound	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	library: <*> binds <*>	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	control, no library: <*> binds	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	control, library: <*> binds	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	library cannot prove it: <*> stays unbound	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	a non-witness may-unassigned read is reported	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	and it STAYS at warning	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	a DEFINITE unassigned read is reported	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	and it STAYS an error (tiering never touches the must arm)	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	the witness-flag read is STILL REPORTED (not suppressed)	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	the witness-flag read says POSSIBLE, at warning	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	the PLAIN may-case does NOT say POSSIBLE	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	and its message NAMES the flag, so the pairing can be checked	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check

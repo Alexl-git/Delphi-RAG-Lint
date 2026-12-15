@@ -515,3 +515,5 @@ autotest__run_whole_db_reason_prune	7998fffdc	PASS	PASS	exe
 autotest__run_wiki_blocks	7998fffdc	PASS	PASS	exe
 autotest__run_wiring	7998fffdc	PASS	PASS	exe
 autotest__run_with_hiding_rule	7998fffdc	PASS	PASS	exe
+autotest__run_with_self_prop	e600f48a1	PASS	PASS	exe
+autotest__run_witness_flag_tiering	e600f48a1	PASS	PASS	exe

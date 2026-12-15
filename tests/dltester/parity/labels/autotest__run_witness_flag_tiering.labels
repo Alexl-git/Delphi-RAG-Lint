@@ -1,0 +1,8 @@
+a non-witness may-unassigned read is reported	static+runtime	1	
+and it STAYS at warning	static+runtime	1	
+a DEFINITE unassigned read is reported	static+runtime	1	
+and it STAYS an error (tiering never touches the must arm)	static+runtime	1	
+the witness-flag read is STILL REPORTED (not suppressed)	static+runtime	1	
+the witness-flag read says POSSIBLE, at warning	static+runtime	1	
+the PLAIN may-case does NOT say POSSIBLE	static+runtime	1	
+and its message NAMES the flag, so the pairing can be checked	static+runtime	1	
