@@ -19,7 +19,7 @@ run_deep_expr_stack.ps1 -- contract is the engine exe's PE stack reserve (MAXSTA
 run_default_engine_fallback_guard.ps1 -- tests PowerShell helper scripts (FreshEngineExe.ps1, registry guard fallback block) with stub exes, not the engine (pure wrapper of script logic)
 run_deployed_engine_stage_guard.ps1 -- tests PowerShell helper Initialize-DeployedEngineStage (EngineCompanions.ps1) and prepare_battery.ps1 text, not the engine
 run_dfm_grammar_corpus_ab.ps1 -- A/B of two tree-sitter-dfm DLLs over the real Embarcadero / DevExpress source corpus via a PowerShell-compiled C# harness (external corpus + DLL pair, no engine verb)
-run_dfm_properties_151.ps1 -- needs raw sqlite3.dll writes to corrupt copies of the DB (C1-C3), spawned engines with DRAGLINT_NO_FILE_FACTS A/B, optional BaseExe; left for a later pass (not done in DTEST2b helper 1)
+run_dfm_properties_151.ps1 -- needs raw sqlite3.dll writes to corrupt copies of the DB (C1-C3), spawned engines with DRAGLINT_NO_FILE_FACTS A/B, optional BaseExe; left for a later pass (not done in DTEST2b helper 1) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 
 SKIP-ONLY
 (none) -- no twin reports Assert.Pass('SKIP...'); all 155 tests assert.

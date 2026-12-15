@@ -88,10 +88,10 @@ autotest__run_control_channel_guard	H-P1 reply is exiting<TAB>pid...	TDLT4fs6Con
 autotest__run_control_channel_guard	H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)
 autotest__run_control_channel_guard	H-P3 engine HP exited 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P3 engine HP exited 0
 autotest__run_control_channel_guard	H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit (stderr drained)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit
-autotest__run_lsp_proxy_bits_guard	--delphi-lsp-bits 16 exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=--delphi-lsp-bits 16 exits 3
-autotest__run_lsp_proxy_bits_guard	the message says the flag takes 32 or 64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=the message says the flag takes 32 or 64
-autotest__run_lsp_proxy_bits_guard	--merge-budget-ms <*> exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=--merge-budget-ms abc exits 3
-autotest__run_lsp_proxy_bits_guard	the message names --merge-budget-ms (<*>)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=the message names --merge-budget-ms (abc)
+autotest__run_lsp_proxy_bits_guard	--delphi-lsp-bits 16 exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	case=--delphi-lsp-bits 16 exits 3
+autotest__run_lsp_proxy_bits_guard	the message says the flag takes 32 or 64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	case=the message says the flag takes 32 or 64
+autotest__run_lsp_proxy_bits_guard	--merge-budget-ms <*> exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	case=--merge-budget-ms abc exits 3
+autotest__run_lsp_proxy_bits_guard	the message names --merge-budget-ms (<*>)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	case=the message names --merge-budget-ms (abc)
 autotest__run_v152_BK-VSHOVER	fixture indexed	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=fixture indexed
 autotest__run_v152_BK-VSHOVER	engine initialized	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=engine initialized
 autotest__run_v152_BK-VSHOVER	P1 unannounced hover: whole markdown (Called from, no placeholder)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=P1 unannounced hover: whole markdown (Called from, no placeholder)
@@ -121,34 +121,34 @@ autotest__run_v152_BK-VSHOVER	E1 <*> scope: describeResult reads the engine's --
 autotest__run_v152_BK-VSHOVER	W1 <*> in lib\deferredhover.js equals the server's <*>	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=W1 DEFER_METHOD in lib\deferredhover.js equals the server's DEFER_HOVER_METHOD
 autotest__run_v152_BK-VSHOVER	W2 extension.js registers drag-lint.disableRule	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=W2 extension.js registers drag-lint.disableRule
 autotest__run_v152_BK-VSHOVER	W2 provideHover middleware announces (deferHover) before it asks (next)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=W2 provideHover middleware announces (deferHover) before it asks (next)
-autotest__run_v152_HOVERCAP	P0 <*> resolves and has set_by	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=P0 DRagLint.Core.ControlChannel.GBeat resolves and has set_by
-autotest__run_v152_HOVERCAP	T1a hover {0}: solve clock <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
-autotest__run_v152_HOVERCAP	T1b hover {0}: wall - B0 <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T4 capped hover <*> keeps every writer	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T4 capped hover DRagLint.Core.LintBudget.GClock keeps every writer
-autotest__run_v152_HOVERCAP	T2 control: at least one capped hover was stopped by the cap (timed_out)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T2 control: at least one capped hover was stopped by the cap (timed_out)
-autotest__run_v152_HOVERCAP	T3 check-init {0} --max-seconds {1}: budget.ms and wall - B0 <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T3b check-init <*> says it was stopped	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3b check-init DRagLint.Core.ControlChannel.GBeat says it was stopped
-autotest__run_v152_HOVERCAP	V1a <*> uncapped answer is not budget-limited	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=V1a DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is not budget-limited
-autotest__run_v152_HOVERCAP	V1b <*> uncapped answer is deterministic (no -BaseExe given)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=V1b DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is deterministic (no -BaseExe given)
-autotest__run_v152_HOVERCAP	U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call
-autotest__run_v152_HOVERCAP	H1 hover {0}: total (median of {1}) <= {2} s + {3} ms	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
-autotest__run_v152_HOVERCAP	C1 serve prints one CHECK-INIT PROFILE line per check_init	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=C1 serve prints one CHECK-INIT PROFILE line per check_init
-autotest__run_v152_HOVERCAP	C2 second check_init: init-orders and interface-answers come from the cache	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=C2 second check_init: init-orders and interface-answers come from the cache
-autotest__run_v152_HOVERCAP	C3 the cached answer == a fresh process answer (minus ms)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=C3 the cached answer == a fresh process answer (minus ms)
-autotest__run_v152_HOVERCAP	T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s set-by ms 1859, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
-autotest__run_v152_HOVERCAP	T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s wall 1.98 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s set-by ms 1947, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s
-autotest__run_v152_HOVERCAP	T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s wall 2.10 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s set-by ms 1860, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s
-autotest__run_v152_HOVERCAP	T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s wall 2.01 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s set-by ms 1403, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s
-autotest__run_v152_HOVERCAP	T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s wall 2.16 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2030, wall 2.10 s, verdict MAY-BE-UNSET, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2049, wall 2.14 s, verdict UNKNOWN-CALLEE, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
-autotest__run_v152_HOVERCAP	H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms runs [4930, 4945, 4881] ms, median 4930	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
-autotest__run_v152_HOVERCAP	H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms runs [4884, 4884, 4888] ms, median 4884	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms
-autotest__run_v152_HOVERCAP	H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms runs [4923, 4941, 4917] ms, median 4923	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms
-autotest__run_v152_HOVERCAP	H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms runs [4174, 3997, 4230] ms, median 4174	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	P0 <*> resolves and has set_by	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=P0 DRagLint.Core.ControlChannel.GBeat resolves and has set_by
+autotest__run_v152_HOVERCAP	T1a hover {0}: solve clock <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover {0}: wall - B0 <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T4 capped hover <*> keeps every writer	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T4 capped hover DRagLint.Core.LintBudget.GClock keeps every writer
+autotest__run_v152_HOVERCAP	T2 control: at least one capped hover was stopped by the cap (timed_out)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T2 control: at least one capped hover was stopped by the cap (timed_out)
+autotest__run_v152_HOVERCAP	T3 check-init {0} --max-seconds {1}: budget.ms and wall - B0 <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T3b check-init <*> says it was stopped	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T3b check-init DRagLint.Core.ControlChannel.GBeat says it was stopped
+autotest__run_v152_HOVERCAP	V1a <*> uncapped answer is not budget-limited	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=V1a DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is not budget-limited
+autotest__run_v152_HOVERCAP	V1b <*> uncapped answer is deterministic (no -BaseExe given)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=V1b DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is deterministic (no -BaseExe given)
+autotest__run_v152_HOVERCAP	U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call
+autotest__run_v152_HOVERCAP	H1 hover {0}: total (median of {1}) <= {2} s + {3} ms	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	C1 serve prints one CHECK-INIT PROFILE line per check_init	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=C1 serve prints one CHECK-INIT PROFILE line per check_init
+autotest__run_v152_HOVERCAP	C2 second check_init: init-orders and interface-answers come from the cache	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=C2 second check_init: init-orders and interface-answers come from the cache
+autotest__run_v152_HOVERCAP	C3 the cached answer == a fresh process answer (minus ms)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=C3 the cached answer == a fresh process answer (minus ms)
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s set-by ms 1859, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s wall 1.98 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s set-by ms 1947, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s wall 2.10 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s set-by ms 1860, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s wall 2.01 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s set-by ms 1403, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s wall 2.16 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2030, wall 2.10 s, verdict MAY-BE-UNSET, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2049, wall 2.14 s, verdict UNKNOWN-CALLEE, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms runs [4930, 4945, 4881] ms, median 4930	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms runs [4884, 4884, 4888] ms, median 4884	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms runs [4923, 4941, 4917] ms, median 4923	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms runs [4174, 3997, 4230] ms, median 4174	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms
 autotest__run_v152_VSRESTART_plannedstop	node available	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=node available
 autotest__run_v152_VSRESTART_plannedstop	plannedstop.test.js passes	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=plannedstop.test.js passes
 autotest__run_v152_VSRESTART_plannedstop	extension.js: both stop paths go through stopClientPlanned	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=extension.js: both stop paths go through stopClientPlanned
@@ -202,12 +202,12 @@ autotest__run_init_verb	INIT-REAL-CURSOR	TDLT4fs6InitVerbTest.T1InitVerbCheck	ex
 autotest__run_init_verb	INIT-RUN-CURSOR args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-CURSOR
 autotest__run_init_verb	INIT-RUN-CLAUDE args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-CLAUDE
 autotest__run_init_verb	INIT-RUN-VSCODE args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-VSCODE
-autotest__run_lsp_watch_pascal_guard	PC1: publishDiagnostics arrives with findings	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=PC1: publishDiagnostics arrives with findings
-autotest__run_lsp_watch_pascal_guard	PC2: publishDiagnostics arrives with an EMPTY array	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=PC2: publishDiagnostics arrives with an EMPTY array
-autotest__run_lsp_watch_pascal_guard	PC: didOpen publishes	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=PC: didOpen publishes
-autotest__run_lsp_watch_pascal_guard	REF: refreshDiagnostics republishes an open uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=REF: refreshDiagnostics republishes an open uri
-autotest__run_lsp_watch_pascal_guard	NEG: no publish for the open uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=NEG: no publish for the open uri
-autotest__run_lsp_watch_pascal_guard	NEG2: no publish for the manifest uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=NEG2: no publish for the manifest uri
+autotest__run_lsp_watch_pascal_guard	PC1: publishDiagnostics arrives with findings	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	none	case=PC1: publishDiagnostics arrives with findings
+autotest__run_lsp_watch_pascal_guard	PC2: publishDiagnostics arrives with an EMPTY array	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	none	case=PC2: publishDiagnostics arrives with an EMPTY array
+autotest__run_lsp_watch_pascal_guard	PC: didOpen publishes	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	none	case=PC: didOpen publishes
+autotest__run_lsp_watch_pascal_guard	REF: refreshDiagnostics republishes an open uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	none	case=REF: refreshDiagnostics republishes an open uri
+autotest__run_lsp_watch_pascal_guard	NEG: no publish for the open uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	none	case=NEG: no publish for the open uri
+autotest__run_lsp_watch_pascal_guard	NEG2: no publish for the manifest uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	none	case=NEG2: no publish for the manifest uri
 autotest__run_mcp_answers	SANITY: fixture indexed	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=SANITY: fixture indexed
 autotest__run_mcp_answers	M1 find_callers TA.Run lists CallA	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 find_callers TA.Run lists CallA
 autotest__run_mcp_answers	M1 ... and not CallB (the caller of TB.Run)	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 ... and not CallB (the caller of TB.Run)
@@ -298,7 +298,7 @@ autotest__run_v152_VSFIX_codeaction	POSITIVE CONTROL: a command that is not decl
 autotest__run_v152_VSFIX_codeaction	extension.js registers both fix commands	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=extension.js registers both fix commands
 autotest__run_v152_BK-VSHOVER	R1 lib\deferredhover.js + node present	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=R1 fast part shown (fails when node or the lib is missing)
 autotest__run_v152_BK-VSHOVER	runner: <*> @ <*>	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	catch arm: a setup exception fails every case of the fixture
-autotest__run_v152_HOVERCAP	V1b <*> uncapped answer == base engine's	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=V1b <q> == base engine (DLTESTER_BASE_EXE)
+autotest__run_v152_HOVERCAP	V1b <*> uncapped answer == base engine's	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	none	case=V1b <q> == base engine (DLTESTER_BASE_EXE)
 autotest__run_vscode_extension_contract	the installed major version is 9 or later (CloseAction lives in /node from 9)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=D2 combined (installed or declared-range arm)
 autotest__run_vscode_extension_contract	node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=D2 combined (installed or declared-range arm)
 autotest__run_init_verb	INIT-RUN-<*>)	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	harvest/loop label; ids are the expanded cases
@@ -334,31 +334,31 @@ autotest__run_control_channel_guard	ST2a a serve engine (no channel) holds the t
 autotest__run_control_channel_guard	ST2b LAST RESORT: with no channel to ask, the holder is stopped and staging succeeds	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
 autotest__run_control_channel_guard	ST2c the serve engine is gone and the target is the fresh build	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
 autotest__run_control_channel_guard	ST3 the installer stops the old engine through the channel before installing (StopRunningEngines called from PrepareToInstall)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	32-bit run produced replies	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	the child image is bin\DelphiLSP.exe (positive control)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	no 64-bit server was spawned	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	proxy@32 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	proxy@64 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	direct 32-bit carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	proxy@32 == proxy@64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	proxy@32 == direct 32-bit	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_bits_guard	the 64-bit default spawned bin64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	direct run 1 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	direct run 2 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	DelphiLSP is deterministic for this session	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	the reference produces only exit codes this guard knows about	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	proxied run produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	reply stream is byte-identical to a direct connection	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	the relay does not invent an exit code of its own	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	carries the initialize capabilities reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	carries a real completion result	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	carries the shutdown reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_lsp_proxy_byte_identity_guard	framing survived: every reply has a Content-Length header	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	initialize answered through the proxy	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	the proxy has exactly one DelphiLSP child (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	the proxy exits once its child is gone	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	the child's -1 is relayed (the owner's 4294967295)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	stderr names the child's code and that it came before shutdown	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	the decoy DelphiLSP is running before <*> (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	<*> passes	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
-autotest__run_v1523_PROXY_child_killed	the decoy survives <*>	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	32-bit run produced replies	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	the child image is bin\DelphiLSP.exe (positive control)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	no 64-bit server was spawned	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@64 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	direct 32-bit carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == proxy@64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == direct 32-bit	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	the 64-bit default spawned bin64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 1 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 2 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	DelphiLSP is deterministic for this session	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the reference produces only exit codes this guard knows about	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	proxied run produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	reply stream is byte-identical to a direct connection	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the relay does not invent an exit code of its own	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the initialize capabilities reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries a real completion result	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the shutdown reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	framing survived: every reply has a Content-Length header	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	initialize answered through the proxy	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	the proxy has exactly one DelphiLSP child (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	the proxy exits once its child is gone	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	the child's -1 is relayed (the owner's 4294967295)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	stderr names the child's code and that it came before shutdown	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	the decoy DelphiLSP is running before <*> (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	<*> passes	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v1523_PROXY_child_killed	the decoy survives <*>	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check

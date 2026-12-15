@@ -327,42 +327,42 @@ autotest__run_resolve_dbs_missing_path	B: bare list -- the library (built) is pr
 autotest__run_resolve_dbs_missing_path	D: --project, index unbuilt -- marked with the exact index --project command	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
 autotest__run_resolve_dbs_missing_path	D: --project is read-only	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
 autotest__run_resolve_dbs_missing_path	C: positive control -- once the project index exists, nothing is marked missing	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as * -- *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- index --project C:\Projects\DB\X\CLIENT\App.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- "db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- file: C:/Projects/SomeTool/uA.pas	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as user profile path -- node "C:/Users/somebody/.claude/x.js"	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as user / machine name -- copy to HTRTEST	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- wrote into Micronite2027.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- Verified against MICRONITEV6A.FDB	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- ORM3-Interfaces.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as e-mail address -- write to someone@company.com	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: reported as password -- User=SYSDBA;Password=s3cret	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\MyApp\CLIENT\MyApp.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\MyTool\_D-RAG\MyTool.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\drag-lint-index\library-Win32.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- Measured on ORM3 CLIENT: 14 of 117	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- Micronite, our quality software	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Users\<you>\AppData	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- Password=...;DriverID=FB	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\YADF\YADF.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	control: silent -- a `.fdb` file	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds CHANGELOG.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds INSTALL.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds docs\AI-USAGE.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds docs\converter\convrules-editor-manual.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds docs\PARSING-LAYERS.html	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds convrules\sample.rules	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds convrules\vendor\README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds docs\examples\convrules\casts.castlib	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds rules\README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds docs\wiki\Wiki-Blocks-Authoring.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	the list holds installer\drag-lint.starter.json	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	no private path / database / machine name in * shipped text files	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
-autotest__run_shipped_docs_private_paths_guard	no private path / database / machine name in 713 shipped text files	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as * -- *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- index --project C:\Projects\DB\X\CLIENT\App.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- "db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- file: C:/Projects/SomeTool/uA.pas	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as user profile path -- node "C:/Users/somebody/.claude/x.js"	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as user / machine name -- copy to HTRTEST	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- wrote into Micronite2027.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- Verified against MICRONITEV6A.FDB	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- ORM3-Interfaces.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as e-mail address -- write to someone@company.com	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as password -- User=SYSDBA;Password=s3cret	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\MyApp\CLIENT\MyApp.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\MyTool\_D-RAG\MyTool.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\drag-lint-index\library-Win32.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- Measured on ORM3 CLIENT: 14 of 117	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- Micronite, our quality software	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Users\<you>\AppData	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- Password=...;DriverID=FB	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\YADF\YADF.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- a `.fdb` file	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds CHANGELOG.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds INSTALL.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\AI-USAGE.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\converter\convrules-editor-manual.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\PARSING-LAYERS.html	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds convrules\sample.rules	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds convrules\vendor\README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\examples\convrules\casts.castlib	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds rules\README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\wiki\Wiki-Blocks-Authoring.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds installer\drag-lint.starter.json	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	no private path / database / machine name in * shipped text files	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
+autotest__run_shipped_docs_private_paths_guard	no private path / database / machine name in 713 shipped text files	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	none	check-for-check
 autotest__run_unit_uses_targets	index exits 0	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
 autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses *' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
 autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Ns.Alpha' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check

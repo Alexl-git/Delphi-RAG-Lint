@@ -61,6 +61,12 @@ type
     /// <param name="pOutDir">Output folder (created).</param>
     /// <returns>The counts.</returns>
     class function Run(const pRoot: string; const pLogDirs: TArray<string>; const pOutDir: string): TDLBHarvestStats;
+    /// <summary>Why a harvest must not run: the seed logs it needs are not there. A harvest without them is static-only (every
+    /// runtime-only label is lost and no SKIP-ARM can be flagged), so a lane that forgot --log-dir would silently overwrite good .labels files.</summary>
+    /// <param name="pLogDirs">The --log-dir folders given on the command line.</param>
+    /// <returns>Empty when at least one folder was given, every given folder exists and one of them holds a *.ps1.log; otherwise the reason.</returns>
+    /// <remarks>The CLI checks this BEFORE Run, prints "DLBattery: HARVEST FAILED: reason" and exits 3; nothing is written.</remarks>
+    class function SeedLogProblem(const pLogDirs: TArray<string>): string;
   end;
 
   /// <summary>One candidate twin test of the matcher.</summary>
@@ -158,6 +164,7 @@ const
   EXACT = 1.0;
   EXIT_OK = 0;
   EXIT_USAGE = 2;
+  EXIT_NOSEED = 3;
   PERCENT = 100.0;
   MIN_PLURAL_LEN = 4;
   STOP_WORDS: array[0..21] of string = ('a', 'an', 'the', 'is', 'are', 'of', 'to', 'in', 'on', 'for', 'and', 'or',
@@ -340,6 +347,25 @@ begin
     LogLines.Free;
     Logs.Free;
   end;
+end;
+
+class function TDLBHarvest.SeedLogProblem(const pLogDirs: TArray<string>): string;
+begin
+  if Length(pLogDirs) = 0 then
+    Exit('no --log-dir given: a harvest without seed logs is static-only and would drop every runtime-only label (pass the folder of tests__*__run_*.ps1.log files)');
+  var Seen: Boolean:= False;
+  for var D: string in pLogDirs do
+  begin
+    if not TDirectory.Exists(D) then
+      Exit('seed log folder not found: ' + D);
+    for var F: string in TDirectory.GetFiles(D, '*.ps1.log') do
+      if KeyOfLog(F) <> '' then
+      begin
+        Seen:= True;
+        Break;
+      end;
+  end;
+  Result:= if Seen then '' else 'no *.ps1.log seed log in ' + string.Join(', ', pLogDirs);
 end;
 
 { TDLBMatcher }
@@ -634,6 +660,12 @@ begin
   if LabelsDir = '' then LabelsDir:= TPath.Combine(Repo, DLP_LABELS_DIR);
   if Area = '' then
   begin
+    var Why: string:= TDLBHarvest.SeedLogProblem(LogDirs);
+    if Why <> '' then
+    begin
+      Writeln('DLBattery: HARVEST FAILED: ', Why);
+      Exit(EXIT_NOSEED);
+    end;
     var St: TDLBHarvestStats:= TDLBHarvest.Run(Repo, LogDirs, if OutDir = '' then LabelsDir else OutDir);
     Writeln(Format('HARVEST runners=%d with_log=%d empty=%d labels=%d out=%s',
       [St.Runners, St.WithLog, St.Empty, St.Labels, if OutDir = '' then LabelsDir else OutDir]));

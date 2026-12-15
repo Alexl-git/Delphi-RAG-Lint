@@ -39,6 +39,14 @@ type
     [Test] procedure MergeDetailSuffix;
     /// <summary>Bare PASS / FAIL lines (no brackets) are labels too; a detail after two or more blanks is cut; a lone PASS is not a label.</summary>
     [Test] procedure RuntimeBareWords;
+    /// <summary>No --log-dir at all is a harvest problem (it would be static-only).</summary>
+    [Test] procedure SeedLogNoDirFails;
+    /// <summary>A given --log-dir that does not exist is a harvest problem and is named.</summary>
+    [Test] procedure SeedLogMissingDirFails;
+    /// <summary>An existing folder with no *.ps1.log is a harvest problem.</summary>
+    [Test] procedure SeedLogEmptyDirFails;
+    /// <summary>Positive control: a folder holding a runner log passes.</summary>
+    [Test] procedure SeedLogPresentPasses;
   end;
 
   /// <summary>Auto-matcher: tokens, twin targets read from a unit, one-to-one assignment.</summary>
@@ -62,6 +70,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.IOUtils,
   DLT.Parity.Core,
   DLB.Parity;
 
@@ -211,6 +220,41 @@ begin
   Assert.AreEqual('fixture indexed', R[0].Text);
   Assert.AreEqual('FAIL', R[1].Status);
   Assert.AreEqual('IR2 config B gets the default', R[1].Text);
+end;
+
+procedure THarvestTests.SeedLogNoDirFails;
+begin
+  Assert.IsNotEmpty(TDLBHarvest.SeedLogProblem(nil), 'no --log-dir must be refused');
+end;
+
+procedure THarvestTests.SeedLogMissingDirFails;
+begin
+  var Gone: string:= TPath.Combine(TPath.GetTempPath, 'dlb-seed-gone-' + TGUID.NewGuid.ToString);
+  var Why: string:= TDLBHarvest.SeedLogProblem([Gone]);
+  Assert.IsTrue(Why.Contains(Gone), 'names the missing folder: [' + Why + ']');
+end;
+
+procedure THarvestTests.SeedLogEmptyDirFails;
+begin
+  var D: string:= TPath.Combine(TPath.GetTempPath, 'dlb-seed-empty-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(D);
+  try
+    Assert.IsNotEmpty(TDLBHarvest.SeedLogProblem([D]), 'a folder with no *.ps1.log must be refused');
+  finally
+    TDirectory.Delete(D, True);
+  end;
+end;
+
+procedure THarvestTests.SeedLogPresentPasses;
+begin
+  var D: string:= TPath.Combine(TPath.GetTempPath, 'dlb-seed-ok-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(D);
+  try
+    TFile.WriteAllText(TPath.Combine(D, 'tests__autotest__run_x.ps1.log'), '[PASS] a'#13#10, TEncoding.ASCII);
+    Assert.AreEqual('', TDLBHarvest.SeedLogProblem([D]), 'a folder with a runner log is fine');
+  finally
+    TDirectory.Delete(D, True);
+  end;
 end;
 
 { TMatcherTests }

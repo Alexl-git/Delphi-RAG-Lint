@@ -314,7 +314,7 @@ autotest__run_reftype_refs	M-SET ref riK2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeC
 autotest__run_reftype_refs	no declared name in an initializer line is a ref	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
 autotest__run_reftype_refs	uses-audit (init) returned a JSON array	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
 autotest__run_reftype_refs	uses-audit keeps uRefInitOnlyDefs (initializer-only use)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
-autotest__run_reftype_refs	* marker found	TDLT4fs15ReftypeRefsTest.T1S15ReftypeMarkerCheck	exe	check-for-check
+autotest__run_reftype_refs	* marker found	TDLT4fs15ReftypeRefsTest.T1S15ReftypeMarkerCheck	none	check-for-check
 autotest__run_reftype_refs	* type_use *	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
 autotest__run_reftype_refs	* ref *	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
 autotest__run_prop_access_migrate	pre-prop_access fixture DB created	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check

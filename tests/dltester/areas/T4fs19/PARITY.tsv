@@ -282,13 +282,13 @@ autotest__run_v167_dltester_shards	(c) the sharded run printed one DLTESTER line
 autotest__run_v167_dltester_shards	(c) both report the same total test count	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
 autotest__run_v167_dltester_shards	(c) the shard=all total equals the sum of the shard lines	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
 autotest__run_v167_dltester_shards	(c) both print the same set of [PASS] lines	TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	source unit exists	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	source unit is non-trivial (not an empty/stub file)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	mirror exports HashWindow	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	mirror exports NormalizedIsLoneKeyword	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	mirror stayed pure (SysUtils + Hash only)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
-autotest__run_reviewmarker_yadf_mirror	YADF mirror not present on this machine -- looked for: C:\Projects\YADF\vendor\drag-lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	exe	check-for-check
+autotest__run_reviewmarker_yadf_mirror	source unit exists	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
+autotest__run_reviewmarker_yadf_mirror	source unit is non-trivial (not an empty/stub file)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
+autotest__run_reviewmarker_yadf_mirror	YADF mirror is byte-identical to src\lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror exports HashWindow	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror exports NormalizedIsLoneKeyword	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
+autotest__run_reviewmarker_yadf_mirror	mirror stayed pure (SysUtils + Hash only)	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
+autotest__run_reviewmarker_yadf_mirror	YADF mirror not present on this machine -- looked for: C:\Projects\YADF\vendor\drag-lint\DRagLint.Lint.ReviewMarker.pas	TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	none	check-for-check
 autotest__run_v167_RCP	* A rules --json lists it, default_enabled=false	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
 autotest__run_v167_RCP	* B fixture has FIRE lines	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check
 autotest__run_v167_RCP	* B reports exactly the FIRE lines (*)	TDLT4fs19RcpTest.T1S19RcpCheck	exe	check-for-check

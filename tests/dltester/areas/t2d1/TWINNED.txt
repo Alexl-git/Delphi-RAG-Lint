@@ -13,5 +13,5 @@ run_convert_glyph_expr.ps1 -> DLT.T2d1.ConvertGlyphExpr
 
 SKIPPED (not twinned)
 run_cyclefix_a1_reindex.ps1 : --apply builds the copy with the compiler (RAD Studio) and cycles scratch under C:\TEMP
-run_cyclefix_metaclass_initorder.ps1 : needs the platform library DB (RegisterClass parameter type)
+run_cyclefix_metaclass_initorder.ps1 : needs the platform library DB (RegisterClass parameter type) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_cyclefix_plan_wording.ps1 : drives tools\follow-cycle-plan.ps1 (separate pwsh process applying a plan)
