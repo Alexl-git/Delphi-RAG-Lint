@@ -1,0 +1,9 @@
+--substring 'ok' finds the literal	static+runtime	1	
+--substring ok (unquoted) finds it too	static+runtime	1	
+positive control: an absent 3-char quoted needle finds nothing	static+runtime	1	
+<*> says Binary DFM	static+runtime	2	
+<*> has no 'parser failed to recognize'	static+runtime	2	
+positive control: a malformed TEXT dfm still reports parser-error	static+runtime	1	
+positive control: plain lint-all is listed by the dry-run listing	static+runtime	1	
+--no-stand-down lint-all is accepted (still running at probe time)	static+runtime	1	
+--no-stand-down lint-all is NOT listed	static+runtime	1	

@@ -1,0 +1,7 @@
+B02 positive control: plain unassigned local (line 37) fires	static+runtime	1	
+B02 `on E:` read (line 27) before a later inline var E is silent	static+runtime	1	
+B35 positive control: no assignment -> duplicate fires	static+runtime	1	
+B35 bare edtB.DataField := silences	static+runtime	1	
+B35 Self.edtB.DataField := silences	static+runtime	1	
+B35 OtherForm.edtB.DataField := (another instance) does NOT silence	static+runtime	1	
+B35 comment / string mentions do NOT silence	static+runtime	1	

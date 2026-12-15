@@ -1,0 +1,5 @@
+c1 FP3B first: one finalization-after-dependency on FP3A.pas naming GName (got 1: FP3A.pas:40)	runtime	1	
+c2 FP3A first: no finalization-after-dependency (got 0)	runtime	1	
+c3 routines passed as values: no heavy-initialization on uB05Value.pas (got: uB05Bare.pas, uB05Call.pas)	runtime	1	
+c4 positive control: TB05Checks.CheckFile; fires on uB05Call.pas	runtime	1	
+c5 positive control: WorkFile; fires on uB05Bare.pas	runtime	1	

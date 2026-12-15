@@ -108,3 +108,96 @@ autotest__run_v1511_CLI_r9_rules_filter	rules --rule <id> --json: summary.total 
 autotest__run_v1511_CLI_r9_rules_filter	rules --rule <id> text: 1 rule, the id is listed	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
 autotest__run_v1511_CLI_r9_rules_filter	rules --rule a,b --json: both, nothing else	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
 autotest__run_v1511_CLI_r9_rules_filter	rules --rule <unknown>: exit 2	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check
+autotest__run_v1511_INIT_order_and_heavy	c1 FP3B first: one finalization-after-dependency on FP3A.pas naming GName (got 1: FP3A.pas:40)	TDLT4bs4InitOrderAndHeavyTest.T1InitOrderAndHeavyCheck	exe	check-for-check
+autotest__run_v1511_INIT_order_and_heavy	c2 FP3A first: no finalization-after-dependency (got 0)	TDLT4bs4InitOrderAndHeavyTest.T1InitOrderAndHeavyCheck	exe	check-for-check
+autotest__run_v1511_INIT_order_and_heavy	c3 routines passed as values: no heavy-initialization on uB05Value.pas (got: uB05Bare.pas, uB05Call.pas)	TDLT4bs4InitOrderAndHeavyTest.T1InitOrderAndHeavyCheck	exe	check-for-check
+autotest__run_v1511_INIT_order_and_heavy	c4 positive control: TB05Checks.CheckFile; fires on uB05Call.pas	TDLT4bs4InitOrderAndHeavyTest.T1InitOrderAndHeavyCheck	exe	check-for-check
+autotest__run_v1511_INIT_order_and_heavy	c5 positive control: WorkFile; fires on uB05Bare.pas	TDLT4bs4InitOrderAndHeavyTest.T1InitOrderAndHeavyCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	1 deep-nesting fires on the unmarked probe	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	2 a wrong marker is stale and names the expected hash	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	3 the expected hash verifies	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	4 metric-neutral body edit stays verified (T3)	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	5 metric growth under the same algorithm is stale	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	6 algorithm change + edited body -> stale	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	7 algorithm change + unchanged body -> re-measured, not stale	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	8 legacy marker verifies as before	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v1511_MARK_metric_algo_version	9 legacy marker + growth -> stale	TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	fixture folder indexed (exit 0)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	debug-display-placeholder is a catalog row	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	debug-display-placeholder is OFF by default	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	fixture carries (+) and (-) markers	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder fires at line 26 (got: 26,36,44,53)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder fires at line 36 (got: 26,36,44,53)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder fires at line 44 (got: 26,36,44,53)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder fires at line 53 (got: 26,36,44,53)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder silent at line 19	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder silent at line 32	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder silent at line 40	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder silent at line 49	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint: debug-display-placeholder silent at line 57	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	message names the placeholder and the type	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	lint-all reports the same lines (26,36,44,53)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	default OFF: no debug-display-placeholder finding without --rule	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	control: --disable debug-display-placeholder silences it	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	UPriv: member-could-be-private fires at line 25 (got: 25,26,28)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	UPriv: member-could-be-private fires at line 26 (got: 25,26,28)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	UPriv: member-could-be-private fires at line 28 (got: 25,26,28)	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	UPriv: member-could-be-private silent at attributed line 21	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-ATTRRULES	UPriv: member-could-be-private silent at attributed line 24	TDLT4bs4AttrRulesTest.T1AttrRulesCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	--substring 'ok' finds the literal	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	--substring ok (unquoted) finds it too	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	positive control: an absent 3-char quoted needle finds nothing	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	<*> says Binary DFM	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	<*> has no 'parser failed to recognize'	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	positive control: a malformed TEXT dfm still reports parser-error	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	positive control: plain lint-all is listed by the dry-run listing	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	--no-stand-down lint-all is accepted (still running at probe time)	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-CLISMALL	--no-stand-down lint-all is NOT listed	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	index built	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B08 <*> directives has noreturn	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B08 control: Plain has no noreturn	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 table attributes exists	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 ComponentPlatforms -> TFoo, arg $FFFF	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 Weak -> FOwner	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 Weak -> F1 and F2 (multi-name field)	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 Deprecated('x') -> Bar	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 Ref -> param A of Bar (decl)	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 A1 -> Baz (list, bare)	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 A2('q', 2) -> Baz (list, args)	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 S1 + S2(1) stacked -> property V	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 Hidden -> Plain	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 Weak line/col = 13:6	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 no interface attribute row without a target	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 rows total = 12 (11 decl + impl-header Ref)	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B09 reindex replaces rows (Hidden2 only)	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B12 control F().L -> F	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B12 F()^.M -> F	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B12 G(1, 2)^.N -> G	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B12 P^.M -> P	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-EXTRA	B12 F^.N -> F	TDLT4bs4BkExtraTest.T1BkExtraCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B02 positive control: plain unassigned local (line 37) fires	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B02 `on E:` read (line 27) before a later inline var E is silent	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B35 positive control: no assignment -> duplicate fires	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B35 bare edtB.DataField := silences	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B35 Self.edtB.DataField := silences	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B35 OtherForm.edtB.DataField := (another instance) does NOT silence	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP-S	B35 comment / string mentions do NOT silence	TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in MarkAfter (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in PickSx (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in PickSxRange (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in NssFrom (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in TryParse (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in Targets (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in Rows6 (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in Rows7 (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in Rows8 (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	silent in MarkOne (FP class fixed)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in MarkAfterBad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in PickSxBad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in NssFromBad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in TryParseBad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in TargetsBad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in Rows6Bad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	positive control fires in Rows8Bad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	default ON: the rule runs without a config (got 7, narrowed 7)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
+autotest__run_v152_BK-RULEFP	rules --json: default_enabled true	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check

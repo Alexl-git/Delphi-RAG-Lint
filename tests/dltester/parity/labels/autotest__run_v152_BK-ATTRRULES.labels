@@ -1,0 +1,22 @@
+fixture folder indexed (exit 0)	runtime	1	
+debug-display-placeholder is a catalog row	runtime	1	
+debug-display-placeholder is OFF by default	runtime	1	
+fixture carries (+) and (-) markers	runtime	1	
+lint: debug-display-placeholder fires at line 26 (got: 26,36,44,53)	runtime	1	
+lint: debug-display-placeholder fires at line 36 (got: 26,36,44,53)	runtime	1	
+lint: debug-display-placeholder fires at line 44 (got: 26,36,44,53)	runtime	1	
+lint: debug-display-placeholder fires at line 53 (got: 26,36,44,53)	runtime	1	
+lint: debug-display-placeholder silent at line 19	runtime	1	
+lint: debug-display-placeholder silent at line 32	runtime	1	
+lint: debug-display-placeholder silent at line 40	runtime	1	
+lint: debug-display-placeholder silent at line 49	runtime	1	
+lint: debug-display-placeholder silent at line 57	runtime	1	
+message names the placeholder and the type	runtime	1	
+lint-all reports the same lines (26,36,44,53)	runtime	1	
+default OFF: no debug-display-placeholder finding without --rule	runtime	1	
+control: --disable debug-display-placeholder silences it	runtime	1	
+UPriv: member-could-be-private fires at line 25 (got: 25,26,28)	runtime	1	
+UPriv: member-could-be-private fires at line 26 (got: 25,26,28)	runtime	1	
+UPriv: member-could-be-private fires at line 28 (got: 25,26,28)	runtime	1	
+UPriv: member-could-be-private silent at attributed line 21	runtime	1	
+UPriv: member-could-be-private silent at attributed line 24	runtime	1	

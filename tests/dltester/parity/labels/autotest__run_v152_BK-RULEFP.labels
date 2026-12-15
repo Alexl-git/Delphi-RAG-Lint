@@ -1,0 +1,19 @@
+silent in MarkAfter (FP class fixed)	runtime	1	
+silent in PickSx (FP class fixed)	runtime	1	
+silent in PickSxRange (FP class fixed)	runtime	1	
+silent in NssFrom (FP class fixed)	runtime	1	
+silent in TryParse (FP class fixed)	runtime	1	
+silent in Targets (FP class fixed)	runtime	1	
+silent in Rows6 (FP class fixed)	runtime	1	
+silent in Rows7 (FP class fixed)	runtime	1	
+silent in Rows8 (FP class fixed)	runtime	1	
+silent in MarkOne (FP class fixed)	runtime	1	
+positive control fires in MarkAfterBad	runtime	1	
+positive control fires in PickSxBad	runtime	1	
+positive control fires in NssFromBad	runtime	1	
+positive control fires in TryParseBad	runtime	1	
+positive control fires in TargetsBad	runtime	1	
+positive control fires in Rows6Bad	runtime	1	
+positive control fires in Rows8Bad	runtime	1	
+default ON: the rule runs without a config (got 7, narrowed 7)	runtime	1	
+rules --json: default_enabled true	runtime	1	

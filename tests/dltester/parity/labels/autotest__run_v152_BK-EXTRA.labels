@@ -1,0 +1,22 @@
+index built	static+runtime	1	
+B08 <*> directives has noreturn	static+runtime	3	
+B08 control: Plain has no noreturn	static+runtime	1	
+B09 table attributes exists	static+runtime	1	
+B09 ComponentPlatforms -> TFoo, arg $FFFF	static+runtime	1	
+B09 Weak -> FOwner	static+runtime	1	
+B09 Weak -> F1 and F2 (multi-name field)	static+runtime	1	
+B09 Deprecated('x') -> Bar	static+runtime	1	
+B09 Ref -> param A of Bar (decl)	static+runtime	1	
+B09 A1 -> Baz (list, bare)	static+runtime	1	
+B09 A2('q', 2) -> Baz (list, args)	static+runtime	1	
+B09 S1 + S2(1) stacked -> property V	static+runtime	1	
+B09 Hidden -> Plain	static+runtime	1	
+B09 Weak line/col = 13:6	static+runtime	1	
+B09 no interface attribute row without a target	static+runtime	1	
+B09 rows total = 12 (11 decl + impl-header Ref)	static+runtime	1	
+B09 reindex replaces rows (Hidden2 only)	static+runtime	1	
+B12 control F().L -> F	static+runtime	1	
+B12 F()^.M -> F	static+runtime	1	
+B12 G(1, 2)^.N -> G	static+runtime	1	
+B12 P^.M -> P	static+runtime	1	
+B12 F^.N -> F	static+runtime	1	
