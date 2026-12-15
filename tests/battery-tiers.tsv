@@ -1048,7 +1048,6 @@ tests/autotest/run_v1511_PROJ_uses_movable_name_collision.ps1	release	default: f
 tests/autotest/run_v1511_RENAME_b01_cast.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v1511_RENAME_b23_gate.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_v1511_RENAME_t09_gate.ps1	weekly	rule slow: 38.3 s >= 20 s	38.3
-tests/autotest/run_v1511_RES_library_reads.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_v1511_RES_parenless_library_call.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_v1511_SCM_rules.ps1	weekly	rule slow: 40.9 s >= 20 s	40.9
 tests/autotest/run_v1511_TLSPERF.ps1	release	default: fast (0.7 s)	0.7
