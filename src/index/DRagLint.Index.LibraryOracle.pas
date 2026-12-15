@@ -145,6 +145,8 @@ type
     FDeclUses     : TArray<string>;
     FSiteUses     : TArray<string>;
     FWideTypes    : TDictionary<string, TArray<TLibCand>>; { 1.69: WIDE_TYPE_KINDS candidates by lower-cased name }
+    FUnitNames    : TDictionary<string, Boolean>; { 1.69 PERF-INDEX: every library unit stem + each dot-suffix; nil until NamesLibraryUnit }
+    FGenMemo      : TDictionary<string, string>;  { 1.69 PERF-INDEX: GenericMemberText answers by full input key; 'I'/'-' + text }
     FNamespaces   : TArray<string>;
     FLastKind     : string;
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
@@ -1198,6 +1200,13 @@ type
     /// </remarks>
     function BindTypeName(const AName: string; ASiteGeneric: Integer;
       const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string = ''): string;
+    /// <summary>1.69 PERF-INDEX: True when some library unit is named AUnit -- its stem (file name without
+    /// extension, as UnitStemOf) equals AUnit or ends with '.' + AUnit, case-insensitive.</summary>
+    /// <param name="AUnit">A unit qualifier as written ('LibTy' in 'LibTy.TLibCls').</param>
+    /// <returns>False proves BindTypeName(.., AUnit) answers '' (its Admissible keeps only candidates of such a
+    /// unit), so a caller may skip it.</returns>
+    /// <remarks>The name set is built from every store's files on the first call and kept.</remarks>
+    function NamesLibraryUnit(const AUnit: string): Boolean;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -1247,7 +1256,20 @@ type
     /// whose arguments are not each one of the current parameters (`class(TBase&lt;Integer, T&gt;)`) declines,
     /// so a substitution is never guessed. A non-generic owner answers only through a generic METHOD's own
     /// parameters. The answer is a TEXT the caller resolves in the site's unit.</remarks>
+    /// <remarks>1.69 PERF-INDEX: memoised on every input plus OwnUses (the only oracle state the walk reads;
+    /// DeclUses is set aside for it): a repeat answers from the memo. GenericMemberTextCore is the walk.</remarks>
     function GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
+      AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
+    /// <summary>1.69 PERF-INDEX: the uncached walk behind GenericMemberText; same contract.</summary>
+    /// <param name="ATypeText">As GenericMemberText.</param>
+    /// <param name="AMember">As GenericMemberText.</param>
+    /// <param name="AUsesUnits">As GenericMemberText.</param>
+    /// <param name="AIsCall">As GenericMemberText.</param>
+    /// <param name="AArgTypes">As GenericMemberText.</param>
+    /// <param name="AExplicit">As GenericMemberText.</param>
+    /// <param name="AIndexed">As GenericMemberText.</param>
+    /// <returns>As GenericMemberText.</returns>
+    function GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
       AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
     /// <summary>1.69 E-RENAME-RESIDUE: every library type name the candidates' result templates write (not a
     /// generic parameter, not a built-in, not TArray) is the same declaration from ASiteUses as from
@@ -1639,10 +1661,13 @@ begin
   FAdmits       := TDictionary<string, Boolean>.Create;
   FCopies       := TDictionary<string, TArray<TSymbol>>.Create;
   FWideTypes    := TDictionary<string, TArray<TLibCand>>.Create;
+  FGenMemo      := TDictionary<string, string>.Create;
 end;
 
 destructor TLibraryOracle.Destroy;
 begin
+  FGenMemo.Free;
+  FUnitNames.Free;
   FWideTypes.Free;
   FCopies.Free;
   FAdmits.Free;
@@ -2934,6 +2959,23 @@ begin
   if Length(ASignatures) = 0 then ASignatures:= Bodies;
   Result:= C.QName;end;
 
+function TLibraryOracle.NamesLibraryUnit(const AUnit: string): Boolean;
+begin
+  if FUnitNames = nil then
+  begin
+    FUnitNames:= TDictionary<string, Boolean>.Create;
+    for var Store: ISymbolStore in FStores do
+      for var F: TFileStamp in Store.GetAllFileStamps do
+      begin
+        var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(F.Path), ''));
+        FUnitNames.AddOrSetValue(Stem, True);
+        for var I: Integer:= 1 to Length(Stem) do
+          if Stem[I] = '.' then FUnitNames.AddOrSetValue(Copy(Stem, I + 1, MaxInt), True);
+      end;
+  end;
+  Result:= FUnitNames.ContainsKey(LowerCase(AUnit));
+end;
+
 function TLibraryOracle.BindTypeName(const AName: string; ASiteGeneric: Integer;
   const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string): string;
 var
@@ -3333,7 +3375,22 @@ begin
   end;
 end;
 
-function TLibraryOracle.GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@dfcd -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them
+function TLibraryOracle.GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
+  AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
+begin
+  var K: string:= ATypeText + #1 + AMember + #1 + string.Join(',', AUsesUnits) + #1 + BoolToStr(AIsCall, False) + #1 +
+    string.Join(#2, AArgTypes) + #1 + string.Join(#2, AExplicit) + #1 + string.Join(',', FOwnUses);
+  var Hit: string;
+  if FGenMemo.TryGetValue(K, Hit) then
+  begin
+    AIndexed:= Hit[1] = 'I';
+    Exit(Copy(Hit, 2, MaxInt));
+  end;
+  Result:= GenericMemberTextCore(ATypeText, AMember, AUsesUnits, AIsCall, AArgTypes, AExplicit, AIndexed);
+  FGenMemo.Add(K, (if AIndexed then 'I' else '-') + Result);
+end;
+
+function TLibraryOracle.GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@8668 -- REVIEWED 2026-12-15 PERF-INDEX (renamed from GenericMemberText, body unchanged); 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them
   AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
 const
   MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
