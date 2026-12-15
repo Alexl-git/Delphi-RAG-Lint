@@ -27,3 +27,5 @@ autotest__run_v166_CH2a_relations_and_form_map	26cea63b0	PASS	PASS	exe
 autotest__run_lint_all_config_db_anchor	26cea63b0	PASS	PASS	exe
 autotest__run_dfm_properties_151	5e81d68c6	PASS	PASS	exe
 autotest__run_dfm_reemit	5e81d68c6	PASS	PASS	exe
+autotest__run_cli_followups_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_cli141_followups	5e81d68c6	PASS	PASS	exe

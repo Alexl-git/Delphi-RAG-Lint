@@ -194,11 +194,9 @@ tests/autotest/run_classref_type_use.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_cli_error_reason.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_cli_exit_unknown.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_cli_flag_audit_help_surface.ps1	release	default: fast (15.0 s)	15.0
-tests/autotest/run_cli_followups_guard.ps1	weekly	rule slow: 22.0 s >= 20 s	22.0
 tests/autotest/run_cli_narrowing_is_reported.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_cli_note_once_guard.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_cli_ux_1316.ps1	release	default: fast (8.2 s)	8.2
-tests/autotest/run_cli141_followups.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_clone_anchor_stability.ps1	weekly	rule slow: 22.3 s >= 20 s	22.3
 tests/autotest/run_closed_pipe_keeps_exit3.ps1	release	default: fast (1.1 s)	1.1
 tests/autotest/run_closure_mainsource.ps1	release	default: fast (12.8 s)	12.8

@@ -13,7 +13,7 @@ run_mcp_closed_pipe_guard.ps1 -> DLT.T4fs6.McpClosedPipeGuard   4 tests, 1:1
 run_mcp_rename_atomic_probe.ps1 -> DLT.T4fs6.McpRenameAtomicProbe   5 tests, 1:1
 run_v152_ASYNC_hover.ps1 -> DLT.T4fs6.V152AsyncHover   23 tests, 1:1 (live lsp session with an arrival clock; W1-W4 are static pins of the plugin / server sources)
 run_v152_BK-VSHOVER.ps1 -> DLT.T4fs6.V152BkVshover   31 tests, 1:1 (R1 / N1 / E1 run the real node.exe and the engine `rules disable`; DTEST-PARITY TC)
-run_cli141_followups.ps1 -> DLT.T4fs6.Cli141Followups   16 tests, 1:1
+run_cli141_followups.ps1 -> DLT.T4fs6.Cli141Followups   16 tests, 1:1 DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_init_verb.ps1 -> DLT.T4fs6.InitVerb   16 tests, 1:1 (the engine copied into a scratch install; the real client files are only fingerprinted)
 run_mcp_answers.ps1 -> DLT.T4fs6.McpAnswers   26 tests, 1:1 (the M4 schema_version byte patch is ported; no python)
 
