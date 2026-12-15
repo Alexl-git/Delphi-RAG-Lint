@@ -517,3 +517,4 @@ autotest__run_wiring	7998fffdc	PASS	PASS	exe
 autotest__run_with_hiding_rule	7998fffdc	PASS	PASS	exe
 autotest__run_with_self_prop	e600f48a1	PASS	PASS	exe
 autotest__run_witness_flag_tiering	e600f48a1	PASS	PASS	exe
+autotest__run_with_fix_after_proof	9caf4c55c	PASS	PASS	exe
