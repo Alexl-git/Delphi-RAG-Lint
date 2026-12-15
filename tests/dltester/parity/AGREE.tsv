@@ -348,3 +348,4 @@ autotest__run_lint_rule_narrows_checkers	f7255dd05	PASS	PASS	exe
 autotest__run_lint_stage1_store_parity	f7255dd05	PASS	PASS	exe
 autotest__run_lint_stale_note	f7255dd05	PASS	PASS	exe
 autotest__run_lint_stand_in_for	f7255dd05	PASS	PASS	exe
+autotest__run_v1523_ALLOWREASON	7f0a175b2	PASS	PASS	exe

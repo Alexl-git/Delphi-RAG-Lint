@@ -1133,7 +1133,6 @@ tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_v1521_INCR18.ps1	weekly	rule slow: 152.2 s >= 20 s	152.2
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v1522_Q5_unit_not_in_dpr_closure.ps1	release	default: fast (10.5 s)	10.5
-tests/autotest/run_v1523_ALLOWREASON.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v1523_cli_retest.ps1	weekly	rule realdb: needs a real project or library DB	2.0
 tests/autotest/run_v1523_EXT-RES-TAILS.ps1	release	default: fast (6.2 s)	6.2
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4

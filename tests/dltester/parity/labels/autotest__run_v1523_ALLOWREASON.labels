@@ -1,0 +1,5 @@
+A1 rule appended, neighbour reason kept, new reason appended	static+runtime	1	
+A2 neighbour reason kept, new reason appended	static+runtime	1	
+A2 this rule re-hashed	static+runtime	1	
+A3 sole-rule marker reason replaced	static+runtime	1	
+A4 same --reason again leaves the file byte-identical	static+runtime	1	

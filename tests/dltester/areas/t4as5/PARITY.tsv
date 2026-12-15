@@ -277,3 +277,8 @@ autotest__run_v166_GH29	banner: --resolved --name TClass.Method	TDLT4as5V166Gh29
 autotest__run_v166_GH29	usage: find-callers lists --qname	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
 autotest__run_v166_GH29	context usage: --no-docs once	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
 autotest__run_v166_GH29	context usage: --max-callers default 5	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v1523_ALLOWREASON	A1 rule appended, neighbour reason kept, new reason appended	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
+autotest__run_v1523_ALLOWREASON	A2 neighbour reason kept, new reason appended	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
+autotest__run_v1523_ALLOWREASON	A2 this rule re-hashed	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
+autotest__run_v1523_ALLOWREASON	A3 sole-rule marker reason replaced	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
+autotest__run_v1523_ALLOWREASON	A4 same --reason again leaves the file byte-identical	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check

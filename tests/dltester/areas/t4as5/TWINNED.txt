@@ -2,7 +2,7 @@ run_v152_HBFIX.ps1 -> DLT.T4as5.V152Hbfix   (37 tests) DELETED 1.69 TEST-CONV3 (
 run_v152_IDXRANGE.ps1 -> DLT.T4as5.V152Idxrange   (97 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 44 of 97)
 run_v152_IDXRANGE3.ps1 -> DLT.T4as5.V152Idxrange3   (58 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 31 of 58)
 run_v152_TAINTDEDUP.ps1 -> DLT.T4as5.V152Taintdedup   (18 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 16 of 18)
-run_v1523_ALLOWREASON.ps1 -> DLT.T4as5.V1523Allowreason   (5 tests)
+run_v1523_ALLOWREASON.ps1 -> DLT.T4as5.V1523Allowreason   (5 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 5)
 run_v1523_TAINTFIELDS.ps1 -> DLT.T4as5.V1523Taintfields   (7 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 7)
 run_v155_BKNAME.ps1 -> DLT.T4as5.V155Bkname   (22 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 22 of 22)
 run_v165_SUBFIX_paren_index.ps1 -> DLT.T4as5.V165SubfixParenIndex   (16 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 16 of 16)
