@@ -79,3 +79,4 @@ autotest__run_resolve_dbs_missing_path	5e81d68c6	PASS	PASS	exe
 autotest__run_rules_fix_default_on	5e81d68c6	PASS	PASS	exe
 autotest__run_unit_uses_targets	5e81d68c6	PASS	PASS	exe
 autotest__run_uses_padded_name	5e81d68c6	PASS	PASS	exe
+autotest__run_v1523_cli_retest	5e81d68c6	PASS	PASS	exe
