@@ -1,0 +1,10 @@
+ctl0 the copy can be edited to keep the refusal	static+runtime	1	
+ctl1 TOrder header found in Orders.pas	static+runtime	1	
+ctl2 TOrder has a doc-comment that starts on another line	static+runtime	1	
+demo indexed	static+runtime	1	
+ctl3 cycles --plan names TOrder at Orders.pas line <*>	static+runtime	1	
+a0 text output has the TOrder base-class refusal line	static+runtime	1	
+a1 refusal line names Orders.pas:<*> (the declaration)	static+runtime	1	
+a2 refusal line does not name the doc-comment line <*>	static+runtime	1	
+b0 json has one TOrder refusal	static+runtime	1	
+b1 json refusal line = <*>	static+runtime	1	

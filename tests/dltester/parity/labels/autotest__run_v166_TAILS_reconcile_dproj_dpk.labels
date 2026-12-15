@@ -1,0 +1,6 @@
+D1 package .dproj reconciles (exit <*>, no 'not found')	static+runtime	1	
+D1 PkgB (in contains, not in the .dproj) is missing	static+runtime	1	
+D2 --apply on the package .dproj exits 0 (exit <*>)	static+runtime	1	
+D2 --apply wrote nothing (all files byte-identical)	static+runtime	1	
+D3 <MainSource> App.dpr wins over sibling Q.dpr (missing: <*>)	static+runtime	1	
+D4 control: program .dproj with only a sibling .dpr reports uDep (used by uMain, unlisted) missing	static+runtime	1	

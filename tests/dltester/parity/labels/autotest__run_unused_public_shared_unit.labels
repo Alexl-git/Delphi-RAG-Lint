@@ -1,0 +1,6 @@
+index exits 0	static+runtime	1	
+the SOLO unit orphan is reported (the rule ran; arms below are not vacuous)	static+runtime	1	
+shared, sibling index unknown: the orphan is NOT reported (undecided)	static+runtime	1	
+solo: KEEPS the original "possible dead public API" wording	static+runtime	1	
+solo: severity stays info	static+runtime	1	
+solo: carries no shared-unit caveat	static+runtime	1	

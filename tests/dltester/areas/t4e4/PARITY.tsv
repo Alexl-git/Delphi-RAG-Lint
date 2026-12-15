@@ -1,0 +1,67 @@
+autotest__run_reconcile_dpk	K1 .dpk accepted, JSON with 'missing' (exit 0)	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
+autotest__run_reconcile_dpk	K2 PkgB (in contains, not in the .dproj) is missing	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
+autotest__run_reconcile_dpk	K3 --apply on a .dpk writes nothing	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
+autotest__run_reconcile_backup_name	both units reach the report as MISSING (scenario fires)	TDLT4e4ReconcileBackupNameTest.T1ReconcileBackupNameCheck	exe	check-for-check
+autotest__run_reconcile_backup_name	a backup-shaped name stays STALE (positive control)	TDLT4e4ReconcileBackupNameTest.T1ReconcileBackupNameCheck	exe	check-for-check
+autotest__run_reconcile_backup_name	a live unit whose name merely contains Backup is NOT stale	TDLT4e4ReconcileBackupNameTest.T1ReconcileBackupNameCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	POSITIVE CONTROL: without the flag both lib units are indexed	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	OQ4: closure unit under the excluded root is STILL indexed	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	OQ4: the run names the kept unit in a NOTE	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	sibling prefix libx (not under lib\) is not counted as kept	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	sibling prefix libx still indexed	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	project file still indexed	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	--rebuild with the flag still indexes LibU.pas	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_index_project_exclude_under	run_index_project_exclude_under	TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	bat builds the switch dproj	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	control: bat builds the switch dproj fails when the line is removed	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	bat stages it via stage-engine	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	control: bat stages it via stage-engine fails when the line is removed	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	pack builds the switch dproj	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	control: pack builds the switch dproj fails when the line is removed	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	pack stages it via stage-engine	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	control: pack stages it via stage-engine fails when the line is removed	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	pack copies it into the zip	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	control: pack copies it into the zip fails when the line is removed	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	pack verifies it in the win64 zip	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_release_ships_switch_guard	control: pack verifies it in the win64 zip fails when the line is removed	TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck	exe	check-for-check
+autotest__run_pp_platform_builtins_guard	<*> has <*>	TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck	exe	check-for-check
+autotest__run_pp_platform_builtins_guard	<*> lacks <*>	TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck	exe	check-for-check
+autotest__run_pp_platform_builtins_guard	<*> EXACT = compiler output	TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck	exe	check-for-check
+autotest__run_pp_platform_builtins_guard	unknown platform = Win64 default set	TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D1 package .dproj reconciles (exit <*>, no 'not found')	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D1 PkgB (in contains, not in the .dproj) is missing	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D2 --apply on the package .dproj exits 0 (exit <*>)	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D2 --apply wrote nothing (all files byte-identical)	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D3 <MainSource> App.dpr wins over sibling Q.dpr (missing: <*>)	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D4 control: program .dproj with only a sibling .dpr reports uDep (used by uMain, unlisted) missing	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	scenario fires: the manifest glob *BACKUP* makes Conv.Backup STALE	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	text: Conv.Backup names the manifest glob "*BACKUP*" and indexes.exclude	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	text: uCache_BACKUP names a built-in pattern	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	text: uData_20240101 names the date stamp	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	json parses	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	json: Conv.Backup reason names *BACKUP* and indexes.exclude	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	json: uCache_BACKUP reason says built-in	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_stale_reason	control: without the manifest Conv.Backup is not stale, uCache_BACKUP still is	TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	ctl0 the copy can be edited to keep the refusal	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	ctl1 TOrder header found in Orders.pas	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	ctl2 TOrder has a doc-comment that starts on another line	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	demo indexed	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	ctl3 cycles --plan names TOrder at Orders.pas line <*>	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	a0 text output has the TOrder base-class refusal line	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	a1 refusal line names Orders.pas:<*> (the declaration)	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	a2 refusal line does not name the doc-comment line <*>	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	b0 json has one TOrder refusal	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_cyclefix_refusal_line	b1 json refusal line = <*>	TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck	exe	check-for-check
+autotest__run_unused_public_shared_unit	index exits 0	TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck	exe	check-for-check
+autotest__run_unused_public_shared_unit	the SOLO unit orphan is reported (the rule ran; arms below are not vacuous)	TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck	exe	check-for-check
+autotest__run_unused_public_shared_unit	shared, sibling index unknown: the orphan is NOT reported (undecided)	TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck	exe	check-for-check
+autotest__run_unused_public_shared_unit	solo: KEEPS the original "possible dead public API" wording	TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck	exe	check-for-check
+autotest__run_unused_public_shared_unit	solo: severity stays info	TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck	exe	check-for-check
+autotest__run_unused_public_shared_unit	solo: carries no shared-unit caveat	TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck	exe	check-for-check
+autotest__run_pp_trace_env	no file named '<*>' in cwd	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_pp_trace_env	TEMP log has an IF line (index) and a pp-directives line (lint-all)	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_pp_trace_env	a stderr NOTE names the log	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_pp_trace_env	trace file has an IF line and a pp-directives line	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_pp_trace_env	no TEMP log, no NOTE	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_pp_trace_env	no TEMP log, no trace file in cwd	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_pp_trace_env	run_pp_trace_env	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check

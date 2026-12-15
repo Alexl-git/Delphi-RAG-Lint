@@ -165,3 +165,13 @@ autotest__run_v1541_ORIGIN	d553be638	PASS	PASS	exe
 autotest__run_v156_B14	d553be638	PASS	PASS	exe
 autotest__run_v156_FB1	d553be638	PASS	PASS	exe
 autotest__run_v156_FIXTAINT	d553be638	PASS	PASS	exe
+autotest__run_reconcile_dpk	9d8115d50	PASS	PASS	exe
+autotest__run_reconcile_backup_name	9d8115d50	PASS	PASS	exe
+autotest__run_index_project_exclude_under	9d8115d50	PASS	PASS	exe
+autotest__run_release_ships_switch_guard	9d8115d50	PASS	PASS	exe
+autotest__run_pp_platform_builtins_guard	9d8115d50	PASS	PASS	exe
+autotest__run_v166_TAILS_reconcile_dproj_dpk	9d8115d50	PASS	PASS	exe
+autotest__run_v166_TAILS_reconcile_stale_reason	9d8115d50	PASS	PASS	exe
+autotest__run_cyclefix_refusal_line	9d8115d50	PASS	PASS	exe
+autotest__run_unused_public_shared_unit	9d8115d50	PASS	PASS	exe
+autotest__run_pp_trace_env	9d8115d50	PASS	PASS	exe

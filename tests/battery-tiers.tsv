@@ -375,7 +375,6 @@ tests/autotest/run_cyclefix_r2_multiclass_dcc.ps1	weekly	rule realdb: needs a re
 tests/autotest/run_cyclefix_r2_typedecl_dcc.ps1	weekly	rule realdb: needs a real project or library DB	42.6
 tests/autotest/run_cyclefix_r2.ps1	weekly	rule realdb: needs a real project or library DB	180.8
 tests/autotest/run_cyclefix_raisecast_dcc.ps1	weekly	rule realdb: needs a real project or library DB	80.7
-tests/autotest/run_cyclefix_refusal_line.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_cyclefix_refusal_reasons.ps1	weekly	rule realdb: needs a real project or library DB	12.3
 tests/autotest/run_cyclefix_reindex_fail_scratch.ps1	weekly	rule slow: 27.9 s >= 20 s	27.9
 tests/autotest/run_cyclefix_shadow.ps1	weekly	rule realdb: needs a real project or library DB	71.0
@@ -684,7 +683,6 @@ tests/autotest/run_index_path_relative.ps1	release	default: fast (14.2 s)	14.2
 tests/autotest/run_index_pp_consts.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_index_progress_flush.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_index_project_closure.ps1	release	default: fast (17.0 s)	17.0
-tests/autotest/run_index_project_exclude_under.ps1	release	default: fast (7.4 s)	7.4
 tests/autotest/run_index_project_nodb_sibling_guard.ps1	weekly	rule realdb: needs a real project or library DB	30.8
 tests/autotest/run_index_project_reports_out_of_closure.ps1	release	default: fast (18.1 s)	18.1
 tests/autotest/run_index_project_scope.ps1	release	default: fast (4.3 s)	4.3
@@ -962,9 +960,7 @@ tests/autotest/run_plugin_refresh_findings_queued.ps1	release	default: fast (1.0
 tests/autotest/run_post_edit_hook_guard.ps1	weekly	rule node: runs node	13.1
 tests/autotest/run_pp_declared_no_library.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_pp_directives.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_pp_platform_builtins_guard.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_pp_trace_env.ps1	release	default: fast (9.4 s)	9.4
 tests/autotest/run_preprocess_compiler_version.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_profile_calls_identity.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_project_context_guard.ps1	release	default: fast (2.1 s)	2.1
@@ -1016,8 +1012,6 @@ tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_reconcile_applied_outcome.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_reconcile_apply_refuses_inc_files.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_reconcile_apply_writes_relative_paths.ps1	release	default: fast (1.8 s)	1.8
-tests/autotest/run_reconcile_backup_name.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_reconcile_dpk.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_reconcile_dpr_search_paths.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_reconcile_only_selection.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_reconcile_project_or_library.ps1	release	default: fast (12.7 s)	12.7
@@ -1041,7 +1035,6 @@ tests/autotest/run_reftype_refs.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_register_project_guard.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_release_pack_payload_guard.ps1	release	default: fast (1.7 s)	1.7
-tests/autotest/run_release_ships_switch_guard.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_release_ships_wiki_guide_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_rename_delegation.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_rename_dfm_skipped.ps1	release	default: fast (5.6 s)	5.6
@@ -1175,7 +1168,6 @@ tests/autotest/run_unit_uses_targets.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_unused_param_addr_taken.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_unused_public_own_unit_perf.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_unused_public_shared_siblings.ps1	release	default: fast (6.1 s)	6.1
-tests/autotest/run_unused_public_shared_unit.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_unused_public_symbol_own_unit_tier.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_unused_unit_dfm_instantiation.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_unused_unit_enum_values.ps1	release	default: fast (7.6 s)	7.6
@@ -1587,8 +1579,6 @@ tests/autotest/run_v166_SBOM_VEX.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_v166_TAILS_F_lsp.ps1	weekly	rule slow: 39.9 s >= 20 s	39.9
 tests/autotest/run_v166_TAILS_F.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v166_TAILS_outline_namesake.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_v166_TAILS_reconcile_dproj_dpk.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_v166_TAILS_reconcile_stale_reason.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_v166_TAILS166I_fix_seam_user_temp.ps1	release	default: fast (13.7 s)	13.7
 tests/autotest/run_v167_AUTOFIX_FIX_dcc.ps1	release	default: fast (no timing on record)	-1.0
