@@ -1,0 +1,8 @@
+SANITY: the fixture produces used-before-assignment findings at all	static+runtime	1	
+SANITY: all six anchor lines were located	static+runtime	1	
+SameNilGuard: read under the SAME `P <> nil` guard is SILENT	static+runtime	1	
+SameIsNilGuard: read under the SAME `P = nil` guard is SILENT	static+runtime	1	
+CONTROL: GuardRewritten STILL fires (P reassigned between the guards)	static+runtime	1	
+CONTROL: OppositeNilGuard STILL fires (`= nil` is not `<> nil`)	static+runtime	1	
+CONTROL: OtherVarNilGuard STILL fires (Q <> nil is not P <> nil)	static+runtime	1	
+CONTROL: TrueUnassigned STILL fires (rule not switched off)	static+runtime	1	

@@ -148,3 +148,32 @@ autotest__run_flow_correlated_else_arms	ELSE/ELSE correlation is suppressed (the
 autotest__run_flow_correlated_else_arms	CONTROL: THEN/THEN stays suppressed	TDLT4ds1FlowCorrelatedElseArmsTest.T1FlowCorrelatedElseArmsCheck	exe	check-for-check
 autotest__run_flow_correlated_else_arms	POSITIVE CONTROL: then-assign / else-read IS still reported	TDLT4ds1FlowCorrelatedElseArmsTest.T1FlowCorrelatedElseArmsCheck	exe	check-for-check
 autotest__run_flow_correlated_else_arms	POSITIVE CONTROL: a rewritten predicate IS still reported	TDLT4ds1FlowCorrelatedElseArmsTest.T1FlowCorrelatedElseArmsCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	loop COUNTER is not write-only (the loop reads it every test)	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	loop BOUND is not write-only (the loop reads it)	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	a commented empty case branch is not reported	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	a genuinely write-only local is still reported	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	an UNcommented empty case branch is still reported	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	indexed store in a literal-bound loop counts as assigned	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	plain store in a literal-bound loop counts as assigned	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_loop_and_case_fp	a NON-literal bound still warns (loop really can run zero times)	TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	SANITY: the fixture produces used-before-assignment findings at all	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	SANITY: all six anchor lines were located	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	SameNilGuard: read under the SAME `P <> nil` guard is SILENT	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	SameIsNilGuard: read under the SAME `P = nil` guard is SILENT	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	CONTROL: GuardRewritten STILL fires (P reassigned between the guards)	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	CONTROL: OppositeNilGuard STILL fires (`= nil` is not `<> nil`)	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	CONTROL: OtherVarNilGuard STILL fires (Q <> nil is not P <> nil)	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_nil_guard_predicate	CONTROL: TrueUnassigned STILL fires (rule not switched off)	TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	both fixture indexes built	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V1 oracle '<*>' reported with calls > 0	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V2 '<*>' rows present in both runs	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V2 '<*>' misses do NOT grow with the number of caller units	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V2 '<*>' is nowhere near the per-file 3x	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V3 no mismatch under DRAGLINT_VERIFY_ORACLE=1	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V3 the verified run still exits cleanly	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V4 CONTROL an injected fault IS caught (DRAGLINT_VERIFY_ORACLE=break)	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V4 CONTROL the fault mode is not the default (plain run is clean)	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V5 [<*>] record method call DEFINES the record (no used-before-assignment on S)	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V5 [<*>] var parameter DEFINES the argument (no used-before-assignment on N)	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V5 [<*>] non-owning callee lets the leak surface (object-leak PRESENT)	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check
+autotest__run_flow_oracle_memo	V5 findings are IDENTICAL with and without the self-check	TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck	exe	check-for-check

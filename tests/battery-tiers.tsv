@@ -534,9 +534,6 @@ tests/autotest/run_find_callers_kind_blind.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_flag_verb_map.ps1	weekly	rule slow: 32.8 s >= 20 s	32.8
 tests/autotest/run_flow_inline_vardef_not_a_read.ps1	release	default: fast (11.2 s)	11.2
-tests/autotest/run_flow_loop_and_case_fp.ps1	release	default: fast (7.7 s)	7.7
-tests/autotest/run_flow_nil_guard_predicate.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_flow_oracle_memo.ps1	weekly	rule slow: 29.5 s >= 20 s	29.5
 tests/autotest/run_flow_out_arg_gate_profile.ps1	release	default: fast (12.7 s)	12.7
 tests/autotest/run_flow_out_arg_rules.ps1	weekly	rule lintall: lint-all with extra rules, 17.1 s >= 15 s	17.1
 tests/autotest/run_flow_same_predicate_guard.ps1	release	default: fast (4.3 s)	4.3

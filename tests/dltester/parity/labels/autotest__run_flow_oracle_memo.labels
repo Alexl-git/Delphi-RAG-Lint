@@ -1,0 +1,13 @@
+both fixture indexes built	static+runtime	1	
+V1 oracle '<*>' reported with calls > 0	static+runtime	5	
+V2 '<*>' rows present in both runs	static	1	SKIP-ARM not printed in the seed run
+V2 '<*>' misses do NOT grow with the number of caller units	static+runtime	2	
+V2 '<*>' is nowhere near the per-file 3x	static+runtime	2	
+V3 no mismatch under DRAGLINT_VERIFY_ORACLE=1	static+runtime	1	
+V3 the verified run still exits cleanly	static+runtime	1	
+V4 CONTROL an injected fault IS caught (DRAGLINT_VERIFY_ORACLE=break)	static+runtime	1	
+V4 CONTROL the fault mode is not the default (plain run is clean)	static+runtime	1	
+V5 [<*>] record method call DEFINES the record (no used-before-assignment on S)	static+runtime	2	
+V5 [<*>] var parameter DEFINES the argument (no used-before-assignment on N)	static+runtime	2	
+V5 [<*>] non-owning callee lets the leak surface (object-leak PRESENT)	static+runtime	2	
+V5 findings are IDENTICAL with and without the self-check	static+runtime	1	

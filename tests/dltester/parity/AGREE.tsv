@@ -286,3 +286,6 @@ autotest__run_find_callees_external	c557b1cf1	PASS	PASS	exe
 autotest__run_find_callers_callback_reach	c557b1cf1	PASS	PASS	exe
 autotest__run_find_unit_multidb	c557b1cf1	PASS	PASS	exe
 autotest__run_flow_correlated_else_arms	c557b1cf1	PASS	PASS	exe
+autotest__run_flow_loop_and_case_fp	fd5f98733	PASS	PASS	exe
+autotest__run_flow_nil_guard_predicate	fd5f98733	PASS	PASS	exe
+autotest__run_flow_oracle_memo	fd5f98733	PASS	PASS	exe
