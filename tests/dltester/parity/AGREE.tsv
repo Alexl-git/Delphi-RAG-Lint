@@ -129,3 +129,12 @@ autotest__run_index_all_failed_section_summary	5e81d68c6	PASS	PASS	exe
 autotest__run_lint_file_project_rule_parity	5e81d68c6	PASS	PASS	exe
 autotest__run_marker_unused_inactive_line	5e81d68c6	PASS	PASS	exe
 autotest__run_v166_CH2b_thread_map	5e81d68c6	PASS	PASS	exe
+autotest__run_reviewmarker_yadf_mirror	5e81d68c6	PASS	PASS	exe
+autotest__run_v1511_SCM_rules	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_ATLA	5e81d68c6	PASS	PASS	exe
+autotest__run_v166_ORMT2E	5e81d68c6	PASS	PASS	exe
+autotest__run_v167_dltester_shards	5e81d68c6	PASS	PASS	exe
+autotest__run_v167_DOCLFR_nolib_keeps_library_targets	5e81d68c6	PASS	PASS	exe
+autotest__run_v167_FPF3_oracle	5e81d68c6	PASS	PASS	exe
+autotest__run_v167_lint_tests_concurrent	5e81d68c6	PASS	PASS	exe
+autotest__run_v167_RCP	5e81d68c6	PASS	PASS	exe
