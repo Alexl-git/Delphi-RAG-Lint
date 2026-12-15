@@ -23,14 +23,14 @@ type
   TDLV169Budget2RulesTest = class
   strict private
     FFx: TC4Fx;
-    function RuleHits(const pOut, pRule: string): Integer;
+    class function RuleHits(const pOut, pRule: string): Integer; static;
     function LintAllOf(const pRule: string; out pStdErr: string): string;
   public
     /// <summary>Makes the scratch folder.</summary>
     [Setup] procedure Setup;
     /// <summary>Drops the scratch folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>Q1: a routine of 4000 calls to a SQL-running routine and 12000 filler lines, called in a loop, is
+    /// <summary>Q1: a routine of 1500 calls to a SQL-running routine and 3000 filler lines, called in a loop, is
     /// reported once, inside a 1000 ms budget and with no skip line (1.68.3: seconds in the call facts, rule skipped).</summary>
     [Test] procedure Q1_QueryInLoopThroughBigRoutine;
     /// <summary>F1: 500 private fields, each written then read in one routine of a 15000-line unit, are all reported
@@ -62,6 +62,10 @@ const
   F_FIELDS = 500;
   F_FILLER = 25;
   C_OBJECTS = 500;
+  /// <summary>Characters of engine stdout quoted in a failed count assertion.</summary>
+  SHOWN = 600;
+  /// <summary>Q1 expects the loop call reported exactly once.</summary>
+  Q_EXPECTED = 1;
 
 procedure TDLV169Budget2RulesTest.Setup;
 begin
@@ -74,7 +78,7 @@ begin
 end;
 
 /// The findings of one rule in an engine stdout (JSON array).
-function TDLV169Budget2RulesTest.RuleHits(const pOut, pRule: string): Integer;
+class function TDLV169Budget2RulesTest.RuleHits(const pOut, pRule: string): Integer;
 begin
   Result:= 0;
   for var F: TTwinFind in TTwinKit.FindsOf(pOut) do
@@ -117,7 +121,7 @@ begin
   var Err: string;
   var Got: string:= LintAllOf('query-in-loop', Err);
   Assert.IsFalse(ContainsText(Err, 'rule budget:'), 'skip line on stderr: ' + Err);
-  Assert.AreEqual(1, RuleHits(Got, 'query-in-loop'), 'findings: ' + Copy(Got, 1, 600));
+  Assert.AreEqual(Q_EXPECTED, RuleHits(Got, 'query-in-loop'), 'findings: ' + Copy(Got, 1, SHOWN));
 end;
 
 procedure TDLV169Budget2RulesTest.F1_ManyFieldsInsideBudget;
@@ -145,7 +149,7 @@ begin
   var Err: string;
   var Got: string:= LintAllOf('field-could-be-local', Err);
   Assert.IsFalse(ContainsText(Err, 'rule budget:'), 'skip line on stderr: ' + Err);
-  Assert.AreEqual(F_FIELDS, RuleHits(Got, 'field-could-be-local'), 'findings: ' + Copy(Got, 1, 600));
+  Assert.AreEqual(F_FIELDS, RuleHits(Got, 'field-could-be-local'), 'findings: ' + Copy(Got, 1, SHOWN));
 end;
 
 procedure TDLV169Budget2RulesTest.C1_ManyHandlersInsideBudget;
