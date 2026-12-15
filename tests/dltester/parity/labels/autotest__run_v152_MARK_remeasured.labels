@@ -1,0 +1,8 @@
+1 deep-nesting fires on the unmarked probe	static+runtime	1	
+2 a wrong marker is stale and names the v2 hash	static+runtime	1	
+3 a current v2 marker: suppressed, no stale, no remeasured hint	static+runtime	1	
+4 legacy (v1) marker, unchanged code: suppressed + exactly one hint	static+runtime	1	
+8 the hint names the rule and the re-stamp command	static+runtime	1	
+5 legacy marker + growth: stale, no remeasured hint	static+runtime	1	
+6 v2 marker + algorithm bump + unchanged body: suppressed + exactly one hint	static+runtime	1	
+7 v2 marker + algorithm bump + edited body: stale, no remeasured hint	static+runtime	1	

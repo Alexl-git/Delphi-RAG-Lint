@@ -89,3 +89,7 @@ autotest__run_v152_DFMBIND	ef94096dc	PASS	PASS	exe
 autotest__run_v152_EXPLAIN	ef94096dc	PASS	PASS	exe
 autotest__run_v152_GENPAIMPL_cli	ef94096dc	PASS	PASS	exe
 autotest__run_v152_HBHOVER	ef94096dc	PASS	PASS	exe
+autotest__run_v152_MARK_remeasured	87b52c078	PASS	PASS	exe
+autotest__run_v152_PROJ2	87b52c078	PASS	PASS	exe
+autotest__run_v152_RTTI5	87b52c078	PASS	PASS	exe
+autotest__run_v1523_IDXRANGE-TP	87b52c078	PASS	PASS	exe

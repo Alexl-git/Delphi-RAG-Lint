@@ -153,3 +153,45 @@ autotest__run_v152_HBHOVER	E1 routine hover parsed	TDLT4ds6V152HbhoverTest.T1V15
 autotest__run_v152_HBHOVER	E2 routine has no set_by key	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
 autotest__run_v152_HBHOVER	F1 md has a Set by: line naming the first writer	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
 autotest__run_v152_HBHOVER	G1 plain has no Set by	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	1 deep-nesting fires on the unmarked probe	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	2 a wrong marker is stale and names the v2 hash	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	3 a current v2 marker: suppressed, no stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	4 legacy (v1) marker, unchanged code: suppressed + exactly one hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	8 the hint names the rule and the re-stamp command	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	5 legacy marker + growth: stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	6 v2 marker + algorithm bump + unchanged body: suppressed + exactly one hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	7 v2 marker + algorithm bump + edited body: stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_PROJ2	C1 catalog row: project-wide, warning, default ON	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	index exit 0	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F1 UDeadUnit fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F2 UDeadForm (form nobody opens) fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F3 UDeadFormInit (form + init, unopened) fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N1 UDiReg (self-registering DI unit) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N2 UNamedForm (opened by name) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N3 UMain (program code creates the form) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N4 UUsed / UShared silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N5 exactly three findings	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	D1 default run reports UDeadUnit (rule ON by default)	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	P1 positive control: --disable silences F1-F3	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	O1 unit-not-in-dpr reports UShared (outside the root) once	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	P2 positive control: --disable unit-not-in-dpr -> UShared not reported	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_RTTI5	CONTROL the fixture names expectations	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 1 the message names the field and the named-type fix	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 1 a public field and a section-less lead field say public (1.68 G-68)	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 2 no config: the rule ships OFF	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 3 --rule: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 index exits 0	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 lint-all --rule: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 lint-all --enable: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 plain lint-all: OFF	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	TInsp.DisplayFire: NssDistConvert[i] reported	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	ConvFire: NssConv[i] reported	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ConvSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ForSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in AmbigSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ShadowSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ClampSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in WhileHighSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in CorrelatedSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ParallelSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
