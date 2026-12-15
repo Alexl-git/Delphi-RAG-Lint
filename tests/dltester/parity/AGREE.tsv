@@ -160,3 +160,9 @@ autotest__run_lintall_json_stdout_clean	5e81d68c6	PASS	PASS	exe
 autotest__run_lintall_project_rules_honour_exclude_paths	5e81d68c6	PASS	PASS	exe
 autotest__run_lintall_report_in_cwd_guard	5e81d68c6	PASS	PASS	exe
 autotest__run_lintall_unanchored_note	5e81d68c6	PASS	PASS	exe
+autotest__run_marker_unused_shared_closure	5e81d68c6	PASS	PASS	exe
+autotest__run_menu_drift_app	5e81d68c6	PASS	PASS	exe
+autotest__run_menu_tree_dxbar	5e81d68c6	PASS	PASS	exe
+autotest__run_migrate_dbs_keeps_unmodelled_keys	5e81d68c6	PASS	PASS	exe
+autotest__run_ownroots_default_note	5e81d68c6	PASS	PASS	exe
+autotest__run_ownroots_exclude	5e81d68c6	PASS	PASS	exe

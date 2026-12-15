@@ -841,7 +841,6 @@ tests/autotest/run_marker_rules_dir.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_marker_shared_union.ps1	weekly	rule slow: 65.6 s >= 20 s	65.6
 tests/autotest/run_marker_unused_optin_gated_rules.ps1	release	default: fast (9.8 s)	9.8
 tests/autotest/run_marker_unused_project_scope.ps1	release	default: fast (12.6 s)	12.6
-tests/autotest/run_marker_unused_shared_closure.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_marker_unused_unjudgeable_rules.ps1	release	default: fast (14.4 s)	14.4
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_mcp_args_leak.ps1	release	default: fast (16.9 s)	16.9
@@ -855,13 +854,10 @@ tests/autotest/run_mcp_readonly_db_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_mcp_rename_refusals.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_member_access_refs.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1
-tests/autotest/run_menu_drift_app.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_menu_drift_guard.ps1	weekly	rule realdb: needs a real project or library DB	9.6
-tests/autotest/run_menu_tree_dxbar.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_menu_tree_guard.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_menu_tree_tests.ps1	weekly	rule slow: 20.0 s >= 20 s	20.0
 tests/autotest/run_menu_verb_help.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_migrate_dbs_keeps_unmodelled_keys.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_migrate_dbs.ps1	release	default: fast (11.5 s)	11.5
 tests/autotest/run_migrate_ddl_raises.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_migrate_gaps.ps1	release	default: fast (3.0 s)	3.0
@@ -905,8 +901,6 @@ tests/autotest/run_overview.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_overwrite_before_read_interface_release.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_overwrite_before_read_pretry.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_overwrite_before_read_try_handler.ps1	release	default: fast (5.2 s)	5.2
-tests/autotest/run_ownroots_default_note.ps1	release	default: fast (13.9 s)	13.9
-tests/autotest/run_ownroots_exclude.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_pack_release_www_dependency.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_param_prefix_intf_bound.ps1	release	default: fast (6.4 s)	6.4
