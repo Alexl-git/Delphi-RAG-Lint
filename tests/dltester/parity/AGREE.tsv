@@ -475,3 +475,4 @@ autotest__run_formsmap_dfm_nav_facts	a96178dc4	PASS	PASS	exe
 autotest__run_grammar_gaps_jedi	a96178dc4	PASS	PASS	exe
 autotest__run_lint_rule_cache	a96178dc4	PASS	PASS	exe
 autotest__run_index_all_jobs_spawns_workers	a96178dc4	PASS	PASS	exe
+autotest__run_shared_unit_staleness	27939dde7	PASS	PASS	exe

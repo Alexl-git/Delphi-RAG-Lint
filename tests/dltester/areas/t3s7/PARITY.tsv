@@ -1,0 +1,35 @@
+autotest__run_shared_unit_staleness	fixture indexed	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	A wrote a caller list naming its own unit	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	a genuinely new caller is still drift	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the merged block keeps the other project's caller	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the merged block gains this project's caller	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	B sees no drift on the merged block	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	A sees its one-time ADOPTION as drift	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the adoption only TAGS: both callers kept, each under its own project	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	B still sees no drift after A's adoption	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	A sees no drift on the merged block	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	idempotent under A: no second edit	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	idempotent under B: no second edit	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	an UNMARKED shared unit keeps old behaviour	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	a ? entry is still drift	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	an in-closure deletion is still drift	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	intrinsic drift is unaffected	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	a marked unit's inbound list is not truncated	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	all 7 callers are shown, not the cap's 5	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the uncapped block is stable under A	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	no second edit under A on the uncapped block	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the empty-render block is not deleted under B	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	and B reports no drift on it	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	A still sees no drift on the same block	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the Used-in-units fixture clears the cap	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	Used in units: is not truncated on a marked unit	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	a truncated STORED line is still not forgiven	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	no marker text leaked into a fact line	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	exactly one END marker in the block	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	no entry is duplicated in the merged list	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	the --fix path starts from real drift	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	--fix keeps the other project's caller	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	--fix gains this project's caller	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	--fix converges under B	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	--fix converges under A too	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_shared_unit_staleness	--fix: A's adoption does not provoke B	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check

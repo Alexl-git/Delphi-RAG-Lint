@@ -1,0 +1,35 @@
+fixture indexed	static+runtime	1	
+A wrote a caller list naming its own unit	static+runtime	1	
+a genuinely new caller is still drift	static+runtime	1	
+the merged block keeps the other project's caller	static+runtime	1	
+the merged block gains this project's caller	static+runtime	1	
+B sees no drift on the merged block	static+runtime	1	
+A sees its one-time ADOPTION as drift	static+runtime	1	
+the adoption only TAGS: both callers kept, each under its own project	static+runtime	1	
+B still sees no drift after A's adoption	static+runtime	1	
+A sees no drift on the merged block	static+runtime	1	
+idempotent under A: no second edit	static+runtime	1	
+idempotent under B: no second edit	static+runtime	1	
+an UNMARKED shared unit keeps old behaviour	static+runtime	1	
+a ? entry is still drift	static+runtime	1	
+an in-closure deletion is still drift	static+runtime	1	
+intrinsic drift is unaffected	static+runtime	1	
+a marked unit's inbound list is not truncated	static+runtime	1	
+all 7 callers are shown, not the cap's 5	static+runtime	1	
+the uncapped block is stable under A	static+runtime	1	
+no second edit under A on the uncapped block	static+runtime	1	
+the empty-render block is not deleted under B	static+runtime	1	
+and B reports no drift on it	static+runtime	1	
+A still sees no drift on the same block	static+runtime	1	
+the Used-in-units fixture clears the cap	static+runtime	1	
+Used in units: is not truncated on a marked unit	static+runtime	1	
+a truncated STORED line is still not forgiven	static+runtime	1	
+no marker text leaked into a fact line	static+runtime	1	
+exactly one END marker in the block	static+runtime	1	
+no entry is duplicated in the merged list	static+runtime	1	
+the --fix path starts from real drift	static+runtime	1	
+--fix keeps the other project's caller	static+runtime	1	
+--fix gains this project's caller	static+runtime	1	
+--fix converges under B	static+runtime	1	
+--fix converges under A too	static+runtime	1	
+--fix: A's adoption does not provoke B	static+runtime	1	
