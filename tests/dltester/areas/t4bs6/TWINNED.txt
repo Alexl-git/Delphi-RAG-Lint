@@ -1,6 +1,6 @@
 run_v166_ORMN.ps1 -> DLT.T4bs6.Ormn   (9 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 9)
 run_v167_COPYBIND.ps1 -> DLT.T4bs6.Copybind   (29 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 21 of 29)
-run_v167_EXT_PARAMCHAIN.ps1 -> DLT.T4bs6.ExtParamchain   (16 tests, 1:1)
+run_v167_EXT_PARAMCHAIN.ps1 -> DLT.T4bs6.ExtParamchain   (16 tests, 1:1) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 16)
 run_v167_EXTCATCH_TYU1.ps1 -> DLT.T4bs6.ExtcatchTyu1   (14 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 14)
 run_v167_RCG1_rules.ps1 -> DLT.T4bs6.Rcg1Rules   (88 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 30 of 88)
 run_v167_RCG2_rules.ps1 -> DLT.T4bs6.Rcg2Rules   (77 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 24 of 77)
