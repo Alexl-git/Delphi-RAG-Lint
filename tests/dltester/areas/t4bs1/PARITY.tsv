@@ -103,3 +103,42 @@ autotest__run_file_facts_v25_read_compat	<*> S schema reads it and the dropped t
 autotest__run_file_facts_v25_read_compat	<*> F forms-csv falls back to the text, no AV	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
 autotest__run_file_facts_v25_read_compat	<*> L lint-tree reads it, no AV	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
 autotest__run_file_facts_v25_read_compat	W index into the v24 copy: exit 0, both tables created	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	demo indexed	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	plan exit 0	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	c1 stdout has no "(loaded defaults" note	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	c2 stdout ends with plan text, not a note	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	c3 control: the note is on stderr (defaults file written by this runner)	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	b1 edge line names the routine and the interface unit	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	Part A of cycle 1 applied (exit 0)	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	Part A changed the demo sources	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	demo re-indexed	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	a0 Part B item for TDemoSettings found	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_plan_wording	a1 item says "Used by: only the moved var `GDemoSettings`"	TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck	exe	check-for-check
+autotest__run_cyclefix_b3	a0 indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a1 mechanical (plan dump)	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a2 the edge r1form -> r1title is cut by routine-call inversion	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a3 Step 3 creates R1Title.Untangle with both pointer types and both variables	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a4 the line that calls both routines is rewritten once, with both pointers	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a5 R1Title gets ONE initialization section with both assignments	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a6 the follower applies it (exit 0)	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a7 re-indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	a8 no cycle remains	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b0 indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b1 mechanical (plan dump)	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b2 the edge r1form -> r1title is cut by routine-call inversion	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b3 the new leaf holds the const AND the pointer	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b4 R1Title loses the const and assigns the pointer	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b5 the follower applies it (exit 0)	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b6 re-indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	b7 no cycle remains	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	c0 indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	c1 mechanical (plan dump)	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	c2 the leaf declares the enum, then the pointer type that names it	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	c3 the follower applies it (exit 0)	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	c4 re-indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	c5 no cycle remains	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	d0 indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	d1 still refused: signature-in-cycle	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	e0 the declaration was found	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	e1 indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_b3	e2 refused: unsupported-directive naming R1TitleLen	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check

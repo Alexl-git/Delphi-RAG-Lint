@@ -77,3 +77,5 @@ autotest__run_ifelse_walker_audit	0893598cf	PASS	PASS	exe
 autotest__run_flowchecker_profile_breakdown	0893598cf	PASS	PASS	exe
 autotest__run_function_result_noreturn_paths	0893598cf	PASS	PASS	exe
 autotest__run_file_facts_v25_read_compat	0893598cf	PASS	PASS	exe
+autotest__run_cyclefix_plan_wording	1f6c89bdd	PASS	PASS	exe
+autotest__run_cyclefix_b3	1f6c89bdd	PASS	PASS	exe

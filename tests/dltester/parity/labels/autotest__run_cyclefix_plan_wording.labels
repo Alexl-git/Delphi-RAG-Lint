@@ -1,0 +1,11 @@
+demo indexed	static+runtime	1	
+plan exit 0	static+runtime	1	
+c1 stdout has no "(loaded defaults" note	static+runtime	1	
+c2 stdout ends with plan text, not a note	static+runtime	1	
+c3 control: the note is on stderr (defaults file written by this runner)	static+runtime	1	
+b1 edge line names the routine and the interface unit	static+runtime	1	
+Part A of cycle 1 applied (exit 0)	static+runtime	1	
+Part A changed the demo sources	static+runtime	1	
+demo re-indexed	static+runtime	1	
+a0 Part B item for TDemoSettings found	static+runtime	1	
+a1 item says "Used by: only the moved var `GDemoSettings`"	static+runtime	1	
