@@ -11,16 +11,16 @@ run_chain_stepped_no_type_fallback.ps1 -> DLT.CR.ChainSteppedNoTypeFallback DELE
 run_resolve_targets.ps1 -> DLT.CR.ResolveTargets DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
 run_b1_residual_typing.ps1 -> DLT.CR.B1ResidualTyping DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
 run_bind_nearest_wins.ps1 -> DLT.CR.BindNearestWins DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 30)
-run_callgraph.ps1 -> DLT.CR.Callgraph
-run_calls_resolved.ps1 -> DLT.CR.CallsResolved
-run_chained_receiver_bind.ps1 -> DLT.CR.ChainedReceiverBind
-run_deref_call_receiver_bind.ps1 -> DLT.CR.DerefCallReceiverBind
-run_enum_cast_bind.ps1 -> DLT.CR.EnumCastBind
-run_forin_enumerator_refs.ps1 -> DLT.CR.ForinEnumeratorRefs
-run_implements_delegation.ps1 -> DLT.CR.ImplementsDelegation
-run_include_decl_bind.ps1 -> DLT.CR.IncludeDeclBind
-run_interface_dispatch_attribution.ps1 -> DLT.CR.InterfaceDispatchAttribution
-run_interface_dispatch_bind.ps1 -> DLT.CR.InterfaceDispatchBind
+run_callgraph.ps1 -> DLT.CR.Callgraph DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 15)
+run_calls_resolved.ps1 -> DLT.CR.CallsResolved DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 9)
+run_chained_receiver_bind.ps1 -> DLT.CR.ChainedReceiverBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 11)
+run_deref_call_receiver_bind.ps1 -> DLT.CR.DerefCallReceiverBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 6)
+run_enum_cast_bind.ps1 -> DLT.CR.EnumCastBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 21)
+run_forin_enumerator_refs.ps1 -> DLT.CR.ForinEnumeratorRefs DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 19)
+run_implements_delegation.ps1 -> DLT.CR.ImplementsDelegation DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
+run_include_decl_bind.ps1 -> DLT.CR.IncludeDeclBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 24)
+run_interface_dispatch_attribution.ps1 -> DLT.CR.InterfaceDispatchAttribution DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 18)
+run_interface_dispatch_bind.ps1 -> DLT.CR.InterfaceDispatchBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 16)
 run_interface_dispatch_generic.ps1 -> DLT.CR.InterfaceDispatchGeneric
 run_overload_exact_var_type.ps1 -> DLT.CR.OverloadExactVarType
 run_persist_arg_mode.ps1 -> DLT.CR.PersistArgMode

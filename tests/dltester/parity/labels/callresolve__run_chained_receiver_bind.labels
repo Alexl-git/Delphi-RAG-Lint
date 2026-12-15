@@ -1,0 +1,11 @@
+index exits 0	static+runtime	1	
+fixture statements located	static+runtime	1	
+positive control: L.K -> TLeaf.K	static+runtime	1	
+C1 R.Inner.K -> TInner.K	static+runtime	1	
+C2 O.Inner.K (property segment) -> TInner.K	static+runtime	1	
+C3a O.Inner.Leaf -> TInner.Leaf	static+runtime	1	
+C3b O.Inner.Leaf.K -> TLeaf.K	static+runtime	1	
+C4 O.Inner.Ping forms a call edge to TInner.Ping	static+runtime	1	
+NEG1 O.Missing.K stays unbound	static+runtime	1	
+NEG2a XUndeclared.Inner stays unbound	static+runtime	1	
+NEG2b XUndeclared.Inner.K stays unbound	static+runtime	1	

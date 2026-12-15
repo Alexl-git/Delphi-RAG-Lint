@@ -1,0 +1,9 @@
+V index built	static+runtime	1	
+V the seven sites were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+V six interface-shaped sites (<*>)	static+runtime	1	
+A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	static+runtime	6	
+A2 <*> derived dispatch = interface (got '<*>')	static+runtime	6	
+A1 no interface-shaped site has an edge to an implementor	static+runtime	1	
+A3 implementors are a dispatch_edges query: TAlpha + TBeta, implements (got '<*>')	static+runtime	1	
+A4 POSITIVE CONTROL A.TransferFile (A: TAlpha) -> certain uRB5.TAlpha.TransferFile, dispatch class (got '<*> <*> <*>')	static+runtime	1	
+V the seven sites were read (7)	runtime	1	
