@@ -1,0 +1,5 @@
+I1 the stand-in library indexes	runtime	1	
+I2 the project indexes	runtime	1	
+D1 17 TLibList(L) is a fix with the library	runtime	1	
+N1 15/16 TLibList(O) (O: TObject) are no fix	runtime	1	
+L1 control: --library-db none does not fix 17	runtime	1	

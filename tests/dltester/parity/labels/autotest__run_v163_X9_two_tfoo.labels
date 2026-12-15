@@ -1,0 +1,5 @@
+positive control uE9:29 DoOne(B) certain	runtime	1	
+X9 uD9:18 DoIt(uB9.TFoo var) -> uB9 overload	runtime	1	
+X9 uD9:26 DoIt(uA9.TFoo var) -> uA9 overload	runtime	1	
+negative uD9:31 DoIt(nil) stays ambiguous	runtime	1	
+X3-cast uE9:34 DoOne(TBar(P)) -> TBar overload	runtime	1	

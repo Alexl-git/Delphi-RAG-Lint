@@ -1,0 +1,9 @@
+pin 32 with-target is a write ref	runtime	1	
+X6-1 refs.access_mode answers	runtime	1	
+X6-1 library member line 28 = read	runtime	1	
+X6-1 library member line 30 = write	runtime	1	
+X6-1 library member line 33 = readwrite	runtime	1	
+X6-1 library member line 34 = var	runtime	1	
+positive control project member line 35 access_mode = member_accesses.mode	runtime	1	
+positive control project member line 37 access_mode = member_accesses.mode	runtime	1	
+negative: non-member refs carry NULL	runtime	1	

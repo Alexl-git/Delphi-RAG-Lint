@@ -372,3 +372,13 @@ autotest__run_signed_literal_type_guard	371847b8b	PASS	PASS	exe
 autotest__run_v1511_RES_function_result_receiver	61002b77f	PASS	PASS	exe
 autotest__run_v152_frame_guard	6ee0ff192	PASS	PASS	exe
 autotest__run_v1511_RES_library_reads	fdfa8a6ae	PASS	PASS	exe
+autotest__run_v163_X2_include_body	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X3_expr_args	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X4_cast_lib	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X5_element_recv	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X6_t0	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X61_member_mode	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X62_concat	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X63_sql_text	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X67a_connection	2cf31ec77	PASS	PASS	exe
+autotest__run_v163_X9_two_tfoo	2cf31ec77	PASS	PASS	exe

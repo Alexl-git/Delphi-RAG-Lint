@@ -1,0 +1,95 @@
+autotest__run_v163_X2_include_body	positive control: inline hosts parse-errors=0	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X2 uBodyHost.pas no parse error with the include	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X2 uExprHost.pas no parse error with the include	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X2 host symbols equal the inline twin (no loss, no line shift)	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X2 uExprHost.W survives the expression include	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	negative: declaration-position include stays parse-errors=0	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	negative: uDeclHost.AfterDecl stays at line 7	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	B1 uEnumHost.pas: comma-ending include is no parse error	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	B1 uArgHost.pas: comma-ending include is no parse error	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	B1 uArrHost.pas: comma-ending include is no parse error	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	B1 symbols after the comma includes survive	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X8/X9 uMultiHost.pas: no parse error	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X8/X9 uListHost.pas: no parse error	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X8 Foo({$I two.inc}) arg_count is 2	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X9 no DLINC placeholder symbol	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X2_include_body	X9 enum members are exactly clA,clBlue,clRed	TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck	exe	check-for-check
+autotest__run_v163_X3_expr_args	positive control 58 WriteB(GetB) -> Byte certain	TDLT3s3X3ExprArgsTest.T1X3ExprArgsCheck	exe	check-for-check
+autotest__run_v163_X3_expr_args	positive control 61 WriteB(bVar) -> Byte certain	TDLT3s3X3ExprArgsTest.T1X3ExprArgsCheck	exe	check-for-check
+autotest__run_v163_X3_expr_args	X3 57 WriteB(fX.ToByte) -> Byte certain	TDLT3s3X3ExprArgsTest.T1X3ExprArgsCheck	exe	check-for-check
+autotest__run_v163_X3_expr_args	X3 59 WriteB(S.Trim) -> string certain	TDLT3s3X3ExprArgsTest.T1X3ExprArgsCheck	exe	check-for-check
+autotest__run_v163_X3_expr_args	negative 60 WriteB(a + b) stays ambiguous	TDLT3s3X3ExprArgsTest.T1X3ExprArgsCheck	exe	check-for-check
+autotest__run_v163_X4_cast_lib	I1 the stand-in library indexes	TDLT3s3X4CastLibTest.T1X4CastLibCheck	exe	check-for-check
+autotest__run_v163_X4_cast_lib	I2 the project indexes	TDLT3s3X4CastLibTest.T1X4CastLibCheck	exe	check-for-check
+autotest__run_v163_X4_cast_lib	D1 17 TLibList(L) is a fix with the library	TDLT3s3X4CastLibTest.T1X4CastLibCheck	exe	check-for-check
+autotest__run_v163_X4_cast_lib	N1 15/16 TLibList(O) (O: TObject) are no fix	TDLT3s3X4CastLibTest.T1X4CastLibCheck	exe	check-for-check
+autotest__run_v163_X4_cast_lib	L1 control: --library-db none does not fix 17	TDLT3s3X4CastLibTest.T1X4CastLibCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	positive control 53 F.X	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	pin 46 element receiver binds	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	pin 47 element receiver binds	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	pin 49 element receiver binds	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	pin 50 element receiver binds	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	X5 48 L[i].X (TGList<TFoo> default property) binds	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X5_element_recv	negative 51 V[i].X (Variant) stays unbound	TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck	exe	check-for-check
+autotest__run_v163_X6_t0	X6-4 index exit 0	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-4 three CreateForm calls, class + variable, in .dpr order	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-6 Locate('') + Open('') + Open('nonempty')	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-5 call_arg_counts table answers	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-5 counts per call	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-5 negative: every row joins a call ref	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-5 positive control: agrees with call_literal_args.arg_count	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X6_t0	X6-5 every call ref has its call_arg_counts row (call ref emitted last)	TDLT3s3X6T0Test.T1X6T0Check	exe	check-for-check
+autotest__run_v163_X61_member_mode	pin 32 with-target is a write ref	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	X6-1 refs.access_mode answers	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	X6-1 library member line 28 = read	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	X6-1 library member line 30 = write	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	X6-1 library member line 33 = readwrite	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	X6-1 library member line 34 = var	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	positive control project member line 35 access_mode = member_accesses.mode	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	positive control project member line 37 access_mode = member_accesses.mode	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X61_member_mode	negative: non-member refs carry NULL	TDLT3s3X61MemberModeTest.T1X61MemberModeCheck	exe	check-for-check
+autotest__run_v163_X62_concat	X6-2 string_exprs answers	TDLT3s3X62ConcatTest.T1X62ConcatCheck	exe	check-for-check
+autotest__run_v163_X62_concat	X6-2 line 18 concat parts in order	TDLT3s3X62ConcatTest.T1X62ConcatCheck	exe	check-for-check
+autotest__run_v163_X62_concat	X6-2 line 23 Format parts	TDLT3s3X62ConcatTest.T1X62ConcatCheck	exe	check-for-check
+autotest__run_v163_X62_concat	negative: line 28 A + B has no row	TDLT3s3X62ConcatTest.T1X62ConcatCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 member_string_writes answers	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 line 22	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 line 23	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 line 24	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 line 25	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 line 26	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6-3 line 27	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 scoped const line 26	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 scoped const line 33	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 scoped const line 41	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 scoped const line 46	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 order: a non-foldable FIRST declaration still blocks a later fold (line 74)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 fmt: the unit-level Format constant emits string_exprs (positive control, line 88)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 fmt: a routine-local Format constant emits the same string_exprs parts (line 83)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	x65 fixture parses clean	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6 outer const not overwritten by the lambda const (line 44)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6 lambda folds its own const (control) (line 49)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6 lambda var does not hide the unit const outside it (line 57)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6 lambda var hides the unit const inside it (line 63)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6 lambda parameter hides the unit const (line 73)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X6 unit const outside the lambda (control) (line 75)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X7 class field hides the unit const (line 86)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X7 class method hides the unit const (line 91)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X7 class property hides the unit const (line 96)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X7 same-file ancestor field hides the unit const (line 101)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	X7 free routine folds the unit const (control) (line 106)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 nested routine folds its own const (line 118)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 nested routine sees the outer routine const (line 123)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 outer routine not overwritten by the nested const (line 127)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 typed const folds (line 134)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 forward-declared routine folds its own const (line 148)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X63_sql_text	B2 parameter hides the unit const (line 153)	TDLT3s3X63SqlTextTest.T1X63SqlTextCheck	exe	check-for-check
+autotest__run_v163_X67a_connection	X6-7a refs.access_mode answers	TDLT3s3X67aConnectionTest.T1X67aConnectionCheck	exe	check-for-check
+autotest__run_v163_X67a_connection	X6-7a Connection: 19 write, 20 write, 21 read	TDLT3s3X67aConnectionTest.T1X67aConnectionCheck	exe	check-for-check
+autotest__run_v163_X67a_connection	X6-7a line 19 value = dmMain.FDConn (refs right of the write)	TDLT3s3X67aConnectionTest.T1X67aConnectionCheck	exe	check-for-check
+autotest__run_v163_X67a_connection	X6-7a line 20 value is the ref GetConn (a parenless call or a variable: the reader resolves it)	TDLT3s3X67aConnectionTest.T1X67aConnectionCheck	exe	check-for-check
+autotest__run_v163_X9_two_tfoo	positive control uE9:29 DoOne(B) certain	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
+autotest__run_v163_X9_two_tfoo	X9 uD9:18 DoIt(uB9.TFoo var) -> uB9 overload	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
+autotest__run_v163_X9_two_tfoo	X9 uD9:26 DoIt(uA9.TFoo var) -> uA9 overload	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
+autotest__run_v163_X9_two_tfoo	negative uD9:31 DoIt(nil) stays ambiguous	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
+autotest__run_v163_X9_two_tfoo	X3-cast uE9:34 DoOne(TBar(P)) -> TBar overload	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check

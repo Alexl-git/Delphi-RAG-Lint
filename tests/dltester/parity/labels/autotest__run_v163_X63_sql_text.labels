@@ -1,0 +1,32 @@
+X6-3 member_string_writes answers	runtime	1	
+X6-3 line 22	runtime	1	
+X6-3 line 23	runtime	1	
+X6-3 line 24	runtime	1	
+X6-3 line 25	runtime	1	
+X6-3 line 26	runtime	1	
+X6-3 line 27	runtime	1	
+B2 scoped const line 26	runtime	1	
+B2 scoped const line 33	runtime	1	
+B2 scoped const line 41	runtime	1	
+B2 scoped const line 46	runtime	1	
+B2 order: a non-foldable FIRST declaration still blocks a later fold (line 74)	runtime	1	
+B2 fmt: the unit-level Format constant emits string_exprs (positive control, line 88)	runtime	1	
+B2 fmt: a routine-local Format constant emits the same string_exprs parts (line 83)	runtime	1	
+x65 fixture parses clean	runtime	1	
+X6 outer const not overwritten by the lambda const (line 44)	runtime	1	
+X6 lambda folds its own const (control) (line 49)	runtime	1	
+X6 lambda var does not hide the unit const outside it (line 57)	runtime	1	
+X6 lambda var hides the unit const inside it (line 63)	runtime	1	
+X6 lambda parameter hides the unit const (line 73)	runtime	1	
+X6 unit const outside the lambda (control) (line 75)	runtime	1	
+X7 class field hides the unit const (line 86)	runtime	1	
+X7 class method hides the unit const (line 91)	runtime	1	
+X7 class property hides the unit const (line 96)	runtime	1	
+X7 same-file ancestor field hides the unit const (line 101)	runtime	1	
+X7 free routine folds the unit const (control) (line 106)	runtime	1	
+B2 nested routine folds its own const (line 118)	runtime	1	
+B2 nested routine sees the outer routine const (line 123)	runtime	1	
+B2 outer routine not overwritten by the nested const (line 127)	runtime	1	
+B2 typed const folds (line 134)	runtime	1	
+B2 forward-declared routine folds its own const (line 148)	runtime	1	
+B2 parameter hides the unit const (line 153)	runtime	1	
