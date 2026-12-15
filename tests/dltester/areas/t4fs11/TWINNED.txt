@@ -7,7 +7,7 @@ run_v1511_DOCAPPLY_y10_shared_converge.ps1	TWINNED	DLT.T4fs11.DocapplyY10SharedC
 run_v1511_DOCAPPLY_y9_excluderoots.ps1	TWINNED	DLT.T4fs11.DocapplyY9Excluderoots
 run_cli_followups_guard.ps1	TWINNED	DLT.T4fs11.CliFollowupsGuard DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_cond_libver.ps1	TWINNED	DLT.T4fs11.CondLibver
-run_convert_book_split.ps1	TWINNED	DLT.T4fs11.ConvertBookSplit
+run_convert_book_split.ps1	TWINNED	DLT.T4fs11.ConvertBookSplit DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_convert_lazy_paths.ps1	TWINNED	DLT.T4fs11.ConvertLazyPaths
 run_convert_link_cast.ps1	TWINNED	DLT.T4fs11.ConvertLinkCast
 run_cq_library_defaults.ps1	TWINNED	DLT.T4fs11.CqLibraryDefaults

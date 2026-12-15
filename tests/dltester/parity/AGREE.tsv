@@ -31,3 +31,4 @@ autotest__run_cli_followups_guard	5e81d68c6	PASS	PASS	exe
 autotest__run_cli141_followups	5e81d68c6	PASS	PASS	exe
 autotest__run_control_channel_guard	5e81d68c6	PASS	PASS	exe
 autotest__run_cyclefix_metaclass_initorder	5e81d68c6	PASS	PASS	exe
+autotest__run_convert_book_split	5e81d68c6	PASS	PASS	exe
