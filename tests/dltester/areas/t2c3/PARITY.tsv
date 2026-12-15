@@ -1,0 +1,171 @@
+autotest__run_convert_apply_ancestor_order	report.dry.json	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	report.units.in.cmd.order	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	apply.json	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	report.apply.units.in.cmd.order	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	order.child.inherited.retyped	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	order.inline.frame.child.retyped	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	order.child.dfm.Q	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	order.child.dfm.F.keeps.index	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	order.form.dfm.inline.Q	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	order.ancestors.converted	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	text.ordered.list.no.note	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_ancestor_order	text.reordered.note	TDLT2c3AncestorOrderTest.ReportDryJson	exe	check-for-check
+autotest__run_convert_apply_atomic	V the fixture index was built	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A1 NestDM dry run: exit 0, ok, all five instances converted	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A2 --apply: exit 0 and no refused edit set	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A3 the .dfm holds each block once, each with its To type	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A4 the children stay nested in their parents, each written by its OWN re-emit (Flag2 = True resolved from TSrcField.Flag's default -- the parent's copy cannot resolve it)	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A5 the .pas: every field retyped, LibB added ONCE, each access site rewritten ONCE (two blocks share #link Title <- Caption)	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A6 three levels: tbl > fld > sub each converted once, the grandchild still inside the child, written by its own re-emit	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A7 the mixed parent keeps its plain child verbatim beside the converted one; the .pas agrees	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	A8 twelve ADJACENT converted blocks: each lands in its own place, intact, in order (insert-after-L before delete-ending-at-L)	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	E1 a write failing after the first file: exit 2, "rolled back, unit not changed"	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	E2 ... both files byte-identical to the originals (restored from the .BCK backups)	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	E3 ... the .BCK backups exist and equal the originals	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	E4 --no-backup: rolled back from the bytes read before the write, both files byte-identical, exit 2	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	E5 a rollback that itself fails: exit 2, "rollback FAILED for <the written file>", "PARTLY converted", the .BCK pointer	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	D1 --only tbl: only_matched [tbl], only_included [{tblID,tbl},{tblName,tbl}], 3 instances converted	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	D2 text mode names each included child	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	D3 --apply --only tbl: .dfm AND .pas agree -- tbl, tblID, tblName converted; tbl2, tbl2ID untouched	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	B1 dry run of a refused edit set: exit 1, ok=false, error names the refusal	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	B2 --apply: exit 1, an ERROR line naming the refusal	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	B3 --apply wrote NOTHING: .pas and .dfm byte-identical	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	B4 --apply with backups: still nothing written, no .BCK, no recovery record added	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	B5 batch: only DupForm fails (exit 1), PlainDM is converted	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	C1 the converted NestDM and Nest3DM compile with dcc64	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_atomic	LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	TDLT2c3AtomicTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	V the fixture index was built	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	C1 info --json: capabilities.batch_units is JSON true	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	S1 single --unit still emits a bare apply/1 (exit 0)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	S2 single control for the second unit (exit 0, apply/1)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	B1 batch json: exit 0, ONE document, schema apply-batch/1	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	B2 wrapper keys: mode dry-run, units_count 2, ok true, exit_code 0, ok/refused/failed 2/0/0	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	B3 units[] are apply/1 objects in --unit order	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	B4 units[0] equals the single run of MixForm.pas (classes_built included)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	B5 units[1] equals the single run of R26Form.pas (classes_built included)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	B6 the book's classes are resolved ONCE: batch classes_built = one unit's, not the sum	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	R1 mixed batch --apply: exit 2 (the missing unit is the worst), ok=false	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	R2 counts: ok 1, refused 1, failed 1	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	R3 units[1] is the Ifdef refusal (refused=true, reason names the conditional region)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	R4 units[2] is the missing unit (ok=false, refused=false, error names it)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	R5 SwapIntf.pas WAS converted (the refusal after it did not undo or block it)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	R6 Ifdef.pas is byte-identical	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	T1 text batch: exit 1 (worst = the refusal)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	T2 one section header per unit, in order	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	T3 the refusal sits in unit 2's section as its REFUSED line	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	T4 summary line: 2 unit(s) -- 1 ok, 1 refused, 0 failed; exit 1	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	W1 read-only unit 2: exit 2 (worst), ONE apply-batch/1 with 3 units: ok 2, refused 0, failed 1	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	W2 units[1]: ok=false, refused=false, error names the file and read-only	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	W3 R26Form.pas and .dfm byte-identical, no R26Form backup written	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_batch	W4 units 1 and 3 converted and written (MixForm, R26Other retyped)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	V the fixture index was built	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	E <*> / <*> : exit 1, says the file holds no rules, not the #convert sentence	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	P <*> / no .dfm : exit 1, the parse error is named, not the .dfm	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	S #migrate T -> T, no site, no .dfm : exit 1, "no #migrate line", the unit named	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	S #migrate T -> T, no site, .dfm : exit 1, "no #migrate line"	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	S identity #migrate T -> T, no .dfm : exit 1, "no #migrate line"	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	N only #note and raw lines : exit 1, "no #convert block"	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	J JSON, no .dfm, single unit: a document, ok false, refused false, the sentence in error	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	J batch: both units carry the sentence	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	C1 CONTROL #convert book, no .dfm : the old refusal, exit 1	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	C2 CONTROL #convert book, .dfm, no match : the old refusal, exit 1	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_nothing_to_do	C3 CONTROL #migrate T -> T with a site: exit 0, the bytes changed	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	V the fixture index was built	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	V the load checker is available (lib\DfmLoadCheck.ps1)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P1 --print-parsed shows the two new directives	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P2 the book validates against TSrcTable -> TDstTable	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P3 exit 1 on a bad book	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P4 a #warn path naming no member is a line error	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P5 a {Prop} naming no member is a line error	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P6 a malformed #warn is a line error (no quotes; no text)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P7 a #check-ref ToPath naming no member is a line error	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	P8 a malformed #check-ref is a line error	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	A0 dry run: apply/1 JSON, ok	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	W1 #warn with the property PRESENT fires, placeholders expanded: <value>, {TableName}, <name>	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	W2 #warn with the property ABSENT does not fire (tPath, tDang, tOther have no IndexName)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	W3 an absent {Prop} expands to empty: tPath "table T2 idx []"	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	W4 a FILE-SCOPE #warn applies in every block whose instance streams it (tGood Note), once; ONE-PASS expansion: a value holding <name> / {TableName} is not re-expanded	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	W5 items[] book-warning carries instance, path, value, text, rule_line	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	R1 a path-like value warns: tPath ConnectionName c:\micrnite\system	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	R2 a dangling name warns: tDang Nowhere (and tPath, whose path names no database either)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	R3 positive control: a matching name in the SAME unit does not warn (tGood MainDB)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	R4 a matching name in ANOTHER unit does not warn, case-insensitively (tOther otherdb ~ OtherDM OtherDB)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	R5 no ref-not-checked when the index has .dfm facts	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	A1 --apply exits 0	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	A2 #warn carries nothing: no Note written, IndexName carried by its #link	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	L the converted .dfm LOADS	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	N0 the no-facts index was built	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	N1 ONE ref-not-checked for a 2-unit, 4-instance run	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	N2 ... and no ref-dangling guessed instead	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_book_warn	I info --json: capabilities.book_warn and check_ref are JSON true	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	V the fixture index was built	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	V the chain loader is available (lib\DfmChainLoad.ps1)	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	A1 CPBase (ancestor) converted: exit 0, object tbl: TFDTable	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	A2 CPChild --apply: exit 0, tbl retyped (inherited tbl: TFDTable)	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	P1 the retyped table keeps its nested markers: object tblN ... [0], inherited tblB ... [1]	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	P2 an own instance re-emitted in the descendant keeps its marker: object own2: TFDTable [0]	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	P3 inline frame: its retyped child keeps [0], the frame header line is untouched	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	P4 real VCL load: the converted chain's tbl.Fields come up in the ORIGINAL order	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	P5 positive control: the same .dfm with its markers stripped loads in a DIFFERENT order	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_child_pos	LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	TDLT2c3ChildPosTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	V the fixture index was built	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	A1 dry run: exit 0, a reemit note says Defs is carried with its items	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	A2 no dropped / unlinked report for Defs	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	A3 --apply: the TDstSet block carries Defs with all 3 items, values intact	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	A4 the real book's shape (item links AND #ignore Defs): the item links win -- carried, 3 items	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	B1 dropped Defs is a reemit note, a warning with the N of M count, and unlinked[]	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	C1 Idx (TMyDefs -> TOtherDefs): not carried, and a reemit note names Idx, the two types and the item count	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	C2 ... and COUNTED although the block says #ignore Idx: dropped note, N of M warning, unlinked[]	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_collections	LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	TDLT2c3CollectionsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	V the fixture index was built	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	V the load checker is available (lib\DfmLoadCheck.ps1)	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	G1 positive control: the 1.25.1 value shape 'CachedUpdates = (False)]' FAILS the load guard	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	G2 positive control: a property AFTER a nested object FAILS the load guard	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	G3 limit, pinned: 'FieldDefs.Items.Attributes = []' PARSES (caught by D2, not by the load guard)	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	D2b a default NOT written for a non-published path is REPORTED: one reemit note, count and paths	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	A0 --apply exits 0	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	D1 the attribute [Default(False)] does not supply the default: Flag = False	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	D1b enum, set and negative Integer defaults written as declared	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	D2 nothing written through a non-published hop: no Defs.Items.* line, no Sub.Level line	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	D3a the resolved-default .dfm LOADS (text -> binary -> text -> binary)	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	S0 --apply exits 0, object v: TDstVal	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	S1 every value kind carried verbatim: float, quoted string, multi-line string, #39, binary, collection	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_default_values	D3b the streamed-values .dfm LOADS	TDLT2c3DefaultValuesTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	V the fixture index was built	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	V2 CodeOnly's btnX ref is BOUND by the resolver to the ANCESTOR field (symbol_id non-null)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	V3 Shadow's btnX ref is BOUND to its OWN field, not the ancestor's	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A1 AncForm dry run: exit 0, ok, not refused, btnX and btnY converted	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A2 descendants[] holds exactly Desc1/btnX, Grand/btnX, CodeOnly/btnX, YForm/btnY	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A3 each descendants[] object has exactly the keys unit,name,type,line,reason	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A4 (1) Desc1 re-opens btnX in its .dfm: type TSrcA, line = its inherited block, reason dfm	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A5 (2) grandchild Grand (two levels): .dfm line, reason both (it also uses btnX in code)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A6 (3) CodeOnly uses btnX in code only: line = first code reference, reason code	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A7 (5) Other re-opens a DIFFERENT component (pnl): not reported	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A7b (8) Shadow declares its OWN btnX and uses it: not reported	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A7c (9) unrelated forms -- Stranger (own object btnX) and ZHost (inline TZFrame re-opening btnX) -- not reported	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A7d (10) LocalUse reads and writes a LOCAL btnX: not reported	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A7e (11) TwinHost hosts an UNRELATED class named TDesc1 inline and re-opens btnX: not reported (owner matched by symbol)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A8 warnings[] has the agreed text, N = the ANCESTOR .dfm line of the object block	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A9 items[] mirrors them as kind descendant-not-converted (field warnings, instance named)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	A10 invariant: items.length = sum of the six arrays	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	B1 text mode: exit 0, the Desc1 warning line printed	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	C1 --only btnX: exit 0, YForm/btnY EXCLUDED, the three btnX descendants kept	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	C2 --only btnY: only YForm/btnY, at its .dfm line	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	D1 FrameA: HostForm hosts it inline and re-opens fx -- reported, its .dfm line, reason dfm	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	D2 its warning line names the frame .dfm line	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	E1 Lonely: exit 0, btnL converted, descendants[] PRESENT and empty, no descendant warning/item	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	E2 Lonely text mode: no descendant line	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	F1 batch: apply-batch/1, three units, descendants[] per unit = 4 / 1 / 0	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	G1 --apply: exit 0, ok, AncForm.dfm converted, descendants[] still 4	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	G2 descendants are NOT edited (Desc1.dfm still streams btnX as TSrcA)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	H1 info --json: capabilities.descendant_warnings is the JSON literal true	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_descendants	LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	V the fixture index was built	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	<*> the run produced a plan (non-empty stdout, exit 0)	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	<*> the plan names inherited instances (the walk ran)	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	<*> ID1 stdout byte-identical, table path vs text path	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	<*> ON1 default run answered from dfm_objects	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	<*> OFF1 DRAGLINT_NO_FILE_FACTS=1 answered by the scan	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	<*> the declaring ancestor was found	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	STALE1 an ancestor edited after the index falls back to the scan	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_dfm_facts	STALE1 the plan reports the EDITED class, not the indexed one	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check

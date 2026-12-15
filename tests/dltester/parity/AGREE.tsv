@@ -741,3 +741,13 @@ autodoc__run_doc_no_fabricated_callers	cfd8987f9	PASS	PASS	exe
 autodoc__run_doc_p2_dfm	cfd8987f9	PASS	PASS	exe
 autotest__run_v165_X16_comment_edit_guard	0939a4fd8	PASS	PASS	exe
 autotest__run_fieldrepo_lookup_filtered_rule	ddace8700	PASS	PASS	exe
+autotest__run_convert_apply_ancestor_order	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_atomic	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_batch	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_book_nothing_to_do	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_book_warn	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_child_pos	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_collections	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_default_values	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_descendants	4f2f71c54	PASS	PASS	exe
+autotest__run_convert_apply_dfm_facts	4f2f71c54	PASS	PASS	exe

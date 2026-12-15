@@ -1,14 +1,14 @@
-run_convert_apply_ancestor_order.ps1 -> DLT.T2c3.AncestorOrder
-run_convert_apply_atomic.ps1 -> DLT.T2c3.Atomic
+run_convert_apply_ancestor_order.ps1 -> DLT.T2c3.AncestorOrder DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 12)
+run_convert_apply_atomic.ps1 -> DLT.T2c3.Atomic DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 22)
 run_convert_apply_backup_set.ps1 -> DLT.T2c3.BackupSet
-run_convert_apply_batch.ps1 -> DLT.T2c3.Batch
-run_convert_apply_book_nothing_to_do.ps1 -> DLT.T2c3.BookNothingToDo
-run_convert_apply_book_warn.ps1 -> DLT.T2c3.BookWarn
-run_convert_apply_child_pos.ps1 -> DLT.T2c3.ChildPos
-run_convert_apply_collections.ps1 -> DLT.T2c3.Collections
-run_convert_apply_default_values.ps1 -> DLT.T2c3.DefaultValues
-run_convert_apply_descendants.ps1 -> DLT.T2c3.Descendants
-run_convert_apply_dfm_facts.ps1 -> DLT.T2c3.DfmFacts
+run_convert_apply_batch.ps1 -> DLT.T2c3.Batch DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 24)
+run_convert_apply_book_nothing_to_do.ps1 -> DLT.T2c3.BookNothingToDo DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 17)
+run_convert_apply_book_warn.ps1 -> DLT.T2c3.BookWarn DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 26)
+run_convert_apply_child_pos.ps1 -> DLT.T2c3.ChildPos DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 6)
+run_convert_apply_collections.ps1 -> DLT.T2c3.Collections DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 8)
+run_convert_apply_default_values.ps1 -> DLT.T2c3.DefaultValues DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 8)
+run_convert_apply_descendants.ps1 -> DLT.T2c3.Descendants DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 28)
+run_convert_apply_dfm_facts.ps1 -> DLT.T2c3.DfmFacts DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 21)
 run_convert_apply_encoding.ps1 -> DLT.T2c3.Encoding
 
 run_convert_apply_glyph_framing.ps1 -> DLT.T2c3.GlyphFraming

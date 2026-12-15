@@ -1,0 +1,14 @@
+V the fixture index was built	static+runtime	1	
+V the load checker is available (lib\DfmLoadCheck.ps1)	static+runtime	1	
+G1 positive control: the 1.25.1 value shape 'CachedUpdates = (False)]' FAILS the load guard	static+runtime	1	
+G2 positive control: a property AFTER a nested object FAILS the load guard	static+runtime	1	
+G3 limit, pinned: 'FieldDefs.Items.Attributes = []' PARSES (caught by D2, not by the load guard)	static+runtime	1	
+D2b a default NOT written for a non-published path is REPORTED: one reemit note, count and paths	static+runtime	1	
+A0 --apply exits 0	static+runtime	1	
+D1 the attribute [Default(False)] does not supply the default: Flag = False	static+runtime	1	
+D1b enum, set and negative Integer defaults written as declared	static+runtime	1	
+D2 nothing written through a non-published hop: no Defs.Items.* line, no Sub.Level line	static+runtime	1	
+D3a the resolved-default .dfm LOADS (text -> binary -> text -> binary)	static+runtime	1	
+S0 --apply exits 0, object v: TDstVal	static+runtime	1	
+S1 every value kind carried verbatim: float, quoted string, multi-line string, #39, binary, collection	static+runtime	1	
+D3b the streamed-values .dfm LOADS	static+runtime	1	

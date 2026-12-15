@@ -1,0 +1,28 @@
+V the fixture index was built	static+runtime	1	
+V the load checker is available (lib\DfmLoadCheck.ps1)	static+runtime	1	
+P1 --print-parsed shows the two new directives	static+runtime	1	
+P2 the book validates against TSrcTable -> TDstTable	static+runtime	1	
+P3 exit 1 on a bad book	static+runtime	1	
+P4 a #warn path naming no member is a line error	static+runtime	1	
+P5 a {Prop} naming no member is a line error	static+runtime	1	
+P6 a malformed #warn is a line error (no quotes; no text)	static+runtime	1	
+P7 a #check-ref ToPath naming no member is a line error	static+runtime	1	
+P8 a malformed #check-ref is a line error	static+runtime	1	
+A0 dry run: apply/1 JSON, ok	static+runtime	1	
+W1 #warn with the property PRESENT fires, placeholders expanded: <value>, {TableName}, <name>	static+runtime	1	
+W2 #warn with the property ABSENT does not fire (tPath, tDang, tOther have no IndexName)	static+runtime	1	
+W3 an absent {Prop} expands to empty: tPath "table T2 idx []"	static+runtime	1	
+W4 a FILE-SCOPE #warn applies in every block whose instance streams it (tGood Note), once; ONE-PASS expansion: a value holding <name> / {TableName} is not re-expanded	static+runtime	1	
+W5 items[] book-warning carries instance, path, value, text, rule_line	static+runtime	1	
+R1 a path-like value warns: tPath ConnectionName c:\micrnite\system	static+runtime	1	
+R2 a dangling name warns: tDang Nowhere (and tPath, whose path names no database either)	static+runtime	1	
+R3 positive control: a matching name in the SAME unit does not warn (tGood MainDB)	static+runtime	1	
+R4 a matching name in ANOTHER unit does not warn, case-insensitively (tOther otherdb ~ OtherDM OtherDB)	static+runtime	1	
+R5 no ref-not-checked when the index has .dfm facts	static+runtime	1	
+A1 --apply exits 0	static+runtime	1	
+A2 #warn carries nothing: no Note written, IndexName carried by its #link	static+runtime	1	
+L the converted .dfm LOADS	static+runtime	1	
+N0 the no-facts index was built	static+runtime	1	
+N1 ONE ref-not-checked for a 2-unit, 4-instance run	static+runtime	1	
+N2 ... and no ref-dangling guessed instead	static+runtime	1	
+I info --json: capabilities.book_warn and check_ref are JSON true	static+runtime	1	

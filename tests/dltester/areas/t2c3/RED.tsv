@@ -1,0 +1,10 @@
+TDLT2c3AncestorOrderTest.ReportDryJson	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 12 cases failed; first: 
+TDLT2c3AtomicTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 22 cases failed; first: 
+TDLT2c3BatchTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 24 cases failed; first: 
+TDLT2c3BookNothingToDoTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 17 cases failed; first: 
+TDLT2c3BookWarnTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 26 cases failed; first: 
+TDLT2c3ChildPosTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 6 cases failed; first: 
+TDLT2c3CollectionsTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 8 cases failed; first: 
+TDLT2c3DefaultValuesTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 8 cases failed; first: 
+TDLT2c3DescendantsTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 28 cases failed; first: 
+TDLT2c3DfmFactsTest.V_IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 21 cases failed; first: 
