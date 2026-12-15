@@ -1,0 +1,21 @@
+SANITY: library fixture indexed	static+runtime	1	
+SANITY: project fixture indexed	static+runtime	1	
+B0 default: warmed in the run, nothing in the background	static+runtime	1	
+B1 --rule-cache-warm background: says it is warming in the background, with a pid	static+runtime	1	
+B2 the background warm wrote the cache entry and exited	static+runtime	1	
+B3 the next lint is a HIT	static+runtime	1	
+B4 --rule-cache-warm off: says it did not warm, starts nothing	static+runtime	1	
+B4 ... and no cache entry appears	static+runtime	1	
+B5 --rule-cache-warm wait: warmed in the run	static+runtime	1	
+B6 --rule-cache-warm later: exit 2, naming the modes	static+runtime	1	
+B7 warm-rule-cache --db: exit 0, warmed	static+runtime	1	
+B8 warm-rule-cache without --db: exit 2	static+runtime	1	
+B9 the previous warm of the same database (same engine image) is stopped	static+runtime	1	
+B9 ... and the marker is gone once the warm finished	static+runtime	1	
+B10 a process of another program under the recorded pid is left running	static+runtime	1	
+B11 DRAGLINT_RULE_CACHE_WARM=Background: the run warms in the background	static+runtime	1	
+B11 ... and --rule-cache-warm off still wins over it	static+runtime	1	
+B12 DRAGLINT_RULE_CACHE_WARM=later: exit 2, naming the variable	static+runtime	1	
+B13 control: index --all --jobs 1 --rule-cache-warm background warms in the background	static+runtime	1	
+B13 index --all --jobs 2 --rule-cache-warm background: the section child warms in the background too	static+runtime	1	
+B14 a warm started by the 8.3 short path stops the previous warm (long-path image)	static+runtime	1	

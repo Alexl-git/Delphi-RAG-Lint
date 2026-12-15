@@ -1,0 +1,5 @@
+no rule file carries a non-ASCII character	static+runtime	1	
+lint-all wrote the report	static+runtime	1	
+the report has no BOM	static+runtime	1	
+the report is 7-bit ASCII	static+runtime	1	
+the fixture really did fire writeln-in-source	static+runtime	1	

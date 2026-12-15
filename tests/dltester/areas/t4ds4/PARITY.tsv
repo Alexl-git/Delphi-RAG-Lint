@@ -1,0 +1,150 @@
+autotest__run_lint_tree	engine present	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	fixture indexed	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	PREMISE: lint-all reports nothing about the broken references	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	baseline written	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	baseline has NO UTF-8 BOM	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	baseline carries both version stamps	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	baseline symbols carry index ids	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	NEG unchanged buffer -> changed=false	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	NEG unchanged buffer -> no findings	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	NEG unchanged buffer -> closure NOT computed	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	NEG implementation-only edit -> changed=false	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	NEG implementation-only edit -> no findings	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	POS removing interface symbols -> changed=true	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	POS a call-kind reference is reported	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	POS a MEMBER-ACCESS reference is reported	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	POS a read-kind (const) reference is reported	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	POS three interface symbols are listed as removed	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	POS the closure names the one dependent	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	the delta arrays do NOT collide with the changed boolean	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	GATE an ambiguous name is suppressed	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	GATE the suppression is COUNTED, not silent	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	GATE the const finding is gone	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	GATE routine findings are UNAFFECTED by a name collision	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	STAMP a foreign baseline is refused	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	STAMP refusing is exit 0, not an error	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	STAMP a refused run reports no findings	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	ARGS a missing --unit exits 2	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_tree	ARGS the message goes to STDERR	TDLT4ds4LintTreeTest.T1TreeCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	POSITIVE: uReaderPos -> uProvider is reported once	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and it counts 2 variables and 1 const	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and it names all three drawn symbols	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and it is anchored at the uses line, not line 1	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	the message states what the used unit DECLARES	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	FORM provider -> SILENT	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	DATAMODULE provider -> still reported	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and the datamodule edge names its DFM object count	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and it shows the ratio -- 1 var drawn of the 2 declared	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	// dl:unit <unit> accepted -> suppressed	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	POSITIVE CONTROL: the old dl:census-ok spelling still suppresses	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	ZERO CENSUS: a reader that draws only a TYPE is silent	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	TRAILING on the uses entry -> suppressed	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	ON THE LINE ABOVE the entry -> suppressed	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	CASE-INSENSITIVE unit match -> suppressed	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	POSITIVE CONTROL: the unacknowledged reader still reports in the same run	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	the acknowledged unit uP1 is suppressed	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and uP2 on the SAME line is still reported	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	NOT IN USES: reported at the comment line	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and it says the unit is not in the uses clause	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and the real census finding still fires for that reader	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	ZERO CENSUS: an ack on a unit nothing is drawn from is reported	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and it says nothing is drawn from it	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	and that reader still reports its real uProvider census	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	a name declared in two units is attributed to neither -> SILENT	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	an explicit "disabled" entry reports nothing	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	ON BY DEFAULT: an EMPTY config still reports the rule	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	POSITIVE CONTROL: the off run still produced other findings	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	fixture yields 3 must-fire and 4 must-not-fire comments	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line {0} fires -- {1}	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line {0} silent -- {1}	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 5 fires -- TODO: a genuine marker	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 7 fires -- FIXME: still broken	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 9 fires -- BUG: this one is a real marker word	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 11 silent -- DEBUG_MODE is a compile-time flag	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 13 silent -- BUG_DROPPED_INCLUDE_DIRECTIVE is a test case name	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 15 silent -- built with DEBUG symbols	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_magic_comment_boundaries	line 17 silent -- nothing of interest on this line	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	builder script present	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	wiki directory present	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	wiki pages located	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	<*> exists	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	<*> is not older than the wiki	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	positive control: a page newer than the manual is detected as stale	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	drag-lint-manual.docx not built -- generate with: pwsh -File tools\build-manual.ps1	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_freshness_guard	drag-lint-manual.pdf not built -- generate with: pwsh -File tools\build-manual.ps1	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
+autotest__run_manual_inrange_char	all routine headers located	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	P1 Integer range -> fires	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	P2 Byte range -> fires	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	P3 Double range -> fires	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	G1 Char var, literal bounds	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	G2 indexed string char	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	G3 two Char ranges or-ed	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_manual_inrange_char	G4 #nn char literals	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	fixture seeded: rules present	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	fixture seeded: profiles present	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	exactly one saved preset	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	preset name survives ("My")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.param_prefix survives ("p")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.field_prefix survives ("F")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.class_prefix survives ("T")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.exception_prefix survives ("E")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.interface_prefix survives ("I")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.pointer_prefix survives ("P")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.method_case survives	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	values.local_case survives	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	sibling "rules" key preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	sibling "profiles" key preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	overwrite-by-name: still exactly one preset (no duplicate)	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	overwrite-by-name: values updated ("A")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	overwrite: sibling "rules" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	delete: no presets remain	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	delete: sibling "rules" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_naming_presets_roundtrip	delete: sibling "profiles" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_project_context_guard	write exits 0	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	context file exists	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	no BOM	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	schema 1	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	Debug has DEBUG (positive control)	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	Win64 has WIN64	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	--check fresh exits 0	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	--check --json prints the context	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	--check with another config is stale (exit 1)	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	Release lacks DEBUG	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	Release has RELEASE	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	Win32 lacks WIN64	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	touched .dproj -> stale exit 1 with reason	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	--out writes elsewhere	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	missing file -> exit 1 saying missing	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	.dpr without .dproj exits 2 with hint	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	.dpr with --platform/--config writes	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_context_guard	.dpr context never stale	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
+autotest__run_project_rules_profile_laps	the profile prints the project-rules breakdown	TDLT4ds4ProjectRulesProfileLapsTest.T1LapCheck	exe	check-for-check
+autotest__run_project_rules_profile_laps	lap row '<*>'	TDLT4ds4ProjectRulesProfileLapsTest.T1LapCheck	exe	check-for-check
+autotest__run_project_rules_profile_laps	'(untimed remainder)' row	TDLT4ds4ProjectRulesProfileLapsTest.T1LapCheck	exe	check-for-check
+autotest__run_project_rules_profile_laps	remainder >= 0 (the laps do not overlap the old counters)	TDLT4ds4ProjectRulesProfileLapsTest.T1LapCheck	exe	check-for-check
+autotest__run_report_encoding	no rule file carries a non-ASCII character	TDLT4ds4ReportEncodingTest.T1EncCheck	exe	check-for-check
+autotest__run_report_encoding	lint-all wrote the report	TDLT4ds4ReportEncodingTest.T1EncCheck	exe	check-for-check
+autotest__run_report_encoding	the report has no BOM	TDLT4ds4ReportEncodingTest.T1EncCheck	exe	check-for-check
+autotest__run_report_encoding	the report is 7-bit ASCII	TDLT4ds4ReportEncodingTest.T1EncCheck	exe	check-for-check
+autotest__run_report_encoding	the fixture really did fire writeln-in-source	TDLT4ds4ReportEncodingTest.T1EncCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	SANITY: library fixture indexed	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	SANITY: project fixture indexed	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B0 default: warmed in the run, nothing in the background	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B1 --rule-cache-warm background: says it is warming in the background, with a pid	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B2 the background warm wrote the cache entry and exited	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B3 the next lint is a HIT	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B4 --rule-cache-warm off: says it did not warm, starts nothing	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B4 ... and no cache entry appears	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B5 --rule-cache-warm wait: warmed in the run	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B6 --rule-cache-warm later: exit 2, naming the modes	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B7 warm-rule-cache --db: exit 0, warmed	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B8 warm-rule-cache without --db: exit 2	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B9 the previous warm of the same database (same engine image) is stopped	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B9 ... and the marker is gone once the warm finished	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B10 a process of another program under the recorded pid is left running	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B11 DRAGLINT_RULE_CACHE_WARM=Background: the run warms in the background	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B11 ... and --rule-cache-warm off still wins over it	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B12 DRAGLINT_RULE_CACHE_WARM=later: exit 2, naming the variable	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B13 control: index --all --jobs 1 --rule-cache-warm background warms in the background	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B13 index --all --jobs 2 --rule-cache-warm background: the section child warms in the background too	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_cache_warm_background	B14 a warm started by the 8.3 short path stops the previous warm (long-path image)	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
