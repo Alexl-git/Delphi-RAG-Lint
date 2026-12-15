@@ -15,3 +15,13 @@ autotest__run_v168_EXT_PARSE2	3221b2697	PASS	PASS	exe
 autotest__run_v168_EXT_PROCVAR	3221b2697	PASS	PASS	exe
 autotest__run_v168_EXT168_STORE_notx	3221b2697	PASS	PASS	exe
 autotest__run_v1511_AST_fixes	3221b2697	PASS	PASS	exe
+autotest__run_v152_FINDOC	26cea63b0	PASS	PASS	exe
+autotest__run_lint_dir_skips_before_parse	26cea63b0	PASS	PASS	exe
+autotest__run_v1523_EXT-RES-TAILS	26cea63b0	PASS	PASS	exe
+autotest__run_compile_check_resolves_db	26cea63b0	PASS	PASS	exe
+autotest__run_lint_verb_reports_unused_marker	26cea63b0	PASS	PASS	exe
+autotest__run_v152_FINDOC2	26cea63b0	PASS	PASS	exe
+autotest__run_v153_BUGS_config_indexed_project	26cea63b0	PASS	PASS	exe
+autotest__run_v153_SETTINGS	26cea63b0	PASS	PASS	exe
+autotest__run_v166_CH2a_relations_and_form_map	26cea63b0	PASS	PASS	exe
+autotest__run_lint_all_config_db_anchor	26cea63b0	PASS	PASS	exe

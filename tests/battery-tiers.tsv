@@ -214,7 +214,6 @@ tests/autotest/run_comment_facts_parity.ps1	release	default: fast (10.1 s)	10.1
 tests/autotest/run_compare_real.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_compare_run_folder.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_compare_verb.ps1	release	default: fast (16.0 s)	16.0
-tests/autotest/run_compile_check_resolves_db.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_completion_detail_type_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_completion_member_guard.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_completion_text_guard.ps1	release	default: fast (1.3 s)	1.3
@@ -752,14 +751,12 @@ tests/autotest/run_library_resolve_key.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_library_resolve_marker.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_library_root_symbol.ps1	release	default: fast (15.0 s)	15.0
 tests/autotest/run_library_sibling_platform_guard.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_lint_all_config_db_anchor.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_lint_all_output_json_guard.ps1	weekly	rule realdb: needs a real project or library DB	139.2
 tests/autotest/run_lint_circular_uses_per_file.ps1	weekly	rule slow: 64.3 s >= 20 s	64.3
 tests/autotest/run_lint_config_file_anchor.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_lint_dead_ifdef.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_lint_dfm_property_not_declared.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_lint_dir_skips_before_parse.ps1	release	default: fast (12.5 s)	12.5
 tests/autotest/run_lint_dir_union_parity.ps1	weekly	rule slow: 145.5 s >= 20 s	145.5
 tests/autotest/run_lint_disable_prunes_guard.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_lint_dpr_parity.ps1	weekly	rule lintall: lint-all with extra rules, 16.9 s >= 15 s	16.9
@@ -799,7 +796,6 @@ tests/autotest/run_lint_tree_compile_probe.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_lint_tree_compile_shadow.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_lint_tree.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_lint_uses_global_census.ps1	release	default: fast (13.4 s)	13.4
-tests/autotest/run_lint_verb_reports_unused_marker.ps1	release	default: fast (15.4 s)	15.4
 tests/autotest/run_lint_walk_scope_guard.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_lintall_corrupt_library.ps1	release	default: fast (13.7 s)	13.7
 tests/autotest/run_lintall_cycles_section.ps1	release	default: fast (15.7 s)	15.7
@@ -1383,8 +1379,6 @@ tests/autotest/run_v152_EXTINC_per_inclusion.ps1	release	default: fast (3.9 s)	3
 tests/autotest/run_v152_EXTP_refs.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_v152_EXTR_resolve.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
-tests/autotest/run_v152_FINDOC.ps1	release	default: fast (10.5 s)	10.5
-tests/autotest/run_v152_FINDOC2.ps1	release	default: fast (19.9 s)	19.9
 tests/autotest/run_v152_FIXLIB.ps1	weekly	rule realdb: needs a real project or library DB	68.6
 tests/autotest/run_v152_FPS.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_v152_frame_guard.ps1	release	default: fast (4.3 s)	4.3
@@ -1438,7 +1432,6 @@ tests/autotest/run_v1523_ALLOWREASON.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v1523_cli_retest.ps1	weekly	rule realdb: needs a real project or library DB	2.0
 tests/autotest/run_v1523_COLS-TAILS.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_v1523_cycles_fixhint.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_v1523_EXT-RES-TAILS.ps1	release	default: fast (6.2 s)	6.2
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_FIXER2.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v1523_FIXER2B.ps1	release	default: fast (3.2 s)	3.2
@@ -1453,13 +1446,11 @@ tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 
 tests/autotest/run_v1523_TAINTFIELDS.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_workdir_cleanup.ps1	weekly	rule realdb: needs a real project or library DB	25.8
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
-tests/autotest/run_v153_BUGS_config_indexed_project.ps1	weekly	rule slow: 36.3 s >= 20 s	36.3
 tests/autotest/run_v153_BUGS_link_orm.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v153_GRAMMAR_subrange.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_v153_SETTINGS_LINT.ps1	weekly	rule slow: 22.7 s >= 20 s	22.7
 tests/autotest/run_v153_SETTINGS_VSCODE.ps1	weekly	rule node: runs node	3.7
-tests/autotest/run_v153_SETTINGS.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v153_SLZ-IDXFP.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v153_symid_fk_classes.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9
@@ -1710,7 +1701,6 @@ tests/autotest/run_v165_X16_comment_edit_guard.ps1	weekly	rule slow: 256.9 s >= 
 tests/autotest/run_v165_X18_bare_field_mode.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_v166_AUTOFIX_A.ps1	weekly	rule slow: 125.7 s >= 20 s	125.7
 tests/autotest/run_v166_AUTOFIX_B.ps1	weekly	rule slow: 182.6 s >= 20 s	182.6
-tests/autotest/run_v166_CH2a_relations_and_form_map.ps1	release	default: fast (13.3 s)	13.3
 tests/autotest/run_v166_CH2b_findings_map.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_v166_CH2b_thread_map.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_v166_DTEST_HYG_no_bare_temp.ps1	release	default: fast (3.3 s)	3.3

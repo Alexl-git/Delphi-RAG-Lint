@@ -101,10 +101,10 @@ autotest__run_format_verb_guard	A9b CONTROL and the original is restored	TDLT4fs
 autotest__run_v1511_NAMING_accessors	field-name-prefix-lowercase-f*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
 autotest__run_v1511_NAMING_accessors	method-pascalcase-accessor*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
 autotest__run_v1511_NAMING_accessors	mpa_TLB*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
-autotest__run_v1511_TLSPERF	SKIP: no -DbPath and DL_V1511_DB unset	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
-autotest__run_v1511_TLSPERF	SKIP: not found: *	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
-autotest__run_v1511_TLSPERF	timing: * s < * s	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
-autotest__run_v1511_TLSPERF	behaviour: tls-verification-disabled fixtures	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	SKIP: no -DbPath and DL_V1511_DB unset	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	none	check-for-check
+autotest__run_v1511_TLSPERF	SKIP: not found: *	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	none	check-for-check
+autotest__run_v1511_TLSPERF	timing: * s < * s	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	none	check-for-check
+autotest__run_v1511_TLSPERF	behaviour: tls-verification-disabled fixtures	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	none	check-for-check
 autotest__run_v156_CHA1	RED * refused as unknown question	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
 autotest__run_v156_CHA1	dependency-matrix exits 0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
 autotest__run_v156_CHA1	matrix cells equal unit_uses pairs (*)	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check

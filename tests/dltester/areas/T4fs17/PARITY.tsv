@@ -337,13 +337,19 @@ autotest__run_v156_FIX2B	F5c control: with coverage imported there is no note an
 autotest__run_v156_FIX2B	F7a every github/bitbucket purl is lowercase	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
 autotest__run_v156_FIX2B	F7b control: the predicate flags an upper-case purl	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
 autotest__run_v156_FIX2B	N1 README line 1 names tests\autotest\run_v156_SBOM1.ps1 and has no control character	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
-autotest__run_v152_VSTOAST	node available	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
-autotest__run_v152_VSTOAST	restartguard.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
-autotest__run_v152_VSTOAST	plannedstop.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	live log: no numeric tool key (shifted rows repaired) (found: )	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	live log: all * skipped rows classified	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	fixture: shifted report row repaired in memory	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	append: good row = 7 fields, one line, tabs/newlines sanitised	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	append: numeric tool refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	append: ~N number refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
-autotest__run_usage_log_contract_guard	append: refused calls wrote nothing	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	native	native Delphi port
+autotest__run_v152_VSTOAST	node available	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	none	native Delphi port
+autotest__run_v152_VSTOAST	restartguard.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	none	native Delphi port
+autotest__run_v152_VSTOAST	plannedstop.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	live log: no numeric tool key (shifted rows repaired) (found: )	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	live log: all * skipped rows classified	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	fixture: shifted report row repaired in memory	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	append: good row = 7 fields, one line, tabs/newlines sanitised	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	append: numeric tool refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	append: ~N number refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_usage_log_contract_guard	append: refused calls wrote nothing	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck	none	native Delphi port
+autotest__run_proptree_visibility	ProtValue node present	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label (runner failure-arm, SKIP-ARM in the seed run)
+autotest__run_proptree_visibility	--min-visibility published: --format json parses as JSON	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label (runner failure-arm)
+autotest__run_proptree_visibility	--min-visibility public: --format json parses as JSON	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label (runner failure-arm)
+autotest__run_proptree_visibility	strict-fix: --format json parses as JSON	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label (runner failure-arm)
+autotest__run_v156_CHB2	RED control-flow refused as unknown question	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	SKIP-ARM: runner -ExpectRed arm (base engine only); the twin has no -ExpectRed arm
+autotest__run_v156_CHB2	RED sent-not-handled refused as unknown question	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	SKIP-ARM: runner -ExpectRed arm (base engine only); the twin has no -ExpectRed arm

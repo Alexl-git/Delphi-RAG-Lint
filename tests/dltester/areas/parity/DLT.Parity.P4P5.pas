@@ -6,7 +6,8 @@ unit DLT.Parity.P4P5;
 /// <remarks>
 /// <para>P4: a PARITY.tsv row whose mode (column 4) is `exe` maps a runner that spawned the engine
 /// (or dcc64 / node / git). Every results.tsv line of its Fixture.Test from an exe-mode run
-/// (RUN-START message `engine=exe`) must show engine_spawns &gt; 0 and engine_inproc = 0
+/// (RUN-START message `engine=exe`) must show engine_inproc = 0, and the lines together (a provider test's
+/// cases; the harness books the [SetupFixture] spawn to the first case) engine_spawns &gt; 0
 /// (columns 9 and 10, DLT.Results). The newest line per test name wins.</para>
 /// <para>P5: no harness unit (tests\dltester, *.pas) holds a string literal that IS the PowerShell
 /// exe -- name.exe, path-qualified or not, or a command line starting with it -- unless
@@ -202,7 +203,7 @@ begin
   if (pFixtureTest = '') or (pResultName = '') then Exit(False);
   if SameText(pResultName, pFixtureTest) then Exit(True);
   var R: string:= '.' + pResultName.ToLower + '.';
-  Result:= R.Contains('.' + pFixtureTest.ToLower + '.');
+  Result:= R.Contains('.' + pFixtureTest.ToLower + '.') or R.Contains('.' + pFixtureTest.ToLower + '(');
 end;
 
 class function TDLParityP4P5.CheckP4(const pParityRows: TArray<TArray<string>>;
@@ -221,15 +222,19 @@ begin
       Continue;
     end;
     var Seen: Integer:= 0;
+    var Spawned: Int64:= 0;
     for var E: TDLP4Line in pEvidence do
     begin
       if not TestMatches(E.Name, Row[PAR_TEST].Trim) then Continue;
       Inc(Seen);
-      if E.Spawns <= 0 then
-        Result:= Result + [Format('P4 %s: %s spawned no child in exe mode (engine_spawns=0)', [Who, E.Name])];
+      Inc(Spawned, E.Spawns);
       if E.InProc > 0 then
         Result:= Result + [Format('P4 %s: %s ran the engine in-process %d time(s) in exe mode', [Who, E.Name, E.InProc])];
     end;
+    { A provider test (one [Test] with many cases) does its engine work once, in [SetupFixture]: the harness books it to the
+      first case, so the spawn evidence is the SUM over the test's lines, not each case. }
+    if (Seen > 0) and (Spawned <= 0) then
+      Result:= Result + [Format('P4 %s: spawned no child in exe mode (engine_spawns=0 over %d line(s))', [Who, Seen])];
     if Seen = 0 then
       Result:= Result + [Format('P4 %s: no exe-mode results line', [Who])];
   end;

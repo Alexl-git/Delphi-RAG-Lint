@@ -102,10 +102,10 @@ autotest__run_compile_check_resolves_db	4. it SAYS caching was skipped, rather t
 autotest__run_compile_check_resolves_db	5. positive control: a real compile ERROR comes back as JSON	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=5. positive control: a real compile ERROR comes back as JSON
 autotest__run_compile_check_resolves_db	6. positive control: an error run exits 1, so exit codes still mean something	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=6. positive control: an error run exits 1, so exit codes still mean something
 autotest__run_compile_check_resolves_db	7. an explicit --db is honoured (no skip warning)	TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck	exe	case=7. an explicit --db is honoured (no skip warning)
-autotest__run_docregions_equivalence	<*> <*> non-empty	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=<*> <*> non-empty
-autotest__run_docregions_equivalence	<*> <*> BYTE-EQUAL old vs new	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=<*> <*> BYTE-EQUAL old vs new
-autotest__run_docregions_equivalence	CONTROL determinism: old twice is byte-equal	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=CONTROL determinism: old twice is byte-equal
-autotest__run_docregions_equivalence	CONTROL positive: --no-seealso output differs (the comparison can fail)	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	exe	case=CONTROL positive: --no-seealso output differs (the comparison can fail)
+autotest__run_docregions_equivalence	<*> <*> non-empty	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	none	case=<*> <*> non-empty
+autotest__run_docregions_equivalence	<*> <*> BYTE-EQUAL old vs new	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	none	case=<*> <*> BYTE-EQUAL old vs new
+autotest__run_docregions_equivalence	CONTROL determinism: old twice is byte-equal	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	none	case=CONTROL determinism: old twice is byte-equal
+autotest__run_docregions_equivalence	CONTROL positive: --no-seealso output differs (the comparison can fail)	TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck	none	case=CONTROL positive: --no-seealso output differs (the comparison can fail)
 autotest__run_lint_verb_reports_unused_marker	PRECONDITION: lint-all sees an unused marker in the member	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=PRECONDITION: lint-all sees an unused marker in the member
 autotest__run_lint_verb_reports_unused_marker	PRECONDITION: lint-all sees a malformed marker in the member	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=PRECONDITION: lint-all sees a malformed marker in the member
 autotest__run_lint_verb_reports_unused_marker	lint <file> reports review-marker-unused	TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck	exe	case=lint <file> reports review-marker-unused

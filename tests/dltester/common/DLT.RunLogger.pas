@@ -4,7 +4,7 @@ unit DLT.RunLogger;
 /// temp scopes (DLT.Temp), the shared results file (DLT.Results) and progress on request
 /// (DLT.Progress).</summary>
 /// <remarks>Per test: OnBeginTest opens the temp test scope, marks the current test and snapshots the
-/// DLT.Process spawn and DLT.Engine in-process counters (DTEST-PARITY P4: the line carries their deltas);
+/// DLT.Process spawn and DLT.Engine in-process counters (DTEST-PARITY P4: the line carries their deltas; the first test of a fixture also carries those of its [SetupFixture]);
 /// OnEndTest writes the results line, then -- in a finally -- closes the temp scope
 /// (folders deleted on PASS and on FAIL) and rewrites progress.json. Per fixture the
 /// same for [SetupFixture] folders. A `stop` request is honoured after the test in
@@ -33,6 +33,9 @@ type
     FTestWatch: TStopwatch;
     FTestSpawns0: Int64;
     FTestInProc0: Int64;
+    FFixSpawns0: Int64;
+    FFixInProc0: Int64;
+    FFirstInFixture: Boolean;
     FPass: Integer;
     FFail: Integer;
     FSkip: Integer;
@@ -165,6 +168,10 @@ end;
 procedure TDLRunLogger.OnStartTestFixture(const pThreadId: TThreadID; const pFixture: ITestFixtureInfo);
 begin
   TDLTemp.Run.EnterFixture;
+  { Engine work of [SetupFixture] (shared by every case of a provider test) belongs to the first test of the fixture. }
+  FFixSpawns0:= TDLProcess.SpawnCount;
+  FFixInProc0:= TDLEngine.InProcCount;
+  FFirstInFixture:= True;
 end;
 
 procedure TDLRunLogger.OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo);
@@ -173,8 +180,17 @@ begin
   TDLTemp.Run.TakeUndeleted; { a fixture setup / teardown's notes: already on ErrOutput, not this test's }
   FProgress.BeginTest(pTest.FullName);
   WriteProgress;
-  FTestSpawns0:= TDLProcess.SpawnCount;
-  FTestInProc0:= TDLEngine.InProcCount;
+  if FFirstInFixture then
+  begin
+    FTestSpawns0:= FFixSpawns0;
+    FTestInProc0:= FFixInProc0;
+    FFirstInFixture:= False;
+  end
+  else
+  begin
+    FTestSpawns0:= TDLProcess.SpawnCount;
+    FTestInProc0:= TDLEngine.InProcCount;
+  end;
   FTestWatch:= TStopwatch.StartNew;
 end;
 
