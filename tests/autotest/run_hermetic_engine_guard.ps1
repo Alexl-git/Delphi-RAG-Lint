@@ -75,7 +75,8 @@ function Get-FlaggedGuards([string]$Root) {
 $flagged = @(Get-FlaggedGuards $TestsRoot)
 $new = @($flagged | Where-Object { $Reported -notcontains $_ })
 Check 'H1 no unreviewed guard relies on an absent manifest without Get-HermeticEngine' ($new.Count -eq 0) ("flagged-new=[{0}]" -f ($new -join ','))
-$stale = @($Reported | Where-Object { $flagged -notcontains $_ })
+# 1.69 TEST-CONV4: a reported guard whose .ps1 was retired (DLTester twin took over) cannot be flagged any more; only live files must stay flagged
+$stale = @($Reported | Where-Object { ($flagged -notcontains $_) -and (Test-Path -LiteralPath (Join-Path $TestsRoot $_)) })
 Check 'H2 every reported guard is still flagged (list stays honest)' ($stale.Count -eq 0) ("no-longer-flagged=[{0}]" -f ($stale -join ','))
 
 # ---- positive control on a fixture tree ------------------------------------------------
@@ -93,6 +94,7 @@ try {
 # the five HG1 guards must call it
 foreach ($n in 'run_cli_followups_guard','run_explicit_db_strict','run_index_project_nodb_sibling_guard','run_reconcile_backup_name','run_target_compiler_d5') {
   $p = Join-Path $PSScriptRoot "$n.ps1"
+  if (-not (Test-Path -LiteralPath $p)) { continue }   # 1.69 TEST-CONV4: retired to a DLTester twin
   Check "C1 $n calls Get-HermeticEngine" ([IO.File]::ReadAllText($p) -match 'Get-HermeticEngine')
 }
 Write-Host ("run_hermetic_engine_guard: {0}" -f $(if ($script:Failed) { 'FAIL' } else { 'PASS' }))
