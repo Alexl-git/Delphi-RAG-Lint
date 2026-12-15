@@ -1,0 +1,7 @@
+SANITY: the linter ran and produced output	static+runtime	1	
+POSITIVE CONTROL: TrueLeak still fires (the rule is not switched off)	static+runtime	1	
+SANITY: fixture has the 5 expected Create sites	static+runtime	1	
+padded `Obj .Free;` is recognised as a free (no leak for PaddedFree)	static+runtime	1	
+unpadded `Obj.Free;` still recognised (no regression)	static+runtime	1	
+POSITIVE CONTROL: TrueLeak IS reported at its own Create line	static+runtime	1	
+POSITIVE CONTROL: WrongFree -- freeing a DIFFERENT padded var does not launder A	static+runtime	1	

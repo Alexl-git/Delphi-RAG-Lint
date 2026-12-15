@@ -1,0 +1,96 @@
+autotest__run_manifest_parity	{0} manifest present	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	{0} manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	{0} manifest exposes indexes.sections as an array	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win32 and win64 manifests are byte-identical (SHA256)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win32 manifest present third_party\dll-win32\drag-lint.json	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win64 manifest present third_party\dll-win64\drag-lint.json	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win32 manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win32 manifest exposes indexes.sections as an array (38 sections)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win64 manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_manifest_parity	win64 manifest exposes indexes.sections as an array (38 sections)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
+autotest__run_menu_tree_guard	golden has rows	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	menu-tree --format paths exits 0	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	paths equal expected-paths.txt cell by cell	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	positive control: a one-cell golden edit is reported	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	menu-tree --format json exits 0 and parses	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	json schema = menu-tree/1	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	json: two roots, five external roots	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	no --db -> exit 2	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	no --db -> "menu-tree: need --db"	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	touched unit -> exit 3 (stale index refused)	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_tree_guard	run_menu_tree_guard	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
+autotest__run_menu_verb_help	<*> exit 0	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	<*> has no global banner	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	<*> prints entry help line	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	<*> mentions <*>	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	<*> --help stdout is byte-identical to the registry help lines	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	control: the byte check rejects one extra byte	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	X-26: PrintMenuVerbHelp has no hard-coded verb text	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	X-26: PrintMenuVerbHelp calls the generated WriteVerbHelp	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	control: the check detects a hard-coded Writeln	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	control: bare --help prints the banner	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_menu_verb_help	control: index --help still prints the banner	TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	index exits 0	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	NestedHelper is indexed as a symbol	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	NestedHelper is qualified by its enclosing routine (nestsyms.OuterOne.NestedHelper)	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	NestedHelper is a routine kind	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	both SharedName routines are indexed, not collapsed into one	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	their qualified names name their DIFFERENT enclosing routines	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	OuterOne is still indexed exactly once	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	document --unit public surface is still exactly the 3 interface decls	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N1 NestedHelper has local_var NestedLocal, NestedOther	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N2 NestedHelper has inline local InlineOne	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N2 NestedHelper has for-var local LoopVar	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N1/N2 qualified_name is Unit.Outer.Nested.X	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N3 OuterOne keeps exactly its own two locals	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N3 OuterOne did NOT gain NestedLocal/InlineOne/LoopVar	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N4 TwinHost.SharedName has HostOnly only	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N4 TwinGuest.SharedName has GuestOnly only	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	N5 ResolvedYadf (space before ;) is a local of OuterOne	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	D1 TwoLoops has TWO local_var Item rows with distinct signatures (TAlpha, TBeta)	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	D1 each TwoLoops Item.Ping binds to its OWN declaration (1st -> TAlpha.Ping, 2nd -> TBeta.Ping, distinct lines)	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	D1 negative control: Late.Item.Ping with no preceding declaration declines; the later one binds	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	D1 control: OneLoop Item.Ping still resolves to duploc.TAlpha.Ping (the rung is alive)	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_nested_routine_symbols	control: NestedHelper has exactly 4 locals (delete one from the fixture -> red)	TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	SANITY: the linter ran and produced output	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	POSITIVE CONTROL: TrueLeak (TStringList.Create, never freed) still fires	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	POSITIVE CONTROL: GenericLeak (TList<Integer>.Create, never freed) still fires	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	B-08: inline `var Labels:= TArray<string>.Create(..)` is not a leak	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	B-08: typed `L:= TArray<Integer>.Create(..)` is not a leak	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	B-08: qualified `System.TArray<string>.Create(..)` is not a leak	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_dynarray_create	exactly the 2 true leaks are reported	TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck	exe	check-for-check
+autotest__run_object_leak_owned	index exits 0	TDLT4bs2ObjectLeakOwnedTest.T1ObjectLeakOwnedCheck	exe	check-for-check
+autotest__run_object_leak_owned	db built	TDLT4bs2ObjectLeakOwnedTest.T1ObjectLeakOwnedCheck	exe	check-for-check
+autotest__run_object_leak_owned	owner-parented lbl (TLabel.Create(Self)) NOT flagged	TDLT4bs2ObjectLeakOwnedTest.T1ObjectLeakOwnedCheck	exe	check-for-check
+autotest__run_object_leak_owned	genuine leak: TStringList.Create (no owner) IS flagged	TDLT4bs2ObjectLeakOwnedTest.T1ObjectLeakOwnedCheck	exe	check-for-check
+autotest__run_object_leak_owned	genuine leak: TLabel.Create(nil) (explicit nil owner) IS flagged	TDLT4bs2ObjectLeakOwnedTest.T1ObjectLeakOwnedCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	the run is store-free (the lint says no index covers the file)	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	TButton.Create(Self), parented to a PANEL (the converter shape) is NOT reported	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	TButton.Create(Self), parented to Self is NOT reported	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	TTimer.Create(Application) is NOT reported	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	TButton.Create(AOwner) is NOT reported	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	TButton.Create(nil) IS reported (explicit nil owner: nobody frees it)	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	TButton.Create(<other variable>) IS still reported store-free (not the idiom)	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_owner_arg_no_store	an unowned TStringList.Create IS reported (the rule still works)	TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	SANITY: the linter ran and produced output	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	POSITIVE CONTROL: TrueLeak still fires (the rule is not switched off)	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	SANITY: fixture has the 5 expected Create sites	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	padded `Obj .Free;` is recognised as a free (no leak for PaddedFree)	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	unpadded `Obj.Free;` still recognised (no regression)	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	POSITIVE CONTROL: TrueLeak IS reported at its own Create line	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_padded_free	POSITIVE CONTROL: WrongFree -- freeing a DIFFERENT padded var does not launder A	TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	library index exits 0	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	project index exits 0	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	both dbs built	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	precondition: fixture indexed TMyForm in the project db	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	fixture lines located	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	split-chain owner-parented TMyForm.Create(AOwner) NOT flagged (line <*>)	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	control: TMyForm.Create(nil) IS still flagged (line <*>)	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_object_leak_split_chain	control: TPlainThing.Create IS still flagged (line <*>)	TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	BOUND: TStoreImpl.Save Obj (uImpl.pas:11) silent	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	INTF: IStore.Save Obj (uIntf.pas:8) fires	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	CONTROL: TStoreImpl.Extra Count (uImpl.pas:13) fires	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	PLAIN: TPlain.Save Obj (uImpl.pas:18) fires	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	exactly three findings	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	LIBRARY: TRunner.Run Ctx (uUseLib.pas:11, ILibSvc in the library only) silent under lint --rule	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check
+autotest__run_param_prefix_intf_bound	LIBRARY control: TRunner.Other Num (uUseLib.pas:12) fires	TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck	exe	check-for-check

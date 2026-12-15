@@ -1,0 +1,11 @@
+<*> exit 0	static+runtime	4	
+<*> has no global banner	static+runtime	4	
+<*> prints entry help line	static+runtime	4	
+<*> mentions <*>	static+runtime	24	
+<*> --help stdout is byte-identical to the registry help lines	static+runtime	2	
+control: the byte check rejects one extra byte	static+runtime	1	
+X-26: PrintMenuVerbHelp has no hard-coded verb text	static+runtime	1	
+X-26: PrintMenuVerbHelp calls the generated WriteVerbHelp	static+runtime	1	
+control: the check detects a hard-coded Writeln	static+runtime	1	
+control: bare --help prints the banner	static+runtime	1	
+control: index --help still prints the banner	static+runtime	1	

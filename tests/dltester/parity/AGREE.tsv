@@ -93,3 +93,13 @@ autotest__run_v152_MARK_remeasured	87b52c078	PASS	PASS	exe
 autotest__run_v152_PROJ2	87b52c078	PASS	PASS	exe
 autotest__run_v152_RTTI5	87b52c078	PASS	PASS	exe
 autotest__run_v1523_IDXRANGE-TP	87b52c078	PASS	PASS	exe
+autotest__run_manifest_parity	4c6b12673	PASS	PASS	exe
+autotest__run_menu_tree_guard	4c6b12673	PASS	PASS	exe
+autotest__run_menu_verb_help	4c6b12673	PASS	PASS	exe
+autotest__run_nested_routine_symbols	4c6b12673	PASS	PASS	exe
+autotest__run_object_leak_dynarray_create	4c6b12673	PASS	PASS	exe
+autotest__run_object_leak_owned	4c6b12673	PASS	PASS	exe
+autotest__run_object_leak_owner_arg_no_store	4c6b12673	PASS	PASS	exe
+autotest__run_object_leak_padded_free	4c6b12673	PASS	PASS	exe
+autotest__run_object_leak_split_chain	4c6b12673	PASS	PASS	exe
+autotest__run_param_prefix_intf_bound	4c6b12673	PASS	PASS	exe

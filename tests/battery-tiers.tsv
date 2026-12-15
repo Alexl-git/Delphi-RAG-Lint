@@ -864,7 +864,6 @@ tests/autotest/run_lsp_usage_buckets_guard.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_lsp_usages_guard.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_lsp_watch_pascal_guard.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_magic_comment_boundaries.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_manifest_parity.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_manifest.ps1	weekly	rule slow: 21.1 s >= 20 s	21.1
 tests/autotest/run_manual_freshness_guard.ps1	release	default: fast (1.2 s)	1.2
 tests/autotest/run_manual_inrange_char.ps1	release	default: fast (2.4 s)	2.4
@@ -897,9 +896,7 @@ tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1
 tests/autotest/run_menu_drift_app.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_menu_drift_guard.ps1	weekly	rule realdb: needs a real project or library DB	9.6
 tests/autotest/run_menu_tree_dxbar.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_menu_tree_guard.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_menu_tree_tests.ps1	weekly	rule slow: 20.0 s >= 20 s	20.0
-tests/autotest/run_menu_verb_help.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_migrate_dbs_keeps_unmodelled_keys.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_migrate_dbs.ps1	release	default: fast (11.5 s)	11.5
 tests/autotest/run_migrate_ddl_raises.ps1	release	default: fast (7.2 s)	7.2
@@ -922,18 +919,12 @@ tests/autotest/run_naming_presets_roundtrip.ps1	release	default: fast (0.9 s)	0.
 tests/autotest/run_naming_synth.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_nested_call_resolution.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_nested_routine_refs.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_nested_routine_symbols.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_no_default_db.ps1	weekly	rule realdb: needs a real project or library DB	10.1
 tests/autotest/run_no_engine_beside_bpl.ps1	weekly	rule slow: 71.3 s >= 20 s	71.3
 tests/autotest/run_no_manifest_warning.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_no_python_guard.ps1	weekly	rule python: runs python	32.6
 tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_object_leak_dynarray_create.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_object_leak_owned.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_object_leak_owner_arg_no_store.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_object_leak_padded_free.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_object_leak_self_linked.ps1	release	default: fast (4.9 s)	4.9
-tests/autotest/run_object_leak_split_chain.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_opaque_to_analysis.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_outline_impl_lines.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_outline_resolves_from_file.ps1	weekly	rule realdb: needs a real project or library DB	13.9
@@ -951,7 +942,6 @@ tests/autotest/run_ownroots_default_note.ps1	release	default: fast (13.9 s)	13.9
 tests/autotest/run_ownroots_exclude.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_pack_release_www_dependency.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_param_prefix_intf_bound.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_param_prefix_list_autofix.ps1	release	default: fast (11.6 s)	11.6
 tests/autotest/run_param_prefix_optin.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_parenless_chain_bind.ps1	release	default: fast (2.4 s)	2.4
