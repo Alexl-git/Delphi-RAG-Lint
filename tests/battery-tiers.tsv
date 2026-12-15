@@ -527,7 +527,6 @@ tests/autotest/run_forms_csv_v10.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_forms_csv_v6.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_forms_csv_v8.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_forms_csv_v9.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_formsmap.ps1	weekly	rule slow: 205.2 s >= 20 s	205.2
 tests/autotest/run_forward_decl_shadow.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
 tests/autotest/run_fresh_db_notes.ps1	release	default: fast (7.7 s)	7.7

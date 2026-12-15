@@ -1,0 +1,33 @@
+index fixture exits 0	static+runtime	1	
+no hang (script completed)	static	1	SKIP-ARM not printed in the seed run
+forms-csv exits 0	static+runtime	1	
+csv exists	static+runtime	1	
+column header is row 1	static+runtime	1	
+frmMain row present	static+runtime	1	
+frmList row present	static+runtime	1	
+frmEdit row present	static+runtime	1	
+data module excluded	static+runtime	1	
+row count is 7 forms + 1 header + 1 footer	static+runtime	1	
+provenance is footer (last row, in Notes col)	static+runtime	1	
+frmMain is root	static+runtime	1	
+frmList via Lists	static+runtime	1	
+frmEdit via Lists > Edit Item	static+runtime	1	
+frmChild via named ctor	static+runtime	1	
+action-bound caption (Reports)	static+runtime	1	
+action-bound handler	static+runtime	1	
+keep-the-gap: handler-only	static+runtime	1	
+frmList opened by helper	static+runtime	1	
+unreachable form	static+runtime	1	
+traced rows say so	static+runtime	1	
+no hang: forms-csv completed within 60 s	static+runtime	1	
+root regression: frmMain root	static+runtime	1	
+root regression: frmEdit still reachable	static+runtime	1	
+backup copy excluded	static+runtime	1	
+no duplicate frmEdit	static+runtime	1	
+v4: index fixture exits 0	static+runtime	1	
+v4: forms-csv exits 0	static+runtime	1	
+v4: csv exists	static+runtime	1	
+v4: header present	static+runtime	1	
+v4: footer/provenance line present	static+runtime	1	
+v4: frmDirect4 via interface dispatch	static+runtime	1	
+v4: frmHooked4 via interface dispatch + hook	static+runtime	1	
