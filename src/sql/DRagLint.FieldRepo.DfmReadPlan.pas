@@ -897,6 +897,10 @@ type
     function ViewSource(const pForm: TDfmrForm; const pView: TDfmrGridView): TViewSource;
     procedure ReadView(const pForm: TDfmrForm; const pView: TDfmrGridView; const pDataset: string);
     procedure ReadColumn(const pForm: TDfmrForm; const pView: TDfmrGridView; const pSource: TViewSource; pIndex: Integer);
+    /// <summary>Stores the OnGetDisplayText / OnCustomDrawCell code of a grid column in the field row of
+    /// (pTable, pField): a Firebird table or a dataset home ('@Form.Dataset', since 1.69).</summary>
+    /// <remarks>A column of a view that is not a TcxGridDBTableView, with no field or with no table is listed in a
+    /// warning and nothing is stored.</remarks>
     procedure ReadColumnEvents(const pForm: TDfmrForm; const pView: TDfmrGridView; const pSource: TViewSource;
       const pColumn: TDfmrGridColumn; const pTable, pField: string);
     procedure WarnEvents(const pWhere, pWhy: string; const pEvents: TArray<TDfmrPair>);
@@ -2608,9 +2612,7 @@ begin
     WarnEvents(VWhere, 'the column has no field', pColumn.Events)
   else if pTable = '' then
     WarnEvents(VWhere, 'the column has no table', pColumn.Events)
-  else if IsDatasetHome(pTable) then // 1.67 TT-2: the columns of a home are stored, their event code is the 1.68 half
-    WarnEvents(VWhere, 'the column is on the dataset home ' + pTable + ': its event code is not stored yet', pColumn.Events)
-  else if Length(pColumn.Events) > 0 then
+  else if Length(pColumn.Events) > 0 then // 1.69 TT-GRID-EVENTS: a dataset home (@Form.Dataset) is a table here
     ReadEvents(pForm, pSource.Context, pColumn.Events, pColumn.Name, FactsOf(pTable, pField));
 end;
 

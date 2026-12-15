@@ -6,7 +6,7 @@ unit uTt2;
   tvX shows three of them (read-grid); tvNew and DBGrid1 have no column (write-grid); tvQry shows QTY of qryItems,
   a query with SQL only (the read-dfm resolver names its table), tvQry2 shows it with no column;
   tvL shows memL, filled by CopyDataSet from qryItems. tvXNAME (home) and tvQryQTY (ITEMS) have an OnGetDisplayText:
-  1.67 stores the event code of a table column only (events of a home column: 1.68). }
+  1.67 stored the event code of a table column only; 1.69 (TT-GRID-EVENTS) stores both. }
 
 interface
 

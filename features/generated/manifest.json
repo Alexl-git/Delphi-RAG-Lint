@@ -21102,13 +21102,17 @@
         {
           "ask": "Which table does a memory table filled by AttachedTo, CloneCursor or CopyDataSet hold?",
           "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file> --json"
+        },
+        {
+          "ask": "Is the OnGetDisplayText code of a grid column on a memory table with no table stored?",
+          "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file>"
         }
       ],
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-14",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "133984b9ba60d9074614f47a88b1c25ae730c69231ee9ff41857b6d71f134cd1"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "17b80adf7beee5a952681189e110166ee842b18475289109de45044bdfc22cc0"
       }
     },
     {

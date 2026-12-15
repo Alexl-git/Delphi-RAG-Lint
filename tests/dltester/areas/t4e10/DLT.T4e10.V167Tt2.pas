@@ -52,7 +52,7 @@ begin
     Result:= Result + [S];
 end;
 
-procedure TDLT4e10V167Tt2Test.SetupFixture;  // dl:ok cyclomatic-complexity@ec28, duplicate-code@5ec8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
+procedure TDLT4e10V167Tt2Test.SetupFixture;  // dl:ok cyclomatic-complexity@15ec, duplicate-code@5ec8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10tt2');
@@ -116,8 +116,9 @@ begin
         and (G12 = 'insert DL_GRID_COLUMNS frmTt2|tvL|tvLQTY:  -> TABLE_NAME=ITEMS; FIELD_NAME=QTY; COLUMN_INDEX=0'), '[' + G12 + ']' + #10 + R.Out);
       var H13: string:= TTt.Line(R.Out, 'insert DL_FIELDS_INFO @frmTt2.memX|NAME:');
       var Q13: string:= TTt.Line(R.Out, 'insert DL_FIELDS_INFO ITEMS|QTY:');
-      FRec.Add('G13', Has(R, 'warning: uTt2.dfm tvXNAME.OnGetDisplayText = tvXNAMEGetDisplayText: not stored (the column is on the dataset home ' +
-        '@frmTt2.memX: its event code is not stored yet)') and (H13 <> '') and not C4Rx(H13, 'GRID_') and C4Rx(Q13, 'GRID_DISPLAYTEXT_BODY='),
+      // 1.69 TT-GRID-EVENTS: the event code of a home column is stored too (was: a "not stored yet" warning)
+      FRec.Add('G13', not Has(R, 'tvXNAME.OnGetDisplayText = tvXNAMEGetDisplayText: not stored') and C4Rx(H13, 'GRID_DISPLAYTEXT_BODY=')
+        and C4Rx(Q13, 'GRID_DISPLAYTEXT_BODY='),
         '[' + H13 + ']' + #10 + '[' + Q13 + ']' + #10 + R.Out);
       var A: TTtRes:= ReadDfm(X, Dfm, ['--apply']);
 
