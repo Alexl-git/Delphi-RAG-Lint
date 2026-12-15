@@ -123,3 +123,4 @@ autotest__run_reverse_calltree	5e81d68c6	PASS	PASS	exe
 autotest__run_v152_BK-OWNGATED	5e81d68c6	PASS	PASS	exe
 autotest__run_v152_UNCONN	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_CHB2	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_FIX2B	5e81d68c6	PASS	PASS	exe

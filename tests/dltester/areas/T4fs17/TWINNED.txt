@@ -16,6 +16,6 @@ run_large_magic_number_date_args.ps1	TWINNED	DLT.T4fs17.LargeMagicDateArgs DELET
 run_proptree_visibility.ps1	TWINNED	DLT.T4fs17.ProptreeVisibility DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_reverse_calltree.ps1	TWINNED	DLT.T4fs17.ReverseCalltree DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_CHB2.ps1	TWINNED	DLT.T4fs17.V156Chb2 DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_v156_FIX2B.ps1	TWINNED	DLT.T4fs17.V156Fix2b
+run_v156_FIX2B.ps1	TWINNED	DLT.T4fs17.V156Fix2b DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v152_VSTOAST.ps1	TWINNED	DLT.T4fs17.V152Vstoast
 run_usage_log_contract_guard.ps1	TWINNED	DLT.T4fs17.UsageLogContractGuard

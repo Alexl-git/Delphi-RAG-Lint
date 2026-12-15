@@ -1412,7 +1412,6 @@ tests/autotest/run_v156_FA2_cfg.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v156_FA2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v156_FB1.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_v156_FIX2A.ps1	release	default: fast (5.3 s)	5.3
-tests/autotest/run_v156_FIX2B.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v156_FIXFLOW.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_v156_FIXRA.ps1	weekly	rule slow: 29.6 s >= 20 s	29.6
 tests/autotest/run_v156_FIXRC.ps1	release	default: fast (9.7 s)	9.7
