@@ -1,4 +1,4 @@
-run_marker_span.ps1	TWINNED	DLT.T4fs11.MarkerSpan DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_marker_span.ps1	TWINNED	DLT.T4fs11.MarkerSpan
 run_path_separator_guard.ps1	TWINNED	DLT.T4fs11.PathSeparatorGuard
 run_resolver_advice_names_project_form.ps1	TWINNED	DLT.T4fs11.ResolverAdviceForm DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v1511_CLI_f1_copy_skips_real_peers.ps1	TWINNED	DLT.T4fs11.CliF1CopyPeers DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
