@@ -1,0 +1,87 @@
+autotest__run_raise_handle_types	index exits 0	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	A. rows equal TypeFacts.expected.tsv (<*> expected, <*> actual)	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	B. control: the compare FAILS against the expected set minus one line	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	B. stamped reraise / raise-expr rows = 3	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	B. bound rows = 5	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	B. two EDup bind to two symbols (ExcA.EDup, ExcB.EDup)	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	C. index --resolve-only exits 0	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	C. the facts are identical after a resolve-only pass	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	D. baseline index exits 0	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	D. other kinds identical to the baseline (<*> rows)	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	D. control: the baseline answers raises/handles name-only; this engine exact	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	D. usages --name ELocal --json differs ONLY in that	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_raise_handle_types	D. rename dry run: the same 4 edits	TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	1a baseline: dry run parses and lists three MISSING units	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	1b dry run: applied is present and false	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	2a apply that writes: applied is true	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	2b apply: two backups and two edited files	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	2c dry run omits backups/edited; apply carries them	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	2d apply: every reported backup path exists on disk	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	3a second apply: MISSING is now empty (the fixture really was reconciled)	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	3b second apply: applied is FALSE -- nothing was written	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	3c second apply: no backups and no edits reported	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	4a --only --apply: applied is true and files were edited	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	4b --only --apply: the document reports the NARROWED missing set	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	4c after a partial apply: the two unselected units are still MISSING	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	5a text apply that writes: names the files it updated	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_applied_outcome	5b text no-op apply: says nothing was written, not "units added"	TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	1 baseline: three units are MISSING	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	1b --json WITHOUT --only still works (regression: AV on the common path)	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	2a --only narrows MISSING to the selected unit	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	2b and it is the one that was asked for	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	2c the deselected units are gone from the MISSING block	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	2d and STALE is deliberately NOT filtered (advisory, not actionable)	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	3 apply with --only exits 0	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	3a the selected unit WAS added	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	3b the deselected units were NOT added	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	3c the .dproj moved in step with the .dpr	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	4 positive control: no --only still adds all three	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	5a an unmatched --only writes nothing	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	5b and it names what it could not match	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	6 a comma-separated selection applies exactly those	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	7 --only matches unit names case-insensitively	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	8a --only with --json still emits parseable JSON	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	8b and the unmatched name is IN the document	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_reconcile_only_selection	8c a matching selection reports no unmatched names	TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck	exe	check-for-check
+autotest__run_routine_local_decls	index exits 0	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	control: ul.TUnitKind.ukA indexed	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	control: body read of ukA binds	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	enum ul.Run.TLocalKind	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	enum_value ul.Run.TLocalKind.lkA	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	body read of lkA binds to the local value	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	enum_value ul.Run.TLocalKind.lkB	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	record ul.Run.TLocalRec	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	field ul.Run.TLocalRec.K	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	type ul.Run.TLocalAlias	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	local record field type emits type_use TLocalKind	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	local alias target emits type_use TBaseThing	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	const ul.Run.LOCAL_MAX	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	const ul.Run.LOCAL_K	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	typed local const emits type_use TLocalKind	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	nested routine const is ul.Run.Inner.LOCAL_MAX	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	exactly two LOCAL_MAX symbols (outer + nested)	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	read of ukB in Other binds to ul.TUnitKind.ukB	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	qualified ul.ukB in Other binds to the unit-level value	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_routine_local_decls	read of ukB inside Run binds to the NEARER local value	TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	<*>: scoped ref_types / ref_element_types / ref_receivers IDENTICAL to the whole-DB rows	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	SETUP: the first run with the library binds it (library: + resolve ran)	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S1: unchanged library + comment edit takes the SCOPED pass	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S1 CONTROL: the A side really ran WHOLE	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S1 POSITIVE CONTROL: the whole-DB dump holds the library binding of X.Ping	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S1: scoped rows IDENTICAL to the whole-DB rows	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S1 POSITIVE CONTROL: the whole-DB ref_types type uUser.Thing by the LIVE TEditThing id	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S1 POSITIVE CONTROL: the whole-DB ref_receivers join uUser Bump to its receiver Thing	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S5 CONTROL: the no-library run took the SCOPED pass	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S2: a re-indexed library sends the pass WHOLE, naming the library change	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S3 CONTROL: the edit really declares a new type	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S3: a run that adds a type name goes WHOLE on the type-name gate	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S4 CONTROL: the no-library run took the SCOPED pass	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_scoped_calls_with_library_guard	S4: after a scoped no-library pass, the next library run goes WHOLE (external_stores partial)	TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck	exe	check-for-check
+autotest__run_sql_dollar_identifier	index exits 0	TDLT4gs1SqlDollarIdentifierTest.T1SqlDollarIdentifierCheck	exe	check-for-check
+autotest__run_sql_dollar_identifier	facts were read for the fixture routines	TDLT4gs1SqlDollarIdentifierTest.T1SqlDollarIdentifierCheck	exe	check-for-check
+autotest__run_sql_dollar_identifier	<*> sql_reads = '<*>'	TDLT4gs1SqlDollarIdentifierTest.T1SqlDollarIdentifierCheck	exe	check-for-check
+autotest__run_sql_dollar_identifier	<*> sql_writes = '<*>'	TDLT4gs1SqlDollarIdentifierTest.T1SqlDollarIdentifierCheck	exe	check-for-check
+autotest__run_sql_quoted_identifier	index exits 0	TDLT4gs1SqlQuotedIdentifierTest.T1SqlQuotedIdentifierCheck	exe	check-for-check
+autotest__run_sql_quoted_identifier	facts were read for the fixture routines	TDLT4gs1SqlQuotedIdentifierTest.T1SqlQuotedIdentifierCheck	exe	check-for-check
+autotest__run_sql_quoted_identifier	<*> sql_reads = '<*>'	TDLT4gs1SqlQuotedIdentifierTest.T1SqlQuotedIdentifierCheck	exe	check-for-check
+autotest__run_sql_quoted_identifier	<*> sql_writes = '<*>'	TDLT4gs1SqlQuotedIdentifierTest.T1SqlQuotedIdentifierCheck	exe	check-for-check

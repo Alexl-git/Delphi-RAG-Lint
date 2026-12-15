@@ -1,0 +1,4 @@
+index exits 0	static+runtime	1	
+facts were read for the fixture routines	static+runtime	1	
+<*> sql_reads = '<*>'	static+runtime	10	
+<*> sql_writes = '<*>'	static+runtime	10	

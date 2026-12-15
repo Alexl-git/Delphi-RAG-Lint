@@ -1,0 +1,18 @@
+1 baseline: three units are MISSING	static+runtime	1	
+1b --json WITHOUT --only still works (regression: AV on the common path)	static+runtime	1	
+2a --only narrows MISSING to the selected unit	static+runtime	1	
+2b and it is the one that was asked for	static+runtime	1	
+2c the deselected units are gone from the MISSING block	static+runtime	1	
+2d and STALE is deliberately NOT filtered (advisory, not actionable)	static+runtime	1	
+3 apply with --only exits 0	static+runtime	1	
+3a the selected unit WAS added	static+runtime	1	
+3b the deselected units were NOT added	static+runtime	1	
+3c the .dproj moved in step with the .dpr	static+runtime	1	
+4 positive control: no --only still adds all three	static+runtime	1	
+5a an unmatched --only writes nothing	static+runtime	1	
+5b and it names what it could not match	static+runtime	1	
+6 a comma-separated selection applies exactly those	static+runtime	1	
+7 --only matches unit names case-insensitively	static+runtime	1	
+8a --only with --json still emits parseable JSON	static+runtime	1	
+8b and the unmatched name is IN the document	static+runtime	1	
+8c a matching selection reports no unmatched names	static+runtime	1	

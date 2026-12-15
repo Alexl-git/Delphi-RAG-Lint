@@ -452,3 +452,10 @@ autotest__run_outline_resolves_from_file	c7f3392db	PASS	PASS	exe
 autotest__run_refs_142_shapes	ea18400e2	PASS	PASS	exe
 autotest__run_unit_missing_bound_refs	ea18400e2	PASS	PASS	exe
 autotest__run_resolve_dbs_membership_guard	ea18400e2	PASS	PASS	exe
+autotest__run_raise_handle_types	6576e3c1b	PASS	PASS	exe
+autotest__run_reconcile_applied_outcome	6576e3c1b	PASS	PASS	exe
+autotest__run_reconcile_only_selection	6576e3c1b	PASS	PASS	exe
+autotest__run_routine_local_decls	6576e3c1b	PASS	PASS	exe
+autotest__run_scoped_calls_with_library_guard	6576e3c1b	PASS	PASS	exe
+autotest__run_sql_dollar_identifier	6576e3c1b	PASS	PASS	exe
+autotest__run_sql_quoted_identifier	6576e3c1b	PASS	PASS	exe

@@ -1,0 +1,14 @@
+1a baseline: dry run parses and lists three MISSING units	static+runtime	1	
+1b dry run: applied is present and false	static+runtime	1	
+2a apply that writes: applied is true	static+runtime	1	
+2b apply: two backups and two edited files	static+runtime	1	
+2c dry run omits backups/edited; apply carries them	static+runtime	1	
+2d apply: every reported backup path exists on disk	static+runtime	1	
+3a second apply: MISSING is now empty (the fixture really was reconciled)	static+runtime	1	
+3b second apply: applied is FALSE -- nothing was written	static+runtime	1	
+3c second apply: no backups and no edits reported	static+runtime	1	
+4a --only --apply: applied is true and files were edited	static+runtime	1	
+4b --only --apply: the document reports the NARROWED missing set	static+runtime	1	
+4c after a partial apply: the two unselected units are still MISSING	static+runtime	1	
+5a text apply that writes: names the files it updated	static+runtime	1	
+5b text no-op apply: says nothing was written, not "units added"	static+runtime	1	

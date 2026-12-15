@@ -1,10 +1,10 @@
-run_raise_handle_types.ps1 -> DLT.T4gs1.RaiseHandleTypes   (8 tests, 1:1; PARTIAL: arm D needs -BaselineExe, an older engine -- not twinned, stays in the runner)
-run_reconcile_applied_outcome.ps1 -> DLT.T4gs1.ReconcileAppliedOutcome   (14 tests, 1:1; fixture tests\fixtures\reconcile copied per phase)
-run_reconcile_only_selection.ps1 -> DLT.T4gs1.ReconcileOnlySelection   (18 tests, 1:1; fixture tests\fixtures\reconcile copied per phase)
-run_routine_local_decls.ps1 -> DLT.T4gs1.RoutineLocalDecls   (20 tests, 1:1; --library-db none like the runner)
-run_scoped_calls_with_library_guard.ps1 -> DLT.T4gs1.ScopedCallsWithLibraryGuard   (15 tests, 1:1; scratch library DB via --library-db, env DRAGLINT_NO_SCOPED_RESOLVE around whole-DB runs)
-run_sql_dollar_identifier.ps1 -> DLT.T4gs1.SqlDollarIdentifier   (18 tests, 1:1; case-insensitive compare like the runner's -eq)
-run_sql_quoted_identifier.ps1 -> DLT.T4gs1.SqlQuotedIdentifier   (22 tests, 1:1; case-sensitive like -ceq; NOT the plural run_sql_quoted_identifiers.ps1 = DLT.T4bs3.SqlQuotedIdentifiers, which tests the SQL-script extractor / sql_column symbols)
+run_raise_handle_types.ps1 -> DLT.T4gs1.RaiseHandleTypes   (8 tests, 1:1; PARTIAL: arm D needs -BaselineExe, an older engine -- not twinned, stays in the runner) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 8)
+run_reconcile_applied_outcome.ps1 -> DLT.T4gs1.ReconcileAppliedOutcome   (14 tests, 1:1; fixture tests\fixtures\reconcile copied per phase) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 14)
+run_reconcile_only_selection.ps1 -> DLT.T4gs1.ReconcileOnlySelection   (18 tests, 1:1; fixture tests\fixtures\reconcile copied per phase) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 18)
+run_routine_local_decls.ps1 -> DLT.T4gs1.RoutineLocalDecls   (20 tests, 1:1; --library-db none like the runner) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 20 of 20)
+run_scoped_calls_with_library_guard.ps1 -> DLT.T4gs1.ScopedCallsWithLibraryGuard   (15 tests, 1:1; scratch library DB via --library-db, env DRAGLINT_NO_SCOPED_RESOLVE around whole-DB runs) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 15)
+run_sql_dollar_identifier.ps1 -> DLT.T4gs1.SqlDollarIdentifier   (18 tests, 1:1; case-insensitive compare like the runner's -eq) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 10 of 18)
+run_sql_quoted_identifier.ps1 -> DLT.T4gs1.SqlQuotedIdentifier   (22 tests, 1:1; case-sensitive like -ceq; NOT the plural run_sql_quoted_identifiers.ps1 = DLT.T4bs3.SqlQuotedIdentifiers, which tests the SQL-script extractor / sql_column symbols) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 12 of 22)
 SKIPPED: none
 SKIP-ONLY (Assert.Pass SKIP): none
 UNTWINNED: none

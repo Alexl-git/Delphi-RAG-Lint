@@ -835,12 +835,9 @@ tests/autotest/run_query_decl_contains.ps1	weekly	rule realdb: needs a real proj
 tests/autotest/run_query_framework_preference.ps1	weekly	rule slow: 23.1 s >= 20 s	23.1
 tests/autotest/run_query_name_like.ps1	weekly	rule realdb: needs a real project or library DB	5.8
 tests/autotest/run_raise_handle_refs.ps1	release	default: fast (10.9 s)	10.9
-tests/autotest/run_raise_handle_types.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_readonly_concurrency_guard.ps1	weekly	rule slow: 36.0 s >= 20 s	36.0
 tests/autotest/run_readonly_verbs.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
 tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_reconcile_applied_outcome.ps1	release	default: fast (4.3 s)	4.3
-tests/autotest/run_reconcile_only_selection.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_reconcile_project_or_library.ps1	release	default: fast (12.7 s)	12.7
 tests/autotest/run_reconcile_report_inc_and_listed_library.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_reconcile.ps1	release	default: fast (10.5 s)	10.5
@@ -884,7 +881,6 @@ tests/autotest/run_resolver_stamp_absent_is_stale.ps1	release	default: fast (9.0
 tests/autotest/run_reverse_calltree.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_reviewmarker_yadf_mirror.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_rf_lint_false_positives.ps1	weekly	rule realdb: needs a real project or library DB	20.5
-tests/autotest/run_routine_local_decls.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_rule_fixture_positive_control.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_rule_load_parallel.ps1	weekly	rule soak: load / soak / scaling guard	84.5
 tests/autotest/run_rules_fix_default_on.ps1	weekly	rule realdb: needs a real project or library DB	29.8
@@ -892,7 +888,6 @@ tests/autotest/run_schema_read_compat.ps1	release	default: fast (9.3 s)	9.3
 tests/autotest/run_schema_semantics.ps1	weekly	rule realdb: needs a real project or library DB	7.4
 tests/autotest/run_schema_unreadable_openers.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_scoped_calls_all_tables_guard.ps1	weekly	rule slow: 67.2 s >= 20 s	67.2
-tests/autotest/run_scoped_calls_with_library_guard.ps1	weekly	rule slow: 20.2 s >= 20 s	20.2
 tests/autotest/run_scoped_resolve_additions.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_scoped_resolve_equivalence.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_scoped_resolve_eviction.ps1	release	default: fast (19.2 s)	19.2
@@ -907,8 +902,6 @@ tests/autotest/run_shared_via_property_guard.ps1	weekly	rule slow: 24.7 s >= 20 
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_shipped_docs_private_paths_guard.ps1	weekly	rule realdb: needs a real project or library DB	4.4
 tests/autotest/run_smoke.ps1	weekly	rule slow: 23.9 s >= 20 s	23.9
-tests/autotest/run_sql_dollar_identifier.ps1	release	default: fast (1.9 s)	1.9
-tests/autotest/run_sql_quoted_identifier.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_sql_reads_multiline_add.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_sql_verb_guard.ps1	weekly	rule realdb: needs a real project or library DB	6.1
 tests/autotest/run_stage_engine_scope_guard.ps1	release	default: fast (0.7 s)	0.7
