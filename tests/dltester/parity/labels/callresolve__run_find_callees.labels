@@ -1,8 +1,0 @@
---json: parses as JSON array	static+runtime	1	
-CallsAlpha has exactly 1 resolved callee	static+runtime	1	
-INCLUDES calledfrom.TAlpha.Run	static+runtime	1	
-EXCLUDES calledfrom.TBeta.Run (that is CallsBeta's callee, not CallsAlpha's)	static+runtime	1	
-callee tagged certain	static+runtime	1	
-text mode: mentions the resolved callee	static+runtime	1	
-no-callees --json: empty array	static+runtime	1	
-no-callees text: "0 callee(s)"	static+runtime	1	

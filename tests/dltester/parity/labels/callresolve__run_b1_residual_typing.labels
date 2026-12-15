@@ -1,7 +1,0 @@
-V the fixture index was built	static+runtime	1	
-W1 the enum-values reconciliation agrees (a record-field initializer is not an enum value)	static+runtime	1	
-P1 .dpr COne.Alpha (program-level typed const) binds uP.TPoint2.Alpha (150-RS2 (4): GetUnitLevelValueDecls admits program-level values)	static+runtime	1	
-P2 .dpr GRun.Go (program-level var) binds uP.TRun.Go (150-RS2 (4))	static+runtime	1	
-P3 .dpr GLib.Alpha (used unit var) binds uP.TPoint2.Alpha	static+runtime	1	
-H1 inherited Go in a class helper binds the helped uP.TRun.Go	static+runtime	1	
-N1 .dpr Application.Run stays unbound in the project	static+runtime	1	

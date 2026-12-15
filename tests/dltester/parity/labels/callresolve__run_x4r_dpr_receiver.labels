@@ -1,4 +1,0 @@
-R1 .dpr routine bare call: receiver NULL, bound to X4RProg.X4RLocal	static+runtime	1	
-R2 unit free routine bare call: receiver NULL, bound to uX4RUnit.X4RUnitPriv	static+runtime	1	
-C1 CONTROL bare call in a method keeps class receiver	static+runtime	1	
-C2 CONTROL F.Bar keeps class receiver	static+runtime	1	

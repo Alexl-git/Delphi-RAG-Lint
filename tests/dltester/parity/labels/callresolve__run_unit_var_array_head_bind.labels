@@ -1,5 +1,0 @@
-index built	static+runtime	1	
-U1 GArr[1].K -> TLeaf.K	static+runtime	1	
-U2 GOne.K -> TLeaf.K (control)	static+runtime	1	
-U3 GArr.K declines	static+runtime	1	
-CONTROL: nothing binds to TOther.K	static+runtime	1	
