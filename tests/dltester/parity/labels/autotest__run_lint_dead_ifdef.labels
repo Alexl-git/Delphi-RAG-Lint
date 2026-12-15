@@ -1,0 +1,8 @@
+HAZARD: a finding inside a never-taken {$IFDEF} is NOT reported	static+runtime	1	
+HAZARD: nor is one inside the not-taken half of an {$IFDEF}/{$ELSE}	static+runtime	1	
+HAZARD: the TAKEN {$ELSE} branch IS linted	static+runtime	1	
+CONTROL: the same shape in ordinary LIVE code fires	static+runtime	1	
+--no-preprocess brings the dead-branch finding BACK	static+runtime	1	
+and still reports the live one	static+runtime	1	
+a directive-free file lints identically with and without --no-preprocess	static+runtime	1	
+POSITIVE CONTROL: that file did produce a finding	static+runtime	1	

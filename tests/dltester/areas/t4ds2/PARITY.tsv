@@ -225,3 +225,140 @@ autotest__run_installed_layout_sqlite	with sqlite3.dll: index exits 0	TDLT4ds2In
 autotest__run_installed_layout_sqlite	with sqlite3.dll: query finds the indexed symbol	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
 autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: info reports FTS5=False	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
 autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: index fails	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	S1 WorkDir accepted as scratch	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	S2 positive control: the real APPDATA is refused	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	O1 OFF: the exe-side manifest answers, APPDATA ignored	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	O2 an unknown switch value stays OFF	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	O3 OFF: the fatal log is beside the exe	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	M1 manifest where --json answers and creates nothing	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	V1 v2: APPDATA wins over the exe side	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	V2 v2: a relative outDir resolves against the folder the file was FOUND in	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	V2a where: origin appdata, layout v2, log + library dirs under LOCALAPPDATA	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	V2a where answered	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	V3 v2: the fatal log lands in LOCALAPPDATA\drag-lint\logs	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	V4 v2: no APPDATA manifest falls back to the exe side	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	E1 explicit wins with the switch OFF	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	E2 explicit wins over APPDATA in v2	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	E3 a missing explicit file never falls through to another manifest	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	E4 and it is named on stderr	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	F1 --manifest beats DRAGLINT_MANIFEST	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	F2 a real index --all --manifest reaches the section (children inherit it)	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	W1 v2: register-project writes the APPDATA manifest	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	W2 v2: register-project leaves the exe side alone	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	M2 nothing moved: the exe-side manifest is still there and answers once the switch is off	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_guard	R1 the real manifest locations and fatal logs did not change	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	S1 WorkDir accepted as scratch	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	S2 positive control: the real APPDATA is refused	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A0 baseline (layout OFF): both exe-side sections plan	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	D1 migrate without --apply plans (outcome migrated, applied false) and touches nothing	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	D2 --apply with the layout OFF is refused (exit 2, layout-off) and touches nothing	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	D3 --apply with an explicit manifest is refused (exit 2, explicit) and touches nothing	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A1 migrate --apply (v2): exit 0, applied, roaming file written	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A2 the exe-side file is RENAMED to .migrated-<date>, byte-identical, not deleted	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A3 v2 after migrate: the ROAMING file answers with the same sections and every DB path unchanged	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A4 unknown keys survive and includes are absolute	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A5 a re-run has nothing to migrate (exit 0)	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	A6 an existing roaming file is never overwritten (exit 2, target-exists; both files intact)	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	N1 v2: %DLGUARD_OUT% in outDir expands	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	N2 OFF: outDir stays literal (today's behaviour)	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	N3 v2: an unset name stays literal	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	L1 v2: a roaming manifest with no outDir puts DBs in LOCALAPPDATA\drag-lint\library	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	L2 v2: an explicit manifest with no outDir keeps DBs beside itself	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	C1 OFF: register-project with no manifest creates nothing	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	C2 v2 dry run creates nothing	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	C3 v2 --apply creates the roaming manifest with the section, nothing beside the exe	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	V1 DRAGLINT_LAYOUT=v1 is OFF: the roaming manifest is not read	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_installed_layout_v2_phase2_guard	R1 the real manifest locations did not change	TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check	exe	check-for-check
+autotest__run_json_stdout_pure	lint Foo.pas	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	lint-all	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	lint-project	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	query	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	query find-callers	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	rules	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	find-unit (empty stdout, exit 1)	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	context (empty stdout, exit 1)	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	resolve-dbs	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	usages	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	impact	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	outline	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	find-callees (empty stdout, exit 1)	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	info	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	reconcile-project P.dpr	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	merged lint	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	merged lint-all	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	merged lint-project	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	merged query	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_json_stdout_pure	merged rules	TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	HAZARD: a finding inside a never-taken {$IFDEF} is NOT reported	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	HAZARD: nor is one inside the not-taken half of an {$IFDEF}/{$ELSE}	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	HAZARD: the TAKEN {$ELSE} branch IS linted	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	CONTROL: the same shape in ordinary LIVE code fires	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	--no-preprocess brings the dead-branch finding BACK	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	and still reports the live one	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	a directive-free file lints identically with and without --no-preprocess	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dead_ifdef	POSITIVE CONTROL: that file did produce a finding	TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	fixture indexed	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	CONTROL the rule is reachable and produced at least one row	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	POS an undeclared property is reported	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG a property inherited from an ancestor is SILENT	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG a DOTTED property is checked by its first segment only	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG an ancestor mis-resolved to a RECORD is SILENT, not an empty chain	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG an UNRESOLVED ancestor is SILENT, not treated as empty	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG a property inside a collection item block is SILENT	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG the collection property itself is declared, so Columns is not reported	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	NEG a name streamed by an inherited DefineProperties is SILENT	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	POS a class WITH DefineProperties still reports a name it neither declares nor streams	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	POS a literal OUTSIDE the DefineProperties span still FIRES	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dfm_property_not_declared	the rule is ON by default (owner ruling 2026-09-14)	TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck	exe	check-for-check
+autotest__run_lint_dpr_parity	A1 per-file .dpr finding set equals lint-all	TDLT4ds2LintDprParityTest.T1ParityCheck	exe	check-for-check
+autotest__run_lint_dpr_parity	A2 CONTROL: AST rules present (try-except-swallowed, write-only-local)	TDLT4ds2LintDprParityTest.T1ParityCheck	exe	check-for-check
+autotest__run_lint_dpr_parity	A3 live dl:ok -> write-only-local suppressed, 0 review-marker-unused (per-file)	TDLT4ds2LintDprParityTest.T1ParityCheck	exe	check-for-check
+autotest__run_lint_dpr_parity	A3b PARITY with the marker present	TDLT4ds2LintDprParityTest.T1ParityCheck	exe	check-for-check
+autotest__run_lint_dpr_parity	A4 .dpk per-file: no AST findings (unchanged; lint-all does not scan .dpk)	TDLT4ds2LintDprParityTest.T1ParityCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	POSITIVE const: CDup is reported exactly once	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and the finding names BOTH declaring sites	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and it says the kind is a const	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	POSITIVE var: gDup is reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and it says the kind is a var	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	the identical pair is reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and says the declarations are identical	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and does NOT carry the differ escalation	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	the differing pair is reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and DOES carry the differ escalation	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	both stay at warning -- the escalation is textual only	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	NORMALIZATION: integer vs Integer is reported, NOT escalated	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	SPACING: [1 .. 10] vs [1..10] is reported, NOT escalated	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	SPACING CONTROL: a REAL size difference still escalates	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	SINGLE DECL: a name declared once is never reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	SECTION: interface in one unit, implementation in the other -> SILENT	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	CLASS MEMBER: a class const of the same name -> SILENT	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	COPY: a - Copy.pas twin fabricates no duplicates	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	TYPE: a duplicated array type is reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and a DIFFERING type declaration still escalates	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	RECORD: a duplicated record is reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	ROUTINE: a duplicated top-level procedure is reported	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	REGISTER: Delphi's registration protocol name -> SILENT	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	CAP: a name in 8 units is reported once	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and the message ELIDES the tail instead of printing every site	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	and it still states the true unit count	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	a disabling config reports nothing	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_duplicate_global_decl	POSITIVE CONTROL: the off run still produced other findings	TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	SANITY: fixture indexed with no errors	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P2 CONTROL [<*>]: lint-all reports deep-inheritance	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P2 CONTROL [<*>]: lint-all reports too-many-children (children in another unit)	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P2 CONTROL [<*>]: fan-in is NOT reported (it ships OFF)	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P3b [<*>]: lint-all skips ComputeAllFanIn	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P2 CONTROL [<*>]: lint-all reports fan-in on THub	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P3b [<*>]: lint-all does NOT skip ComputeAllFanIn when fan-in is enabled	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P3 [<*>]: lint-all's per-class loop visits every class (43)	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P1 [<*>] <*> -- class-metric findings == lint-all's, full tuples (<*>)	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P3 [<*>] <*> -- per-class loop visits only this file's classes (<*>)	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	P4 --rule fan-in (OFF by default) still computes it: THub reported, Ca 21	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	SANITY: marker fixture re-indexed	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	M1 lint-all: `dl:ok fan-in` on THub is NOT reported unused/stale on defaults	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	M2 lint uHub.pas: the same marker is NOT reported unused/stale	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	M3 the marker pins the metric: neither verb skips ComputeAllFanIn	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_class_metrics_parity	M3b CONTROL: fan-in itself is still NOT reported (the filter still drops it)	TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck	exe	check-for-check
+autotest__run_lint_file_discarded_effect_free	c1 lint <file> --db reports discarded-effect-free-result once at line 121 (got 1: 121)	TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck	exe	check-for-check
+autotest__run_lint_file_discarded_effect_free	c2 control: lint-all reports discarded-effect-free-result once (got 1)	TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck	exe	check-for-check
+autotest__run_lint_file_discarded_effect_free	c3 --disable discarded-effect-free-result silences it (got 0, other findings 11)	TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck	exe	check-for-check

@@ -1,0 +1,16 @@
+SANITY: fixture indexed with no errors	static+runtime	1	
+P2 CONTROL [<*>]: lint-all reports deep-inheritance	static+runtime	1	
+P2 CONTROL [<*>]: lint-all reports too-many-children (children in another unit)	static+runtime	1	
+P2 CONTROL [<*>]: fan-in is NOT reported (it ships OFF)	static+runtime	1	
+P3b [<*>]: lint-all skips ComputeAllFanIn	static+runtime	1	
+P2 CONTROL [<*>]: lint-all reports fan-in on THub	static+runtime	1	
+P3b [<*>]: lint-all does NOT skip ComputeAllFanIn when fan-in is enabled	static+runtime	1	
+P3 [<*>]: lint-all's per-class loop visits every class (43)	static+runtime	2	
+P1 [<*>] <*> -- class-metric findings == lint-all's, full tuples (<*>)	static+runtime	10	
+P3 [<*>] <*> -- per-class loop visits only this file's classes (<*>)	static+runtime	10	
+P4 --rule fan-in (OFF by default) still computes it: THub reported, Ca 21	static+runtime	1	
+SANITY: marker fixture re-indexed	static+runtime	1	
+M1 lint-all: `dl:ok fan-in` on THub is NOT reported unused/stale on defaults	static+runtime	1	
+M2 lint uHub.pas: the same marker is NOT reported unused/stale	static+runtime	1	
+M3 the marker pins the metric: neither verb skips ComputeAllFanIn	static+runtime	1	
+M3b CONTROL: fan-in itself is still NOT reported (the filter still drops it)	static+runtime	1	

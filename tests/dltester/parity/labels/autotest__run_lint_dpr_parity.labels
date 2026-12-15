@@ -1,0 +1,5 @@
+A1 per-file .dpr finding set equals lint-all	static+runtime	1	
+A2 CONTROL: AST rules present (try-except-swallowed, write-only-local)	static+runtime	1	
+A3 live dl:ok -> write-only-local suppressed, 0 review-marker-unused (per-file)	static+runtime	1	
+A3b PARITY with the marker present	static+runtime	1	
+A4 .dpk per-file: no AST findings (unchanged; lint-all does not scan .dpk)	static+runtime	1	

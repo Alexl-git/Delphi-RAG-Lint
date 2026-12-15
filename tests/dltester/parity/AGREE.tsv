@@ -301,3 +301,12 @@ autotest__run_grammar_external_no_semi	533784b11	PASS	PASS	exe
 autotest__run_ide_mainthread_cli_guard	533784b11	PASS	PASS	exe
 autotest__run_indexed_receiver_member_refs	533784b11	PASS	PASS	exe
 autotest__run_installed_layout_sqlite	533784b11	PASS	PASS	exe
+autotest__run_installed_layout_v2_guard	4022db1e6	PASS	PASS	exe
+autotest__run_installed_layout_v2_phase2_guard	4022db1e6	PASS	PASS	exe
+autotest__run_json_stdout_pure	4022db1e6	PASS	PASS	exe
+autotest__run_lint_dead_ifdef	4022db1e6	PASS	PASS	exe
+autotest__run_lint_dfm_property_not_declared	4022db1e6	PASS	PASS	exe
+autotest__run_lint_dpr_parity	4022db1e6	PASS	PASS	exe
+autotest__run_lint_duplicate_global_decl	4022db1e6	PASS	PASS	exe
+autotest__run_lint_file_class_metrics_parity	4022db1e6	PASS	PASS	exe
+autotest__run_lint_file_discarded_effect_free	4022db1e6	PASS	PASS	exe

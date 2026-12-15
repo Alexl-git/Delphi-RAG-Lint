@@ -1,0 +1,13 @@
+fixture indexed	static+runtime	1	
+CONTROL the rule is reachable and produced at least one row	static+runtime	1	
+POS an undeclared property is reported	static+runtime	1	
+NEG a property inherited from an ancestor is SILENT	static+runtime	1	
+NEG a DOTTED property is checked by its first segment only	static+runtime	1	
+NEG an ancestor mis-resolved to a RECORD is SILENT, not an empty chain	static+runtime	1	
+NEG an UNRESOLVED ancestor is SILENT, not treated as empty	static+runtime	1	
+NEG a property inside a collection item block is SILENT	static+runtime	1	
+NEG the collection property itself is declared, so Columns is not reported	static+runtime	1	
+NEG a name streamed by an inherited DefineProperties is SILENT	static+runtime	1	
+POS a class WITH DefineProperties still reports a name it neither declares nor streams	static+runtime	1	
+POS a literal OUTSIDE the DefineProperties span still FIRES	static+runtime	1	
+the rule is ON by default (owner ruling 2026-09-14)	static+runtime	1	
