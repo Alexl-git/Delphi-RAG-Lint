@@ -100,3 +100,12 @@ autotest__run_scoped_resolve_additions	5e81d68c6	PASS	PASS	exe
 autotest__run_scoped_resolve_equivalence	5e81d68c6	PASS	PASS	exe
 autotest__run_scoped_resolve_eviction	5e81d68c6	PASS	PASS	exe
 autotest__run_type_decl_shapes	5e81d68c6	PASS	PASS	exe
+autotest__run_dangling_else_cfg	5e81d68c6	PASS	PASS	exe
+autotest__run_flow_same_predicate_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_flow_store_precision	5e81d68c6	PASS	PASS	exe
+autotest__run_unit_level_call_resolution	5e81d68c6	PASS	PASS	exe
+autotest__run_unit_qualified_routine_refs	5e81d68c6	PASS	PASS	exe
+autotest__run_unused_unit_init_section	5e81d68c6	PASS	PASS	exe
+autotest__run_v1511_INC2_per_host_bindings	5e81d68c6	PASS	PASS	exe
+autotest__run_v153_GRAMMAR_subrange	5e81d68c6	PASS	PASS	exe
+autotest__run_v153_symid_fk_classes	5e81d68c6	PASS	PASS	exe
