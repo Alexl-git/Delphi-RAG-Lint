@@ -134,3 +134,13 @@ autotest__run_v152_BK-CLISMALL	ac7971c46	PASS	PASS	exe
 autotest__run_v152_BK-EXTRA	ac7971c46	PASS	PASS	exe
 autotest__run_v152_BK-RULEFP-S	ac7971c46	PASS	PASS	exe
 autotest__run_v152_BK-RULEFP	ac7971c46	PASS	PASS	exe
+autotest__run_v153_BUGS_link_orm	f1c3ee678	PASS	PASS	exe
+autotest__run_v156_EXTB1_valclass	f1c3ee678	PASS	PASS	exe
+autotest__run_v156_EXTS_schema	f1c3ee678	PASS	PASS	exe
+autotest__run_v156_FIXRA	f1c3ee678	PASS	PASS	exe
+autotest__run_v156_frame_guard	f1c3ee678	PASS	PASS	exe
+autotest__run_v156_GCR	f1c3ee678	PASS	PASS	exe
+autotest__run_v167_dot_default_guard	f1c3ee678	PASS	PASS	exe
+autotest__run_v167_PIN_purity_address	f1c3ee678	PASS	PASS	exe
+autotest__run_v167_PTR167	f1c3ee678	PASS	PASS	exe
+autotest__run_v167_TAILS167_classref_library_case	f1c3ee678	PASS	PASS	exe

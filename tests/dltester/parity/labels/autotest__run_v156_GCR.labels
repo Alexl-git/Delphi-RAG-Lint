@@ -1,0 +1,22 @@
+R0 the fixture lines were cut: a collection, a string list, a continued string with its trailing blank	static+runtime	1	
+R1a a column without an editor names neither	static+runtime	1	
+R1b class and lines in the insert	static+runtime	1	
+R1c a class without lines; lines without a class	static+runtime	1	
+R1d nothing written by a dry run	static+runtime	1	
+R2a apply	static+runtime	1	
+R2b colStatus: class, and the collection lines as the DFM has them	static+runtime	1	
+R2c colKind: the string list	static+runtime	1	
+R2d colPrice: a string continued over lines, the blank after "=" kept; Options.Editing is not an editor line	static+runtime	1	
+R2e colDone: a class, PROPERTIES NULL	static+runtime	1	
+R2f colNote: lines, PROPERTIES_CLASS_NAME NULL	static+runtime	1	
+R2g colQty: no editor, both NULL	static+runtime	1	
+R2h a banded column: stored too; Position.BandIndex is not an editor line	static+runtime	1	
+R3 a second read has no change	static+runtime	1	
+R4_0 the DFM was edited in three places	static+runtime	1	
+R4a four updates, nothing else	static+runtime	1	
+R4b applied: the stored rows follow the file	static+runtime	1	
+R4c and then no change	static+runtime	1	
+R5 backup -> restore -> read: no change	static+runtime	1	
+R7 a binary DFM: the stored lines are those of its text form	static+runtime	1	
+R6a schema 4: the columns are planned without the editor, and the run says why	static+runtime	1	
+R6b schema 4: apply works	static+runtime	1	

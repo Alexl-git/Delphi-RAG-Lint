@@ -1,0 +1,5 @@
+S1 no src\**\*.pas carries the developer Graphviz path	static+runtime	1	
+B1 Graphviz installed at <*> -> site takes it (no dot error)	static	1	SKIP-ARM not printed in the seed run
+B1 no dot anywhere -> site refuses with the dot error	static+runtime	1	
+B1 the error names the Graphviz default install <*>	static+runtime	1	
+B1 the output does not name the developer Graphviz path	static+runtime	1	

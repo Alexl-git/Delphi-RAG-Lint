@@ -1,0 +1,9 @@
+index library fixture <*> exits 0	static+runtime	2	
+r1 colliding library row: classref-args=3	static+runtime	1	
+r1 colliding library row: rows for tlibbaseclass AND TLibBaseClass	static+runtime	1	
+c1 colliding library row: the project class-ref row stays	static+runtime	1	
+r2 --case-sensitive: classref-args=3	static+runtime	1	
+r2 --case-sensitive: rows for tlibbaseclass AND TLibBaseClass	static+runtime	1	
+c2 --case-sensitive: the project class-ref row stays	static+runtime	1	
+c3 plain library: classref-args=3	static+runtime	1	
+c4 plain library: rows for tlibbaseclass, TLibBaseClass, TLocalBaseClass	static+runtime	1	

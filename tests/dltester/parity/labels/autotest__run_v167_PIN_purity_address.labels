@@ -1,0 +1,14 @@
+index built	static+runtime	1	
+P1 TakeProc P := GlobalBump -> one address edge	static+runtime	1	
+P2 TakeAddr @GlobalBump -> one address edge	static+runtime	1	
+P3 TakeMethod M := pB.Bump -> one address edge	static+runtime	1	
+P4 CallsIt GlobalBump; -> one plain call edge	static+runtime	1	
+P5 <*> writes a global: not effect-free	static+runtime	2	
+P6 CallsIt (a real call of GlobalBump) is not effect-free	static+runtime	1	
+X1 TakeMethod (M := pB.Bump, address taken) is effect-free, no witness	static+runtime	1	
+X2 <*> (address taken) is effect-free, no witness	static+runtime	2	
+S0 instrument: the edit removed GlobalBump's write	static+runtime	1	
+S1 the incremental run is SCOPED and re-derives purity in scope	static+runtime	1	
+S1b the scoped purity run re-derives exactly 3 routines (GlobalBump, TBox.Bump, CallsIt), no address taker	static+runtime	1	
+S2 every uPurLib / uPurAddr verdict after the scoped run equals a fresh index	static+runtime	1	
+S3 CallsIt is effect-free once GlobalBump writes nothing (the caller closure followed the CALL edge)	static+runtime	1	

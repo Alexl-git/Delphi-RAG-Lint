@@ -1,0 +1,7 @@
+L1 control: one class link per project index, db indexes = --db positions	static+runtime	1	
+L2 only the LAST --db holds rows	static+runtime	1	
+L3 no field of one index is linked through a class of another	static+runtime	1	
+L4 each field is linked once	static+runtime	1	
+L5 stdout names the database written	static+runtime	1	
+L6 control: both real field links present	static+runtime	1	
+L7 SQL index first: the project index (last) is the output	static+runtime	1	

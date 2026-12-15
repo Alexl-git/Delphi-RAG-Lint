@@ -1330,7 +1330,6 @@ tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 
 tests/autotest/run_v1523_workdir_cleanup.ps1	weekly	rule realdb: needs a real project or library DB	25.8
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_v153_BUGS_config_indexed_project.ps1	weekly	rule slow: 36.3 s >= 20 s	36.3
-tests/autotest/run_v153_BUGS_link_orm.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v153_GRAMMAR_subrange.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_v153_SETTINGS_LINT.ps1	weekly	rule slow: 22.7 s >= 20 s	22.7
@@ -1371,11 +1370,9 @@ tests/autotest/run_v156_CONQ.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v156_DFMR.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_v156_EXTA1_facts.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_v156_EXTATTR.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_v156_EXTB1_valclass.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_v156_EXTB2_exc.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v156_EXTC1_mustwrites.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_v156_EXTC2_indirect.ps1	release	default: fast (3.6 s)	3.6
-tests/autotest/run_v156_EXTS_schema.ps1	release	default: fast (11.6 s)	11.6
 tests/autotest/run_v156_FA1.ps1	release	default: fast (9.9 s)	9.9
 tests/autotest/run_v156_FA2_cfg.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v156_FA2.ps1	release	default: fast (4.5 s)	4.5
@@ -1384,7 +1381,6 @@ tests/autotest/run_v156_FB2.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_v156_FIX2A.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v156_FIX2B.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v156_FIXFLOW.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_v156_FIXRA.ps1	weekly	rule slow: 29.6 s >= 20 s	29.6
 tests/autotest/run_v156_FIXRB.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v156_FIXRC.ps1	release	default: fast (9.7 s)	9.7
 tests/autotest/run_v156_FIXTAINT.ps1	release	default: fast (13.4 s)	13.4
@@ -1393,7 +1389,6 @@ tests/autotest/run_v156_FP2.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_v156_FPINJ.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v156_FPPR.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_v156_FPS.ps1	release	default: fast (7.6 s)	7.6
-tests/autotest/run_v156_frame_guard.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v156_FUSAGE.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_v156_G24R.ps1	weekly	rule slow: 22.8 s >= 20 s	22.8
 tests/autotest/run_v156_G32.ps1	release	default: fast (4.5 s)	4.5
@@ -1405,7 +1400,6 @@ tests/autotest/run_v156_G62R.ps1	release	default: fast (11.9 s)	11.9
 tests/autotest/run_v156_GCPC.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_v156_GCPM.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v156_GCPP.ps1	release	default: fast (6.8 s)	6.8
-tests/autotest/run_v156_GCR.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v156_GCR2.ps1	weekly	rule slow: 31.2 s >= 20 s	31.2
 tests/autotest/run_v156_GCR3.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_v156_GCS.ps1	release	default: fast (8.2 s)	8.2
@@ -1621,7 +1615,6 @@ tests/autotest/run_v167_DATAMOD2.ps1	weekly	rule slow: 42.6 s >= 20 s	42.6
 tests/autotest/run_v167_decide.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_v167_dltester_shards.ps1	weekly	rule slow: 130.7 s >= 20 s	130.7
 tests/autotest/run_v167_DOCLFR_nolib_keeps_library_targets.ps1	release	default: fast (13.9 s)	13.9
-tests/autotest/run_v167_dot_default_guard.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_DOTFIX.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v167_EXT_PARAMCHAIN.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_EXTCATCH_TYU1.ps1	release	default: fast (no timing on record)	-1.0
@@ -1638,11 +1631,9 @@ tests/autotest/run_v167_MARKER_FIX.ps1	weekly	rule slow: 54.4 s >= 20 s	54.4
 tests/autotest/run_v167_noisefix_project_rules.ps1	weekly	rule slow: 57.5 s >= 20 s	57.5
 tests/autotest/run_v167_ORM167_O2_lint.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_ORM167_T11.ps1	weekly	rule slow: 22.5 s >= 20 s	22.5
-tests/autotest/run_v167_PIN_purity_address.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
 tests/autotest/run_v167_PIPEMOD_fb.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
-tests/autotest/run_v167_PTR167.ps1	release	default: fast (15.2 s)	15.2
 tests/autotest/run_v167_RCF1.ps1	weekly	rule slow: 194.1 s >= 20 s	194.1
 tests/autotest/run_v167_RCF2.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
@@ -1655,7 +1646,6 @@ tests/autotest/run_v167_RCP.ps1	weekly	rule lintall: lint-all with extra rules, 
 tests/autotest/run_v167_REAL167_case_rename.ps1	release	default: fast (4.9 s)	4.9
 tests/autotest/run_v167_RG_D.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_STORE_CASE.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v167_TAILS167_classref_library_case.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_TAILS167_LINT.ps1	weekly	rule slow: 80.6 s >= 20 s	80.6
 tests/autotest/run_v167_TAILS167_typeat_param_scope.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_TT1.ps1	release	default: fast (8.6 s)	8.6

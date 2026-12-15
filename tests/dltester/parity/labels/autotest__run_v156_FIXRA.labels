@@ -1,0 +1,10 @@
+F1 POSITIVE CONTROL: the string twin (<*>) still fires taint-path-traversal	static+runtime	2	
+F1 a value row written to a field / global is no taint carrier (<*>)	static+runtime	2	
+F4 staging: the guard printed the current baseline line	static+runtime	1	
+F4 POSITIVE CONTROL: the untouched staged tree passes	static+runtime	1	
+F4 a touched <*> makes the guard FAIL	static+runtime	2	
+F4 control: a touched src\lint unit (outside the surface) leaves the guard green	static+runtime	1	
+F7 doc-comment: ValClass '' is the pre-1.56 set INCLUDING the legacy twin of a classed row	static+runtime	1	
+F7 doc-comment names the reader <*>	static+runtime	5	
+F7 lineage LoadFlows reads both row sets as the doc-comment says (no val_class condition in its SQL)	static+runtime	1	
+F7 control: HappensBefore CollectArguments filters val_class = '' (the doc-comment says so)	static+runtime	1	
