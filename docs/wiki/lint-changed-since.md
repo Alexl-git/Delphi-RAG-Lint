@@ -25,6 +25,7 @@ with the revision.
 | a line that only moved down or up because lines above it changed | not changed |
 | a file the revision does not hold: added, renamed to this name, or not tracked yet | every line is changed |
 | a file your ignore rules exclude | not changed |
+| a file of a repository nested in the working copy (an hg or git repository in a subfolder, a submodule) | judged by that repository: changed since its own working-copy parent (see below) |
 | a file outside the working copy (a library, another repository) | dropped, counted in the note |
 | a finding that names no file | dropped, counted in the note |
 
@@ -47,6 +48,23 @@ Under `--json` / `--format json|sarif` the note is not printed; stdout is the na
 
 The nearest folder upwards with a `.git` or a `.hg` is the root. The `--db` path is never used for this: an
 index may live anywhere.
+
+## A repository inside the working copy
+
+The outer tool does not track the files of a repository nested below its root, so it can say nothing about them, and
+`<rev>` names a changeset of the outer repository only. Each nested repository is therefore compared with its own
+working-copy parent (git `HEAD`, hg `.`): its uncommitted lines count as changed, its committed ones do not. A
+change already committed there since `<rev>` is NOT reported; to judge it, run with `--project` on a project inside
+that repository, or with the current directory in it, and a revision of its own. The note gets one clause per nested
+repository:
+
+```
+...; nested hg repository C:\Work\App\COMMON\OBJECTS: compared with its own working-copy parent 4f0c2a91d3e7, 1 of 12 finding(s) kept
+```
+
+A nested repository that cannot be compared (no commit yet, both a `.git` and a `.hg`, a failing tool) does not stop
+the run: all of its findings are kept, and the clause gives the reason. Before 1.69 every finding in a nested
+repository was dropped as "on unchanged lines".
 
 ## It refuses instead of guessing
 

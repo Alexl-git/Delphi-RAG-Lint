@@ -12,6 +12,7 @@ implementation
 
 uses
   DLT.V169rulestail.BuildBats,
+  DLT.V169rulestail.NestedRepo,
   DLT.V169rulestail.ReemitIndent,
   DLT.V169rulestail.RuleParams;
 
