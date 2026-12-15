@@ -19,7 +19,7 @@ SKIPPED (not twinned)
 run_config_save_guard.ps1 -- GUI: drives the Config GUI exe via Start-Process and user32 control reads (no in-process route).
 run_const_and_type_detail_guard.ps1 -- lsp: pins the LSP completion `detail` over a spawned `lsp` process with framed stdio.
 run_context_library_calls.ps1 -- library-db: needs --library-db / a manifest library section on an engine COPY (platform-library path).
-run_control_channel_guard.ps1 -- lsp / named pipe / shutdown: spawns `lsp`, reads the \\.\pipe DACL, stands the engine down.
+run_control_channel_guard.ps1 -- lsp / named pipe / shutdown: spawns `lsp`, reads the \\.\pipe DACL, stands the engine down. DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 
 SKIP-ONLY (Assert.Pass('SKIP...') inside a twin)
 none -- no twin skips by data. Consumer-contract note: the runner's 2.8 banner arm is skipped when C:\Projects is absent
