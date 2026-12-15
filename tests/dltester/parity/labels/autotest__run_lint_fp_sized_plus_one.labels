@@ -1,0 +1,3 @@
+a loop to Length(pA) over a table sized Length(pA) + 1 is in bounds	static+runtime	1	
+a loop to Length(pA) with no +1 sizing is still reported	static+runtime	1	
+a +1 sizing of a DIFFERENT array does not excuse the loop	static+runtime	1	

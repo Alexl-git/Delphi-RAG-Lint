@@ -1,0 +1,10 @@
+<*> <*> is bound	static+runtime	8	
+NEG: fresh index, every unit in uses -> lint-all silent	static+runtime	1	
+bound <*>, unit gone from uses -> finding names uDecl	static+runtime	5	
+NEG: bound ref, unit still in uses -> nothing	static+runtime	1	
+NEG: another used unit declares the name -> nothing	static+runtime	1	
+NEG: scoped unit listed by its short name -> nothing	static+runtime	1	
+NEG: the text declares the name itself -> nothing	static+runtime	1	
+NEG: bound member without a receiver is never a candidate	static+runtime	1	
+the same file fires for the base type	static+runtime	1	
+--fix puts the unit back in the implementation clause	static+runtime	1	

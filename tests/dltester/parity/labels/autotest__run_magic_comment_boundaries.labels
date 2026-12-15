@@ -1,0 +1,10 @@
+fixture yields 3 must-fire and 4 must-not-fire comments	static+runtime	1	
+line {0} fires -- {1}	static	1	SKIP-ARM not printed in the seed run
+line {0} silent -- {1}	static	1	SKIP-ARM not printed in the seed run
+line 5 fires -- TODO: a genuine marker	runtime	1	
+line 7 fires -- FIXME: still broken	runtime	1	
+line 9 fires -- BUG: this one is a real marker word	runtime	1	
+line 11 silent -- DEBUG_MODE is a compile-time flag	runtime	1	
+line 13 silent -- BUG_DROPPED_INCLUDE_DIRECTIVE is a test case name	runtime	1	
+line 15 silent -- built with DEBUG symbols	runtime	1	
+line 17 silent -- nothing of interest on this line	runtime	1	

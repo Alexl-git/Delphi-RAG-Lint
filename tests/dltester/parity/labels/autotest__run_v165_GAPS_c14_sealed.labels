@@ -1,0 +1,21 @@
+index exit 0	static+runtime	1	
+rows read	static+runtime	1	
+S1 <*> sealed	static+runtime	4	
+S2 <*> not sealed	static+runtime	4	
+V1 TMulti.A part 1 path 1	runtime	1	
+V1 TMulti.B part 1 path 1	runtime	1	
+V1 TMulti.C part 2 path 2	runtime	1	
+V2 TAdv.FId no row	runtime	1	
+V2 TAdv.Kind tag, path ""	runtime	1	
+V2 TAdv.I part 1	runtime	1	
+V2 TAdv.S part 2	runtime	1	
+V3 TOuter.TInner.P part 1	runtime	1	
+V3 TOuter.TInner.N part 2	runtime	1	
+V3 TGen.V part 1	runtime	1	
+V3 TGen.Raw part 2	runtime	1	
+V3 TPacked.Head no row	runtime	1	
+V3 TPacked.Lo part 1	runtime	1	
+V3 TPacked.Hi part 1	runtime	1	
+V3 TPacked.Whole part 2	runtime	1	
+V3 GVar GI part 1	runtime	1	
+V3 GVar GS part 2	runtime	1	

@@ -1,0 +1,82 @@
+F1 indexed A.dpr	static+runtime	1	
+F2 indexed T.dpr	static+runtime	1	
+F3 indexed shared\ as a library DB	static+runtime	1	
+F4 indexed many\ (5 units) as a library DB	static+runtime	1	
+F5 indexed M.dproj	static+runtime	1	
+F6 indexed N.dpr (uTrans absent)	static+runtime	1	
+B1 RenameOwnersHarness.dpr builds (Win64 Debug)	static+runtime	1	
+H1 harness ran to completion	static+runtime	1	
+M1 the DB whose closure holds the file is a member	static+runtime	1	
+M2 ... also when the caller spells the path in another case	static+runtime	1	
+M3 same unit NAME at another path is not a member	static+runtime	1	
+M4 an unopenable DB is unknown, not notmember	static+runtime	1	
+M5 ... and says why	static+runtime	1	
+M6 a DB file that does not exist is unknown	static+runtime	1	
+M7 ... with reason "db file not found"	static+runtime	1	
+M8 a definite answer carries no reason	static+runtime	1	
+M9 a DB mid --rebuild (rows cleared, walk not completed) is unknown, not notmember	static+runtime	1	
+M10 ... and says the rebuild is in progress	static+runtime	1	
+M11 positive control: a completed index run makes it a member again	static+runtime	1	
+O1 every manifest DB for the platform is probed	static+runtime	1	
+O2 owners by full path, plan order (twin T excluded)	static+runtime	1	
+O3 a library owner is kept and marked library	static+runtime	1	
+O4 the project owner carries its project file	static+runtime	1	
+O5 a library owner has no project file	static+runtime	1	
+O6 nothing unknown when every DB opened	static+runtime	1	
+O7 the preferred DB is listed first	static+runtime	1	
+O8 the same DB under two spellings is probed once	static+runtime	1	
+O9 ... and owns once	static+runtime	1	
+O10 an unreadable DB is reported unknown, not dropped	static+runtime	1	
+O11 ... as "dbpath: reason"	static+runtime	1	
+O12 a configured DB whose file does not exist is NOT unknown (Ruling 14)	static+runtime	1	
+O13 ... it is listed unindexed as "section (dbpath)"	static+runtime	1	
+O14 ... and the probe did not create it	static+runtime	1	
+O15 every DB present -> nothing unindexed	static+runtime	1	
+C1 a just-built DB has no changed files	static+runtime	1	
+C2 after an edit, the edited file is listed	static+runtime	1	
+C3 ... by its full path	static+runtime	1	
+C4 the FULL list: 5 of 5 changed files	static+runtime	1	
+C5 ... same count as the probe, which keeps only 3 examples	static+runtime	1	
+R1 a fresh owner is fresh	static+runtime	1	
+R2 ... with no reason and no reindex	static+runtime	1	
+R3 a stale owner is reindexed (fresh_after=reindexed)	static+runtime	1	
+R4 ... once, as index --project <projectFile> --db <db>	static+runtime	1	
+R5 ... and ChangedFilePaths is empty afterwards	static+runtime	1	
+R6 an unopenable DB is unverified	static+runtime	1	
+R7 ... with the error as reason, and is never reindexed	static+runtime	1	
+R8 a DB file that does not exist is unverified, not created	static+runtime	1	
+R9 a folder DB (no project file) is unverified	static+runtime	1	
+R10 ... with the exact reason, and is never reindexed	static+runtime	1	
+R11 a reindex that reports failure leaves it unverified	static+runtime	1	
+R12 a reindex that changes nothing: still stale, named, with the --rebuild hint (M5)	static+runtime	1	
+R13 a DB without its completed-run stamp is stale, not fresh	static+runtime	1	
+R14 a PREVIEW (no reindex callback) reports a stale owner stale (Ruling 12)	static+runtime	1	
+R15 ... with its changed-file count, and never reindexes	static+runtime	1	
+R16 ... and the owner DB size+mtime are unchanged	static+runtime	1	
+R17 a stale folder DB in a preview is unverified, as on an apply	static+runtime	1	
+R18 an index stamped with ANOTHER project's tag is unverified, never reindexed, with the exact reason	static+runtime	1	
+R19 a .dproj member missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing	static+runtime	1	
+R20 ... an APPLY reindexes it once and the owner is reindexed	static+runtime	1	
+R21 an EMPTY project_tag (pre-stamp index) is not a mismatch: fresh, no reindex	static+runtime	1	
+R22 a reindex that still leaves the member out: unverified, with the rebuild hint	static+runtime	1	
+R23 a unit reached only through a member's uses, missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing	static+runtime	1	
+R24 ... an APPLY reindexes it once and the owner is reindexed	static+runtime	1	
+R25 a reindex that still leaves it out: unverified, with the rebuild hint	static+runtime	1	
+G1 every edit still holds its expected text: not stale	static+runtime	1	
+G2 ONE edit's line moved on disk: the set is stale	static+runtime	1	
+G3 ... and the stale edit is named (file:line)	static+runtime	1	
+G4 a file that no longer exists is stale	static+runtime	1	
+P1 MergeEdits: the duplicate folds, the edit only B has survives	static+runtime	1	
+P2 ... and every merged edit carries ONE spelling (the --file one)	static+runtime	1	
+P3 Apply: two spellings are one file group (1 file touched)	static+runtime	1	
+P4 ... both edits written	static+runtime	1	
+P5 ... and the .bak is the ORIGINAL bytes, written once	static+runtime	1	
+P6 RefusalOf: overlapping deletes under two spellings are refused	static+runtime	1	
+AW1 batch: only the stale plan is dropped, the other's edits kept	static+runtime	1	
+AW2 single fix: one stale plan drops EVERY plan of the run, no edit kept	static+runtime	1	
+AW3 ... the collateral plan says why it was not written	static+runtime	1	
+AW4 ... and carries no edits	static+runtime	1	
+LM1 the member under a library root (any case / slash) is dropped, the rest kept	static+runtime	1	
+LM2 ... a sibling folder sharing the root's prefix is NOT library	static+runtime	1	
+LM3 no library roots: every member kept (positive control)	static+runtime	1	
+Z1 a real project DB was not touched (size+mtime)	static+runtime	1	

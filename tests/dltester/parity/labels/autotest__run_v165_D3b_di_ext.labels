@@ -1,0 +1,9 @@
+<*> indexed	static+runtime	5	
+<*> no file FAILED to index	static+runtime	5	
+fires <*>	static+runtime	13	
+<*> <*> silent elsewhere (<*> FIRE line(s))	static+runtime	15	
+<*> plain lint-all (ON by default) reports exactly the <*> FIRE lines	static+runtime	15	
+<*> no earlier DI rule reports on a FIRE line (overlap)	static+runtime	5	
+<*> has firing controls (positive control)	static+runtime	3	
+rules lists <*> (dependency-injection, <*>, ON)	static+runtime	3	
+(64 checks)	runtime	1	

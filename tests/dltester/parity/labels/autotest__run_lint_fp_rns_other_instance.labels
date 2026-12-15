@@ -1,0 +1,4 @@
+TNode.FParent written via a parameter of the same class is not reported	static+runtime	1	
+TNode.FSibling written via a local of the same class is not reported	static+runtime	1	
+TNode.FNever, read and never written, is still reported	static+runtime	1	
+TOther.FParent, written only through a TNode receiver, is still reported	static+runtime	1	

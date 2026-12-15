@@ -1,0 +1,9 @@
+A1: Plain(A, B) reports exactly B	static+runtime	1	
+A2: passed by bare name	static+runtime	1	
+A3: registered via @Handler1	static+runtime	1	
+A4: registered only in an inactive IFDEF	static+runtime	1	
+A5: method sharing a name with an addr-taken free routine	static+runtime	1	
+free Shared uses its parameter	static+runtime	1	
+Register1 uses P	static+runtime	1	
+Register2 uses H	static+runtime	1	
+Driver has no parameters	static+runtime	1	

@@ -1,0 +1,8 @@
+all routine headers located	static+runtime	1	
+P1 Integer range -> fires	static+runtime	1	
+P2 Byte range -> fires	static+runtime	1	
+P3 Double range -> fires	static+runtime	1	
+G1 Char var, literal bounds	static+runtime	1	
+G2 indexed string char	static+runtime	1	
+G3 two Char ranges or-ed	static+runtime	1	
+G4 #nn char literals	static+runtime	1	

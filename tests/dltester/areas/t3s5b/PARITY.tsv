@@ -1,0 +1,15 @@
+autotest__run_cyclefix_w6_rest	<*> m0 planned (exit 0)	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	<*> m1 no refused: <*>	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	<*> m2 verdict mechanical	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	<*> r0 planned (exit 0)	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	<*> r1 refused: <*>	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c6b-open never mechanical (unbalanced heritage)	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c2a-same reused: the leaf gets no second TR1TitleOfPtr, the consumer calls R1TitleOfPtr	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c2a-same followed (exit 0) and no cycle remains	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c2b-diff takes the lowest free suffix: TR1TitleOfPtr2 declared, assigned and called	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c2b-diff followed (exit 0) and no cycle remains	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c2c-diff2 skips a taken suffix: TR1TitleOfPtr3	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c4a-arity binds the one-argument overload: type declared with the signature of the call	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c7a-qualified redirected to the pointer	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c7a-qualified followed (exit 0) and no cycle remains	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_rest	c7b-value redirected to the pointer	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check

@@ -1,0 +1,21 @@
+gen-orm wrote the units	static+runtime	1	
+A5 SetNOTES copies the content (Assign / Clear), never the pointer	static+runtime	1	
+A7a SetRAW takes a copy of the array	static+runtime	1	
+A7b region 10 writes the byte count before the bytes	static+runtime	1	
+A7c region 11 reads the byte count, then that many bytes (no fixed 144)	static+runtime	1	
+A9a regions 14 / 15 create and free the TPicture	static+runtime	1	
+A9b SetPIC assigns into the own picture	static+runtime	1	
+A9c regions 4 / 5 / 6 copy the picture by content	static+runtime	1	
+A10 region 11 reads the list into a temporary and assigns it	static+runtime	1	
+A11 region 11 reads the enumeration into its field, only when the read succeeded	static+runtime	1	
+A13 region 3 resets every column (one line each)	static+runtime	1	
+A14 region 3: no StrToDateTime for a zero time	static+runtime	1	
+A15 base Load: Result:= not IsEmpty; the row is read only when there is one	static+runtime	1	
+A16 EK region 8K: no Ord(..) > 0 test on the enumeration key	static+runtime	1	
+U1 update-orm regenerates the stale regions as gen-orm writes them, exit 0	static+runtime	1	
+U2 a second update-orm writes nothing	static+runtime	1	
+R1a the generated units compile with the stubs (object units and the _SERVER units)	static+runtime	1	
+R1b no compiler hint or warning in the generated units	static+runtime	1	
+R1c OrmTemplateRun: setters, stream round trip, Initialize	static+runtime	1	
+R1c OrmTemplateRun built	static	1	SKIP-ARM not printed in the seed run
+no exception	static	1	SKIP-ARM not printed in the seed run

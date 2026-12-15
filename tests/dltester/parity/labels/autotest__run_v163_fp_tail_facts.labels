@@ -1,0 +1,12 @@
+G SANITY: lint-all JSON parsed and the .scm arm still fires on FormatSettings.X :=	static+runtime	1	
+G1: Inc(FormatSettings.DecimalSeparator) reported (access_mode readwrite)	static+runtime	1	
+G2: TakeVar(FormatSettings.DecimalSeparator) reported (access_mode var)	static+runtime	1	
+G3 NEG: reads (lines 25 / 26) stay silent	static+runtime	1	
+G4 NEG: @FormatSettings.X (addr) stays silent	static+runtime	1	
+G5 NEG: a LOCAL named FormatSettings passed as var stays silent	static+runtime	1	
+G5 CONTROL: line 54 IS a var-mode FormatSettings member access (only the shadow check silences it)	static+runtime	1	
+C1: find-callers tags the Inc site [readwrite]	static+runtime	1	
+C2: find-callers tags the var-argument site [var]	static+runtime	1	
+C3 CONTROL: the read site keeps [read]	static+runtime	1	
+P0: pre-1.63 DB (built by -OldExe): the fact arm is silent, the .scm arm still fires	static	1	SKIP-ARM not printed in the seed run
+P0: no -OldExe given	runtime	1	SKIP-ARM skipped in the seed run

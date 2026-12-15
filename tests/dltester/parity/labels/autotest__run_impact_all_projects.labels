@@ -1,0 +1,39 @@
+J1 --all-projects answers JSON with sections[]	static+runtime	1	
+J2 exit 0: the target was found	static+runtime	1	
+A1 project A counts callers	static+runtime	1	
+A2 project B counts callers (a second DB was really asked)	static+runtime	1	
+A3 A lists its implementor	static+runtime	1	
+A4 B lists its implementor	static+runtime	1	
+A5 B does not list A's implementor (each DB answers for itself)	static+runtime	1	
+C1 C, never built, is a not-indexed row	static+runtime	1	
+C2 ... naming its database and the command that indexes it	static+runtime	1	
+C3 BAD, a junk file, is an unreadable row with a reason	static+runtime	1	
+C4 complete=false while a section did not answer	static+runtime	1	
+D1 D cannot see the target: declared=false, no levels	static+runtime	1	
+D2 ... and its own Ping is counted as by-name, not added	static+runtime	1	
+L1 the library row carries no caller keys at all (authority rule)	static+runtime	1	
+L2 declarations come from the DBs that hold the unit	static+runtime	1	
+T1 an interface TYPE lists the implementing classes per DB	static+runtime	1	
+M1 the library answers the declaration	static+runtime	1	
+M2 the library's own LibCaller is not counted	static+runtime	1	
+M3 project A, which sees it through the library, counts its caller	static+runtime	1	
+M4 ... and finds its implementor by the interface name, tagged by-name	static+runtime	1	
+M5 B, which never names ILibThing, has no implementor	static+runtime	1	
+N1 a symbol nowhere: exit 1, found=false	static+runtime	1	
+X1 text names the unindexed project on its own line	static+runtime	1	
+X2 text ends in a coverage line saying INCOMPLETE	static+runtime	1	
+X3 text says what it cannot see	static+runtime	1	
+X4 the unreadable row is on a line too	static+runtime	1	
+X5 a section with nothing to say shares one line, and is still named	static+runtime	1	
+X6 ... while a section with an answer keeps its block	static+runtime	1	
+R1 --all-projects with --db is refused, exit 2	static+runtime	1	
+R2 without the flag: one DB, no sections key	static+runtime	1	
+R3 depth 0 returns nothing, exit 1, as the plain verb does	static+runtime	1	
+S1 B, edited after indexing, answers but says stale_files	static+runtime	1	
+S2 ... which alone makes complete=false, and names the repair	static+runtime	1	
+P1 every section current: complete=true	static+runtime	1	
+P2 ... and C, now built, answers with its implementor	static+runtime	1	
+P3 text: no INCOMPLETE and no NOT INDEXED	static+runtime	1	
+U1 two sections sharing a DB are one row naming both	static+runtime	1	
+W1 <*> documents --all-projects	static+runtime	2	
+W2 <*> does not claim it is automatic	static+runtime	2	

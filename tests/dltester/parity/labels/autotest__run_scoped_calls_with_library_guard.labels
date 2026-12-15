@@ -1,0 +1,14 @@
+<*>: scoped ref_types / ref_element_types / ref_receivers IDENTICAL to the whole-DB rows	static+runtime	2	
+SETUP: the first run with the library binds it (library: + resolve ran)	static+runtime	1	
+S1: unchanged library + comment edit takes the SCOPED pass	static+runtime	1	
+S1 CONTROL: the A side really ran WHOLE	static+runtime	1	
+S1 POSITIVE CONTROL: the whole-DB dump holds the library binding of X.Ping	static+runtime	1	
+S1: scoped rows IDENTICAL to the whole-DB rows	static+runtime	1	
+S1 POSITIVE CONTROL: the whole-DB ref_types type uUser.Thing by the LIVE TEditThing id	static+runtime	1	
+S1 POSITIVE CONTROL: the whole-DB ref_receivers join uUser Bump to its receiver Thing	static+runtime	1	
+S5 CONTROL: the no-library run took the SCOPED pass	static+runtime	1	
+S2: a re-indexed library sends the pass WHOLE, naming the library change	static+runtime	1	
+S3 CONTROL: the edit really declares a new type	static+runtime	1	
+S3: a run that adds a type name goes WHOLE on the type-name gate	static+runtime	1	
+S4 CONTROL: the no-library run took the SCOPED pass	static+runtime	1	
+S4: after a scoped no-library pass, the next library run goes WHOLE (external_stores partial)	static+runtime	1	

@@ -1,0 +1,6 @@
+<*> has firing controls	static+runtime	2	
+fires <*>	static+runtime	15	
+<*> is silent elsewhere (SonarNeg control cases included)	static+runtime	2	
+<*> fires in a plain lint-all (ON by default)	static+runtime	2	
+rules lists <*> as a security warning, ON by default	static+runtime	2	
+(23 checks)	runtime	1	

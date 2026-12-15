@@ -1,0 +1,18 @@
+write exits 0	static	1	SKIP-ARM not printed in the seed run
+context file exists	static	1	SKIP-ARM not printed in the seed run
+no BOM	static	1	SKIP-ARM not printed in the seed run
+schema 1	static	1	SKIP-ARM not printed in the seed run
+Debug has DEBUG (positive control)	static	1	SKIP-ARM not printed in the seed run
+Win64 has WIN64	static	1	SKIP-ARM not printed in the seed run
+--check fresh exits 0	static	1	SKIP-ARM not printed in the seed run
+--check --json prints the context	static	1	SKIP-ARM not printed in the seed run
+--check with another config is stale (exit 1)	static	1	SKIP-ARM not printed in the seed run
+Release lacks DEBUG	static	1	SKIP-ARM not printed in the seed run
+Release has RELEASE	static	1	SKIP-ARM not printed in the seed run
+Win32 lacks WIN64	static	1	SKIP-ARM not printed in the seed run
+touched .dproj -> stale exit 1 with reason	static	1	SKIP-ARM not printed in the seed run
+--out writes elsewhere	static	1	SKIP-ARM not printed in the seed run
+missing file -> exit 1 saying missing	static	1	SKIP-ARM not printed in the seed run
+.dpr without .dproj exits 2 with hint	static	1	SKIP-ARM not printed in the seed run
+.dpr with --platform/--config writes	static	1	SKIP-ARM not printed in the seed run
+.dpr context never stale	static	1	SKIP-ARM not printed in the seed run

@@ -1,0 +1,134 @@
+autotest__run_lsp_usage_buckets_guard	1. SANITY: the index exists	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	2. NON-VACUITY: CLI reports raises and handles for EMyFail	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	3. draglint/usages answered	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	4. the reply carries raises and handles keys	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	5. LSP raises equal the CLI raises	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	6. LSP handles equal the CLI handles	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	7. NO raise/handle row is filed under calls	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	8. POSITIVE CONTROL: the ordinary call to Boom is still in calls	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_lsp_usage_buckets_guard	9. the whole payload equals the CLI payload (EMyFail)	TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	SETUP: nested copy present	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	A: 1 with-statement finding	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	A: nested copy skipped silently (no warning)	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	B: exactly one RULE-DUPLICATE-ID warning	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	B: warning names the ignored path and the kept one	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	B: 1 with-statement finding	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	C: the new rule fires	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	C: the original still fires	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	C: no duplicate warning	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	D: no RULE-DUPLICATE-ID in the shipped rules (multi-form ids are not duplicates)	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_rules_loader_dedupe	rules loader dedupe	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	the procedure exists (guard is anchored to something real)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	the old bypassing name SpawnRefreshFindings is gone from the plugin source	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	the refresh path does NOT call CreateProcessW (that WAS the bypass)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	the refresh path enqueues onto the job queue	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	it sets a CoalesceKey, so a burst of saves collapses to one pending sweep	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DATABASE, not the project or the file	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI_lsp_refs	P0 usagesScope=project: still all three Run call lines (positive control)	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI_lsp_refs	R1 usagesScope=project: every call line is listed once	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI_lsp_refs	R2 usagesScope=project: exactly 3 rows for 3 calls	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI_lsp_refs	R3 default scope symbol: the A.Run call is listed once	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_lsp_scope	P0 usagesScope=project: references = all three Run calls	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_lsp_scope	L1 default (scope symbol): references at A.Run = the A.Run call only	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_lsp_scope	L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_lsp_scope	L3 draglint/usages scope project: 2 declarations, 3 calls	TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck	exe	check-for-check
+autotest__run_lsp_usages_guard	1. SANITY: the index exists	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	check-for-check
+autotest__run_lsp_usages_guard	2. draglint/usages answered at all	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	check-for-check
+autotest__run_lsp_usages_guard	3. the payload is NON-EMPTY (decls + calls), so 4 means something	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	check-for-check
+autotest__run_lsp_usages_guard	4. every key the CLI emits is present	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	check-for-check
+autotest__run_lsp_usages_guard	5. the LSP payload EQUALS the CLI payload	TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	control: <*> plain path -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> plain path -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> special path -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> special path (space, #) -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	control: <*> uses case -> lint reports the dead unit	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> uses quickfix -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> uses quickfix -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> source.removeUnusedImports -> an edit key exists	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_lsp_uri_encoding_guard	<*> source.removeUnusedImports -> every key equals client URI	TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	read DRAGLINT_VERSION out of Core.Model	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	serve exited cleanly	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	got a reply for every request that carried an id	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	initialize replied	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	initialize declares the tools capability	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	serverInfo.name is drag-lint	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	serverInfo.version matches DRAGLINT_VERSION	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	ping returns a result (not an error)	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	tools/list returns a non-empty tools array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	every tool is self-describing (name+description+inputSchema)	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	prompts/list returns a prompts array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	resources/list returns a resources array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	resources/list does NOT answer with a prompts key	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	resources/templates/list is not method-not-found	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	resources/templates/list returns a resourceTemplates array	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	resources/read is not method-not-found	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	resources/read reports resource-not-found (-32002)	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	located HandleInitialize	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	HandleInitialize references DRAGLINT_VERSION	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_mcp_protocol_guard	HandleInitialize hardcodes no x.y.z version string	TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	text: the target header is printed	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	text: the caller is listed with a confidence tag	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	CONTROL: the callback reach is still marked [callback]	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	text: a callback row is printed WITHOUT a target header	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	CONTROL: the orphan reports 0 caller(s)	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	CONTROL: the orphan exits 1	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: a balanced array is emitted	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: exactly one resolved caller	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: caller_qname is the calling routine	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: target_qname is the resolved target	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: file is file-name-only, not a path	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: a line is present when the enclosing symbol is known	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: resolution is derived from the edge confidence (certain -> exact)	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	json: key order is caller_qname,file,confidence,target_qname[,line][,caller_line][,mode],resolution	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	OVERLOADS: both call sites are reported	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	OVERLOADS: headers match the number of TARGETS that have callers	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	OVERLOADS: both literal-argument call sites resolve certain (argument shape)	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	OVERLOADS: both call sites survive into json	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	CONTROL json: the callback row survives with confidence=callback	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_query_callers_shared_guard	CONTROL json: the callback row carries its call-site line	TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	V the probe target exists	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	T1 outline does NOT claim "no project database resolves here" when resolve-dbs found one	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	T2 outline exits 0 and returns symbols for an indexed file	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	T3 DISCRIMINATION a file in no index is REFUSED, not answered with an empty outline	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	T4 an explicit --db is honoured unchanged	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	T1/T2 outline-vs-resolve-dbs agreement	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_outline_resolves_from_file	T4 explicit --db	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_refs_142_shapes	index exits 0	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	refs were read for the fixture (premise)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	CONTROL: the cast ref is still kind call, bound to the enum	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind answered JSON (premise)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind: the cast at uPrB:17 is NOT under calls	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind: the cast at uPrB:17 IS under types	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind: the local var type at uPrB:13 stays under types	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	CONTROL: PrTwin(Ord(K)) (a real one-arg call) stays under calls	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	(pShape as TPrShape).Name has ONE member-access ref	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	... with receiver text (pShape as TPrShape)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages FeedHarvest: uPrB:20 is a write	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	IPrStore has a type_use ref at uPrRefFn:8	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	PR_VERSION has a read ref at uPrConst:8	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	CONTROL: uPrMove (uPrA used only in implementation) IS a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	uPrConst (VERSION = PR_VERSION) is NOT a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	uPrRefFn (reference to function: IPrStore) is NOT a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_unit_missing_bound_refs	<*> <*> is bound	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: fresh index, every unit in uses -> lint-all silent	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	bound <*>, unit gone from uses -> finding names uDecl	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: bound ref, unit still in uses -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: another used unit declares the name -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: scoped unit listed by its short name -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: the text declares the name itself -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: bound member without a receiver is never a candidate	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	the same file fires for the base type	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	--fix puts the unit back in the implementation clause	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	fixture: all three indexes were built	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	fixture: the sibling-folder unit is indexed in BOTH project DBs	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	it resolves to something at all	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	B2.1 the project index that CONTAINS it is named	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	B2.3 both holding indexes are listed	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	a holder leads the list	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	the non-holding folder index is kept as a trailing fallback, not dropped	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	the active project breaks the tie and leads	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	B2.2 the folder-matched index still answers	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	a unit in the project file's own folder resolves to its index	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check

@@ -1,0 +1,5 @@
+NEGATIVE CONTROL: invalid Delphi still reports syntax/parser errors	static+runtime	1	
+CONTROL: ordinary valid Delphi parses clean	static+runtime	1	
+GAP 1: subrange bound `2..Succ(High(TDigitValue))` parses (JCL JclSysUtils)	static+runtime	1	
+GAP 2: `inherited At(x)` -- at-soft-keyword as inherited method parses (JCL JclCLR)	static+runtime	1	
+GAP 3: `Operator:` as a class field name parses (JVCL JvXmlDatabase)	static+runtime	1	

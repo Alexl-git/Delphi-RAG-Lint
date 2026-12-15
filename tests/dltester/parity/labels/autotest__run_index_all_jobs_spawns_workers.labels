@@ -1,0 +1,18 @@
+dry-run plans exactly 3 sections	static+runtime	1	
+and they are the probe sections only	static+runtime	1	
+sequential run succeeded	static+runtime	1	
+exactly 1 concurrent engine	static+runtime	1	
+no parallel summary line	static+runtime	1	
+the sequential run actually indexed something	static+runtime	1	
+parallel run succeeded	static+runtime	1	
+more than one concurrent engine	static+runtime	2	
+no self-downgrade note	static+runtime	1	
+the parallel summary reports jobs=3	static+runtime	1	
+<*> matches the sequential index	static+runtime	6	
+resolve-only run succeeded	static+runtime	1	
+no section was parsed under --resolve-only	static+runtime	1	
+resolve-only run with explicit --config succeeded	static+runtime	1	
+it went parallel (so the flag really had to travel)	static+runtime	1	
+no section was parsed under --config --resolve-only	static+runtime	1	
+the contrast is real: the same run without the flag DOES parse	static+runtime	1	
+explicit --config run succeeded	static+runtime	1	

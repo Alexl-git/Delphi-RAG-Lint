@@ -1,0 +1,16 @@
+X18 query answers	runtime	1	
+X18 line 32 FCount = readwrite	runtime	1	
+X18 line 33 FX = write	runtime	1	
+X18 line 34 FFlag = read	runtime	1	
+X18 line 36 FTotal = var	runtime	1	
+X18 line 37 FX = addr	runtime	1	
+X18 line 38 FTotal = readwrite	runtime	1	
+X18 line 39 FCount = write	runtime	1	
+X18 line 40 FFlag = read	runtime	1	
+X18 line 42 Count = write	runtime	1	
+X18 line 65 FArr = ?	runtime	1	
+negative line 35 b stays NULL	runtime	1	
+negative line 37 p stays NULL	runtime	1	
+negative line 39 Self stays NULL	runtime	1	
+negative line 47 FX stays NULL	runtime	1	
+negative line 54 FCount stays NULL	runtime	1	

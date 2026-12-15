@@ -1,0 +1,12 @@
+the fixture index recorded a type_helpers row	static+runtime	1	
+a project-local helper member counts as a use of its unit	static+runtime	1	
+a LIBRARY helper member (System.SysUtils.TStringHelper.ToUpper) counts too	static+runtime	1	
+CONTROL: a genuinely unused import IS still flagged	static+runtime	1	
+CONTROL: and so is the second one	static+runtime	1	
+no initialization section -> warning	static+runtime	1	
+HAS an initialization section -> info	static+runtime	1	
+CONTROL: the two differ -- neither "always info" nor "always warning" passes	static+runtime	1	
+the info finding SAYS why it is only info	static+runtime	1	
+the warning finding does NOT repeat the old helper confession	static+runtime	1	
+the rule is in the catalogue (scan is not vacuous)	static+runtime	1	
+its default severity is warning, the higher of the two it emits	static+runtime	1	

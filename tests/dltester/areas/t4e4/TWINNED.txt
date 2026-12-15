@@ -13,7 +13,7 @@ run_cycles_suffix_mapping.ps1 -> DLT.T4e4.CyclesSuffixMapping   (13 tests) DELET
 run_platform_default_ruling_guard.ps1 -> DLT.T4e4.PlatformDefaultRulingGuard   (17 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 17)
 run_lint_tree_compile_probe.ps1 -> DLT.T4e4.LintTreeCompileProbe   (10 tests)
 run_reconcile_dpr_search_paths.ps1 -> DLT.T4e4.ReconcileDprSearchPaths   (3 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 1 of 3)
-run_lint_project_scope_active_config_guard.ps1 -> DLT.T4e4.LintProjectScopeActiveConfigGuard   (10 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 10)
+run_lint_project_scope_active_config_guard.ps1 -> DLT.T4e4.LintProjectScopeActiveConfigGuard   (10 tests)
 run_cyclefix_f5_field.ps1 -> DLT.T4e4.CyclefixF5Field   (36 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 28 of 36)
 run_cycles_plan_followable.ps1 -> DLT.T4e4.CyclesPlanFollowable   (30 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 29 of 30)
 run_uses_clause_aligned_dots.ps1 -> DLT.T4e4.UsesClauseAlignedDots   (3 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)

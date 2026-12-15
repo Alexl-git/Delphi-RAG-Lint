@@ -1,0 +1,7 @@
+SANITY: fixture indexed with no errors	static+runtime	1	
+SANITY: the per-file verb actually resolved the store for this file	static+runtime	1	
+A1 store-backed `lint <file> --db` does NOT report the E-prefixed exception class	static+runtime	1	
+A2 CONTROL: the same run still reports the genuinely mis-prefixed class	static+runtime	1	
+A3 PARITY: lint-all agrees -- silent on EFoo, reports Foo	static+runtime	1	
+A4 store-free `lint <file>` does NOT report EFoo (fallback recognizes Exception name)	static+runtime	1	
+A5 CONTROL: store-free still reports EBar (E-prefix without exception ancestor)	static+runtime	1	

@@ -198,3 +198,14 @@ autotest__run_v151_LIBFX_lib_effects	c3 ON: SumWrap keeps '?' (got '?'), CheckPu
 autotest__run_v151_LIBFX_lib_effects	c4 ON: VirtWrap stays '?' without g (got '?')	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
 autotest__run_v151_LIBFX_lib_effects	c5 ON: FreeWrap takes no h (got '?')	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
 autotest__run_v151_LIBFX_lib_effects	c6 ON: the stage reports the library call refs it took	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
+autotest__run_v151_frame_guard	rules total = 625 (got 625)	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	rules fixable = 161 (got 161)	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	rules default-on = 486 (got 486)	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	no duplicate rule id in the catalog	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	all 33 scaffold units exist and are in dpr + dproj ()	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	BuiltinRegistry appends the provider rows	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	OFF list is one function over core + provider rows	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	CLI calls TV151Dispatch.CheckFile twice (lint, lint-all loop)	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	CLI calls TV151Dispatch.CheckProject once (lint-all)	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	every v151 call is gated by TV151Dispatch.Wants or V151Wanted (ungated lines: )	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_frame_guard	V151Wanted is derived from TV151Dispatch.RuleIds	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check

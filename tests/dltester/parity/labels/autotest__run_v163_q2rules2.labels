@@ -1,0 +1,18 @@
+<*> has firing controls	static+runtime	3	
+fires <*>	static+runtime	7	
+<*> is silent elsewhere (SmellNeg near misses included)	static+runtime	3	
+--enable reports exactly the FIRE lines of the three rules	static+runtime	1	
+no smell rule fires without --rule / --enable (the plain run did report other rules)	static+runtime	1	
+rules lists <*> as a refactoring hint, OFF by default	static+runtime	3	
+metrics --json answers	static+runtime	1	
+M1 Add: halstead_routines 1, volume 24, difficulty 2.5, effort 60 (positive control: not null)	static+runtime	1	
+M2 Twice: volume 17*log2(13), difficulty 7.875, effort D*V	static+runtime	1	
+M3 maintainability = max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171), in 0..100	static+runtime	1	
+M4 unit row: volume sum, difficulty max, maintainability mean, maintainability_min lowest	static+runtime	1	
+M5 total row counts every measured routine	static+runtime	1	
+M6 text: the maintainability line and the mi column	static+runtime	1	
+M8 default --json: no halstead_* / maintainability member on any row (rows present, Add row present)	static+runtime	1	
+M9 default text: fan_out is the last number column, no maintainability line	static+runtime	1	
+M10 --halstead --level unit: every Halstead member on the unit and total rows, unit measured	static+runtime	1	
+M7 a file gone from disk leaves its routines unmeasured (null, halstead_routines 0)	static+runtime	1	
+(29 checks)	runtime	1	

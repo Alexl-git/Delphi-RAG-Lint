@@ -1,0 +1,5 @@
+fixture indexed	static+runtime	1	
+P1 premise: both unused imports are reported for the unedited unit	static+runtime	1	
+B1 an import commented out in the BUFFER is not reported (index still lists it)	static+runtime	1	
+B2 CONTROL: the import still in the buffer IS reported	static+runtime	1	
+L1 the finding follows the BUFFER line, not the indexed one	static+runtime	1	

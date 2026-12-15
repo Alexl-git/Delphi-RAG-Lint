@@ -1,0 +1,18 @@
+fixture indexed	static+runtime	1	
+initialize advertises implementationProvider	static+runtime	1	
+initialize advertises declarationProvider	static+runtime	1	
+the methods answered (not -32601)	static+runtime	1	
+implementation of TBase.Foo: exactly 2 Locations	static+runtime	1	
+first is the TBase.Foo body line, character 0	static+runtime	1	
+second is the TDerived.Foo body line (ordered by line)	static+runtime	1	
+uri is the fixture file	static+runtime	1	
+implementation of Solo: exactly 1 Location at its body line	static+runtime	1	
+declaration from TDerived.Foo body header: 1 Location at the class-declaration line	static+runtime	1	
+implementation on whitespace answers [] (not an error)	static+runtime	1	
+declaration on whitespace answers [] (not an error)	static+runtime	1	
+T4 abstract method with a bodied descendant: implementation = the descendant body (1 Location)	static+runtime	1	
+T4 bodiless (abstract) descendant: implementation = the descendant DECLARATION line (1 Location)	static+runtime	1	
+T4 interface method: implementation includes the implementing class method (TShapeBase.Draw declaration)	static+runtime	1	
+T4 forward-declared CLASS: declaration from the full definition = the forward line (ForwardLine branch)	static+runtime	1	
+T4 forward-declared routine: declaration = the forward line, not the body header	static+runtime	1	
+T4 forward-declared routine: implementation = the real body, not the forward line	static+runtime	1	

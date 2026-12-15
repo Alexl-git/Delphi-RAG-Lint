@@ -1,0 +1,9 @@
+reference: inline hosts parse-errors=0	runtime	1	
+positive control: depth-0 include symbols equal the inline twin	runtime	1	
+positive control: depth-0 uses-list include yields Types	runtime	1	
+X11 uNestBody.pas no parse error through a nested include	runtime	1	
+X11 uNestExpr.pas no parse error through a nested include	runtime	1	
+X11 uNestUses.pas no parse error through a nested include	runtime	1	
+X11 nested-include host symbols equal the inline twin	runtime	1	
+X11 uNestExpr.W survives the nested expression include	runtime	1	
+X11 nested uses-list include yields Types	runtime	1	

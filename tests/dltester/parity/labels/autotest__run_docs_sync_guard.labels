@@ -1,0 +1,121 @@
+engine exe present	static+runtime	1	
+engine companion DLLs beside -Exe	static+runtime	1	
+--help verb list parsed	static+runtime	1	
+CLI dispatch source present	static+runtime	1	
+CLI dispatch table parsed	static+runtime	1	
+every verb the CLI accepts is listed in --help	static+runtime	1	
+every verb --help advertises is still dispatched	static+runtime	1	
+every $UndocumentedOnPurpose entry is still an accepted verb	static+runtime	1	
+no $UndocumentedOnPurpose entry has since been documented	static+runtime	1	
+CONTROL D1 a planted near-duplicate verb line is flagged (and only it)	static+runtime	1	
+no verb has two near-identical --help lines	static+runtime	1	
+every $DuplicateHelpOnPurpose entry still duplicates	static+runtime	1	
+probe control: a known verb classifies as REAL	static+runtime	1	
+probe control: a synthetic token classifies as NOT-A-VERB	static+runtime	1	
+IDE plugin command strings harvested	static+runtime	1	
+no plugin-issued token is an accepted verb the source scan missed	static+runtime	1	
+-ForegroundColor Yellow Write-Host	static	1	SKIP-ARM not printed in the seed run
+rules --json parsed	static	1	SKIP-ARM not printed in the seed run
+live rule catalog read	static+runtime	1	
+builtin + external accounts for every rule	static+runtime	1	
+offset-preserving flatten for	static	1	SKIP-ARM not printed in the seed run
+claim pattern is live:	static+runtime	6	
+rule-count claims located	static+runtime	1	
+every stated rule count matches the live catalog	static+runtime	1	
+docs to scan for DB paths located	static+runtime	1	
+shared-folder .sqlite references located	static+runtime	1	
+no doc names a database in the dead shared-project layout	static+runtime	1	
+--help flag list parsed	static+runtime	1	
+docs to scan for stale claims located	static+runtime	1	
+absence-of-surface claims located	static+runtime	1	
+no doc calls a documented verb or flag undocumented	static+runtime	1	
+every $NegativeClaimExemptions entry is still needed	static+runtime	1	
+plugin menu sources located	static+runtime	1	
+live menu captions harvested	static+runtime	1	
+docs to scan for menu paths located	static+runtime	1	
+menu paths located in docs	static+runtime	1	
+every documented menu path names a caption that exists	static+runtime	1	
+positive control: a real caption is recognised	static+runtime	1	
+negative control: an invented caption is not	static+runtime	1	
+the --help COMMON QUESTIONS block is present	static+runtime	1	
+the --help table parsed	static+runtime	1	
+<*> exists	static	1	SKIP-ARM not printed in the seed run
+<*> carries the table	static+runtime	2	
+<*> lists every question --help does	static+runtime	2	
+<*> lists no question --help omits	static+runtime	2	
+every verb the table recommends is accepted by the CLI	static+runtime	1	
+negative control: an invented question is not in the set	static+runtime	1	
+check 7 has a verb list to work with	static+runtime	1	
+every --help verb is named in <*>	static+runtime	2	
+positive control: an invented verb is reported absent from <*>	static+runtime	2	
+every $HelpOnlyOnPurpose entry is still a --help verb	static+runtime	1	
+no $HelpOnlyOnPurpose entry is already in both docs	static+runtime	1	
+schema source present	static+runtime	1	
+SCHEMA_VERSION parsed from source	static+runtime	1	
+docs\INDEX-SCHEMA.md present	static+runtime	1	
+INDEX-SCHEMA.md states a schema version	static+runtime	1	
+INDEX-SCHEMA.md states the REAL schema version	static+runtime	1	
+POSITIVE CONTROL: a planted wrong version is detected	static+runtime	1	
+INDEXING-AND-DB-ARCHITECTURE.md banner states a schema version	static+runtime	1	
+INDEXING-AND-DB-ARCHITECTURE.md banner is current	static+runtime	1	
+check 9: the ParseArgs span was located	static+runtime	1	
+check 9: the ask verb's own flag table was read	static+runtime	1	
+check 9: the protocol verb's own flag table was read	static+runtime	1	
+check 9: the mcp-config verb's own flag table was read	static+runtime	1	
+check 9: the syntax-count verb's own flag table was read	static+runtime	1	
+check 9: the uses-recover verb's own flag table was read	static+runtime	1	
+check 9: the metrics verb's own flag table was read	static+runtime	1	
+check 9: the sbom verb's own flag table was read	static+runtime	1	
+check 9: the map-report verb's own flag table was read	static+runtime	1	
+check 9: the happens-before verb's own flag table was read	static+runtime	1	
+check 9: the site verb's own flag table was read	static+runtime	1	
+check 9: the data verb's own flag table was read	static+runtime	1	
+check 9: accepted-flag set is populated	static+runtime	1	
+check 9: --help flag set is populated	static+runtime	1	
+check 9b: the repo ORM verbs' CommandLineValue flags were derived	static+runtime	1	
+check 9b: every flag a repo verb reads via CommandLineValue is on that verb's --help block	static+runtime	1	
+check 9b: every exemption is still read and still undocumented	static+runtime	1	
+check 9b CONTROL: a planted CommandLineValue('--zz-planted-flag') is reported undocumented for gen-orm	static+runtime	1	
+check 9: the PrintHelp span was located	static+runtime	1	
+check 9: the generated help unit is present	static+runtime	1	
+F0 the deployed exe's --help matches PrintHelp in source	static+runtime	1	
+F1 every accepted flag appears in --help (or is exempt)	static+runtime	1	
+F1v the <*> help block and its own --help were read	static+runtime	11	
+F1v every flag in a verb's own table is on that verb's help	static+runtime	1	
+F1v every cross-cutting exemption is still in --help	static+runtime	1	
+F2 every --help flag is actually accepted	static+runtime	1	
+F1x every flag exemption is still accepted by the CLI	static+runtime	1	
+F2x no flag exemption is now IN --help	static+runtime	1	
+F2x every structural flag's handler still exists in source	static+runtime	1	
+F1y the alias table is read (else the next check is vacuous)	static+runtime	1	
+F1y no flag exemption is an alias (aliases are listed in --help "Flag aliases:")	static+runtime	1	
+check 9: <*> exists	static	1	SKIP-ARM not printed in the seed run
+check 9: <*> flag list parsed	static+runtime	2	
+F3 every flag <*> names is in --help	static+runtime	2	
+F3x <*> is still an exempt alias	static	1	SKIP-ARM not printed in the seed run
+F3x <*> is still named in <*>	static	1	SKIP-ARM not printed in the seed run
+check 9: verb lines parsed for cross-cutting flags	static+runtime	1	
+check 9: the promoted set is a sane size	static+runtime	1	
+F4 <*> names every flag --help promotes	static+runtime	2	
+F4x every $FlagHelpOnlyOnPurpose entry is still promoted	static+runtime	1	
+F5 <*> names EVERY flag in --help (<*> flag(s))	static+runtime	2	
+CONTROL F1 a planted accepted flag is seen as undocumented	static+runtime	1	
+CONTROL F2 a planted --help flag is seen as a phantom	static+runtime	1	
+CONTROL F5 a planted --help flag is seen as undocumented	static+runtime	1	
+CONTROL F3s a flag inside a drag-lint-switch span is exempt, other lines are not	static+runtime	1	
+CONTROL F3s negative: a drag-lint flag after the switch span on the same line is still checked	static+runtime	1	
+CONTROL F3 a planted prose flag is seen as not-in---help	static+runtime	1	
+CONTROL F4 removing a promoted flag from the doc is detected	static+runtime	1	
+CONTROL F4 --fix is in the promoted set	static	1	SKIP-ARM not printed in the seed run
+check 10: subcommand map derived	static+runtime	1	
+check 10: every subcommand literal bound to a verb	static+runtime	1	
+every subcommand the CLI accepts is named in --help	static+runtime	1	
+CONTROL S1 a synthetic subcommand is seen as UNDOCUMENTED	static+runtime	1	
+CONTROL S2 a documented subcommand classifies as DOCUMENTED	static+runtime	1	
+CONTROL S3 the derivation binds known subcommands to query	static+runtime	1	
+CONTROL A1 a planted em dash is seen, on the right line	static+runtime	1	
+CONTROL A2 a pure-ASCII buffer is clean	static+runtime	1	
+{0} present	static	1	SKIP-ARM not printed in the seed run
+{0} is 7-bit ASCII	static	1	SKIP-ARM not printed in the seed run
+docs\INSTALL.md present C:\TEMP\claude\lanes\v169\TEST-CONV4\wt\docs\INSTALL.md	runtime	1	
+docs\INSTALL.md is 7-bit ASCII (0 byte(s) > 0x7F on 0 line(s))	runtime	1	

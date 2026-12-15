@@ -1,0 +1,7 @@
+fixture indexed	static+runtime	1	
+FC find-callers --resolved: TWorker.DoWork has >= 1 caller, all via IWorker	static+runtime	1	
+HB answered	static+runtime	1	
+HB1 hoverBundle: resolved rows for TWorker.DoWork = find-callers	static+runtime	1	
+HB2 each row names via IWorker.DoWork, via_kind interface	static+runtime	1	
+HB3 control: TWorker.Direct has its 1 direct row, no via key	static+runtime	1	
+CC1 callerCounts on TWorker.DoWork = find-callers	static+runtime	1	

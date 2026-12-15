@@ -1,0 +1,3 @@
+lint reports no parser-error on the dead-branch fixture	static+runtime	1	
+<*> : parser-error count	static+runtime	2	
+<*> : parity with lint --json	static+runtime	2	

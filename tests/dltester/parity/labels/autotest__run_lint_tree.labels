@@ -1,0 +1,28 @@
+engine present	static+runtime	1	
+fixture indexed	static+runtime	1	
+PREMISE: lint-all reports nothing about the broken references	static+runtime	1	
+baseline written	static+runtime	1	
+baseline has NO UTF-8 BOM	static+runtime	1	
+baseline carries both version stamps	static+runtime	1	
+baseline symbols carry index ids	static+runtime	1	
+NEG unchanged buffer -> changed=false	static+runtime	1	
+NEG unchanged buffer -> no findings	static+runtime	1	
+NEG unchanged buffer -> closure NOT computed	static+runtime	1	
+NEG implementation-only edit -> changed=false	static+runtime	1	
+NEG implementation-only edit -> no findings	static+runtime	1	
+POS removing interface symbols -> changed=true	static+runtime	1	
+POS a call-kind reference is reported	static+runtime	1	
+POS a MEMBER-ACCESS reference is reported	static+runtime	1	
+POS a read-kind (const) reference is reported	static+runtime	1	
+POS three interface symbols are listed as removed	static+runtime	1	
+POS the closure names the one dependent	static+runtime	1	
+the delta arrays do NOT collide with the changed boolean	static+runtime	1	
+GATE an ambiguous name is suppressed	static+runtime	1	
+GATE the suppression is COUNTED, not silent	static+runtime	1	
+GATE the const finding is gone	static+runtime	1	
+GATE routine findings are UNAFFECTED by a name collision	static+runtime	1	
+STAMP a foreign baseline is refused	static+runtime	1	
+STAMP refusing is exit 0, not an error	static+runtime	1	
+STAMP a refused run reports no findings	static+runtime	1	
+ARGS a missing --unit exits 2	static+runtime	1	
+ARGS the message goes to STDERR	static+runtime	1	

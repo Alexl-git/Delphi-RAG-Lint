@@ -1,0 +1,26 @@
+index built	static+runtime	1	
+rows read back (instrument: 15 member routines)	static+runtime	1	
+N1 [Inject] overloaded constructor is a constructor	runtime	1	
+N2 [Inject] single constructor is a constructor	runtime	1	
+N3 [Inject] class constructor is a constructor	runtime	1	
+N4 [Inject] class constructor keeps is_class_method	runtime	1	
+N5 [Inject] class function keeps is_class_method	runtime	1	
+N6 parameterless overload ctor binds its own body	runtime	1	
+N7 parameter overload ctor binds its own body	runtime	1	
+N8 parameterless overload method binds its own body	runtime	1	
+N9 parameter overload method binds its own body	runtime	1	
+N10 empty-parens overload ctor Create() binds its own body	runtime	1	
+N11 string overload next to Create() binds its own body	runtime	1	
+P1 plain constructor stays a constructor	runtime	1	
+P2 plain constructor impl line	runtime	1	
+P3 non-attributed overload ctor stays a constructor	runtime	1	
+P4 [Inject] procedure stays a method	runtime	1	
+P5 [Inject] procedure is not a class method	runtime	1	
+P6 [Inject] class function stays a method	runtime	1	
+P7 reverse-order overloads: Run(A) body	runtime	1	
+P8 reverse-order overloads: Run(B) body	runtime	1	
+P9 reverse-order attributed overloads: Create(A) body	runtime	1	
+P10 reverse-order attributed overloads: Create(A,B) body	runtime	1	
+P11 doc above the attribute still documents the ctor	runtime	1	
+P12 attribute row still targets the ctor	runtime	1	
+S1 declaration span: start_line = attribute line	runtime	1	

@@ -1,0 +1,22 @@
+A0 fixture: gen-orm + gen-dataservice wrote the four units	static+runtime	1	
+A1 dry run: exit 0, adopt lines listed (server Create among them), summary, nothing written	static+runtime	1	
+A2 --apply: exit 0, marker lines removed = the old bytes, every unit	static+runtime	1	
+A2b written units: 7-bit ASCII, CRLF only, every adopted start marker hashed and paired	static+runtime	1	
+A2d the server class declaration and Create are adopted; a routine holding DB-RAD 8 is adopted whole	static+runtime	1	
+A2c positive control: the strip helper sees a one-character change	static+runtime	1	
+A3 a second --apply changes nothing	static+runtime	1	
+A5 update-orm after adopt-regions: exit 0, no REFUSED, every adopted marker kept	static+runtime	1	
+A4 a hand-edited Create is kept and listed, the other members are adopted	static+runtime	1	
+A10 a member inside a hand region is not adopted (listed), the others are	static+runtime	1	
+A11a positive control: the runner hash of the fresh Create body = its marker hash	static+runtime	1	
+A11b --include-edited: Create adopted, marker hash = the generated hash, not its own body, listed hand-edited	static+runtime	1	
+A11c a second --include-edited run changes nothing	static+runtime	1	
+A11d update-orm keeps the edited adopted region (hand code to it): exit 0, the hand line still there	static+runtime	1	
+A6a untrusted markers, dry run: REFUSED listed, exit 0, nothing written	static+runtime	1	
+A6b --apply: exit 1, the refused unit unchanged, the server unit written	static+runtime	1	
+A7a adopt-regions --json: one document, verb, apply=false, units with adopted / kept, summary, nothing written	static+runtime	1	
+A7d fresh units: no generated member is listed as kept (members inside numbered regions are silent)	static+runtime	1	
+A7b update-orm --json (T7 plan): one document with units (kind, regions, uses), skipped and a summary	static+runtime	1	
+A7c --json with a refused unit: skipped[] names it refused, summary.refused = 1	static+runtime	1	
+A8 an LF unit: adopted, no CR written, strip gives the old bytes	static+runtime	1	
+A9 a unit with a byte above 127: REFUSED, unchanged, exit 1	static+runtime	1	

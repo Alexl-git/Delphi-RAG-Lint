@@ -1,0 +1,29 @@
+I1 private library index over lib\ built	static+runtime	1	
+I2 ProjA holds LibUnit as a copy (copies=1), ProjB none (copies=0)	static+runtime	1	
+R1 query --name TLibThing (ProjA + library): ONE row, place project	static+runtime	1	
+R2 query --name XOnly: the PROJ_X-only member is answered (from the copy)	static+runtime	1	
+R3 query --name Foo: one declaration, not one per database	static+runtime	1	
+R4 find-callers Foo (plain): the call inside the copied unit once; the library-only caller (LibUser) kept; 4 in all	static+runtime	1	
+R5 find-callers Foo --resolved: 4 rows, LibRun once, LibUser.UseThing kept	static+runtime	1	
+R6 usages Foo --scope everywhere: one declaration, 4 call sites	static+runtime	1	
+R7 hover LibUnit.TLibThing.XOnly (first-hit): answered from the project copy	static+runtime	1	
+R8 typeat ProjA.dpr:18:7 (first-hit) resolves the copy-only XOnly	static+runtime	1	
+R9 context modify LibUnit.TLibThing: the class surface is the project build (XOnly)	static+runtime	1	
+R13 outline --file LibUnit.pas (first-hit, membership order): the project build (XOnly listed)	static+runtime	1	
+R10 MCP find_symbol TLibThing: one row	static+runtime	1	
+R11 LSP definition on T.Foo: one location (the copy), not one per database	static+runtime	1	
+R12 LSP workspace/symbol TLibThing: one entry (both library names shadowed)	static+runtime	1	
+B1 ProjB: query --name TLibThing = one row, place library	static+runtime	1	
+B2 ProjB: XOnly does not exist in the library build	static+runtime	1	
+B3 ProjB: find-callers Foo keeps the library call sites (LibRun, UseThing) and the project one: 3	static+runtime	1	
+B4 ProjB: MCP find_symbol TLibThing = one row	static+runtime	1	
+B5 ProjB: LSP definition on T.Foo = one location, in the library unit	static+runtime	1	
+C1 control (row deleted): query --name TLibThing answers twice again (project + library)	static+runtime	1	
+C2 control: find-callers Foo lists the LibRun site twice again (5)	static+runtime	1	
+C3 control: MCP find_symbol TLibThing = 2 rows	static+runtime	1	
+C4 control: LSP definition = 2 locations	static+runtime	1	
+P1 conditionalCopies off: no copy (copies=off), query --name TLibThing = the library row	static+runtime	1	
+P2 conditionalCopies off: XOnly is not found (the library build answers)	static+runtime	1	
+A1 <*>: <*> reader answers byte-identical to the pre-COND-READ engine	static	1	SKIP-ARM not printed in the seed run
+I3 real platform libraries untouched (size + mtime)	static+runtime	1	
+A1 (no -OldExe)	runtime	1	SKIP-ARM skipped in the seed run

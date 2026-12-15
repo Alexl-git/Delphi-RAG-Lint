@@ -1,0 +1,13 @@
+index exits 0	static+runtime	1	
+A. rows equal TypeFacts.expected.tsv (<*> expected, <*> actual)	static+runtime	1	
+B. control: the compare FAILS against the expected set minus one line	static+runtime	1	
+B. stamped reraise / raise-expr rows = 3	static+runtime	1	
+B. bound rows = 5	static+runtime	1	
+B. two EDup bind to two symbols (ExcA.EDup, ExcB.EDup)	static+runtime	1	
+C. index --resolve-only exits 0	static+runtime	1	
+C. the facts are identical after a resolve-only pass	static+runtime	1	
+D. baseline index exits 0	static	1	SKIP-ARM not printed in the seed run
+D. other kinds identical to the baseline (<*> rows)	static	1	SKIP-ARM not printed in the seed run
+D. control: the baseline answers raises/handles name-only; this engine exact	static	1	SKIP-ARM not printed in the seed run
+D. usages --name ELocal --json differs ONLY in that	static	1	SKIP-ARM not printed in the seed run
+D. rename dry run: the same 4 edits	static	1	SKIP-ARM not printed in the seed run

@@ -1,0 +1,16 @@
+positive control: inline hosts parse-errors=0	runtime	1	
+X2 uBodyHost.pas no parse error with the include	runtime	1	
+X2 uExprHost.pas no parse error with the include	runtime	1	
+X2 host symbols equal the inline twin (no loss, no line shift)	runtime	1	
+X2 uExprHost.W survives the expression include	runtime	1	
+negative: declaration-position include stays parse-errors=0	runtime	1	
+negative: uDeclHost.AfterDecl stays at line 7	runtime	1	
+B1 uEnumHost.pas: comma-ending include is no parse error	runtime	1	
+B1 uArgHost.pas: comma-ending include is no parse error	runtime	1	
+B1 uArrHost.pas: comma-ending include is no parse error	runtime	1	
+B1 symbols after the comma includes survive	runtime	1	
+X8/X9 uMultiHost.pas: no parse error	runtime	1	
+X8/X9 uListHost.pas: no parse error	runtime	1	
+X8 Foo({$I two.inc}) arg_count is 2	runtime	1	
+X9 no DLINC placeholder symbol	runtime	1	
+X9 enum members are exactly clA,clBlue,clRed	runtime	1	

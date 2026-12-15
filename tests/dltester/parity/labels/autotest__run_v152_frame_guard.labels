@@ -1,0 +1,26 @@
+rules total = 625 (got 625)	runtime	1	
+rules fixable = 161 (got 161)	runtime	1	
+rules default-on = 486 (got 486)	runtime	1	
+no duplicate rule id in the catalog	runtime	1	
+all 43 v152 scaffold units exist and are in dpr + dproj ()	runtime	1	
+every v152 lane is a BuildLanes row of V151.Dispatch with its five hooks ()	runtime	1	
+RegisterProviderRules is called from ONE unit, V151.Dispatch (got: DRagLint.V151.Dispatch.pas)	runtime	1	
+CLI dispatch: Args.Command = 'check-init' -> RunCheckInit( on exactly one line (got 1)	runtime	1	
+CLI dispatch: Args.Command = 'repo' -> RunRepoVerb( on exactly one line (got 1)	runtime	1	
+CLI dispatch: Args.Command = 'explain' -> RunExplain( on exactly one line (got 1)	runtime	1	
+CLI dispatch: (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) -> RunRuleScope( on exactly one line (got 1)	runtime	1	
+rules disable/enable is dispatched BEFORE the plain rules verb	runtime	1	
+ParseArgs knows --at	runtime	1	
+ParseArgs knows --explain	runtime	1	
+ParseArgs knows --max-routines	runtime	1	
+ParseArgs knows --repo	runtime	1	
+ParseArgs knows --replace	runtime	1	
+ParseArgs knows --reason	runtime	1	
+ParseArgs: --scope under	runtime	1	
+Lint.Config reads "rule_overrides"	runtime	1	
+Lint.Config reads "exclude_units"	runtime	1	
+Lint.Config reads "form_object_without_field"	runtime	1	
+Lint.Config reads "exempt_classes"	runtime	1	
+Lint.Config reads "use_default_list"	runtime	1	
+Lint.Config reads "rule_time_budget_ms"	runtime	1	
+DEFAULT_RULE_TIME_BUDGET_MS = 2000 (PLAN D9)	runtime	1	

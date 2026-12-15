@@ -1,0 +1,7 @@
+positive control 53 F.X	runtime	1	
+pin 46 element receiver binds	runtime	1	
+pin 47 element receiver binds	runtime	1	
+pin 49 element receiver binds	runtime	1	
+pin 50 element receiver binds	runtime	1	
+X5 48 L[i].X (TGList<TFoo> default property) binds	runtime	1	
+negative 51 V[i].X (Variant) stays unbound	runtime	1	

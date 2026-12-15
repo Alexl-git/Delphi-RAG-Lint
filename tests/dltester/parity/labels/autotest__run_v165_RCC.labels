@@ -1,0 +1,6 @@
+<*> has firing controls	static+runtime	1	
+fires <*>	static+runtime	3	
+<*> is silent elsewhere (the near-miss and good control cases included)	static+runtime	1	
+<*> fires in a plain lint-all (ON by default)	static+runtime	1	
+rules lists <*> as a bug-patterns warning, default_enabled=<*>	static+runtime	1	
+(7 checks)	runtime	1	

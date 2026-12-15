@@ -1,0 +1,28 @@
+POSITIVE: uReaderPos -> uProvider is reported once	static+runtime	1	
+and it counts 2 variables and 1 const	static+runtime	1	
+and it names all three drawn symbols	static+runtime	1	
+and it is anchored at the uses line, not line 1	static+runtime	1	
+the message states what the used unit DECLARES	static+runtime	1	
+FORM provider -> SILENT	static+runtime	1	
+DATAMODULE provider -> still reported	static+runtime	1	
+and the datamodule edge names its DFM object count	static+runtime	1	
+and it shows the ratio -- 1 var drawn of the 2 declared	static+runtime	1	
+// dl:unit <unit> accepted -> suppressed	static+runtime	1	
+POSITIVE CONTROL: the old dl:census-ok spelling still suppresses	static+runtime	1	
+ZERO CENSUS: a reader that draws only a TYPE is silent	static+runtime	1	
+TRAILING on the uses entry -> suppressed	static+runtime	1	
+ON THE LINE ABOVE the entry -> suppressed	static+runtime	1	
+CASE-INSENSITIVE unit match -> suppressed	static+runtime	1	
+POSITIVE CONTROL: the unacknowledged reader still reports in the same run	static+runtime	1	
+the acknowledged unit uP1 is suppressed	static+runtime	1	
+and uP2 on the SAME line is still reported	static+runtime	1	
+NOT IN USES: reported at the comment line	static+runtime	1	
+and it says the unit is not in the uses clause	static+runtime	1	
+and the real census finding still fires for that reader	static+runtime	1	
+ZERO CENSUS: an ack on a unit nothing is drawn from is reported	static+runtime	1	
+and it says nothing is drawn from it	static+runtime	1	
+and that reader still reports its real uProvider census	static+runtime	1	
+a name declared in two units is attributed to neither -> SILENT	static+runtime	1	
+an explicit "disabled" entry reports nothing	static+runtime	1	
+ON BY DEFAULT: an EMPTY config still reports the rule	static+runtime	1	
+POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	

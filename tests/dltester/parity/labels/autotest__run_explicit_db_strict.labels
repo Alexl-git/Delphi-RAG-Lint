@@ -1,0 +1,24 @@
+V the verb matrix is populated	static+runtime	1	
+P1 POSITIVE CONTROL every verb answers with two GOOD --db	static+runtime	1	
+P3 POSITIVE CONTROL two good --db produce NO "does not exist" line	static+runtime	1	
+T1 a missing explicit --db exits 2 on every verb	static+runtime	1	
+T2 the message names the ghost path AND its ordinal (#2 of 2)	static+runtime	1	
+T3 stdout carries NO partial answer when a --db is missing	static+runtime	1	
+T4 a single missing --db exits 2 and says "#1 of 1"	static+runtime	1	
+T6 the ordinal tracks the position in the argument list	static+runtime	1	
+T7 two missing --db name BOTH (one run, not two)	static+runtime	1	
+V no verb CREATED the database it was told did not exist	static+runtime	1	
+P2 POSITIVE CONTROL a run with NO --db is not hit by the new error	static+runtime	1	
+V the stale-schema fixture is really at v12 (sqlite3.dll available)	static+runtime	1	
+V the stale fixture CONTAINS the source files (membership probe must say yes)	static+runtime	1	
+V the stale matrix covers all four convert-* verbs	static+runtime	1	
+V the stale matrix covers the four migrate-on-read verbs (usages, typeat, deps-report, uses-report)	static+runtime	1	
+V the stale matrix covers all 15 rows of the 2026-09-16 read-verb audit	static+runtime	1	
+T5 a stale-schema explicit --db exits 2 on every verb	static+runtime	1	
+T5b the schema line is on STDERR, never stdout	static+runtime	1	
+T5c stdout carries NO partial answer when a --db is stale	static+runtime	1	
+T5d a refused run does NOT migrate the stale database	static+runtime	1	
+P5 POSITIVE CONTROL the stale matrix verbs still answer on CURRENT --db	static+runtime	1	
+V8 CONTROL the T8 engine resolves the local manifest's list ONLY (v12.sqlite)	static+runtime	1	
+T8 a manifest list whose every store is stale exits 2, not an empty-answer 1	static+runtime	1	
+P8 POSITIVE CONTROL the same manifest shape over a CURRENT db still answers	static+runtime	1	

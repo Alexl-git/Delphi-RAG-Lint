@@ -1,0 +1,8 @@
+positive control: trailing-comment in-place ratio 1.15 <= 2	runtime	1	
+T1 position-moving in-place ratio 1.41 <= 2	runtime	1	
+T1b extra emit cost per rewritten symbol 0.28 ms <= 0.5 ms (4801 rows)	runtime	1	
+T2 symbols in-place = fresh (all columns)	runtime	1	
+T2 refs in-place = fresh (all columns)	runtime	1	
+T2 call_edges in-place = fresh (all columns)	runtime	1	
+T2 symbol_extras in-place = fresh (all columns)	runtime	1	
+T2 call_literal_args in-place = fresh (all columns)	runtime	1	

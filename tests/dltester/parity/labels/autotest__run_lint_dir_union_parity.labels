@@ -1,0 +1,8 @@
+dir run has every per-file finding (missing 0: )	runtime	1	
+dir run adds nothing the per-file runs lack (extra 0: )	runtime	1	
+dir total 62 = per-file total 62	runtime	1	
+--rule raise-in-destructor : dir 2 = per-file sum 2 (> 0)	runtime	1	
+--rule nil-check-after-dereference : dir 5 = per-file sum 5 (> 0)	runtime	1	
+--rule try-except-swallowed : dir 14 = per-file sum 14 (> 0)	runtime	1	
+--rule exception-escapes-thread : dir 3 = per-file sum 3 (> 0)	runtime	1	
+--rule weak-hash-for-secret : dir 2 = per-file sum 2 (> 0)	runtime	1	

@@ -1,0 +1,5 @@
+B1 unused-local reported	static+runtime	1	
+A1 exit 2	static+runtime	1	
+A2 names both ids	static+runtime	1	
+A3 does not lint (no finding line)	static+runtime	1	
+C1 not refused, finding reported	static+runtime	1	

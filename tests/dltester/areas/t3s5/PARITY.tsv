@@ -1,0 +1,106 @@
+autotest__run_cyclefix_r1	a0 demo indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a1 cycles --plan exit 0	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a2 Step 4 of cycle 3 equals the oracle (blank / comment lines ignored)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a2c positive control: a one-line oracle change is detected	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a3 the plan of cycle 3 is mechanical, no refusal (plan dump)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a4 the follower applies cycle 3 (exit 0)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a5 the pointer type mirrors the signature verbatim (J3)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a6 DemoBlueprint.ViewModel assigns it in a new initialization section	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a7 DemoBlueprint no longer names DemoBlueprint.ViewModel	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a8 re-indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	a9 `cycles` prints 2 groups, [4] and [2], as the plan predicts	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	b0 indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	b1 the routine edge is refused: init-order	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	b2 the plan is refused with init-order (plan dump) and prints no Step 4	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	b3 control copy indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	b4 positive control: without `Show` in the initialization the same edge IS cut by R1	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	c0 indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	c1 refused: signature-in-cycle, naming TDemoBlueprintViewModel	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	c2 the plan is refused with signature-in-cycle (plan dump)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d0 indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d1 Step 3: R1Title.Untangle already exists, no new unit	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d2 the insert goes after line 10 (its last interface declaration), inside its type block	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d3 the leaf gains System.SysUtils in a new interface uses clause	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d4 the follower applies it (exit 0)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d5 no R1Title.Untangle2.pas was created	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d6 re-indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	d7 no cycle remains, as predicted	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	e0 control copy indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	e1 W6 C2: a DIFFERENT TR1TitleOfPtr is not refused -- the lowest free suffix names the pointer (TR1TitleOfPtr2); identical text is reused (run_cyclefix_w6_rest.ps1 c2)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	f0 indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	f1 Step 3 creates R1Title.Untangle with the pointer type and System.SysUtils	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	f2 the .dproj registers it	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	f3 the follower applies it (exit 0) and the unit exists	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	f4 re-indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	f5 no cycle remains	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	g0 indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	g1 TR1TitleOfPtr carries `stdcall;`	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	h1 a directive that does not change the type (`overload` on a single routine) is skipped, not refused	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	i1 `varargs` on the declaration: refused: unsupported-directive	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	j1 W6 C7: the unit-qualified call of the inverted routine is redirected to the pointer, not refused (run_cyclefix_w6_rest.ps1 c7a holds the controls)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	k1 refused: overloaded-routine (the index binds an overload by name)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	l0 indexed	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	l1 C3: the inherited R1Note is a class member, not a use of R1Title -- the edge is cut (run_cyclefix_c3_false_positives.ps1 holds the control)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	n1 (C7) `export; stdcall;`: mechanical, export is neutral and stdcall is still carried into the pointer type	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	n2 control: an unknown directive `bogusdir; stdcall;` still refuses unsupported-directive naming it	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	n3 (C7) <*>; is neutral: mechanical	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	o1 refused: qualified-ref naming R1TitleCount (that use needs the uses entry the cut removes)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	p1 `TR1Local.R1TitleOf` is no unit-qualified call: still cut by R1, no refusal	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	q1 A2: mechanical -- R1Title is registered in the .dpr uses and the .dproj (was refused: unit-leaves-program)	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	q2 positive control: listed in the .dpr (no DCCReference) -- cut by R1 with NO program edit	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	q3 a DCCReference alone does not link it: the .dpr line is added, no second DCCReference	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_r1	q4 package .dpk copy: neither the unit-leaves-program refusal nor a program edit	TDLT3s5CyclefixR1Test.T1CyclefixR1Check	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*> indexed	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*> plan exit 0	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	control: the 2-unit cycle exists before the plan	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	verdict mechanical	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	no refusal kinds	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	no manual uses-clause step	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	CfAlpha has an edit block	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	CfAlpha: Replace line 17 (the trailing-comment line)	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	New text keeps `// why`	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	New text names CfBeta.Untangle	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	New text drops the CfBeta entry	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	the comment line 16 is in no edit	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	follow-cycle-plan applies every step (exit 0)	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	applied CfAlpha keeps the comment line	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	applied CfAlpha keeps the trailing comment	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	after the plan: no cycle	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	prints refused: directive naming CfAlpha line 16	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	verdict refused	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	refusal kind directive	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	CfAlpha gets no Replace/Delete edit (the directive is never rewritten)	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	variants: the commentclause clause block is where the cases expect it	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*>: control -- the cycle exists before the plan	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*>: verdict mechanical, no refusal	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*>: follower applies every step (exit 0)	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*>: applied clause is exactly the expected text	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*>: the comment line survives right after the clause	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_cyclefix_clause_edits	<*>: after the plan, no cycle	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A0 the extractor guard carries the PascalCodeOnly block	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A0 the resolver guard carries the IDENTICAL block (no drift between the two guards)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A1 // line comment dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A2 { } comment separates tokens (a{x}b = a b)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A3 (* *) comment over lines dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A4 /// doc line dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A5 {$..} directive kept (IFDEF X <> IFDEF Y)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A6 (*$..*) directive kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A7 // inside a string kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A8 { } inside a string kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A9 '' escape inside a string	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A10 whitespace runs collapse	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A11 positive control: a code change differs	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A12 // inside a triple-quote multi-line string is code (REVFIX-EXT 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A13 { } inside a triple-quote multi-line string is code (REVFIX-EXT 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A14 the four-quote char literal does not open a multi-line string	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B0 extractor guard pinned on the copy (exit 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B0 resolver guard pinned on the copy (exit 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B1 extractor: // line appended -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B2 extractor: { } (* *) /// after implementation -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B3 extractor: // line inside the PutSymbolFacts emit slice -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B4 resolver: // line appended to CallResolver -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B5 resolver: dl:ok marker re-worded in PersistGlobalArgWrites -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B6 positive control: extractor: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B7 positive control: extractor: a {$DEFINE} directive -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B8 positive control: resolver: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	B9 positive control: resolver: code token in PersistGlobalArgWrites -> FAIL (it is resolver surface) (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check

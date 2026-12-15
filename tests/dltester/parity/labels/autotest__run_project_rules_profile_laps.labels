@@ -1,0 +1,4 @@
+the profile prints the project-rules breakdown	static+runtime	1	
+lap row '<*>'	static+runtime	21	
+'(untimed remainder)' row	static+runtime	1	
+remainder >= 0 (the laps do not overlap the old counters)	static+runtime	1	

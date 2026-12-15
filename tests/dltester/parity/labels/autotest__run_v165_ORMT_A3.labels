@@ -1,0 +1,18 @@
+L0 the legacy fixture has no region 16 / 17, no hash, no stored False	static+runtime	1	
+U1 update-orm --apply on the legacy unit exits 0	static+runtime	1	
+U2 stored False is written only together with regions 16 / 17 (the gen-orm bodies)	static+runtime	1	
+U3a region 16 follows the AssignTo declaration in the protected section	static+runtime	1	
+U3b region 17 follows the end of the AssignTo body (region 6)	static+runtime	1	
+U4 strip identity: the result minus regions 16 / 17 is the gen-orm unit minus regions 16 / 17	static+runtime	1	
+U5 the i unit is unchanged	static+runtime	1	
+U6 a second update-orm writes nothing	static+runtime	1	
+S1 update-orm on a folder with no uMicStreamFields.pas writes it (the gen-orm helper, byte for byte)	static+runtime	1	
+S2 a folder WITH a uMicStreamFields.pas: update-orm leaves it untouched (hash unchanged, no duplicate)	static+runtime	1	
+C1 control: PLAIN gets no region 16 / 17, no DefineProperties, no stored False	static+runtime	1	
+D1 DLFR markers: the inserted regions are spelled DLFR 16 / DLFR 17	static+runtime	1	
+F1 fallback: no AssignTo anchor -> no region inserted, no stored False, a note names the reason	static+runtime	1	
+T1 Initialize closed by end; // procedure: regions 16 / 17 inserted, stored False written	static+runtime	1	
+H1 own DefineProperties: no region inserted, no stored False, a note names it	static+runtime	1	
+R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips	static+runtime	1	
+R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)	static+runtime	1	
+no exception	static	1	SKIP-ARM not printed in the seed run

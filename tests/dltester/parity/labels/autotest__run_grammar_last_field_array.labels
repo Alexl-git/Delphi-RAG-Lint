@@ -1,0 +1,5 @@
+index exits 0 (good)	static+runtime	1	
+index exits 0 (bad)	static+runtime	1	
+CONTROL broken twin raises parser-error/syntax-error	static+runtime	1	
+ASSERT zero parser-error/syntax-error over the last-field set	static+runtime	1	
+ASSERT <*>: every field is a symbol	static+runtime	7	

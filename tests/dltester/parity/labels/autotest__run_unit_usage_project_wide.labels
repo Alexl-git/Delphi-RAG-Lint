@@ -1,0 +1,15 @@
+fixture indexed	static+runtime	1	
+the query returned rows at all	static+runtime	1	
+exactly the two A.Lib importers are listed	static+runtime	1	
+the real consumer is reported as referencing	static+runtime	1	
+the importer that references nothing is a DEAD IMPORT	static+runtime	1	
+a file that imports nothing is absent	static+runtime	1	
+an A.Lib query does not list the B.Lib importer	static+runtime	1	
+a B.Lib query lists exactly its own importer	static+runtime	1	
+<*>: per-file and project-wide agree	static+runtime	2	
+it exits non-zero	static+runtime	1	
+it says the unit is not indexed	static+runtime	1	
+and it does NOT claim zero importers	static+runtime	1	
+--json emits a parseable array	static+runtime	1	
+--json lists the same file count	static+runtime	1	
+--json marks the dead import referenced:false	static+runtime	1	

@@ -1,0 +1,11 @@
+fixture indexed	static+runtime	1	
+initialize advertises executeCommandProvider.commands with draglint.showCallers	static+runtime	1	
+the method answered (not -32601)	static+runtime	1	
+Thrice: exactly three call-site rows (file,line dedup)	static+runtime	1	
+Thrice: the rows are the call-site lines (<*>)	static+runtime	1	
+Thrice: every row names uLens.pas and has a character	static+runtime	1	
+Once: one row on line <*>	static+runtime	1	
+Never: []	static+runtime	1	
+unknown command answers -32601	static+runtime	1	
+one argument answers -32602	static+runtime	1	
+ill-typed arguments answer -32602	static+runtime	1	

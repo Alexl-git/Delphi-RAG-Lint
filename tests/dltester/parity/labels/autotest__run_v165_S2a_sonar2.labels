@@ -1,0 +1,7 @@
+<*> has firing controls	static+runtime	2	
+fires <*>	static+runtime	11	
+<*> is silent elsewhere (Sonar2Neg control cases included)	static+runtime	2	
+<*> fires in a plain lint-all (ON by default)	static+runtime	1	
+<*> is silent in a plain lint-all (OFF by default)	static+runtime	1	
+rules lists <*> as a <*> warning, default enabled = <*>	static+runtime	2	
+(19 checks)	runtime	1	

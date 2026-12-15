@@ -1,0 +1,32 @@
+located the "Local." line in the fixture	static+runtime	1	
+built the combined index	static+runtime	1	
+completion returned items at all	static+runtime	1	
+offers <*>	static+runtime	4	
+built both split indexes	static+runtime	1	
+cross-store completion returned items	static+runtime	1	
+offers <*> across stores	static+runtime	4	
+private field not offered from another unit	static+runtime	1	
+public members still offered (filter is not swallowing everything)	static+runtime	1	
+protected NOT offered in a non-descendant context	static+runtime	1	
+located the descendant "Kin." probe	static+runtime	1	
+protected IS offered inside a descendant	static+runtime	1	
+private still hidden even in a descendant	static+runtime	1	
+located the same-unit "Mine." probe	static+runtime	1	
+own privates ARE offered inside the declaring unit	static+runtime	1	
+located the "Local.Th" probe	static+runtime	1	
+still returns members	static+runtime	1	
+narrowed to the typed prefix	static+runtime	1	
+offers ThingMethod / ThingFunc / ThingField	static+runtime	1	
+does NOT leak the unrelated ThievingDecoy	static+runtime	1	
+does NOT leak protected/private on a prefix match	static+runtime	1	
+located the "S := Local.;" probe	static+runtime	1	
+returns members despite the trailing semicolon	static+runtime	1	
+offers ThingMethod mid-line	static+runtime	1	
+still visibility-filtered mid-line	static+runtime	1	
+private field marked [private]	static+runtime	1	
+protected field marked [protected]	static+runtime	1	
+read-only property marked	static+runtime	1	
+write-only property marked	static+runtime	1	
+read/write property carries NO accessor marker	static+runtime	1	
+public field carries no qualifier at all	static+runtime	1	
+does not offer a member that exists nowhere	static+runtime	1	

@@ -1,0 +1,20 @@
+R<*> fixture schema <*> restores and backs up byte-equal	static+runtime	3	
+G s<*>-<*>	static+runtime	18	
+C1 overlay changes CAPTION / WIDTH of QTY	static+runtime	1	
+C2 overlay adds COLUMN_NAME / COLUMN_INDEX only to QTY	static+runtime	1	
+C3 positive control: CREATED has no ALIGNMENT / EVENTS / PROPERTIES_CLASS, QTY has all three	static+runtime	1	
+C4 OQ3: caption "Folder_Id" equals the field name case-insensitively -> source default	static+runtime	1	
+C5 unbound field: offer unchecked, UNBOUND_KIND graphic	static+runtime	1	
+C6 schema 4: no BADGE (no UNBOUND_KIND column), schema number 4	static+runtime	1	
+C7 table matched case-insensitively, printed as stored	static+runtime	1	
+E1 unknown table: exit 2, nearest names, stderr line, --json error object	static+runtime	1	
+E2 no --table: exit 2	static+runtime	1	
+E3 --form without --view: exit 2	static+runtime	1	
+E4 unknown --kinds word: exit 2	static+runtime	1	
+E5 missing repository: exit 1, error object	static+runtime	1	
+E6 text mode: TABLE line, FIELD lines, REMARK line	static+runtime	1	
+B3a schema-7 backup restores to schema 10 (describe says 10)	static+runtime	1	
+B3b info reports schema 10 and the 7 -> 10 data is intact (11 field rows, 8 described FOLDERS fields)	static+runtime	1	
+B3c control: the schema-6 fixture is not migrated by a restore	static+runtime	1	
+B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)	static+runtime	1	
+B1b describe --json emits LF, never CR, inside PROPERTIES	static+runtime	1	

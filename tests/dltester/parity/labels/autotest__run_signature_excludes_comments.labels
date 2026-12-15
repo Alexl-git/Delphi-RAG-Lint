@@ -1,0 +1,10 @@
+symbols rows found for the 7 fixture symbols	static+runtime	1	
+{0}: signature carries no comment	static	1	SKIP-ARM not printed in the seed run
+positive control: default value kept (pB: Integer = 3)	static+runtime	1	
+procedural-type signature carries no inline block comment	static+runtime	1	
+array const value carries no trailing line comment	static+runtime	1	
+hover LineCommented shows no dl:ok	static+runtime	1	
+BlockCommented: signature carries no comment sig='(pA: Integer ; pB: Integer): Integer'	runtime	1	
+LineCommented: signature carries no comment sig='(const pA: Integer; const pB: string)'	runtime	1	
+MethodWithBlock: signature carries no comment sig='(pA: Integer ; pB: Integer): Integer'	runtime	1	
+MethodWithComment: signature carries no comment sig='(const pA: Integer; const pB: string)'	runtime	1	

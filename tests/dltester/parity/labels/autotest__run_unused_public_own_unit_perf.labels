@@ -1,0 +1,6 @@
+OwnOnlyProc (referenced only in its own unit) is still hinted	static+runtime	1	
+SharedProc (referenced from another unit) is silent	static+runtime	1	
+HomoProc (case-different reference in another unit) is silent	static+runtime	1	
+CONTROL NeverProc (no reference) is flagged	static+runtime	1	
+unused-public-symbol stage <= <*> s (got <*> s)	static	1	SKIP-ARM not printed in the seed run
+wall <= <*> s (got <*>) s)	static	1	SKIP-ARM not printed in the seed run

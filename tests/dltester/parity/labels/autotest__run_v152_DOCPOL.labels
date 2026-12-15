@@ -1,0 +1,8 @@
+m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)	static+runtime	1	
+m2 empty bound handler: silent	static+runtime	1	
+m3 control: unbound undocumented method fires	static+runtime	1	
+p1 doc-placeholder fires on "Summary here ..."	static+runtime	1	
+p2 real summary silent for both rules	static+runtime	1	
+p3 doc-malformed-summary OFF by default	static+runtime	1	
+p4 doc-malformed-summary fires once enabled	static+runtime	1	
+p5 placeholder is not reported as malformed	static+runtime	1	

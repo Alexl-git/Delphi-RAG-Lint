@@ -1,0 +1,9 @@
+the first tick finished	static+runtime	1	
+W1 tick 1 (new DB) runs the WHOLE-DB pass	static+runtime	1	
+W0 no tick fails a file write with "cannot commit transaction - SQL statements in progress"	static+runtime	1	
+the edit was picked up by a later tick	static+runtime	1	
+W2 that tick runs the SCOPED pass over 1 changed file	static+runtime	1	
+W3 and does not repeat tick 1's new-database reason	static+runtime	1	
+W4 an idle tick (nothing parsed) skips the calls pass	static+runtime	1	
+W5 an idle tick reports its OWN skipped count, not a running total	static+runtime	1	
+P1 a one-shot run over one changed file is SCOPED	static+runtime	1	

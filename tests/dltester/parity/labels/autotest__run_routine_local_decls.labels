@@ -1,0 +1,20 @@
+index exits 0	static+runtime	1	
+control: ul.TUnitKind.ukA indexed	static+runtime	1	
+control: body read of ukA binds	static+runtime	1	
+enum ul.Run.TLocalKind	static+runtime	1	
+enum_value ul.Run.TLocalKind.lkA	static+runtime	1	
+body read of lkA binds to the local value	static+runtime	1	
+enum_value ul.Run.TLocalKind.lkB	static+runtime	1	
+record ul.Run.TLocalRec	static+runtime	1	
+field ul.Run.TLocalRec.K	static+runtime	1	
+type ul.Run.TLocalAlias	static+runtime	1	
+local record field type emits type_use TLocalKind	static+runtime	1	
+local alias target emits type_use TBaseThing	static+runtime	1	
+const ul.Run.LOCAL_MAX	static+runtime	1	
+const ul.Run.LOCAL_K	static+runtime	1	
+typed local const emits type_use TLocalKind	static+runtime	1	
+nested routine const is ul.Run.Inner.LOCAL_MAX	static+runtime	1	
+exactly two LOCAL_MAX symbols (outer + nested)	static+runtime	1	
+read of ukB in Other binds to ul.TUnitKind.ukB	static+runtime	1	
+qualified ul.ukB in Other binds to the unit-level value	static+runtime	1	
+read of ukB inside Run binds to the NEARER local value	static+runtime	1	

@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+table ref_subscript_types exists	static+runtime	1	
+{0}[I] at line {1} typed FsTypes.TFoo, with its id	static	1	SKIP-ARM not printed in the seed run
+AObjs[I] at line 23 typed TObject by text (library type, no id)	static+runtime	1	
+no row for a ref without a subscript (I, F, ABox.Head)	static+runtime	1	
+no row outside the subscript sites of FsUse	static+runtime	1	
+POSITIVE CONTROL: TFoo(ABox.Head) at line 24 fires (ref_types path)	static+runtime	1	
+redundant-cast fires on the subscript operand at line <*>	static+runtime	4	
+NEGATIVE TWIN: TBar(AArr[I]) at line 22 is silent (a downcast)	static+runtime	1	
+NEGATIVE TWIN: TFoo(AObjs[I]) at line 23 is silent (element TObject)	static+runtime	1	
+AArr[I] at line 18 typed FsTypes.TFoo, with its id	runtime	1	
+ABox[I] at line 19 typed FsTypes.TFoo, with its id	runtime	1	
+List[I] at line 20 typed FsTypes.TFoo, with its id	runtime	1	
+Items[I] at line 21 typed FsTypes.TFoo, with its id	runtime	1	
+AArr[I] at line 22 typed FsTypes.TFoo, with its id	runtime	1	

@@ -1,0 +1,17 @@
+gen-orm wrote the units	static+runtime	1	
+G1 region 3 sets each enumeration to Low(T)	static+runtime	1	
+G2 region 2: each enumeration property is stored False, NOTE is not	static+runtime	1	
+G3a region 16 declares DefineProperties and one Read/Write pair per enumeration	static+runtime	1	
+G3b region 17 defines each enumeration as its byte	static+runtime	1	
+G3c region 16 sits in the protected section of the class	static+runtime	1	
+G4 control: PLAIN has no region 16 / 17, no DefineProperties, no stored False	static+runtime	1	
+D1 _SERVER: STATUS loaded with FromByte(Get1Byte), saved as AsByte + ToByte	static+runtime	1	
+D2 _SERVER: KIND (SMALLINT) loaded with FromInteger, saved as AsSmallInt + ToInteger	static+runtime	1	
+D3 --save-form current: STATUS Set1Byte + ToByte, KIND AsSmallInt + ToInteger	static+runtime	1	
+U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0	static+runtime	1	
+U2 a second update-orm writes nothing	static+runtime	1	
+R1a the generated units compile with the stubs	static+runtime	1	
+R1b no compiler hint or warning in uORDERS / uORDERS_SERVER	static+runtime	1	
+R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip	static+runtime	1	
+R1c OrmEnumRun built	static	1	SKIP-ARM not printed in the seed run
+no exception	static	1	SKIP-ARM not printed in the seed run

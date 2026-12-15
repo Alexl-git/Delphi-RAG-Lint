@@ -1,0 +1,11 @@
+index lib exits 0	static+runtime	1	
+index prj exits 0	static+runtime	1	
+located ATokens line	static+runtime	1	
+local resolves with dbLib passed last (primary-store selection)	static+runtime	1	
+located Count line	static+runtime	1	
+ATokens.Count resolves to the generic base Count property	static+runtime	1	
+and shows the real signature (NativeInt)	static+runtime	1	
+absent member -> honest owner-type floor (not a wrong symbol)	static+runtime	1	
+reindex prj (with Inh) exits 0	static+runtime	1	
+located D.BaseOp line	static+runtime	1	
+inherited member resolves to the ancestor method	static+runtime	1	

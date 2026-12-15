@@ -1,0 +1,1 @@
+TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	9 of 9 cases failed; first: [FAIL] TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck(a) the file is byte-identical (fix declined) (00)  Error:  DLT.Process: executable not found: C:\TEMP\claude\lanes\v169\TEST-CON

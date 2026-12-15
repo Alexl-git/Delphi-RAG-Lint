@@ -1,0 +1,16 @@
+library stub indexes	static+runtime	1	
+project indexes against the stub library	static+runtime	1	
+line {0}: {1} -> {2}	static	1	SKIP-ARM not printed in the seed run
+line 30: the middle step DataSet binds to LrLib.TLrField.DataSet	static+runtime	1	
+NEGATIVE TWIN line 31: H.GL[0].Name (generic default property) stays unbound -- never LrLib.T.Name	static+runtime	1	
+NEGATIVE TWIN line 32: DS.Fields[0].Missing (no such member) stays unbound	static+runtime	1	
+line 34: GL.GetEnumerator.Index -> LrLib.TLrEnum.Index (a generic ARGUMENT does not block the step)	static+runtime	1	
+NEGATIVE TWIN line 35: GL.GetEnumerator.Current.Name (Current: T) stays unbound	static+runtime	1	
+NEGATIVE TWIN line 36: GL.Arr[0].Name (Arr: TArray<T>) stays unbound	static+runtime	1	
+line 25: DS.Fields[0].AsString (member of a library type, then its default property) -> LrLib.TLrField.AsString	runtime	1	
+line 26: AParams[0].AsString (a library-typed parameter, default property) -> LrLib.TLrParam.AsString	runtime	1	
+line 27: AParams.Items[1].Name (indexed default property by name) -> LrLib.TLrParam.Name	runtime	1	
+line 28: Comp.Components[0].Name (indexed, not default) -> LrLib.TLrComponent.Name	runtime	1	
+line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString	runtime	1	
+line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString	runtime	1	
+line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString	runtime	1	

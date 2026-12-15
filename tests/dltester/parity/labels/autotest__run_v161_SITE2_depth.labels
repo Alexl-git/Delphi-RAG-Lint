@@ -1,0 +1,40 @@
+fixture indexed	static+runtime	1	
+site exits 0	static+runtime	1	
+first run: 9 pages written, 0 unchanged, 13 charts laid out (unit 1 chart, type 2)	static+runtime	1	
+B1 POSITIVE CONTROL: find-callers names 2 callers of TStore.Load	static+runtime	1	
+B1 TStore.Load callers on the page = find-callers --resolved (caller + site line)	static+runtime	1	
+B1 TStore.Load impact on the page = impact --format json levels	static+runtime	1	
+B1 unit-level MakeStore callers on the unit page = find-callers	static+runtime	1	
+B1 a caller links to its own member block	static+runtime	1	
+private Normalize is not listed (its caller Load is not shown twice)	static+runtime	1	
+a routine nobody calls but one: Save lists exactly TRunner.Run	static+runtime	1	
+POSITIVE CONTROL: an uncalled routine says so and lists no caller / impact	static+runtime	1	
+DFM: the handler names its event (symbol fact)	static+runtime	1	
+DFM: the form page wiring list = wiring --qname (handler, dfm, line)	static+runtime	1	
+POSITIVE CONTROL: a class with no DFM has no wiring list	static+runtime	1	
+tables: Load reads CUSTOMERS	static+runtime	1	
+tables: Save writes ORDERS	static+runtime	1	
+tables: the type page sums its members (reads CUSTOMERS, writes ORDERS)	static+runtime	1	
+POSITIVE CONTROL: a routine without SQL shows no tables row	static+runtime	1	
+type page: two charts (inheritance + collaboration)	static+runtime	1	
+collaboration: TStore is held by TRunner and TSiteForm (chart links)	static+runtime	1	
+collaboration: TRunner has a TStore (private field FStore counts)	static+runtime	1	
+unit page: still one chart	static+runtime	1	
+outside: a unit outside the project (Vcl.Forms) is drawn grey	static+runtime	1	
+POSITIVE CONTROL: a project unit on the same side (SiteCore) stays amber	static+runtime	1	
+POSITIVE CONTROL: the outside unit keeps its known prefix in the tooltip	static+runtime	1	
+outside: an ancestor outside the project (TForm) is drawn grey	static+runtime	1	
+outside: an ancestor of unknown kind has no "?" prefix in its tooltip	static+runtime	1	
+POSITIVE CONTROL: the focus node of the type page is not grey	static+runtime	1	
+B2 POSITIVE CONTROL: an unchanged re-run rewrites 0 pages and lays out 0 charts	static+runtime	1	
+B2 unchanged re-run: every page keeps its bytes and its write time	static+runtime	1	
+edited unit reindexed	static+runtime	1	
+B2 incremental after one edited unit: 3 pages rewritten (count from the summary)	static+runtime	1	
+B2 exactly the edited unit's pages and its direct neighbours changed	static+runtime	1	
+B2 SiteFar and SiteForm pages untouched (bytes and write time)	static+runtime	1	
+B2 a page of a symbol that no longer exists is removed	static+runtime	1	
+B2 --full lays out every chart again	static+runtime	1	
+B2 the incremental tree is byte-identical to a fresh full run	static+runtime	1	
+B2 POSITIVE CONTROL: the tree comparer sees a one-byte change	static+runtime	1	
+B1 after the edit: callers still equal find-callers (moved line)	static+runtime	1	
+7-bit ASCII output	static+runtime	1	

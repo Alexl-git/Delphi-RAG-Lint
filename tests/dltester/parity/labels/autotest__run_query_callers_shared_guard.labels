@@ -1,0 +1,20 @@
+text: the target header is printed	static+runtime	1	
+text: the caller is listed with a confidence tag	static+runtime	1	
+CONTROL: the callback reach is still marked [callback]	static+runtime	1	
+text: a callback row is printed WITHOUT a target header	static+runtime	1	
+CONTROL: the orphan reports 0 caller(s)	static+runtime	1	
+CONTROL: the orphan exits 1	static+runtime	1	
+json: a balanced array is emitted	static+runtime	1	
+json: exactly one resolved caller	static+runtime	1	
+json: caller_qname is the calling routine	static+runtime	1	
+json: target_qname is the resolved target	static+runtime	1	
+json: file is file-name-only, not a path	static+runtime	1	
+json: a line is present when the enclosing symbol is known	static+runtime	1	
+json: resolution is derived from the edge confidence (certain -> exact)	static+runtime	1	
+json: key order is caller_qname,file,confidence,target_qname[,line][,caller_line][,mode],resolution	static+runtime	1	
+OVERLOADS: both call sites are reported	static+runtime	1	
+OVERLOADS: headers match the number of TARGETS that have callers	static+runtime	1	
+OVERLOADS: both literal-argument call sites resolve certain (argument shape)	static+runtime	1	
+OVERLOADS: both call sites survive into json	static+runtime	1	
+CONTROL json: the callback row survives with confidence=callback	static+runtime	1	
+CONTROL json: the callback row carries its call-site line	static+runtime	1	

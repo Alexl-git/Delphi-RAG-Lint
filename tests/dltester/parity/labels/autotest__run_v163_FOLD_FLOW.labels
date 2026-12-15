@@ -1,0 +1,22 @@
+index <*> exits 0	static+runtime	3	
+F1 Use(FQuery) -> field source at the read <*>:<*>	static+runtime	1	
+F1 S := FName; Take(S) -> field source at the READ <*>:<*>, via_local 1	static+runtime	1	
+F1 Take(Self.FName) -> field source at FName <*>:<*>	static+runtime	1	
+F1 no field source row keeps src_line 0	static+runtime	1	
+F1 negative twin: Take(GVal) global source keeps src_line 0	static+runtime	1	
+F1 positive control: Take(GetName) ref source keeps its position <*>:<*>	static+runtime	1	
+F1 LK-PROOF reader shape: src_line = mention line finds arg:Use for FQuery	static+runtime	1	
+F1 LK-PROOF fallback shape (src_line = 0 OR ...) still finds it	static+runtime	1	
+F11 positive control: Fill(GCount) bare -> global at <*>:<*>	static+runtime	1	
+F11 Fill(HbG.GCount) qualified -> global GCount at <*>:<*>	static+runtime	1	
+F11 Fill(FCount) -> field FCount at <*>:<*> <- argout 0 of Fill	static+runtime	1	
+F11 Fill(Self.FAny) -> field FAny at <*>:<*>	static+runtime	1	
+F11 Fill(FInh) (ancestor's field) -> field FInh at <*>:<*>	static+runtime	1	
+F11 negative twin: Peek(FCount) (const) writes no row	static+runtime	1	
+F11 negative twin: Fill(B.FCount) (another object) writes no field row	static+runtime	1	
+F11 the field rows carry the owning class TBar (owner_id)	static+runtime	1	
+F11 a re-index re-derives the rows once (5, not 10)	static+runtime	1	
+VU value-use exits 0	static+runtime	1	
+VU two hops, one per routine (Rows=2, Step1=2)	static+runtime	1	
+VU a single read (line <*>) is ONE row: no duplicate from the two HopSql arms	static+runtime	1	
+VU positive control: two reads (line <*>) say 2 rows	static+runtime	1	

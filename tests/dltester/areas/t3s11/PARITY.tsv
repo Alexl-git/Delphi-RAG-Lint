@@ -1,0 +1,200 @@
+autotest__run_v165_X18_bare_field_mode	X18 query answers	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 32 FCount = readwrite	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 33 FX = write	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 34 FFlag = read	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 36 FTotal = var	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 37 FX = addr	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 38 FTotal = readwrite	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 39 FCount = write	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 40 FFlag = read	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 42 Count = write	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	X18 line 65 FArr = ?	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	negative line 35 b stays NULL	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	negative line 37 p stays NULL	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	negative line 39 Self stays NULL	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	negative line 47 FX stays NULL	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_v165_X18_bare_field_mode	negative line 54 FCount stays NULL	TDLT3s11V165X18BareFieldModeTest.T1X18Check	exe	check-for-check
+autotest__run_virtual_never_overridden	index exits 0	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	positive: DrawA flagged (line 8)	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	positive: DrawD (dynamic) flagged (line 11)	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	negative: overridden DrawB, abstract DrawC and virtual constructor silent	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	severity is hint	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	fix: result is byte-identical to expected\uV.fixed.pas	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	fix: second run leaves the bytes unchanged	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	fix: reindexed fixed file no longer fires	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_virtual_never_overridden	ON by default (1.67 DEFAULTS167): no config, no --rule -> same two findings as the config run (8, 11)	TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck	exe	check-for-check
+autotest__run_vm_polish_guard	V-A binary-DFM diagnostic appears	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	V-A no "parse error" for the binary dfm	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	V-A2 bare TPF0 dfm: binary diagnostic names uTpfForm.dfm	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	V-A2 bare TPF0 dfm: no parse error	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	P2 binary dfm yields no object rows	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	P1 text dfm indexed	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	P1b diagnostic names only the binary file	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	lint <binary.dfm> does not raise	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	lint-all over the fixture DB does not raise	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	lint-all control: still reports/finishes on the text dfm + pas (non-empty output)	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vm_polish_guard	V-B stderr has no "FTS5 probe: AVAILABLE"	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	package.json contributes at least one command	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	extension.js registers at least one command	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	every contributed command is registered (else "command not found" in the palette)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	every registered command is contributed (else it is unreachable from the palette)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	the restart command specifically is present on both sides	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	an errorHandler is passed in the client options	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	CloseAction / ErrorAction are imported (undefined enums would silently no-op)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	the restart budget exceeds the stock 5-crash policy	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	CloseAction.Restart is actually returned somewhere	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	empty dragLint.databases entries are filtered before becoming --db args	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	vscode-languageclient is a declared dependency	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	the installed major version is 9 or later (CloseAction lives in /node from 9)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	dragLint.fullRules is contributed as a boolean	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	dragLint.fullRules defaults to true (the old default was none)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	lib/serverargs.js exists and extension.js uses it	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	unset setting (nothing saved) runs the server WITH --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	true runs the server with --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	false (user switched it off) runs the plain lsp with NO --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	databases still become --db pairs beside --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	changing dragLint.fullRules restarts the server (a running server keeps its old argv)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	package-lock.json exists	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	lock top-level version == package.json version (regen: npm install --package-lock-only)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	lock root package version == package.json version	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W0 CONTROL: the held warm is alive and wrote its marker	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W1 shutdown (--db filter of --all) lists the warm and exits 0	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W1b ... and labels it warm-rule-cache, not lsp	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W2 ... and the warm process is gone	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W3 CONTROL: the stand-in stale warm is alive before the index	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W4 index --project stops the stale warm of its database	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W5 ... and the index exits 0	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W6 CONTROL: the watch finished its first tick and is running	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W7 a second index of the watched database exits 0 (not 2)	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_warm_and_watch_release	W8 the watch runs another tick afterwards and is still alive	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	the first tick finished	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	W1 tick 1 (new DB) runs the WHOLE-DB pass	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	W0 no tick fails a file write with "cannot commit transaction - SQL statements in progress"	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	the edit was picked up by a later tick	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	W2 that tick runs the SCOPED pass over 1 changed file	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	W3 and does not repeat tick 1's new-database reason	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	W4 an idle tick (nothing parsed) skips the calls pass	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	W5 an idle tick reports its OWN skipped count, not a running total	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_watch_scope_reset	P1 a one-shot run over one changed file is SCOPED	TDLT3s11WatchScopeResetTest.T1WatchCheck	exe	check-for-check
+autotest__run_whole_db_reason_prune	R1a the prune happened (4 files removed)	TDLT3s11WholeDbReasonPruneTest.T1PruneCheck	exe	check-for-check
+autotest__run_whole_db_reason_prune	R1b the share reason fired	TDLT3s11WholeDbReasonPruneTest.T1PruneCheck	exe	check-for-check
+autotest__run_whole_db_reason_prune	R1c it names 4 removed	TDLT3s11WholeDbReasonPruneTest.T1PruneCheck	exe	check-for-check
+autotest__run_whole_db_reason_prune	R1d it does not count them as written/changed	TDLT3s11WholeDbReasonPruneTest.T1PruneCheck	exe	check-for-check
+autotest__run_whole_db_reason_prune	R2 1 written: 0 new, 1 changed; 3 removed	TDLT3s11WholeDbReasonPruneTest.T1PruneCheck	exe	check-for-check
+autotest__run_whole_db_reason_prune	R3 rewrote more than one file in three (4 written: 0 new, 4 changed	TDLT3s11WholeDbReasonPruneTest.T1PruneCheck	exe	check-for-check
+autotest__run_wiki_blocks	wiki --list exits 0	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and emits valid JSON on stdout	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the UNIT-LEVEL block was found	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the TYPE-ATTACHED block was found	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the unit block is owned by the UNIT symbol, not a type	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the type block is owned by the CLASS	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the reported line is the dl:wiki HEADER line	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	aliases survived the parse	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the body kept BOTH of its lines	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the closing </remarks> did NOT leak into the body	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	an ALIAS finds the topic	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	a phrase CONTAINING an alias also finds it (matching runs both ways)	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the SAME alias through `query --name` still finds NOTHING	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	an unmatched term exits 1, so a caller can branch on it	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and it SAYS how many topics it searched	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	a clean fixture exits 0	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and it reports a NON-ZERO topic count	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	a class-qualified SeeCode entry resolves to a file:line	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and nothing in the clean fixture is MISSING	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	a broken fixture exits 1	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	it NAMES the unresolvable SeeCode entry	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	it also catches the alias colliding with another topic name	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and the entry that DOES resolve is not reported	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the JSON form reports ok=false	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and carries both problems	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the fixture has dl:wiki lines to preserve	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	first document --apply exits 0	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	pass 1: every dl:wiki line is byte-identical	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: the rewriter really did modify the file	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: an auto fence landed inside a wiki-carrying <remarks>	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	second document --apply exits 0	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	pass 2: still byte-identical (the pass a one-shot check would miss)	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the rewritten file is still CRLF throughout	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and still 7-bit ASCII	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	after two rewrites --check still passes	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and still sees the same number of topics	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the topic survived two rewrites	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and the generated facts did NOT leak into its body	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	a bundle for a non-identifier phrase carries a ## Wiki section	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and names the topic	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and hands over the SeeCode symbols, which is the actual pointer	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the unresolved qname is REPORTED, not silently empty	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and it exits 1 -- the symbol genuinely was not found	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: a resolved symbol whose phrase matches no alias gets NO ## Wiki	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and that bundle resolved normally (exit 0)	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: --no-docs suppresses the wiki section	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: an unmatched, unresolvable phrase exits 1	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and says no symbol matched	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the JSON bundle reports resolved=true for a real symbol	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and resolved=false with the topic named for a phrase	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	hover exits 0	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	it names the topic	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the topic BODY is NOT rendered	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	nor is the Aliases: line	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: hand-written remarks prose SURVIVES the strip	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	the indicator is in the popup's clickable "- X -> Q - line N" shape	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	CONTROL: a symbol with no topic gets no indicator	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	and its own summary still renders	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	no mode is a usage error (exit 2)	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiki_blocks	two modes at once is a usage error (exit 2)	TDLT3s11WikiBlocksTest.T1WikiCheck	exe	check-for-check
+autotest__run_wiring	DI: ImcSTATIONS implemented by TmcSTATIONS	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	DI: lifetime singleton	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	DI: resolve-site captured	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	DI: nested-generic interface binding	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	DI: singleton-per-thread lifetime	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	DI: unresolved RegisterInstance flagged	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	DFM: TfrmWire.Button1Click event handler	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_wiring	MCP: get_wiring returns TmcSTATIONS	TDLT3s11WiringTest.T1WiringCheck	exe	check-for-check
+autotest__run_with_hiding_rule	LOCAL: a routine local hidden by the with-target is reported	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	and it names the winning layer type	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	and it names what is hidden	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	and it is a warning	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	NO COLLISION: a member with no outer twin is SILENT	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	SELF: TWhDerivedForm.Width (inherited) is found as the hidden side	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	and the message names the enclosing class	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	and its sibling routine stays SILENT	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	MULTI-ITEM and NESTED both report Width	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	the winner is the INNER layer (the panel), not the cell	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	and the hidden side is named as the outer layer	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	INNER-ONLY: a name only the inner layer has is SILENT	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	UNRESOLVABLE target -> SILENT even with a colliding local	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	TOBJECT FLOOR: Refresh/Free-class members do not fire	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	POSITIVE CONTROL: the run that proves those silences is not empty	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	a disabling config reports nothing	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	POSITIVE CONTROL: the off run still produced other findings	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	WITH --library-db: the cross-store ancestor is reached	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	WITHOUT it: the same file, same index, degrades to SILENT	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	POSITIVE CONTROL: the no-library run still linted the file	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	D2 --rule with-hides-outer-symbol reports the LOCAL finding	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	D2 --rule with-hides-outer-symbol reaches the cross-store BRIDGE finding	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	D2 --rule narrows: only the named rule is reported	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_hiding_rule	D2 a DIFFERENT --rule does not report it	TDLT3s11WithHidingRuleTest.T1HidingCheck	exe	check-for-check
+autotest__run_with_self_prop	library fixture indexed	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	app indexed without a library	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	app indexed with the library	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	shape: rows came back keyed by site/name	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	no library: <*> stays unbound	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	library: <*> binds <*>	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	control, no library: <*> binds	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	control, library: <*> binds	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_with_self_prop	library cannot prove it: <*> stays unbound	TDLT3s11WithSelfPropTest.T1WithSelfCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	a non-witness may-unassigned read is reported	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	and it STAYS at warning	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	a DEFINITE unassigned read is reported	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	and it STAYS an error (tiering never touches the must arm)	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	the witness-flag read is STILL REPORTED (not suppressed)	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	the witness-flag read says POSSIBLE, at warning	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	the PLAIN may-case does NOT say POSSIBLE	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_witness_flag_tiering	and its message NAMES the flag, so the pairing can be checked	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	A a walk raises wal_autocheckpoint, as SQLite reports it	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	B first walk exits 0	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	C the WAL was folded into the main file	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	D the rows are there	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	E a re-parse over existing rows commits	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	F still three files	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check

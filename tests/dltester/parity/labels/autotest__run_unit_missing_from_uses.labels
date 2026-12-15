@@ -1,0 +1,13 @@
+impl-only use -> one finding, implementation clause	static+runtime	1	
+interface type use -> interface clause	static+runtime	1	
+NEG: unit already in uses (and a member after a dot) -> nothing	static+runtime	1	
+NEG: a local of that name -> nothing	static+runtime	1	
+NEG: an unindexed used unit could declare it -> nothing	static+runtime	1	
+cycle: interface would close uCycA -> uCycB -> uCycA, implementation offered	static+runtime	1	
+NEG: dotted uses entry padded before the dot (uHelper .Pad) -> nothing	static+runtime	1	
+padded entry does not hide a truly missing unit -> one finding for uCsLog	static+runtime	1	
+lint-all reports the same rule (impl + intf + cycle + wsMiss = 4)	static+runtime	1	
+rules --json lists the rule as fixable	static+runtime	1	
+--fix creates the implementation clause	static+runtime	1	
+--fix extends the interface clause in its own layout	static+runtime	1	
+--fix output stays 7-bit ASCII + CRLF	static+runtime	1	

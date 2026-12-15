@@ -1,0 +1,150 @@
+autotest__run_v161_SITE2_depth	fixture indexed	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	site exits 0	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	first run: 9 pages written, 0 unchanged, 13 charts laid out (unit 1 chart, type 2)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B1 POSITIVE CONTROL: find-callers names 2 callers of TStore.Load	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B1 TStore.Load callers on the page = find-callers --resolved (caller + site line)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B1 TStore.Load impact on the page = impact --format json levels	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B1 unit-level MakeStore callers on the unit page = find-callers	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B1 a caller links to its own member block	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	private Normalize is not listed (its caller Load is not shown twice)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	a routine nobody calls but one: Save lists exactly TRunner.Run	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	POSITIVE CONTROL: an uncalled routine says so and lists no caller / impact	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	DFM: the handler names its event (symbol fact)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	DFM: the form page wiring list = wiring --qname (handler, dfm, line)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	POSITIVE CONTROL: a class with no DFM has no wiring list	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	tables: Load reads CUSTOMERS	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	tables: Save writes ORDERS	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	tables: the type page sums its members (reads CUSTOMERS, writes ORDERS)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	POSITIVE CONTROL: a routine without SQL shows no tables row	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	type page: two charts (inheritance + collaboration)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	collaboration: TStore is held by TRunner and TSiteForm (chart links)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	collaboration: TRunner has a TStore (private field FStore counts)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	unit page: still one chart	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	outside: a unit outside the project (Vcl.Forms) is drawn grey	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	POSITIVE CONTROL: a project unit on the same side (SiteCore) stays amber	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	POSITIVE CONTROL: the outside unit keeps its known prefix in the tooltip	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	outside: an ancestor outside the project (TForm) is drawn grey	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	outside: an ancestor of unknown kind has no "?" prefix in its tooltip	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	POSITIVE CONTROL: the focus node of the type page is not grey	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 POSITIVE CONTROL: an unchanged re-run rewrites 0 pages and lays out 0 charts	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 unchanged re-run: every page keeps its bytes and its write time	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	edited unit reindexed	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 incremental after one edited unit: 3 pages rewritten (count from the summary)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 exactly the edited unit's pages and its direct neighbours changed	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 SiteFar and SiteForm pages untouched (bytes and write time)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 a page of a symbol that no longer exists is removed	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 --full lays out every chart again	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 the incremental tree is byte-identical to a fresh full run	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B2 POSITIVE CONTROL: the tree comparer sees a one-byte change	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	B1 after the edit: callers still equal find-callers (moved line)	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v161_SITE2_depth	7-bit ASCII output	TDLT3s2Site2DepthTest.T1Site2Check	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	index exits 0	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	table ref_subscript_types exists	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	{0}[I] at line {1} typed FsTypes.TFoo, with its id	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	AObjs[I] at line 23 typed TObject by text (library type, no id)	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	no row for a ref without a subscript (I, F, ABox.Head)	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	no row outside the subscript sites of FsUse	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	POSITIVE CONTROL: TFoo(ABox.Head) at line 24 fires (ref_types path)	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	redundant-cast fires on the subscript operand at line <*>	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	NEGATIVE TWIN: TBar(AArr[I]) at line 22 is silent (a downcast)	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	NEGATIVE TWIN: TFoo(AObjs[I]) at line 23 is silent (element TObject)	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	AArr[I] at line 18 typed FsTypes.TFoo, with its id	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	ABox[I] at line 19 typed FsTypes.TFoo, with its id	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	List[I] at line 20 typed FsTypes.TFoo, with its id	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	Items[I] at line 21 typed FsTypes.TFoo, with its id	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_subscript	AArr[I] at line 22 typed FsTypes.TFoo, with its id	TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck	exe	check-for-check
+autotest__run_v163_FOLDSTORE_bigunit	T1 parse scaling x4 classes -> x4.4 time <= 10	TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck	exe	check-for-check
+autotest__run_v163_FOLDSTORE_bigunit	T3 in-place / fresh facts-put 0.90 <= 3 (instrument: True, in-place path taken: True)	TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck	exe	check-for-check
+autotest__run_v163_FOLDSTORE_bigunit	T4 symbols in-place = fresh (all columns)	TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck	exe	check-for-check
+autotest__run_v163_FOLDSTORE_bigunit	T4 symbol_facts in-place = fresh (all columns)	TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck	exe	check-for-check
+autotest__run_v163_FOLDSTORE_bigunit	T4 data_flows in-place = fresh (all columns)	TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck	exe	check-for-check
+autotest__run_v163_FOLDSTORE_bigunit	T5 inherited write survives the in-place re-emit (SetIt writes_fields names fx)	TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G SANITY: lint-all JSON parsed and the .scm arm still fires on FormatSettings.X :=	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G1: Inc(FormatSettings.DecimalSeparator) reported (access_mode readwrite)	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G2: TakeVar(FormatSettings.DecimalSeparator) reported (access_mode var)	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G3 NEG: reads (lines 25 / 26) stay silent	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G4 NEG: @FormatSettings.X (addr) stays silent	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G5 NEG: a LOCAL named FormatSettings passed as var stays silent	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	G5 CONTROL: line 54 IS a var-mode FormatSettings member access (only the shadow check silences it)	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	C1: find-callers tags the Inc site [readwrite]	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	C2: find-callers tags the var-argument site [var]	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	C3 CONTROL: the read site keeps [read]	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	P0: pre-1.63 DB (built by -OldExe): the fact arm is silent, the .scm arm still fires	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	P0: no -OldExe given	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail	H: hardcoded-string v163 fixtures (excl negatives + pos controls)	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
+autotest__run_v163_fp_tail	D SANITY: lint-all JSON parsed	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
+autotest__run_v163_fp_tail	D1: AfterScroll-bound qryafterScroll not method-pascalcase	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
+autotest__run_v163_fp_tail	D2: BeforePost-bound checkBeforePost not method-pascalcase	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
+autotest__run_v163_fp_tail	D3 CONTROL: afterward named by non-event property Afterward still fires	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
+autotest__run_v163_fp_tail	D4 CONTROL: unbound notBound still fires	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
+autotest__run_v163_lint_bugs	<*> has firing controls	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
+autotest__run_v163_lint_bugs	fires <*>	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
+autotest__run_v163_lint_bugs	<*> is silent elsewhere	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
+autotest__run_v163_lint_bugs	lint verb reports the dead marker on the /// line	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
+autotest__run_v163_lint_bugs	used marker on a /// line suppresses its finding	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
+autotest__run_v163_P1_guard_drift	case A (positive control): unmodified copy PASSes the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
+autotest__run_v163_P1_guard_drift	case B: an unlisted PutV163Foo writer FAILs the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
+autotest__run_v163_q2rules2	<*> has firing controls	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	fires <*>	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	<*> is silent elsewhere (SmellNeg near misses included)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	--enable reports exactly the FIRE lines of the three rules	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	no smell rule fires without --rule / --enable (the plain run did report other rules)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	rules lists <*> as a refactoring hint, OFF by default	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	metrics --json answers	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M1 Add: halstead_routines 1, volume 24, difficulty 2.5, effort 60 (positive control: not null)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M2 Twice: volume 17*log2(13), difficulty 7.875, effort D*V	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M3 maintainability = max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171), in 0..100	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M4 unit row: volume sum, difficulty max, maintainability mean, maintainability_min lowest	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M5 total row counts every measured routine	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M6 text: the maintainability line and the mi column	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M8 default --json: no halstead_* / maintainability member on any row (rows present, Add row present)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M9 default text: fan_out is the last number column, no maintainability line	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M10 --halstead --level unit: every Halstead member on the unit and total rows, unit measured	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	M7 a file gone from disk leaves its routines unmeasured (null, halstead_routines 0)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_q2rules2	(29 checks)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
+autotest__run_v163_SITEPERF	fixture indexed	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_SITEPERF	site exits 0	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_SITEPERF	P1 profile line reports the distinct symbols read	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_SITEPERF	P2 positive control: the cache read at least one symbol and at most the 40 the fixture can hold	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_SITEPERF	P2 control: TStore page lists callers and impact rows	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_SITEPERF	P3 base engine site exits 0	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_SITEPERF	P3 site tree byte-identical to the base engine tree	TDLT3s2SitePerfTest.T1SitePerfCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	I1 the fixture indexes	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	J1 both plans parse as JSON	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	PC 21 F.X is an edit of TFoo.X	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	A1 17 L[i].X is an edit of TFoo.X	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	A1 17 L[i].X is not refused	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	N1 18 M[i].X is neither edit nor refusal of TFoo.X	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	N2 18 M[i].X is an edit of TBar.X, 17 is not	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6a_rename_element	N3 19 V[i].X (Variant) stays refused receiver-untyped	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	I1 the stand-in library indexes	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	I2 the project indexes	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	PC 20 TLibStrings(S) is a fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	D1 21 TLibStrings(FMemo.Lines) is a fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	D2 22 TLibComp(Owner) is a fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	N1 23 TLibStringList(FMemo.Lines) (down-cast) is no fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	N2 24 TLibMemo(FMemo.Owner) is no fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	N3 25 TLibStrings(FMemo) is no fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	L1 control: --library-db none fixes neither 21 nor 22	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	index exit 0	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	path <*> = <*>	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P2 <*> variant_part 0 (no branch of its own record scope)	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P3 rows with a path exist	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P3 variant_part > 0 iff last step numeric, and equal	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P3 no row with variant_part > 0 lacks a path	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	N no row <*>	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	N <*> row with variant_path NULL	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O older engine indexes	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O older DB has no variant_path column	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O this engine re-indexes it	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O column added and readable (old rows NULL or re-emitted)	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O --force-reparse fills every path	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O paths after the re-parse = fresh index	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_X1_kept_update	positive control: trailing-comment in-place ratio 1.15 <= 2	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T1 position-moving in-place ratio 1.41 <= 2	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T1b extra emit cost per rewritten symbol 0.28 ms <= 0.5 ms (4801 rows)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 symbols in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 refs in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 call_edges in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 symbol_extras in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 call_literal_args in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check

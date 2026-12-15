@@ -1,0 +1,31 @@
+<*> has firing controls (3)	static+runtime	1	
+fires <*>	static+runtime	3	
+<*> is silent elsewhere (EnumNeg near misses included)	static+runtime	1	
+E5-M the STATUS finding names the closed set 'A', 'R', 'X' and the column	static+runtime	1	
+E5-C a #67'L' char-code literal counts as 'CL'	static+runtime	1	
+E5-L lint <file> --rule reports the same three	static+runtime	1	
+<*> does not fire without --rule / --enable (the plain run did report other rules)	static+runtime	1	
+rules lists <*> as a refactoring hint, OFF by default	static+runtime	1	
+E1-0 --json answers, format enum-candidates/1, 2 units scanned	static+runtime	1	
+E1-1 FIELD:STATUS is HIGH with values A, R, X (code + dfm + name)	static+runtime	1	
+E1-2 its DFM list: rgStatus TDBRadioGroup, values A,R,X, captions Active,Retired,Expired	static+runtime	1	
+E1-3 FIELD:KIND (persistent QKIND through its DFM FieldName): integer 1,2,3,4	static+runtime	1	
+E1-4 the field FMode (resolved symbol) with OP, CL	static+runtime	1	
+E1-5 no near miss of EnumNeg is a candidate	static+runtime	1	
+E1-6 --fields kind keeps exactly FIELD:KIND	static+runtime	1	
+E1-7 text: HIGH line for FIELD:STATUS and the dfm line	static+runtime	1	
+E1-8 a missing index is exit 1	static+runtime	1	
+E1-9 a one-value candidate (FIELD:ONLY_CODE, one DFM value Y) is dropped: an enum needs 2 distinct values	static+runtime	1	
+E1-9c control: the two-value candidates are still there (STATUS, KIND)	static+runtime	1	
+E1-10 --repo <x.dlrepo> reads the boolean ISENUM column: exit 0, valid JSON	static+runtime	1	
+E1-11 the repository column type reaches the candidate: ORDERS CHAR(1), not ISENUM yet	static+runtime	1	
+E1-D0 the test database was created	static+runtime	1	
+E1-D1 STATUS column ORDERS CHAR(1) from the database	static+runtime	1	
+E1-D2 distinct values most rows first: A=3 R=2 X=1 Z=1, NULL=1	static+runtime	1	
+E1-D3 the value outside the code / DFM set is reported: Z=1	static+runtime	1	
+E1-D4 type + db evidence raise the score above the code-only run	static+runtime	1	
+E1-D5 KIND column SMALLINT, values 1..4, nothing out of set	static+runtime	1	
+E1-D6 text names the out-of-set value	static+runtime	1	
+E1-D7 a refused connection key (CreateDatabase) is exit 1 and opens nothing	static+runtime	1	
+E1-D8 the database still holds its 8 rows (read-only run)	static+runtime	1	
+(32 checks)	runtime	1	

@@ -1,0 +1,14 @@
+baseline program runs	static+runtime	1	
+fixture: line 48 is the class with, line 70 the record with	static+runtime	1	
+(a) library DB: the class with (line 48) has an edit	static+runtime	1	
+(b) no library: the class with (line 48) is declined	static+runtime	1	
+(b) POSITIVE CONTROL: no library, the record with (line 70) is still planned	static+runtime	1	
+(d) no --library-db: the manifest library resolves the class with (line 48) -- it has an edit	static	1	SKIP-ARM not printed in the seed run
+(d) the platform library is opened once per fix run (one NOTE line)	static	1	SKIP-ARM not printed in the seed run
+(d) the dry run (no --apply) writes nothing	static	1	SKIP-ARM not printed in the seed run
+(c) --apply exits 0	static+runtime	1	
+(c) the write went through the compile gate	static+runtime	1	
+(c) the with at line 48 is gone	static+runtime	1	
+(c) it is not a no-op: the file changed	static+runtime	1	
+(c) the result compiles and prints what the untouched program printed	static+runtime	1	
+(d) the manifest the engine finds names no platform library	runtime	1	SKIP-ARM skipped in the seed run

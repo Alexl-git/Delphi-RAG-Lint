@@ -1,0 +1,6 @@
+1. exception classes with an E name: no finding	static+runtime	1	
+2. BadExc = class(Exception) is asked for "E"	static+runtime	1	
+3. CONTROL: Widget and EWidget (class(TObject)) still asked for "T"	static+runtime	1	
+4. EX = class(Engine): unknown origin store-free, no verdict (d5c20ad3)	static+runtime	1	
+5. CONTROL: with --db the same answers	static+runtime	1	
+6. with --db: class(EDIParser) where EDIParser = class(TObject) is a plain class	static+runtime	1	

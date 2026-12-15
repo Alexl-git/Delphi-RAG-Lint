@@ -1,0 +1,4 @@
+P0 usagesScope=project: references = all three Run calls	static+runtime	1	
+L1 default (scope symbol): references at A.Run = the A.Run call only	static+runtime	1	
+L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call	static+runtime	1	
+L3 draglint/usages scope project: 2 declarations, 3 calls	static+runtime	1	

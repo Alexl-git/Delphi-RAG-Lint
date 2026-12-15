@@ -1,0 +1,20 @@
+fixture indexed	static+runtime	1	
+the edit stays on one line	static+runtime	3	
+<*>: the server publishes it	static+runtime	3	
+<*>: a Fix action is offered	static+runtime	3	
+<*>: Mark as reviewed still there	static+runtime	3	
+<*>: kind quickfix	static+runtime	3	
+<*>: one edit, on the document's URI	static+runtime	3	
+<*>: the edit does the job	static+runtime	3	
+<*>: byte-identical to lint --fix --apply	static+runtime	3	
+<*>: re-lint sees it gone, and still sees the others	static+runtime	3	
+plain lsp publishes mixed-case-hex	static+runtime	1	
+plain lsp offers Fix: mixed-case-hex	static+runtime	1	
+stale span: no Fix action	static+runtime	1	
+stale span: answered, no error	static+runtime	1	
+the buffer is what the edit reads	static+runtime	1	
+another line requested: no Fix action for this finding	static+runtime	1	
+POSITIVE CONTROL: Mark as reviewed offered for the unlisted rule	static+runtime	1	
+no Fix action for a rule off the list	static+runtime	1	
+no Fix action for a risky fix	static+runtime	1	
+a diagnostic another server published: no Fix action	static+runtime	1	

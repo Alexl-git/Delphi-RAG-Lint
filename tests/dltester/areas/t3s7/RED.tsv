@@ -1,0 +1,1 @@
+TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	18 of 35 cases failed; first: fixture indexed (00)  Failure:  Condition is False when True expected. [fixture indexed failed: ] 

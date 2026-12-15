@@ -1,0 +1,59 @@
+H-0 the planner harness compiles	static+runtime	1	
+H-1 the harness passed (no FAIL line, PASS summary)	static+runtime	1	
+V-1 default selection: exit 1 (drop-old-column BLOCKED), no --repo needed	static+runtime	1	
+V-2 alter.sql, rollback.sql, report.txt written	static+runtime	1	
+V-3 the script carries the CASE map and no DROP of the old column	static+runtime	1	
+V-4 the report is printed with its summary line	static+runtime	1	
+V-5 --select ids takes the BLOCKED drops: exit 0, DROP + rename in the script	static+runtime	1	
+V-6 --select <file> gives the same script as the id list	static+runtime	1	
+V-7 --apply is refused (exit 2), nothing written	static+runtime	1	
+V-8 --connection is refused (exit 2), nothing written	static+runtime	1	
+V-9 an unmapped database value: exit 2, REFUSED in the report	static+runtime	1	
+V-12 refusals: only report.txt is written, no alter.sql / rollback.sql, and the exit is non-zero	static+runtime	1	
+V-10 no --in: exit 2	static+runtime	1	
+V-11 an input that is not enum-candidates/1: exit 2	static+runtime	1	
+V-0 an engine is available (pass -Exe or build the worktree): without it V-1..V-12 did not run	static	1	SKIP-ARM not printed in the seed run
+M-1 two entries, table / column / enum type	runtime	1	
+M-2 codes and bytes, #44 = a comma	runtime	1	
+M-3 no TABLE.COLUMN raises	runtime	1	
+M-4 a byte past 255 raises	runtime	1	
+M-5 a code without = raises	runtime	1	
+M-6 a column named twice raises	runtime	1	
+M-7 an empty --map raises in Plan	runtime	1	
+M-8 an input that is not enum-candidates/1 raises	runtime	1	
+P-1 one column, no refusal	runtime	1	
+P-2 byte = enum-gen ordinal for every code (A=65, R=82, X=88)	runtime	1	
+P-3 enum type from enum-gen: TStatus	runtime	1	
+P-4 convert selected by default, not blocked	runtime	1	
+P-5 drop-old-column BLOCKED and NOT selected by all	runtime	1	
+P-6 result code 1 (blocked left out)	runtime	1	
+S-1 domain check, guard, ADD, CASE with hex bytes	runtime	1	
+S-2 copy check present, no DROP of the old column	runtime	1	
+S-3 SET BAIL ON first statement	runtime	1	
+S-4 rollback drops only the byte copy	runtime	1	
+D-1 result code 0	runtime	1	
+D-2 DROP + rename after the copy check	runtime	1	
+D-3 rollback rebuilds CHAR(1) from the bytes	runtime	1	
+D-4 a drop without its copy is refused and left out	runtime	1	
+D-5 an unknown --select id is refused	runtime	1	
+I-1 -1 -> X'FF', 0 -> X'00', 2 -> X'02'	runtime	1	
+I-2 enum type from the input column (TTestLevel)	runtime	1	
+I-3 byte of -1 = the enum-gen ordinal	runtime	1	
+R-1 a database value without a byte refuses the column	runtime	1	
+R-2 Z=78 joins N=78: convert BLOCKED as lossy, not selected	runtime	1	
+R-3 selected by id; rollback says LOSSY and restores byte 78 as N once	runtime	1	
+R-4 CHAR(2) refused	runtime	1	
+R-5 BINARY(1) refused as already a byte column	runtime	1	
+R-6 low confidence: no enum-gen map and no --map codes refused	runtime	1	
+R-7 a column not in the input refused	runtime	1	
+R-8 nothing planned from refused columns	runtime	1	
+R-9 --map codes alone make the map (FromMap), enum type from --map	runtime	1	
+R-10 VARCHAR(1) without database values: planned, the report says so	runtime	1	
+R-11 a non-ASCII identifier is refused, not written as ?	runtime	1	
+O-1 7-bit ASCII, CRLF in all three	runtime	1	
+O-2 deterministic: same inputs, same script	runtime	1	
+O-3 rollback undoes the last column first	runtime	1	
+O-4 report: states and summary	runtime	1	
+O-5 a not-selected column has no DDL in the script	runtime	1	
+(42 checks)	runtime	1	
+(14 checks)	runtime	1	

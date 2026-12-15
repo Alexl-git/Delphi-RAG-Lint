@@ -1,0 +1,6 @@
+P1 refs hold ueTop and ubNone from uUeConsumer	static+runtime	1	
+P2 the symbols table holds them as enum_value children	static+runtime	1	
+E1 a unit used only through ENUM VALUES is not flagged	static+runtime	1	
+E2 CONTROL: a unit used through a TYPE is not flagged	static+runtime	1	
+E3 CONTROL: a genuinely unused import IS still flagged (its own enum values do not keep it alive)	static+runtime	1	
+E4 the per-file lint agrees (it runs the same project rule narrowed to the file)	static+runtime	1	

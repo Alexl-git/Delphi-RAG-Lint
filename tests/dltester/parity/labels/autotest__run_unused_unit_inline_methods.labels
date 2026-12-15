@@ -1,0 +1,4 @@
+fixture indexed	static+runtime	1	
+premise: TByteGrid.At carries directives=inline	static+runtime	1	
+UseInline: GridU is NOT reported	static+runtime	1	
+UsePlain: GridU IS still reported	static+runtime	1	

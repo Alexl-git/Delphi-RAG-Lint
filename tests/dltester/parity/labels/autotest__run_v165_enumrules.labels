@@ -1,0 +1,10 @@
+<*> has <*> firing controls	static+runtime	3	
+fires <*>	static+runtime	13	
+<*> is silent elsewhere (EnumRulesNeg near misses included)	static+runtime	3	
+E7 names the type, the first explicit value and RTTI	static+runtime	1	
+const-group-enum names the alias, the count and the range	static+runtime	1	
+E6 quotes the offending expression	static+runtime	1	
+positive control: Ord(AVerd) = 2 is enum-ordinal-cast territory and still reports there (E6 stays silent on it)	static+runtime	1	
+no new rule fires without --rule / --enable (the plain run did report other rules)	static+runtime	1	
+rules lists <*> as a hint, OFF by default	static+runtime	3	
+--enable turns a rule on without --rule (enum-explicit-values-no-rtti: 3)	static+runtime	1	

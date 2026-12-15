@@ -1,0 +1,14 @@
+local rename exits 0	static+runtime	1	
+local rename finds the edits	static+runtime	1	
+no unresolved-reference note for a routine-local target	static+runtime	1	
+local CONST rename exits 0 with edits	static+runtime	1	
+no unresolved-reference note for a local const	static+runtime	1	
+bare name exits 1	static+runtime	1	
+message keeps the No edits computed prefix	static+runtime	1	
+message says to qualify	static+runtime	1	
+message lists the local candidate qname	static+runtime	1	
+message lists the field candidate qname	static+runtime	1	
+asking file Unit2: its own candidate is listed before Unit1's	static+runtime	1	
+no --in: alphabetical (Unit1 before Unit2)	static+runtime	1	
+unknown qname exits 1	static+runtime	1	
+unknown qname message intact	static+runtime	1	

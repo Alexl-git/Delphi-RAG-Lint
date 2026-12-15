@@ -1,0 +1,9 @@
+the rule produced any finding at all (it reported ZERO for months)	static+runtime	1	
+a unit referenced only via an IMPLEMENTATION-section name IS reported	static+runtime	1	
+a unit whose EXPORT is called is NOT reported	static+runtime	1	
+a unit used ONLY through a GENERIC export is NOT reported	static+runtime	1	
+a registration unit (dxSkin*) is NOT reported	static+runtime	1	
+a unit with only a FINALIZATION section is NOT reported	static+runtime	1	
+a unit with a CLASS CONSTRUCTOR is NOT reported	static+runtime	1	
+NEGATIVE CONTROL: class ctor/dtor words only in a comment/string IS still reported	static+runtime	1	
+a unit whose CLASS DESTRUCTOR is known only to the index (source gone) is NOT reported	static+runtime	1	

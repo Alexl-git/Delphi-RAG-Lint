@@ -208,3 +208,19 @@ autotest__run_v167_RG_D	L9 the card says drag-lint runs none of its steps	TDLT4b
 autotest__run_v167_RG_D	L10 --apply --json: exit 0 and stdout is ONE JSON object (exit 0)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
 autotest__run_v167_RG_D	L11 no verb renamed or replaced a database: A, B, C, D at their names, B byte-identical, nothing *pre-regen*	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
 autotest__run_v167_RG_D	count: 38 checks expected (ran 38)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c1 pc-param-arg: one 'ref Params' row at 95:39 (got 1: 95:39)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c1 pc-param-arg: one 'ref Values' row at 95:46 (got 1: 95:46)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c3 pc-param-write: one 'ref Params' row at 96:42 (got 1: 96:42)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c3 pc-param-write: one 'ref Values' row at 96:49 (got 1: 96:49)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c4 pc-constparam-arg: one 'ref Params' row at 101:39 (got 1: 101:39)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c4 pc-constparam-arg: one 'ref Values' row at 101:46 (got 1: 101:46)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c5 pc-varparam-arg: one 'ref Params' row at 106:39 (got 1: 106:39)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c5 pc-varparam-arg: one 'ref Values' row at 106:46 (got 1: 106:46)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c2 the 8 param-chain ref rows each land on a refs row with a member_accesses read (rows 8, unjoined 0)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c6 pc-param-arg keeps its param source (index 0, ARequestInfo)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c7 control pc-field-arg rows unchanged (got 'dsfield:next:0 field:FReq:0 ref:Params:0 ref:Values:0')	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c8 control pc-local-arg rows unchanged, no ref row (got 'dsfield:next:0 field:FReq:1')	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c9 taint-html-output fires on pc-web-param-html from TWebRequest.QueryFields (1)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c10 taint-html-output fires on pc-indy-param-html from TIdHTTPRequestInfo.Params (1)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c11 instrument: taint-html-output fires on the field-rooted pc-web-field-html (1)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_EXT_PARAMCHAIN	c12 negative: pc-param-nonsource-html is silent (0)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check

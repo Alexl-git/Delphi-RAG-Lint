@@ -16,5 +16,5 @@ run_v151_INC_seal_forward.ps1 -> DLT.T4as4.V151IncSealForward   (6 tests) DELETE
 run_v1511_THR_waited_task_bom.ps1 -> DLT.T4as4.V1511ThrWaitedTaskBom   (7 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 7)
 run_v152_DISRULE.ps1 -> DLT.T4as4.V152Disrule   (47 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 28 of 47)
 run_v152_EXTINC_per_inclusion.ps1 -> DLT.T4as4.V152ExtincPerInclusion   (9 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 9)
-run_v152_frame_guard.ps1 -> DLT.T4as4.V152FrameGuard   (26 tests)
+run_v152_frame_guard.ps1 -> DLT.T4as4.V152FrameGuard   (26 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 26)
 run_v152_FRAME_unit_scope.ps1 -> DLT.T4as4.V152FrameUnitScope   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 6)

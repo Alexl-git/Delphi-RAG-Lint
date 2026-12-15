@@ -1,0 +1,4 @@
+S0 control: the padded fixture is about 800 KB	runtime	1	
+S1 small file: the overrunning rule is skipped (one note)	runtime	1	
+S2 large file: the same overrun is within the scaled budget	runtime	1	
+S3 large file: an overrun past the 8x ceiling is still skipped	runtime	1	

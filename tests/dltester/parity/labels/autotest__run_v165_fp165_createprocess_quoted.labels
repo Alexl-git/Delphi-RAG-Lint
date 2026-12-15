@@ -1,0 +1,1 @@
+unsafe-shellexecute fires exactly on the TP lines (a quoted program token is pinned)	static+runtime	1	

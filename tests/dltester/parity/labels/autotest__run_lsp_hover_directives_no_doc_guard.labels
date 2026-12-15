@@ -1,0 +1,9 @@
+index exits 0	static+runtime	1	
+CLI hover on V prints Directives: virtual; stdcall	static+runtime	1	
+LSP hover on undocumented V contains Directives: virtual; stdcall	static+runtime	1	
+LSP hover on V still names the symbol (control: reply is a real hover)	static+runtime	1	
+NEGATIVE: hover on Plain has NO Directives:	static+runtime	1	
+POSITIVE: documented symbol still shows Directives: virtual	static+runtime	1	
+T5 CONTROL: hover on the overloaded name is a real hover (names TKit.Ovl)	static+runtime	1	
+T5 multi-overload hover has NO Directives: block (facts only for exactly one symbol)	static+runtime	1	
+T5 hover on the second overload also has NO Directives: block	static+runtime	1	

@@ -1,0 +1,11 @@
+V-A binary-DFM diagnostic appears	static+runtime	1	
+V-A no "parse error" for the binary dfm	static+runtime	1	
+V-A2 bare TPF0 dfm: binary diagnostic names uTpfForm.dfm	static+runtime	1	
+V-A2 bare TPF0 dfm: no parse error	static+runtime	1	
+P2 binary dfm yields no object rows	static+runtime	1	
+P1 text dfm indexed	static+runtime	1	
+P1b diagnostic names only the binary file	static+runtime	1	
+lint <binary.dfm> does not raise	static+runtime	1	
+lint-all over the fixture DB does not raise	static+runtime	1	
+lint-all control: still reports/finishes on the text dfm + pas (non-empty output)	static+runtime	1	
+V-B stderr has no "FTS5 probe: AVAILABLE"	static+runtime	1	

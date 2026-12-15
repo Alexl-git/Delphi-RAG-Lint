@@ -1,0 +1,9 @@
+autotest__run_with_fix_after_proof	(a) the file is byte-identical (fix declined)	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(a) the note says declined, rebind-after	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(a) the note names the rebound name Count	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(a) the real DB is not written	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(a) no after-proof DB copy left behind	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(b) the with is gone	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(b) every member carries its prefix	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(b) ASCII kept	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check
+autotest__run_with_fix_after_proof	(b) CRLF kept (no bare LF)	TDLT3s12WithFixAfterProofTest.T1WithFixAfterProofCheck	exe	check-for-check

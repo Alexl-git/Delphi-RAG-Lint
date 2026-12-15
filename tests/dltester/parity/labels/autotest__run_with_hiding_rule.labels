@@ -1,0 +1,24 @@
+LOCAL: a routine local hidden by the with-target is reported	static+runtime	1	
+and it names the winning layer type	static+runtime	1	
+and it names what is hidden	static+runtime	1	
+and it is a warning	static+runtime	1	
+NO COLLISION: a member with no outer twin is SILENT	static+runtime	1	
+SELF: TWhDerivedForm.Width (inherited) is found as the hidden side	static+runtime	1	
+and the message names the enclosing class	static+runtime	1	
+and its sibling routine stays SILENT	static+runtime	1	
+MULTI-ITEM and NESTED both report Width	static+runtime	1	
+the winner is the INNER layer (the panel), not the cell	static+runtime	1	
+and the hidden side is named as the outer layer	static+runtime	1	
+INNER-ONLY: a name only the inner layer has is SILENT	static+runtime	1	
+UNRESOLVABLE target -> SILENT even with a colliding local	static+runtime	1	
+TOBJECT FLOOR: Refresh/Free-class members do not fire	static+runtime	1	
+POSITIVE CONTROL: the run that proves those silences is not empty	static+runtime	1	
+a disabling config reports nothing	static+runtime	1	
+POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	
+WITH --library-db: the cross-store ancestor is reached	static+runtime	1	
+WITHOUT it: the same file, same index, degrades to SILENT	static+runtime	1	
+POSITIVE CONTROL: the no-library run still linted the file	static+runtime	1	
+D2 --rule with-hides-outer-symbol reports the LOCAL finding	static+runtime	1	
+D2 --rule with-hides-outer-symbol reaches the cross-store BRIDGE finding	static+runtime	1	
+D2 --rule narrows: only the named rule is reported	static+runtime	1	
+D2 a DIFFERENT --rule does not report it	static+runtime	1	

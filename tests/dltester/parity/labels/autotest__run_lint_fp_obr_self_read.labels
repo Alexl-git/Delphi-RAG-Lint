@@ -1,0 +1,2 @@
+a store whose value the next store reads on its rhs is not a dead store	static+runtime	1	
+a store overwritten without being read is still reported	static+runtime	1	

@@ -1,0 +1,166 @@
+autotest__run_v152_BUDGET	B1 baseline has weak-cipher	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B1 baseline has writeln-in-gui-app	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B1 baseline has no rule-skipped-budget note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 exactly one rule-skipped-budget note (got 1)	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 note names the rule and the budget	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 note severity is info	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 overrunning rule is skipped for the file	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 positive control: the other rule of the same lane still reports	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B3 budget 0 = off: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B3 budget 0 = off: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B4 DRAGLINT_NO_BUDGET=1: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B4 DRAGLINT_NO_BUDGET=1: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B5 under the default budget: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B5 under the default budget: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B7 --no-budget: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B7 --no-budget: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B8 lint-all summary names the skipped rule once	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B8 lint-all also reports the per-file note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B6 rules --json lists rule-skipped-budget	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B6 rule-skipped-budget is info / other / on	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	T1 TScan fixture findings unchanged (4, pinned from the pre-change engine)	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	P1 1900 KB unit gets one near-limit WARN line	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	P2 1000 KB unit gets no WARN line	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	P3 positive control: 2100 KB unit gets the SKIP line	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	dir run has every per-file finding (missing 0: )	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	dir run adds nothing the per-file runs lack (extra 0: )	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	dir total 62 = per-file total 62	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	--rule raise-in-destructor : dir 2 = per-file sum 2 (> 0)	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	--rule nil-check-after-dereference : dir 5 = per-file sum 5 (> 0)	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	--rule try-except-swallowed : dir 14 = per-file sum 14 (> 0)	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	--rule exception-escapes-thread : dir 3 = per-file sum 3 (> 0)	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_lint_dir_union_parity	--rule weak-hash-for-secret : dir 2 = per-file sum 2 (> 0)	TDLT3s6LintDirUnionParityTest.T1DirUnionCheck	exe	check-for-check
+autotest__run_grammar_shape_audit_148	E1 RG_148.pas parses (no syntax-error / parser-error)	TDLT3s6GrammarShapeAudit148Test.T1ShapeAuditCheck	exe	check-for-check
+autotest__run_grammar_shape_audit_148	E2 unused-private-member on the field before the last (positive control)	TDLT3s6GrammarShapeAudit148Test.T1ShapeAuditCheck	exe	check-for-check
+autotest__run_grammar_shape_audit_148	E2 unused-private-member on the last no-semicolon `array of string` field	TDLT3s6GrammarShapeAudit148Test.T1ShapeAuditCheck	exe	check-for-check
+autotest__run_grammar_last_field_array	index exits 0 (good)	TDLT3s6GrammarLastFieldArrayTest.T1LastFieldCheck	exe	check-for-check
+autotest__run_grammar_last_field_array	index exits 0 (bad)	TDLT3s6GrammarLastFieldArrayTest.T1LastFieldCheck	exe	check-for-check
+autotest__run_grammar_last_field_array	CONTROL broken twin raises parser-error/syntax-error	TDLT3s6GrammarLastFieldArrayTest.T1LastFieldCheck	exe	check-for-check
+autotest__run_grammar_last_field_array	ASSERT zero parser-error/syntax-error over the last-field set	TDLT3s6GrammarLastFieldArrayTest.T1LastFieldCheck	exe	check-for-check
+autotest__run_grammar_last_field_array	ASSERT <*>: every field is a symbol	TDLT3s6GrammarLastFieldArrayTest.T1LastFieldCheck	exe	check-for-check
+autotest__run_forward_calltree	index exits 0	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	reverse-calltree --direction callees exits 0	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	reverse-calltree --direction callees --json parses as JSON	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	schema is reverse-calltree/1	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	has root	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	root has >=1 callee node	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	callee node has non-empty qname	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	callee node has non-empty file (navigable)	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	callee node has line >= 1	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	Drive callees include StepB	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	StepB callees include StepA (2nd-level downward)	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	default direction exits 0	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	default direction --json parses as JSON	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	default (callers) still reverse-calltree/1	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_forward_calltree	default direction root.callers is EMPTY (proves default stayed callers, not callees)	TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> index exits 0	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> forms-csv exits 0 on both paths	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> ID forms-csv byte-identical ON vs OFF	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> ON1 trees read from the table	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> ID menu-tree --with-dfm byte-identical ON vs OFF	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	<*> ON1 menu-tree reads the table	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	forms-csv read .dfm trees in at least 7 fixture sets (not vacuous)	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	U1 child form opened by the UTF-8-BOM menu path	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	U2 action caption decoded from the UTF-8-BOM .dfm	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	U3 menu-tree --with-dfm lists the UTF-8-BOM form menu	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	STALE edited .dfm read from text on the default path	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	STALE output shows the edit and equals the text path	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	ABS base-engine index answered by the text path	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_formsmap_dfm_nav_facts	ABS output identical to the text path	TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck	exe	check-for-check
+autotest__run_grammar_gaps_jedi	NEGATIVE CONTROL: invalid Delphi still reports syntax/parser errors	TDLT3s6GrammarGapsJediTest.T1GapsJediCheck	exe	check-for-check
+autotest__run_grammar_gaps_jedi	CONTROL: ordinary valid Delphi parses clean	TDLT3s6GrammarGapsJediTest.T1GapsJediCheck	exe	check-for-check
+autotest__run_grammar_gaps_jedi	GAP 1: subrange bound `2..Succ(High(TDigitValue))` parses (JCL JclSysUtils)	TDLT3s6GrammarGapsJediTest.T1GapsJediCheck	exe	check-for-check
+autotest__run_grammar_gaps_jedi	GAP 2: `inherited At(x)` -- at-soft-keyword as inherited method parses (JCL JclCLR)	TDLT3s6GrammarGapsJediTest.T1GapsJediCheck	exe	check-for-check
+autotest__run_grammar_gaps_jedi	GAP 3: `Operator:` as a class field name parses (JVCL JvXmlDatabase)	TDLT3s6GrammarGapsJediTest.T1GapsJediCheck	exe	check-for-check
+autotest__run_lint_rule_cache	SANITY: library fixture indexed	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	SANITY: project fixture indexed (index --project)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C0 CONTROL: lint-all reports <*>	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C0 CONTROL: --rule repeated-type-switch reports it (3 distinct routines)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C8 DRAGLINT_RULE_CACHE=0 writes nothing	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C2 first run on an empty cache is a MISS	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C2 ...and writes the cache	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C2 the next run is a HIT	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C13 SANITY: both index files hash	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C13 CONTROL: the two runs were a cache MISS then a HIT	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C13 single-file lint leaves the --db byte-identical	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C13 ...and the --library-db byte-identical	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C13 ...and its cache file is NOT beside the --db	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C1 <*> -- cached findings == cache-off findings (<*>)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C1 uCycA.pas -- cache-FILLING run == cache-off	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C1 CONTROL: uCycA really carries a circular-uses finding	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C9 the cache never holds a repeated-type-switch row (AC16)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C10 --rule circular-uses on a full entry is a HIT	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C10 --rule on a cold cache answers correctly	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C10 ...and does NOT write a partial entry	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C7 a truncated cache file is a MISS, not an error	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C7 ...with correct findings	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C7 ...and the file is rewritten (next run hits)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C6 the library index changing makes the next run a MISS	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C11 step 1: the entry holds circular-uses only	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C11 step 2: a run needing {enum, dup} is a MISS (lacks)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C11 ...and writes an entry that STILL holds circular-uses (carried) plus the two it computed	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C11 step 3: a default run is now a HIT	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C11 ...with correct findings	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C12 a run needing none of the cached rules writes no (empty) entry	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	SANITY: reindex after breaking the cycle	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C5 index --project reports that it WARMED the cache	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C3 the lint after index --project is a HIT (the indexer warmed the cache)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C3 ...and the broken cycle is GONE (no stale answer)	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	SANITY: one-file reindex restoring the cycle	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C4 after a one-file index the next run is a MISS	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C4 ...and the cycle is BACK	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	SANITY: the engine proposes a hash for the rts marker	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C9 dl:ok repeated-type-switch@hash is NOT reported unused/stale	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_lint_rule_cache	C9 ...and the cache still holds no repeated-type-switch row	TDLT3s6LintRuleCacheTest.T1RuleCacheCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	dry-run plans exactly 3 sections	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	and they are the probe sections only	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	sequential run succeeded	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	exactly 1 concurrent engine	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	no parallel summary line	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	the sequential run actually indexed something	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	parallel run succeeded	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	more than one concurrent engine	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	no self-downgrade note	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	the parallel summary reports jobs=3	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	<*> matches the sequential index	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	resolve-only run succeeded	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	no section was parsed under --resolve-only	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	resolve-only run with explicit --config succeeded	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	it went parallel (so the flag really had to travel)	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	no section was parsed under --config --resolve-only	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	the contrast is real: the same run without the flag DOES parse	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_index_all_jobs_spawns_workers	explicit --config run succeeded	TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck	exe	check-for-check
+autotest__run_formsmap	index fixture exits 0	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	no hang (script completed)	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	forms-csv exits 0	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	csv exists	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	column header is row 1	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmMain row present	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmList row present	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmEdit row present	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	data module excluded	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	row count is 7 forms + 1 header + 1 footer	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	provenance is footer (last row, in Notes col)	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmMain is root	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmList via Lists	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmEdit via Lists > Edit Item	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmChild via named ctor	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	action-bound caption (Reports)	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	action-bound handler	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	keep-the-gap: handler-only	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	frmList opened by helper	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	unreachable form	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	traced rows say so	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	no hang: forms-csv completed within 60 s	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	root regression: frmMain root	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	root regression: frmEdit still reachable	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	backup copy excluded	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	no duplicate frmEdit	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: index fixture exits 0	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: forms-csv exits 0	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: csv exists	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: header present	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: footer/provenance line present	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: frmDirect4 via interface dispatch	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_formsmap	v4: frmHooked4 via interface dispatch + hook	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check

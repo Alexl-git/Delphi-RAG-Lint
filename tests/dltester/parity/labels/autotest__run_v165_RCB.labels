@@ -1,0 +1,8 @@
+<*> has firing controls	static+runtime	3	
+fires <*>	static+runtime	12	
+<*> is silent elsewhere (the near-miss and good control cases included)	static+runtime	3	
+<*> fires in a plain lint-all (ON by default)	static+runtime	2	
+<*> is silent in a plain lint-all (OFF by default)	static+runtime	1	
+<*> is silent when the index does not know the classes	static+runtime	2	
+rules lists <*> as a bug-patterns warning, default_enabled=<*>	static+runtime	3	
+(26 checks)	runtime	1	

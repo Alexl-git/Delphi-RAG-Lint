@@ -1,0 +1,5 @@
+positive control 58 WriteB(GetB) -> Byte certain	runtime	1	
+positive control 61 WriteB(bVar) -> Byte certain	runtime	1	
+X3 57 WriteB(fX.ToByte) -> Byte certain	runtime	1	
+X3 59 WriteB(S.Trim) -> string certain	runtime	1	
+negative 60 WriteB(a + b) stays ambiguous	runtime	1	

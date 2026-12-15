@@ -1,0 +1,37 @@
+built the fixture index	static+runtime	1	
+{0} ({1})	static	1	SKIP-ARM not printed in the seed run
+Derived (non-inferable expression) carries its value	static+runtime	1	
+Derived does not invent a type	static+runtime	1	
+located the member probe	static+runtime	1	
+the member completion answered	static+runtime	1	
+a class const reaches the popup with type and value	static+runtime	1	
+located the T-prefix probe	static+runtime	1	
+the T-prefix completion answered	static+runtime	1	
+located the I-prefix probe	static+runtime	1	
+the I-prefix completion answered	static+runtime	1	
+IFoo (interface parent)	static+runtime	1	
+CONTROL: {0} was offered at all	static	1	SKIP-ARM not printed in the seed run
+CONTROL: {0} invents no ancestor	static	1	SKIP-ARM not printed in the seed run
+located the {0} declaration	static	1	SKIP-ARM not printed in the seed run
+HOVER: {0} ({1})	static	1	SKIP-ARM not printed in the seed run
+CONTROL: HOVER invents no ancestor for a bare class	static+runtime	1	
+CONTROL: a parameterless procedure still reports no qualified name	static+runtime	1	
+MaxItems (untyped integer literal) want='Integer = 100' got='Integer = 100'	runtime	1	
+HexMask (hex literal) want='Integer = $FF' got='Integer = $FF'	runtime	1	
+Ratio (untyped real literal) want='Extended = 1.5' got='Extended = 1.5'	runtime	1	
+AppName (untyped string literal) want='string = 'drag-lint'' got='string = 'drag-lint''	runtime	1	
+Enabled (untyped boolean) want='Boolean = True' got='Boolean = True'	runtime	1	
+NoThing (untyped nil) want='Pointer = nil' got='Pointer = nil'	runtime	1	
+Scaled (DECLARED type wins) want='Double = 2.5' got='Double = 2.5'	runtime	1	
+Names (declared array type) want='array[0..1] of string = ('a', 'b')' got='array[0..1] of string = ('a', 'b')'	runtime	1	
+SGreeting (resourcestring) want='string = 'hello'' got='string = 'hello''	runtime	1	
+Version (class const) want='Integer = 3' got='Integer = 3'	runtime	1	
+TThing (class with an ancestor) want='TBase' got='TBase'	runtime	1	
+TState (enum members) want='sIdle, sBusy, sDone' got='sIdle, sBusy, sDone'	runtime	1	
+CONTROL: TBase was offered at all detail=''	runtime	1	
+CONTROL: TBase invents no ancestor detail=''	runtime	1	
+CONTROL: TRec was offered at all detail=''	runtime	1	
+CONTROL: TRec invents no ancestor detail=''	runtime	1	
+HOVER: TState (enum members) want='sIdle, sBusy, sDone' got='sIdle, sBusy, sDone'	runtime	1	
+HOVER: TThing (class ancestor) want='TBase' got='TBase'	runtime	1	
+HOVER: IFoo (interface parent) want='IInterface' got='IInterface'	runtime	1	

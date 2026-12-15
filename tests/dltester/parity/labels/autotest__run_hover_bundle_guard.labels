@@ -1,0 +1,33 @@
+built the fixture index	static+runtime	1	
+located the "W.ApplyDelta(" probe	static+runtime	1	
+textDocument/hover still answers	static+runtime	1	
+draglint/hoverBundle answers at all	static+runtime	1	
+bundle.markdown is byte-identical to textDocument/hover	static+runtime	1	
+bundle.qname resolved to the method	static+runtime	1	
+CLI hover --format json parsed	static+runtime	1	
+model.<*> matches the CLI	static+runtime	6	
+model.params count matches the CLI	static+runtime	1	
+resolvedCallers count matches find-callers --resolved	static+runtime	1	
+resolvedCallers rows match the CLI row-for-row	static+runtime	1	
+every resolvedCallers row carries the text at its OWN file:line	static+runtime	1	
+CONTROL: there WERE resolved rows to check	static+runtime	1	
+a resolved row points at the CALL, not the caller routine header	static+runtime	1	
+a resolved row names a full, openable path	static+runtime	1	
+nameCallers is non-empty for a called method	static+runtime	1	
+a nameCallers row carries its own source line	static+runtime	1	
+CONTROL: the orphan still produces a bundle	static+runtime	1	
+CONTROL: the orphan has ZERO resolved callers	static+runtime	1	
+CONTROL: the orphan still resolved a qname	static+runtime	1	
+CONTROL: the callback-reached routine produces a bundle	static+runtime	1	
+CONTROL: the callback reach survives into the bundle	static+runtime	1	
+CONTROL: hovering an intrinsic produces a bundle	static+runtime	1	
+INTRINSIC: the model is NOT null	static+runtime	1	
+INTRINSIC: kind is reported	static+runtime	1	
+INTRINSIC: qname names the System unit	static+runtime	1	
+INTRINSIC: the parameter list is carried	static+runtime	1	
+INTRINSIC: the return type is carried	static+runtime	1	
+INTRINSIC: markdown is still returned	static+runtime	1	
+located the parameter probe	static+runtime	1	
+CONTROL: hovering a parameter produces a bundle	static+runtime	1	
+PARAM: the parameter itself resolved	static+runtime	1	
+PARAM: no usage row comes from the OTHER routine	static+runtime	1	

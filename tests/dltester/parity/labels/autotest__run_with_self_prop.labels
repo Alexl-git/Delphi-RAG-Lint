@@ -1,0 +1,9 @@
+library fixture indexed	static+runtime	1	
+app indexed without a library	static+runtime	1	
+app indexed with the library	static+runtime	1	
+shape: rows came back keyed by site/name	static+runtime	1	
+no library: <*> stays unbound	static+runtime	6	
+library: <*> binds <*>	static+runtime	6	
+control, no library: <*> binds	static+runtime	3	
+control, library: <*> binds	static+runtime	3	
+library cannot prove it: <*> stays unbound	static+runtime	8	

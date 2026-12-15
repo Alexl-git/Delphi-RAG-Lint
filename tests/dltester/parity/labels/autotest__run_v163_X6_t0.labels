@@ -1,0 +1,8 @@
+X6-4 index exit 0	runtime	1	
+X6-4 three CreateForm calls, class + variable, in .dpr order	runtime	1	
+X6-6 Locate('') + Open('') + Open('nonempty')	runtime	1	
+X6-5 call_arg_counts table answers	runtime	1	
+X6-5 counts per call	runtime	1	
+X6-5 negative: every row joins a call ref	runtime	1	
+X6-5 positive control: agrees with call_literal_args.arg_count	runtime	1	
+X6-5 every call ref has its call_arg_counts row (call ref emitted last)	runtime	1	

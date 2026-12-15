@@ -1,0 +1,4 @@
+X6-7a refs.access_mode answers	runtime	1	
+X6-7a Connection: 19 write, 20 write, 21 read	runtime	1	
+X6-7a line 19 value = dmMain.FDConn (refs right of the write)	runtime	1	
+X6-7a line 20 value is the ref GetConn (a parenless call or a variable: the reader resolves it)	runtime	1	

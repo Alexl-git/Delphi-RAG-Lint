@@ -1,0 +1,38 @@
+POSITIVE: uReaderA -> uGlobalsB is reported	static+runtime	1	
+the finding names the declaring unit	static+runtime	1	
+the finding names the carrying global	static+runtime	1	
+the advice offers RELOCATING, not only injecting	static+runtime	1	
+a Boolean-carried edge NEVER says inject	static+runtime	1	
+INTERFACE ARM: the interface-carried edge is reported	static+runtime	1	
+and it names the type as the reason injection applies	static+runtime	1	
+and it does offer injecting	static+runtime	1	
+MIXED: one interface + one Boolean is reported	static+runtime	1	
+and MIXED does NOT say inject	static+runtime	1	
+SECOND LINK: a type reference too -> SILENT	static+runtime	1	
+SHADOW: the reader declares the name itself -> SILENT	static+runtime	1	
+AMBIGUITY: the name is declared in a third unit -> SILENT	static+runtime	1	
+CODE LINK: a form MEMBER touched in code -> SILENT	static+runtime	1	
+E-KILL: a real importable second link on an ambiguous name -> SILENT	static+runtime	1	
+CTOR: the used unit's constructor is not an import -> reported	static+runtime	1	
+FIELD: a class field of the used unit -> reported	static+runtime	1	
+MEMBER METHOD: a method of the used unit's class -> reported	static+runtime	1	
+PARAM: a parameter of a routine in the used unit -> reported	static+runtime	1	
+WRONG RECEIVER: FGrid.RefreshView is TLocalGrid's -> reported	static+runtime	1	
+SELF-DECLARED: the reader declares ResetAll itself -> reported	static+runtime	1	
+the .dfm-linked reader is still reported	static+runtime	1	
+and it is annotated as re-created at design time	static+runtime	1	
+the twin WITHOUT a .dfm link is reported	static+runtime	1	
+and carries NO design-time annotation	static+runtime	1	
+the behavioural note names the cure (a container), not deletion	static+runtime	1	
+QUESTION 4 PIN: a datamodule that merely HAS a method still demotes	static+runtime	1	
+an explicit "disabled" entry reports nothing	static+runtime	1	
+POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	
+ON BY DEFAULT: an EMPTY config still reports the rule	static+runtime	1	
+DATA (member is a TDataSet descendant) is still reported got 1 line(s)	runtime	1	
+DATA (member is a TDataSet descendant) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	runtime	1	
+MIXED (module also holds a dataset) is still reported got 1 line(s)	runtime	1	
+MIXED (module also holds a dataset) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	runtime	1	
+METHOD (event binding, not a resource) is still reported got 1 line(s)	runtime	1	
+METHOD (event binding, not a resource) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	runtime	1	
+UNRESOLVED (type declared nowhere) is still reported got 1 line(s)	runtime	1	
+UNRESOLVED (type declared nowhere) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	runtime	1	

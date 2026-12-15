@@ -1,0 +1,4 @@
+P0 usagesScope=project: still all three Run call lines (positive control)	static+runtime	1	
+R1 usagesScope=project: every call line is listed once	static+runtime	1	
+R2 usagesScope=project: exactly 3 rows for 3 calls	static+runtime	1	
+R3 default scope symbol: the A.Run call is listed once	static+runtime	1	

@@ -1,0 +1,4 @@
+control: the rule ran and reported something	static+runtime	1	
+control: the .dfm component symbol carries TMyWidget in `signature`	static+runtime	1	
+a unit instantiated ONLY by the sibling .dfm is NOT reported	static+runtime	1	
+POSITIVE CONTROL: a genuinely dead import in the same unit IS reported	static+runtime	1	

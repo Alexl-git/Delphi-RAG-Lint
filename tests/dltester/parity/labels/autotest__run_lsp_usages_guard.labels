@@ -1,0 +1,5 @@
+1. SANITY: the index exists	static+runtime	1	
+2. draglint/usages answered at all	static+runtime	1	
+3. the payload is NON-EMPTY (decls + calls), so 4 means something	static+runtime	1	
+4. every key the CLI emits is present	static+runtime	1	
+5. the LSP payload EQUALS the CLI payload	static+runtime	1	

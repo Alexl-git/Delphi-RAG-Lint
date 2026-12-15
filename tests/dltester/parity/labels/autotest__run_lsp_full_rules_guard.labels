@@ -1,0 +1,47 @@
+CONTROL: `lint --json` reports missing-inherited-ctor on the fixture	static+runtime	1	
+flag OFF: missing-inherited-ctor is NOT published (baseline shape)	static+runtime	1	
+flag OFF: no full-rules cost line on stderr	static+runtime	1	
+flag ON: missing-inherited-ctor IS published	static+runtime	1	
+flag ON: code-after-exit IS published	static+runtime	1	
+flag ON: source is drag-lint (unowned)	static+runtime	1	
+flag ON: stderr carries the cost line with numeric ms and count	static+runtime	1	
+flag ON: reported finding count equals the published diagnostic count	static+runtime	1	
+flag ON, clean fixture: publishes an empty diagnostics array	static+runtime	1	
+flag ON, clean fixture: cost line reports 0 findings	static+runtime	1	
+flag ON, missing file: server survives and publishes an empty set	static+runtime	1	
+CONTROL: lint --json WITHOUT --db lacks used-unit-not-resolvable	static+runtime	1	
+CONTROL: lint --json WITH --db reports used-unit-not-resolvable	static+runtime	1	
+flag ON with --db: the DB-dependent finding used-unit-not-resolvable IS published	static+runtime	1	
+T1 the timeout budget constants were read (LintBudget.pas + Server.pas)	static+runtime	1	
+T1 the stub child compiled (csc.exe found and FullRulesChildStub.cs built)	static	1	SKIP-ARM not printed in the seed run
+T1 engine honours DRAGLINT_FULLRULES_CHILD_EXE	static	1	SKIP-ARM not printed in the seed run
+T1 CONTROL: substitute child is used (synthetic rule id published)	static+runtime	1	
+T1 CONTROL: the real rule id is not published when the stub answered	static+runtime	1	
+T1 timeout: the child ran	static+runtime	1	
+T1 timeout: server waited out the budget (>= budget-1 s), then gave up well before the 60 s stub sleep	static+runtime	1	
+T1 timeout: stderr reports the fallback to the subset	static+runtime	1	
+T1 timeout: a publishDiagnostics frame is still sent (subset)	static+runtime	1	
+T1 timeout: no full-rules-only rule id is published	static+runtime	1	
+T1 timeout: the timed-out child was terminated (no orphan stub)	static+runtime	1	
+L1 slow-but-working child (CPU busy for budget+4 s): findings ARRIVE (not killed at the budget)	static+runtime	1	
+L1 slow-but-working child: no fallback to the subset	static+runtime	1	
+L1 slow-but-working child: it really ran longer than the old wall-clock budget	static+runtime	1	
+S1 superseded child: stderr says the first save was superseded	static+runtime	1	
+S1 superseded child: the newer save is not held for the first child (killed, not waited out)	static+runtime	1	
+S1 superseded child: the newer save's findings are published	static+runtime	1	
+S1 superseded child: no orphan stub	static+runtime	1	
+E1 non-ASCII finding text round-trips (child run with --output-encoding utf8)	static+runtime	1	
+E1 CONTROL: without utf8 the stub would have answered '?' (the flag is what makes the difference)	static+runtime	1	
+T1 invalid JSON: the child ran	static+runtime	1	
+T1 invalid JSON: stderr reports the fallback to the subset	static+runtime	1	
+T1 invalid JSON: a publishDiagnostics frame is still sent	static+runtime	1	
+T1 invalid JSON: nothing from the bad child is published	static+runtime	1	
+T1 CONTROL: emit-mode run did NOT fall back (the fallback line is not unconditional)	static+runtime	1	
+flag OFF: publish stdout is byte-identical to the pre-change engine (-BaselineExe)	static	1	SKIP-ARM not printed in the seed run
+baseline compare control: both outputs carry publishDiagnostics and capabilities	static	1	SKIP-ARM not printed in the seed run
+baseline compare control: the baseline output holds at least one finding	static	1	SKIP-ARM not printed in the seed run
+flag OFF with findings: publish stdout is byte-identical to the pre-change engine (-BaselineExe)	static	1	SKIP-ARM not printed in the seed run
+baseline compare control: a one-byte mutation of a diagnostic is DETECTED (compare can fail)	static	1	SKIP-ARM not printed in the seed run
+flag OFF: publish stdout is byte-identical to the recorded baseline fixture	static+runtime	1	
+flag OFF: the recorded baseline is not vacuous (initialize result + publishDiagnostics)	static+runtime	1	
+flag OFF: byte-identity baseline present (-BaselineExe or fixtures\lsp\c1-off-baseline.txt)	static	1	SKIP-ARM not printed in the seed run

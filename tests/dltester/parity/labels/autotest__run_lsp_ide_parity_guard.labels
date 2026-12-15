@@ -1,0 +1,8 @@
+setup: the IDE view has findings	static+runtime	1	
+setup: the rule under test fires	static+runtime	1	
+parity: nothing only in the IDE view	static+runtime	1	
+parity: nothing only in lsp --full-rules	static+runtime	1	
+dl:ok: both views drop the reviewed line	static+runtime	1	
+control: without the marker it fires	static+runtime	1	
+control: plain lsp IS a smaller set	static+runtime	1	
+subset: plain lsp adds nothing of its own	static+runtime	1	

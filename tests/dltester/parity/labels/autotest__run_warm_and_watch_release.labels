@@ -1,0 +1,10 @@
+W0 CONTROL: the held warm is alive and wrote its marker	static+runtime	1	
+W1 shutdown (--db filter of --all) lists the warm and exits 0	static+runtime	1	
+W1b ... and labels it warm-rule-cache, not lsp	static+runtime	1	
+W2 ... and the warm process is gone	static+runtime	1	
+W3 CONTROL: the stand-in stale warm is alive before the index	static+runtime	1	
+W4 index --project stops the stale warm of its database	static+runtime	1	
+W5 ... and the index exits 0	static+runtime	1	
+W6 CONTROL: the watch finished its first tick and is running	static+runtime	1	
+W7 a second index of the watched database exits 0 (not 2)	static+runtime	1	
+W8 the watch runs another tick afterwards and is still alive	static+runtime	1	

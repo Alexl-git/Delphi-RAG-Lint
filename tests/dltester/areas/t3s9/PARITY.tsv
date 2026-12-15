@@ -1,0 +1,219 @@
+autotest__run_v164_S1_sonar	<*> has firing controls	TDLT3s9V164S1SonarTest.T1SonarCheck	exe	check-for-check
+autotest__run_v164_S1_sonar	fires <*>	TDLT3s9V164S1SonarTest.T1SonarCheck	exe	check-for-check
+autotest__run_v164_S1_sonar	<*> is silent elsewhere (SonarNeg control cases included)	TDLT3s9V164S1SonarTest.T1SonarCheck	exe	check-for-check
+autotest__run_v164_S1_sonar	<*> fires in a plain lint-all (ON by default)	TDLT3s9V164S1SonarTest.T1SonarCheck	exe	check-for-check
+autotest__run_v164_S1_sonar	rules lists <*> as a security warning, ON by default	TDLT3s9V164S1SonarTest.T1SonarCheck	exe	check-for-check
+autotest__run_v164_S1_sonar	(23 checks)	TDLT3s9V164S1SonarTest.T1SonarCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	<*> indexed	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	<*> no file FAILED to index	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	fires <*>	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	<*> <*> silent elsewhere (<*> FIRE line(s))	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	<*> plain lint-all (ON by default) reports exactly the <*> FIRE lines	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	<*> no earlier DI rule reports on a FIRE line (overlap)	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	<*> has firing controls (positive control)	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	rules lists <*> (dependency-injection, <*>, ON)	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_D3b_di_ext	(64 checks)	TDLT3s9V165D3bDiExtTest.T1DiExtCheck	exe	check-for-check
+autotest__run_v165_di_captive	<*> indexed	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	fires <*>	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	<*> <*> silent elsewhere (<*> FIRE line(s))	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	<*> plain lint-all (ON by default) reports exactly the FIRE lines	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	<*> no 1.64 DI rule reports on a FIRE line (overlap)	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	<*> has firing controls (positive control)	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	rules lists <*> (dependency-injection, warning, ON)	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_di_captive	(11 checks)	TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck	exe	check-for-check
+autotest__run_v165_enumrules	<*> has <*> firing controls	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	fires <*>	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	<*> is silent elsewhere (EnumRulesNeg near misses included)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	E7 names the type, the first explicit value and RTTI	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	const-group-enum names the alias, the count and the range	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	E6 quotes the offending expression	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	positive control: Ord(AVerd) = 2 is enum-ordinal-cast territory and still reports there (E6 stays silent on it)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	no new rule fires without --rule / --enable (the plain run did report other rules)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	rules lists <*> as a hint, OFF by default	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	--enable turns a rule on without --rule (enum-explicit-values-no-rtti: 3)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	index built	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	rows read back (instrument: 15 member routines)	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N1 [Inject] overloaded constructor is a constructor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N2 [Inject] single constructor is a constructor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N3 [Inject] class constructor is a constructor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N4 [Inject] class constructor keeps is_class_method	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N5 [Inject] class function keeps is_class_method	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N6 parameterless overload ctor binds its own body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N7 parameter overload ctor binds its own body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N8 parameterless overload method binds its own body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N9 parameter overload method binds its own body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N10 empty-parens overload ctor Create() binds its own body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	N11 string overload next to Create() binds its own body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P1 plain constructor stays a constructor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P2 plain constructor impl line	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P3 non-attributed overload ctor stays a constructor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P4 [Inject] procedure stays a method	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P5 [Inject] procedure is not a class method	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P6 [Inject] class function stays a method	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P7 reverse-order overloads: Run(A) body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P8 reverse-order overloads: Run(B) body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P9 reverse-order attributed overloads: Create(A) body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P10 reverse-order attributed overloads: Create(A,B) body	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P11 doc above the attribute still documents the ctor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	P12 attribute row still targets the ctor	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_CTOR	S1 declaration span: start_line = attribute line	TDLT3s9V165ExtCtorTest.T1ExtCtorCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	index built	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	I1 no file FAILED to index (EXTFIX-165)	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	facts read back (instrument: >= 10 routine rows)	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P1 root-class handler keeps its wiring	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N1 unrelated class, same method name: no wiring	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P2 inherited DFM: same-unit ancestor handler bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P3 inherited DFM: root redeclaration bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N2 inherited DFM: hidden ancestor method not bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N3 inherited DFM: unrelated class not bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P4 data module root handler	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P5 data module child-component handler	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N4 data module: unrelated class (root event)	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N5 data module: unrelated class (child event)	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P6 frame root: child-component handler	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N6 frame: second frame class not bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	P7 root class without heritage list: handler bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT_DFMEV	N7 heritage-less unrelated class not bound	TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	library stub indexes	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	project indexes against the stub library	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	refs were read	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line {0}: {1} -> {2}	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 modes fixture indexes	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line {0} {1}: access_mode/mode = {2}	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 usages {0}: '?' and 'addr' fall back to member_accesses.mode ({1})	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 25: CONTROL member on a library-typed parameter -> RxLib.TRxList.Clear	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 26: X1 L[0] -> default property -> RxLib.TRxList.Items	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 26: CONTROL L[0].Run -> RxLib.TRxItem.Run	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 27: X1 member chain then [1] -> RxLib.TRxList.Items	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 28: X1 TWIN own index of an indexed property -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 29: X1 TWIN TArray member -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 30: X1 overloaded default property: one name -> RxLib.TRxBag.Items	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 30: X4 overloads of different types: no first-overload guess (was TRxOther.Run) -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 31: X4 TWIN -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 32: CONTROL Grid[0, 1] (2-dim array, one group) -> RxLib.TRxList.Clear	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 32: X1 TWIN static array member -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 33: X5 Grid[0][1] takes both dimensions -> RxLib.TRxList.Clear	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 33: X1 TWIN half-indexed array -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 34: X5 Grid[0][1].Name unbound (was TRxItem.Name, WRONG) -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 35: X5 third group steps TRxList default property -> RxLib.TRxItem.Name	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 35: X1 subscript on an array element of a library type -> RxLib.TRxList.Items	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 36: X5 Nest[0, 1] on array of array -> RxLib.TRxList.Clear	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 37: CONTROL Nest[0][1] -> RxLib.TRxList.Clear	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 38: CONTROL library cast -> RxLib.TRxList.Clear	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 40: X2 pointer cast, implicit dereference -> RxLib.TRxRec.Count	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 41: X2 pointer cast, explicit ^ -> RxLib.TRxRec.Count	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 42: X2 pointer cast, then a member -> RxLib.TRxItem.Run	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 43: TWIN no such member -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 44: X3 TRxList(O)[0].Run -> RxLib.TRxItem.Run	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 44: X1 + X3 TRxList(O)[0] -> RxLib.TRxList.Items	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 45: X3 TRxList(O).Items[0].Name -> RxLib.TRxItem.Name	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 45: X1 TWIN own index after a cast -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 46: X3 TRxSrc(O).Lst[0].Name -> RxLib.TRxItem.Name	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 46: X1 + X3 TRxSrc(O).Lst[0] -> RxLib.TRxList.Items	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 47: X3 + X5 TRxSrc(O).Grid[0, 1][2].Name -> RxLib.TRxItem.Name	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 49: X2 Q^ (Q: PRxRec) -> RxLib.TRxRec.Count	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 50: X2 Q (Q: PRxRec), implicit dereference -> RxLib.TRxRec.Count	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	line 51: X1 TWIN string subscript -> unbound	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line 33 Slots: access_mode/mode = ?/write	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line 34 Count: access_mode/mode = addr/read	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line 35 Cells: access_mode/mode = ?/write	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line 38 Slots: access_mode/mode = addr/read	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line 36 Count: access_mode/mode = read/read	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 line 37 Count: access_mode/mode = write/write	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 usages Slots: '?' and 'addr' fall back to member_accesses.mode (reads=38,39 writes=33 calls=)	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 usages Count: '?' and 'addr' fall back to member_accesses.mode (reads=34,36 writes=37 calls=)	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_RES	X12 usages Cells: '?' and 'addr' fall back to member_accesses.mode (reads= writes=35 calls=)	TDLT3s9V165Ext165ResTest.T1Ext165ResCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	index <*> exits 0	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	X10 positive control: Fill(FPriv) (private) -> argout field row	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	X10 <*>: the extractor writes its 'field' row (F := P)	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	X10 <*>: the argout pass writes its 'field' row too (same field set)	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	X10 negative twin: Peek(FPriv) (const) adds no row -- exactly 4 argout field rows	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	X15 the log line exists (positive control)	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	X15 the log line names unit-variable / Self-field reads	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP index dlinc exits 0	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP no DLINC placeholder symbol (enum member after a comma)	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP positive control: the real enum member clA stays	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP no DLINC placeholder ref (argument after a comma)	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP no data_flows row naming the placeholder	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP no call_literal_args row for the placeholder	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP no call_literal_args row for the 0 fill of Foo({$I two.inc}) (line 22)	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP positive control: Foo(7, ...) keeps its literal 7	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_EXT165_STORE	PP positive control: Bar(0) keeps its real literal 0	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
+autotest__run_v165_fp165_createprocess_quoted	unsafe-shellexecute fires exactly on the TP lines (a quoted program token is pinned)	TDLT3s9V165Fp165CreateprocessQuotedTest.T1CreateprocessQuotedCheck	exe	check-for-check
+autotest__run_v165_fp165_sql_format	sql-injection-concat fires exactly on the TP lines (Format array arg binds nothing)	TDLT3s9V165Fp165SqlFormatTest.T1SqlFormatCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	index exit 0	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	rows read	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	S1 <*> sealed	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	S2 <*> not sealed	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V1 TMulti.A part 1 path 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V1 TMulti.B part 1 path 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V1 TMulti.C part 2 path 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.FId no row	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.Kind tag, path ""	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.I part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.S part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TOuter.TInner.P part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TOuter.TInner.N part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TGen.V part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TGen.Raw part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Head no row	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Lo part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Hi part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Whole part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 GVar GI part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 GVar GS part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P1 control: the known-predicate rule fires on both ZzMarker identifiers	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P2 a misspelt predicate is a RULE-LOAD-FAIL naming it	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P3 the misspelt rule reports nothing (it used to match every identifier)	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L1 control: --rule writeln-in-gui-app fires zz-picked twice	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L1 --rule writeln-in-gui-app never compiles (or reports) the broken rules it does not run	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L1 profile: exactly one query compiled for --rule writeln-in-gui-app	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L2 the broken rule is reported once, at first use	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L3 a broken rule the literal pre-filter skips for this file is never compiled, never reported	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L2 control: the good rule still fires beside the broken ones	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P4 audit: all 147 shipped rules load (RULE-LOAD-FAIL lines: 0)	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	baseline program runs	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	fixture: line 48 is the class with, line 70 the record with	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(a) library DB: the class with (line 48) has an edit	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(b) no library: the class with (line 48) is declined	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(b) POSITIVE CONTROL: no library, the record with (line 70) is still planned	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) no --library-db: the manifest library resolves the class with (line 48) -- it has an edit	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) the platform library is opened once per fix run (one NOTE line)	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) the dry run (no --apply) writes nothing	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) --apply exits 0	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) the write went through the compile gate	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) the with at line 48 is gone	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) it is not a no-op: the file changed	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) the result compiles and prints what the untouched program printed	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) the manifest the engine finds names no platform library	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	RED container-map refused as unknown question	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	container-map exits 0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	interface states equal the pinned table	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	meta counts pinned (5 interfaces, 4 regs, 5 sites, 2+1 units, one of each state, 1 unbound call, 1 generic)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: ISvcC node is red (#F4B6BC), ISvcB orange (#FBD9B5), ISvcD grey (#EEF0F3), ISvcE yellow (#FFF4CC), ISvcA green (#E2F1EF)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: 4 registration edges, 5 resolve edges	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: registration rows carry the lifetime, resolve rows the routine	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: the not-drawn notes name the unbound call and the generic resolve	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	csv: ISvcB 2 registrations in CMConfig;CMConfig2, lifetimes singleton;transient, 1 resolve in CMUse	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	every drawn row and linked interface is clickable	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-3 the state comparer rejects the table with ISvcC changed	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-4 --cap 2 draws ISvcA and ISvcB only, Hidden=3, csv keeps 5	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-1 variant registering ISvcC: ISvcC ok, Unregistered=0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-2 variant TSvcB2 transient: ISvcB ok, MixedLifetimes=0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-5 an index without container code is refused (NO DI registrations)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	RED field-journey refused as unknown question	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	field-journey exits 0	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	stage table equals the pinned journey	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	meta counts pinned	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: CUSTOMERS rows stay off the page (edtCustStatus, tblCust, TouchCustomer)	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: the unresolved binding is drawn dashed from the column	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: 2 write edges (orange), 1 read edge (blue)	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: control rows name the round-trip question for that control	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: the column node says no schema snapshot	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	every drawn row is clickable	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-3 the stage comparer rejects the table with ShowStatus moved to writer	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-4 --cap 1: Hidden=4, the csv keeps all 13 rows	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-1 variant edtCustStatus via dsOrders: Controls=3, OtherBindings=0	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-2 variant tblCust on ORDERS: Datasets=2, Writers=3, OtherAccesses=0, SaveSteps=3, SaveAll row names tblCust.Post	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-5 a column nothing reaches is refused	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-6 a target without a table is refused	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check

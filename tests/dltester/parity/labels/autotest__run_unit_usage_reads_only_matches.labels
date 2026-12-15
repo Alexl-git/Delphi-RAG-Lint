@@ -1,0 +1,3 @@
+SANITY: fixture indexed	static+runtime	1	
+U1 the refs read are only those naming an export (not the 60 unrelated calls)	static+runtime	1	
+U2 the answer: uUser references uLib through 2 exports	static+runtime	1	

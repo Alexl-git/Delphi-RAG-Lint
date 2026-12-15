@@ -1,0 +1,53 @@
+exceptions-sync is a real verb	static	1	SKIP-ARM not printed in the seed run
+exceptions-sync exited 0	static	1	SKIP-ARM not printed in the seed run
+DRY RUN: the verb ran at all	static+runtime	1	
+DRY RUN: changes NOTHING on disk	static+runtime	1	
+DRY RUN: still REPORTS the class it would add	static+runtime	1	
+DRY RUN: names itself a dry run AND says how to make it real	static+runtime	1	
+APPLY: the first run actually changed the tree	static+runtime	1	
+the managed block is still delimited after the write	static+runtime	1	
+and it is no longer empty	static+runtime	1	
+a class was declared for the Data Channel message	static+runtime	1	
+the declaration carries the message in a SAME-LINE // comment	static+runtime	1	
+the block emits its own `type` keyword	static+runtime	1	
+HOSTILE: the } in the message did not end anything	static+runtime	1	
+HOSTILE: doubled quotes are unescaped exactly once	static+runtime	1	
+HOSTILE: its declaration is still one legal line	static+runtime	1	
+WHITESPACE: the padded message is stored trimmed	static+runtime	1	
+COLLAPSE: %s and %d variants share ONE class	static+runtime	1	
+IDEMPOTENCE: a second --apply changes NO file at all	static+runtime	1	
+IDEMPOTENCE: and it says it added nothing	static+runtime	1	
+two different messages sharing a base got a numeric suffix	static+runtime	1	
+APPEND: the earlier-sorting message became a THIRD class	static+runtime	1	
+APPEND: the two existing names are untouched	static+runtime	1	
+RENAME: the hand-chosen name is still there	static+runtime	1	
+RENAME: no duplicate class was appended for the same message	static+runtime	1	
+RENAME: the message appears exactly ONCE in the block	static+runtime	1	
+REWRITE: lint --fix --apply was not refused by the compile gate	static+runtime	1	
+REWRITE: the renamed class is what the raise site now names	static+runtime	1	
+REWRITE: the message argument is untouched	static+runtime	1	
+REWRITE: uses gained the exceptions unit	static+runtime	1	
+REWRITE: no bare Exception.Create with a literal survives	static+runtime	1	
+SKIP: the no-literal raise is NOT rewritten	static+runtime	1	
+SKIP: the unit holds exactly 7 classes -- one per distinct literal	static+runtime	1	
+SKIP: it still produces a raise-bare-exception finding	static+runtime	1	
+CREATION: the unit was created	static+runtime	1	
+CREATION: the console SAYS it created a file	static+runtime	1	
+CREATION: the new unit carries a delimited managed block	static+runtime	1	
+CREATION: with the derived class and its message	static+runtime	1	
+CREATION: and the unit name matches the configured default	static+runtime	1	
+GENERATED: the unit parses -- no parser-error, no syntax-error	static+runtime	1	
+GENERATED: and it is lint-clean	static+runtime	1	
+ROOT: the generated classes descend from the configured root	static+runtime	1	
+ROOT: the exceptions unit now USES the unit declaring the root	static+runtime	1	
+ROOT: a second run does not add uBase twice	static+runtime	1	
+JSON: stdout parses as one document	static+runtime	1	
+JSON: no prose leaked onto stdout	static+runtime	1	
+JSON: the prose went to stderr instead	static+runtime	1	
+JSON: covered + duplicate + skipped + added == sites	static+runtime	1	
+JSON: it names the unit it would write	static+runtime	1	
+JSON: a dry run reports applied=false	static+runtime	1	
+JSON: UNCONFIGURED still emits a DOCUMENT, not prose	static+runtime	1	
+UNCONFIGURED: --apply with no exceptions block writes nothing	static+runtime	1	
+UNCONFIGURED: no unit is created	static+runtime	1	
+UNCONFIGURED: it says why it did nothing	static+runtime	1	

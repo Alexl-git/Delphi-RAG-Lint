@@ -1,0 +1,8 @@
+<*> has firing controls	static+runtime	1	
+fires <*>	static+runtime	7	
+<*> is silent elsewhere (DivZeroNeg control cases included)	static+runtime	1	
+<*> is silent on every DivZeroNeg control	static+runtime	1	
+lint <file> --rule <*> reports the same <*> lines	static+runtime	1	
+<*> is silent in a plain lint-all (OFF by default)	static+runtime	1	
+rules lists <*> as a bug-patterns warning, default enabled = False	static+runtime	1	
+(13 checks)	runtime	1	

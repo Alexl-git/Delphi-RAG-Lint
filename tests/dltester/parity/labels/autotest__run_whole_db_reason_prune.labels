@@ -1,0 +1,6 @@
+R1a the prune happened (4 files removed)	static+runtime	1	
+R1b the share reason fired	static+runtime	1	
+R1c it names 4 removed	static+runtime	1	
+R1d it does not count them as written/changed	static+runtime	1	
+R2 1 written: 0 new, 1 changed; 3 removed	static+runtime	1	
+R3 rewrote more than one file in three (4 written: 0 new, 4 changed	static+runtime	1	

@@ -1,0 +1,9 @@
+control: <*> plain path -> an edit key exists	static+runtime	2	
+<*> plain path -> every key equals client URI	static+runtime	2	
+<*> special path -> an edit key exists	static+runtime	2	
+<*> special path (space, #) -> every key equals client URI	static+runtime	2	
+control: <*> uses case -> lint reports the dead unit	static+runtime	2	
+<*> uses quickfix -> an edit key exists	static+runtime	2	
+<*> uses quickfix -> every key equals client URI	static+runtime	2	
+<*> source.removeUnusedImports -> an edit key exists	static+runtime	2	
+<*> source.removeUnusedImports -> every key equals client URI	static+runtime	2	

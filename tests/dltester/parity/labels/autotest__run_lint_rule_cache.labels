@@ -1,0 +1,40 @@
+SANITY: library fixture indexed	static+runtime	1	
+SANITY: project fixture indexed (index --project)	static+runtime	1	
+C0 CONTROL: lint-all reports <*>	static+runtime	3	
+C0 CONTROL: --rule repeated-type-switch reports it (3 distinct routines)	static+runtime	1	
+C8 DRAGLINT_RULE_CACHE=0 writes nothing	static+runtime	1	
+C2 first run on an empty cache is a MISS	static+runtime	1	
+C2 ...and writes the cache	static+runtime	1	
+C2 the next run is a HIT	static+runtime	1	
+C13 SANITY: both index files hash	static+runtime	1	
+C13 CONTROL: the two runs were a cache MISS then a HIT	static+runtime	1	
+C13 single-file lint leaves the --db byte-identical	static+runtime	1	
+C13 ...and the --library-db byte-identical	static+runtime	1	
+C13 ...and its cache file is NOT beside the --db	static+runtime	1	
+C1 <*> -- cached findings == cache-off findings (<*>)	static+runtime	7	
+C1 uCycA.pas -- cache-FILLING run == cache-off	static+runtime	1	
+C1 CONTROL: uCycA really carries a circular-uses finding	static+runtime	1	
+C9 the cache never holds a repeated-type-switch row (AC16)	static+runtime	1	
+C10 --rule circular-uses on a full entry is a HIT	static+runtime	1	
+C10 --rule on a cold cache answers correctly	static+runtime	1	
+C10 ...and does NOT write a partial entry	static+runtime	1	
+C7 a truncated cache file is a MISS, not an error	static+runtime	1	
+C7 ...with correct findings	static+runtime	1	
+C7 ...and the file is rewritten (next run hits)	static+runtime	1	
+C6 the library index changing makes the next run a MISS	static+runtime	1	
+C11 step 1: the entry holds circular-uses only	static+runtime	1	
+C11 step 2: a run needing {enum, dup} is a MISS (lacks)	static+runtime	1	
+C11 ...and writes an entry that STILL holds circular-uses (carried) plus the two it computed	static+runtime	1	
+C11 step 3: a default run is now a HIT	static+runtime	1	
+C11 ...with correct findings	static+runtime	1	
+C12 a run needing none of the cached rules writes no (empty) entry	static+runtime	1	
+SANITY: reindex after breaking the cycle	static+runtime	1	
+C5 index --project reports that it WARMED the cache	static+runtime	1	
+C3 the lint after index --project is a HIT (the indexer warmed the cache)	static+runtime	1	
+C3 ...and the broken cycle is GONE (no stale answer)	static+runtime	1	
+SANITY: one-file reindex restoring the cycle	static+runtime	1	
+C4 after a one-file index the next run is a MISS	static+runtime	1	
+C4 ...and the cycle is BACK	static+runtime	1	
+SANITY: the engine proposes a hash for the rts marker	static+runtime	1	
+C9 dl:ok repeated-type-switch@hash is NOT reported unused/stale	static+runtime	1	
+C9 ...and the cache still holds no repeated-type-switch row	static+runtime	1	

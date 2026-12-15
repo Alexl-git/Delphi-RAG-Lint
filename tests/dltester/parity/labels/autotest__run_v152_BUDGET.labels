@@ -1,0 +1,24 @@
+B1 baseline has weak-cipher	runtime	1	
+B1 baseline has writeln-in-gui-app	runtime	1	
+B1 baseline has no rule-skipped-budget note	runtime	1	
+B2 exactly one rule-skipped-budget note (got 1)	runtime	1	
+B2 note names the rule and the budget	runtime	1	
+B2 note severity is info	runtime	1	
+B2 overrunning rule is skipped for the file	runtime	1	
+B2 positive control: the other rule of the same lane still reports	runtime	1	
+B3 budget 0 = off: writeln-in-gui-app reported	runtime	1	
+B3 budget 0 = off: no note	runtime	1	
+B4 DRAGLINT_NO_BUDGET=1: writeln-in-gui-app reported	runtime	1	
+B4 DRAGLINT_NO_BUDGET=1: no note	runtime	1	
+B5 under the default budget: writeln-in-gui-app reported	runtime	1	
+B5 under the default budget: no note	runtime	1	
+B7 --no-budget: writeln-in-gui-app reported	runtime	1	
+B7 --no-budget: no note	runtime	1	
+B8 lint-all summary names the skipped rule once	runtime	1	
+B8 lint-all also reports the per-file note	runtime	1	
+B6 rules --json lists rule-skipped-budget	runtime	1	
+B6 rule-skipped-budget is info / other / on	runtime	1	
+T1 TScan fixture findings unchanged (4, pinned from the pre-change engine)	runtime	1	
+P1 1900 KB unit gets one near-limit WARN line	runtime	1	
+P2 1000 KB unit gets no WARN line	runtime	1	
+P3 positive control: 2100 KB unit gets the SKIP line	runtime	1	

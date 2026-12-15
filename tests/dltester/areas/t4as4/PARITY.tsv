@@ -193,3 +193,29 @@ autotest__run_v152_FRAME_unit_scope	exclude R in this unit -> no R finding	TDLT4
 autotest__run_v152_FRAME_unit_scope	exclude R in this unit -> other rules unchanged	TDLT4as4V152FrameUnitScopeTest.T4UnitScopeCheck	exe	check-for-check
 autotest__run_v152_FRAME_unit_scope	control: exclude R in another unit -> R stays	TDLT4as4V152FrameUnitScopeTest.T4UnitScopeCheck	exe	check-for-check
 autotest__run_v152_FRAME_unit_scope	control: exclude another rule in this unit -> R stays	TDLT4as4V152FrameUnitScopeTest.T4UnitScopeCheck	exe	check-for-check
+autotest__run_v152_frame_guard	rules total = 625 (got 625)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	rules fixable = 161 (got 161)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	rules default-on = 486 (got 486)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	no duplicate rule id in the catalog	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	all 43 v152 scaffold units exist and are in dpr + dproj ()	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	every v152 lane is a BuildLanes row of V151.Dispatch with its five hooks ()	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	RegisterProviderRules is called from ONE unit, V151.Dispatch (got: DRagLint.V151.Dispatch.pas)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	CLI dispatch: Args.Command = 'check-init' -> RunCheckInit( on exactly one line (got 1)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	CLI dispatch: Args.Command = 'repo' -> RunRepoVerb( on exactly one line (got 1)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	CLI dispatch: Args.Command = 'explain' -> RunExplain( on exactly one line (got 1)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	CLI dispatch: (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) -> RunRuleScope( on exactly one line (got 1)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	rules disable/enable is dispatched BEFORE the plain rules verb	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs knows --at	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs knows --explain	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs knows --max-routines	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs knows --repo	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs knows --replace	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs knows --reason	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	ParseArgs: --scope under	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	Lint.Config reads "rule_overrides"	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	Lint.Config reads "exclude_units"	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	Lint.Config reads "form_object_without_field"	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	Lint.Config reads "exempt_classes"	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	Lint.Config reads "use_default_list"	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	Lint.Config reads "rule_time_budget_ms"	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check
+autotest__run_v152_frame_guard	DEFAULT_RULE_TIME_BUDGET_MS = 2000 (PLAN D9)	TDLT4as4V152FrameGuardTest.T4FrameGuardCheck	exe	check-for-check

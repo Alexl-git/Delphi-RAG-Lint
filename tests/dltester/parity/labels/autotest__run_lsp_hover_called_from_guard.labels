@@ -1,0 +1,12 @@
+fixture indexed	static+runtime	1	
+L0 every hover answered (non-empty markdown)	static+runtime	1	
+L1 Target (no-doc path): one Called from: line naming CallerA and CallerB	static+runtime	1	
+L2 DocTarget (doc path): one Called from: line naming CallerA and CallerB	static+runtime	1	
+L2 control: the doc path really is the doc path (summary shown)	static+runtime	1	
+L3 Lonely (no callers): no Called from: line	static+runtime	1	
+L4 Applied (block already holds the line): exactly one Called from:	static+runtime	1	
+L5 hoverBundle answered with a model	static+runtime	1	
+L5 hoverBundle model facts carry NO Called from: (the popup has its resolvedCallers grid)	static+runtime	1	
+L5 hoverBundle resolvedCallers still lists both callers	static+runtime	1	
+C1 CLI hover --format md Target: one Called from: naming CallerA and CallerB	static+runtime	1	
+C2 CLI hover Lonely: answered, no Called from:	static+runtime	1	
