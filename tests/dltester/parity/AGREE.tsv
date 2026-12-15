@@ -505,3 +505,13 @@ autotest__run_v165_S2a_sonar2	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_S2b_divzflow	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_W2_orphan_owner_perf	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_X11_nested_include	6f4f1f621	PASS	PASS	exe
+autotest__run_v165_X18_bare_field_mode	7998fffdc	PASS	PASS	exe
+autotest__run_virtual_never_overridden	7998fffdc	PASS	PASS	exe
+autotest__run_vm_polish_guard	7998fffdc	PASS	PASS	exe
+autotest__run_vscode_extension_contract	7998fffdc	PASS	PASS	exe
+autotest__run_warm_and_watch_release	7998fffdc	PASS	PASS	exe
+autotest__run_watch_scope_reset	7998fffdc	PASS	PASS	exe
+autotest__run_whole_db_reason_prune	7998fffdc	PASS	PASS	exe
+autotest__run_wiki_blocks	7998fffdc	PASS	PASS	exe
+autotest__run_wiring	7998fffdc	PASS	PASS	exe
+autotest__run_with_hiding_rule	7998fffdc	PASS	PASS	exe

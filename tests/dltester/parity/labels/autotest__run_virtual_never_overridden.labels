@@ -1,0 +1,9 @@
+index exits 0	static+runtime	1	
+positive: DrawA flagged (line 8)	static+runtime	1	
+positive: DrawD (dynamic) flagged (line 11)	static+runtime	1	
+negative: overridden DrawB, abstract DrawC and virtual constructor silent	static+runtime	1	
+severity is hint	static+runtime	1	
+fix: result is byte-identical to expected\uV.fixed.pas	static+runtime	1	
+fix: second run leaves the bytes unchanged	static+runtime	1	
+fix: reindexed fixed file no longer fires	static+runtime	1	
+ON by default (1.67 DEFAULTS167): no config, no --rule -> same two findings as the config run (8, 11)	static+runtime	1	

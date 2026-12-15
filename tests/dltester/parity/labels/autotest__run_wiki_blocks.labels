@@ -1,0 +1,60 @@
+wiki --list exits 0	static+runtime	1	
+and emits valid JSON on stdout	static+runtime	1	
+the UNIT-LEVEL block was found	static+runtime	1	
+the TYPE-ATTACHED block was found	static+runtime	1	
+the unit block is owned by the UNIT symbol, not a type	static+runtime	1	
+the type block is owned by the CLASS	static+runtime	1	
+the reported line is the dl:wiki HEADER line	static+runtime	1	
+aliases survived the parse	static+runtime	1	
+the body kept BOTH of its lines	static+runtime	1	
+the closing </remarks> did NOT leak into the body	static+runtime	1	
+an ALIAS finds the topic	static+runtime	1	
+a phrase CONTAINING an alias also finds it (matching runs both ways)	static+runtime	1	
+the SAME alias through `query --name` still finds NOTHING	static+runtime	1	
+an unmatched term exits 1, so a caller can branch on it	static+runtime	1	
+and it SAYS how many topics it searched	static+runtime	1	
+a clean fixture exits 0	static+runtime	1	
+and it reports a NON-ZERO topic count	static+runtime	1	
+a class-qualified SeeCode entry resolves to a file:line	static+runtime	1	
+and nothing in the clean fixture is MISSING	static+runtime	1	
+a broken fixture exits 1	static+runtime	1	
+it NAMES the unresolvable SeeCode entry	static+runtime	1	
+it also catches the alias colliding with another topic name	static+runtime	1	
+and the entry that DOES resolve is not reported	static+runtime	1	
+the JSON form reports ok=false	static+runtime	1	
+and carries both problems	static+runtime	1	
+the fixture has dl:wiki lines to preserve	static+runtime	1	
+first document --apply exits 0	static+runtime	1	
+pass 1: every dl:wiki line is byte-identical	static+runtime	1	
+CONTROL: the rewriter really did modify the file	static+runtime	1	
+CONTROL: an auto fence landed inside a wiki-carrying <remarks>	static+runtime	1	
+second document --apply exits 0	static+runtime	1	
+pass 2: still byte-identical (the pass a one-shot check would miss)	static+runtime	1	
+the rewritten file is still CRLF throughout	static+runtime	1	
+and still 7-bit ASCII	static+runtime	1	
+after two rewrites --check still passes	static+runtime	1	
+and still sees the same number of topics	static+runtime	1	
+the topic survived two rewrites	static+runtime	1	
+and the generated facts did NOT leak into its body	static+runtime	1	
+a bundle for a non-identifier phrase carries a ## Wiki section	static+runtime	1	
+and names the topic	static+runtime	1	
+and hands over the SeeCode symbols, which is the actual pointer	static+runtime	1	
+the unresolved qname is REPORTED, not silently empty	static+runtime	1	
+and it exits 1 -- the symbol genuinely was not found	static+runtime	1	
+CONTROL: a resolved symbol whose phrase matches no alias gets NO ## Wiki	static+runtime	1	
+and that bundle resolved normally (exit 0)	static+runtime	1	
+CONTROL: --no-docs suppresses the wiki section	static+runtime	1	
+CONTROL: an unmatched, unresolvable phrase exits 1	static+runtime	1	
+and says no symbol matched	static+runtime	1	
+the JSON bundle reports resolved=true for a real symbol	static+runtime	1	
+and resolved=false with the topic named for a phrase	static+runtime	1	
+hover exits 0	static+runtime	1	
+it names the topic	static+runtime	1	
+the topic BODY is NOT rendered	static+runtime	1	
+nor is the Aliases: line	static+runtime	1	
+CONTROL: hand-written remarks prose SURVIVES the strip	static+runtime	1	
+the indicator is in the popup's clickable "- X -> Q - line N" shape	static+runtime	1	
+CONTROL: a symbol with no topic gets no indicator	static+runtime	1	
+and its own summary still renders	static+runtime	1	
+no mode is a usage error (exit 2)	static+runtime	1	
+two modes at once is a usage error (exit 2)	static+runtime	1	

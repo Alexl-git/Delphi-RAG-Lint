@@ -1231,7 +1231,6 @@ tests/autotest/run_v165_R3a_repoext.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_v165_R3b_repoext2.ps1	release	default: fast (10.7 s)	10.7
 tests/autotest/run_v165_RG_B.ps1	weekly	rule slow: 34.5 s >= 20 s	34.5
 tests/autotest/run_v165_X16_comment_edit_guard.ps1	weekly	rule slow: 256.9 s >= 20 s	256.9
-tests/autotest/run_v165_X18_bare_field_mode.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_v166_AUTOFIX_A.ps1	weekly	rule slow: 125.7 s >= 20 s	125.7
 tests/autotest/run_v166_AUTOFIX_B.ps1	weekly	rule slow: 182.6 s >= 20 s	182.6
 tests/autotest/run_v166_CH2a_relations_and_form_map.ps1	release	default: fast (13.3 s)	13.3
@@ -1309,19 +1308,10 @@ tests/autotest/run_v168_LIBSHARE.ps1	release	default: fast (9.7 s)	9.7
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_verify_index_tests.ps1	weekly	rule slow: 21.7 s >= 20 s	21.7
-tests/autotest/run_virtual_never_overridden.ps1	release	default: fast (8.5 s)	8.5
-tests/autotest/run_vm_polish_guard.ps1	release	default: fast (4.6 s)	4.6
-tests/autotest/run_vscode_extension_contract.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_wal_batch_threshold_guard.ps1	release	default: fast (5.5 s)	5.5
-tests/autotest/run_warm_and_watch_release.ps1	release	default: fast (13.5 s)	13.5
-tests/autotest/run_watch_scope_reset.ps1	release	default: fast (9.1 s)	9.1
-tests/autotest/run_whole_db_reason_prune.ps1	release	default: fast (8.4 s)	8.4
-tests/autotest/run_wiki_blocks.ps1	release	default: fast (6.9 s)	6.9
-tests/autotest/run_wiring.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_with_and_external_refs.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_with_fix_after_proof.ps1	weekly	rule realdb: needs a real project or library DB	14.5
-tests/autotest/run_with_hiding_rule.ps1	release	default: fast (11.4 s)	11.4
 tests/autotest/run_with_self_prop.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_witness_flag_tiering.ps1	release	default: fast (5.3 s)	5.3
 tests/baseline/run_baseline_tests.ps1	release	default: fast (1.1 s)	1.1

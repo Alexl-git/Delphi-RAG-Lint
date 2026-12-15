@@ -1,0 +1,8 @@
+DI: ImcSTATIONS implemented by TmcSTATIONS	static+runtime	1	
+DI: lifetime singleton	static+runtime	1	
+DI: resolve-site captured	static+runtime	1	
+DI: nested-generic interface binding	static+runtime	1	
+DI: singleton-per-thread lifetime	static+runtime	1	
+DI: unresolved RegisterInstance flagged	static+runtime	1	
+DFM: TfrmWire.Button1Click event handler	static+runtime	1	
+MCP: get_wiring returns TmcSTATIONS	static+runtime	1	
