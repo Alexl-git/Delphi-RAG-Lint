@@ -1,2 +1,17 @@
 autotest__run_v168_FP168_MISC_A	dfad74f96	PASS	PASS	exe
 autotest__run_v168_FP151_5_cmdguard	dfad74f96	PASS	PASS	exe
+autotest__run_duplicate_global_decl_library_tier	7b7f571e1	PASS	PASS	exe
+autotest__run_for_over_ordinal_type_executes	7b7f571e1	PASS	PASS	exe
+autotest__run_framework_member_scope_guard	7b7f571e1	PASS	PASS	exe
+autotest__run_handler_var_symbol	7b7f571e1	PASS	PASS	exe
+autotest__run_implementors_output_encoding	7b7f571e1	PASS	PASS	exe
+autotest__run_info_db_unreadable	7b7f571e1	PASS	PASS	exe
+autotest__run_library_root_symbol	7b7f571e1	PASS	PASS	exe
+autotest__run_library_drift_excluded_root	7b7f571e1	PASS	PASS	exe
+autotest__run_lintall_cycles_section	7b7f571e1	PASS	PASS	exe
+autotest__run_lintall_inc_context	7b7f571e1	PASS	PASS	exe
+autotest__run_lintall_order_stable_across_reindex	7b7f571e1	PASS	PASS	exe
+autotest__run_lintall_progress_phases	7b7f571e1	PASS	PASS	exe
+autotest__run_implicit_self_inherited_cross_unit	7b7f571e1	PASS	PASS	exe
+autotest__run_closed_pipe_keeps_exit3	7b7f571e1	PASS	PASS	exe
+autotest__run_dpr_messagebox_gate_guard	7b7f571e1	PASS	PASS	exe

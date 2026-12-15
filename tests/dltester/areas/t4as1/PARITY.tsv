@@ -1,0 +1,108 @@
+autotest__run_duplicate_global_decl_library_tier	library index exits 0	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	project index exits 0	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	lint-all --json parses	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	CMaxThings (UsesA uses LibUnitA): REPORTED	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	... names library unit LibUnitA and the masking site	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	... severity warning	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	... anchored in UsesA.pas	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	TWidget (NoUse does NOT use LibUnitA): SILENT -- the uses-filter	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	GLibOnly (ImplUse uses LibUnitB in IMPLEMENTATION): REPORTED	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	CScoped (uses Suffixed vs library Scope.Suffixed): REPORTED by unit-scope suffix	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	Frob (Three1+Three2+library): the stronger 3-declaration message	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	... it counts 2 project units	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	Frob: the project tier STILL reports the project duplicate (unchanged)	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	CProjOnly (Dup1+Dup2, not in library): reported exactly as today	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	... with NO library wording	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	no finding mentions a library unit the file does not use	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	project-only lint-all parses	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	no CMaxThings/GLibOnly/CScoped finding without the fixture library	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_duplicate_global_decl_library_tier	CProjOnly still reported	TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck	exe	check-for-check
+autotest__run_for_over_ordinal_type_executes	a plainly may-unassigned local IS reported (rule is on)	TDLT4as1ForOverOrdinalTypeExecutesTest.T1ForOrdinalCheck	exe	check-for-check
+autotest__run_for_over_ordinal_type_executes	a straight-line element write is not reported (pre-existing)	TDLT4as1ForOverOrdinalTypeExecutesTest.T1ForOrdinalCheck	exe	check-for-check
+autotest__run_for_over_ordinal_type_executes	array written only in for G := Low(TGrade) to High(TGrade) is NOT reported	TDLT4as1ForOverOrdinalTypeExecutesTest.T1ForOrdinalCheck	exe	check-for-check
+autotest__run_for_over_ordinal_type_executes	array written only in for I := Low(ADyn) to High(ADyn) IS still reported	TDLT4as1ForOverOrdinalTypeExecutesTest.T1ForOrdinalCheck	exe	check-for-check
+autotest__run_framework_member_scope_guard	library fixture indexed (both TTimer declarations)	TDLT4as1FrameworkMemberScopeGuardTest.T1FrameworkScopeCheck	exe	check-for-check
+autotest__run_framework_member_scope_guard	VCL project fixture indexed	TDLT4as1FrameworkMemberScopeGuardTest.T1FrameworkScopeCheck	exe	check-for-check
+autotest__run_framework_member_scope_guard	Enabled resolves to the VCL TTimer	TDLT4as1FrameworkMemberScopeGuardTest.T1FrameworkScopeCheck	exe	check-for-check
+autotest__run_framework_member_scope_guard	Enabled still resolves to the VCL TTimer	TDLT4as1FrameworkMemberScopeGuardTest.T1FrameworkScopeCheck	exe	check-for-check
+autotest__run_framework_member_scope_guard	Enabled resolves to the FMX TTimer	TDLT4as1FrameworkMemberScopeGuardTest.T1FrameworkScopeCheck	exe	check-for-check
+autotest__run_handler_var_symbol	index exits 0	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	four local_var rows named E (3 handlers + 1 routine var)	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	RunTwo handler 1: EConvertError, lines 21-24 clause	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	RunTwo handler 2: Exception	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	RunShadow routine var E: Integer (control)	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	RunShadow handler E: unit-qualified type kept	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	handler clause ranges do not overlap	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	`on Exception do` (RunBare) adds no local_var	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	control: ordinary locals S still emitted (3)	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	E.Message rows carry receiver_type_text (needs R1)	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_handler_var_symbol	E.Message receiver_type_text = Exception (R1 not merged; typed=1). This half is INCAPABLE of failing until -RequireReceiverType.	TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck	exe	check-for-check
+autotest__run_implementors_output_encoding	V the fixture index was built	TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck	exe	check-for-check
+autotest__run_implementors_output_encoding	V2 POSITIVE CONTROL [<*>] default run wrote a report naming TWorkerAlpha	TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck	exe	check-for-check
+autotest__run_implementors_output_encoding	C16 [<*>] default (ascii) output has no UTF-8 BOM	TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck	exe	check-for-check
+autotest__run_implementors_output_encoding	C16 [<*>] default output is pure 7-bit ASCII	TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck	exe	check-for-check
+autotest__run_implementors_output_encoding	C16 [<*>] utf8 output has no BOM	TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck	exe	check-for-check
+autotest__run_implementors_output_encoding	C16 [<*>] utf16 output is UTF-16LE (option is honoured): twice the ascii length, no BOM	TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck	exe	check-for-check
+autotest__run_info_db_unreadable	B1 one index, verdict missing	TDLT4as1InfoDbUnreadableTest.T1InfoUnreadableCheck	exe	check-for-check
+autotest__run_info_db_unreadable	A1 no FATAL, exit 0	TDLT4as1InfoDbUnreadableTest.T1InfoUnreadableCheck	exe	check-for-check
+autotest__run_info_db_unreadable	A2 both indexes reported	TDLT4as1InfoDbUnreadableTest.T1InfoUnreadableCheck	exe	check-for-check
+autotest__run_info_db_unreadable	A3 garbage -> unreadable, present	TDLT4as1InfoDbUnreadableTest.T1InfoUnreadableCheck	exe	check-for-check
+autotest__run_info_db_unreadable	A4 missing still -> missing	TDLT4as1InfoDbUnreadableTest.T1InfoUnreadableCheck	exe	check-for-check
+autotest__run_library_root_symbol	L1 T2Lib.dpr has a root symbol T2Lib (kind program, parent NULL)	TDLT4as1LibraryRootSymbolTest.T1LibRootCheck	exe	check-for-check
+autotest__run_library_root_symbol	L2 <*> parented to the library root, qualified T2Lib.<*>	TDLT4as1LibraryRootSymbolTest.T1LibRootCheck	exe	check-for-check
+autotest__run_library_root_symbol	L3 the library uses clause is recorded: uT2LibUnit, section program	TDLT4as1LibraryRootSymbolTest.T1LibRootCheck	exe	check-for-check
+autotest__run_library_root_symbol	C1 control: uT2LibUnit stays kind unit, parent NULL	TDLT4as1LibraryRootSymbolTest.T1LibRootCheck	exe	check-for-check
+autotest__run_library_root_symbol	C2 control: param A keeps its routine parent LibAdd	TDLT4as1LibraryRootSymbolTest.T1LibRootCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	index rootA exits 0	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	premise: walker indexes 0 files under an excluded root	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	control: root without --exclude is MISSING	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	control: non-matching --exclude still MISSING	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	excluded root is not MISSING	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	excluded root is named EXCLUDED	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	drift is clean with it excluded	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_library_drift_excluded_root	glob exclude (case-insensitive) honoured	TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	the section is at the TOP of the report	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	a real cycle is NAMED in the section	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	the ordinary finding line SURVIVES below it	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	it does NOT claim none detected when a cycle exists	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	a clean project says none detected, with the denominator	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	a DISABLED rule reports NOT CHECKED	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	a DISABLED rule does NOT say none detected	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_cycles_section	the section did not leak into --format json	TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck	exe	check-for-check
+autotest__run_lintall_inc_context	lint-all: Body.inc is scanned (empty-except found in it)	TDLT4as1LintallIncContextTest.T1IncContextCheck	exe	check-for-check
+autotest__run_lintall_inc_context	lint-all: exactly ONE empty-except in Body.inc (two includers, no duplicate)	TDLT4as1LintallIncContextTest.T1IncContextCheck	exe	check-for-check
+autotest__run_lintall_inc_context	lint-all: it is on Body.inc line 7 (the HOSTON branch the includers compile)	TDLT4as1LintallIncContextTest.T1IncContextCheck	exe	check-for-check
+autotest__run_lintall_inc_context	lint-all: line 15 (the branch no includer compiles) is NOT reported	TDLT4as1LintallIncContextTest.T1IncContextCheck	exe	check-for-check
+autotest__run_lintall_inc_context	lint-all: the banner counts the include file	TDLT4as1LintallIncContextTest.T1IncContextCheck	exe	check-for-check
+autotest__run_lintall_inc_context	control: standalone lint Body.inc reports line 15 (no host define)	TDLT4as1LintallIncContextTest.T1IncContextCheck	exe	check-for-check
+autotest__run_lintall_order_stable_across_reindex	POSITIVE CONTROL: the fixture trips class-metrics in many files	TDLT4as1LintallOrderStableAcrossReindexTest.T1OrderStableCheck	exe	check-for-check
+autotest__run_lintall_order_stable_across_reindex	class-metrics findings are emitted in source order (path, line)	TDLT4as1LintallOrderStableAcrossReindexTest.T1OrderStableCheck	exe	check-for-check
+autotest__run_lintall_order_stable_across_reindex	lint-all output is byte-identical across a reindex	TDLT4as1LintallOrderStableAcrossReindexTest.T1OrderStableCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	fixture indexed	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	CONTROL progress lines are emitted at all	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	the per-file scan never reports 100%	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	at least one POST-SCAN phase reports progress	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	a post-scan phase names itself (not just a number)	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	the percent sequence never goes backwards	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_lintall_progress_phases	100% appears only as the FINAL percent (or not at all)	TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	Desc2.pas:<*> Label1 -> field Desc1.TDesc1Form.Label1	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	nested routine: Tag write (18)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	nested routine: FCount read (18)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	two units up via implementation uses: FCount read (23)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	published field, unit-qualified heritage: Label2 read (24)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	inherited property: Mid read (25)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	two units up: Label1 read (26)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	FCount write (27)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	generic descendant: FCount read (39)	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	local shadow: FCount write (34) -> the LOCAL	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	local shadow: FCount read (35) -> the LOCAL	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	beside it, Tag write (35) is still the inherited field	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	unrelated class: TE4Other.FCount write (23 of uE4Base) -> its OWN field	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_implicit_self_inherited_cross_unit	no uE4Leaf ref binds to the unrelated TE4Other	TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck	exe	check-for-check
+autotest__run_closed_pipe_keeps_exit3	1. rules: exit 3 (a truncated run is not a clean one)	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
+autotest__run_closed_pipe_keeps_exit3	2. --help: exit 3	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
+autotest__run_closed_pipe_keeps_exit3	3. CONTROL: read to the end, rules exits 0 with a long list	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
+autotest__run_closed_pipe_keeps_exit3	4. CONTROL: a missing --db still exits 2	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
+autotest__run_dpr_messagebox_gate_guard	dpr.has.messagebox (1)	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
+autotest__run_dpr_messagebox_gate_guard	dpr.messagebox.gated	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
+autotest__run_dpr_messagebox_gate_guard	control.old.code.fails	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check

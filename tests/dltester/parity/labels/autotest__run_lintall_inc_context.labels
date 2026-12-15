@@ -1,0 +1,6 @@
+lint-all: Body.inc is scanned (empty-except found in it)	static+runtime	1	
+lint-all: exactly ONE empty-except in Body.inc (two includers, no duplicate)	static+runtime	1	
+lint-all: it is on Body.inc line 7 (the HOSTON branch the includers compile)	static+runtime	1	
+lint-all: line 15 (the branch no includer compiles) is NOT reported	static+runtime	1	
+lint-all: the banner counts the include file	static+runtime	1	
+control: standalone lint Body.inc reports line 15 (no host define)	static+runtime	1	

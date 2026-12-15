@@ -1,0 +1,4 @@
+1. rules: exit 3 (a truncated run is not a clean one)	static+runtime	1	
+2. --help: exit 3	static+runtime	1	
+3. CONTROL: read to the end, rules exits 0 with a long list	static+runtime	1	
+4. CONTROL: a missing --db still exits 2	static+runtime	1	

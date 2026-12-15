@@ -1,0 +1,4 @@
+a plainly may-unassigned local IS reported (rule is on)	static+runtime	1	
+a straight-line element write is not reported (pre-existing)	static+runtime	1	
+array written only in for G := Low(TGrade) to High(TGrade) is NOT reported	static+runtime	1	
+array written only in for I := Low(ADyn) to High(ADyn) IS still reported	static+runtime	1	

@@ -1,0 +1,5 @@
+L1 T2Lib.dpr has a root symbol T2Lib (kind program, parent NULL)	static+runtime	1	
+L2 <*> parented to the library root, qualified T2Lib.<*>	static+runtime	3	
+L3 the library uses clause is recorded: uT2LibUnit, section program	static+runtime	1	
+C1 control: uT2LibUnit stays kind unit, parent NULL	static+runtime	1	
+C2 control: param A keeps its routine parent LibAdd	static+runtime	1	

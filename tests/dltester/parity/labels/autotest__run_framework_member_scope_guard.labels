@@ -1,0 +1,5 @@
+library fixture indexed (both TTimer declarations)	static+runtime	1	
+VCL project fixture indexed	static+runtime	1	
+Enabled resolves to the VCL TTimer	static+runtime	1	
+Enabled still resolves to the VCL TTimer	static+runtime	1	
+Enabled resolves to the FMX TTimer	static+runtime	1	
