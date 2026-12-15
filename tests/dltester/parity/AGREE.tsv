@@ -93,3 +93,10 @@ autotest__run_nested_routine_refs	5e81d68c6	PASS	PASS	exe
 autotest__run_overload_impl_shape	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_CONQ	5e81d68c6	PASS	PASS	exe
 autotest__run_v167_RCG4_rules	5e81d68c6	PASS	PASS	exe
+autotest__run_preprocess_compiler_version	5e81d68c6	PASS	PASS	exe
+autotest__run_purity_stage	5e81d68c6	PASS	PASS	exe
+autotest__run_schema_unreadable_openers	5e81d68c6	PASS	PASS	exe
+autotest__run_scoped_resolve_additions	5e81d68c6	PASS	PASS	exe
+autotest__run_scoped_resolve_equivalence	5e81d68c6	PASS	PASS	exe
+autotest__run_scoped_resolve_eviction	5e81d68c6	PASS	PASS	exe
+autotest__run_type_decl_shapes	5e81d68c6	PASS	PASS	exe

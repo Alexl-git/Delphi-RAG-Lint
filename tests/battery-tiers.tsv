@@ -963,7 +963,6 @@ tests/autotest/run_pp_directives.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_pp_platform_builtins_guard.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_pp_trace_env.ps1	release	default: fast (9.4 s)	9.4
-tests/autotest/run_preprocess_compiler_version.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_profile_calls_identity.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_project_context_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_project_db_resolve.ps1	release	default: fast (14.9 s)	14.9
@@ -989,7 +988,6 @@ tests/autotest/run_purity_byvalue_param.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_purity_emit.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_purity_model.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_purity_proc_type_call.ps1	release	default: fast (3.6 s)	3.6
-tests/autotest/run_purity_stage.ps1	release	default: fast (15.0 s)	15.0
 tests/autotest/run_purity_storage.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_purity_symbol_lookup_cost.ps1	weekly	rule slow: 23.8 s >= 20 s	23.8
 tests/autotest/run_purity_unit_qualified_write.ps1	release	default: fast (3.8 s)	3.8
@@ -1105,13 +1103,9 @@ tests/autotest/run_rule_repeated_refused.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_rules_loader_dedupe.ps1	weekly	rule slow: 29.7 s >= 20 s	29.7
 tests/autotest/run_schema_read_compat.ps1	release	default: fast (9.3 s)	9.3
 tests/autotest/run_schema_semantics.ps1	weekly	rule realdb: needs a real project or library DB	7.4
-tests/autotest/run_schema_unreadable_openers.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_schema.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_scoped_calls_all_tables_guard.ps1	weekly	rule slow: 67.2 s >= 20 s	67.2
 tests/autotest/run_scoped_calls_with_library_guard.ps1	weekly	rule slow: 20.2 s >= 20 s	20.2
-tests/autotest/run_scoped_resolve_additions.ps1	release	default: fast (6.3 s)	6.3
-tests/autotest/run_scoped_resolve_equivalence.ps1	release	default: fast (4.6 s)	4.6
-tests/autotest/run_scoped_resolve_eviction.ps1	release	default: fast (19.2 s)	19.2
 tests/autotest/run_score_cycle_playbook_selftest.ps1	release	default: fast (9.9 s)	9.9
 tests/autotest/run_scratch_dirs_are_per_run.ps1	release	default: fast (18.8 s)	18.8
 tests/autotest/run_self_field_refs.ps1	release	default: fast (3.9 s)	3.9
@@ -1167,7 +1161,6 @@ tests/autotest/run_textedit_encoding.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_textedit_sameline.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_thirdparty_head_guard.ps1	release	default: fast (14.0 s)	14.0
 tests/autotest/run_too_many_exit_points_exit_value.ps1	release	default: fast (6.0 s)	6.0
-tests/autotest/run_type_decl_shapes.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_type_prefix_exception_ancestor.ps1	release	default: fast (18.6 s)	18.6
 tests/autotest/run_type_prefix_exception_no_db.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_type_ref_gap_e.ps1	release	default: fast (5.2 s)	5.2
