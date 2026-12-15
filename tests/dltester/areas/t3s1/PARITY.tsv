@@ -1,0 +1,58 @@
+autotest__run_v162_FR3_DESCRIBE	R<*> fixture schema <*> restores and backs up byte-equal	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	G s<*>-<*>	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C1 overlay changes CAPTION / WIDTH of QTY	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C2 overlay adds COLUMN_NAME / COLUMN_INDEX only to QTY	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C3 positive control: CREATED has no ALIGNMENT / EVENTS / PROPERTIES_CLASS, QTY has all three	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C4 OQ3: caption "Folder_Id" equals the field name case-insensitively -> source default	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C5 unbound field: offer unchecked, UNBOUND_KIND graphic	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C6 schema 4: no BADGE (no UNBOUND_KIND column), schema number 4	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	C7 table matched case-insensitively, printed as stored	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	E1 unknown table: exit 2, nearest names, stderr line, --json error object	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	E2 no --table: exit 2	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	E3 --form without --view: exit 2	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	E4 unknown --kinds word: exit 2	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	E5 missing repository: exit 1, error object	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	E6 text mode: TABLE line, FIELD lines, REMARK line	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B3a schema-7 backup restores to schema 10 (describe says 10)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B3b info reports schema 10 and the 7 -> 10 data is intact (11 field rows, 8 described FOLDERS fields)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B3c control: the schema-6 fixture is not migrated by a restore	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B1b describe --json emits LF, never CR, inside PROPERTIES	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	index <*> exits 0	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 Use(FQuery) -> field source at the read <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 S := FName; Take(S) -> field source at the READ <*>:<*>, via_local 1	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 Take(Self.FName) -> field source at FName <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 no field source row keeps src_line 0	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 negative twin: Take(GVal) global source keeps src_line 0	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 positive control: Take(GetName) ref source keeps its position <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 LK-PROOF reader shape: src_line = mention line finds arg:Use for FQuery	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F1 LK-PROOF fallback shape (src_line = 0 OR ...) still finds it	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 positive control: Fill(GCount) bare -> global at <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 Fill(HbG.GCount) qualified -> global GCount at <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 Fill(FCount) -> field FCount at <*>:<*> <- argout 0 of Fill	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 Fill(Self.FAny) -> field FAny at <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 Fill(FInh) (ancestor's field) -> field FInh at <*>:<*>	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 negative twin: Peek(FCount) (const) writes no row	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 negative twin: Fill(B.FCount) (another object) writes no field row	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 the field rows carry the owning class TBar (owner_id)	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	F11 a re-index re-derives the rows once (5, not 10)	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	VU value-use exits 0	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	VU two hops, one per routine (Rows=2, Step1=2)	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	VU a single read (line <*>) is ONE row: no duplicate from the two HopSql arms	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLD_FLOW	VU positive control: two reads (line <*>) say 2 rows	TDLT3s1FoldFlowTest.T1FoldFlowCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	library stub indexes	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	project indexes against the stub library	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line {0}: {1} -> {2}	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 30: the middle step DataSet binds to LrLib.TLrField.DataSet	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	NEGATIVE TWIN line 31: H.GL[0].Name (generic default property) stays unbound -- never LrLib.T.Name	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	NEGATIVE TWIN line 32: DS.Fields[0].Missing (no such member) stays unbound	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 34: GL.GetEnumerator.Index -> LrLib.TLrEnum.Index (a generic ARGUMENT does not block the step)	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	NEGATIVE TWIN line 35: GL.GetEnumerator.Current.Name (Current: T) stays unbound	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	NEGATIVE TWIN line 36: GL.Arr[0].Name (Arr: TArray<T>) stays unbound	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 25: DS.Fields[0].AsString (member of a library type, then its default property) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 26: AParams[0].AsString (a library-typed parameter, default property) -> LrLib.TLrParam.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 27: AParams.Items[1].Name (indexed default property by name) -> LrLib.TLrParam.Name	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 28: Comp.Components[0].Name (indexed, not default) -> LrLib.TLrComponent.Name	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v163_FOLDRES_libreceivers	line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
