@@ -832,7 +832,9 @@
 # superseded (hash-only): 1.69.0-alpha|328adf166c3a7bdd64b33e9ee56d60ce8651bd616d43d596e56131f3fc16211c
 # 2026-12-15 v169 INT-ROLL5 (int) re-pin #4: hash-only under the same unreleased 1.69.0 bump -- lane/v169-ext merged again with PERF-INDEX 0c2682843 (CallResolver.BindTypeName skips the library oracle when the qualifier names no library unit; LibraryOracle GenericMemberText cache; index output identical per the lane dump-compare). RULES-FOLLOW merged in the same roll is not extraction.
 # superseded (hash-only): 1.69.0-alpha|32fcd503c84e9b571e0e79aad0371dd258b15639e5c09cb465dd82376c949595
-1.69.0-alpha|0d91c7b0e9079802e785a9834a5d91bdb86a441735c55f6f1bf1634f41e86014
+# 2026-12-15 v169 INT-ROLL6 (int) re-pin #5: hash-only re-pin under the same unreleased 1.69.0 bump -- lane/v169-ext merged twice: EXT-RESOLVE-EXPR 93a9794a7 (container Resolve<I> / TryResolve<I> in expression position is a di-resolve ref) and PERF-INDEX3 d88b48bd1 (array DML in PutExtFacts, InUses in place, SiteUsesInOrder cache, NodeType name table; the lane dump-compare: 81 tables identical, 4 noise), plus the lint edit AliasFacts Integer(FSlots.Add) (no behaviour change).
+# superseded (hash-only): 1.69.0-alpha|0d91c7b0e9079802e785a9834a5d91bdb86a441735c55f6f1bf1634f41e86014
+1.69.0-alpha|b1200535830769ac41c83e4921f6cc0c20548db6d28541856df2baad9a7e1b43
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
