@@ -1,0 +1,11 @@
+a: skipped: line names Leaf, the include line 2 and the {$I} at HostM.pas:9	static+runtime	1	
+a: no MOVED line	static+runtime	1	
+a: JSON skipped_include has Leaf	static+runtime	1	
+a: JSON skipped_include_count 2 (Leaf and System.SysUtils, both in the include)	static+runtime	1	
+a: --apply leaves HostM.pas and HostM.Intf.inc byte-identical	static+runtime	1	
+b: CONTROL: uses-fix HostN.pas MOVES Leaf	static+runtime	1	
+c: find-unit into an include-only section refuses uses-in-include (exit 1)	static+runtime	1	
+c: CONTROL: find-unit --in HostN.pas computes an edit (exit 0)	static+runtime	1	
+d: create-enum-helper rtti -> uses_in_include	static+runtime	1	
+d: CONTROL: --tostring case builds	static+runtime	1	
+d: CONTROL: no edit lands on or before the {$I} line 13 in the implementation	static+runtime	1	

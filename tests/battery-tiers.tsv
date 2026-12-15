@@ -902,7 +902,6 @@ tests/autotest/run_shared_via_property_guard.ps1	weekly	rule slow: 24.7 s >= 20 
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_shipped_docs_private_paths_guard.ps1	weekly	rule realdb: needs a real project or library DB	4.4
 tests/autotest/run_smoke.ps1	weekly	rule slow: 23.9 s >= 20 s	23.9
-tests/autotest/run_sql_reads_multiline_add.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_sql_verb_guard.ps1	weekly	rule realdb: needs a real project or library DB	6.1
 tests/autotest/run_stage_engine_scope_guard.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_stage_stall_guard.ps1	release	default: fast (17.6 s)	17.6
@@ -928,8 +927,6 @@ tests/autotest/run_text_query_adhoc_db.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_textedit_encoding.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_textedit_sameline.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_type_decl_shapes.ps1	release	default: fast (5.4 s)	5.4
-tests/autotest/run_type_prefix_exception_ancestor.ps1	release	default: fast (18.6 s)	18.6
-tests/autotest/run_type_prefix_exception_no_db.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_type_ref_gap_e.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_typeat_index_first.ps1	weekly	rule realdb: needs a real project or library DB	5.9
 tests/autotest/run_uba_typed_method_modes.ps1	release	default: fast (12.2 s)	12.2
@@ -944,12 +941,9 @@ tests/autotest/run_uri_handler.ps1	weekly	rule realdb: needs a real project or l
 tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_usages_json_alias.ps1	weekly	rule realdb: needs a real project or library DB	1.1
 tests/autotest/run_usages_project_context.ps1	release	default: fast (15.8 s)	15.8
-tests/autotest/run_use_edges_bare_write.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_uses_audit_include_anchor.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_uses_audit_include_suffix.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_uses_deps_tab_contract.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_uses_fix_forced_library_unit.ps1	weekly	rule realdb: needs a real project or library DB	10.2
-tests/autotest/run_uses_fix_include_skip.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_uses_padded_name.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_uses_recover_guard.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v151_DFMREN_form_rename.ps1	release	default: fast (12.2 s)	12.2

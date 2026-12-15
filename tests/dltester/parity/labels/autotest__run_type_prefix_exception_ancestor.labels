@@ -1,0 +1,35 @@
+X1 EKeyViolation = class(EDatabaseError): no finding	static+runtime	1	
+X2 EQualified = class(Data.DB.EDatabaseError): no finding	static+runtime	1	
+X3 EPlain = class(Exception): no finding	static+runtime	1	
+X4 Widget = class(TObject) still fires (positive control)	static+runtime	1	
+X5 EWidget = class(TObject) still fires: E alone is no exemption	static+runtime	1	
+Y1 store-backed, no lib: EWidget = class(TObject) asks for T	static+runtime	1	
+Y2 store-backed, no lib: Foo = class(EWidget) asks for T	static+runtime	1	
+Y3 store-backed, no lib: Widget = class(TObject) asks for T	static+runtime	1	
+B0a both fixture dbs built	static+runtime	1	
+B0b premise: EDatabaseError NOT in the app db	static+runtime	1	
+B0c premise: EDatabaseError IS in the lib db	static+runtime	1	
+B0d fixture lines located	static+runtime	1	
+<*>-B1 EKeyViolation(EDatabaseError): no finding (library hop)	static+runtime	2	
+<*>-B2 KeyViolation(EDatabaseError): asks E (positive control)	static+runtime	2	
+<*>-B3a EBase(EDatabaseError): no finding	static+runtime	2	
+<*>-B3b EDerived(EBase): no finding (two-level chain)	static+runtime	2	
+<*>-B4 Widget(TObject): asks T	static+runtime	2	
+<*>-B5 EWidget(TLibThing): asks T (E is no exemption)	static+runtime	2	
+<*>-B6 Foo(TVendorThing): one error gap finding, no prefix finding	static+runtime	2	
+<*>-B7 Vendor(EVendorBase): one error gap finding	static+runtime	2	
+<*>-B8 EVendor(EVendorBase): one error gap finding	static+runtime	2	
+<*>-B9 Plain = class: asks T	static+runtime	2	
+<*>-B10 Svc = interface: asks I	static+runtime	2	
+<*>-B11 Rec = record: asks T, says Record	static+runtime	2	
+<*> total finding count is 9 (nothing extra)	static+runtime	2	
+C1 KeyDup = class(EDatabaseError) became EKeyDup	static+runtime	1	
+C2 Widget = class(TObject) became TWidget	static+runtime	1	
+C3 Foo = class(TVendorThing) untouched (gap)	static+runtime	1	
+C4 EKeyViolation = class(EDatabaseError) untouched	static+runtime	1	
+C5 no TEKeyDup / TKeyDup / TEKeyViolation / TKeyViolation anywhere	static+runtime	1	
+S1 stale: indexed Widget = class(TObject) still asks for T (positive control)	static+runtime	1	
+S2 stale: EStale1 = class(Exception) has no finding	static+runtime	1	
+S3 stale: Stale2 = class(TObject) has no finding	static+runtime	1	
+S4 stale --fix --fix-naming: EStale1 unchanged	static+runtime	1	
+S5 stale --fix --fix-naming: Stale2 unchanged	static+runtime	1	

@@ -1,0 +1,14 @@
+1 bare read B2 FFlag: member_accesses mode read	static+runtime	1	
+2 B1 FFlag := True: mode write, no accessor	static+runtime	1	
+3 B3 Value := 5: mode write, accessor SetValue (method), call edge SetValue	static+runtime	1	
+4 B5 Flag := False: mode write, accessor FFlag (field), no edge	static+runtime	1	
+5 B6 inherited FInh := L: mode write	static+runtime	1	
+6 B8 Self.FFlag := False: mode write	static+runtime	1	
+7 C4 with FProv do Flag := True: mode write, accessor FFlag	static+runtime	1	
+8a L := 1: bound to the local, no member_accesses row	static+runtime	1	
+8b every write ref keeps its binding	static+runtime	1	
+9a SetValue: dotted write C2 (control)	static+runtime	1	
+9b SetValue: bare write B3	static+runtime	1	
+10 Work: exactly one caller	static+runtime	1	
+11a FFlag writers: B1 B5 B8 C4, once each	static+runtime	1	
+11b SetValue writers: B3 and C2, once each	static+runtime	1	
