@@ -382,3 +382,8 @@ autotest__run_v163_X62_concat	2cf31ec77	PASS	PASS	exe
 autotest__run_v163_X63_sql_text	2cf31ec77	PASS	PASS	exe
 autotest__run_v163_X67a_connection	2cf31ec77	PASS	PASS	exe
 autotest__run_v163_X9_two_tfoo	2cf31ec77	PASS	PASS	exe
+autotest__run_v164_budget_scale	e134885ea	PASS	PASS	exe
+autotest__run_v164_D2_di_ast	e134885ea	PASS	PASS	exe
+autotest__run_v164_di_project	e134885ea	PASS	PASS	exe
+autotest__run_v164_enumcand	e134885ea	PASS	PASS	exe
+autotest__run_v164_NOUI	e134885ea	PASS	PASS	exe

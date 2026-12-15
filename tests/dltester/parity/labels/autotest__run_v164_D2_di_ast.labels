@@ -1,0 +1,7 @@
+<*> has firing controls	static+runtime	3	
+fires <*>	static+runtime	15	
+<*> is silent elsewhere (controls included)	static+runtime	3	
+di-service-locator is silent without --rule / --enable (the plain run did report other rules)	static+runtime	1	
+<*> reports its FIRE lines in a plain lint-all (ON by default)	static+runtime	2	
+--enable di-service-locator reports exactly its FIRE lines	static+runtime	1	
+rules lists <*> in dependency-injection, <*>, default enabled = <*>	static+runtime	3	

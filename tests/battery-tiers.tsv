@@ -1303,13 +1303,8 @@ tests/autotest/run_v163_VREC_variant_path.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v163_X1_kept_update.ps1	weekly	rule slow: 79.2 s >= 20 s	79.2
 tests/autotest/run_v163_X6_readers.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_v163_X71_usages_modes.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_v164_budget_scale.ps1	weekly	rule slow: 33.6 s >= 20 s	33.6
-tests/autotest/run_v164_D2_di_ast.ps1	release	default: fast (14.8 s)	14.8
-tests/autotest/run_v164_di_project.ps1	weekly	rule slow: 23.7 s >= 20 s	23.7
-tests/autotest/run_v164_enumcand.ps1	release	default: fast (13.3 s)	13.3
 tests/autotest/run_v164_enumgen.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_v164_FDGPEVENTS.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_v164_NOUI.ps1	weekly	rule slow: 27.4 s >= 20 s	27.4
 tests/autotest/run_v164_R0_repofacts.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v164_R1_repodfm.ps1	weekly	rule lintall: lint-all with extra rules, 22.3 s >= 15 s	22.3
 tests/autotest/run_v164_R2_repolookup.ps1	release	default: fast (9.2 s)	9.2

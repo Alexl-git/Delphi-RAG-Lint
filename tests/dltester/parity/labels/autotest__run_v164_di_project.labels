@@ -1,0 +1,7 @@
+<*> indexed	static+runtime	3	
+fires <*>	static+runtime	9	
+<*> <*> silent elsewhere (<*> FIRE line(s))	static+runtime	12	
+<*> plain lint-all (ON by default) reports exactly the FIRE lines	static+runtime	3	
+<*> has firing controls (positive control)	static+runtime	4	
+rules lists <*> (dependency-injection, <*>, ON)	static+runtime	4	
+(35 checks)	runtime	1	

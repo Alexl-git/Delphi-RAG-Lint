@@ -93,3 +93,65 @@ autotest__run_v163_X9_two_tfoo	X9 uD9:18 DoIt(uB9.TFoo var) -> uB9 overload	TDLT
 autotest__run_v163_X9_two_tfoo	X9 uD9:26 DoIt(uA9.TFoo var) -> uA9 overload	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
 autotest__run_v163_X9_two_tfoo	negative uD9:31 DoIt(nil) stays ambiguous	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
 autotest__run_v163_X9_two_tfoo	X3-cast uE9:34 DoOne(TBar(P)) -> TBar overload	TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck	exe	check-for-check
+autotest__run_v164_budget_scale	S0 control: the padded fixture is about 800 KB	TDLT3s3BudgetScaleTest.T1BudgetScaleCheck	exe	check-for-check
+autotest__run_v164_budget_scale	S1 small file: the overrunning rule is skipped (one note)	TDLT3s3BudgetScaleTest.T1BudgetScaleCheck	exe	check-for-check
+autotest__run_v164_budget_scale	S2 large file: the same overrun is within the scaled budget	TDLT3s3BudgetScaleTest.T1BudgetScaleCheck	exe	check-for-check
+autotest__run_v164_budget_scale	S3 large file: an overrun past the 8x ceiling is still skipped	TDLT3s3BudgetScaleTest.T1BudgetScaleCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	<*> has firing controls	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	fires <*>	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	<*> is silent elsewhere (controls included)	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	di-service-locator is silent without --rule / --enable (the plain run did report other rules)	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	<*> reports its FIRE lines in a plain lint-all (ON by default)	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	--enable di-service-locator reports exactly its FIRE lines	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_D2_di_ast	rules lists <*> in dependency-injection, <*>, default enabled = <*>	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
+autotest__run_v164_di_project	<*> indexed	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_di_project	fires <*>	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_di_project	<*> <*> silent elsewhere (<*> FIRE line(s))	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_di_project	<*> plain lint-all (ON by default) reports exactly the FIRE lines	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_di_project	<*> has firing controls (positive control)	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_di_project	rules lists <*> (dependency-injection, <*>, ON)	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_di_project	(35 checks)	TDLT3s3DiProjectTest.T1DiProjectCheck	exe	check-for-check
+autotest__run_v164_enumcand	<*> has firing controls (3)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	fires <*>	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	<*> is silent elsewhere (EnumNeg near misses included)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E5-M the STATUS finding names the closed set 'A', 'R', 'X' and the column	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E5-C a #67'L' char-code literal counts as 'CL'	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E5-L lint <file> --rule reports the same three	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	<*> does not fire without --rule / --enable (the plain run did report other rules)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	rules lists <*> as a refactoring hint, OFF by default	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-0 --json answers, format enum-candidates/1, 2 units scanned	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-1 FIELD:STATUS is HIGH with values A, R, X (code + dfm + name)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-2 its DFM list: rgStatus TDBRadioGroup, values A,R,X, captions Active,Retired,Expired	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-3 FIELD:KIND (persistent QKIND through its DFM FieldName): integer 1,2,3,4	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-4 the field FMode (resolved symbol) with OP, CL	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-5 no near miss of EnumNeg is a candidate	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-6 --fields kind keeps exactly FIELD:KIND	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-7 text: HIGH line for FIELD:STATUS and the dfm line	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-8 a missing index is exit 1	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-9 a one-value candidate (FIELD:ONLY_CODE, one DFM value Y) is dropped: an enum needs 2 distinct values	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-9c control: the two-value candidates are still there (STATUS, KIND)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-10 --repo <x.dlrepo> reads the boolean ISENUM column: exit 0, valid JSON	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-11 the repository column type reaches the candidate: ORDERS CHAR(1), not ISENUM yet	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D0 the test database was created	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D1 STATUS column ORDERS CHAR(1) from the database	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D2 distinct values most rows first: A=3 R=2 X=1 Z=1, NULL=1	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D3 the value outside the code / DFM set is reported: Z=1	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D4 type + db evidence raise the score above the code-only run	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D5 KIND column SMALLINT, values 1..4, nothing out of set	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D6 text names the out-of-set value	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D7 a refused connection key (CreateDatabase) is exit 1 and opens nothing	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	E1-D8 the database still holds its 8 rows (read-only run)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_enumcand	(32 checks)	TDLT3s3EnumcandTest.T1EnumcandCheck	exe	check-for-check
+autotest__run_v164_NOUI	rules --json lists <*>	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	<*> is project-wide, warning, ON	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	fixture has three FIRE lines	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	fires <*>	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	silent on every CONTROL form	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	ON by default: a plain lint-all reports the same lines	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	--disable silences it	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	without popupForms frmPopupN fires (the exclusion keeps it quiet)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	without popupForms the other results are unchanged	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	a library .dpr is silent (programs only)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	read-only control: the rule still fires on the copy	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	lint-all leaves the DB byte-identical (MD5)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
+autotest__run_v164_NOUI	lint-all leaves the DB mtime unchanged	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
