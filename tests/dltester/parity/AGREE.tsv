@@ -757,3 +757,13 @@ autotest__run_convert_apply_inherited_chain_bytes	5ee3d2cdd	PASS	PASS	exe
 autotest__run_convert_apply_inherited_collection	5ee3d2cdd	PASS	PASS	exe
 autotest__run_convert_apply_interface_uses	5ee3d2cdd	PASS	PASS	exe
 autotest__run_convert_apply_link_carry	5ee3d2cdd	PASS	PASS	exe
+callresolve__run_unit_var_array_head_bind	65b68bb0d	PASS	PASS	exe
+callresolve__run_receiver_qualified_cross_unit	65b68bb0d	PASS	PASS	exe
+callresolve__run_call_path	65b68bb0d	PASS	PASS	exe
+callresolve__run_x4r_dpr_receiver	65b68bb0d	PASS	PASS	exe
+callresolve__run_generic_constraint_typeuse	65b68bb0d	PASS	PASS	exe
+callresolve__run_find_callees	65b68bb0d	PASS	PASS	exe
+callresolve__run_chain_stepped_no_type_fallback	65b68bb0d	PASS	PASS	exe
+callresolve__run_resolve_targets	65b68bb0d	PASS	PASS	exe
+callresolve__run_b1_residual_typing	65b68bb0d	PASS	PASS	exe
+callresolve__run_bind_nearest_wins	65b68bb0d	PASS	PASS	exe

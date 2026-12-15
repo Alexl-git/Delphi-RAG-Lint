@@ -1,0 +1,7 @@
+call_edges populated (>= 5 edges)	static+runtime	1	
+FAlpha.Run field -> receivers.TAlpha.Run certain	static+runtime	1	
+AAlpha.Run param -> receivers.TAlpha.Run certain	static+runtime	1	
+B.Run local -> receivers.TBeta.Run certain	static+runtime	1	
+Self.Run / bare -> receivers.TCaller.Run certain	static+runtime	1	
+two certain edges to receivers.TAlpha.Run	static+runtime	1	
+no spurious edge for TBeta.Create / B.Free	static+runtime	1	

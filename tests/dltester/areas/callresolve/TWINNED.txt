@@ -1,16 +1,16 @@
 # callresolve runners with a green DLTester twin (DTEST1a). Old runners are NOT deleted yet (PLAN-DTEST 4.2 rule 5).
-run_unit_var_array_head_bind.ps1 -> DLT.CR.UnitVarArrayHeadBind
+run_unit_var_array_head_bind.ps1 -> DLT.CR.UnitVarArrayHeadBind DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 5)
 run_calledfrom_resolved.ps1 -> DLT.CR.CalledFromResolved
-run_receiver_qualified_cross_unit.ps1 -> DLT.CR.ReceiverQualifiedCrossUnit
-run_call_path.ps1 -> DLT.CR.CallPath
+run_receiver_qualified_cross_unit.ps1 -> DLT.CR.ReceiverQualifiedCrossUnit DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 5)
+run_call_path.ps1 -> DLT.CR.CallPath DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 13)
 run_ambiguous_calls.ps1 -> DLT.CR.AmbiguousCalls
-run_x4r_dpr_receiver.ps1 -> DLT.CR.X4rDprReceiver
-run_generic_constraint_typeuse.ps1 -> DLT.CR.GenericConstraintTypeuse
-run_find_callees.ps1 -> DLT.CR.FindCallees
-run_chain_stepped_no_type_fallback.ps1 -> DLT.CR.ChainSteppedNoTypeFallback
-run_resolve_targets.ps1 -> DLT.CR.ResolveTargets
-run_b1_residual_typing.ps1 -> DLT.CR.B1ResidualTyping
-run_bind_nearest_wins.ps1 -> DLT.CR.BindNearestWins
+run_x4r_dpr_receiver.ps1 -> DLT.CR.X4rDprReceiver DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 4)
+run_generic_constraint_typeuse.ps1 -> DLT.CR.GenericConstraintTypeuse DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 5)
+run_find_callees.ps1 -> DLT.CR.FindCallees DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 8)
+run_chain_stepped_no_type_fallback.ps1 -> DLT.CR.ChainSteppedNoTypeFallback DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 4)
+run_resolve_targets.ps1 -> DLT.CR.ResolveTargets DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
+run_b1_residual_typing.ps1 -> DLT.CR.B1ResidualTyping DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
+run_bind_nearest_wins.ps1 -> DLT.CR.BindNearestWins DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 30)
 run_callgraph.ps1 -> DLT.CR.Callgraph
 run_calls_resolved.ps1 -> DLT.CR.CallsResolved
 run_chained_receiver_bind.ps1 -> DLT.CR.ChainedReceiverBind

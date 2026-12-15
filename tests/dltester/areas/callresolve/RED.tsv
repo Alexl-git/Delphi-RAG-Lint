@@ -1,0 +1,10 @@
+TDLCrUnitVarArrayHeadBindTest.IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 5 cases failed; first: 
+TDLCrReceiverQualifiedCrossUnitTest.BothUnitsIndexedClean	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 5 cases failed; first: 
+TDLCrCallPathTest.PathExitZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 13 cases failed; first: 
+TDLCrX4rDprReceiverTest.R1DprRoutineNoReceiver	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 4 cases failed; first: 
+TDLCrGenericConstraintTypeuseTest.G2PlainHeritageBound	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 5 cases failed; first: 
+TDLCrFindCalleesTest.JsonIsArray	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 8 cases failed; first: 
+TDLCrChainSteppedNoTypeFallbackTest.IndexBuiltThreeSites	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 4 cases failed; first: 
+TDLCrResolveTargetsTest.EdgesPopulated	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 7 cases failed; first: 
+TDLCrB1ResidualTypingTest.IndexBuilt	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 7 cases failed; first: 
+TDLCrBindNearestWinsTest.EdgeMapPopulated	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 30 cases failed; first: 
