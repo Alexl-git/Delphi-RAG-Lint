@@ -1,0 +1,5 @@
+A summary line found	static+runtime	1	
+A clean fixture: parse-errors=0 (field present)	static+runtime	1	
+B broken fixture sanity: parser reported a parse error diagnostic	static+runtime	1	
+B broken fixture: parse-errors=1	static+runtime	1	
+B field order kept: committed= precedes the timing bracket	static+runtime	1	

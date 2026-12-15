@@ -1,0 +1,9 @@
+index exits 0	static+runtime	1	
+files.path stored as the real UTF-8 path	static+runtime	1	
+no files.path holds a literal ?	static+runtime	1	
+query --name TAsciiProbe finds the ASCII-path class	static+runtime	1	
+query --name TPathProbe finds the class in the non-ANSI unit	static+runtime	1	
+outline --in <non-ANSI path> lists TPathProbe	static+runtime	1	
+second index exits 0	static+runtime	1	
+reindex keeps ONE files row (no duplicate)	static+runtime	1	
+reindex keeps the same file id	static+runtime	1	

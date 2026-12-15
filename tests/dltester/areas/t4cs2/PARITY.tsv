@@ -98,3 +98,104 @@ autotest__run_index_lock_all_writers	<*> free: CONTROL no lock file left	TDLT4cs
 autotest__run_index_lock_all_writers	<*>: config db outside its tree refused (exit 2, names the key)	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
 autotest__run_index_lock_all_writers	the victim DB was not written	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
 autotest__run_index_lock_all_writers	CONTROL: the same verb with an explicit --db runs	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_dryrun_pending	0. CONTROL: plain index exits 2 while the lock is held	TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck	exe	check-for-check
+autotest__run_index_lock_dryrun_pending	1. index --dry-run is not refused by the lock (exit 0)	TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck	exe	check-for-check
+autotest__run_index_lock_dryrun_pending	2. the dry run did not create the database	TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck	exe	check-for-check
+autotest__run_index_lock_dryrun_pending	3. pending delete: exit 2, says a run is finishing (not "cannot create")	TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck	exe	check-for-check
+autotest__run_index_lock_dryrun_pending	4. CONTROL: run finished in time	TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck	exe	check-for-check
+autotest__run_index_lock_dryrun_pending	4. CONTROL: pending delete released in the retry window -> exit 0	TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck	exe	check-for-check
+autotest__run_index_lock_released_before_warm	0. CONTROL: run A is still in its warm window during the checks	TDLT4cs2IndexLockReleasedBeforeWarmTest.T1LockWarmCheck	exe	check-for-check
+autotest__run_index_lock_released_before_warm	1. the lock file is gone while A is still warming	TDLT4cs2IndexLockReleasedBeforeWarmTest.T1LockWarmCheck	exe	check-for-check
+autotest__run_index_lock_released_before_warm	2. a second index on the same database exits 0 (not 2)	TDLT4cs2IndexLockReleasedBeforeWarmTest.T1LockWarmCheck	exe	check-for-check
+autotest__run_index_lock_released_before_warm	3. CONTROL: run A ends with exit 0	TDLT4cs2IndexLockReleasedBeforeWarmTest.T1LockWarmCheck	exe	check-for-check
+autotest__run_index_names_new_db	a: Database: line present	TDLT4cs2IndexNamesNewDbTest.T1NamesNewDbCheck	exe	check-for-check
+autotest__run_index_names_new_db	a: names the new database	TDLT4cs2IndexNamesNewDbTest.T1NamesNewDbCheck	exe	check-for-check
+autotest__run_index_names_new_db	b: second run (DB exists) does not say new	TDLT4cs2IndexNamesNewDbTest.T1NamesNewDbCheck	exe	check-for-check
+autotest__run_index_names_new_db	c: explicit --db to a new file is not announced	TDLT4cs2IndexNamesNewDbTest.T1NamesNewDbCheck	exe	check-for-check
+autotest__run_index_nonansi_identifiers	index exits 0	TDLT4cs2IndexNonansiIdentifiersTest.T1NonansiIdentCheck	exe	check-for-check
+autotest__run_index_nonansi_identifiers	qualified_name stored as UTF-8 '<*>'	TDLT4cs2IndexNonansiIdentifiersTest.T1NonansiIdentCheck	exe	check-for-check
+autotest__run_index_nonansi_identifiers	name of that row is UTF-8 '<*>'	TDLT4cs2IndexNonansiIdentifiersTest.T1NonansiIdentCheck	exe	check-for-check
+autotest__run_index_nonansi_identifiers	query --name finds <*> by its real spelling (exact, id <*>)	TDLT4cs2IndexNonansiIdentifiersTest.T1NonansiIdentCheck	exe	check-for-check
+autotest__run_index_nonansi_identifiers	no stored symbol name holds a literal ?	TDLT4cs2IndexNonansiIdentifiersTest.T1NonansiIdentCheck	exe	check-for-check
+autotest__run_index_nonansi_path	index exits 0	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	files.path stored as the real UTF-8 path	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	no files.path holds a literal ?	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	query --name TAsciiProbe finds the ASCII-path class	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	query --name TPathProbe finds the class in the non-ANSI unit	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	outline --in <non-ANSI path> lists TPathProbe	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	second index exits 0	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	reindex keeps ONE files row (no duplicate)	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_nonansi_path	reindex keeps the same file id	TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck	exe	check-for-check
+autotest__run_index_parse_errors_summary	A summary line found	TDLT4cs2IndexParseErrorsSummaryTest.T1ParseErrorsCheck	exe	check-for-check
+autotest__run_index_parse_errors_summary	A clean fixture: parse-errors=0 (field present)	TDLT4cs2IndexParseErrorsSummaryTest.T1ParseErrorsCheck	exe	check-for-check
+autotest__run_index_parse_errors_summary	B broken fixture sanity: parser reported a parse error diagnostic	TDLT4cs2IndexParseErrorsSummaryTest.T1ParseErrorsCheck	exe	check-for-check
+autotest__run_index_parse_errors_summary	B broken fixture: parse-errors=1	TDLT4cs2IndexParseErrorsSummaryTest.T1ParseErrorsCheck	exe	check-for-check
+autotest__run_index_parse_errors_summary	B field order kept: committed= precedes the timing bracket	TDLT4cs2IndexParseErrorsSummaryTest.T1ParseErrorsCheck	exe	check-for-check
+autotest__run_index_pp_consts	library DB: LIB_LEVEL const carries its value signature	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	owner case: same-file const DEBUG2 = 3 -> only A.INC indexed	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	same-file const expression LOCAL_SUM = DEBUG2 * 2 + 1 -> SUM_YES	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	const from a used PROJECT unit (UConsts, indexed later) -> PROJ_YES	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	const from a used LIBRARY unit (library DB, LIB_BASE + 5) -> LIB_YES	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	const declared only in an inactive branch does NOT count -> GHOST_NO	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	typed const is not a true constant (like dcc) -> TYPED_NO	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	Declared(): same-file const, library type, unknown name -> DECL_YES	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	unresolved name keeps the False branch -> NOSUCH_NO	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: typed const from a LIBRARY unit is not a true constant -> LTYPED_NO	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: TYPED_C modifiers carry typed	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: TYPED_C signature unchanged (Integer = 3)	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: true const DEBUG2 has no typed modifier	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: true const DEBUG2 signature unchanged (Integer = 3)	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: library LIB_TYPED modifiers carry typed	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: library true const LIB_BASE has no typed modifier	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	pp-unresolved-if fires on {$IF NOSUCHNAME = 1} (line 64)	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	pp-unresolved-if fires on the inactive-only GHOST (line 46)	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	pp-unresolved-if fires on the typed const TYPED_C (line 52)	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: pp-unresolved-if fires on the LIBRARY typed const LIB_TYPED (line 70)	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: hint names TYPED_C as a typed constant	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4: hint names LIB_TYPED as a typed constant	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	EXT-E4 control: NOSUCHNAME hint does NOT say typed constant	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	pp-unresolved-if silent on resolved line <*>	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	positive control: DEBUG2 = 4 -> only B.INC indexed	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_pp_consts	positive control: LOCAL_SUM = 9 now -> SUM_NO	TDLT4cs2IndexPpConstsTest.T1PpConstsCheck	exe	check-for-check
+autotest__run_index_progress_flush	non-vacuity: the run was still ALIVE when we killed it	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_progress_flush	non-vacuity: log grew past the first 128-byte buffer	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_progress_flush	non-vacuity: at least 4 in-flight samples were taken	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_progress_flush	precondition: every emitted line fits the 128-byte Output buffer	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_progress_flush	every in-flight sample ends on a complete line (nothing stuck in the buffer)	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_progress_flush	after TerminateProcess the log still ends on a complete line	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_progress_flush	at least one in-flight sample is NOT a bare 128-byte buffer multiple	TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	seed: P2's folder indexes into the shared db	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	seed: P1 indexes into the same db	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	1. a scope line names rows outside the compile closure	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	2. the count is exactly P2's two files	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	2b. and the sample NAMES a P2 file	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	4-pre. CONTROL: the extracted scope block really contains its samples	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	4. CONTROL: P1's sibling .dfm is NOT reported as out-of-closure	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	4b. CONTROL: P1's {$I} include is NOT reported as out-of-closure	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	4c. CONTROL: P1's own unit is NOT reported as out-of-closure	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	3. the note says --project CANNOT clear the out-of-closure rows	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	3b. and it names --rebuild as the remedy that does work	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	solo: indexes	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	5. CONTROL: a correct project db prints NO scope line	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	5b. CONTROL: and its freshness note carries no out-of-closure sentence	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	lib: folder scan indexes	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_reports_out_of_closure	6. CONTROL: a library db prints NO out-of-closure scope line	TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	V setup: AlphaApp indexes into a fresh DB (exit 0)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	V setup: the DB is stamped AlphaApp (got '<*>')	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	V setup: uA.pas is in it	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	P1 the SAME project re-indexes into its own DB (exit 0)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R1 BetaApp into AlphaApp's DB is refused (exit <*>)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R2 the refusal names both projects and suggests resolve-dbs	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R3 the refused DB is byte-identical	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R3b no BetaApp member leaked into it	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R3c the stamp is still AlphaApp (got '<*>')	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R5 the bare-path project form is refused too (exit <*>)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R5b ... byte-identical	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R4 --rebuild proceeds (exit <*>)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R4b ... and says whose index it replaced	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R4c ... restamped BetaApp (got '<*>')	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	R4d ... and no AlphaApp row survives (no mixed closure)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	P2 a fresh, untagged DB accepts BetaApp (exit 0)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	V setup: a folder scan builds an untagged DB (exit 0)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	V setup: its tag is empty (got '<*>')	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check
+autotest__run_index_project_tag_refusal	P3 a DB with an empty tag accepts a project (exit 0)	TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck	exe	check-for-check

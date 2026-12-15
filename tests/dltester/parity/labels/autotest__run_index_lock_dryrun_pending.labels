@@ -1,0 +1,6 @@
+0. CONTROL: plain index exits 2 while the lock is held	static+runtime	1	
+1. index --dry-run is not refused by the lock (exit 0)	static+runtime	1	
+2. the dry run did not create the database	static+runtime	1	
+3. pending delete: exit 2, says a run is finishing (not "cannot create")	static+runtime	1	
+4. CONTROL: run finished in time	static	1	SKIP-ARM not printed in the seed run
+4. CONTROL: pending delete released in the retry window -> exit 0	static+runtime	1	

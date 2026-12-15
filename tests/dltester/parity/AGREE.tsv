@@ -231,3 +231,13 @@ autotest__run_include_uses	638003ca5	PASS	PASS	exe
 autotest__run_index_all_project_tag_stamp	638003ca5	PASS	PASS	exe
 autotest__run_index_kill_resolve_guard	638003ca5	PASS	PASS	exe
 autotest__run_index_lock_all_writers	638003ca5	PASS	PASS	exe
+autotest__run_index_lock_dryrun_pending	24e3d420d	PASS	PASS	exe
+autotest__run_index_lock_released_before_warm	24e3d420d	PASS	PASS	exe
+autotest__run_index_names_new_db	24e3d420d	PASS	PASS	exe
+autotest__run_index_nonansi_identifiers	24e3d420d	PASS	PASS	exe
+autotest__run_index_nonansi_path	24e3d420d	PASS	PASS	exe
+autotest__run_index_parse_errors_summary	24e3d420d	PASS	PASS	exe
+autotest__run_index_pp_consts	24e3d420d	PASS	PASS	exe
+autotest__run_index_progress_flush	24e3d420d	PASS	PASS	exe
+autotest__run_index_project_reports_out_of_closure	24e3d420d	PASS	PASS	exe
+autotest__run_index_project_tag_refusal	24e3d420d	PASS	PASS	exe

@@ -1,0 +1,7 @@
+non-vacuity: the run was still ALIVE when we killed it	static+runtime	1	
+non-vacuity: log grew past the first 128-byte buffer	static+runtime	1	
+non-vacuity: at least 4 in-flight samples were taken	static+runtime	1	
+precondition: every emitted line fits the 128-byte Output buffer	static+runtime	1	
+every in-flight sample ends on a complete line (nothing stuck in the buffer)	static+runtime	1	
+after TerminateProcess the log still ends on a complete line	static+runtime	1	
+at least one in-flight sample is NOT a bare 128-byte buffer multiple	static+runtime	1	

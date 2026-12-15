@@ -1,0 +1,4 @@
+0. CONTROL: run A is still in its warm window during the checks	static+runtime	1	
+1. the lock file is gone while A is still warming	static+runtime	1	
+2. a second index on the same database exits 0 (not 2)	static+runtime	1	
+3. CONTROL: run A ends with exit 0	static+runtime	1	

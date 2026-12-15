@@ -1,0 +1,26 @@
+library DB: LIB_LEVEL const carries its value signature	static+runtime	1	
+owner case: same-file const DEBUG2 = 3 -> only A.INC indexed	static+runtime	1	
+same-file const expression LOCAL_SUM = DEBUG2 * 2 + 1 -> SUM_YES	static+runtime	1	
+const from a used PROJECT unit (UConsts, indexed later) -> PROJ_YES	static+runtime	1	
+const from a used LIBRARY unit (library DB, LIB_BASE + 5) -> LIB_YES	static+runtime	1	
+const declared only in an inactive branch does NOT count -> GHOST_NO	static+runtime	1	
+typed const is not a true constant (like dcc) -> TYPED_NO	static+runtime	1	
+Declared(): same-file const, library type, unknown name -> DECL_YES	static+runtime	1	
+unresolved name keeps the False branch -> NOSUCH_NO	static+runtime	1	
+EXT-E4: typed const from a LIBRARY unit is not a true constant -> LTYPED_NO	static+runtime	1	
+EXT-E4: TYPED_C modifiers carry typed	static+runtime	1	
+EXT-E4: TYPED_C signature unchanged (Integer = 3)	static+runtime	1	
+EXT-E4: true const DEBUG2 has no typed modifier	static+runtime	1	
+EXT-E4: true const DEBUG2 signature unchanged (Integer = 3)	static+runtime	1	
+EXT-E4: library LIB_TYPED modifiers carry typed	static+runtime	1	
+EXT-E4: library true const LIB_BASE has no typed modifier	static+runtime	1	
+pp-unresolved-if fires on {$IF NOSUCHNAME = 1} (line 64)	static+runtime	1	
+pp-unresolved-if fires on the inactive-only GHOST (line 46)	static+runtime	1	
+pp-unresolved-if fires on the typed const TYPED_C (line 52)	static+runtime	1	
+EXT-E4: pp-unresolved-if fires on the LIBRARY typed const LIB_TYPED (line 70)	static+runtime	1	
+EXT-E4: hint names TYPED_C as a typed constant	static+runtime	1	
+EXT-E4: hint names LIB_TYPED as a typed constant	static+runtime	1	
+EXT-E4 control: NOSUCHNAME hint does NOT say typed constant	static+runtime	1	
+pp-unresolved-if silent on resolved line <*>	static+runtime	5	
+positive control: DEBUG2 = 4 -> only B.INC indexed	static+runtime	1	
+positive control: LOCAL_SUM = 9 now -> SUM_NO	static+runtime	1	

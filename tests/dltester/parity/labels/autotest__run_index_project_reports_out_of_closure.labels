@@ -1,0 +1,16 @@
+seed: P2's folder indexes into the shared db	static+runtime	1	
+seed: P1 indexes into the same db	static+runtime	1	
+1. a scope line names rows outside the compile closure	static+runtime	1	
+2. the count is exactly P2's two files	static+runtime	1	
+2b. and the sample NAMES a P2 file	static+runtime	1	
+4-pre. CONTROL: the extracted scope block really contains its samples	static+runtime	1	
+4. CONTROL: P1's sibling .dfm is NOT reported as out-of-closure	static+runtime	1	
+4b. CONTROL: P1's {$I} include is NOT reported as out-of-closure	static+runtime	1	
+4c. CONTROL: P1's own unit is NOT reported as out-of-closure	static+runtime	1	
+3. the note says --project CANNOT clear the out-of-closure rows	static+runtime	1	
+3b. and it names --rebuild as the remedy that does work	static+runtime	1	
+solo: indexes	static+runtime	1	
+5. CONTROL: a correct project db prints NO scope line	static+runtime	1	
+5b. CONTROL: and its freshness note carries no out-of-closure sentence	static+runtime	1	
+lib: folder scan indexes	static+runtime	1	
+6. CONTROL: a library db prints NO out-of-closure scope line	static+runtime	1	
