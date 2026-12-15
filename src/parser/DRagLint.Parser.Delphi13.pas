@@ -3909,6 +3909,60 @@ begin
   end; // case
 end; // begin
 
+{ 1.69 EXT-RESOLVE-EXPR: a container Resolve<I> / TryResolve<I> in EXPRESSION position -- an if /
+  while condition, an argument, a comparison, the receiver of a member access, an assignment
+  target. Walk's statement and assignment-rhs arms classify only the chain that IS the statement
+  or the rhs, so every other site went unrecorded and the di-* rules, container-map and thread-map
+  never saw it. ATpl is an exprTpl; when it is a Resolve / TryResolve, the call itself
+  (`X.Resolve<I>`, or `X.TryResolve<I>(V)` with its argument list) goes to TryEmitSpringDI, which
+  writes the same di-resolve ref as the assigned form. A chain that IS a statement or an
+  assignment rhs stays with those arms: one ref per site. Pinned by DLTester area v169extresolve. }
+procedure TryEmitResolveInExpression(const ATpl: TTSNode; const AState: TWalkState);
+
+  function SameSpan(const A, B: TTSNode): Boolean;
+  begin
+    Result:= (not A.IsNull) and (A.StartByte = B.StartByte) and (A.EndByte = B.EndByte);
+  end;
+
+  // Up continues the chain Cur starts: Cur is its lhs (exprDot) or its entity (exprCall / exprTpl).
+  function ExtendsChain(const AUp, ACur: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if AUp.IsNull then Exit;
+    if AUp.NodeType = 'exprDot' then Result:= SameSpan(AUp.ChildByField('lhs'), ACur)
+    else if (AUp.NodeType = 'exprCall') or (AUp.NodeType = 'exprTpl') then Result:= SameSpan(AUp.ChildByField('entity'), ACur);
+  end;
+
+var
+  Entity: TTSNode;
+  Method: TTSNode;
+  Site  : TTSNode;
+  Chain : TTSNode;
+  Up    : TTSNode;
+begin
+  Entity:= ATpl.ChildByField('entity');
+  if Entity.IsNull then Exit;
+  if Entity.NodeType = 'exprDot' then Method:= Entity.ChildByField('rhs')
+  else if Entity.NodeType = 'identifier' then Method:= Entity
+  else Exit;
+  if Method.IsNull then Exit;
+  var Name: string:= NodeText(Method, AState.Source);
+  if not (SameText(Name, 'Resolve') or SameText(Name, 'TryResolve')) then Exit;
+  Site:= ATpl;
+  Up  := Site.Parent;
+  if (not Up.IsNull) and (Up.NodeType = 'exprCall') and SameSpan(Up.ChildByField('entity'), Site) then Site:= Up;
+  Chain:= Site;
+  Up   := Chain.Parent;
+  while ExtendsChain(Up, Chain) do
+  begin
+    Chain:= Up;
+    Up   := Chain.Parent;
+  end;
+  if (not Up.IsNull) and (((Up.NodeType = 'statement') and SameSpan(Up.NamedChild(0), Chain)) or
+     ((Up.NodeType = 'assignment') and SameSpan(Up.ChildByField('rhs'), Chain))) then Exit;
+  TryEmitSpringDI(Site, AState);
+end;
+
 { 1.56 EXT-A1 (B2): the number of variant BRANCHES (declVariantClause) under ANode that start at
   or before byte AStopByte, nested variant parts included. A nested branch starts after the
   branch holding it, so this count is the 1-based source-order ordinal of the branch that
@@ -4472,6 +4526,7 @@ begin
   // normal recursion below still emits type_use refs for the type arguments.
   if (NodeType = 'statement') and (ANode.NamedChildCount >= 1) then TryEmitSpringDI(ANode.NamedChild(0), AState)
   else if NodeType = 'assignment' then TryEmitSpringDI(ANode.ChildByField('rhs'), AState)
+  else if NodeType = 'exprTpl' then TryEmitResolveInExpression(ANode, AState) { 1.69 EXT-RESOLVE-EXPR }
   else if NodeType = 'inherited' then EmitInheritedReference(ANode, AState); { E-PARSER-NOREFS; recursion below finds nothing more in it }
 
   { 1.68 EXT168-PARSE2 (P2-1): an inline `var vI: record XA: Integer; end;` statement -- or a declVar of
