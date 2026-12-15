@@ -52,7 +52,6 @@ $Reported = @(
   'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
   'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
   'run_v152_FIXLIB.ps1'            # check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
-  'run_v167_ORM167_O2_lint.ps1'    # '--no-manifest' passed to repo gen-orm / gen-dataservice (run manifest flag)
   'run_v167_RG_D.ps1'              # 'no-such-manifest.json' is a nonexistent --config fixture name, not the exe-side manifest
   'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
   'run_lint_disable_prunes_guard.ps1'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)

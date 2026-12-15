@@ -1,0 +1,9 @@
+index built	static+runtime	1	
+instrument: unit_uses read back (>= 2 rows)	static+runtime	1	
+P1 P.dpr uses <*> (section program, target <*>.pas)	static+runtime	2	
+P2 package symbol Pk exists	static+runtime	1	
+P3 requires rtl produces no unit_uses row	static+runtime	1	
+X<*> { 1 } else { 2 }) Pk.dpk contains <*> -> unit_uses section package, target <*>.pas	static	1	SKIP-ARM not printed in the seed run
+X3 Pk.dpk has exactly 2 unit_uses rows	static+runtime	1	
+X1 Pk.dpk contains A -> unit_uses section package, target A.pas	runtime	1	
+X2 Pk.dpk contains B -> unit_uses section package, target B.pas	runtime	1	

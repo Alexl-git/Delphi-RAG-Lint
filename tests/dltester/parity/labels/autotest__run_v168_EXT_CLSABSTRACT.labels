@@ -1,0 +1,6 @@
+index built	static+runtime	1	
+instrument: 3 class rows read back	static+runtime	1	
+P1 TSeal directives contain sealed	static+runtime	1	
+P2 TPlain has no class directive	static+runtime	1	
+P3 TAbs is not sealed	static+runtime	1	
+X1 TAbs directives contain abstract	static+runtime	1	

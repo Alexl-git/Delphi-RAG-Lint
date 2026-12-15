@@ -1,0 +1,5 @@
+index built	static+runtime	1	
+instrument: member-access refs read back (>= 3)	static+runtime	1	
+P1 pH.FData (a plain class field) bound to uAnonRes.THolder.FData	runtime	1	
+X1 FData.DA inside a method -> the inline record field uAnonRes.THolder.FData.DA	runtime	1	
+X2 pH.FData.DB through a chain -> uAnonRes.THolder.FData.DB	runtime	1	

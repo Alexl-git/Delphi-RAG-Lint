@@ -1,2 +1,17 @@
 autotest__run_v168_FP168_MISC_A	dfad74f96	PASS	PASS	exe
 autotest__run_v168_FP151_5_cmdguard	dfad74f96	PASS	PASS	exe
+autotest__run_v168_EXT_CLSABSTRACT	3221b2697	PASS	PASS	exe
+autotest__run_v166_SBOM_VEX	3221b2697	PASS	PASS	exe
+autotest__run_v167_ORM167_O2_lint	3221b2697	PASS	PASS	exe
+autotest__run_v167_STORE_CASE	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_ANONREC_RES	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_ANONREC	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_GH22DFMEV	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_GH24ADDR	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_GH28DPK	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_NORETFWD	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_OVLOCAL	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_PARSE2	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT_PROCVAR	3221b2697	PASS	PASS	exe
+autotest__run_v168_EXT168_STORE_notx	3221b2697	PASS	PASS	exe
+autotest__run_v1511_AST_fixes	3221b2697	PASS	PASS	exe
