@@ -1,0 +1,8 @@
+<*> indexed	static+runtime	1	
+fires <*>	static+runtime	5	
+<*> <*> silent elsewhere (<*> FIRE line(s))	static+runtime	1	
+<*> plain lint-all (ON by default) reports exactly the FIRE lines	static+runtime	1	
+<*> no 1.64 DI rule reports on a FIRE line (overlap)	static+runtime	1	
+<*> has firing controls (positive control)	static+runtime	1	
+rules lists <*> (dependency-injection, warning, ON)	static+runtime	1	
+(11 checks)	runtime	1	

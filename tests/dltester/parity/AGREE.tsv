@@ -476,3 +476,13 @@ autotest__run_grammar_gaps_jedi	a96178dc4	PASS	PASS	exe
 autotest__run_lint_rule_cache	a96178dc4	PASS	PASS	exe
 autotest__run_index_all_jobs_spawns_workers	a96178dc4	PASS	PASS	exe
 autotest__run_shared_unit_staleness	27939dde7	PASS	PASS	exe
+autotest__run_v164_S1_sonar	53bead611	PASS	PASS	exe
+autotest__run_v165_D3b_di_ext	53bead611	PASS	PASS	exe
+autotest__run_v165_di_captive	53bead611	PASS	PASS	exe
+autotest__run_v165_enumrules	53bead611	PASS	PASS	exe
+autotest__run_v165_EXT_CTOR	53bead611	PASS	PASS	exe
+autotest__run_v165_EXT_DFMEV	53bead611	PASS	PASS	exe
+autotest__run_v165_EXT165_RES	53bead611	PASS	PASS	exe
+autotest__run_v165_EXT165_STORE	53bead611	PASS	PASS	exe
+autotest__run_v165_fp165_createprocess_quoted	53bead611	PASS	PASS	exe
+autotest__run_v165_fp165_sql_format	53bead611	PASS	PASS	exe

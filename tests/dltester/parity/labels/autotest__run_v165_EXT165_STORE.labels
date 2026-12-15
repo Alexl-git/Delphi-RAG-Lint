@@ -1,0 +1,16 @@
+index <*> exits 0	static+runtime	1	
+X10 positive control: Fill(FPriv) (private) -> argout field row	static+runtime	1	
+X10 <*>: the extractor writes its 'field' row (F := P)	static+runtime	3	
+X10 <*>: the argout pass writes its 'field' row too (same field set)	static+runtime	3	
+X10 negative twin: Peek(FPriv) (const) adds no row -- exactly 4 argout field rows	static+runtime	1	
+X15 the log line exists (positive control)	static+runtime	1	
+X15 the log line names unit-variable / Self-field reads	static+runtime	1	
+PP index dlinc exits 0	static+runtime	1	
+PP no DLINC placeholder symbol (enum member after a comma)	static+runtime	1	
+PP positive control: the real enum member clA stays	static+runtime	1	
+PP no DLINC placeholder ref (argument after a comma)	static+runtime	1	
+PP no data_flows row naming the placeholder	static+runtime	1	
+PP no call_literal_args row for the placeholder	static+runtime	1	
+PP no call_literal_args row for the 0 fill of Foo({$I two.inc}) (line 22)	static+runtime	1	
+PP positive control: Foo(7, ...) keeps its literal 7	static+runtime	1	
+PP positive control: Bar(0) keeps its real literal 0	static+runtime	1	

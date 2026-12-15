@@ -1,0 +1,49 @@
+library stub indexes	static+runtime	1	
+project indexes against the stub library	static+runtime	1	
+refs were read	static+runtime	1	
+line {0}: {1} -> {2}	static	1	SKIP-ARM not printed in the seed run
+X12 modes fixture indexes	static+runtime	1	
+X12 line {0} {1}: access_mode/mode = {2}	static	1	SKIP-ARM not printed in the seed run
+X12 usages {0}: '?' and 'addr' fall back to member_accesses.mode ({1})	static	1	SKIP-ARM not printed in the seed run
+line 25: CONTROL member on a library-typed parameter -> RxLib.TRxList.Clear	runtime	1	
+line 26: X1 L[0] -> default property -> RxLib.TRxList.Items	runtime	1	
+line 26: CONTROL L[0].Run -> RxLib.TRxItem.Run	runtime	1	
+line 27: X1 member chain then [1] -> RxLib.TRxList.Items	runtime	1	
+line 28: X1 TWIN own index of an indexed property -> unbound	runtime	1	
+line 29: X1 TWIN TArray member -> unbound	runtime	1	
+line 30: X1 overloaded default property: one name -> RxLib.TRxBag.Items	runtime	1	
+line 30: X4 overloads of different types: no first-overload guess (was TRxOther.Run) -> unbound	runtime	1	
+line 31: X4 TWIN -> unbound	runtime	1	
+line 32: CONTROL Grid[0, 1] (2-dim array, one group) -> RxLib.TRxList.Clear	runtime	1	
+line 32: X1 TWIN static array member -> unbound	runtime	1	
+line 33: X5 Grid[0][1] takes both dimensions -> RxLib.TRxList.Clear	runtime	1	
+line 33: X1 TWIN half-indexed array -> unbound	runtime	1	
+line 34: X5 Grid[0][1].Name unbound (was TRxItem.Name, WRONG) -> unbound	runtime	1	
+line 35: X5 third group steps TRxList default property -> RxLib.TRxItem.Name	runtime	1	
+line 35: X1 subscript on an array element of a library type -> RxLib.TRxList.Items	runtime	1	
+line 36: X5 Nest[0, 1] on array of array -> RxLib.TRxList.Clear	runtime	1	
+line 37: CONTROL Nest[0][1] -> RxLib.TRxList.Clear	runtime	1	
+line 38: CONTROL library cast -> RxLib.TRxList.Clear	runtime	1	
+line 40: X2 pointer cast, implicit dereference -> RxLib.TRxRec.Count	runtime	1	
+line 41: X2 pointer cast, explicit ^ -> RxLib.TRxRec.Count	runtime	1	
+line 42: X2 pointer cast, then a member -> RxLib.TRxItem.Run	runtime	1	
+line 43: TWIN no such member -> unbound	runtime	1	
+line 44: X3 TRxList(O)[0].Run -> RxLib.TRxItem.Run	runtime	1	
+line 44: X1 + X3 TRxList(O)[0] -> RxLib.TRxList.Items	runtime	1	
+line 45: X3 TRxList(O).Items[0].Name -> RxLib.TRxItem.Name	runtime	1	
+line 45: X1 TWIN own index after a cast -> unbound	runtime	1	
+line 46: X3 TRxSrc(O).Lst[0].Name -> RxLib.TRxItem.Name	runtime	1	
+line 46: X1 + X3 TRxSrc(O).Lst[0] -> RxLib.TRxList.Items	runtime	1	
+line 47: X3 + X5 TRxSrc(O).Grid[0, 1][2].Name -> RxLib.TRxItem.Name	runtime	1	
+line 49: X2 Q^ (Q: PRxRec) -> RxLib.TRxRec.Count	runtime	1	
+line 50: X2 Q (Q: PRxRec), implicit dereference -> RxLib.TRxRec.Count	runtime	1	
+line 51: X1 TWIN string subscript -> unbound	runtime	1	
+X12 line 33 Slots: access_mode/mode = ?/write	runtime	1	
+X12 line 34 Count: access_mode/mode = addr/read	runtime	1	
+X12 line 35 Cells: access_mode/mode = ?/write	runtime	1	
+X12 line 38 Slots: access_mode/mode = addr/read	runtime	1	
+X12 line 36 Count: access_mode/mode = read/read	runtime	1	
+X12 line 37 Count: access_mode/mode = write/write	runtime	1	
+X12 usages Slots: '?' and 'addr' fall back to member_accesses.mode (reads=38,39 writes=33 calls=)	runtime	1	
+X12 usages Count: '?' and 'addr' fall back to member_accesses.mode (reads=34,36 writes=37 calls=)	runtime	1	
+X12 usages Cells: '?' and 'addr' fall back to member_accesses.mode (reads= writes=35 calls=)	runtime	1	

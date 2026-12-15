@@ -1,0 +1,17 @@
+index built	static+runtime	1	
+I1 no file FAILED to index (EXTFIX-165)	static+runtime	1	
+facts read back (instrument: >= 10 routine rows)	static+runtime	1	
+P1 root-class handler keeps its wiring	runtime	1	
+N1 unrelated class, same method name: no wiring	runtime	1	
+P2 inherited DFM: same-unit ancestor handler bound	runtime	1	
+P3 inherited DFM: root redeclaration bound	runtime	1	
+N2 inherited DFM: hidden ancestor method not bound	runtime	1	
+N3 inherited DFM: unrelated class not bound	runtime	1	
+P4 data module root handler	runtime	1	
+P5 data module child-component handler	runtime	1	
+N4 data module: unrelated class (root event)	runtime	1	
+N5 data module: unrelated class (child event)	runtime	1	
+P6 frame root: child-component handler	runtime	1	
+N6 frame: second frame class not bound	runtime	1	
+P7 root class without heritage list: handler bound	runtime	1	
+N7 heritage-less unrelated class not bound	runtime	1	
