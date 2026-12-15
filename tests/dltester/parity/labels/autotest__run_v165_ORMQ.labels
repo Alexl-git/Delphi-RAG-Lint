@@ -1,4 +1,3 @@
-# autotest__run_v165_ORMQ	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v165_ORMQ.ps1.log
 fixture indexed	runtime	1	
 control: 3 resolved Assign sites unfiltered (got 3)	runtime	1	
 TGen* exit 0 (got 0)	runtime	1	
@@ -12,7 +11,7 @@ text total line names the mask	runtime	1
 text total counts the 2 other-type sites	runtime	1	
 qualified mask uOrmq.TGenBar keeps 1 site	runtime	1	
 no match: [] and exit 1 (got exit 1)	runtime	1	
-MCP find_callers receiver_type TGen* gives 2 sites (got: C:\TEMP\drag-lint-v165-ormq-49324\fx\uOrmq.pas:40:5	runtime	1	
+MCP find_callers receiver_type TGen* gives 2 sites (got: C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t3s10\tmp\drag-lint-v165-ormq-33736\fx\uOrmq.pas:40:5	runtime	1	
 regions exit 0 (got 0)	runtime	1	
 3 regions (got 3)	runtime	1	
 region 1: id, key, span 21-25	runtime	1	

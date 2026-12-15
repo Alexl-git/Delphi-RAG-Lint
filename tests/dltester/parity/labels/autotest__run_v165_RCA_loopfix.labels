@@ -1,0 +1,10 @@
+rule fires on all five routines before the fix (6 loops)	static+runtime	1	
+dry run proposes exactly one edit	static+runtime	1	
+dry run flags the fix risky	static+runtime	1	
+b is now Integer	static+runtime	1	
+i, j: Byte untouched (shared declaration declined)	static+runtime	1	
+w: Word untouched (passed to a call declined)	static+runtime	1	
+nx: Byte untouched (passed as an argument beside a nested call)	static+runtime	1	
+ml: Byte untouched (passed as an argument on a continuation line)	static+runtime	1	
+only the declined loops still report (4)	static+runtime	1	
+second --fix applies nothing	static+runtime	1	

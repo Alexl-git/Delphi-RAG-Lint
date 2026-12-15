@@ -1,0 +1,7 @@
+<*> has firing controls	static+runtime	2	
+fires <*>	static+runtime	5	
+<*> is silent elsewhere (the near-miss and good control cases included)	static+runtime	2	
+memory-op-count-exceeds-buffer fires in a plain lint-all (ON by default)	static+runtime	1	
+sql-add-without-clear is silent in a plain lint-all (OFF by default)	static+runtime	1	
+rules lists <*> as a bug-patterns warning, default_enabled=<*>	static+runtime	2	
+(13 checks)	runtime	1	

@@ -489,3 +489,13 @@ autotest__run_v165_fp165_sql_format	53bead611	PASS	PASS	exe
 autotest__run_v165_GAPS_c14_sealed	9b112ddb4	PASS	PASS	exe
 autotest__run_v165_LAZYQ	9b112ddb4	PASS	PASS	exe
 autotest__run_v152_FIXLIB	9b112ddb4	PASS	PASS	exe
+autotest__run_v165_ORMQ	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_ORMT_A1	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_ORMT_A2	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_ORMT_A3	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_ORMT_B	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_ORMT_T3	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_ORMTC_enum_bytetag	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_RCA_loopfix	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_RCA	a8d58ebc5	PASS	PASS	exe
+autotest__run_v165_RCB	a8d58ebc5	PASS	PASS	exe

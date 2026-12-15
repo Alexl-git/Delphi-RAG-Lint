@@ -1,0 +1,14 @@
+A0 fixture: gen-orm + gen-dataservice wrote the four units	static+runtime	1	
+L0 fixture: the legacy shapes are in the unit	static+runtime	1	
+L1 a legacy Create is adopted, its legacy forms listed	static+runtime	1	
+L2 a legacy class declaration is adopted (autodoc lines, inject attribute, Obj parameter)	static+runtime	1	
+L3 positive control: a legacy Create with a real code change is kept	static+runtime	1	
+L4 positive control: a legacy declaration with a hand doc line is kept	static+runtime	1	
+L5 pThreadStorage declared, ThreadStorage used: no rename, Create kept	static+runtime	1	
+L6 end; // hand fix is a difference: Create kept	static+runtime	1	
+L7 a string in another case is a difference: Create kept	static+runtime	1	
+L8a --apply: both legacy members adopted, strip = the old bytes, CRLF + ASCII, paired	static+runtime	1	
+L8b the marker hash is the legacy body's own (reads intact, not hand-edited)	static+runtime	1	
+L8c update-orm after it: exit 0, no REFUSED, both adopted markers kept	static+runtime	1	
+L9 a second --apply changes nothing	static+runtime	1	
+L10 --json: adopted[].legacy_forms lists the forms for the legacy Create, [] for a strict member	static+runtime	1	
