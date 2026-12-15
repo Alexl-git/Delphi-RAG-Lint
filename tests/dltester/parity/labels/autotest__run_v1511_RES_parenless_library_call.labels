@@ -1,0 +1,8 @@
+c1 AFlag and ResBump -> ResLib.ResBump [parenless-call] (got 'ResLib.ResBump' [parenless-call])	runtime	1	
+c2 Result := ResBump -> ResLib.ResBump [parenless-call] (got 'ResLib.ResBump' [parenless-call])	runtime	1	
+c3 .dpr main block: ResBump -> ResLib.ResBump [parenless-call] (got 'ResLib.ResBump' [parenless-call])	runtime	1	
+c4 purity: WrapBare carries g from the library ResBump (got 'g,?')	runtime	1	
+c5 @ResBump -> ResLib.ResBump [proc-value], AddrOnly takes no g (got 'ResLib.ResBump' [proc-value], summary '')	runtime	1	
+c6 @ResNeedsArg -> ResLib.ResNeedsArg [proc-value] (got 'ResLib.ResNeedsArg' [proc-value])	runtime	1	
+c7 a project ResOwn wins: external_target ''	runtime	1	
+c8 no library store: no read target (got 0), WrapBare without g (got '')	runtime	1	

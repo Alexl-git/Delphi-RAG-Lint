@@ -387,3 +387,4 @@ autotest__run_v164_D2_di_ast	e134885ea	PASS	PASS	exe
 autotest__run_v164_di_project	e134885ea	PASS	PASS	exe
 autotest__run_v164_enumcand	e134885ea	PASS	PASS	exe
 autotest__run_v164_NOUI	e134885ea	PASS	PASS	exe
+autotest__run_v1511_RES_parenless_library_call	1022d8a68	PASS	PASS	exe

@@ -197,3 +197,11 @@ autotest__run_v1523_IDXRANGE-TP	silent in CorrelatedSilent	TDLT4ds6V1523Idxrange
 autotest__run_v1523_IDXRANGE-TP	silent in ParallelSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
 
 
+autotest__run_v1511_RES_parenless_library_call	c1 AFlag and ResBump -> ResLib.ResBump [parenless-call] (got 'ResLib.ResBump' [parenless-call])	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c2 Result := ResBump -> ResLib.ResBump [parenless-call] (got 'ResLib.ResBump' [parenless-call])	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c3 .dpr main block: ResBump -> ResLib.ResBump [parenless-call] (got 'ResLib.ResBump' [parenless-call])	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c4 purity: WrapBare carries g from the library ResBump (got 'g,?')	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c5 @ResBump -> ResLib.ResBump [proc-value], AddrOnly takes no g (got 'ResLib.ResBump' [proc-value], summary '')	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c6 @ResNeedsArg -> ResLib.ResNeedsArg [proc-value] (got 'ResLib.ResNeedsArg' [proc-value])	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c7 a project ResOwn wins: external_target ''	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v1511_RES_parenless_library_call	c8 no library store: no read target (got 0), WrapBare without g (got '')	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
