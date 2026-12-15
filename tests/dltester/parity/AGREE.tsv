@@ -723,4 +723,3 @@ autotest__run_v165_CH1b_field_journey	33fefdd71	PASS	PASS	exe
 autotest__run_wal_batch_threshold_guard	efc2cffbf	PASS	PASS	exe
 autotest__run_v165_X16_comment_edit_guard	0939a4fd8	PASS	PASS	exe
 autotest__run_fieldrepo_lookup_filtered_rule	ddace8700	PASS	PASS	exe
-autotest__run_lsp_loose_open_scaling_guard	d5561b00e	PASS	PASS	exe

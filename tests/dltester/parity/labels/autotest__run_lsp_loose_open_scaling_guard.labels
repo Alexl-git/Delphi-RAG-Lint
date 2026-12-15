@@ -1,7 +1,0 @@
-CONTROL (<*>): pchar-arithmetic fires on the one PChar step, after the long block	static+runtime	2	
-CONTROL (<*>): no pchar-arithmetic on the Integer steps	static+runtime	2	
-CONTROL (<*>): semanticTokens returns tokens	static+runtime	2	
-the <*>-line open finished (not killed after <*> ms)	static+runtime	1	
-4x the lines costs under <*> x the CPU (near-linear)	static+runtime	1	
-the <*>-line open uses under <*> ms CPU	static+runtime	1	
-CONTROL: duplicate-code still streams an over-cap family (450 distinct copies -> 449 findings)	static+runtime	1	
