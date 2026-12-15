@@ -996,7 +996,6 @@ tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (
 tests/autotest/run_readonly_verbs.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
 tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_reconcile_applied_outcome.ps1	release	default: fast (4.3 s)	4.3
-tests/autotest/run_reconcile_apply_writes_relative_paths.ps1	release	default: fast (1.8 s)	1.8
 tests/autotest/run_reconcile_only_selection.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_reconcile_project_or_library.ps1	release	default: fast (12.7 s)	12.7
 tests/autotest/run_reconcile_report_inc_and_listed_library.ps1	release	default: fast (2.0 s)	2.0
@@ -1089,7 +1088,6 @@ tests/autotest/run_serve_wire_utf8.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_shared_marker_unjudged.ps1	weekly	rule slow: 32.3 s >= 20 s	32.3
 tests/autotest/run_shared_unit_addproject.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_shared_unit_marker.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_shared_unit_scope.ps1	weekly	rule lintall: lint-all with extra rules, 16.1 s >= 15 s	16.1
 tests/autotest/run_shared_unit_staleness.ps1	weekly	rule slow: 74.8 s >= 20 s	74.8
 tests/autotest/run_shared_via_property_guard.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
@@ -1141,7 +1139,6 @@ tests/autotest/run_unit_level_call_resolution.ps1	release	default: fast (3.0 s)	
 tests/autotest/run_unit_missing_bound_refs.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_unit_missing_from_uses.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_unit_missing_long_receiver.ps1	release	default: fast (3.2 s)	3.2
-tests/autotest/run_unit_not_in_dpr_qualified.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_unit_qualified_routine_refs.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_unit_usage_degrades.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_unit_usage_project_wide.ps1	release	default: fast (3.8 s)	3.8
@@ -1171,7 +1168,6 @@ tests/autotest/run_uses_audit_include_suffix.ps1	release	default: fast (2.4 s)	2
 tests/autotest/run_uses_deps_tab_contract.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_uses_fix_forced_library_unit.ps1	weekly	rule realdb: needs a real project or library DB	10.2
 tests/autotest/run_uses_fix_include_skip.ps1	release	default: fast (7.8 s)	7.8
-tests/autotest/run_uses_fix_json_and_only.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_uses_padded_name.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_uses_recover_guard.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v151_CMP_store_rules.ps1	release	default: fast (10.6 s)	10.6
@@ -1201,7 +1197,6 @@ tests/autotest/run_v1511_DOCAPPLY_y10_shared_converge.ps1	release	default: fast 
 tests/autotest/run_v1511_DOCAPPLY_y9_excluderoots.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_v1511_DOCLINT_missingdoc.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v1511_ENC_bom_invalid_byte.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_v1511_EXT_refs.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v1511_INC2_per_host_bindings.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_v1511_lint_phase_budget.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_NAMING_accessors.ps1	release	default: fast (15.5 s)	15.5
@@ -1274,7 +1269,6 @@ tests/autotest/run_v152_VSRESTART_plannedstop.ps1	weekly	rule node: runs node	0.
 tests/autotest/run_v152_VSTOAST.ps1	weekly	rule node: runs node	0.9
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_v1521_INCR18.ps1	weekly	rule slow: 152.2 s >= 20 s	152.2
-tests/autotest/run_v1521_smalls.ps1	weekly	rule slow: 33.2 s >= 20 s	33.2
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v1522_Q5_unit_not_in_dpr_closure.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_v1523_ALLOWREASON.ps1	release	default: fast (1.5 s)	1.5

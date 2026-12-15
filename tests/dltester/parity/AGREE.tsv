@@ -201,3 +201,9 @@ autotest__run_lint_project_scope	4c723a042	PASS	PASS	exe
 autotest__run_platform_divergent_define	4c723a042	PASS	PASS	exe
 autotest__run_pp_directives	4c723a042	PASS	PASS	exe
 autotest__run_reconcile_apply_refuses_inc_files	4c723a042	PASS	PASS	exe
+autotest__run_reconcile_apply_writes_relative_paths	b6e5c4478	PASS	PASS	exe
+autotest__run_shared_unit_scope	b6e5c4478	PASS	PASS	exe
+autotest__run_unit_not_in_dpr_qualified	b6e5c4478	PASS	PASS	exe
+autotest__run_uses_fix_json_and_only	b6e5c4478	PASS	PASS	exe
+autotest__run_v1511_EXT_refs	b6e5c4478	PASS	PASS	exe
+autotest__run_v1521_smalls	b6e5c4478	PASS	PASS	exe

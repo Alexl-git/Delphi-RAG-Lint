@@ -1,0 +1,6 @@
+Lib.Drift IS reported (it is in the .dproj, not the .dpr)	static+runtime	1	
+App.Drift is NOT reported (it IS in the .dpr)	static+runtime	1	
+FP-9: an unqualified .dpr name still matches a qualified reference	static+runtime	1	
+a unit in the closure but in NEITHER project file IS reported	static+runtime	1	
+a loose .pas NOT in the closure is NOT reported	static+runtime	1	
+EXACTLY two findings -- no direction gained a false positive	static+runtime	1	

@@ -1,0 +1,8 @@
+.dpr now references uHelper	static+runtime	1	
+.dproj now references uHelper	static+runtime	1	
+.dpr entry is relative, not absolute	static+runtime	1	
+.dproj entry is relative, not absolute	static+runtime	1	
+.dpr entry walks up with ..\	static+runtime	1	
+both units are in the clause	static+runtime	1	
+uHelper is inserted BEFORE uMain	static+runtime	1	
+a second run reports MISSING (0) -- the edit was understood	static+runtime	1	

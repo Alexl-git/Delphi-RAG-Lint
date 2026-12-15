@@ -131,3 +131,96 @@ autotest__run_reconcile_apply_refuses_inc_files	3. --apply names the refusal (`r
 autotest__run_reconcile_apply_refuses_inc_files	3b. the refusal names the include specifically	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
 autotest__run_reconcile_apply_refuses_inc_files	4. the dry-run report still lists QDefs under missing	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
 autotest__run_reconcile_apply_refuses_inc_files	5. re-running no longer reports App.Helper as missing	TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	.dpr now references uHelper	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	.dproj now references uHelper	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	.dpr entry is relative, not absolute	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	.dproj entry is relative, not absolute	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	.dpr entry walks up with ..\	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	both units are in the clause	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	uHelper is inserted BEFORE uMain	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_reconcile_apply_writes_relative_paths	a second run reports MISSING (0) -- the edit was understood	TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck	exe	check-for-check
+autotest__run_shared_unit_scope	index {0}	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	precondition: P2 lists the shared unit (one files row, same path)	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	POSITIVE CONTROL: DeadBeat (dead in both) IS reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	POSITIVE CONTROL: GDead (dead in both) IS reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	Beat (called only in P2) is NOT reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	GLive (written only in P2) is NOT reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	CTextOnly (no ref: named only in a directive of P2) is NOT reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	POSITIVE CONTROL: CTextDead (only a comment of P2 names it) IS reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	fresh siblings: no withheld note (control)	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	stale listing DB: DeadBeat is NOT reported (cannot prove it dead)	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	stale listing DB: GDead is NOT reported	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	stale listing DB: the withheld checks are SAID, naming P2 (INBOX-orm3-server-153 item 2)	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	POSITIVE CONTROL: a marker on a decided/no-finding line IS review-marker-unused	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	undecided unused-public-symbol marker NOT reported unused	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	undecided unused-global marker NOT reported unused	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	index P1.sqlite exit=0	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_shared_unit_scope	index P2.sqlite exit=0	TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck	exe	check-for-check
+autotest__run_unit_not_in_dpr_qualified	Lib.Drift IS reported (it is in the .dproj, not the .dpr)	TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck	exe	check-for-check
+autotest__run_unit_not_in_dpr_qualified	App.Drift is NOT reported (it IS in the .dpr)	TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck	exe	check-for-check
+autotest__run_unit_not_in_dpr_qualified	FP-9: an unqualified .dpr name still matches a qualified reference	TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck	exe	check-for-check
+autotest__run_unit_not_in_dpr_qualified	a unit in the closure but in NEITHER project file IS reported	TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck	exe	check-for-check
+autotest__run_unit_not_in_dpr_qualified	a loose .pas NOT in the closure is NOT reported	TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck	exe	check-for-check
+autotest__run_unit_not_in_dpr_qualified	EXACTLY two findings -- no direction gained a false positive	TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	fixture indexed	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	1a --format json emits a parseable document	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	1b it declares its schema	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	1c it names the unit and the project	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	1d it reports applied=false on a dry run	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	2a uMoveMe is offered as a move	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	2b uDropMe is offered as a remove	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	2c uKeepMe is NOT offered (referenced from the interface)	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	3a --only still LISTS the deselected candidate	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	3b and marks it deselected rather than skipped	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	3c the selected candidate is NOT deselected	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	3d the selection is echoed back	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	3e positive control: no --only means nothing is deselected	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	4a an unmatched selection is listed under unmatched	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	4b and every real candidate is deselected	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	5 "nothing to change" still emits JSON	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	7a --apply with nothing to change still emits JSON	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	7b and reports applied=false, because nothing was written	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	7c and no .bak was left behind (the claim matches the disk)	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	8 the counts object carries deselected	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	9a the sweep says --only does not apply to it	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	9b and says the same of --format json	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	6a text mode prints no JSON	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_uses_fix_json_and_only	6b text mode still names the candidates	TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	T1 pointer base type emits a bound type_use	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	T2 forward and inline pointer base types emit bound type_use refs	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	S1 dotted specifier roots are property-spec refs bound to the field	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	S2 dotted specifier members are bound	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	S3 a three-part specifier path binds every member	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	S4 indexed specifier root is a bound property-spec ref	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	S5 one ref per specifier token and kind	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	G1 generic constraint emits a bound type_use	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	G2 generic implementation header emits its class qualifier	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	G3 generic owner of a nested type emits owner and argument	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	G4 type parameters emit no ref where they are declared	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	D1 message directive constant emits a bound read	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H1 a member of a call result is bound and names its receiver ref	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H2 inherited X is bound to the ancestor member	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H3 for-in writes the loop variable and reads the collection	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H4 bare specifiers are bound property-spec refs	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H5 record-constant field names are bound record-field refs	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H6 a member of a subscripted receiver is bound through the element type	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H7 B01 a hard-cast receiver gives the static type and the receiver ref	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1511_EXT_refs	H8 no parse error in any fixture	TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck	exe	check-for-check
+autotest__run_v1521_smalls	fixture indexed	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	1a hover md shows noreturn	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	1b hover json facts carry noreturn	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	1c control: Plain has no noreturn	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	1d autodoc facts block shows noreturn	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2a --name Plain exit 0	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2b --name Plain lists uNr.Fail	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2c --qname unchanged: exit 0, lists uNr.Fail, no header	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2d ambiguous --name: both candidates headed	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2e ambiguous --name: both callees listed	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2f unknown --name exits 1 (not the usage error 2)	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2g neither --name nor --qname is still a usage error	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	2h --help lists find-callees --name	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	3a a phrase inside ONE literal matches	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	3b documented limit: a phrase spanning two literals does not match	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	3c --help states the one-literal limit	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	4a uses-fix ran	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
+autotest__run_v1521_smalls	4b no draglint_usesfix* dir left in TEMP	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
