@@ -107,3 +107,79 @@ autotest__run_query_text_near	--hops-uses adds U	TDLT4cs4QueryTextNearTest.T1Tex
 autotest__run_query_text_near	--near-boost keeps all 6	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
 autotest__run_query_text_near	--near-boost puts Seed, A first	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
 autotest__run_query_text_near	--near-boost prints hop=	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_short_literal	--limit 3 returns the null literal	TDLT4cs4QueryTextShortLiteralTest.T1ShortLiteralCheck	exe	check-for-check
+autotest__run_query_text_short_literal	--substring 'null' returns the literal	TDLT4cs4QueryTextShortLiteralTest.T1ShortLiteralCheck	exe	check-for-check
+autotest__run_query_text_short_literal	unlimited: 5 comments + 1 literal = 6 rows	TDLT4cs4QueryTextShortLiteralTest.T1ShortLiteralCheck	exe	check-for-check
+autotest__run_query_text_short_literal	--kind comment: 5 rows, all comments	TDLT4cs4QueryTextShortLiteralTest.T1ShortLiteralCheck	exe	check-for-check
+autotest__run_query_type_usage	JSON output parses	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	stdout is the JSON document and nothing else	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	declaration is a reference	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	inheritance is a reference	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	construction is a reference	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	a type named only in a COMMENT is not reported	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	a type named only in a STRING LITERAL is not reported	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	a type never mentioned at all is not reported	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	construction contributes a member-access kind	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	text output marks the referenced one	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	text output states the name-keyed limitation	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	missing --names exits 2	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	missing --in exits 2	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_type_usage	--names-file is read (and # / blank lines skipped)	TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck	exe	check-for-check
+autotest__run_query_unit_usage	index exits 0	TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck	exe	check-for-check
+autotest__run_query_unit_usage	uLib exports were discovered at all (total > 1)	TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck	exe	check-for-check
+autotest__run_query_unit_usage	uUser references at least one uLib export	TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck	exe	check-for-check
+autotest__run_query_unit_usage	uDead references NONE of uLib's exports	TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck	exe	check-for-check
+autotest__run_query_unit_usage	and it saw the same export surface	TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck	exe	check-for-check
+autotest__run_query_unit_usage	a name in a COMMENT or STRING LITERAL is NOT a reference	TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	setup: project index built	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	document --project --apply --reindex exits 0	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	no "readonly database" error	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	POSITIVE CONTROL: the run really edited the source	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	the managed block was written	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	a second run exits 0	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	a second run is a no-op (the reindex left the index fresh)	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_readonly_then_writer_same_process	the index is still WAL (header byte 18 = 2)	TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck	exe	check-for-check
+autotest__run_redcast_dpr	I1 index of the fixture exits 0	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	S1 the .dpr GxOv bodies are two symbols, both parented to the program	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	D0 the dry run exits 0	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	C1 control: the markers hold FIX and REFUSE overloaded-operand	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	D1 every .dpr cast line gets the marked outcome (GxOv(1) is REFUSE overloaded-operand)	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	I2 index of the generated unit exits 0	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	S2 impl-only overload twins IOv are two symbols	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	S3 a forward declaration + its body stay ONE symbol (Fw)	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	S4 interface declarations + their bodies stay one symbol each (IntOnly 1, IntOv 2)	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_dpr	S5 a free Nest after a nested Nest is its own symbol (parents: routine + unit)	TDLT4cs4RedcastDprTest.T1RedcastDprCheck	exe	check-for-check
+autotest__run_redcast_library_identity	I1 the stand-in library indexes	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	I2 the project indexes	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	L3 control: the markers hold FIX, NONE and REFUSE	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	D1 every marked line gets its outcome with the library	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	L1 control: without the library the class cast is refused type-not-indexed	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	L2 control: a name two library units declare stays refused	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	L5 control: without the library an intrinsic cast (Integer) stays refused type-not-indexed	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	A1 the lint rule reports the var-parameter library cast (OperatorList.pas:380 shape)	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_redcast_library_identity	L4 control: the comparer sees a dropped fix	TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	repo init exits 0	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	seed-fb --ddl exits 0	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	regen-plan exits 0	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	missing databases: exit 2	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	missing databases: a reason, no FATAL	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	missing source and target named alike: exit 2, no FATAL	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_regen_verify_exit_codes	control: a stale plan directory is exit 2 with its own reason	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
+autotest__run_release_ships_wiki_guide_guard	source docs\wiki\Wiki-Blocks-Authoring.md exists	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
+autotest__run_release_ships_wiki_guide_guard	pack copies the guide into the zip	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
+autotest__run_release_ships_wiki_guide_guard	control: pack copies the guide into the zip fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
+autotest__run_release_ships_wiki_guide_guard	installer ships the guide	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
+autotest__run_release_ships_wiki_guide_guard	control: installer ships the guide fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	index exits 0	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	<*> exits 0	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	<*> notes Unit3.dfm (binary descendant form)	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	<*> notes Unit4.dfm (not in the index)	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	<*> CONTROL no note for Unit6.dfm (indexed text, rewritten)	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	<*> CONTROL no note for Unit5.dfm (unrelated form)	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	--json stdout is still a bare edit array	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	--json rewrites Unit6.dfm (indexed descendant)	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	CONTROL Helper rename exits 0	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	CONTROL Helper rename: no note	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	--apply refuses (lane 144: a form that no longer loads is no compile error), exit 2, naming [dfm-not-rewritten]	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	--apply leaves Unit4.dfm (unindexed) as it was	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_rename_dfm_skipped	--apply wrote nothing: Unit6.dfm as it was	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check

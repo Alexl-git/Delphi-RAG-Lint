@@ -251,3 +251,12 @@ autotest__run_proptree_scope_rule	dafe581c9	PASS	PASS	exe
 autotest__run_query_list_kind	dafe581c9	PASS	PASS	exe
 autotest__run_query_notes_out_of_closure	dafe581c9	PASS	PASS	exe
 autotest__run_query_text_near	dafe581c9	PASS	PASS	exe
+autotest__run_query_text_short_literal	2b994b52c	PASS	PASS	exe
+autotest__run_query_type_usage	2b994b52c	PASS	PASS	exe
+autotest__run_query_unit_usage	2b994b52c	PASS	PASS	exe
+autotest__run_readonly_then_writer_same_process	2b994b52c	PASS	PASS	exe
+autotest__run_redcast_dpr	2b994b52c	PASS	PASS	exe
+autotest__run_redcast_library_identity	2b994b52c	PASS	PASS	exe
+autotest__run_regen_verify_exit_codes	2b994b52c	PASS	PASS	exe
+autotest__run_release_ships_wiki_guide_guard	2b994b52c	PASS	PASS	exe
+autotest__run_rename_dfm_skipped	2b994b52c	PASS	PASS	exe

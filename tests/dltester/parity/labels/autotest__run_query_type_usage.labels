@@ -1,0 +1,14 @@
+JSON output parses	static+runtime	1	
+stdout is the JSON document and nothing else	static+runtime	1	
+declaration is a reference	static+runtime	1	
+inheritance is a reference	static+runtime	1	
+construction is a reference	static+runtime	1	
+a type named only in a COMMENT is not reported	static+runtime	1	
+a type named only in a STRING LITERAL is not reported	static+runtime	1	
+a type never mentioned at all is not reported	static+runtime	1	
+construction contributes a member-access kind	static+runtime	1	
+text output marks the referenced one	static+runtime	1	
+text output states the name-keyed limitation	static+runtime	1	
+missing --names exits 2	static+runtime	1	
+missing --in exits 2	static+runtime	1	
+--names-file is read (and # / blank lines skipped)	static+runtime	1	

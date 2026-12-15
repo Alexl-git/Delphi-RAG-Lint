@@ -1,0 +1,5 @@
+source docs\wiki\Wiki-Blocks-Authoring.md exists	runtime	1	
+pack copies the guide into the zip	runtime	1	
+control: pack copies the guide into the zip fails when the line is removed	runtime	1	
+installer ships the guide	runtime	1	
+control: installer ships the guide fails when the line is removed	runtime	1	

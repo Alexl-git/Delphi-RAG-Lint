@@ -1,0 +1,9 @@
+I1 the stand-in library indexes	static	1	SKIP-ARM not printed in the seed run
+I2 the project indexes	static	1	SKIP-ARM not printed in the seed run
+L3 control: the markers hold FIX, NONE and REFUSE	static	1	SKIP-ARM not printed in the seed run
+D1 every marked line gets its outcome with the library	static	1	SKIP-ARM not printed in the seed run
+L1 control: without the library the class cast is refused type-not-indexed	static	1	SKIP-ARM not printed in the seed run
+L2 control: a name two library units declare stays refused	static	1	SKIP-ARM not printed in the seed run
+L5 control: without the library an intrinsic cast (Integer) stays refused type-not-indexed	static	1	SKIP-ARM not printed in the seed run
+A1 the lint rule reports the var-parameter library cast (OperatorList.pas:380 shape)	static	1	SKIP-ARM not printed in the seed run
+L4 control: the comparer sees a dropped fix	static	1	SKIP-ARM not printed in the seed run

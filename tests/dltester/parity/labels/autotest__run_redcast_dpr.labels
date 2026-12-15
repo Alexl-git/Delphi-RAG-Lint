@@ -1,0 +1,10 @@
+I1 index of the fixture exits 0	static	1	SKIP-ARM not printed in the seed run
+S1 the .dpr GxOv bodies are two symbols, both parented to the program	static	1	SKIP-ARM not printed in the seed run
+D0 the dry run exits 0	static	1	SKIP-ARM not printed in the seed run
+C1 control: the markers hold FIX and REFUSE overloaded-operand	static	1	SKIP-ARM not printed in the seed run
+D1 every .dpr cast line gets the marked outcome (GxOv(1) is REFUSE overloaded-operand)	static	1	SKIP-ARM not printed in the seed run
+I2 index of the generated unit exits 0	static	1	SKIP-ARM not printed in the seed run
+S2 impl-only overload twins IOv are two symbols	static	1	SKIP-ARM not printed in the seed run
+S3 a forward declaration + its body stay ONE symbol (Fw)	static	1	SKIP-ARM not printed in the seed run
+S4 interface declarations + their bodies stay one symbol each (IntOnly 1, IntOv 2)	static	1	SKIP-ARM not printed in the seed run
+S5 a free Nest after a nested Nest is its own symbol (parents: routine + unit)	static	1	SKIP-ARM not printed in the seed run
