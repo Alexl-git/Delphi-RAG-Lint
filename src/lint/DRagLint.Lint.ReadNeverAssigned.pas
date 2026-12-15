@@ -53,7 +53,8 @@ const
 /// whether a library callee takes an argument by var / out; with nil a callee
 /// the project does not declare counts as a possible write (no finding).</param>
 /// <param name="AShared">v154 FPBATCH2: SHARED-UNIT-SCOPE. A field or global declared in a unit that other projects
-/// also list is silenced when ANY of those sibling indexes holds a write ref of the same name; a listing
+/// also list is silenced when ANY of those sibling indexes holds a write ref of the same name, or (1.69 EXT-FP) a ref
+/// of the symbol that writes by any shape the own project accepts -- a var / out argument, an address, SetLength; a listing
 /// project whose index is missing or stale withholds the finding (it is noted as undecided). nil: the own
 /// index alone decides, as before.</param>
 /// <returns>One 'read-never-assigned' warning per field or global variable
@@ -769,6 +770,28 @@ begin
   end;
 end;
 
+{ 1.69 EXT-FP: whether ref R of sibling S names ASym and writes it by a shape pass 2 accepts in the own project (a
+  var / out argument, @X, SetLength ..). Unlike an assignment this is judged per SYMBOL: a ref bound to another
+  declaration (a local of the same name handed to a var parameter) is no evidence; an unbound one is. AColls keeps one classifier per sibling. }
+function SiblingRefWrites(const AColls: TObjectDictionary<Pointer, TCollector>; const S, ALibStore: ISymbolStore; const R: TReference;
+  const ASym: TSymbol; const AUnitPath: string): Boolean;
+var
+  C: TCollector;
+begin
+  if not SameText(R.NameText, ASym.Name) then Exit(False);  { a row found by its receiver }
+  if R.SymbolId > 0 then
+  begin
+    var Bound: TSymbol:= S.GetSymbolById(R.SymbolId);
+    if not SameText(Bound.QualifiedName, ASym.QualifiedName) or not SameText(S.GetFilePath(Bound.FileId), AUnitPath) then Exit(False);
+  end;
+  if not AColls.TryGetValue(Pointer(S), C) then
+  begin
+    C:= TCollector.Create(S, ALibStore);
+    AColls.Add(Pointer(S), C);
+  end;
+  Result:= C.Classify(R) = wvWrite;
+end;
+
 function CollectReadNeverAssigned(const AStore, ALibStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
 var
   Cand       : TDictionary<Int64, TSymbol>;
@@ -784,6 +807,7 @@ var
   TypedWrites: TObjectDictionary<string, TList<string>>;  { name -> receiver type leaves of the unbound writes }
   RcvQuery   : TFDQuery;                                  { nil: no ref_receivers / ref_types facts }
   SibRefs    : TSiblingRefsByName;                        { 1.68 LINTPERF2: sibling refs of every suspect name, one pass per sibling }
+  SibColls   : TObjectDictionary<Pointer, TCollector>;    { 1.69 EXT-FP: one write classifier per sibling store }
 
   function ParentOf(const ASym: TSymbol; out AParent: TSymbol): Boolean; forward;
 
@@ -930,9 +954,10 @@ var
   end;
   { v154 FPBATCH2 class 3: True when the finding must be withheld because a SIBLING project that lists
     the symbol's unit may write it: a bound 'write' ref of the name, or a member-access / read ref whose
-    source text is followed by := (O.X := v, the same shape pass 2 reads in the own project), in any
-    listing index. Also True, noted as undecided, when no verdict can be reached because a listing index
-    is missing or stale. Name-based on purpose: a same-named write in the sibling silences. }
+    source text is followed by := (O.X := v, the same shape pass 2 reads in the own project) or writes by
+    another shape of it (SiblingRefWrites), in any listing index. Also True, noted as undecided, when no verdict can be reached because a listing index
+    is missing or stale. An assignment is name-based on purpose:
+    a same-named one in the sibling silences. }
   function SiblingMayWrite(const ASym: TSymbol): Boolean;
   begin
     Result:= False;
@@ -949,6 +974,7 @@ var
              begin
                if SameText(R.Kind, REF_WRITE) then Exit(True);
                if not (SameText(R.Kind, REF_READ) or SameText(R.Kind, REF_MEMBER_ACCESS)) or (R.StartLine < 1) then Continue;
+               if SiblingRefWrites(SibColls, S, ALibStore, R, ASym, UPath) then Exit(True);
                var Src: TArray<string>:= SibRefs.LinesOf(S, R.FileId);  { nil when unreadable: no write evidence }
                if R.StartLine > Length(Src) then Continue;
                var At: Integer:= Src[R.StartLine - 1].ToLower.IndexOf(Low, Max(0, R.StartCol - 2));
@@ -1000,6 +1026,7 @@ begin
   TypedWrites:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
   RcvQuery   := nil;
   SibRefs    := nil;
+  SibColls   := TObjectDictionary<Pointer, TCollector>.Create([doOwnsValues]);
   Pending    := TObjectDictionary<Int64, TList<TReference>>.Create([doOwnsValues]);
   Parents    := TDictionary<Int64, TSymbol>.Create;
   Coll       := TCollector.Create(AStore, ALibStore);
@@ -1103,6 +1130,7 @@ begin
     Result:= Findings.ToArray;
   finally
     Findings.Free;
+    SibColls.Free;
     SibRefs.Free;
     Coll.Free;
     Parents.Free;

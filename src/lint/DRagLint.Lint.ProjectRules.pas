@@ -254,6 +254,7 @@ uses
   DRagLint.Lint.ParamTooWide, { CollectParamTooWide -- 1.46 lane t4 } // dl:unit DRagLint.Lint.ParamTooWide accepted -- PARAM_TOO_WIDE_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectParamTooWide, the collector this unit calls
   DRagLint.Lint.InitSections, { the F2 section rules -- 1.44 lane rulesf2 } // dl:unit DRagLint.Lint.InitSections accepted -- the *_RULE ids are what the dispatch (WantRule / OptedIn) names; they travel with the collectors this unit calls
   DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }  // dl:ok uses-global-census@82b5 -- the dispatcher names the rule id const of the FP-TAIL163 rule unit it calls
+  DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }
   DRagLint.Lint.AncestorNotInProject, { ancestor-not-in-project (1.42 enum) }
@@ -1609,16 +1610,22 @@ end; // function
 /// repo, at 0.02 / 0.05 / 0.01 s. Symbols-only -- no refs join -- so unlike the
 /// sibling global-only-uses-edge it needs no OptedIn gate and ships enabled.
 ///
+/// BODIES (1.69 EXT-FP). A record, class, interface or enum has no signature; its members (the index's
+/// child rows) and its source text are compared instead (DRagLint.Lint.DeclBody): another member row is
+/// THE DECLARATIONS DIFFER, the same text is the same body, anything else (a `packed`, a variant part, a
+/// directive, an unreadable source) is "not proven identical".
+///
 /// REFERENCED TYPES, ONE LEVEL DEEP (v156 RF-1, owner Q28). When the declaration TEXT
-/// matches but names other declarations (THold = array of TLeaf), each named
-/// declaration is looked up as every site sees it (its own file first) and their
-/// signatures are compared. A named type that differs escalates the message to
-/// THE DECLARATIONS DIFFER; all identical keeps the "identical" message; a name with no
-/// comparable declaration (undeclared, library, record / class body), or one whose own
-/// declaration names further declarations (v160 FP-ORM3), keeps the
-/// "not proven identical" message. The finding is reported in every case (owner
-/// ruling 2026-09-16: same name in two units is a bug whether or not it differs);
-/// only the message changes. The named declarations' own references are not followed.
+/// matches but names other declarations (THold = array of TLeaf, a record with a TLeaf
+/// field), each named declaration is looked up as every site sees it -- its own file first,
+/// else the units it uses -- and the declarations are compared the same way. A named type
+/// that differs escalates the message to THE DECLARATIONS DIFFER; all identical keeps the
+/// "identical" message; one that cannot be compared, or whose own declaration names further
+/// project declarations (v160 FP-ORM3), keeps the "not proven identical" message and is named
+/// in it. A name no project unit declares is a library name, the same in every unit (v161 NITS).
+/// The finding is reported in every case (owner ruling 2026-09-16: same name in two units is a
+/// bug whether or not it differs); only the message changes. The named declarations' own
+/// references are not followed.
 ///
 /// KNOWN CAVEAT: the finding is anchored at ONE site, so if that file is
 /// excluded by exclude_paths or ownership while its twin is owned, the finding
@@ -1653,208 +1660,129 @@ const
     duplicates measured on ORM3 carry two or three sites, so the cap only ever
     engages on the pathological cases it exists for. }
   CMaxDupSitesShown = 6;
-type
-  TRefCompare = (rrUnresolved, rrSame, rrDiffer);
 var
   Findings: TList<TLintFinding>;
   Rows    : TArray<TDuplicateDeclSite>;
   DeclSites: TArray<TDuplicateDeclSite>;  { 1.68 LINTPERF3: FindGlobalDeclSites read once for every CompareReferencedTypes (nil = not read yet) }
-
-  { Lowercased, with whitespace significant ONLY between two word characters.
-    See the tbltdistrcount note above -- this is the difference between an
-    escalation the reader believes and one they learn to ignore.
-
-    WIDENED 2026-09-16 from "collapse every whitespace run to one space", which
-    was not enough. Measured on ORM3 CLIENT, 3 of the 5 escalations were pure
-    spacing around punctuation and nothing else:
-
-        array [1 .. 43, 1 .. 17] of double   vs   array [1..43, 1..17] of double
-
-    Collapsing runs leaves ` .. ` and `..` different, so all three shouted THE
-    DECLARATIONS DIFFER about declarations that are character-identical once you
-    ignore how somebody's formatter spaced a range operator. That is exactly the
-    "teaches the reader to distrust the escalation" failure the original note
-    warned about, arriving through a door it left open: only ONE of those five
-    (TARecTDistr, array[1..500] vs array[1..100]) was a real difference.
-
-    A space is kept only when it separates two word characters, so `packed
-    record` and `of TrecTDistr` are untouched while `[1 .. 500]` and `[1..500]`
-    converge. NORMALIZATION IS FOR COMPARISON ONLY -- the message prints the RAW
-    signatures, so the reader still sees the declarations as they are written. }
-  function NormSig(const AText: string): string;
-  const
-    CWord = ['a'..'z', 'A'..'Z', '0'..'9', '_'];
-  var
-    I   : Integer;
-    Gap : Boolean;
-    Ch  : Char   ;
+  SitesOf : TDictionary<string, TArray<Integer>>;  { lower-cased name -> its indexes in DeclSites }
+  UsedBy  : TObjectDictionary<Int64, TDictionary<string, Boolean>>;  { file -> the units it uses, lower-cased }
+  Bodies  : TDeclBodyReader;
+  procedure LoadDeclSites;
   begin
-    Result:= '';
-    Gap   := False;
-    for I:= 1 to Length(AText) do
+    if DeclSites <> nil then Exit;
+    DeclSites:= AStore.FindGlobalDeclSites;  { same rows, same order: the index does not change during the run }
+    for var Si: Integer:= 0 to High(DeclSites) do
     begin
-      Ch:= AText[I];
-      if CharInSet(Ch, [' ', #9, #13, #10]) then
-        Gap:= True
-      else
-      begin
-        if Gap and (Result <> '')
-           and CharInSet(Result[Length(Result)], CWord)
-           and CharInSet(Ch, CWord) then
-          Result:= Result + ' ';  // dl:ok concat-in-loop@9c4f -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        Gap   := False;
-        Result:= Result + Ch;  // dl:ok concat-in-loop@60cd -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      end;
+      var At: TArray<Integer>;
+      var Low: string:= LowerCase(DeclSites[Si].Name);
+      if not SitesOf.TryGetValue(Low, At) then At:= nil;
+      SitesOf.AddOrSetValue(Low, At + [Si]);
     end;
-    Result:= LowerCase(Result);
   end;
 
-  { FPBATCH2 class 6 (v154): the names a declaration signature REFERENCES -- words that are
-    neither keywords / built-in types, nor numbers, nor a declarator (a word followed by ':'
-    or ',', i.e. a record field). NormSig compares declaration TEXT only, so two textually
-    equal signatures that name Z141Rec can still mean different things in each unit; the
-    message must not call such a pair identical. Returns '' when nothing is referenced. }
-  function ReferencedNames(const ASig: string): string;
-  const
-    CWord = ['a'..'z', 'A'..'Z', '0'..'9', '_'];
-    CKnown: array[0..43] of string = ('integer', 'string', 'boolean', 'byte', 'word', 'cardinal',
-      'int64', 'uint64', 'smallint', 'shortint', 'longint', 'longword', 'double', 'single', 'real',
-      'extended', 'currency', 'char', 'ansichar', 'widechar', 'ansistring', 'widestring',
-      'unicodestring', 'shortstring', 'pointer', 'variant', 'tdatetime', 'array', 'of', 'record',
-      'end', 'packed', 'set', 'true', 'false', 'nil', 'nativeint', 'nativeuint', 'pchar',
-      'pansichar', 'pwidechar', 'const', 'var', 'tobject');
-  var
-    I, S, E: Integer;
-    W      : string ;
-    Nx     : Integer;
+  // The project declaration sites of AName; nil for a library (or undeclared) name.
+  function SitesNamed(const AName: string): TArray<Integer>;
   begin
-    Result:= '';
-    I:= 1;
-    while I <= Length(ASig) do
+    if not SitesOf.TryGetValue(LowerCase(AName), Result) then Result:= nil;
+  end;
+
+  // Whether AFileId's uses clauses name the unit of file AUnitFileId (a unit's file is named after it).
+  function UsesUnitOf(AFileId, AUnitFileId: Int64): Boolean;
+  var
+    Names: TDictionary<string, Boolean>;
+  begin
+    if not UsedBy.TryGetValue(AFileId, Names) then
     begin
-      if not CharInSet(ASig[I], CWord) then
-      begin
-        Inc(I);
-        Continue;
-      end;
-      S:= I;
-      while (I <= Length(ASig)) and CharInSet(ASig[I], CWord) do Inc(I);
-      E:= I - 1;
-      W:= LowerCase(Copy(ASig, S, E - S + 1));
-      if CharInSet(W[1], ['0'..'9']) or ((S > 1) and (ASig[S - 1] = '$')) or (IndexStr(W, CKnown) >= 0) then Continue;
-      Nx:= I;
-      while (Nx <= Length(ASig)) and CharInSet(ASig[Nx], [' ', #9, #13, #10]) do Inc(Nx);
-      if (Nx <= Length(ASig)) and CharInSet(ASig[Nx], [':', ',']) then Continue;
-      if not ContainsText(Result, Copy(ASig, S, E - S + 1)) then
-      begin
-        if Result <> '' then Result:= Result + ', ';  // dl:ok concat-in-loop@788e -- REVIEWED 2026-11-24 INT-W2: a handful of names in one message
-        Result:= Result + Copy(ASig, S, E - S + 1);  // dl:ok concat-in-loop@cca9 -- REVIEWED 2026-11-24 INT-W2: a handful of names in one message
-      end;
+      Names:= TDictionary<string, Boolean>.Create;
+      UsedBy.Add(AFileId, Names);
+      for var U in AStore.GetUnitUsesForFile(AFileId) do Names.AddOrSetValue(LowerCase(Trim(U.UnitName)), True);
+    end;
+    Result:= Names.ContainsKey(LowerCase(TPath.GetFileNameWithoutExtension(AStore.GetFilePath(AUnitFileId))));
+  end;
+
+  // Two declarations by signature or, for the kinds that carry none, by body.
+  function CompareSites(const A, B: TDuplicateDeclSite): TBodyCompare;
+  begin
+    if (A.FileId = B.FileId) and (A.StartLine = B.StartLine) then Exit(bcSame);
+    if TDeclBodyReader.HasBody(A.Kind) and TDeclBodyReader.HasBody(B.Kind) then
+      Exit(if SameText(A.Kind, B.Kind) then TDeclBodyReader.Compare(Bodies.BodyOf(A), Bodies.BodyOf(B)) else bcDiffer);
+    if (Trim(A.Signature) = '') and (Trim(B.Signature) = '') then Exit(bcUnproven);
+    Result:= if NormSig(A.Signature) = NormSig(B.Signature) then bcSame else bcDiffer;
+  end;
+
+  // The names the declaration at a site references.
+  function RefsOfSite(const ASite: TDuplicateDeclSite): TArray<string>;
+  begin
+    var Names: string:= if TDeclBodyReader.HasBody(ASite.Kind) then Bodies.BodyOf(ASite).Refs else ReferencedNames(ASite.Signature);
+    Result:= Names.Split([', '], TStringSplitOptions.ExcludeEmpty);
+  end;
+
+  { The declaration of AName file AFileId sees, as an index in DeclSites: the one in the file itself, else the one
+    of the units it uses when those are all the same. -1 when that cannot be told. }
+  function SiteSeenFrom(const AName: string; AFileId: Int64): Integer;
+  begin
+    Result:= -1;
+    for var Si: Integer in SitesNamed(AName) do
+      if DeclSites[Si].FileId = AFileId then Result:= Si;
+    if Result >= 0 then Exit;
+    for var Si: Integer in SitesNamed(AName) do
+    begin
+      if not UsesUnitOf(AFileId, DeclSites[Si].FileId) then Continue;
+      if Result < 0 then Result:= Si
+      else if CompareSites(DeclSites[Result], DeclSites[Si]) <> bcSame then Exit(-1);
     end;
   end;
-  { 1.56 RF-1 (owner Q28): the referenced names of a text-equal group, compared ONE LEVEL DEEP.
-    For each name ReferencedNames returns, the declaration every site of the group sees is looked
-    up (the one in the site's own file first, else the only normalized signature all declarations
-    of that name share); the names' own signatures are then compared across the sites. Returns
-    rrUnresolved when any name has no comparable declaration (a project record / class that
-    carries no signature) and no other name differs; a name no project site declares is a library
-    name, identical in every unit, and is skipped (v161 NITS); rrDiffer as soon
-    as one name resolves to different declarations; rrSame when every name resolves identically.
-    The referenced declarations' OWN references are not followed (one level, by ruling) -- so a
-    referenced declaration that names further declarations answers rrUnresolved, never rrSame
-    (v160 FP-ORM3). }
-  function CompareReferencedTypes(AFrom, ATo: Integer): TRefCompare;
-  var
-    AllSites  : TArray<TDuplicateDeclSite>;
-    Names     : TArray<string>;
-    NameText  : string;
-    N, K      : Integer;
-    Want, Got : string;
-    Found     : Boolean;
-    Unresolved: Boolean;
 
-    // The normalized signature of AName as seen from AFileId; '' when not comparable.
-    function SigSeenFrom(const AName: string; AFileId: Int64): string;
-    var
-      Cand, Own: string;
-      HasCand, HasOwn: Boolean;
-      Si: Integer;
+  { 1.56 RF-1 (owner Q28), 1.69 EXT-FP: the names the equal declarations of rows AFrom..ATo-1 reference, compared ONE
+    LEVEL DEEP as every row's file sees them. bcDiffer as soon as one name is declared differently (AWhich = that name);
+    bcUnproven when a name cannot be compared, or its declaration is equal but names further PROJECT declarations, which
+    are not followed (v160 FP-ORM3: TPZ141Table = ^TZ141Table; AWhich = those names); else bcSame. A name no project
+    site declares is a library name, identical in every unit, and is skipped (v161 NITS). }
+  function CompareReferencedTypes(AFrom, ATo: Integer; out AWhich: string): TBodyCompare;
+
+    // One name, seen from every row.
+    function CompareName(const AName: string): TBodyCompare;
     begin
-      Result := '';
-      Cand   := '';
-      Own    := '';
-      HasCand:= False;
-      HasOwn := False;
-      for Si:= 0 to High(AllSites) do
+      Result:= bcSame;
+      var First: Integer:= SiteSeenFrom(AName, Rows[AFrom].FileId);
+      if First < 0 then Exit(bcUnproven);
+      var OneSite: Boolean:= True;
+      for var K: Integer:= AFrom + 1 to ATo - 1 do
       begin
-        if not SameText(AllSites[Si].Name, AName) then Continue;
-        if Trim(AllSites[Si].Signature) = '' then Exit;
-        if AllSites[Si].FileId = AFileId then
-        begin
-          Own   := NormSig(AllSites[Si].Signature);
-          HasOwn:= True;
-        end
-        else if not HasCand then
-        begin
-          Cand   := NormSig(AllSites[Si].Signature);
-          HasCand:= True;
-        end
-        else if Cand <> NormSig(AllSites[Si].Signature) then
-          Cand:= #0;
+        var Seen: Integer:= SiteSeenFrom(AName, Rows[K].FileId);
+        if Seen < 0 then Exit(bcUnproven);
+        if Seen = First then Continue;
+        OneSite:= False;
+        var C: TBodyCompare:= CompareSites(DeclSites[First], DeclSites[Seen]);
+        if C <> bcSame then Exit(C);
       end;
-      if HasOwn then Result:= Own
-      else if HasCand and (Cand <> #0) then Result:= Cand;
-    end;
-
-    // True when some project declaration site carries AName.
-    function IsDeclaredInProject(const AName: string): Boolean;
-    var
-      Di: Integer;
-    begin
-      for Di:= 0 to High(AllSites) do
-        if SameText(AllSites[Di].Name, AName) then Exit(True);
-      Result:= False;
+      if OneSite then Exit;  { one declaration: whatever it names is the same too }
+      if TDeclBodyReader.HasBody(DeclSites[First].Kind) and (Bodies.BodyOf(DeclSites[First]).Nested <> '') then Exit(bcUnproven);
+      for var N: string in RefsOfSite(DeclSites[First]) do
+        if SitesNamed(N) <> nil then Exit(bcUnproven);
     end;
 
   begin
-    Result:= rrUnresolved;
-    if DeclSites = nil then DeclSites:= AStore.FindGlobalDeclSites;  { same rows, same order: the index does not change during the run }
-    AllSites:= DeclSites;
-    NameText:= ReferencedNames(Rows[AFrom].Signature);
-    if NameText = '' then Exit;
-    Names     := NameText.Split([', ']);
-    Unresolved:= False;
-    for N:= 0 to High(Names) do
+    LoadDeclSites;
+    Result:= bcSame;
+    AWhich:= if TDeclBodyReader.HasBody(Rows[AFrom].Kind) then Bodies.BodyOf(Rows[AFrom]).Nested else '';
+    if AWhich <> '' then Result:= bcUnproven;
+    for var N: string in RefsOfSite(Rows[AFrom]) do
     begin
-      { v161 NITS: a name NO project site declares is a library name (or undeclared everywhere): it
-        resolves to the same thing in every unit of the group, so it is not a reason for "not proven". }
-      if not IsDeclaredInProject(Names[N]) then Continue;
-      Want := '';
-      Found:= False;
-      for K:= AFrom to ATo - 1 do
-      begin
-        Got:= SigSeenFrom(Names[N], Rows[K].FileId);
-        if Got = '' then
-        begin
-          Unresolved:= True;
-          Break;
-        end;
-        if not Found then
-        begin
-          Want := Got;
-          Found:= True;
-        end
-        else if Got <> Want then
-          Exit(rrDiffer);
+      if SitesNamed(N) = nil then Continue;
+      case CompareName(N) of
+        bcDiffer:
+          begin
+            AWhich:= N;
+            Exit(bcDiffer);
+          end;
+        bcUnproven:
+          begin
+            Result:= bcUnproven;
+            AWhich:= if AWhich = '' then N else AWhich + ', ' + N;
+          end;
       end;
-      { v160 FP-ORM3 shape 3 (iPLANLIST.PAS:149 TPZ141Table = ^TZ141Table): a referenced
-        declaration that is text-equal everywhere but itself NAMES further declarations
-        (TZ141Table = array [1..Z14_MAX] of Z141Rec) is only equal one level down -- Z141Rec
-        differs per unit in ORM3. Those names are not followed (one level, by ruling), so the
-        pair is not PROVEN identical: unresolved, never rrSame. }
-      if Found and (ReferencedNames(Want) <> '') then Unresolved:= True;
     end;
-    Result:= if Unresolved then rrUnresolved else rrSame;
   end;
 
   { v156 FP-2: True when row AK declares its name as a bare re-export of the SAME name in another
@@ -2058,7 +1986,10 @@ var
   end;
 
 var
-  RefCmp  : TRefCompare               ;
+  RefCmp  : TBodyCompare              ;
+  BodyCmp : TBodyCompare              ;  { the rows' own bodies; bcSame for rows that carry a signature }
+  Which   : string                    ;  { the referenced names a verdict is about }
+  BodyDiff: string                    ;
   ReExports: Integer                  ;
   I, J, K : Integer                   ;
   Paths   : TArray<string>            ;
@@ -2076,6 +2007,9 @@ begin
   if Length(Rows) = 0 then Exit;
   Findings:= TList<TLintFinding>.Create;
   Seen    := TDictionary<string, Boolean>.Create;
+  SitesOf := TDictionary<string, TArray<Integer>>.Create;
+  UsedBy  := TObjectDictionary<Int64, TDictionary<string, Boolean>>.Create([doOwnsValues]);
+  Bodies  := TDeclBodyReader.Create(AStore);
   try
     I:= 0;
     while I < Length(Rows) do
@@ -2091,6 +2025,8 @@ begin
       Kinds := '';
       Sigs  := '';
       Differ:= False;
+      BodyCmp := bcSame;
+      BodyDiff:= '';
       ReExports:= 0;
       Seen.Clear;
       { THE ENUMERATION IS CAPPED, and the cap is not cosmetic. A finding is one
@@ -2126,7 +2062,17 @@ begin
           Kinds:= Kinds + Rows[K].Kind;  // dl:ok concat-in-loop@ca17 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         end;
         if IsReExportOfSite(K, I, J) then Inc(ReExports)
-        else if NormSig(Rows[K].Signature) <> NormSig(Rows[I].Signature) then Differ:= True;
+        else if NormSig(Rows[K].Signature) <> NormSig(Rows[I].Signature) then Differ:= True
+        else if TDeclBodyReader.HasBody(Rows[K].Kind) or TDeclBodyReader.HasBody(Rows[I].Kind) then
+          case CompareSites(Rows[I], Rows[K]) of
+            bcDiffer:
+              begin
+                Differ:= True;
+                if BodyDiff = '' then
+                  BodyDiff:= if SameText(Rows[I].Kind, Rows[K].Kind) then TDeclBodyReader.FirstDifference(Bodies.BodyOf(Rows[I]), Bodies.BodyOf(Rows[K])) else Rows[I].Kind + ' vs ' + Rows[K].Kind;
+              end;
+            bcUnproven: BodyCmp:= bcUnproven;
+          end;
       end;
       if Elided > 0 then
         Sites:= Sites + Format(', and %d more', [Elided]);
@@ -2153,32 +2099,38 @@ begin
           damage it has already done, which is a message concern. Escalating the
           SEVERITY on `Differ` would also make the rule's severity depend on
           NormSig being perfect, and NormSig has now been wrong once. }
-        RefCmp:= rrUnresolved;
-        if (not Differ) and (Trim(Rows[I].Signature) <> '') and (ReferencedNames(Rows[I].Signature) <> '') then
-          RefCmp:= CompareReferencedTypes(I, J);
-        if (not Differ) and (RefCmp = rrDiffer) then
+        RefCmp:= bcSame;
+        Which := '';
+        if (not Differ) and (BodyCmp = bcSame) then RefCmp:= CompareReferencedTypes(I, J, Which);
+        if (not Differ) and (RefCmp = bcDiffer) then
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- the declaration text ' +
             'matches, but a type it names (%s) is declared differently in these units, so THE ' +
             'DECLARATIONS DIFFER one level down and which one compiles depends on uses order. ' +
             'Almost always the same name ported twice and then edited apart; decide which is ' +
             'correct and delete the other rather than renaming it',
-            [Rows[I].Name, NFiles, Kinds, Sites, ReferencedNames(Rows[I].Signature)])
+            [Rows[I].Name, NFiles, Kinds, Sites, Which])
         else if Differ then
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- and THE DECLARATIONS ' +
             'DIFFER (%s), so you are compiling one of two different things and which one ' +
             'depends on uses order. Almost always the same name ported twice and then edited ' +
             'apart; decide which is correct and delete the other rather than renaming it',
-            [Rows[I].Name, NFiles, Kinds, Sites, Sigs])
-        else if (Trim(Rows[I].Signature) = '') or ((ReferencedNames(Rows[I].Signature) <> '') and (RefCmp <> rrSame)) then
+            [Rows[I].Name, NFiles, Kinds, Sites, if BodyDiff <> '' then BodyDiff else Sigs])
+        else if BodyCmp <> bcSame then
+          F.Message:= Format(
+            '%s is declared at interface level in %d units as %s (%s) -- the members match, but the ' +
+            'rest of the declaration (packed, a variant part, a directive, a visibility section, or a source ' +
+            'that cannot be read) is not the same text and is NOT compared, so these are not proven identical; ' +
+            'this is almost always the same thing ported twice -- compare the two, then delete one and re-point the uses',
+            [Rows[I].Name, NFiles, Kinds, Sites])
+        else if (RefCmp = bcUnproven) or ((Trim(Rows[I].Signature) = '') and not TDeclBodyReader.HasBody(Rows[I].Kind)) then
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- the declaration text ' +
             'matches, but it names other declarations (%s) that are NOT compared and may differ ' +
             'per unit, so these are not proven identical; this is almost always the same thing ' +
             'ported twice -- check the referenced declarations, then delete one and re-point the uses',
-            [Rows[I].Name, NFiles, Kinds, Sites,
-             if Trim(Rows[I].Signature) = '' then 'its members, which carry no signature' else ReferencedNames(Rows[I].Signature)])
+            [Rows[I].Name, NFiles, Kinds, Sites, if Which <> '' then Which else 'its body, which carries no signature'])
         else
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- the declarations are ' +
@@ -2206,6 +2158,9 @@ begin
 
     Result:= Findings.ToArray;
   finally
+    Bodies  .Free;
+    UsedBy  .Free;
+    SitesOf .Free;
     Seen    .Free;
     Findings.Free;
   end;

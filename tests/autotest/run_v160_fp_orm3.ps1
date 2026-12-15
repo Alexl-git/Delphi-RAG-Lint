@@ -208,7 +208,7 @@ $ppa = Dup-Msg 'TPPlainArr'
 Check 'CONTROL: TPPlainArr (^TPlainArr, builtin element type) still says identical' `
   (($ppa -ne '') -and ($ppa -match 'identical,') -and ($ppa -notmatch 'NOT compared')) $ppa
 $td = Dup-Msg 'TTableDiff'
-Check 'CONTROL: TTableDiff (names TRecDiff directly) still says NOT compared' (($td -ne '') -and ($td -match 'NOT compared')) $td
+Check 'TTableDiff (names TRecDiff directly, another body per unit) says DECLARATIONS DIFFER since 1.69 EXT-FP' ($td -cmatch 'DECLARATIONS DIFFER') $td
 
 # ---------------------------------------------------------------- 4 hardcoded-connection-string
 Write-Host 'shape 4: hardcoded-connection-string (no value inside the literal)' -ForegroundColor Cyan

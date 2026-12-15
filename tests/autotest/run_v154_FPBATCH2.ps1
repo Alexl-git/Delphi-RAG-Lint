@@ -663,10 +663,11 @@ $all6 = Get-Findings (& { $ErrorActionPreference = 'Continue'; & $Exe lint-all -
 function Dup-For([string]$Name) { return @($all6 | Where-Object { $_.rule -eq 'duplicate-global-decl' -and $_.message -match ('^' + [regex]::Escape($Name) + '\b') }) }
 $tbl = Dup-For 'TTableDiff'; $rec = Dup-For 'TRecDiff'; $pl = Dup-For 'TPlainArr'
 Check 'TTableDiff is still reported' ($tbl.Count -ge 1) "got $($tbl.Count)"
-Check 'TTableDiff (names TRecDiff, Z14_MAX) does NOT claim the declarations are identical' `
-  (($tbl.Count -ge 1) -and (-not (($tbl | ForEach-Object { $_.message }) -join ' ' -match 'identical,')) -and ((($tbl | ForEach-Object { $_.message }) -join ' ') -match 'NOT compared')) (($tbl | ForEach-Object { $_.message }) -join ' | ')
+# 1.69 EXT-FP: the record bodies (Letter: string / Integer) are compared now, so both names say DIFFER.
+$tblMsg = ($tbl | ForEach-Object { $_.message }) -join ' | '
+Check 'TTableDiff (names TRecDiff, Z14_MAX) says DECLARATIONS DIFFER, never identical' (($tblMsg -cmatch 'DECLARATIONS DIFFER') -and ($tblMsg -notmatch 'identical,')) $tblMsg
 $recMsg = ($rec | ForEach-Object { $_.message }) -join ' | '
-Check 'TRecDiff (record body is not compared at all) does NOT claim the declarations are identical' ((@($rec).Count -ge 1) -and ($recMsg -notmatch 'identical,') -and ($recMsg -match 'NOT compared')) $recMsg
+Check 'TRecDiff (another member type per unit) says DECLARATIONS DIFFER, never identical' (($recMsg -cmatch 'DECLARATIONS DIFFER') -and ($recMsg -notmatch 'identical,')) $recMsg
 $sz = Dup-For 'TSizeArr'
 $szMsg = ($sz | ForEach-Object { $_.message }) -join ' | '
 Check 'CONTROL: TSizeArr (1..10 against 1..20) still says DECLARATIONS DIFFER' ((@($sz).Count -ge 1) -and ($szMsg -match 'DECLARATIONS DIFFER')) $szMsg
