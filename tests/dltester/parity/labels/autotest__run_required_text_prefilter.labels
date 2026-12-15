@@ -1,0 +1,5 @@
+the paren-LESS form is still reported (the only form ORM3 actually has)	static+runtime	1	
+the parenthesised + UPPERCASE form is still reported (filter is case-insensitive)	static+runtime	1	
+a comment/string mention yields no finding (the QUERY declines, not the filter)	static+runtime	1	
+a file that never mentions it yields no finding	static+runtime	1	
+SANITY: gettickcount-wraparound produced at least one finding overall	static+runtime	1	
