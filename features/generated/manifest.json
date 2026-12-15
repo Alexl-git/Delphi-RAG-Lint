@@ -5191,7 +5191,7 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -8843,6 +8843,43 @@
         "by": "ENGINE",
         "build": "1.39.0-alpha",
         "surfaceHash": "b1f00d80ab1b4be410e5ec2d0d9fdf011c19aa4e6821470b1eac32d0970bef3d"
+      }
+    },
+    {
+      "id": "v169-sonar-4",
+      "title": "Web and crypto Sonar rules, secrets in config files, sent-not-handled",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.69.0-alpha",
+      "summary": "Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db",
+      "intro": "Read this for the last SonarQube parity rules of version 1.69: insecure cookies, open CORS, a versioned Server header, unsalted password hashes, RSA without OAEP, secrets in configuration files, and protocol commands the other side never handles.",
+      "wikiPage": "v169-sonar-4",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint settings.ini --rule secret-in-config-file"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --counterpart-db <other side's db> --rule sent-not-handled",
+          "usage": "drag-lint lint-all --db <db> --counterpart-db <db> (the other side's project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent)",
+          "flags": [
+            {
+              "name": "--counterpart-db",
+              "arg": "<db>"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-14",
+        "by": "ENGINE",
+        "build": "1.68.3-alpha",
+        "surfaceHash": "1ee67550cae58543074ad48a0448c16efa329e318b8e6fa907fe29d9779960e9"
       }
     },
     {
@@ -23440,6 +23477,46 @@
         "wikiAnchor": "control-flow-in-finally"
       },
       {
+        "id": "rule.cookie-not-httponly",
+        "title": "cookie-not-httponly",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Cookie readable from script (CWE-1004) -- HttpOnly := False lets any script on the page, and so any XSS flaw, read the session cookie; se... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule cookie-not-httponly"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "cookie-not-httponly"
+      },
+      {
+        "id": "rule.cookie-not-secure",
+        "title": "cookie-not-secure",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Cookie sent without the Secure flag (CWE-614) -- it also travels over plain HTTP, where a network observer reads the session id; set Secu... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule cookie-not-secure"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "cookie-not-secure"
+      },
+      {
         "id": "rule.cookie-without-secure",
         "title": "cookie-without-secure",
         "group": "linting",
@@ -23478,6 +23555,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "copy-paste-assignment"
+      },
+      {
+        "id": "rule.cors-allow-any-origin",
+        "title": "cors-allow-any-origin",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "CORS open to every origin (CWE-942) -- Access-Control-Allow-Origin: * lets any web site read this response through the visitor's browser;... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule cors-allow-any-origin"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "cors-allow-any-origin"
       },
       {
         "id": "rule.create-inside-try",
@@ -29780,6 +29877,26 @@
         "wikiAnchor": "pascal-style-result"
       },
       {
+        "id": "rule.password-hash-no-salt",
+        "title": "password-hash-no-salt",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Password hashed without a salt (CWE-759) -- equal passwords give equal hashes and one rainbow table cracks them all; use a password KDF (... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule password-hash-no-salt"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "password-hash-no-salt"
+      },
+      {
         "id": "rule.path-concat-without-delimiter",
         "title": "path-concat-without-delimiter",
         "group": "linting",
@@ -31260,6 +31377,26 @@
         "wikiAnchor": "rsa-key-too-short"
       },
       {
+        "id": "rule.rsa-weak-padding",
+        "title": "rsa-weak-padding",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "RSA encryption without OAEP (CWE-780) -- PKCS#1 v1.5 encryption padding is open to padding-oracle attacks and no padding is textbook RSA;... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule rsa-weak-padding"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "rsa-weak-padding"
+      },
+      {
         "id": "rule.rtti-unavailable",
         "title": "rtti-unavailable",
         "group": "linting",
@@ -31420,6 +31557,26 @@
         "wikiAnchor": "schema-unknown-column"
       },
       {
+        "id": "rule.secret-in-config-file",
+        "title": "secret-in-config-file",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A line of a configuration file next to the sources (.ini, .json, .dproj, .env, .cfg, .config, .properties, .yaml) holds a value with the... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule secret-in-config-file"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "secret-in-config-file"
+      },
+      {
         "id": "rule.secret-literal-value",
         "title": "secret-literal-value",
         "group": "linting",
@@ -31500,6 +31657,26 @@
         "wikiAnchor": "self-free-in-event-handler"
       },
       {
+        "id": "rule.sent-not-handled",
+        "title": "sent-not-handled",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A protocol command (enum value) the project sends through a transport unit (Pipes.* / uPipe* / uBroadcast*) that the counterpart inde... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sent-not-handled"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sent-not-handled"
+      },
+      {
         "id": "rule.separate-query-from-modifier",
         "title": "separate-query-from-modifier",
         "group": "linting",
@@ -31518,6 +31695,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "separate-query-from-modifier"
+      },
+      {
+        "id": "rule.server-header-version",
+        "title": "server-header-version",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Server header discloses the product version (CWE-200) -- a version number tells an attacker which known flaws to try; send the product na... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule server-header-version"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "server-header-version"
       },
       {
         "id": "rule.setfocus-in-formcreate",

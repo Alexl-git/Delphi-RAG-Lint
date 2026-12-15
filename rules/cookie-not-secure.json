@@ -1,0 +1,7 @@
+{
+  "id": "cookie-not-secure",
+  "severity": "warning",
+  "category": "security",
+  "message": "Cookie sent without the Secure flag (CWE-614) -- it also travels over plain HTTP, where a network observer reads the session id; set Secure := True.",
+  "warn_capture": "warn"
+}

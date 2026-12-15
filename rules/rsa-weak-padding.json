@@ -1,0 +1,7 @@
+{
+  "id": "rsa-weak-padding",
+  "severity": "warning",
+  "category": "security",
+  "message": "RSA encryption without OAEP (CWE-780) -- PKCS#1 v1.5 encryption padding is open to padding-oracle attacks and no padding is textbook RSA; use RSA_PKCS1_OAEP_PADDING.",
+  "warn_capture": "warn"
+}

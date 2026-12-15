@@ -264,6 +264,7 @@ uses
   , DRagLint.V151.APP.Support  { 1.54.1 CONSOLE: ProjectHasConsole }
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.V151.Dispatch  { v151 lane FRAME: the one entry to the v151 rule lanes }
+  , DRagLint.V169.Sonar4  { 1.69 SONAR-4: lint <config file> goes to the secret scan }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
@@ -1295,6 +1296,7 @@ begin
     else if (A = '--fail-on') and (i < ParamCount) then begin Inc(i); Result.FailOn:= ParamStr(i); end
     else if (A = '--baseline') and (i < ParamCount) then begin Inc(i); Result.Baseline:= ParamStr(i); end
     else if (A = '--write-baseline') and (i < ParamCount) then begin Inc(i); Result.WriteBaseline:= ParamStr(i); end
+    else if (A = '--counterpart-db') and (i < ParamCount) then begin Inc(i); Result.CounterpartDb:= ParamStr(i); end  { 1.69 SONAR-4: lint-all sent-not-handled }
     { v156 W2FRAME: lint-all --changed-since <rev>; read by DRagLint.CLI.ChangedSince (lane VCS-1) }
     else if (A = '--changed-since') and (i < ParamCount) then
     begin
@@ -16636,6 +16638,12 @@ begin
     the fix path. }
   EffPath:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
+  { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
+    parser-error. It goes to the secret scan instead, and to nothing else. }
+  if (EffPath <> '') and TFile.Exists(EffPath) and TSonar4Checks.IsConfigFile(EffPath) then
+    Exit(FinalizeAndOutput(AArgs, TSonar4Checks.ScanConfigFile(EffPath), nil,
+      procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
+        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
     The IDE lints an unsaved buffer by writing %TEMP%\drag-lint-live-<tick>.pas
@@ -22102,6 +22110,19 @@ const
     once, unnarrowed, instead of once per id (see DoLintAll). }
   V151_PER_ID_MAX = 10;
 
+{ 1.69 SONAR-4 (G-71): the index lint-all --counterpart-db names, opened read-only once per run; nil (with a note on
+  stderr) when the flag is absent or the file cannot be opened -- sent-not-handled is then silent, never guessed. }
+function OpenCounterpartStore(const AArgs: TArgs): ISymbolStore;
+var
+  Ok: Boolean;
+begin
+  Result:= nil;
+  if AArgs.CounterpartDb = '' then Exit;
+  if TFile.Exists(AArgs.CounterpartDb) then Result:= OpenReadOnlyStore(AArgs.CounterpartDb, Ok) else Ok:= False;
+  if Ok then Exit;
+  Result:= nil;
+  Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run');
+end;
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -23034,6 +23055,8 @@ begin
     if DprProj = '' then DprProj:= ManifestProjectFileForDb(ProjectDb);
     if (DprProj <> '') and TFile.Exists(DprProj) then DprLibRoots:= UnitNotInDprLibraryRoots(DprProj);
   end;
+  { 1.69 SONAR-4 (G-71): the counterpart index of sent-not-handled, opened once and held for the whole pass. }
+  var V151Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
   { v151 lane FRAME: the v151 rule lanes' project-wide checks, once per run. }
   if V151Wanted then
   begin
@@ -23050,6 +23073,7 @@ begin
         PCtx.LibraryRoots:= DprLibRoots;
         PCtx.RuleKept:= function(const AId: string): Boolean begin Result:= OwnKept(AId); end;  { FIX165 item 4: Wants honours the config + --rule / --enable / --disable }
         PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
+        PCtx.CounterpartStore:= V151Counterpart;  { 1.69 SONAR-4 (G-71): sent-not-handled; nil without --counterpart-db }
         for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
           if (Length(V151Runs) = 1) or SameText(PF.RuleId, V151Nr) then Findings:= Findings + [PF];
       end;

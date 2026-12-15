@@ -147,6 +147,7 @@ type
     FailOn       : string ; // --fail-on error|warning|info|none (ergonomics #12)
     Baseline     : string ; // --baseline <file>: report only findings NOT in it
     WriteBaseline: string ; // --write-baseline <file>: record current findings, exit 0
+    CounterpartDb: string ; // --counterpart-db <index>: lint-all's sent-not-handled reads the other side (1.69 SONAR-4, G-71)
     { lint-tree. --unit/--buffer/--project/--db/--baseline/--write-baseline/
       --platform/--format are REUSED from the fields above; only these two are
       new. `--with-rules`, not `--rules`: --rules already takes a VALUE

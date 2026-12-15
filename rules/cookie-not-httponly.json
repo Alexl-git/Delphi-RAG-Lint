@@ -1,0 +1,7 @@
+{
+  "id": "cookie-not-httponly",
+  "severity": "warning",
+  "category": "security",
+  "message": "Cookie readable from script (CWE-1004) -- HttpOnly := False lets any script on the page, and so any XSS flaw, read the session cookie; set HttpOnly := True.",
+  "warn_capture": "warn"
+}

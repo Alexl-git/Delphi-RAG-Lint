@@ -1,0 +1,7 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{6B9F8AC4-3F19-4E1A-9D38-1A2C3B7EF501}</ProjectGuid>
+        <Debugger_RunParams>--token ghp_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8</Debugger_RunParams>
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
+</Project>

@@ -1,0 +1,7 @@
+{
+  "id": "server-header-version",
+  "severity": "warning",
+  "category": "security",
+  "message": "Server header discloses the product version (CWE-200) -- a version number tells an attacker which known flaws to try; send the product name only, or no Server header.",
+  "warn_capture": "warn"
+}
