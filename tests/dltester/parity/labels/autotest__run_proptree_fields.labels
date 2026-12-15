@@ -1,0 +1,22 @@
+index exits 0	static+runtime	1	
+--min-visibility public: exits 0	static+runtime	1	
+--min-visibility public: --format json parses as JSON	static+runtime	1	
+has 'FThing'	static+runtime	1	
+has 'KMax'	static+runtime	1	
+has 'FBtn'	static+runtime	1	
+excludes 'FPrivate'	static+runtime	1	
+FThing.member_kind == 'field'	static+runtime	1	
+FThing.is_writable == true	static+runtime	1	
+KMax.is_writable == false	static+runtime	1	
+KMax.member_kind == 'field'	static+runtime	1	
+FBtn.member_kind == 'field'	static+runtime	1	
+FBtn.visibility == 'published' (real, unclamped)	static+runtime	1	
+--min-visibility public: FThing present	static	1	SKIP-ARM not printed in the seed run
+--min-visibility public: KMax present	static	1	SKIP-ARM not printed in the seed run
+--min-visibility public: FBtn present	static	1	SKIP-ARM not printed in the seed run
+--min-visibility published: exits 0	static+runtime	1	
+--min-visibility published: no member_kind=field leaves	static+runtime	1	
+--min-visibility published: excludes FThing	static+runtime	1	
+--min-visibility published: excludes KMax	static+runtime	1	
+--min-visibility published: excludes FBtn (published-section FIELD still barred)	static+runtime	1	
+--min-visibility published: --format json parses as JSON	static	1	SKIP-ARM not printed in the seed run

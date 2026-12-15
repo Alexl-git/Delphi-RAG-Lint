@@ -890,18 +890,13 @@ tests/autotest/run_overload_impl_shape.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_overview.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_overwrite_before_read_interface_release.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_overwrite_before_read_pretry.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_overwrite_before_read_try_handler.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_ownroots_default_note.ps1	release	default: fast (13.9 s)	13.9
 tests/autotest/run_ownroots_exclude.ps1	release	default: fast (8.2 s)	8.2
-tests/autotest/run_pack_release_www_dependency.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_parenless_chain_bind.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_parse_implementation_line.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_parsecache_profile_resolver_guard.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_parser_norefs.ps1	weekly	rule slow: 44.5 s >= 20 s	44.5
 tests/autotest/run_pas_uses_with_members.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_path_separator_guard.ps1	weekly	rule slow: 28.1 s >= 20 s	28.1
-tests/autotest/run_per_verb_help.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_pipemod_layout_guard.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_plugin_cyclefix_args.ps1	release	default: fast (2.5 s)	2.5
@@ -926,13 +921,11 @@ tests/autotest/run_proptree_ancestor_climb.ps1	release	default: fast (8.4 s)	8.4
 tests/autotest/run_proptree_ancestry_bridge.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_proptree_cache_equivalence.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_proptree_duplicate_copy_guard.ps1	release	default: fast (8.6 s)	8.6
-tests/autotest/run_proptree_fields.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_proptree_framework_anchor.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_proptree_output_speed.ps1	release	default: fast (13.5 s)	13.5
 tests/autotest/run_proptree_polymorphic.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_proptree_progress.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_proptree_prop_type_scope.ps1	release	default: fast (4.7 s)	4.7
-tests/autotest/run_proptree_scope_rule.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_proptree_visibility.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_proptree.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
@@ -948,10 +941,7 @@ tests/autotest/run_query_callers_shared_guard.ps1	release	default: fast (3.7 s)	
 tests/autotest/run_query_case_insensitive.ps1	release	default: fast (13.2 s)	13.2
 tests/autotest/run_query_decl_contains.ps1	weekly	rule realdb: needs a real project or library DB	37.1
 tests/autotest/run_query_framework_preference.ps1	weekly	rule slow: 23.1 s >= 20 s	23.1
-tests/autotest/run_query_list_kind.ps1	release	default: fast (5.6 s)	5.6
 tests/autotest/run_query_name_like.ps1	weekly	rule realdb: needs a real project or library DB	5.8
-tests/autotest/run_query_notes_out_of_closure.ps1	release	default: fast (9.8 s)	9.8
-tests/autotest/run_query_text_near.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_query_text_short_literal.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_query_type_usage.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_query_unit_usage.ps1	release	default: fast (2.3 s)	2.3

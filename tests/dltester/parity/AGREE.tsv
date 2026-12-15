@@ -241,3 +241,13 @@ autotest__run_index_pp_consts	24e3d420d	PASS	PASS	exe
 autotest__run_index_progress_flush	24e3d420d	PASS	PASS	exe
 autotest__run_index_project_reports_out_of_closure	24e3d420d	PASS	PASS	exe
 autotest__run_index_project_tag_refusal	24e3d420d	PASS	PASS	exe
+autotest__run_overwrite_before_read_try_handler	dafe581c9	PASS	PASS	exe
+autotest__run_pack_release_www_dependency	dafe581c9	PASS	PASS	exe
+autotest__run_parenless_chain_bind	dafe581c9	PASS	PASS	exe
+autotest__run_parse_implementation_line	dafe581c9	PASS	PASS	exe
+autotest__run_per_verb_help	dafe581c9	PASS	PASS	exe
+autotest__run_proptree_fields	dafe581c9	PASS	PASS	exe
+autotest__run_proptree_scope_rule	dafe581c9	PASS	PASS	exe
+autotest__run_query_list_kind	dafe581c9	PASS	PASS	exe
+autotest__run_query_notes_out_of_closure	dafe581c9	PASS	PASS	exe
+autotest__run_query_text_near	dafe581c9	PASS	PASS	exe

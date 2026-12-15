@@ -1,0 +1,109 @@
+autotest__run_overwrite_before_read_try_handler	control: both fixtures parsed with no errors	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_overwrite_before_read_try_handler	control: the rule ran and still reports something	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_overwrite_before_read_try_handler	a store read ONLY by the except handler is NOT reported (lopened)	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_overwrite_before_read_try_handler	the same, for a second local in the same block (lwritten)	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_overwrite_before_read_try_handler	CONTROL: the no-branch shape stays silent (it was never broken)	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_overwrite_before_read_try_handler	POSITIVE CONTROL: a genuine dead store in a try body IS still reported	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_overwrite_before_read_try_handler	REGRESSION CONTROL: no phantom double-free from the inlined finally	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	A1 missing index.json: exit 1	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	A2 refuses and names the full path	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	A3 refuses before the featuregen gate	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	B1 control: with index.json the WWW check passes	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	B2 control: the run reaches the next step (featuregen gate)	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_parenless_chain_bind	index ran	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
+autotest__run_parenless_chain_bind	rows read	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
+autotest__run_parenless_chain_bind	<*> binds <*>.<*>	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
+autotest__run_parenless_chain_bind	<*> types <*>.<*>	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
+autotest__run_parenless_chain_bind	<*> declines <*>.<*>	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
+autotest__run_parse_implementation_line	IncB.pas implementation_line = 10	TDLT4cs4ParseImplementationLineTest.T1ImplLineCheck	exe	check-for-check
+autotest__run_parse_implementation_line	IncA.pas implementation_line = 12	TDLT4cs4ParseImplementationLineTest.T1ImplLineCheck	exe	check-for-check
+autotest__run_parse_implementation_line	positive control: IncA.pas own uses IncB, implementation, line 15	TDLT4cs4ParseImplementationLineTest.T1ImplLineCheck	exe	check-for-check
+autotest__run_parse_implementation_line	IncUses.dpr implementation_line = 0	TDLT4cs4ParseImplementationLineTest.T1ImplLineCheck	exe	check-for-check
+autotest__run_per_verb_help	A0 `drag-lint --help` (no verb) exits 0	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	A0b the no-verb banner carries the version header	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	A `<*> --help` exits 0	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	A `<*> --help` prints a 'drag-lint <*>' usage line	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	B `<*> <*>` exits 0	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	B `<*> <*>` is NOT taken as a positional path	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C `lint --json --help` exits 0 (help wins mid-line)	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C `query find-callers --help` exits 0 (after a subcommand)	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C1 `<*> --zzz-not-a-flag` STILL fails (exit <> 0)	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C1 `<*> --zzz-not-a-flag` STILL names the unknown argument	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C2 `rules <*>` does NOT print the help banner	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C3 an unknown VERB still exits 2	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_per_verb_help	C3 an unknown VERB still says so	TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck	exe	check-for-check
+autotest__run_proptree_fields	index exits 0	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility public: exits 0	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility public: --format json parses as JSON	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	has 'FThing'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	has 'KMax'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	has 'FBtn'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	excludes 'FPrivate'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	FThing.member_kind == 'field'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	FThing.is_writable == true	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	KMax.is_writable == false	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	KMax.member_kind == 'field'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	FBtn.member_kind == 'field'	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	FBtn.visibility == 'published' (real, unclamped)	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility public: FThing present	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility public: KMax present	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility public: FBtn present	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility published: exits 0	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility published: no member_kind=field leaves	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility published: excludes FThing	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility published: excludes KMax	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility published: excludes FBtn (published-section FIELD still barred)	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_fields	--min-visibility published: --format json parses as JSON	TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	index exits 0	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot1.Marker resolves to same-unit 'TMark1Same'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot1.Marker is NOT the decoy 'TMark1Decoy'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot2.Marker resolves to used-unit 'TMark2Real'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot2.Marker is NOT the decoy 'TMark2Decoy'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot3.Marker is NOT 'TMarkA3' (would be an array-order guess)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot3.Marker is NOT 'TMarkB3' (would be an array-order guess)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot3.Marker stays 'unknown' (genuine decline)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot4.Marker is NOT 'TMarkA4'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot4.Marker is NOT 'TMarkB4'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot4.Marker stays 'unknown' (genuine decline)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot5.Marker is NOT 'TMarkOther5' (no wildcard fallback)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot5.Marker stays 'unknown' (genuine decline)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot7.Marker resolves to the Vcl candidate 'TMarkVcl7'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot7.Marker is NOT the FMX decoy 'TMarkFmx7'	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_proptree_scope_rule	TRoot7.Marker is NOT 'unknown' (rule 3 must actually decide, not just decline)	TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck	exe	check-for-check
+autotest__run_query_list_kind	fixture indexed	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	exits 0	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	text lists all <*> units (more than sql's 200-row default)	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	the DOCUMENTED unit LU001 is listed (not the --no-docs filter)	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	--json parses and lists all <*> units	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	query --kind class --all lists TListMe	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	and lists no unit rows	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	query --kind unit WITHOUT --all still exits 2 asking for --name	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_list_kind	query --all WITHOUT --kind exits 2 and names --kind	TDLT4cs4QueryListKindTest.T1ListKindCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	seed: P2 indexes	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	seed: P1 indexes	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	seed: P1 again stamps out_of_closure_count	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	1. the out-of-closure note is printed on a current index	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	2. it names exactly P2's two rows	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	3. the note is whole and precedes the first stdout line	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	4. unit-usage prints the note too	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	5. CONTROL: stdout has the answer and no note text	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	6. CONTROL: the stale "of those" sentence is printed	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	6b. CONTROL: and the current-index sentence is NOT added to it	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	6c. the stale "of those" note is one whole line before the results (#27)	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	7. CONTROL: no out-of-closure note	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	rebuild: exit 0	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	8. CONTROL: after --rebuild the note is gone	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_text_near	no --near: all 6 rows	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--hops 1: Seed + A	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--hops 2: Seed, A, B	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--hops 3: Seed, A, B, D	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	default hops is 2	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	callees direction too: seed D --hops 1 = D + B	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--hops 4 exits 2	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--hops 4 refusal text	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--near Missing exits 2	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--near Missing names the symbol	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--hops-uses adds U	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--near-boost keeps all 6	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--near-boost puts Seed, A first	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check
+autotest__run_query_text_near	--near-boost prints hop=	TDLT4cs4QueryTextNearTest.T1TextNearCheck	exe	check-for-check

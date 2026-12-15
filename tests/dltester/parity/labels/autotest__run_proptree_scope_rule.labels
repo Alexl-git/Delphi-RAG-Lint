@@ -1,0 +1,16 @@
+index exits 0	static+runtime	1	
+TRoot1.Marker resolves to same-unit 'TMark1Same'	static+runtime	1	
+TRoot1.Marker is NOT the decoy 'TMark1Decoy'	static+runtime	1	
+TRoot2.Marker resolves to used-unit 'TMark2Real'	static+runtime	1	
+TRoot2.Marker is NOT the decoy 'TMark2Decoy'	static+runtime	1	
+TRoot3.Marker is NOT 'TMarkA3' (would be an array-order guess)	static+runtime	1	
+TRoot3.Marker is NOT 'TMarkB3' (would be an array-order guess)	static+runtime	1	
+TRoot3.Marker stays 'unknown' (genuine decline)	static+runtime	1	
+TRoot4.Marker is NOT 'TMarkA4'	static+runtime	1	
+TRoot4.Marker is NOT 'TMarkB4'	static+runtime	1	
+TRoot4.Marker stays 'unknown' (genuine decline)	static+runtime	1	
+TRoot5.Marker is NOT 'TMarkOther5' (no wildcard fallback)	static+runtime	1	
+TRoot5.Marker stays 'unknown' (genuine decline)	static+runtime	1	
+TRoot7.Marker resolves to the Vcl candidate 'TMarkVcl7'	static+runtime	1	
+TRoot7.Marker is NOT the FMX decoy 'TMarkFmx7'	static+runtime	1	
+TRoot7.Marker is NOT 'unknown' (rule 3 must actually decide, not just decline)	static+runtime	1	
