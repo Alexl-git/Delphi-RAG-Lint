@@ -1,0 +1,15 @@
+<*> index exits 0	static+runtime	10	
+<*> forms-csv exits 0 on both paths	static+runtime	10	
+<*> ID forms-csv byte-identical ON vs OFF	static+runtime	10	
+<*> ON1 trees read from the table	static+runtime	8	
+<*> OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text	static+runtime	8	
+<*> ID menu-tree --with-dfm byte-identical ON vs OFF	static+runtime	5	
+<*> ON1 menu-tree reads the table	static+runtime	5	
+forms-csv read .dfm trees in at least 7 fixture sets (not vacuous)	static+runtime	1	
+U1 child form opened by the UTF-8-BOM menu path	static+runtime	1	
+U2 action caption decoded from the UTF-8-BOM .dfm	static+runtime	1	
+U3 menu-tree --with-dfm lists the UTF-8-BOM form menu	static+runtime	1	
+STALE edited .dfm read from text on the default path	static+runtime	1	
+STALE output shows the edit and equals the text path	static+runtime	1	
+ABS base-engine index answered by the text path	static	1	SKIP-ARM not printed in the seed run
+ABS output identical to the text path	static	1	SKIP-ARM not printed in the seed run

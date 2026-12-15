@@ -466,3 +466,12 @@ autotest__run_use_edges_bare_write	4390abf63	PASS	PASS	exe
 autotest__run_uses_deps_tab_contract	4390abf63	PASS	PASS	exe
 autotest__run_uses_fix_include_skip	4390abf63	PASS	PASS	exe
 autotest__run_cyclefix_w6_rest	07237479f	PASS	PASS	exe
+autotest__run_v152_BUDGET	a96178dc4	PASS	PASS	exe
+autotest__run_lint_dir_union_parity	a96178dc4	PASS	PASS	exe
+autotest__run_grammar_shape_audit_148	a96178dc4	PASS	PASS	exe
+autotest__run_grammar_last_field_array	a96178dc4	PASS	PASS	exe
+autotest__run_forward_calltree	a96178dc4	PASS	PASS	exe
+autotest__run_formsmap_dfm_nav_facts	a96178dc4	PASS	PASS	exe
+autotest__run_grammar_gaps_jedi	a96178dc4	PASS	PASS	exe
+autotest__run_lint_rule_cache	a96178dc4	PASS	PASS	exe
+autotest__run_index_all_jobs_spawns_workers	a96178dc4	PASS	PASS	exe

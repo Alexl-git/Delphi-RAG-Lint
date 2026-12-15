@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+reverse-calltree --direction callees exits 0	static+runtime	1	
+reverse-calltree --direction callees --json parses as JSON	static+runtime	1	
+schema is reverse-calltree/1	static+runtime	1	
+has root	static+runtime	1	
+root has >=1 callee node	static+runtime	1	
+callee node has non-empty qname	static+runtime	1	
+callee node has non-empty file (navigable)	static+runtime	1	
+callee node has line >= 1	static+runtime	1	
+Drive callees include StepB	static+runtime	1	
+StepB callees include StepA (2nd-level downward)	static+runtime	1	
+default direction exits 0	static+runtime	1	
+default direction --json parses as JSON	static+runtime	1	
+default (callers) still reverse-calltree/1	static+runtime	1	
+default direction root.callers is EMPTY (proves default stayed callers, not callees)	static+runtime	1	
