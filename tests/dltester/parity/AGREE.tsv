@@ -109,3 +109,7 @@ autotest__run_unused_unit_init_section	5e81d68c6	PASS	PASS	exe
 autotest__run_v1511_INC2_per_host_bindings	5e81d68c6	PASS	PASS	exe
 autotest__run_v153_GRAMMAR_subrange	5e81d68c6	PASS	PASS	exe
 autotest__run_v153_symid_fk_classes	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_FB2	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_FIXRB	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_FUSAGE	5e81d68c6	PASS	PASS	exe
+autotest__run_with_and_external_refs	5e81d68c6	PASS	PASS	exe
