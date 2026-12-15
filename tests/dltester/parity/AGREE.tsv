@@ -369,3 +369,4 @@ autotest__run_shellexec_fixed_scheme	371847b8b	PASS	PASS	exe
 autotest__run_shellexec_precision	371847b8b	PASS	PASS	exe
 autotest__run_signature_excludes_comments	371847b8b	PASS	PASS	exe
 autotest__run_signed_literal_type_guard	371847b8b	PASS	PASS	exe
+autotest__run_v1511_RES_function_result_receiver	61002b77f	PASS	PASS	exe
