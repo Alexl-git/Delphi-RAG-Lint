@@ -16,5 +16,5 @@ run_cyclefix_b1_memberwrite.ps1	TWINNED	DLT.T4fs11.CyclefixB1Memberwrite
 run_cyclefix_c1_guarded.ps1	TWINNED	DLT.T4fs11.CyclefixC1Guarded
 run_cyclefix_c7_typecast.ps1	TWINNED	DLT.T4fs11.CyclefixC7Typecast
 run_cyclefix_instmethod.ps1	TWINNED	DLT.T4fs11.CyclefixInstmethod
-run_cyclefix_metaclass_initorder.ps1	TWINNED	DLT.T4fs11.CyclefixMetaclassInitorder
+run_cyclefix_metaclass_initorder.ps1	TWINNED	DLT.T4fs11.CyclefixMetaclassInitorder DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_cyclefix_r2.ps1	TWINNED	DLT.T4fs11.CyclefixR2
