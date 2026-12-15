@@ -276,3 +276,20 @@ autotest__run_v156_FIXTAINT	V2 XPath row prints CWE-643	TDLT4bs5V156FixtaintTest
 autotest__run_v156_FIXTAINT	V2 LDAP row prints CWE-90	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
 autotest__run_v156_FIXTAINT	V4 control: the exception fixture has taint findings without a config	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
 autotest__run_v156_FIXTAINT	V4 "disable": ["paramstr"] silences exception paths too	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M1 marker moved to the anchor line	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M1 continuation line no longer carries the marker	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M1 reason text survives the move	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M1 REVIEWED stamp dropped (re-hash is not a re-review)	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M1 note names the dropped stamp	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M1 lint: finding suppressed, marker not stale	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M2 reason carried verbatim	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	M2 no stamp note when there was no stamp	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	C1 stale re-hash keeps the reason	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	C1 stale re-hash drops the stamp with a note	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	C2 other rule stamp kept, new rule appended	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	R1 --reason re-hashes and writes the new reason with its stamp	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	R1 no stamp-dropped note when --reason re-stamps	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	R2 control: the 400-day stamp is reported before the re-stamp	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	R2 current marker re-stamped (hash kept, reason replaced)	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	R2 after the re-stamp: no unreviewed, stale or concat finding	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_INT14_allow_moved_reason	R3 re-running the same --reason leaves the file byte-identical	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check

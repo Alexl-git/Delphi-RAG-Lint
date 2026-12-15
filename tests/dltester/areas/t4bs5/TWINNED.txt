@@ -5,7 +5,7 @@ run_v152_BK-USEEDGES_used_in_args.ps1 -> DLT.T4bs5.BkUseedgesUsedInArgs   (9 tes
 run_v152_BK-VERIFY.ps1 -> DLT.T4bs5.BkVerify   (5 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 5)
 run_v152_EXTP_refs.ps1 -> DLT.T4bs5.ExtpRefs   (20 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 20)
 run_v152_FPS.ps1 -> DLT.T4bs5.Fps   (11 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 11)
-run_v152_INT14_allow_moved_reason.ps1 -> DLT.T4bs5.Int14AllowMovedReason   (17 tests, twin)
+run_v152_INT14_allow_moved_reason.ps1 -> DLT.T4bs5.Int14AllowMovedReason   (17 tests, twin) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 17)
 run_v152_NOISE2.ps1 -> DLT.T4bs5.Noise2   (11 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 11)
 run_v152_TTFINISH_prepare_queries.ps1 -> DLT.T4bs5.TtfinishPrepareQueries   (11 tests, PARTIAL (apply / rollback compile-gate arms handed to 4E/4F)) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 11)
 run_v1523_COLS-TAILS.ps1 -> DLT.T4bs5.Cols1523Tails   (10 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 10 of 10)
