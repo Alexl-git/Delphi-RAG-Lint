@@ -202,6 +202,7 @@ const
   RX_REG_NAME   = '(?i)\b(?:Implements|As)\s*<[^;()]*>\s*\(\s*''([^'']*)''';
   RX_AS_DEFAULT = '(?i)\.\s*AsDefault\b';
   TRY_RESOLVE   = 'tryresolve<';
+  RESOLVE_LT    = 'Resolve<';  { a type_use this many columns past a member-access Resolve is its type argument }
   RX_IDENT      = '[a-z0-9_]+';
   { Generic parameters are collected from the resolving routine and at most this many enclosing types. }
   PARENT_CHAIN_LIMIT = 8;
@@ -287,6 +288,8 @@ type
     FBoundCallers: TObjectDictionary<Int64, TList<Int64>>;   { routine id -> enclosing ids of the refs whose call edge targets it }
     FNameCallers : TObjectDictionary<string, TList<Int64>>;  { lower routine name -> enclosing ids of the refs of that name with no call edge }
     procedure LoadCallIndex;
+    { The roots of an unreachable routine's caller closure: its members nothing calls. }
+    function DeadRoots(ARoutine: Int64): TArray<Int64>;
     function Query(const ASql: string): TFDQuery;
     function SourceSpan(const APath: string; AFrom, ATo: Integer): string;
     function OwnerOf(AFileId: Int64; ALine: Integer): Int64;
@@ -417,6 +420,25 @@ begin
   Result.EndCol := ACol;
   Result.Message := AMessage;
   Result.SymbolName := ASymbol;
+end;
+
+{ 1.69 RULES-FOLLOW R3: the type argument text of `Resolve<...>` in ALine, starting at 1-based column AFrom
+  (right after the `<`) up to its matching `>`; '' when the brackets do not close on the line. }
+function ResolveTypeArg(const ALine: string; AFrom: Integer): string;
+var
+  I, Depth: Integer;
+begin
+  Result := '';
+  Depth := 1;
+  for I := Max(AFrom, 1) to Length(ALine) do
+  begin
+    if ALine[I] = '<' then Inc(Depth)
+    else if ALine[I] = '>' then
+    begin
+      Dec(Depth);
+      if Depth = 0 then Exit(Trim(Copy(ALine, AFrom, I - AFrom)));
+    end;
+  end;
 end;
 
 function LaterThan(const A, B: TDiBind): Boolean;
@@ -722,6 +744,67 @@ begin
   if Result then FLive.AddOrSetValue(ARoutine, True);
 end;
 
+{ 1.69 RULES-FOLLOW (owner ruling 2026-12-15): di-registration-unreachable reports only the ROOT of a dead
+  registration chain. ARoutine is a routine IsLive judged dead, so every caller in its closure is a routine of
+  FRoutines (any other caller would have made it live). The roots are the closure members with no caller but
+  themselves; a closure that is one pure cycle has none, and then ARoutine is its own root so the dead chain is
+  never left without a finding. A closure past REACH_NODE_BUDGET answers ARoutine too. }
+function TDiProject.DeadRoots(ARoutine: Int64): TArray<Int64>;
+var
+  Visited  : TDictionary<Int64, Boolean>;
+  Work     : TList<Int64>;
+  Callers  : TList<Int64>;
+  R        : TDiRoutine;
+  Id, Encl : Int64;
+  I        : Integer;
+  HasCaller: Boolean;
+begin
+  Result := nil;
+  LoadCallIndex;
+  Visited := TDictionary<Int64, Boolean>.Create;
+  Work := TList<Int64>.Create;
+  try
+    Visited.Add(ARoutine, True);
+    Work.Add(ARoutine);
+    I := 0;
+    while I < Work.Count do
+    begin
+      if Visited.Count > REACH_NODE_BUDGET then
+      begin
+        Result := [ARoutine];
+        Exit;
+      end;
+      Id := Work[I];
+      Inc(I);
+      HasCaller := False;
+      for var Pass := 0 to 1 do
+      begin
+        if Pass = 0 then
+        begin
+          if not FBoundCallers.TryGetValue(Id, Callers) then Continue;
+        end
+        else if not FRoutines.TryGetValue(Id, R) or not FNameCallers.TryGetValue(LowerCase(R.Name), Callers) then
+          Continue;
+        for Encl in Callers do
+        begin
+          if Encl = Id then Continue;  // recursion is no caller
+          HasCaller := True;
+          if not Visited.ContainsKey(Encl) then
+          begin
+            Visited.Add(Encl, True);
+            Work.Add(Encl);
+          end;
+        end;
+      end;
+      if not HasCaller then Result := Result + [Id];
+    end;
+    if Result = nil then Result := [ARoutine];
+  finally
+    Work.Free;
+    Visited.Free;
+  end;
+end;
+
 procedure TDiProject.LoadCallIndex;
 var
   Names : TDictionary<string, Boolean>;
@@ -917,12 +1000,36 @@ begin
           for Norm in Closure.Keys do Registered.AddOrSetValue(Norm, True);
         end;
       end;
-    Q := Query('SELECT f.path, r.name_text, r.start_line, r.start_col, r.end_line, COALESCE(r.enclosing_symbol_id, 0) ' +
-      'FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''di-resolve'' ORDER BY f.path, r.start_line');
+    { 1.69 RULES-FOLLOW R3: the extractor writes a di-resolve ref only for a Resolve<I> whose value is
+      assigned or called as a statement; one inside an expression (`if C.Resolve<I> <> nil`, an argument)
+      leaves only its member-access `Resolve` ref plus the type_use of I right after `Resolve<`. Those are
+      read here too (rules only: no extraction change), skipping a line a di-resolve of I already covers. }
+    Q := Query('SELECT f.path, r.name_text, r.start_line, r.start_col, r.end_line, COALESCE(r.enclosing_symbol_id, 0), 0 ' +
+      'FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''di-resolve'' ' +
+      'UNION ALL ' +
+      'SELECT f.path, '''', m.start_line, m.start_col, m.end_line, COALESCE(m.enclosing_symbol_id, 0), 1 ' +
+      'FROM refs m JOIN files f ON f.id = m.file_id ' +
+      'WHERE m.kind = ''member-access'' AND lower(m.name_text) = ''resolve'' ' +
+      'AND EXISTS (SELECT 1 FROM refs t WHERE t.file_id = m.file_id AND t.start_line = m.start_line ' +
+      'AND t.kind = ''type_use'' AND t.start_col = m.start_col + ' + IntToStr(Length(RESOLVE_LT)) + ') ' +
+      'AND NOT EXISTS (SELECT 1 FROM refs d WHERE d.file_id = m.file_id AND d.kind = ''di-resolve'' ' +
+      'AND d.start_line <= m.start_line AND d.end_line >= m.start_line ' +
+      'AND (d.start_line < m.start_line OR d.start_col <= m.start_col) ' +
+      'AND (d.end_line > m.start_line OR d.end_col >= m.start_col)) ' +
+      'ORDER BY 1, 3');
     try
       while not Q.Eof do
       begin
-        Norm := DiNorm(Q.Fields[1].AsString);
+        { an expression-position resolve (last column 1) reads its type argument from the source line }
+        var Name := if Q.Fields[6].AsInteger = 0 then Q.Fields[1].AsString
+          else ResolveTypeArg(SourceSpan(Q.Fields[0].AsString, Q.Fields[2].AsInteger, Q.Fields[2].AsInteger),
+            Q.Fields[3].AsInteger + Length(RESOLVE_LT));
+        if Name = '' then
+        begin
+          Q.Next;
+          Continue;
+        end;
+        Norm := DiNorm(Name);
         var Encl := Q.Fields[5].AsLargeInt;
         Wild := False;
         if not Registered.ContainsKey(Norm) and (Encl <> 0) then
@@ -936,8 +1043,8 @@ begin
             Q.Fields[2].AsInteger, Q.Fields[3].AsInteger,
             Format('Resolve<%s> is reachable from the program, but no registration in the project names %0:s ' +
               '(RegisterType..Implements, RegisterInstance, RegisterFactory or a self-registered class implementing ' +
-              'it): the container raises when this line runs. Register it, or resolve it with TryResolve', [Q.Fields[1].AsString]),
-            Q.Fields[1].AsString)];
+              'it): the container raises when this line runs. Register it, or resolve it with TryResolve', [Name]),
+            Name)];
         Q.Next;
       end;
     finally
@@ -1024,12 +1131,14 @@ end;
 
 function TDiProject.CheckUnreachable: TArray<TLintFinding>;
 var
-  Counts: TDictionary<Int64, Integer>;
-  Order : TList<Int64>;
-  B     : TDiBind;
-  U     : TDiUnres;
-  Id    : Int64;
-  R     : TDiRoutine;
+  Counts   : TDictionary<Int64, Integer>;
+  Order    : TList<Int64>;
+  RootRegs : TDictionary<Int64, Integer>;
+  RootOrder: TList<Int64>;
+  B        : TDiBind;
+  U        : TDiUnres;
+  Id, Root : Int64;
+  R        : TDiRoutine;
 
   procedure Count(AOwner: Int64);
   begin
@@ -1047,20 +1156,35 @@ begin
   if not FHasProgram then Exit;
   Counts := TDictionary<Int64, Integer>.Create;
   Order := TList<Int64>.Create;
+  RootRegs := TDictionary<Int64, Integer>.Create;
+  RootOrder := TList<Int64>.Create;
   try
     for B in FBinds do Count(B.Owner);
     for U in FUnres do Count(U.Owner);
+    { owner ruling 2026-12-15: one finding per ROOT of a dead chain, counting every registration under it }
     for Id in Order do
-      if not IsLive(Id) and FRoutines.TryGetValue(Id, R) then
-      begin
+      if not IsLive(Id) and FRoutines.ContainsKey(Id) then
+        for Root in DeadRoots(Id) do
+        begin
+          if not RootRegs.ContainsKey(Root) then
+          begin
+            RootRegs.Add(Root, 0);
+            RootOrder.Add(Root);
+          end;
+          RootRegs[Root] := RootRegs[Root] + Counts[Id];
+        end;
+    for Root in RootOrder do
+      if FRoutines.TryGetValue(Root, R) then
         Result := Result + [MakeFinding(RULE_DI_REGISTRATION_UNREACHABLE, SEV_WARNING, R.Path, R.ImplStart, 1,
-          Format('%s holds %d container registration(s) but nothing reaches it: no resolved or by-name caller chain ' +
-            'leads to the program body, an initialization section, an event binding or a virtual, published or ' +
-            'interface method, so these registrations never run (a dead container configuration). Call it from the ' +
-            'composition root or delete it', [R.QName, Counts[Id]]),
+          Format('%s holds or calls %d container registration(s) but nothing reaches it: no resolved or by-name caller ' +
+            'chain leads to the program body, an initialization section, an event binding or a virtual, published or ' +
+            'interface method, so these registrations never run (a dead container configuration). Routines reached ' +
+            'only from it are not reported separately. Call it from the composition root or delete it',
+            [R.QName, RootRegs[Root]]),
           R.Name)];
-      end;
   finally
+    RootOrder.Free;
+    RootRegs.Free;
     Order.Free;
     Counts.Free;
   end;
@@ -1562,7 +1686,8 @@ end;
 class procedure TV164DIProjectRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DI_RESOLVE_UNREGISTERED, CATEGORY, SEV_WARNING, 'A Spring4D Resolve<I> reachable from the ' +
-    'program for an interface that no registration in the project names (RegisterType..Implements, RegisterInstance, ' +
+    'program, in any expression position (assigned, an if-condition, an argument), for an interface that no ' +
+    'registration in the project names (RegisterType..Implements, RegisterInstance, ' +
     'RegisterFactory, or a self-registered class implementing it). Generic parameters of the enclosing routine or ' +
     'class are wildcards; TryResolve and resolves in routines nothing reaches are skipped. Project-wide; silent ' +
     'without a program or without any registration in the index'));
@@ -1573,7 +1698,9 @@ begin
   ADecls.Add(V151Rule(RULE_DI_REGISTRATION_UNREACHABLE, CATEGORY, SEV_WARNING, 'A routine holding Spring4D container ' +
     'registrations that nothing reaches: no resolved or by-name caller chain leads to the program body, an ' +
     'initialization section, an event binding or a virtual, published or interface method -- a dead container ' +
-    'configuration whose registrations never run. Project-wide; silent without a program in the index'));
+    'configuration whose registrations never run. Only the root of a dead chain is reported (the routine nothing ' +
+    'calls); routines reached only from it are counted in its finding. Project-wide; silent without a program in the ' +
+    'index'));
   ADecls.Add(V151Rule(RULE_DI_IMPL_NOT_IMPLEMENTING, CATEGORY, SEV_ERROR, 'RegisterType<TFoo>.Implements<IBar> where ' +
     'neither TFoo nor any ancestor implements IBar (interface inheritance counts): Spring4D raises ' +
     'ERegistrationException when the container is built. Silent when IBar or TFoo is not in the index or the ' +

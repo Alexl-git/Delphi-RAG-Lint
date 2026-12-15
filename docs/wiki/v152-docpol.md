@@ -29,7 +29,17 @@ A published handler needs no doc comment, but a form can keep a one- or two-line
   private
 ```
 
-`// Name: text` starts the note of handler `Name`; a following line whose text starts with two or more blanks after `//` continues it (at most two lines). The `// Handler notes:` header is optional. The block must be plain `//` lines directly above the section keyword. MCP `get_symbol_doc` returns the note as the summary (with `"doc_source":"handler-notes"`) and the IDE / LSP hover shows it, when the handler has no `///` doc comment. The notes are read from the source when asked: no reindex is needed.
+`// Name: text` starts the note of handler `Name`; a following line whose text starts with two or more blanks after `//` continues it (at most two lines). The `// Handler notes:` header is optional. The block must be plain `//` lines directly above the section keyword, or -- for a class with no later section (owner ruling 2026-12-15) -- directly above the class's own `end;`:
+
+```pascal
+  TfrmTail = class(TForm)
+    procedure btnTailClick(Sender: TObject);
+    // Handler notes:
+    // btnTailClick: closes the form
+  end;
+```
+
+The block above the section keyword is read first; the one above `end;` answers when that names no such handler. A note line anywhere else (above a declaration) is not read. MCP `get_symbol_doc` returns the note as the summary (with `"doc_source":"handler-notes"`) and the IDE / LSP hover shows it, when the handler has no `///` doc comment. The notes are read from the source when asked: no reindex is needed.
 
 The exact form of the block is this lane's reading of the owner ruling ("a section on top of the first section that comes right after published"); see the 1.69 FPORM-B owner question if a different placement is wanted.
 

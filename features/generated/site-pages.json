@@ -296,11 +296,11 @@
     "version": "1.68.3-alpha"
   },
   "features/di-ast-rules.md": {
-    "hash": "28a4c2896c0cc77bda49176968320e1b1058170f40ca35208dd93754ae8e8730",
-    "version": "1.66.0-alpha"
+    "hash": "c42fae07ea03998de63d151f54f19c159b32ccd1791096d259fd49d11cc79045",
+    "version": "1.68.3-alpha"
   },
   "features/di-container-rules.md": {
-    "hash": "80fc70345bb5c76bc6413c6d3bb5243703b44da6eb108a61478cedbee10ef88a",
+    "hash": "7facbbe6167bcaf204d80d23ba5261e25ea5328bee8fc33255ff819b8be056b3",
     "version": "1.68.3-alpha"
   },
   "features/diff.md": {
@@ -1332,7 +1332,7 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-docpol.md": {
-    "hash": "fb9d40d2093ab8eb7401d521674f8590ff55adeddc331280d0ed20b9ad3f577f",
+    "hash": "c17ef819c03875af99dbcd2830ecc4960a93cd2cc8b2edb6b2536dd21fc3927a",
     "version": "1.68.3-alpha"
   },
   "features/v152-extr-resolve.md": {
