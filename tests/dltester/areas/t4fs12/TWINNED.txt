@@ -5,16 +5,16 @@ run_forward_decl_shadow	TWINNED
 run_hover_qname_row_order	TWINNED
 run_index_all_library_first	TWINNED
 run_index_project_nodb_sibling_guard	TWINNED
-run_library_resolve_key.ps1	TWINNED	DLT.T4fs12.LibraryResolveKey
-run_library_gate_honours_config.ps1	TWINNED	DLT.T4fs12.LibraryGateHonoursConfig
+run_library_resolve_key.ps1	TWINNED	DLT.T4fs12.LibraryResolveKey DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_library_gate_honours_config.ps1	TWINNED	DLT.T4fs12.LibraryGateHonoursConfig DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_library_readiness.ps1	TWINNED	DLT.T4fs12.LibraryReadiness
-run_library_resolve_marker.ps1	TWINNED	DLT.T4fs12.LibraryResolveMarker
-run_library_sibling_platform_guard.ps1	TWINNED	DLT.T4fs12.LibrarySiblingPlatformGuard
-run_lintall_corrupt_library.ps1	TWINNED	DLT.T4fs12.LintallCorruptLibrary
-run_index_section_summary_reconciles.ps1	TWINNED	DLT.T4fs12.IndexSectionSummaryReconciles
-run_manifest.ps1	TWINNED	DLT.T4fs12.Manifest
-run_pas_uses_with_members.ps1	TWINNED	DLT.T4fs12.PasUsesWithMembers
+run_library_resolve_marker.ps1	TWINNED	DLT.T4fs12.LibraryResolveMarker DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_library_sibling_platform_guard.ps1	TWINNED	DLT.T4fs12.LibrarySiblingPlatformGuard DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_lintall_corrupt_library.ps1	TWINNED	DLT.T4fs12.LintallCorruptLibrary DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_index_section_summary_reconciles.ps1	TWINNED	DLT.T4fs12.IndexSectionSummaryReconciles DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_manifest.ps1	TWINNED	DLT.T4fs12.Manifest DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_pas_uses_with_members.ps1	TWINNED	DLT.T4fs12.PasUsesWithMembers DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_proptree_cache_equivalence.ps1	TWINNED	DLT.T4fs12.ProptreeCacheEquivalence
-run_proptree_duplicate_copy_guard.ps1	TWINNED	DLT.T4fs12.ProptreeDuplicateCopyGuard
+run_proptree_duplicate_copy_guard.ps1	TWINNED	DLT.T4fs12.ProptreeDuplicateCopyGuard DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_proptree_framework_anchor.ps1	TWINNED	DLT.T4fs12.ProptreeFrameworkAnchor
 run_proptree_output_speed.ps1	TWINNED	DLT.T4fs12.ProptreeOutputSpeed
