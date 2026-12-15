@@ -79,3 +79,13 @@ autotest__run_function_result_noreturn_paths	0893598cf	PASS	PASS	exe
 autotest__run_file_facts_v25_read_compat	0893598cf	PASS	PASS	exe
 autotest__run_cyclefix_plan_wording	1f6c89bdd	PASS	PASS	exe
 autotest__run_cyclefix_b3	1f6c89bdd	PASS	PASS	exe
+autotest__run_usages_access_tag	ef94096dc	PASS	PASS	exe
+autotest__run_usages_field_access	ef94096dc	PASS	PASS	exe
+autotest__run_usages_no_db_guard	ef94096dc	PASS	PASS	exe
+autotest__run_usages_rw	ef94096dc	PASS	PASS	exe
+autotest__run_v151_THR-A_queue_nil_dpk	ef94096dc	PASS	PASS	exe
+autotest__run_v151_TYP_unrelated_class_cast	ef94096dc	PASS	PASS	exe
+autotest__run_v152_DFMBIND	ef94096dc	PASS	PASS	exe
+autotest__run_v152_EXPLAIN	ef94096dc	PASS	PASS	exe
+autotest__run_v152_GENPAIMPL_cli	ef94096dc	PASS	PASS	exe
+autotest__run_v152_HBHOVER	ef94096dc	PASS	PASS	exe

@@ -1,0 +1,23 @@
+A0 control: check-init lists >= 1 writer of scData.GData	static+runtime	1	
+A1 hover json has set_by	static+runtime	1	
+A2 set_by.writers == check-init writers	static+runtime	1	
+A3 set_by.verdict == check-init verdict	static+runtime	1	
+A4 set_by.state = listed	static+runtime	1	
+B0 control: check-init lists 0 writers of suData.GExempt	static+runtime	1	
+B1 never-set state	static+runtime	1	
+B2 never-set writers = []	static+runtime	1	
+B3 never-set verdict NEVER-SET	static+runtime	1	
+B4 md says never set	static+runtime	1	
+C1 budget-exceeded state	static+runtime	1	
+C2 md says budget exceeded	static+runtime	1	
+C3 writers still equal check-init	static+runtime	1	
+C4 control: no override is not budget-exceeded	static+runtime	1	
+C5 max-seconds cap: budget-exceeded	static+runtime	1	
+C5 max-seconds cap: budget.timed_out	static+runtime	1	
+C5 control: no override is not timed out	static+runtime	1	
+D1 json verdict UNKNOWN-CALLEE	static+runtime	1	
+D2 md names UNKNOWN-CALLEE	static+runtime	1	
+E1 routine hover parsed	static+runtime	1	
+E2 routine has no set_by key	static+runtime	1	
+F1 md has a Set by: line naming the first writer	static+runtime	1	
+G1 plain has no Set by	static+runtime	1	

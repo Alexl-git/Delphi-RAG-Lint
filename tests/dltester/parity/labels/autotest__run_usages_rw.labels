@@ -1,0 +1,41 @@
+1 fixture has the property access rows	static+runtime	1	
+2a plain usages keeps its document	static+runtime	1	
+2b plain FPlain lacks the property site R1 (what --rw adds)	static+runtime	1	
+3a one target, kind property	static+runtime	1	
+3b accessors named as fields	static+runtime	1	
+3c readers = property site + private field mention	static+runtime	1	
+4 writers = property site + private field mention	static+runtime	1	
+5 TBar.Plain site not attributed to TFoo.Plain	static+runtime	1	
+6a field names its property	static+runtime	1	
+6b field readers include the property site	static+runtime	1	
+6c field writers include the property site	static+runtime	1	
+7a getter: property site + direct call are readers	static+runtime	1	
+7b getter has no writers	static+runtime	1	
+7c setter: property site is a writer	static+runtime	1	
+7d setter has no readers	static+runtime	1	
+8a accessor kinds are method	static+runtime	1	
+8b readers: property site + direct getter call	static+runtime	1	
+8c writers: property site	static+runtime	1	
+9a accessor read from the declaration	static+runtime	1	
+9b field mention is a reader	static+runtime	1	
+9c field mention is a writer	static+runtime	1	
+10a multi-line accessors	static+runtime	1	
+10b readers	static+runtime	1	
+10c writers	static+runtime	1	
+11a a plain routine has calls	static+runtime	1	
+11b ...and no readers or writers	static+runtime	1	
+12a bare name: one target per declaration	static+runtime	1	
+12b TBar.Plain owns its own write	static+runtime	1	
+13a text counts = JSON	static+runtime	1	
+13b text names the site and the route	static+runtime	1	
+14 no such symbol: exit 1	static+runtime	1	
+15a POSITIVE CONTROL: Inc/Dec arguments are writers	static+runtime	1	
+15b ...and their arg label is inc-dec	static+runtime	1	
+15c the read in a longer expression stays a reader (A6); Inc sites are not readers	static+runtime	1	
+16 var argument of a resolved call: reader AND writer	static+runtime	1	
+17 out argument: writer only	static+runtime	1	
+18 const / by-value arguments stay readers; writers are the := (A6) and the out argument (A7, third position)	static+runtime	1	
+19 second-line argument of a var parameter: reader and writer	static+runtime	1	
+20 argument of an UNRESOLVED call stays a reader (not guessed)	static+runtime	1	
+21 var argument inside a longer expression (FLong + 1) stays a reader	static+runtime	1	
+22 text names the argument kind and the note states the coverage	static+runtime	1	

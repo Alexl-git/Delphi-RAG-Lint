@@ -1,0 +1,13 @@
+1 {0}:{1} is a bound member-access, mode {2}	static	1	SKIP-ARM not printed in the seed run
+2 bare write W1 is under writes	static+runtime	1	
+3 dotted read R1 is under reads	static+runtime	1	
+4 dotted write W2 is under writes	static+runtime	1	
+5 R1 and W2 are NOT under calls	static+runtime	1	
+6a TJob.Streaming: one declaration	static+runtime	1	
+6b TJob.Streaming: R1 under reads	static+runtime	1	
+6c TJob.Streaming: W1 + W2 under writes	static+runtime	1	
+6d TJob.Streaming: TOther.Streaming read R9 NOT listed	static+runtime	1	
+6e bare Streaming DOES list R9 (control for 6d)	static+runtime	1	
+7 text counts equal JSON counts	static+runtime	1	
+1 uUse.pas:8 is a bound member-access, mode read	runtime	1	
+1 uJob.pas:24 is a bound member-access, mode write	runtime	1	

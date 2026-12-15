@@ -1211,12 +1211,8 @@ tests/autotest/run_unwith_disk_proof.ps1	weekly	rule realdb: needs a real projec
 tests/autotest/run_unwith.ps1	weekly	rule realdb: needs a real project or library DB	46.6
 tests/autotest/run_uri_handler.ps1	weekly	rule realdb: needs a real project or library DB	6.0
 tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
-tests/autotest/run_usages_access_tag.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_usages_field_access.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_usages_json_alias.ps1	weekly	rule realdb: needs a real project or library DB	1.1
-tests/autotest/run_usages_no_db_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_usages_project_context.ps1	release	default: fast (15.8 s)	15.8
-tests/autotest/run_usages_rw.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_use_edges_bare_write.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_uses_audit_include_anchor.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_uses_audit_include_suffix.ps1	release	default: fast (2.4 s)	2.4
@@ -1247,9 +1243,7 @@ tests/autotest/run_v151_RTTI2_generic.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_v151_SERVE_all_dbs.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_v151_STRAY_library_refusals.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v151_STY_fixes.ps1	release	default: fast (5.2 s)	5.2
-tests/autotest/run_v151_THR-A_queue_nil_dpk.ps1	release	default: fast (8.8 s)	8.8
 tests/autotest/run_v151_TXT_chars.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
-tests/autotest/run_v151_TYP_unrelated_class_cast.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_v151_wants.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v1511_AST_fixes.ps1	weekly	rule slow: 23.1 s >= 20 s	23.1
 tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
@@ -1313,10 +1307,8 @@ tests/autotest/run_v152_BK-XPROJ.ps1	release	default: fast (18.2 s)	18.2
 tests/autotest/run_v152_BUDGET.ps1	weekly	rule slow: 154.1 s >= 20 s	154.1
 tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or library DB	5.0
 tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
-tests/autotest/run_v152_DFMBIND.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v152_DFMDUP_single_decl.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_v152_DOCPOL.ps1	release	default: fast (9.6 s)	9.6
-tests/autotest/run_v152_EXPLAIN.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_v152_EXTP_refs.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_v152_EXTR_resolve.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
@@ -1328,13 +1320,11 @@ tests/autotest/run_v152_frame_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_v152_FUSCOPE_lsp_scope.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v152_FUSCOPE_usages_scope.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_v152_GATE2_fixers.ps1	weekly	rule slow: 34.2 s >= 20 s	34.2
-tests/autotest/run_v152_GENPAIMPL_cli.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v152_GH14.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_v152_GH15.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v152_GH16.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v152_GH17.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v152_GH19.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_v152_HBHOVER.ps1	release	default: fast (9.8 s)	9.8
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
 tests/autotest/run_v152_HUB_default.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_v152_INITAPI_order.ps1	release	default: fast (10.6 s)	10.6

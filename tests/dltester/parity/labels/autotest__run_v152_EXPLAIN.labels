@@ -1,0 +1,24 @@
+known id exits 0 (got 0)	runtime	1	
+known id prints section 'Rule:'	runtime	1	
+known id prints section 'Meaning:'	runtime	1	
+known id prints section 'Why it matters:'	runtime	1	
+known id prints section 'Bad:'	runtime	1	
+known id prints section 'Good:'	runtime	1	
+known id prints section 'Default:'	runtime	1	
+known id prints section 'Fixable:'	runtime	1	
+known id prints section 'Suppress:'	runtime	1	
+Why is fed from the wiki row (certificate validation)	runtime	1	
+Suppress shows the dl:ok marker	runtime	1	
+Default shows ON	runtime	1	
+sidecar rule exits 0	runtime	1	
+Meaning is the sidecar message	runtime	1	
+no wiki row: Why falls back to the category sentence	runtime	1	
+unknown id exits 2 (got 2)	runtime	1	
+unknown id names the nearest id bare-except on stderr	runtime	1	
+positive control: a known id prints no 'Nearest ids'	runtime	1	
+--json is one valid JSON object	runtime	1	
+--json id	runtime	1	
+--json carries every fact (meaning, why, default_enabled, fixable, suppress.line_marker)	runtime	1	
+unknown id --json exits 2 with valid JSON listing nearest	runtime	1	
+no id exits 2 (got 2)	runtime	1	
+--concept block (no -DbPath)	runtime	1	SKIP-ARM skipped in the seed run
