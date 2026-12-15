@@ -1375,4 +1375,6 @@
 # superseded (hash-only): 1.69.0-alpha|24d40dd9c0ed14e056fdfe5517403beeedc64829f1bf43f77b46b709ca632227
 # 2026-12-15 v169 INT-ROLL5 (ext): hash-only re-pin under the same unreleased 1.69.0 bump -- merged PERF-INDEX 0c2682843 (CallResolver.BindTypeName skips the library oracle when the qualifier names no library unit; LibraryOracle GenericMemberText cache). The lane dump-compared the index: only 4 metadata tables differ, so no re-parse beyond the 1.69 one.
 # superseded (hash-only): 1.69.0-alpha|98ff50f6d0776d774e9d36062f24c4eb4292d28c0f2b429a72255ff0b67fcf3f
-1.69.0-alpha|cba13ab5938b4cb6a4000eb61505a6fc0913e0e32641f8c9e6636753f17f0b39
+# 2026-12-15 v169 EXT-RESOLVE-EXPR: hash-only re-pin under the same unreleased 1.69.0 bump -- a container Resolve<I> / TryResolve<I> in expression position (condition, argument, member-access receiver, assignment target) is now a di-resolve ref like the assigned form (Parser.Delphi13 TryEmitResolveInExpression). Folds into the 1.69 re-parse.
+# superseded (hash-only): 1.69.0-alpha|cba13ab5938b4cb6a4000eb61505a6fc0913e0e32641f8c9e6636753f17f0b39
+1.69.0-alpha|fe2b066f842540bd534b62296dd9d6805851dbe31128164c5bd25d15b17e50e0
