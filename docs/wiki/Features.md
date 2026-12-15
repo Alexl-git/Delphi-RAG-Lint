@@ -360,7 +360,7 @@ Rule-driven migration of legacy component types.
 
 | Feature | Surfaces | Status |
 |---|---|---|
-| [BDE and Data.DB rule books](convrules-book-split) | `tests/autotest/run_convert_book_split.ps1`; `ConvRulesEditor.exe` (Convert tab > rule book list) |  |
+| [BDE and Data.DB rule books](convrules-book-split) | `tests/dltester/areas/t4fs11/DLT.T4fs11.ConvertBookSplit.pas`; `ConvRulesEditor.exe` (Convert tab > rule book list) |  |
 | [Conditional #mapping authoring](convrules-editor-mappings) | `ConvRulesEditor.exe` (Mapping > Mappings...) |  |
 | [Convert Components](Convert-Components) | drag-lint > Convert Components > Convert Selected Component(s)...; drag-lint > Convert Components > Convert All of This Type on the Form...; drag-lint > Convert Components > Open Conversion Editor...; Form Designer: drag-lint: Convert Selected Component(s)...; Form Designer: drag-lint: Convert All of This Type on the Form... |  |
 | [Convert progress](convrules-editor-convert-progress) | `ConvRulesEditor.exe` (Convert tab progress line) |  |
