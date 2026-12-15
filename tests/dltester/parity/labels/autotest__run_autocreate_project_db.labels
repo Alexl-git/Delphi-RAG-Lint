@@ -1,0 +1,23 @@
+A: deployed engine -- the project index was built at _D-RAG\App.sqlite	static+runtime	1	
+A: exactly one NOTE says so	static+runtime	1	
+A: the query then finds the symbol	static+runtime	1	
+B: --no-create -- nothing built	static+runtime	1	
+C: private engine copy -- nothing built	static+runtime	1	
+D: no --project -- nothing built	static+runtime	1	
+E: explicit --db -- the _D-RAG index was not built	static+runtime	1	
+F: another creator holds the lock -- nothing built	static+runtime	1	
+F: ... and the run did not hang	static+runtime	1	
+G: resolve-dbs --project never builds	static+runtime	1	
+H: usages --in on a deployed engine -- the owner project index was built	static+runtime	1	
+H: exactly one NOTE says so	static+runtime	1	
+H: the answer comes from that index, exit 0	static+runtime	1	
+I: usages --in --no-create -- nothing built, says how	static+runtime	1	
+J: usages --in on a private engine copy -- nothing built	static+runtime	1	
+M0: precondition -- the timed-out child left a DB file	static+runtime	1	
+M1: a timed-out build says the index is INCOMPLETE and how to finish it	static+runtime	1	
+M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant	static+runtime	1	
+O: the timed-out auto-create names its own verb, not rename:	static+runtime	1	
+N0: control -- a completed index draws no INCOMPLETE note	static+runtime	1	
+N1: a later reader of the half-built index is told it is INCOMPLETE	static+runtime	1	
+K: lsp --project on a deployed engine -- nothing built stderr=NOTE: no index owns C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\plsp\App.dpr -- other projects' indexes are not consulted. Build it: drag-lint index --project "C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\plsp\App.dpr"	runtime	1	
+L: serve --project on a deployed engine -- nothing built stderr=NOTE: no index owns C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\pserve\App.dpr -- other projects' indexes are not consulted. Build it: drag-lint index --project "C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\pserve\App.dpr"	runtime	1	

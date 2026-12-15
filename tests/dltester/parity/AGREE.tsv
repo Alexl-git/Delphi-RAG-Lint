@@ -314,3 +314,13 @@ autotest__run_impact_all_projects	6180d5b81	PASS	PASS	exe
 autotest__run_v162_FR3_DESCRIBE	0d151f9e0	PASS	PASS	exe
 autotest__run_v163_FOLD_FLOW	0d151f9e0	PASS	PASS	exe
 autotest__run_v163_FOLDRES_libreceivers	0d151f9e0	PASS	PASS	exe
+autotest__run_autocreate_project_db	70303620d	PASS	PASS	exe
+autotest__run_completion_detail_type_guard	70303620d	PASS	PASS	exe
+autotest__run_completion_member_guard	70303620d	PASS	PASS	exe
+autotest__run_concat_in_loop_type_aware	70303620d	PASS	PASS	exe
+autotest__run_cond_doc	70303620d	PASS	PASS	exe
+autotest__run_cond_read	70303620d	PASS	PASS	exe
+autotest__run_const_and_type_detail_guard	70303620d	PASS	PASS	exe
+autotest__run_dbselect_all_library_sections	70303620d	PASS	PASS	exe
+autotest__run_exception_unit_writer	70303620d	PASS	PASS	exe
+autotest__run_explicit_db_strict	70303620d	PASS	PASS	exe

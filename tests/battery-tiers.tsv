@@ -142,7 +142,6 @@ tests/autotest/run_apply_batch_gaps.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_arch_diagram.ps1	weekly	rule slow: 125.7 s >= 20 s	125.7
 tests/autotest/run_argwrite_source_drift_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_ask_no_graphviz.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_autocreate_project_db.ps1	release	default: fast (18.8 s)	18.8
 tests/autotest/run_autodoc_all_labels_covers_renderer.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_autodoc_document_is_fixed_point.ps1	release	default: fast (6.2 s)	6.2
 tests/autotest/run_autodoc_pure_not_on_side_effecting_handlers.ps1	release	default: fast (2.8 s)	2.8
@@ -205,19 +204,14 @@ tests/autotest/run_compare_real.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_compare_run_folder.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_compare_verb.ps1	release	default: fast (16.0 s)	16.0
 tests/autotest/run_compile_check_resolves_db.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_completion_detail_type_guard.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_completion_member_guard.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_completion_text_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_compliance_labels_guard.ps1	release	default: fast (17.8 s)	17.8
 tests/autotest/run_compliance_profile.ps1	weekly	rule slow: 24.9 s >= 20 s	24.9
 tests/autotest/run_concat_in_loop_for_in.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_concat_in_loop_numeric.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_concat_in_loop_precision.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_concat_in_loop_type_aware.ps1	release	default: fast (18.6 s)	18.6
 tests/autotest/run_concept_search.ps1	release	default: fast (10.8 s)	10.8
-tests/autotest/run_cond_doc.ps1	release	default: fast (9.3 s)	9.3
 tests/autotest/run_cond_libver.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_cond_read.ps1	release	default: fast (16.1 s)	16.1
 tests/autotest/run_cond_select_guard.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
 tests/autotest/run_cond_select.ps1	weekly	rule lintall: lint-all with extra rules, 44.3 s >= 15 s	44.3
 tests/autotest/run_config_build.ps1	release	default: fast (5.7 s)	5.7
@@ -225,7 +219,6 @@ tests/autotest/run_config_defaults_source_named.ps1	release	default: fast (6.6 s
 tests/autotest/run_config_rule_key_scope.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_config_save_guard.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	13.7
 tests/autotest/run_confusable_identifier.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_const_and_type_detail_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_const_casing_word_fix.ps1	release	default: fast (17.3 s)	17.3
 tests/autotest/run_const_type_position_refs.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_consumer_contract.ps1	release	default: fast (2.6 s)	2.6
@@ -371,7 +364,6 @@ tests/autotest/run_cycles_plan_partb_speed.ps1	weekly	rule realdb: needs a real 
 tests/autotest/run_dangling_else_cfg.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_dataflow_facts.ps1	release	default: fast (17.9 s)	17.9
 tests/autotest/run_dbresolver_probe.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_dbselect_all_library_sections.ps1	release	default: fast (16.1 s)	16.1
 tests/autotest/run_dc_fp_152b.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_dead_store_overwritten_in_try.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_deep_expr_stack.ps1	weekly	rule slow: 20.3 s >= 20 s	20.3
@@ -477,10 +469,8 @@ tests/autotest/run_ex3_project_facts.ps1	release	default: fast (16.2 s)	16.2
 tests/autotest/run_exception_class_fits.ps1	release	default: fast (10.1 s)	10.1
 tests/autotest/run_exception_class_naming.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_exception_facts.ps1	release	default: fast (3.5 s)	3.5
-tests/autotest/run_exception_unit_writer.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
 tests/autotest/run_exe_freshness.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
-tests/autotest/run_explicit_db_strict.ps1	weekly	rule slow: 40.3 s >= 20 s	40.3
 tests/autotest/run_exports_clause_refs.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_expr_bare_call_refs.ps1	release	default: fast (7.5 s)	7.5
 tests/autotest/run_extgaps_extraction.ps1	release	default: fast (5.7 s)	5.7

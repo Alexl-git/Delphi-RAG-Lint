@@ -1,0 +1,272 @@
+autotest__run_autocreate_project_db	A: deployed engine -- the project index was built at _D-RAG\App.sqlite	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	A: exactly one NOTE says so	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	A: the query then finds the symbol	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	B: --no-create -- nothing built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	C: private engine copy -- nothing built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	D: no --project -- nothing built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	E: explicit --db -- the _D-RAG index was not built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	F: another creator holds the lock -- nothing built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	F: ... and the run did not hang	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	G: resolve-dbs --project never builds	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	H: usages --in on a deployed engine -- the owner project index was built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	H: exactly one NOTE says so	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	H: the answer comes from that index, exit 0	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	I: usages --in --no-create -- nothing built, says how	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	J: usages --in on a private engine copy -- nothing built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	M0: precondition -- the timed-out child left a DB file	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	M1: a timed-out build says the index is INCOMPLETE and how to finish it	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	O: the timed-out auto-create names its own verb, not rename:	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	N0: control -- a completed index draws no INCOMPLETE note	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	N1: a later reader of the half-built index is told it is INCOMPLETE	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	K: lsp --project on a deployed engine -- nothing built stderr=NOTE: no index owns C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\plsp\App.dpr -- other projects' indexes are not consulted. Build it: drag-lint index --project "C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\plsp\App.dpr"	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	L: serve --project on a deployed engine -- nothing built stderr=NOTE: no index owns C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\pserve\App.dpr -- other projects' indexes are not consulted. Build it: drag-lint index --project "C:\TEMP\claude\lanes\v169\TEST-CONV4\scratch\t4fs1\tmp\draglint-autocreate-2916\pserve\App.dpr"	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	built the fixture index	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	located the member-access probe	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	the member completion answered	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	a parameterless procedure does not report its own qualified name	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: {0} ({1}) reports its type	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: the [private] qualifier survives	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: the [read-only] qualifier survives	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: FCount (private field) reports its type detail='[private] Integer'	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: FName (public field) reports its type detail='string'	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: Count (read/write property) reports its type detail='Integer'	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: Caption (read-only property) reports its type detail='[read-only] string'	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_detail_type_guard	CONTROL: Total (function return) reports its type detail='(const A: Integer): Int64'	TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck	exe	check-for-check
+autotest__run_completion_member_guard	located the "Local." line in the fixture	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	built the combined index	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	completion returned items at all	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	offers <*>	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	built both split indexes	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	cross-store completion returned items	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	offers <*> across stores	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	private field not offered from another unit	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	public members still offered (filter is not swallowing everything)	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	protected NOT offered in a non-descendant context	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	located the descendant "Kin." probe	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	protected IS offered inside a descendant	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	private still hidden even in a descendant	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	located the same-unit "Mine." probe	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	own privates ARE offered inside the declaring unit	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	located the "Local.Th" probe	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	still returns members	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	narrowed to the typed prefix	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	offers ThingMethod / ThingFunc / ThingField	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	does NOT leak the unrelated ThievingDecoy	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	does NOT leak protected/private on a prefix match	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	located the "S := Local.;" probe	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	returns members despite the trailing semicolon	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	offers ThingMethod mid-line	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	still visibility-filtered mid-line	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	private field marked [private]	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	protected field marked [protected]	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	read-only property marked	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	write-only property marked	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	read/write property carries NO accessor marker	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	public field carries no qualifier at all	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_completion_member_guard	does not offer a member that exists nowhere	TDLT4fs1CompletionMemberGuardTest.T1MemberCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	three TArray Fnd statements located	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	all eighteen fixture statements located	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	fixture indexed	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: string target S := S + Item MUST fire (positive control)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: string Result := Result + Piece MUST fire (positive control, Result path)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: UNKNOWN type M := M + Y MUST fire (recall kept)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: AMBIGUOUS name Acc (string here, Integer elsewhere) MUST fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: Integer Total := Total + Count must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: Double Sum := Sum + D must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray<Integer> Arr := Arr + AOther must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: Integer function Result := Result + N must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: INLINE string var InlS := InlS + Item MUST fire (positive control)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray literal append Lit := Lit + [Count] must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: INLINE TArray InlA := InlA + [Count] must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: ALIAS-of-TArray Al := Al + AOther must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray local/var/out Fnd := Fnd + MakeRows(..) (name reused as string elsewhere) must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: string Fnd := Fnd + Item in the OTHER routine MUST fire (positive control)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray<string> function Result := Result + [Item] must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray<string> function Result := Result + AItems must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray<string> local Rows := Rows + AItems must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray<string> function with a nested function: Result := Result + [pBefore[VAt]] must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: TArray<string> function with a nested function: Result := Result + VHunk.Lines must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	<*>: INLINE Double var Inl := Inl + D must NOT fire	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	lint (no --db): Integer Total := Total + Count (declared in the routine) no longer fires	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	parity fixture indexed	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	parity: string Result := Result + S fires WITHOUT --db (positive control)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	parity: string Result := Result + S fires WITH --db (positive control)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	parity: lint with and without --db report the SAME concat-in-loop lines	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_concat_in_loop_type_aware	parity: only the string accumulation fires (array / TBytes / Variant targets dropped on both paths)	TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck	exe	check-for-check
+autotest__run_cond_doc	I1 library + ProjA (copies=1: LibUnit) + ProjB (copies=0) indexed	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	I2 the fixture builds differ: SharedUnit + LibUnit fingerprints differ, SharedPlain equal	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H1 json: conditional_divergence names ProjA (proj_x) and ProjB on the library build	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H2 json: project_notes = ProjA (copy, current) then ProjB (library), each with its facts	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H3 json facts: the divergence line first, then [ProjA] / [ProjB] labelled lines	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H4 md: divergence line first; [ProjA] callers are the copy's (XOnly, ProjA.dpr), [ProjB] the library build's (LibRun, ProjB.dpr)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H5 md from ProjB: own build first (ProjB = library), ProjA's copy listed with its define	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H6 md common unit: "ProjB | ProjA (proj_x)", each project's callers under its own label only	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	H7 json common unit: project_notes ProjB (project, current) + ProjA (project, symbols proj_x)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	P1 hover --project ProjB: answers from ProjB, and still lists ProjA's notes (manifest project DB, notes only)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	P2 control: the --project ANSWER stays narrowed (ProjB has no XWork)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	M1 get_symbol_doc: the doc plus conditional_divergence and project_notes (ProjA copy, ProjB library) with facts	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	M2 control get_symbol_doc on a unit both builds agree on: no project_notes, no divergence key	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	L1 LSP hover (md) from ProjB on S.Work: divergence line and both projects' labelled callers	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	N1 identical builds: no conditional_divergence, no project_notes, no labelled line	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	N2 one index only: no divergence line (nothing to compare)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	N3 --format plain carries no notes (plain never builds facts)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	N4 A/B: 5 no-divergence hovers byte-identical to the pre-COND-DOC engine (and not empty)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	W1 document --apply --document-third-party ProjA: lib\LibUnit.pas (a copy of a library unit) is byte-identical	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	W2 positive control: the same run DID write the common unit (managed block with ProjA's callers)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	R1 the real platform libraries are untouched (size + mtime)	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_doc	N4 A/B byte-identical -- no -OldExe / DRAGLINT_COND_OLD_EXE	TDLT4fs1CondDocTest.T1CondDocCheck	exe	check-for-check
+autotest__run_cond_read	I1 private library index over lib\ built	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	I2 ProjA holds LibUnit as a copy (copies=1), ProjB none (copies=0)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R1 query --name TLibThing (ProjA + library): ONE row, place project	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R2 query --name XOnly: the PROJ_X-only member is answered (from the copy)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R3 query --name Foo: one declaration, not one per database	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R4 find-callers Foo (plain): the call inside the copied unit once; the library-only caller (LibUser) kept; 4 in all	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R5 find-callers Foo --resolved: 4 rows, LibRun once, LibUser.UseThing kept	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R6 usages Foo --scope everywhere: one declaration, 4 call sites	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R7 hover LibUnit.TLibThing.XOnly (first-hit): answered from the project copy	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R8 typeat ProjA.dpr:18:7 (first-hit) resolves the copy-only XOnly	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R9 context modify LibUnit.TLibThing: the class surface is the project build (XOnly)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R13 outline --file LibUnit.pas (first-hit, membership order): the project build (XOnly listed)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R10 MCP find_symbol TLibThing: one row	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R11 LSP definition on T.Foo: one location (the copy), not one per database	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	R12 LSP workspace/symbol TLibThing: one entry (both library names shadowed)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	B1 ProjB: query --name TLibThing = one row, place library	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	B2 ProjB: XOnly does not exist in the library build	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	B3 ProjB: find-callers Foo keeps the library call sites (LibRun, UseThing) and the project one: 3	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	B4 ProjB: MCP find_symbol TLibThing = one row	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	B5 ProjB: LSP definition on T.Foo = one location, in the library unit	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	C1 control (row deleted): query --name TLibThing answers twice again (project + library)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	C2 control: find-callers Foo lists the LibRun site twice again (5)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	C3 control: MCP find_symbol TLibThing = 2 rows	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	C4 control: LSP definition = 2 locations	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	P1 conditionalCopies off: no copy (copies=off), query --name TLibThing = the library row	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	P2 conditionalCopies off: XOnly is not found (the library build answers)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	A1 <*>: <*> reader answers byte-identical to the pre-COND-READ engine	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	I3 real platform libraries untouched (size + mtime)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_cond_read	A1 (no -OldExe)	TDLT4fs1CondReadTest.T1CondReadCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	built the fixture index	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	{0} ({1})	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Derived (non-inferable expression) carries its value	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Derived does not invent a type	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	located the member probe	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	the member completion answered	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	a class const reaches the popup with type and value	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	located the T-prefix probe	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	the T-prefix completion answered	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	located the I-prefix probe	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	the I-prefix completion answered	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	IFoo (interface parent)	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: {0} was offered at all	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: {0} invents no ancestor	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	located the {0} declaration	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	HOVER: {0} ({1})	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: HOVER invents no ancestor for a bare class	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: a parameterless procedure still reports no qualified name	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	MaxItems (untyped integer literal) want='Integer = 100' got='Integer = 100'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	HexMask (hex literal) want='Integer = $FF' got='Integer = $FF'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Ratio (untyped real literal) want='Extended = 1.5' got='Extended = 1.5'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	AppName (untyped string literal) want='string = 'drag-lint'' got='string = 'drag-lint''	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Enabled (untyped boolean) want='Boolean = True' got='Boolean = True'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	NoThing (untyped nil) want='Pointer = nil' got='Pointer = nil'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Scaled (DECLARED type wins) want='Double = 2.5' got='Double = 2.5'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Names (declared array type) want='array[0..1] of string = ('a', 'b')' got='array[0..1] of string = ('a', 'b')'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	SGreeting (resourcestring) want='string = 'hello'' got='string = 'hello''	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	Version (class const) want='Integer = 3' got='Integer = 3'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	TThing (class with an ancestor) want='TBase' got='TBase'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	TState (enum members) want='sIdle, sBusy, sDone' got='sIdle, sBusy, sDone'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: TBase was offered at all detail=''	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: TBase invents no ancestor detail=''	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: TRec was offered at all detail=''	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	CONTROL: TRec invents no ancestor detail=''	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	HOVER: TState (enum members) want='sIdle, sBusy, sDone' got='sIdle, sBusy, sDone'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	HOVER: TThing (class ancestor) want='TBase' got='TBase'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_const_and_type_detail_guard	HOVER: IFoo (interface parent) want='IInterface' got='IInterface'	TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	built fixture indexes	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	P1 query finds the FIRST library section's symbol (control)	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	R1 resolve-dbs lists libextra-Win64 after library-Win64	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	R1 resolve-dbs lists the project DB first	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	R2 query finds the SECOND library section's symbol	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	C1 without the LibExtra section the symbol is absent	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	C1 ... and resolve-dbs does not list libextra	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	C2 a Win32-only library section does not leak into Win64	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	C2 ... and resolve-dbs Win64 does not list it	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	L0 LSP hover answers from the first library (control)	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_dbselect_all_library_sections	L1 LSP hover answers from the second library	TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck	exe	check-for-check
+autotest__run_exception_unit_writer	exceptions-sync is a real verb	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	exceptions-sync exited 0	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	DRY RUN: the verb ran at all	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	DRY RUN: changes NOTHING on disk	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	DRY RUN: still REPORTS the class it would add	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	DRY RUN: names itself a dry run AND says how to make it real	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	APPLY: the first run actually changed the tree	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	the managed block is still delimited after the write	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	and it is no longer empty	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	a class was declared for the Data Channel message	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	the declaration carries the message in a SAME-LINE // comment	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	the block emits its own `type` keyword	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	HOSTILE: the } in the message did not end anything	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	HOSTILE: doubled quotes are unescaped exactly once	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	HOSTILE: its declaration is still one legal line	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	WHITESPACE: the padded message is stored trimmed	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	COLLAPSE: %s and %d variants share ONE class	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	IDEMPOTENCE: a second --apply changes NO file at all	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	IDEMPOTENCE: and it says it added nothing	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	two different messages sharing a base got a numeric suffix	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	APPEND: the earlier-sorting message became a THIRD class	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	APPEND: the two existing names are untouched	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	RENAME: the hand-chosen name is still there	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	RENAME: no duplicate class was appended for the same message	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	RENAME: the message appears exactly ONCE in the block	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	REWRITE: lint --fix --apply was not refused by the compile gate	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	REWRITE: the renamed class is what the raise site now names	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	REWRITE: the message argument is untouched	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	REWRITE: uses gained the exceptions unit	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	REWRITE: no bare Exception.Create with a literal survives	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	SKIP: the no-literal raise is NOT rewritten	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	SKIP: the unit holds exactly 7 classes -- one per distinct literal	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	SKIP: it still produces a raise-bare-exception finding	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	CREATION: the unit was created	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	CREATION: the console SAYS it created a file	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	CREATION: the new unit carries a delimited managed block	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	CREATION: with the derived class and its message	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	CREATION: and the unit name matches the configured default	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	GENERATED: the unit parses -- no parser-error, no syntax-error	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	GENERATED: and it is lint-clean	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	ROOT: the generated classes descend from the configured root	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	ROOT: the exceptions unit now USES the unit declaring the root	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	ROOT: a second run does not add uBase twice	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: stdout parses as one document	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: no prose leaked onto stdout	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: the prose went to stderr instead	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: covered + duplicate + skipped + added == sites	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: it names the unit it would write	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: a dry run reports applied=false	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	JSON: UNCONFIGURED still emits a DOCUMENT, not prose	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	UNCONFIGURED: --apply with no exceptions block writes nothing	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	UNCONFIGURED: no unit is created	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_exception_unit_writer	UNCONFIGURED: it says why it did nothing	TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V the verb matrix is populated	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	P1 POSITIVE CONTROL every verb answers with two GOOD --db	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	P3 POSITIVE CONTROL two good --db produce NO "does not exist" line	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T1 a missing explicit --db exits 2 on every verb	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T2 the message names the ghost path AND its ordinal (#2 of 2)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T3 stdout carries NO partial answer when a --db is missing	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T4 a single missing --db exits 2 and says "#1 of 1"	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T6 the ordinal tracks the position in the argument list	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T7 two missing --db name BOTH (one run, not two)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V no verb CREATED the database it was told did not exist	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	P2 POSITIVE CONTROL a run with NO --db is not hit by the new error	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V the stale-schema fixture is really at v12 (sqlite3.dll available)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V the stale fixture CONTAINS the source files (membership probe must say yes)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V the stale matrix covers all four convert-* verbs	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V the stale matrix covers the four migrate-on-read verbs (usages, typeat, deps-report, uses-report)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V the stale matrix covers all 15 rows of the 2026-09-16 read-verb audit	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T5 a stale-schema explicit --db exits 2 on every verb	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T5b the schema line is on STDERR, never stdout	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T5c stdout carries NO partial answer when a --db is stale	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T5d a refused run does NOT migrate the stale database	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	P5 POSITIVE CONTROL the stale matrix verbs still answer on CURRENT --db	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	V8 CONTROL the T8 engine resolves the local manifest's list ONLY (v12.sqlite)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	T8 a manifest list whose every store is stale exits 2, not an empty-answer 1	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_explicit_db_strict	P8 POSITIVE CONTROL the same manifest shape over a CURRENT db still answers	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check

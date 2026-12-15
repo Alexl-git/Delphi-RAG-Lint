@@ -1,0 +1,29 @@
+three TArray Fnd statements located	static+runtime	1	
+all eighteen fixture statements located	static+runtime	1	
+fixture indexed	static+runtime	1	
+<*>: string target S := S + Item MUST fire (positive control)	static+runtime	3	
+<*>: string Result := Result + Piece MUST fire (positive control, Result path)	static+runtime	3	
+<*>: UNKNOWN type M := M + Y MUST fire (recall kept)	static+runtime	3	
+<*>: AMBIGUOUS name Acc (string here, Integer elsewhere) MUST fire	static+runtime	3	
+<*>: Integer Total := Total + Count must NOT fire	static+runtime	3	
+<*>: Double Sum := Sum + D must NOT fire	static+runtime	3	
+<*>: TArray<Integer> Arr := Arr + AOther must NOT fire	static+runtime	3	
+<*>: Integer function Result := Result + N must NOT fire	static+runtime	3	
+<*>: INLINE string var InlS := InlS + Item MUST fire (positive control)	static+runtime	3	
+<*>: TArray literal append Lit := Lit + [Count] must NOT fire	static+runtime	3	
+<*>: INLINE TArray InlA := InlA + [Count] must NOT fire	static+runtime	3	
+<*>: ALIAS-of-TArray Al := Al + AOther must NOT fire	static+runtime	3	
+<*>: TArray local/var/out Fnd := Fnd + MakeRows(..) (name reused as string elsewhere) must NOT fire	static+runtime	3	
+<*>: string Fnd := Fnd + Item in the OTHER routine MUST fire (positive control)	static+runtime	3	
+<*>: TArray<string> function Result := Result + [Item] must NOT fire	static+runtime	3	
+<*>: TArray<string> function Result := Result + AItems must NOT fire	static+runtime	3	
+<*>: TArray<string> local Rows := Rows + AItems must NOT fire	static+runtime	3	
+<*>: TArray<string> function with a nested function: Result := Result + [pBefore[VAt]] must NOT fire	static+runtime	3	
+<*>: TArray<string> function with a nested function: Result := Result + VHunk.Lines must NOT fire	static+runtime	3	
+<*>: INLINE Double var Inl := Inl + D must NOT fire	static+runtime	3	
+lint (no --db): Integer Total := Total + Count (declared in the routine) no longer fires	static+runtime	1	
+parity fixture indexed	static+runtime	1	
+parity: string Result := Result + S fires WITHOUT --db (positive control)	static+runtime	1	
+parity: string Result := Result + S fires WITH --db (positive control)	static+runtime	1	
+parity: lint with and without --db report the SAME concat-in-loop lines	static+runtime	1	
+parity: only the string accumulation fires (array / TBytes / Variant targets dropped on both paths)	static+runtime	1	

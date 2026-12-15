@@ -1,0 +1,22 @@
+I1 library + ProjA (copies=1: LibUnit) + ProjB (copies=0) indexed	static+runtime	1	
+I2 the fixture builds differ: SharedUnit + LibUnit fingerprints differ, SharedPlain equal	static+runtime	1	
+H1 json: conditional_divergence names ProjA (proj_x) and ProjB on the library build	static+runtime	1	
+H2 json: project_notes = ProjA (copy, current) then ProjB (library), each with its facts	static+runtime	1	
+H3 json facts: the divergence line first, then [ProjA] / [ProjB] labelled lines	static+runtime	1	
+H4 md: divergence line first; [ProjA] callers are the copy's (XOnly, ProjA.dpr), [ProjB] the library build's (LibRun, ProjB.dpr)	static+runtime	1	
+H5 md from ProjB: own build first (ProjB = library), ProjA's copy listed with its define	static+runtime	1	
+H6 md common unit: "ProjB | ProjA (proj_x)", each project's callers under its own label only	static+runtime	1	
+H7 json common unit: project_notes ProjB (project, current) + ProjA (project, symbols proj_x)	static+runtime	1	
+P1 hover --project ProjB: answers from ProjB, and still lists ProjA's notes (manifest project DB, notes only)	static+runtime	1	
+P2 control: the --project ANSWER stays narrowed (ProjB has no XWork)	static+runtime	1	
+M1 get_symbol_doc: the doc plus conditional_divergence and project_notes (ProjA copy, ProjB library) with facts	static+runtime	1	
+M2 control get_symbol_doc on a unit both builds agree on: no project_notes, no divergence key	static+runtime	1	
+L1 LSP hover (md) from ProjB on S.Work: divergence line and both projects' labelled callers	static+runtime	1	
+N1 identical builds: no conditional_divergence, no project_notes, no labelled line	static+runtime	1	
+N2 one index only: no divergence line (nothing to compare)	static+runtime	1	
+N3 --format plain carries no notes (plain never builds facts)	static+runtime	1	
+N4 A/B: 5 no-divergence hovers byte-identical to the pre-COND-DOC engine (and not empty)	static	1	SKIP-ARM not printed in the seed run
+W1 document --apply --document-third-party ProjA: lib\LibUnit.pas (a copy of a library unit) is byte-identical	static+runtime	1	
+W2 positive control: the same run DID write the common unit (managed block with ProjA's callers)	static+runtime	1	
+R1 the real platform libraries are untouched (size + mtime)	static+runtime	1	
+N4 A/B byte-identical -- no -OldExe / DRAGLINT_COND_OLD_EXE	runtime	1	SKIP-ARM skipped in the seed run

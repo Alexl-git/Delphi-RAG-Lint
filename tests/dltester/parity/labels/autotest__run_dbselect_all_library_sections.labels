@@ -1,0 +1,11 @@
+built fixture indexes	static+runtime	1	
+P1 query finds the FIRST library section's symbol (control)	static+runtime	1	
+R1 resolve-dbs lists libextra-Win64 after library-Win64	static+runtime	1	
+R1 resolve-dbs lists the project DB first	static+runtime	1	
+R2 query finds the SECOND library section's symbol	static+runtime	1	
+C1 without the LibExtra section the symbol is absent	static+runtime	1	
+C1 ... and resolve-dbs does not list libextra	static+runtime	1	
+C2 a Win32-only library section does not leak into Win64	static+runtime	1	
+C2 ... and resolve-dbs Win64 does not list it	static+runtime	1	
+L0 LSP hover answers from the first library (control)	static+runtime	1	
+L1 LSP hover answers from the second library	static+runtime	1	

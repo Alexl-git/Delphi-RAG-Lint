@@ -1,0 +1,12 @@
+built the fixture index	static+runtime	1	
+located the member-access probe	static+runtime	1	
+the member completion answered	static+runtime	1	
+a parameterless procedure does not report its own qualified name	static+runtime	1	
+CONTROL: {0} ({1}) reports its type	static	1	SKIP-ARM not printed in the seed run
+CONTROL: the [private] qualifier survives	static+runtime	1	
+CONTROL: the [read-only] qualifier survives	static+runtime	1	
+CONTROL: FCount (private field) reports its type detail='[private] Integer'	runtime	1	
+CONTROL: FName (public field) reports its type detail='string'	runtime	1	
+CONTROL: Count (read/write property) reports its type detail='Integer'	runtime	1	
+CONTROL: Caption (read-only property) reports its type detail='[read-only] string'	runtime	1	
+CONTROL: Total (function return) reports its type detail='(const A: Integer): Int64'	runtime	1	
