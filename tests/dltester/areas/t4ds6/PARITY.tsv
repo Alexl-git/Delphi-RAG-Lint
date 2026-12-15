@@ -205,3 +205,11 @@ autotest__run_v1511_RES_parenless_library_call	c5 @ResBump -> ResLib.ResBump [pr
 autotest__run_v1511_RES_parenless_library_call	c6 @ResNeedsArg -> ResLib.ResNeedsArg [proc-value] (got 'ResLib.ResNeedsArg' [proc-value])	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
 autotest__run_v1511_RES_parenless_library_call	c7 a project ResOwn wins: external_target ''	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
 autotest__run_v1511_RES_parenless_library_call	c8 no library store: no read target (got 0), WrapBare without g (got '')	TDLT4ds6V1511ResParenlessLibraryCallTest.T1V1511ResParenlessLibraryCallCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	m2 empty bound handler: silent	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	m3 control: unbound undocumented method fires	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p1 doc-placeholder fires on "Summary here ..."	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p2 real summary silent for both rules	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p3 doc-malformed-summary OFF by default	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p4 doc-malformed-summary fires once enabled	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p5 placeholder is not reported as malformed	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check

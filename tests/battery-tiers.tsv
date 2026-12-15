@@ -1052,7 +1052,6 @@ tests/autotest/run_v152_BUDGET.ps1	weekly	rule slow: 154.1 s >= 20 s	154.1
 tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or library DB	5.0
 tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
 tests/autotest/run_v152_DFMDUP_single_decl.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_v152_DOCPOL.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v152_EXTR_resolve.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_v152_FINDOC.ps1	release	default: fast (10.5 s)	10.5
