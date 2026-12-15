@@ -1,0 +1,7 @@
+all six fixture call sites located	static+runtime	1	
+obsidian:// via a local (line <*>)	static+runtime	1	
+https:// concatenated inline (line <*>)	static+runtime	1	
+file:// + data (line <*>) is now silent	static+runtime	1	
+a bare variable (line <*>) is now silent	static+runtime	1	
+reassigned after a safe value (line <*>) is now silent	static+runtime	1	
+'cmd.exe /c ' + data (line <*>) STILL fires	static+runtime	1	

@@ -1,0 +1,36 @@
+unmarked unit is not shared	static+runtime	1	
+marked unit is shared	static+runtime	1	
+projects parse in written order	static+runtime	1	
+marker is found below a line-1 block comment	static+runtime	1	
+projects parse below a line-1 block comment	static+runtime	1	
+a marker inside a block comment is a marker	static+runtime	1	
+the closing brace is not a project name	static+runtime	1	
+dl:shared in a string literal is not a marker	static+runtime	1	
+a marker below the interface line is out of scope	static+runtime	1	
+D26: dl:shared in header brace-comment PROSE is not a marker	static+runtime	1	
+D26: dl:shared mid-way through a line comment is not a marker	static+runtime	1	
+D26: dl:shared in star-paren comment prose is not a marker	static+runtime	1	
+D26: dl:shared after a second // in a line comment is not a marker	static+runtime	1	
+D26: // note: // dl:shared prose above the unit line is not a marker	static+runtime	1	
+D26: the pre-D26 writer shape (// note // dl:shared A) reads as NOT shared	static+runtime	1	
+adding a listed project reports was_added:false	static+runtime	1	
+adding a listed project is a no-op	static+runtime	1	
+dry-run does not write	static+runtime	1	
+dry-run still reports what it would produce	static+runtime	1	
+dry-run reports applied:false	static+runtime	1	
+apply writes the new project	static+runtime	1	
+apply appends in written order	static+runtime	1	
+apply preserves the unit declaration	static+runtime	1	
+apply keeps the file CRLF	static+runtime	1	
+apply keeps the file 7-bit ASCII	static+runtime	1	
+a second apply of the same project is a no-op	static+runtime	1	
+an unmarked unit gets a marker	static+runtime	1	
+the new marker lands on the unit line	static+runtime	1	
+appending inside a block comment keeps the terminator	static+runtime	1	
+the appended project parses back	static+runtime	1	
+D26: a marker added to a unit line that already has a comment parses back	static+runtime	1	
+D26: ...and the file now reads as shared	static+runtime	1	
+D26: ...the marker LEADS the existing comment, whose text is preserved	static+runtime	1	
+D26: a second project lands before the note and parses back	static+runtime	1	
+a missing file is a non-zero exit, not a crash	static+runtime	1	
+a missing --in prints usage and exits non-zero	static+runtime	1	

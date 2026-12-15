@@ -1,0 +1,7 @@
+<*> is SILENT	static+runtime	3	
+<*> is an ERROR	static+runtime	4	
+UnsafeInterpreter is an ERROR	static+runtime	1	
+and it says WHY, not the generic non-literal message	static+runtime	1	
+exactly 5 findings -- 3 benign opens silent	static+runtime	1	
+all 5 are errors	static+runtime	1	
+and nothing is downgraded to a warning	static+runtime	1	

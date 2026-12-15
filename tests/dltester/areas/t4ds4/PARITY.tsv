@@ -148,3 +148,88 @@ autotest__run_rule_cache_warm_background	B12 DRAGLINT_RULE_CACHE_WARM=later: exi
 autotest__run_rule_cache_warm_background	B13 control: index --all --jobs 1 --rule-cache-warm background warms in the background	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
 autotest__run_rule_cache_warm_background	B13 index --all --jobs 2 --rule-cache-warm background: the section child warms in the background too	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
 autotest__run_rule_cache_warm_background	B14 a warm started by the 8.3 short path stops the previous warm (long-path image)	TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck	exe	check-for-check
+autotest__run_rule_filter_scope	fixture yields a QUERY-rule finding (bare-except) with no filter	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	a query-rule id is accepted by --rule	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	filtering to a query rule returns ONLY that rule	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	filtering to a built-in does NOT leak query-rule findings	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	every id returned under --rule write-only-local IS write-only-local	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	an unknown rule still exits 2	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	the known-rules list includes QUERY rules	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	the known-rules list includes BUILT-IN rules	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_filter_scope	the known-rules list is bigger than the old hand-kept built-in list (~90)	TDLT4ds4RuleFilterScopeTest.T1ScopeCheck	exe	check-for-check
+autotest__run_rule_repeated_refused	B1 unused-local reported	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
+autotest__run_rule_repeated_refused	A1 exit 2	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
+autotest__run_rule_repeated_refused	A2 names both ids	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
+autotest__run_rule_repeated_refused	A3 does not lint (no finding line)	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
+autotest__run_rule_repeated_refused	C1 not refused, finding reported	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
+autotest__run_scratch_dirs_are_per_run	every planted fixed shape is flagged	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
+autotest__run_scratch_dirs_are_per_run	no planted safe shape is flagged	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
+autotest__run_scratch_dirs_are_per_run	the runner scan found runners at all (vacuity)	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
+autotest__run_scratch_dirs_are_per_run	no run_*.ps1 names a fixed scratch path under a temp root	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
+autotest__run_shared_unit_marker	unmarked unit is not shared	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	marked unit is shared	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	projects parse in written order	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	marker is found below a line-1 block comment	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	projects parse below a line-1 block comment	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	a marker inside a block comment is a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	the closing brace is not a project name	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	dl:shared in a string literal is not a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	a marker below the interface line is out of scope	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: dl:shared in header brace-comment PROSE is not a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: dl:shared mid-way through a line comment is not a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: dl:shared in star-paren comment prose is not a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: dl:shared after a second // in a line comment is not a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: // note: // dl:shared prose above the unit line is not a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: the pre-D26 writer shape (// note // dl:shared A) reads as NOT shared	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	adding a listed project reports was_added:false	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	adding a listed project is a no-op	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	dry-run does not write	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	dry-run still reports what it would produce	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	dry-run reports applied:false	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	apply writes the new project	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	apply appends in written order	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	apply preserves the unit declaration	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	apply keeps the file CRLF	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	apply keeps the file 7-bit ASCII	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	a second apply of the same project is a no-op	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	an unmarked unit gets a marker	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	the new marker lands on the unit line	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	appending inside a block comment keeps the terminator	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	the appended project parses back	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: a marker added to a unit line that already has a comment parses back	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: ...and the file now reads as shared	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: ...the marker LEADS the existing comment, whose text is preserved	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	D26: a second project lands before the note and parses back	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	a missing file is a non-zero exit, not a crash	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shared_unit_marker	a missing --in prints usage and exits non-zero	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	all six fixture call sites located	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	obsidian:// via a local (line <*>)	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	https:// concatenated inline (line <*>)	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	file:// + data (line <*>) is now silent	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	a bare variable (line <*>) is now silent	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	reassigned after a safe value (line <*>) is now silent	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_fixed_scheme	'cmd.exe /c ' + data (line <*>) STILL fires	TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck	exe	check-for-check
+autotest__run_shellexec_precision	<*> is SILENT	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_shellexec_precision	<*> is an ERROR	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_shellexec_precision	UnsafeInterpreter is an ERROR	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_shellexec_precision	and it says WHY, not the generic non-literal message	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_shellexec_precision	exactly 5 findings -- 3 benign opens silent	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_shellexec_precision	all 5 are errors	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_shellexec_precision	and nothing is downgraded to a warning	TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	symbols rows found for the 7 fixture symbols	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	{0}: signature carries no comment	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	positive control: default value kept (pB: Integer = 3)	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	procedural-type signature carries no inline block comment	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	array const value carries no trailing line comment	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	hover LineCommented shows no dl:ok	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	BlockCommented: signature carries no comment sig='(pA: Integer ; pB: Integer): Integer'	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	LineCommented: signature carries no comment sig='(const pA: Integer; const pB: string)'	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	MethodWithBlock: signature carries no comment sig='(pA: Integer ; pB: Integer): Integer'	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signature_excludes_comments	MethodWithComment: signature carries no comment sig='(const pA: Integer; const pB: string)'	TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	1. SANITY: the index exists	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	1b. SANITY: the no-space form was ALWAYS typed	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	2. `= - 1` infers Integer	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	3. `= - 1.5` infers Extended	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	4. POSITIVE CONTROL: `= - $1E5` is Integer, not Extended	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	5. POSITIVE CONTROL: `not True` stays untyped	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_signed_literal_type_guard	6. POSITIVE CONTROL: `1 + 1` stays untyped	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check

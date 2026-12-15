@@ -1,0 +1,9 @@
+fixture yields a QUERY-rule finding (bare-except) with no filter	static+runtime	1	
+a query-rule id is accepted by --rule	static+runtime	1	
+filtering to a query rule returns ONLY that rule	static+runtime	1	
+filtering to a built-in does NOT leak query-rule findings	static+runtime	1	
+every id returned under --rule write-only-local IS write-only-local	static+runtime	1	
+an unknown rule still exits 2	static+runtime	1	
+the known-rules list includes QUERY rules	static+runtime	1	
+the known-rules list includes BUILT-IN rules	static+runtime	1	
+the known-rules list is bigger than the old hand-kept built-in list (~90)	static+runtime	1	
