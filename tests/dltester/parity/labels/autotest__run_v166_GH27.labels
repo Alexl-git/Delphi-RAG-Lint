@@ -1,0 +1,12 @@
+fixture indexed	runtime	1	
+control: Put json without --line = first overload (def_line 3)	runtime	1	
+Put names its 2 overloads on stderr	runtime	1	
+Put stderr lists both declaration lines	runtime	1	
+--line 4 picks the second overload	runtime	1	
+--line 4 prints no overload note	runtime	1	
+--line 10 (implementation line) picks the second overload	runtime	1	
+--line 99 exits 1 and names the lines	runtime	1	
+plain Twice prints its signature	runtime	1	
+control: plain Twice keeps the qname header	runtime	1	
+control: Twice prints no overload note	runtime	1	
+control: md Twice lists the parameters	runtime	1	

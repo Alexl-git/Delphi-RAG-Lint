@@ -1,0 +1,10 @@
+index exits 0	static+runtime	1	
+control: --name TFoo.Bar --resolved answers 1	static+runtime	1	
+--qname Ov2.TFoo.Bar --resolved answers 1	static+runtime	1	
+--qname alone implies --resolved (1 caller, not TBaz.Bar)	static+runtime	1	
+--qname --json: one row, target Ov2.TFoo.Bar	static+runtime	1	
+banner: no "silently returns 0"	static+runtime	1	
+banner: --resolved --name TClass.Method	static+runtime	1	
+usage: find-callers lists --qname	static+runtime	1	
+context usage: --no-docs once	static+runtime	1	
+context usage: --max-callers default 5	static+runtime	1	

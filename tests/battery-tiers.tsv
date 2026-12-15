@@ -1659,10 +1659,6 @@ tests/autotest/run_v166_DTEST_HYG_results.ps1	weekly	rule slow: 26.9 s >= 20 s	2
 tests/autotest/run_v166_DTEST_HYG_temp_growth.ps1	weekly	rule slow: 71.4 s >= 20 s	71.4
 tests/autotest/run_v166_GATE_A_proof.ps1	weekly	rule slow: 24.2 s >= 20 s	24.2
 tests/autotest/run_v166_GATE_B_rename_proof.ps1	weekly	rule slow: 45.9 s >= 20 s	45.9
-tests/autotest/run_v166_GH26.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_v166_GH27.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_v166_GH28.ps1	release	default: fast (1.9 s)	1.9
-tests/autotest/run_v166_GH29.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v166_GH30.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_v166_GH31.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_v166_ORMN.ps1	release	default: fast (2.2 s)	2.2

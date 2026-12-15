@@ -233,3 +233,47 @@ autotest__run_v166_GH25	text form: remedy line	TDLT4as5V166Gh25Test.T5Gh25Check	
 autotest__run_v166_GH25	reindex exits 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
 autotest__run_v166_GH25	control: after reindex verdict current	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
 autotest__run_v166_GH25	control: after reindex stale_files 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH26	index exits 0	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: stdout SKIP line kept	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	stderr warns, naming the file	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	stderr warning names --max-file-kb	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	Done line counts the size skip	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	outline: says skipped for size	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	outline: names --max-file-kb	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	query --name: notes the size skip	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	find-callers: no usages --rw hint	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	find-callers: notes the size skip	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: --max-file-kb 0 indexes it, no warning	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: outline answers after the full index	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: find-callers finds SmallU.Go, no size note	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	C:\TEMP\claude\lanes\v169\TEST-CONV3\scratch\t4as5\tmp\dl-v166-gh26-29396\src\BigU.pas: 7 KB exceeds parse limit (4 KB)	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH27	fixture indexed	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: Put json without --line = first overload (def_line 3)	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	Put names its 2 overloads on stderr	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	Put stderr lists both declaration lines	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 4 picks the second overload	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 4 prints no overload note	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 10 (implementation line) picks the second overload	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 99 exits 1 and names the lines	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	plain Twice prints its signature	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: plain Twice keeps the qname header	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: Twice prints no overload note	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: md Twice lists the parameters	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH28	fixture indexed	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	P.dpr is not DEAD IMPORT	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	P.dpr is labelled PROJECT FILE	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	control: C.pas stays DEAD IMPORT	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	summary counts 0 of 1 importing file(s) + 1 project file	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	json: P.dpr row project_file = true	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	control json: C.pas row has no project_file	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	control: unit A referenced from the .dpr keeps 1 of 1	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH29	index exits 0	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	control: --name TFoo.Bar --resolved answers 1	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	--qname Ov2.TFoo.Bar --resolved answers 1	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	--qname alone implies --resolved (1 caller, not TBaz.Bar)	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	--qname --json: one row, target Ov2.TFoo.Bar	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	banner: no "silently returns 0"	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	banner: --resolved --name TClass.Method	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	usage: find-callers lists --qname	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	context usage: --no-docs once	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	context usage: --max-callers default 5	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check

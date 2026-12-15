@@ -63,3 +63,7 @@ autotest__run_v165_SUBFIX_paren_index	60585bf69	PASS	PASS	exe
 autotest__run_v166_DTEST_HYG_no_bare_temp	60585bf69	PASS	PASS	exe
 autotest__run_v166_GH23	60585bf69	PASS	PASS	exe
 autotest__run_v166_GH25	60585bf69	PASS	PASS	exe
+autotest__run_v166_GH26	734862a97	PASS	PASS	exe
+autotest__run_v166_GH27	734862a97	PASS	PASS	exe
+autotest__run_v166_GH28	734862a97	PASS	PASS	exe
+autotest__run_v166_GH29	734862a97	PASS	PASS	exe
