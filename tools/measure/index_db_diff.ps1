@@ -270,20 +270,18 @@ $Tables = [ordered]@{
   'member_string_writes' = T ("lower(f.path), " + (SK 's' 'sf') + ", x.ordinal, x.line, x.col, x.target_text, x.name_text, " +
       "x.receiver_text, x.value, x.complete, x.expr_ordinal") `
     ("member_string_writes x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id')) $LP
-  # 1.69 EXT169-STORE: the alias tables (DDL: SCHEMA_DDL_V169_ALIAS in DRagLint.Storage.Schema); symbol ids by natural key.
-  'alias_slots' = T ("lower(f.path), " + (SK 's' 'sf') + ", x.ordinal, x.set_no, x.slot_kind, x.slot_name, x.slot_index, " +
-      (SK 'q' 'qf') + ", x.ref_kind, x.type_text, x.line, x.col") `
-    ("alias_slots x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id') + " " + (SYM 'q' 'qf' 'x.slot_sym')) $LP
-  'alias_events' = T ("lower(f.path), " + (SK 's' 'sf') + ", x.ordinal, x.set_no, x.ev_kind, x.via_kind, x.line, x.col, x.callee, " +
-      "x.arg_index, x.cond") `
-    ("alias_events x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id')) $LP
-  'alias_summaries' = T ("lower(f.path), " + (SK 's' 'sf') + ", x.ordinal, x.slot_kind, x.slot_index, x.effect, x.target, x.depth, " +
-      "x.cond, " + (SK 'v' 'vf')) `
-    ("alias_summaries x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id') + " " + (SYM 'v' 'vf' 'x.via_symbol_id')) $LP
   'indirect_edges' = T ("lower(tf.path), " + (SK 't' 'tf') + ", " + (SK 'c' 'cf') + ", r.kind, r.name_text, r.start_line, r.start_col, " +
       "x.kind, x.via_text, lower(bf.path), x.bind_line, x.bind_col, x.confidence") `
     ("indirect_edges x JOIN symbols t ON t.id = x.target_symbol_id JOIN files tf ON tf.id = t.file_id " +
       (SYM 'c' 'cf' 'x.caller_symbol_id') + " LEFT JOIN refs r ON r.id = x.ref_id LEFT JOIN files bf ON bf.id = x.bind_file_id") 'lower(tf.path)'
+  # 1.69 PP-INC (DDL: SCHEMA_DDL_V169_PP_INC): a variant is keyed by (inc_path, sig), never by its id;
+  # a host link names the variant it produced by that key.
+  'pp_inc_variants' = T 'lower(v.inc_path), v.sig' 'pp_inc_variants v' 'lower(v.inc_path)'
+  'pp_inc_regions' = T ("lower(v.inc_path), v.sig, x.region, x.branch, x.parent, x.nesting, x.directive, x.condition, " +
+      "x.start_line, x.end_line, x.active") `
+    'pp_inc_regions x JOIN pp_inc_variants v ON v.id = x.variant_id' 'lower(v.inc_path)'
+  'pp_inc_hosts' = T 'lower(f.path), x.entry, lower(v.inc_path), v.sig' `
+    'pp_inc_hosts x JOIN files f ON f.id = x.file_id JOIN pp_inc_variants v ON v.id = x.variant_id' $LP
   # the *_unix stamps differ between two runs by design
   'repo_copy' = T ("'*', x.state, x.repo_path, x.repo_sha256, x.repo_size, x.repo_schema_version, x.copy_format, x.derived_format, x.last_error") 'repo_copy x' $null
   'concept_links' = T ("lower(f.path), x.link_kind, x.confidence, x.table_name, x.field_name, x.line, x.col, x.form_name, " +
@@ -305,8 +303,7 @@ $OptionalCols = @{ 'data_flows' = @('x.val_class'); 'symbol_facts' = @('x.must_w
 $FileGeneric = @('file_includes', 'dfm_nav_nodes', 'dfm_nav_props', 'dfm_properties', 'pp_regions', 'pp_directives',
                  'project_settings', 'call_arg_counts',   # 1.63 X6-5
                  'file_conditionals', 'file_build',
-                 'file_includes_inactive',   # 1.69 COND-SEL-INACT
-                 'pp_inc_hosts')   # 1.69 PP-INC (per-host links; pp_inc_variants / pp_inc_regions are shared, reached through them)
+                 'file_includes_inactive')   # 1.69 COND-SEL-INACT (PP-INC tables: explicit entries in $Tables)
 # Tables that hold no per-file rows on the corpora this is used for; compared generically (every
 # column except ids and *_at) so a non-empty one is not skipped.
 $Generic = @('fb_columns', 'fb_datasets', 'fb_enum_values', 'fb_field_info', 'fb_relations', 'orm_links',
