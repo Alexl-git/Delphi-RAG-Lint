@@ -1582,7 +1582,6 @@ tests/autotest/run_v161_LINTSCOPE.ps1	weekly	rule lintall: lint-all with extra r
 tests/autotest/run_v161_nits.ps1	release	default: fast (13.4 s)	13.4
 tests/autotest/run_v161_NORETURN.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v161_perf_heavy_init.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_v161_SBOMVEX.ps1	release	default: fast (5.8 s)	5.8
 tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_v162_fp_with2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v162_fp_with2b.ps1	release	default: fast (8.2 s)	8.2
