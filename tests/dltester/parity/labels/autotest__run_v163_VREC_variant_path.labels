@@ -1,0 +1,14 @@
+index exit 0	static+runtime	1	
+path <*> = <*>	static+runtime	18	
+P2 <*> variant_part 0 (no branch of its own record scope)	static+runtime	2	
+P3 rows with a path exist	static+runtime	1	
+P3 variant_part > 0 iff last step numeric, and equal	static+runtime	1	
+P3 no row with variant_part > 0 lacks a path	static+runtime	1	
+N no row <*>	static+runtime	4	
+N <*> row with variant_path NULL	static+runtime	2	
+O older engine indexes	static	1	SKIP-ARM not printed in the seed run
+O older DB has no variant_path column	static	1	SKIP-ARM not printed in the seed run
+O this engine re-indexes it	static	1	SKIP-ARM not printed in the seed run
+O column added and readable (old rows NULL or re-emitted)	static	1	SKIP-ARM not printed in the seed run
+O --force-reparse fills every path	static	1	SKIP-ARM not printed in the seed run
+O paths after the re-parse = fresh index	static	1	SKIP-ARM not printed in the seed run

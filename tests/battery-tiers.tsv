@@ -1200,9 +1200,6 @@ tests/autotest/run_v163_REVMISC_cyclefix_self.ps1	weekly	rule realdb: needs a re
 tests/autotest/run_v163_RG_FIB_consumer.ps1	release	default: fast (16.4 s)	16.4
 tests/autotest/run_v163_RG_MODEL_facts8.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_v163_RG_MODEL_schema8.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_v163_T6b_redcast_lib.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_v163_VREC_variant_path.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_v163_X1_kept_update.ps1	weekly	rule slow: 79.2 s >= 20 s	79.2
 tests/autotest/run_v163_X6_readers.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_v163_X71_usages_modes.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v164_enumgen.ps1	release	default: fast (4.0 s)	4.0

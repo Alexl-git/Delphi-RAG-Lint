@@ -1,0 +1,9 @@
+I1 the stand-in library indexes	runtime	1	
+I2 the project indexes	runtime	1	
+PC 20 TLibStrings(S) is a fix	runtime	1	
+D1 21 TLibStrings(FMemo.Lines) is a fix	runtime	1	
+D2 22 TLibComp(Owner) is a fix	runtime	1	
+N1 23 TLibStringList(FMemo.Lines) (down-cast) is no fix	runtime	1	
+N2 24 TLibMemo(FMemo.Owner) is no fix	runtime	1	
+N3 25 TLibStrings(FMemo) is no fix	runtime	1	
+L1 control: --library-db none fixes neither 21 nor 22	runtime	1	

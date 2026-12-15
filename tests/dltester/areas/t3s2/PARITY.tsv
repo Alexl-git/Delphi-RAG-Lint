@@ -117,3 +117,34 @@ autotest__run_v163_T6a_rename_element	A1 17 L[i].X is not refused	TDLT3s2T6aRena
 autotest__run_v163_T6a_rename_element	N1 18 M[i].X is neither edit nor refusal of TFoo.X	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
 autotest__run_v163_T6a_rename_element	N2 18 M[i].X is an edit of TBar.X, 17 is not	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
 autotest__run_v163_T6a_rename_element	N3 19 V[i].X (Variant) stays refused receiver-untyped	TDLT3s2T6aRenameElementTest.T1T6aCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	I1 the stand-in library indexes	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	I2 the project indexes	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	PC 20 TLibStrings(S) is a fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	D1 21 TLibStrings(FMemo.Lines) is a fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	D2 22 TLibComp(Owner) is a fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	N1 23 TLibStringList(FMemo.Lines) (down-cast) is no fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	N2 24 TLibMemo(FMemo.Owner) is no fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	N3 25 TLibStrings(FMemo) is no fix	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_T6b_redcast_lib	L1 control: --library-db none fixes neither 21 nor 22	TDLT3s2T6bRedcastLibTest.T1T6bCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	index exit 0	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	path <*> = <*>	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P2 <*> variant_part 0 (no branch of its own record scope)	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P3 rows with a path exist	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P3 variant_part > 0 iff last step numeric, and equal	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	P3 no row with variant_part > 0 lacks a path	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	N no row <*>	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	N <*> row with variant_path NULL	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O older engine indexes	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O older DB has no variant_path column	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O this engine re-indexes it	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O column added and readable (old rows NULL or re-emitted)	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O --force-reparse fills every path	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_VREC_variant_path	O paths after the re-parse = fresh index	TDLT3s2VrecVariantPathTest.T1VrecCheck	exe	check-for-check
+autotest__run_v163_X1_kept_update	positive control: trailing-comment in-place ratio 1.15 <= 2	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T1 position-moving in-place ratio 1.41 <= 2	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T1b extra emit cost per rewritten symbol 0.28 ms <= 0.5 ms (4801 rows)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 symbols in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 refs in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 call_edges in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 symbol_extras in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_X1_kept_update	T2 call_literal_args in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
