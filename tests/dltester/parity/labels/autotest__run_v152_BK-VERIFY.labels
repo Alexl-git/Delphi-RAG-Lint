@@ -1,0 +1,5 @@
+A0 premise: fixture outside C:\TEMP and %TEMP%	static+runtime	1	
+A2 control: without the seam the naming fix is refused [no-library], nothing written	static+runtime	1	
+A1 with the seam under %TMP%: StationTypeOperator written at declaration and use	static+runtime	1	
+B2 control: seam OFF -> REFUSED (no-project), line 27 untouched	static+runtime	1	
+B1 seam ON -> written (Take(P);), exit 0	static+runtime	1	

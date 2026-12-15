@@ -1,0 +1,11 @@
+T1 inline var T := TTask.Run; T.Wait is quiet	static+runtime	1	
+T2 inline typed var passed to TTask.WaitForAll is quiet	static+runtime	1	
+T3 control: un-waited inline var fires	static+runtime	1	
+T4 control: un-waited inline typed var fires	static+runtime	1	
+D1 not anchored on the closing end; (35)	static+runtime	1	
+D2 control: the clone is still reported, on its first statement (36)	static+runtime	1	
+D3 control: a clone that starts on a header keeps its anchor (20)	static+runtime	1	
+R1 class(TFrame) with a homonym TFrame is not proven a non-frame: fires (39)	static+runtime	1	
+R2 control: unique base that descends TCustomFrame fires (44)	static+runtime	1	
+R3 control: unique base proven not a form/frame stays quiet (49)	static+runtime	1	
+R4 control: without an index the spelling decides (all three fire)	static+runtime	1	

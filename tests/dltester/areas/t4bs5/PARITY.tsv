@@ -1,0 +1,110 @@
+autotest__run_v152_BK-TOOLING	B13 clean pair (B fixes b + both fixtures) passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B13 CONTROL a regression in B is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B13 CONTROL a fixture that still fails in B is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B13 CONTROL a short run (different file set) is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B27 run_hermetic_engine_guard passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B37 default run from this tree passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B37 default run finishes in under 90 s	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B37 CONTROL a lone-LF .pas is reported	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B46 run_resolver_version_guard accepts -Exe	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B46 run_check_init_handlers -Exe has a non-empty default	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B28 CONTROL engine without the key loads the local defaults file	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B28 engine with settings.ignoreLocalConfig loads NO local defaults file	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B26 WriteVerbReference found in the generated unit	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B26 one verb-reference line for '<*>'	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B26 '<*>' no longer in DuplicateHelpOnPurpose	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 control: IsImplementedSub lists the repo sub-verbs	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 every repo sub-verb has a cli surface with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 rules disable + enable have cli surfaces with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 FeatureGenTests runs the sub-parameter harvest test	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 featuregen check full: no subcommand failure	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	help lists repo <*>	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	help: update-orm carries --save-form	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	help: gen-param-array carries --prepare-queries	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	<*> names update-orm	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	<*> no longer says not available	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	CHANGELOG no longer calls the generators internal	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	IDE: TTIDE menu runner (six rows visible)	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	engine exe present (<*>)	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	--save-form bogus -> exit 1	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	--save-form bogus names the values	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	repo --help lists update-orm	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	U6: --prepare-queries battery	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	golden -RequireForm	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-TTFINISH	golden (no -RepoFile / DL_TEST_ORM_REPO)	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	1 ReadIt [r] rendered; Inc site stored as a read of uP.TAlpha.Cnt	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	2 Inc(FA.Cnt): IncIt [w]	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	3 Bump(FA.Cnt) var: VarIt [rw]	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	4 Take(FA.Cnt) out: OutIt [w]	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	5 NEGATIVE Show(FA.Cnt) const: ConstIt [r]	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	6 usages --rw writers == Used in w entries	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	7 T2 Items[0] := 1 write via SetItem; Items[1] read via GetItem	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	8 T6 RO write / WO read: moded, no accessor	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-USEEDGES_used_in_args	9 T4 A.Flag binds TAlpha only; TBeta.Flag unused; FU.Flag unbound but name-listed	TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck	exe	check-for-check
+autotest__run_v152_BK-VERIFY	A0 premise: fixture outside C:\TEMP and %TEMP%	TDLT4bs5BkVerifyTest.T1BkVerifyCheck	exe	check-for-check
+autotest__run_v152_BK-VERIFY	A2 control: without the seam the naming fix is refused [no-library], nothing written	TDLT4bs5BkVerifyTest.T1BkVerifyCheck	exe	check-for-check
+autotest__run_v152_BK-VERIFY	A1 with the seam under %TMP%: StationTypeOperator written at declaration and use	TDLT4bs5BkVerifyTest.T1BkVerifyCheck	exe	check-for-check
+autotest__run_v152_BK-VERIFY	B2 control: seam OFF -> REFUSED (no-project), line 27 untouched	TDLT4bs5BkVerifyTest.T1BkVerifyCheck	exe	check-for-check
+autotest__run_v152_BK-VERIFY	B1 seam ON -> written (Take(P);), exit 0	TDLT4bs5BkVerifyTest.T1BkVerifyCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W1 root and intermediate of a written member chain carry one write-through each	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W1+ control: the read of the root and the member-access of the leaf are kept	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W1b write-through of the root is bound to the field	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W5 usages --name edtF1 reports the write through the chain	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W2 a Self-rooted chain marks its members, not Self	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W3 a read chain carries no write-through (twin: W1)	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	W4 held: a bare assignment is a write	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	A1 anonymous-method parameters are param symbols and their reads bind	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	A1+ control: a named parameter and its read	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	A2 unused-parameter ignores an unused anonymous-method parameter	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	A2+ control: unused-parameter reports the unused named parameter	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	E1 the handler variable token is a write bound to the handler variable	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	E1+ control: E of E.Message is a read bound to the same symbol	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	E2 write-only-local ignores an unread handler variable	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	E2+ control: write-only-local reports a local assigned and never read	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	C1 a class constructor / destructor body goes to the class routine, not the instance one	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	C2 locals of each body are parented to their own routine	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	C1+ control: an ordinary method body is matched	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	I1 held: a member of a subscripted receiver binds through the element type	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_EXTP_refs	P1 no parse error in any fixture	TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck	exe	check-for-check
+autotest__run_v152_FPS	T1 inline var T := TTask.Run; T.Wait is quiet	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	T2 inline typed var passed to TTask.WaitForAll is quiet	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	T3 control: un-waited inline var fires	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	T4 control: un-waited inline typed var fires	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	D1 not anchored on the closing end; (35)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	D2 control: the clone is still reported, on its first statement (36)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	D3 control: a clone that starts on a header keeps its anchor (20)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	R1 class(TFrame) with a homonym TFrame is not proven a non-frame: fires (39)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	R2 control: unique base that descends TCustomFrame fires (44)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	R3 control: unique base proven not a form/frame stays quiet (49)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_FPS	R4 control: without an index the spelling decides (all three fire)	TDLT4bs5FpsTest.T1FpsCheck	exe	check-for-check
+autotest__run_v152_NOISE2	rule is live on the fixture (positive control: any finding)	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(a) Q.Length := 50000 is silent	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(a) Q.Interval := 3000 is silent	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(a) Self.Q.Size := 5000000 is silent	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(a) twin: X := 50000 still fires	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(a) twin: X := Q.Count * 3000 still fires	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(a) twin: Q.Interval := X * 3000 still fires	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(b) ReadInteger default is silent	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(b) ReadInt64 default is silent	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(b) twin: same shape on Lookup still fires	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_NOISE2	(b) twin: literal after the Read* call fires	TDLT4bs5Noise2Test.T1Noise2Check	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	control: no --prepare-queries -> no-block, exit 1	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	control: nothing written	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	print: exit 0	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	print: block uses the INSERT params	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	print: preparation reported	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	print: nothing written	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	plan: exit 0	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	plan: dfm diff	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	plan: pas diff	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	plan: nothing written	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	plan --json: prepare object	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	apply: exit 0	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	apply: dfm prepared	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	apply: pas edited + block inserted	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	apply: dfm 7-bit ASCII, CRLF only	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	apply: backups exist	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	rollback: refused, exit 1	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v152_TTFINISH_prepare_queries	rollback: both files byte-identical	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
+autotest__run_v1523_COLS-TAILS	<*> <*> line <*> at character column <*> (byte column <*>)	TDLT4bs5Cols1523TailsTest.T1Cols1523TailsCheck	exe	check-for-check
+autotest__run_v1523_COLS-TAILS	D2 index DIAG for the .dfm parse error prints character column <*> (byte column <*>)	TDLT4bs5Cols1523TailsTest.T1Cols1523TailsCheck	exe	check-for-check

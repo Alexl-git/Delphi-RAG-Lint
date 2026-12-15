@@ -1,0 +1,20 @@
+W1 root and intermediate of a written member chain carry one write-through each	static+runtime	1	
+W1+ control: the read of the root and the member-access of the leaf are kept	static+runtime	1	
+W1b write-through of the root is bound to the field	static+runtime	1	
+W5 usages --name edtF1 reports the write through the chain	static+runtime	1	
+W2 a Self-rooted chain marks its members, not Self	static+runtime	1	
+W3 a read chain carries no write-through (twin: W1)	static+runtime	1	
+W4 held: a bare assignment is a write	static+runtime	1	
+A1 anonymous-method parameters are param symbols and their reads bind	static+runtime	1	
+A1+ control: a named parameter and its read	static+runtime	1	
+A2 unused-parameter ignores an unused anonymous-method parameter	static+runtime	1	
+A2+ control: unused-parameter reports the unused named parameter	static+runtime	1	
+E1 the handler variable token is a write bound to the handler variable	static+runtime	1	
+E1+ control: E of E.Message is a read bound to the same symbol	static+runtime	1	
+E2 write-only-local ignores an unread handler variable	static+runtime	1	
+E2+ control: write-only-local reports a local assigned and never read	static+runtime	1	
+C1 a class constructor / destructor body goes to the class routine, not the instance one	static+runtime	1	
+C2 locals of each body are parented to their own routine	static+runtime	1	
+C1+ control: an ordinary method body is matched	static+runtime	1	
+I1 held: a member of a subscripted receiver binds through the element type	static+runtime	1	
+P1 no parse error in any fixture	static+runtime	1	

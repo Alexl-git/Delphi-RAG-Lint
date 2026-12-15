@@ -1,0 +1,18 @@
+control: no --prepare-queries -> no-block, exit 1	static	1	SKIP-ARM not printed in the seed run
+control: nothing written	static	1	SKIP-ARM not printed in the seed run
+print: exit 0	static	1	SKIP-ARM not printed in the seed run
+print: block uses the INSERT params	static	1	SKIP-ARM not printed in the seed run
+print: preparation reported	static	1	SKIP-ARM not printed in the seed run
+print: nothing written	static	1	SKIP-ARM not printed in the seed run
+plan: exit 0	static	1	SKIP-ARM not printed in the seed run
+plan: dfm diff	static	1	SKIP-ARM not printed in the seed run
+plan: pas diff	static	1	SKIP-ARM not printed in the seed run
+plan: nothing written	static	1	SKIP-ARM not printed in the seed run
+plan --json: prepare object	static	1	SKIP-ARM not printed in the seed run
+apply: exit 0	static	1	SKIP-ARM not printed in the seed run
+apply: dfm prepared	static	1	SKIP-ARM not printed in the seed run
+apply: pas edited + block inserted	static	1	SKIP-ARM not printed in the seed run
+apply: dfm 7-bit ASCII, CRLF only	static	1	SKIP-ARM not printed in the seed run
+apply: backups exist	static	1	SKIP-ARM not printed in the seed run
+rollback: refused, exit 1	static	1	SKIP-ARM not printed in the seed run
+rollback: both files byte-identical	static	1	SKIP-ARM not printed in the seed run
