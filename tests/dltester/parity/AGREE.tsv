@@ -166,3 +166,13 @@ autotest__run_menu_tree_dxbar	5e81d68c6	PASS	PASS	exe
 autotest__run_migrate_dbs_keeps_unmodelled_keys	5e81d68c6	PASS	PASS	exe
 autotest__run_ownroots_default_note	5e81d68c6	PASS	PASS	exe
 autotest__run_ownroots_exclude	5e81d68c6	PASS	PASS	exe
+autotest__run_post_edit_hook_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_readonly_verbs	5e81d68c6	PASS	PASS	exe
+autotest__run_register_project_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_repo_cli_backup	5e81d68c6	PASS	PASS	exe
+autotest__run_repo_cli_roundtrip	5e81d68c6	PASS	PASS	exe
+autotest__run_repo_ownroots_tracked	5e81d68c6	PASS	PASS	exe
+autotest__run_resolve_dbs_in_uncovered	5e81d68c6	PASS	PASS	exe
+autotest__run_resolver_stamp_absent_is_stale	5e81d68c6	PASS	PASS	exe
+autotest__run_schema_semantics	5e81d68c6	PASS	PASS	exe
+autotest__run_shared_marker_unjudged	5e81d68c6	PASS	PASS	exe
