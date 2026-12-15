@@ -697,7 +697,6 @@ tests/autotest/run_info_db_unreadable.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_info_index_newer_than_engine.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_info_verb.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_init_dependency_facts.ps1	release	default: fast (6.1 s)	6.1
-tests/autotest/run_init_verb.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_install_vsix_missing_code_guard.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_installed_layout_sqlite.ps1	weekly	rule slow: 35.7 s >= 20 s	35.7
 tests/autotest/run_installed_layout_v2_guard.ps1	weekly	rule slow: 26.9 s >= 20 s	26.9
@@ -813,8 +812,6 @@ tests/autotest/run_lsp_missing_uses_code_action_guard.ps1	release	default: fast 
 tests/autotest/run_lsp_per_file_defines_guard.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
 tests/autotest/run_lsp_preprocess_guard.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_lsp_project_created_mid_session_guard.ps1	release	default: fast (8.3 s)	8.3
-tests/autotest/run_lsp_proxy_bits_guard.ps1	release	default: fast (15.4 s)	15.4
-tests/autotest/run_lsp_proxy_byte_identity_guard.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_lsp_proxy_lifecycle_guard.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_lsp_proxy_merge_completion_guard.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_lsp_proxy_merge_definition_guard.ps1	release	default: fast (14.9 s)	14.9
@@ -844,7 +841,6 @@ tests/autotest/run_lsp_unowned_label_guard.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_lsp_uri_encoding_guard.ps1	weekly	rule slow: 24.3 s >= 20 s	24.3
 tests/autotest/run_lsp_usage_buckets_guard.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_lsp_usages_guard.ps1	release	default: fast (1.9 s)	1.9
-tests/autotest/run_lsp_watch_pascal_guard.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_magic_comment_boundaries.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_manifest_parity.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_manual_freshness_guard.ps1	release	default: fast (1.2 s)	1.2
@@ -858,17 +854,14 @@ tests/autotest/run_marker_unused_project_scope.ps1	release	default: fast (12.6 s
 tests/autotest/run_marker_unused_shared_closure.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_marker_unused_unjudgeable_rules.ps1	release	default: fast (14.4 s)	14.4
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
-tests/autotest/run_mcp_answers.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_mcp_args_leak.ps1	release	default: fast (16.9 s)	16.9
 tests/autotest/run_mcp_check_init_guard.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_mcp_closed_pipe_guard.ps1	release	default: fast (1.8 s)	1.8
 tests/autotest/run_mcp_config_verb.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_mcp_context_cap.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_mcp_exception_facts_guard.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_mcp_neighbors_graph_export.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_mcp_protocol_guard.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_mcp_readonly_db_guard.ps1	release	default: fast (6.0 s)	6.0
-tests/autotest/run_mcp_rename_atomic_probe.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_mcp_rename_refusals.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_member_access_refs.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1
@@ -1280,7 +1273,6 @@ tests/autotest/run_v152_BK-TOOLING2.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v152_BK-USEEDGES_used_in_args.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v152_BK-VERIFY.ps1	weekly	rule slow: 44.1 s >= 20 s	44.1
-tests/autotest/run_v152_BK-VSHOVER.ps1	weekly	rule node: runs node	14.5
 tests/autotest/run_v152_BK-XPROJ.ps1	release	default: fast (18.2 s)	18.2
 tests/autotest/run_v152_BUDGET.ps1	weekly	rule slow: 154.1 s >= 20 s	154.1
 tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or library DB	5.0
@@ -1317,7 +1309,6 @@ tests/autotest/run_v152_INITAPI_order.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v152_INT_menutree_cmd152.ps1	weekly	rule slow: 106.3 s >= 20 s	106.3
 tests/autotest/run_v152_INT14_allow_moved_reason.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_v152_MARK_remeasured.ps1	release	default: fast (11.7 s)	11.7
-tests/autotest/run_v152_N3WIDE.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_v152_NOISE2.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_v152_PLUGCTX_menu.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_v152_PLUGUI.ps1	release	default: fast (6.3 s)	6.3
@@ -1334,7 +1325,6 @@ tests/autotest/run_v152_TAINTDEDUP.ps1	release	default: fast (9.8 s)	9.8
 tests/autotest/run_v152_TTFINISH_prepare_queries.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_v152_UNWITH_rows.ps1	weekly	rule realdb: needs a real project or library DB	4.2
 tests/autotest/run_v152_USESAUD_parity.ps1	release	default: fast (4.3 s)	4.3
-tests/autotest/run_v152_VSFIX_codeaction.ps1	release	default: fast (18.4 s)	18.4
 tests/autotest/run_v152_VSRESTART_plannedstop.ps1	weekly	rule node: runs node	0.8
 tests/autotest/run_v152_VSTOAST.ps1	weekly	rule node: runs node	0.9
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8

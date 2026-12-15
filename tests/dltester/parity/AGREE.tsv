@@ -138,3 +138,13 @@ autotest__run_v167_DOCLFR_nolib_keeps_library_targets	5e81d68c6	PASS	PASS	exe
 autotest__run_v167_FPF3_oracle	5e81d68c6	PASS	PASS	exe
 autotest__run_v167_lint_tests_concurrent	5e81d68c6	PASS	PASS	exe
 autotest__run_v167_RCP	5e81d68c6	PASS	PASS	exe
+autotest__run_init_verb	5e81d68c6	PASS	PASS	exe
+autotest__run_lsp_proxy_bits_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_lsp_proxy_byte_identity_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_lsp_watch_pascal_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_mcp_answers	5e81d68c6	PASS	PASS	exe
+autotest__run_mcp_closed_pipe_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_mcp_rename_atomic_probe	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_BK-VSHOVER	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_N3WIDE	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_VSFIX_codeaction	5e81d68c6	PASS	PASS	exe
