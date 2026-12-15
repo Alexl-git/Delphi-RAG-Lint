@@ -15348,6 +15348,9 @@ begin
     Open:= ((Why = '') and (Rcv = '')) or ((Why = 'qualified') and IsIdentChain([Rcv]));
   end;
   if not Open or ((Rcv = '') and (ProjectDeclaresTypeAtSite(ARef) or DeclaredInScope)) then Exit;
+  { 1.69 PERF-INDEX: a qualifier no library unit is named ('FList.Count', 'Self.Caption') cannot bind -- BindTypeName
+    keeps only candidates of that unit -- so the oracle is not asked (64k of 160k DL type-use sites). }
+  if (Rcv <> '') and not FOracle.NamesLibraryUnit(Rcv) then Exit;
   FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
   try
     Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), SiteUsesInOrder(ARef), Rcv);
