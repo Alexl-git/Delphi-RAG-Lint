@@ -1440,7 +1440,6 @@ tests/autotest/run_v153_BUGS_link_orm.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v153_GRAMMAR_subrange.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_v153_SETTINGS_LINT.ps1	weekly	rule slow: 22.7 s >= 20 s	22.7
-tests/autotest/run_v153_SETTINGS_VSCODE.ps1	weekly	rule node: runs node	3.7
 tests/autotest/run_v153_SLZ-IDXFP.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v153_symid_fk_classes.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9

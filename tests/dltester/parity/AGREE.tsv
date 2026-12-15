@@ -43,3 +43,4 @@ autotest__run_v160_SITE_site	5e81d68c6	PASS	PASS	exe
 autotest__run_v161_SBOMVEX	5e81d68c6	PASS	PASS	exe
 autotest__run_cyclefix_r2	5e81d68c6	PASS	PASS	exe
 autotest__run_v152_BK-TOOLING2B	5e81d68c6	PASS	PASS	exe
+autotest__run_v153_SETTINGS_VSCODE	5e81d68c6	PASS	PASS	exe
