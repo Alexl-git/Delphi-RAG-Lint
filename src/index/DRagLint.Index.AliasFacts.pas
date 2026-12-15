@@ -203,7 +203,7 @@ type
     FSrc    : TBytes;
     procedure AddNames(const ADecl: TTSNode; const ATarget: TDictionary<string, TDecl>);
     procedure ScanType(const ANode: TTSNode);
-    procedure Scan(const ANode: TTSNode; AInRoutine: Boolean);
+    procedure Scan(const ARoot: TTSNode);
   public
     /// file path + ':' + byte length of the file these types belong to ('' = never reused)
     Key: string;
@@ -334,7 +334,7 @@ begin
   FKinds:= TDictionary<string, string>.Create;
   FFields:= TObjectDictionary<string, TDictionary<string, TDecl>>.Create([doOwnsValues]);
   FGlobals:= TDictionary<string, TDecl>.Create;
-  Scan(ARoot, False);
+  Scan(ARoot);
 end;
 
 destructor TFileTypes.Destroy;
@@ -411,24 +411,49 @@ begin
   FKinds.AddOrSetValue(LName, Kind);
 end;
 
-procedure TFileTypes.Scan(const ANode: TTSNode; AInRoutine: Boolean);
+{ One cursor walk of the whole file comparing node symbols, pre-order (1.69 PERF-INDEX3: NamedChild(I)
+  restarts at the first child, so the indexed walk was quadratic on a wide node). }
+procedure TFileTypes.Scan(const ARoot: TTSNode);
 var
-  I: Integer;
-  C: TTSNode;
-begin
-  if ANode.IsNull then Exit;
-  if ANode.NodeType = NT_DECLTYPE then ScanType(ANode)
-  else if (ANode.NodeType = NT_DECLVARS) and not AInRoutine then
+  Cursor: TTSTreeCursor;
+  DeclType, DeclVars, DefProc: TSSymbol;
+
+  procedure Visit(AInRoutine: Boolean);
+  var
+    Node, C: TTSNode;
+    Sym: TSSymbol;
+    I: Integer;
   begin
-    for I:= 0 to ANode.NamedChildCount - 1 do
+    Node:= Cursor.CurrentNode;
+    Sym:= Node.Symbol;
+    if Sym = DeclType then ScanType(Node)
+    else if (Sym = DeclVars) and not AInRoutine then
     begin
-      C:= ANode.NamedChild(I);
-      if C.NodeType = NT_DECLVAR then AddNames(C, FGlobals);
+      for I:= 0 to Node.NamedChildCount - 1 do
+      begin
+        C:= Node.NamedChild(I);
+        if C.NodeType = NT_DECLVAR then AddNames(C, FGlobals);
+      end;
+      Exit;
     end;
-    Exit;
+    if not Cursor.GotoFirstChild then Exit;
+    repeat
+      Visit(AInRoutine or (Sym = DefProc));
+    until not Cursor.GotoNextSibling;
+    Cursor.GotoParent;
   end;
-  for I:= 0 to ANode.NamedChildCount - 1 do
-    Scan(ANode.NamedChild(I), AInRoutine or (ANode.NodeType = NT_DEFPROC));
+
+begin
+  if ARoot.IsNull then Exit;
+  DeclType:= ARoot.Language.SymbolForName[NT_DECLTYPE, True];
+  DeclVars:= ARoot.Language.SymbolForName[NT_DECLVARS, True];
+  DefProc := ARoot.Language.SymbolForName[NT_DEFPROC, True];
+  Cursor:= TTSTreeCursor.Create(ARoot);
+  try
+    Visit(False);
+  finally
+    Cursor.Free;
+  end;
 end;
 
 function TFileTypes.RefKindOf(const ATypeText: string): string;  // dl:ok too-many-exit-points@2e15 -- REVIEWED 2026-12-10 EXT169-ALIAS: one guard clause per type class (D3), in priority order
