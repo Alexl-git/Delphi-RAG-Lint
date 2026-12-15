@@ -448,8 +448,8 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository-forms.md": {
-    "hash": "7f9109b8daa884f5245a8db2517e4c8edc26e781a941ab4fdc6c5dcf25445608",
-    "version": "1.66.0-alpha"
+    "hash": "47861ee3cb6891cd240406e75505d1f0857fdc79a71356b3d4fdf10e9441856f",
+    "version": "1.68.3-alpha"
   },
   "features/field-repository-handlers.md": {
     "hash": "bc48519b41874d62fb72471152468dd0612ffbd050e008fc88c78a35f5da8953",
@@ -960,8 +960,8 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-gen-events.md": {
-    "hash": "8b655b8d444f1e3cd8c91dfe339ec216ddfdf2b069ab496bacaa0b728d8d30b7",
-    "version": "1.66.0-alpha"
+    "hash": "938e77066b9b5087a44bc02258127e70b5d66a1910ad670549c98add6a9de083",
+    "version": "1.68.3-alpha"
   },
   "features/repo-gen-fib-consumer.md": {
     "hash": "cc8931fd62a3430386ef679cb5be8c7b402b4de1b47a14116f27edadf276d00a",
@@ -1004,8 +1004,8 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-write-grid.md": {
-    "hash": "363c2a19c1f26ae2a2b32121d8de46e18d61af03827ccfda3a6486e0e4dc5925",
-    "version": "1.66.0-alpha"
+    "hash": "b9507ef773c6cdfd3cde4d0c5a0b192a8f095ae187116bb475a4db3276f7c5e7",
+    "version": "1.68.3-alpha"
   },
   "features/rescan-this-unit.md": {
     "hash": "68d76e68467b61f03dbf36795d1824fbc0f6b42c056abb31f3599e18f1601773",

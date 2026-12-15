@@ -3,8 +3,10 @@ unit DRagLint.FieldRepo.EventGen;
 { drag-lint 1.61 -- lane FR2-EVENTS: the planner and writer behind `repo gen-events` (PLAN-161 row 5, INBOX R5; design
   docs\superpowers\specs\2026-11-30-fieldrepo-slice2-design.md section 4; contract CONTRACTS-161.md section 5): the
   stored code of a grid column event goes into a NEW handler of the form unit (published declaration + method whose
-  body is a hashed DLFR region, 1.54 rules) and the event is assigned in the DFM. Add only: an event a column has
-  assigned already is reported and never replaced (Q161-4 A spirit).
+  body is a DLFR region) and the event is assigned in the DFM. 1.69 (owner 2026-12-15): the region is volatile, as the one
+  of `repo gen-calc`; an event whose handler holds the region of this column and event is brought up to date in the unit
+  (DRagLint.FieldRepo.GridEventRegion). An event assigned to a handler without that region is the user's own: reported and
+  never replaced (Q161-4 A spirit).
 
   Code lookup (1.53 design 4.5, slice-2 design 4): a TcxGridDBTableView (layout `DBTable`) takes OnGetDisplayText /
   OnCustomDrawCell from the field row (GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY) and every other column event from
@@ -29,7 +31,8 @@ uses
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
-  DRagLint.FieldRepo.GridModel;
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.Handlers;
 
 type
   /// <summary>Raised when a plan cannot be made or applied: the view is missing, of a class without column events or
@@ -101,6 +104,10 @@ type
     Handler: string;
     Params: string;
     Body: string;
+    /// <summary>1.69: True = the handler exists and Job brings its volatile region up to date (Body is '' then, the DFM is
+    /// not changed); False = the handler is new.</summary>
+    Update: Boolean;
+    Job: TFrhJob;
   end;
 
   /// <summary>The plan of one run.</summary>
@@ -124,10 +131,11 @@ type
     /// fgvCxGridDBTableView, Layout DBTable): macros are expanded in the provider dialect (ProviderMacroBody).</summary>
     Provider: Boolean;
     /// <summary>The changes in id order (ids 1..n), one per column and event: op insert, Target `FILE.dfm COLUMN`,
-    /// Prop the event, NewValue the new handler. Blocked = why it can never be applied; every other change is
-    /// checked.</summary>
+    /// Prop the event, NewValue the new handler; 1.69 op update = the volatile region of an assigned handler is rewritten,
+    /// OldValue = NewValue = the handler. Blocked = why it can never be applied; every other change is checked.</summary>
     Changes: TArray<TFrChange>;
-    /// <summary>One entry per change, same index: where the body is stored.</summary>
+    /// <summary>One entry per change, same index: where the body is stored; an update adds what the rewrite does (hand edits
+    /// overwritten and how many lines go, a hashed region converted).</summary>
     Notes: TArray<string>;
     /// <summary>Remarks about the whole plan: every event assigned already (not replaced), why there is no change, and
     /// (an inherited view) each field with stored code whose column only the ancestor DFM declares.</summary>
@@ -225,7 +233,10 @@ function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TAr
 /// <param name="pRequest">The view and the stored bodies.</param>
 /// <returns>The plan. For every column of the view (DFM order) whose DataBinding.FieldName is the field of a row, and
 /// per row of that field (row order): an event the column states already is a remark (`COLUMN.EVENT is assigned to
-/// HANDLER already: not replaced`), else an insert of handler COLUMN + event without `On`. BLOCKED: no unit that
+/// HANDLER already: not replaced`) when HANDLER holds no region COLUMN.EVENT, a remark `... already: its region is current`
+/// when the region holds the stored code, else (1.69) an update of the region, BLOCKED when the region cannot be rewritten
+/// (a hashed region edited by hand, as repo gen-calc refuses it); an event not assigned is an insert of handler COLUMN + event
+/// without `On`. BLOCKED: no unit that
 /// declares the form class; an event without a known signature; a second body for the same field and event (both
 /// changes); a handler name the unit already has; a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell; cxEdit for OnGetProperties; System.Types / Winapi.Windows
@@ -283,12 +294,14 @@ function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>
 /// <summary>The new bytes of the files a plan changes; no file is written.</summary>
 /// <param name="pPlan">A plan of PlanEventGen.</param>
 /// <param name="pIds">The ids of the changes to apply (EventGenDefaultIds, SelectEventGen).</param>
-/// <returns>The DFM (each chosen column gets `EVENT = HANDLER` after its last property) and the unit (each handler
-/// declared after the component declarations and implemented before the final `end.`), OldBytes = the plan's bytes;
-/// empty when pIds is empty. Pass it to WriteOutputs.</returns>
+/// <returns>The DFM (each chosen column gets `EVENT = HANDLER` after its last property; left out when only updates are
+/// chosen) and the unit (the regions of the chosen updates rewritten, each new handler declared after the component
+/// declarations and implemented before the final `end.`), OldBytes = the plan's bytes; empty when pIds is empty. Pass it to
+/// WriteOutputs.</returns>
 /// <exception cref="EEventGenError">An id the plan does not have, or a blocked change.</exception>
 /// <exception cref="EDfmWriteError">The text around a change is not one item per line, or the RTL cannot convert the
 /// new DFM text to binary (checked before the bytes are returned).</exception>
+/// <exception cref="EGridEventRegionError">A region cannot be rewritten in the unit.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas)</para>
@@ -324,7 +337,7 @@ function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
 /// <summary>A plan as one JSON object, without the run fields.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>`{"verb":"gen-events","plan","form","dfm","unit","view","class","layout","table",
-/// "handlers":[{"id","column","event","handler"}],"changeSet":{..},"notes":[..],"remarks":[..]}` on one line;
+/// "handlers":[{"id","column","event","handler","op"}],"changeSet":{..},"notes":[..],"remarks":[..]}` on one line;
 /// handlers has one entry per change that is not blocked; changeSet is RenderChangeSetJson verbatim.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -347,7 +360,7 @@ uses
   System.Hash,
   System.JSON,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Handlers,
+  DRagLint.FieldRepo.GridEventRegion,
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 
@@ -392,6 +405,7 @@ const
   SOURCE_DRAW_CELL = 'DL_FIELDS_INFO.GRID_DRAWCELL_BODY';
   SOURCE_LAYOUT = 'DL_LAYOUT_EVENTS ';
   WHY_NO_UNIT = 'no unit: a new handler needs its declaration in the form class';
+  WHY_TWO_BODIES = 'the repository holds two bodies for %s %s: one body per field and event (there are no variants)';
   SQL_FIELD_BODIES = 'SELECT "FIELD_NAME", "GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" ' +
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY rowid';
   SQL_LAYOUT_BODIES = 'SELECT "FIELD_NAME", "EVENT_NAME", "EVENT_CODE", "LAYOUT_TYPE" FROM "DL_LAYOUT_EVENTS" ' +
@@ -474,7 +488,9 @@ type
     function MissingUnit(const pEvent: string): string;
     function BodyCount(const pField, pEvent: string): Integer;
     function AddChange(const pColumn, pEvent, pHandler, pBlocked, pNote: string): Integer;
-    function ProviderBody(const pColumn: string; const pRow: TEventGenRow; out pBody: string): string;
+    function Content(const pRow: TEventGenRow; out pContent: string): string;
+    function ProviderCode(const pRow: TEventGenRow; out pCode: string): string;
+    procedure PlanAssigned(const pColumn, pHandler: string; const pRow: TEventGenRow);
     procedure PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
     procedure RemarkAncestorColumns(const pSeen: TArray<string>);
     procedure Seal;
@@ -664,14 +680,14 @@ begin
   Result := VChange.Id;
 end;
 
-{ 1.64: the handler region of an FDGP column -- the macros in the provider dialect, the view and record expressions of
+{ 1.64: the code of an FDGP column -- the macros in the provider dialect, the view and record expressions of
   the event's parameters (OnGetDataText has a record index only: the view data's record of that index, nil -> Null);
   the result is why it cannot be generated ('' = it can). }
-function TEventGenPlanner.ProviderBody(const pColumn: string; const pRow: TEventGenRow; out pBody: string): string;
+function TEventGenPlanner.ProviderCode(const pRow: TEventGenRow; out pCode: string): string;
 var
-  VView, VRecord, VCode, VCall: string;
+  VView, VRecord, VCall: string;
 begin
-  pBody := '';
+  pCode := '';
   VView := FDGP_ITEM_VIEW;
   VRecord := FDGP_ITEM_RECORD;
   if SameText(pRow.Event, EVENT_DRAW_CELL) then
@@ -681,29 +697,85 @@ begin
   end
   else if SameText(pRow.Event, EVENT_DATA_TEXT) then
     VRecord := FDGP_DATA_RECORD;
-  if not ProviderMacroBody(pRow.Body, VView, VRecord, FPlan.Request.Fields, VCode, Result) then
+  if not ProviderMacroBody(pRow.Body, VView, VRecord, FPlan.Request.Fields, pCode, Result) then
     Exit;
   if FUnit <> nil then
     for VCall in VARIANT_CALLS do
-      if VCode.Contains(VCall) and not FUnit.UsesAny([UNIT_VARIANTS[0], UNIT_VARIANTS[1]]) then
+      if pCode.Contains(VCall) and not FUnit.UsesAny([UNIT_VARIANTS[0], UNIT_VARIANTS[1]]) then
         Exit('the interface section of the unit does not use ' + UNIT_VARIANTS[0] + ' (' + pRow.Event + ' calls '
           + VCall.TrimRight(['(']) + ')');
-  if not NewHandlerRegion(nil, pColumn, pRow.Event, VCode, CRLF, pBody, Result) then
-    Exit(if Result = '' then 'the ' + pRow.Event + ' code cannot be generated' else Result);
   Result := '';
 end;
 
-{ One stored body for one column: a remark when the event is assigned, else one change. }
+{ The region content of a stored body, macros expanded; the result is why there is none ('' = there is). }
+function TEventGenPlanner.Content(const pRow: TEventGenRow; out pContent: string): string;
+var
+  VCode: string;
+  VDone: Boolean;
+begin
+  pContent := '';
+  if FPlan.Provider then
+  begin
+    Result := ProviderCode(pRow, VCode);
+    if Result <> '' then
+      Exit;
+    VDone := EventRegionContent(nil, VCode, pContent, Result);
+  end
+  else
+    VDone := EventRegionContent(FFields, pRow.Body, pContent, Result);
+  Result := if VDone then '' else if Result = '' then 'the ' + pRow.Event + ' code cannot be generated' else Result;
+end;
+
+{ 1.69: one stored body for a column whose event is assigned. The region COLUMN.EVENT in the handler is DL's: current = a
+  remark, else an update; a handler without it is the user's own: a remark. }
+procedure TEventGenPlanner.PlanAssigned(const pColumn, pHandler: string; const pRow: TEventGenRow);
+var
+  VStep: TEventGenStep;
+  VState: TFrGridEventState;
+  VBlocked, VNote: string;
+begin
+  VStep := Default(TEventGenStep);
+  VStep.Column := pColumn;
+  VStep.Event := pRow.Event;
+  VStep.Handler := pHandler;
+  VStep.Params := EventGenParams(pRow.Event);
+  VStep.Update := True;
+  VStep.Job := GridEventJob(FFormClass, pHandler, pColumn, pRow.Event, VStep.Params, FFields);
+  VState := gesOwn;
+  VNote := '';
+  VBlocked := '';
+  if (FUnitProblem = '') and (VStep.Params <> '') then
+  begin
+    VBlocked := if BodyCount(pRow.FieldName, pRow.Event) > 1 then Format(WHY_TWO_BODIES, [pRow.FieldName, pRow.Event])
+      else Content(pRow, VStep.Job.Content);
+    VState := GridEventState(FForm.UnitBytes, FForm.UnitFile, VStep.Job, VNote);
+  end;
+  if VState in [gesOwn, gesCurrent] then
+  begin
+    FPlan.Remarks := FPlan.Remarks + [pColumn + '.' + pRow.Event + ' is assigned to ' + pHandler + ' already: '
+      + (if VState = gesOwn then 'not replaced' else 'its region is current')];
+    Exit;
+  end;
+  if (VBlocked = '') and (VState = gesBlocked) then
+    VBlocked := VNote;
+  VStep.ChangeId := AddChange(pColumn, pRow.Event, pHandler, VBlocked,
+    pRow.Source + (if VBlocked = '' then '; ' + VNote else ''));
+  FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
+  FPlan.Changes[High(FPlan.Changes)].OldValue := pHandler;
+  if VBlocked = '' then
+    FPlan.Steps := FPlan.Steps + [VStep];
+end;
+
+{ One stored body for one column: PlanAssigned when the event is assigned, else one insert. }
 procedure TEventGenPlanner.PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
 var
   VStep: TEventGenStep;
-  VName, VAssigned, VBlocked, VReason, VUnitName: string;
+  VName, VAssigned, VBlocked, VReason, VUnitName, VCode: string;
 begin
   VName := FDoc.Objects[pColumn].Name;
   if FDoc.TryProp(pColumn, pRow.Event, VAssigned) then
   begin
-    FPlan.Remarks := FPlan.Remarks + [VName + '.' + pRow.Event + ' is assigned to ' + Trim(VAssigned)
-      + ' already: not replaced'];
+    PlanAssigned(VName, Trim(VAssigned), pRow);
     Exit;
   end;
   VStep := Default(TEventGenStep);
@@ -715,8 +787,7 @@ begin
     VBlocked := 'no handler signature is known for ' + pRow.Event + ' (known: OnGetDisplayText, OnCustomDrawCell, '
       + 'OnGetDataText, OnGetProperties, OnGetCellHint)';
   if (VBlocked = '') and (BodyCount(pRow.FieldName, pRow.Event) > 1) then
-    VBlocked := 'the repository holds two bodies for ' + pRow.FieldName + ' ' + pRow.Event
-      + ': one body per field and event in 1.61 (an event variant is schema 8)';
+    VBlocked := Format(WHY_TWO_BODIES, [pRow.FieldName, pRow.Event]);
   if (VBlocked = '') and (MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0)) then
     VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler;
   if VBlocked = '' then
@@ -726,8 +797,11 @@ begin
       VBlocked := 'the interface section of the unit does not use ' + VUnitName + ' (' + pRow.Event + ')';
   end;
   if (VBlocked = '') and FPlan.Provider then
-    VBlocked := ProviderBody(VName, pRow, VStep.Body)
-  else if (VBlocked = '') and not NewHandlerRegion(FFields, VName, pRow.Event, pRow.Body, CRLF, VStep.Body, VReason) then
+    VBlocked := ProviderCode(pRow, VCode)
+  else
+    VCode := pRow.Body;
+  if (VBlocked = '') and not NewHandlerRegion(if FPlan.Provider then nil else FFields, VName, pRow.Event, VCode, CRLF,
+    VStep.Body, VReason) then
     VBlocked := if VReason = '' then 'the ' + pRow.Event + ' code cannot be generated' else VReason;
   VStep.Params := EventGenParams(pRow.Event);
   VStep.ChangeId := AddChange(VName, pRow.Event, VStep.Handler, VBlocked, pRow.Source);
@@ -945,8 +1019,12 @@ var
   VOutput, VUnitOutput: TDfmwOutput;
   VId: Integer;
   VFormClass: string;
+  VNew: TArray<TEventGenStep>;
+  VJobs: TArray<TFrhJob>;
 begin
   Result := nil;
+  VNew := nil;
+  VJobs := nil;
   for VId in pIds do
   begin
     if (VId < 1) or (VId > Length(pPlan.Changes)) then
@@ -960,17 +1038,29 @@ begin
   VOutput.OldBytes := pPlan.Form.DfmBytes;
   VUnitOutput.FileName := pPlan.Form.UnitFile;
   VUnitOutput.OldBytes := pPlan.Form.UnitBytes;
+  for VStep in pPlan.Steps do
+    if IndexOfId(pIds, VStep.ChangeId) >= 0 then
+      if VStep.Update then
+        VJobs := VJobs + [VStep.Job]
+      else
+        VNew := VNew + [VStep];
+  { the regions first, on the bytes the plan was made from; then the new methods }
+  VUnitOutput.NewBytes := ApplyGridEventJobs(pPlan.Form.UnitBytes, pPlan.Form.UnitFile, VJobs);
+  if Length(VNew) = 0 then
+  begin
+    Result := [VUnitOutput];
+    Exit;
+  end;
   VDoc := TDfmDocument.Create(pPlan.Form.DfmBytes, pPlan.Form.DfmFile);
   try
-    VUnit := TDfmUnitDocument.Create(pPlan.Form.UnitBytes, pPlan.Form.UnitFile);
+    VUnit := TDfmUnitDocument.Create(VUnitOutput.NewBytes, pPlan.Form.UnitFile);
     try
       VFormClass := VDoc.Objects[0].ObjClass;
-      for VStep in pPlan.Steps do
-        if IndexOfId(pIds, VStep.ChangeId) >= 0 then
-        begin
-          VDoc.SetProp(VDoc.FindObject(VStep.Column, ''), VStep.Event, VStep.Handler, nil);
-          VUnit.AddMethod(VFormClass, VStep.Handler, VStep.Params, VStep.Body);
-        end;
+      for VStep in VNew do
+      begin
+        VDoc.SetProp(VDoc.FindObject(VStep.Column, ''), VStep.Event, VStep.Handler, nil);
+        VUnit.AddMethod(VFormClass, VStep.Handler, VStep.Params, VStep.Body);
+      end;
       VOutput.NewBytes := VDoc.Output;
       VUnitOutput.NewBytes := VUnit.Output;
     finally
@@ -1051,7 +1141,7 @@ begin
     VRoot.AddPair('handlers', VList);
     for VStep in pPlan.Steps do
       VList.AddElement(TJSONObject.Create.AddPair('id', TJSONNumber.Create(VStep.ChangeId)).AddPair('column', VStep.Column)
-        .AddPair('event', VStep.Event).AddPair('handler', VStep.Handler));
+        .AddPair('event', VStep.Event).AddPair('handler', VStep.Handler).AddPair('op', if VStep.Update then 'update' else 'insert'));
     VSet.Direction := fdRepoToDfm;
     VSet.Changes := pPlan.Changes;
     VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(VSet)) as TJSONObject);

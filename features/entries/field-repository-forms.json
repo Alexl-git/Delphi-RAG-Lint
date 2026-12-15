@@ -52,7 +52,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Generate Grid Column Events...",
-      "steps": ["Open the form (saved); select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Generate Grid Column Events...", "Read the dry-run summary and answer Yes (repo gen-events --dfm --unit --to --apply); handlers for the unassigned column events the repository has code for are created and assigned, and the form is reloaded"]
+      "steps": ["Open the form (saved); select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Generate Grid Column Events...", "Read the dry-run summary and answer Yes (repo gen-events --dfm --unit --to --apply); handlers for the unassigned column events the repository has code for are created and assigned, the generated regions that differ from the repository are rewritten (the summary names them), and the form is reloaded"]
     },
     {
       "type": "ide-menu",

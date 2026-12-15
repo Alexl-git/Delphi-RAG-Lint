@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.61.0-alpha",
-  "summary": "Writes stored grid column event code (OnGetDisplayText, OnCustomDrawCell, OnGetDataText, ...) into new handlers of a form; add only, dry run by default",
-  "intro": "Read this when the repository holds column event code for a field and a grid view shows that field without the handler. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup of the DFM and the unit. Each handler is a new method COLUMN+Event whose body is a hashed DLFR region; the event is assigned in the DFM. An assigned event is reported, never replaced.",
+  "summary": "Writes stored grid column event code into new handlers of a form and keeps the regions of the handlers it made up to date; dry run by default",
+  "intro": "Read this when the repository holds column event code for a field and a grid view shows that field. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup. Each new handler COLUMN+Event holds a volatile DLFR region and the event is assigned in the DFM. Since 1.69 a later run rewrites that region when the stored code changed: hand edits inside it are lost (the dry run says so), code outside it stays. A handler without the region is yours: reported, never touched.",
   "wikiPage": "repo-gen-events",
   "surfaces": [
     {
@@ -54,7 +54,7 @@
         }
       ],
       "helpOrder": 120,
-      "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a hashed DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; add only: an assigned event is reported, never replaced; blocked: no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
+      "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a volatile DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; 1.69: an assigned event whose handler holds the region COLUMN.EVENT is an update -- the region is rewritten from the repository, hand edits inside it are lost (the dry run says so), an intact hashed region of 1.61 .. 1.68 becomes volatile, code outside the region stays; a handler without the region is reported, never touched; blocked: a hashed region edited by hand, no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
     }
   ],
   "audience": "both",
@@ -66,6 +66,10 @@
     {
       "ask": "How do I add the stored column event handlers to a banded grid view?",
       "command": "drag-lint repo gen-events --dfm <form.dfm> --to <banded view> --repo <file> --apply"
+    },
+    {
+      "ask": "I changed the stored OnCustomDrawCell code of a field: how do I bring the forms up to date?",
+      "command": "drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>   (update lines; then --apply)"
     }
   ],
   "verified": {

@@ -11,6 +11,9 @@ unit DRagLint.FieldRepo.GridWrite;  // dl:ok unit-too-large@6aa2 -- REVIEWED v16
   column keeps every byte it had. It writes no file (the caller passes the outputs to WriteOutputs, which makes the
   backups). The repository is read by LoadGridWriteRows only.
 
+  1.69 (owner 2026-12-15): the handlers of unbound entries carry volatile regions; for an entry the view shows already the
+  region is brought up to date (PlanEntryUpdates, DRagLint.FieldRepo.GridEventRegion). A handler without one is left alone.
+
   Tests: tests\fieldrepo\GridWriteTests.dpr (runner tests\autotest\run_v160_FRWRITE.ps1: bytes, then the written form
   compiles and LOADS). }
 
@@ -24,6 +27,7 @@ uses
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.Handlers,
   DRagLint.FieldRepo.GridWrite.Untangle;
 
 type
@@ -231,6 +235,14 @@ type
     Containers: TArray<TFrGridContainer>;
   end;
 
+  /// <summary>1.69: one change that rewrites the volatile region of an unbound entry's handler. Made by PlanGridWrite.</summary>
+  TGridWriteUpdate = record
+    /// <summary>Id of the change.</summary>
+    ChangeId: Integer;
+    /// <summary>The region and its new content (DRagLint.FieldRepo.GridEventRegion).</summary>
+    Job: TFrhJob;
+  end;
+
   /// <summary>The plan of one write.</summary>
   /// <remarks>
   /// A value: it owns nothing but its arrays. The same form bytes and request always give the same change
@@ -255,7 +267,8 @@ type
     /// <summary>The changes in id order (ids 1..n), one per new column: op insert; cxGrid: Target `FILE.dfm COLUMN`,
     /// NewValue `TcxGridDBColumn FIELD` (an unbound entry: `TcxGridDBColumn (graphic ENTRY)`); TDBGrid: Target
     /// `FILE.dfm GRID`, Prop `Columns[i]`, NewValue the field. Blocked = why it can never be applied. Every change
-    /// that is not blocked is checked.</summary>
+    /// that is not blocked is checked. 1.69, an unbound entry the view shows already: op update, Target `FILE.dfm COLUMN`,
+    /// Prop the event, OldValue = NewValue = its handler: the volatile region in the unit is rewritten (Updates).</summary>
     Changes: TArray<TFrChange>;
     /// <summary>One entry per change, same index: what the user should know ('' = nothing).</summary>
     Notes: TArray<string>;
@@ -268,6 +281,8 @@ type
     Remarks: TArray<string>;
     /// <summary>One step per change that is not blocked, in id order.</summary>
     Steps: TArray<TGridWriteStep>;
+    /// <summary>1.69: one entry per update change that is not blocked, in id order.</summary>
+    Updates: TArray<TGridWriteUpdate>;
     /// <summary>The bands and groups the plan adds to the view (each once, banded: by index, layout: root group first),
     /// as the repository holds them; empty for a table view or TDBGrid.</summary>
     Containers: TArray<TFrGridContainer>;
@@ -549,7 +564,7 @@ uses
   System.Math,
   Data.DB,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Handlers,
+  DRagLint.FieldRepo.GridEventRegion,
   DRagLint.FieldRepo.GridWriteProps; // dl:unit DRagLint.FieldRepo.GridWriteProps accepted -- the cx property names and item-open line are GridWriteProps' DFM vocabulary; GridWrite plans with the same names it writes
 
 const
@@ -774,7 +789,8 @@ type
     function NameTaken(const pName: string): Boolean;
     function NewName(const pBase: string): string;
     function DefaultName(const pRow: TGridWriteRow): string;
-    function Stands(const pRow: TGridWriteRow): Boolean;
+    function StandingColumn(const pRow: TGridWriteRow): Integer;
+    procedure PlanEntryUpdates(pColumn: Integer; const pRow: TGridWriteRow);
     function EditorUsed(const pClass: string): Boolean;
     function FieldNote(const pRow: TGridWriteRow): string;
     function AddChange(const pTarget, pProp, pNew, pBlocked, pNote: string): Integer;
@@ -782,6 +798,7 @@ type
       const pEditorClass, pEditor: string);
     function PlanHandler(const pColumn, pEvent, pBody: string; out pHandler: TGridWriteHandler): string;
     function PlanProviderHandler(const pColumn, pEvent, pBody: string; var pHandler: TGridWriteHandler): string;
+    function ProviderCode(const pEvent, pBody: string; out pCode: string): string;
     procedure AddCxRow(pRow: TGridWriteRow);
     procedure AddGridRow(const pRow: TGridWriteRow);
     procedure PlaceBandless(var pRow: TGridWriteRow);
@@ -1340,22 +1357,60 @@ begin
   Result := FPlan.Request.View + TRegEx.Replace(pRow.FieldName, '[^A-Za-z0-9_]', '');
 end;
 
-{ Does a column of the view (as the DFM has it) stand for the row? }
-function TGridWritePlanner.Stands(const pRow: TGridWriteRow): Boolean;
+{ The column of the view (as the DFM has it) that stands for the row; -1 = none. }
+function TGridWritePlanner.StandingColumn(const pRow: TGridWriteRow): Integer;
 var
-  VI: Integer;
   VColumn: TFrGridColumn;
 begin
-  Result := False;
-  for VI := 0 to High(FPlan.Columns) do
+  for Result := 0 to High(FPlan.Columns) do
   begin
-    VColumn := FPlan.Columns[VI].Column;
+    VColumn := FPlan.Columns[Result].Column;
     if SameText(VColumn.FieldName, pRow.FieldName) then
-      Exit(True);
-    if (FPlan.ViewClass <> fgvDBGrid) and not FPlan.IsNew[VI]
+      Exit;
+    if (FPlan.ViewClass <> fgvDBGrid) and not FPlan.IsNew[Result]
       and (SameText(VColumn.ColumnName, DefaultName(pRow))
         or ((pRow.ColumnName <> '') and SameText(VColumn.ColumnName, pRow.ColumnName))) then
-      Exit(True);
+      Exit;
+  end;
+  Result := -1;
+end;
+
+{ 1.69: an unbound entry whose column exists: the stored code of each event whose handler holds its DLFR region is
+  compared with that region (repo gen-events sees the columns of fields only). A handler without one is the user's. }
+procedure TGridWritePlanner.PlanEntryUpdates(pColumn: Integer; const pRow: TGridWriteRow);
+var
+  VEvent: TFrColumnEvent;
+  VUpdate: TGridWriteUpdate;
+  VName, VBody, VCode, VNote, VBlocked: string;
+  VState: TFrGridEventState;
+begin
+  if not pRow.IsUnbound or FPlan.IsNew[pColumn] or (UnitProblem <> '') then
+    Exit;
+  VName := FPlan.Columns[pColumn].Column.ColumnName;
+  for VEvent in FPlan.Columns[pColumn].Events do
+  begin
+    VBody := if SameText(VEvent.Event, EVENT_DRAW_CELL) then pRow.DrawCellBody
+      else if SameText(VEvent.Event, EVENT_DISPLAY_TEXT) then pRow.DisplayTextBody else '';
+    if Trim(VBody) = '' then
+      Continue;
+    VBlocked := if FPlan.Provider then ProviderCode(VEvent.Event, VBody, VCode) else '';
+    if not FPlan.Provider then
+      VCode := VBody;
+    VUpdate.Job := GridEventJob(FFormClass, VEvent.Handler, VName, VEvent.Event,
+      if SameText(VEvent.Event, EVENT_DRAW_CELL) then PARAMS_DRAW_CELL else PARAMS_DISPLAY_TEXT, FFields);
+    if (VBlocked = '') and not EventRegionContent(if FPlan.Provider then nil else FFields, VCode, VUpdate.Job.Content, VBlocked)
+      and (VBlocked = '') then
+      VBlocked := 'the ' + VEvent.Event + ' code cannot be generated';
+    VState := GridEventState(FForm.UnitBytes, FForm.UnitFile, VUpdate.Job, VNote);
+    if VState in [gesOwn, gesCurrent] then
+      Continue;
+    if (VBlocked = '') and (VState = gesBlocked) then
+      VBlocked := VNote;
+    VUpdate.ChangeId := AddChange(VName, VEvent.Event, VEvent.Handler, VBlocked, if VBlocked = '' then VNote else '');
+    FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
+    FPlan.Changes[High(FPlan.Changes)].OldValue := VEvent.Handler;
+    if VBlocked = '' then
+      FPlan.Updates := FPlan.Updates + [VUpdate];
   end;
 end;
 
@@ -1462,9 +1517,22 @@ end;
 function TGridWritePlanner.PlanProviderHandler(const pColumn, pEvent, pBody: string;
   var pHandler: TGridWriteHandler): string;
 var
+  VCode: string;
+begin
+  Result := ProviderCode(pEvent, pBody, VCode);
+  if Result <> '' then
+    Exit;
+  if not NewHandlerRegion(nil, pColumn, pEvent, VCode, CRLF, pHandler.Body, Result) then
+    Exit(if Result = '' then 'the ' + pEvent + ' code cannot be generated' else Result);
+  Result := '';
+end;
+
+{ The macros of a stored body in the provider dialect; the result is why they cannot be expanded ('' = they are). }
+function TGridWritePlanner.ProviderCode(const pEvent, pBody: string; out pCode: string): string;
+var
   VRow: TGridWriteRow;
   VFields: TArray<string>;
-  VCode, VCall, VView, VRecord: string;
+  VCall, VView, VRecord: string;
 begin
   VFields := nil;
   for VRow in FPlan.Request.Rows do
@@ -1482,15 +1550,13 @@ begin
     VView := FDGP_TEXT_VIEW;
     VRecord := FDGP_TEXT_RECORD;
   end;
-  if not ProviderMacroBody(pBody, VView, VRecord, VFields, VCode, Result) then
+  if not ProviderMacroBody(pBody, VView, VRecord, VFields, pCode, Result) then
     Exit;
   if FUnit <> nil then
     for VCall in VARIANT_CALLS do
-      if VCode.Contains(VCall) and not FUnit.UsesAny([UNIT_VARIANTS[0], UNIT_VARIANTS[1]]) then
+      if pCode.Contains(VCall) and not FUnit.UsesAny([UNIT_VARIANTS[0], UNIT_VARIANTS[1]]) then
         Exit('the interface section of the unit does not use ' + UNIT_VARIANTS[0] + ' (' + pEvent + ' calls '
           + VCall.TrimRight(['(']) + ')');
-  if not NewHandlerRegion(nil, pColumn, pEvent, VCode, CRLF, pHandler.Body, Result) then
-    Exit(if Result = '' then 'the ' + pEvent + ' code cannot be generated' else Result);
   Result := '';
 end;
 
@@ -2085,6 +2151,7 @@ end;
 function TGridWritePlanner.Plan(const pRequest: TGridWriteRequest): TGridWritePlan;
 var
   VRow: TGridWriteRow;
+  VColumn: Integer;
 begin
   FPlan := Default(TGridWritePlan);
   FPlan.Form := FForm;
@@ -2101,11 +2168,15 @@ begin
       ReadBands;
   end;
   for VRow in pRequest.Rows do
-    if not Stands(VRow) then
-      if FPlan.ViewClass = fgvDBGrid then
-        AddGridRow(VRow)
-      else
-        AddCxRow(VRow);
+  begin
+    VColumn := StandingColumn(VRow);
+    if VColumn >= 0 then
+      PlanEntryUpdates(VColumn, VRow)
+    else if FPlan.ViewClass = fgvDBGrid then
+      AddGridRow(VRow)
+    else
+      AddCxRow(VRow);
+  end;
   if Length(pRequest.Rows) = 0 then
     FPlan.Remarks := ['the repository has no field or entry of table ' + pRequest.TableName]
   else if Length(FPlan.Changes) = 0 then
@@ -2333,6 +2404,9 @@ var
   VMethods: Boolean;
   VRow: TGridWritePropRow;
   VEdits: TArray<TGridWritePropRow>;
+  VUpdate: TGridWriteUpdate;
+  VJobs: TArray<TFrhJob>;
+  VUnitBytes: TBytes;
 begin
   Result := nil;
   CheckIds(pPlan, pIds);
@@ -2344,6 +2418,19 @@ begin
   VUnitOutput.OldBytes := pPlan.Form.UnitBytes;
   VUnitOutput.NewBytes := nil;
   VMethods := False;
+  { 1.69: the regions of existing handlers first, on the bytes the plan was made from }
+  VJobs := nil;
+  for VUpdate in pPlan.Updates do
+    if IndexOfId(pIds, VUpdate.ChangeId) >= 0 then
+      VJobs := VJobs + [VUpdate.Job];
+  VUnitBytes := ApplyGridEventJobs(pPlan.Form.UnitBytes, pPlan.Form.UnitFile, VJobs);
+  if Length(VJobs) > 0 then
+    VUnitOutput.NewBytes := VUnitBytes;
+  if Length(VJobs) = Length(pIds) then  // nothing else chosen: the DFM stays as it is
+  begin
+    Result := [VUnitOutput];
+    Exit;
+  end;
   VUnit := nil;
   VDoc := TDfmDocument.Create(pPlan.Form.DfmBytes, pPlan.Form.DfmFile);
   try
@@ -2365,7 +2452,7 @@ begin
     begin
       { 1.62 GRIDPROP: the property changes first, on the same document; then the new columns }
       RecordPropEdits(VDoc, pPlan.Form.DfmBytes, VView, False, VEdits, nil);
-      VUnit := TDfmUnitDocument.Create(pPlan.Form.UnitBytes, pPlan.Form.UnitFile);
+      VUnit := TDfmUnitDocument.Create(VUnitBytes, pPlan.Form.UnitFile);
       VSiblings := nil;
       for VChild := VView + 1 to High(VDoc.Objects) do
         if VDoc.Objects[VChild].Parent = VView then
