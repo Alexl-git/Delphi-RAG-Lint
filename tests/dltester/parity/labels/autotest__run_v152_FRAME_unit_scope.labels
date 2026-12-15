@@ -1,0 +1,6 @@
+baseline: fixture yields a finding	static+runtime	1	
+baseline: the finding carries a rule id	static+runtime	1	
+exclude R in this unit -> no R finding	static+runtime	1	
+exclude R in this unit -> other rules unchanged	static+runtime	1	
+control: exclude R in another unit -> R stays	static+runtime	1	
+control: exclude another rule in this unit -> R stays	static+runtime	1	

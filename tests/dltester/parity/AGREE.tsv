@@ -44,3 +44,12 @@ autotest__run_used_before_assignment_arrays	1e57ac9f4	PASS	PASS	exe
 autotest__run_used_before_assignment_shadow_slots	1e57ac9f4	PASS	PASS	exe
 autotest__run_used_in_render	1e57ac9f4	PASS	PASS	exe
 autotest__run_used_unit_not_resolvable	1e57ac9f4	PASS	PASS	exe
+autotest__run_used_unit_rtl_aliases	d135de635	PASS	PASS	exe
+autotest__run_v151_DOCU5_tamper_rescan	d135de635	PASS	PASS	exe
+autotest__run_v151_EXCL_closure_links	d135de635	PASS	PASS	exe
+autotest__run_v151_EXT_facts	d135de635	PASS	PASS	exe
+autotest__run_v151_INC_seal_forward	d135de635	PASS	PASS	exe
+autotest__run_v1511_THR_waited_task_bom	d135de635	PASS	PASS	exe
+autotest__run_v152_DISRULE	d135de635	PASS	PASS	exe
+autotest__run_v152_EXTINC_per_inclusion	d135de635	PASS	PASS	exe
+autotest__run_v152_FRAME_unit_scope	d135de635	PASS	PASS	exe

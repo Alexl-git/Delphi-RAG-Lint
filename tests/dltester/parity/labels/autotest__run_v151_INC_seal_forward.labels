@@ -1,0 +1,6 @@
+uSealShapes: line 45 (F is TShFwd, forward of a sealed class) fires	static+runtime	1	
+uSealShapes: lines 41-44 still fire	static+runtime	1	
+uSealFwd: line 30 (bare forward name) fires	static+runtime	1	
+uSealFwd: line 31 (unit-qualified forward name) fires	static+runtime	1	
+control: line 32 (forward of a class that is not sealed) does not fire	static+runtime	1	
+positive control: rule disabled -> no finding	static+runtime	1	

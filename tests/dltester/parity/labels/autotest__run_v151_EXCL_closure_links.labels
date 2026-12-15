@@ -1,0 +1,10 @@
+E1 index exit 0 and ExtU.pas kept in the project index	static+runtime	1	
+E2 index notes the closure unit kept under the excluded root	static+runtime	1	
+E3 index reports the unlisted closure units UHelper and ExtU	static+runtime	1	
+L1 UPane reported via UFormA.dfm (TPaneBox)	static+runtime	1	
+L1b the dfm link is anchored on UFormA.dfm line 7	static+runtime	1	
+L2 UPlugin reported via the by-name class lookup	static+runtime	1	
+L3 UGlob reported via the explicit qualified use	static+runtime	1	
+N1 UOrphan (no link; named only inside a string literal) not reported	static+runtime	1	
+N2 Cfg (local variable of that name) not reported	static+runtime	1	
+P1 positive control: rule disabled -> no link findings	static+runtime	1	

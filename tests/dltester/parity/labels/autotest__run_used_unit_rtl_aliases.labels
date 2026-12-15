@@ -1,0 +1,5 @@
+index exits 0	static+runtime	1	
+flags NoSuchUnitXyz (positive control)	static+runtime	1	
+does NOT flag <*>	static+runtime	10	
+message has no Orpheus	static+runtime	1	
+message has no BDE advice	static+runtime	1	

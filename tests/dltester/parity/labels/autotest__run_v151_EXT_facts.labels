@@ -1,0 +1,6 @@
+di-unresolved only on container calls (34,35,37)	static+runtime	1	
+interface GUID literal is the signature	static+runtime	1	
+noreturn recorded in directives	static+runtime	1	
+sealed recorded: plain, generic, nested, full row of the forward	static+runtime	1	
+is-never-true fires on the sealed shapes (41-45; 45 = forward row, closed by INC)	static+runtime	1	
+positive control: is-never-true off by default answers nothing	static+runtime	1	

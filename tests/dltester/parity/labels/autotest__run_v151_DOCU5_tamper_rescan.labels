@@ -1,0 +1,9 @@
+P1 untouched: exit 0, no WARN	static+runtime	1	
+T1 callee tampered: exit 0	static+runtime	1	
+T1 callee tampered: WARN names Core.pas	static+runtime	1	
+T2 after rescan: no WARN	static+runtime	1	
+T4 --qname, callee tampered: WARN names Core.pas	static+runtime	1	
+T3 own file tampered: exit 0, WARN names App.pas	static+runtime	1	
+B1 --project, callee tampered: exit 0, WARN names Core.pas	static+runtime	1	
+B2 document-all, callee tampered: exit 0, WARN names Core.pas	static+runtime	1	
+B3 document-all after rescan: no WARN	static+runtime	1	

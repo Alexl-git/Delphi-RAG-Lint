@@ -1230,7 +1230,6 @@ tests/autotest/run_usages_no_db_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_usages_project_context.ps1	release	default: fast (15.8 s)	15.8
 tests/autotest/run_usages_rw.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_use_edges_bare_write.ps1	release	default: fast (3.5 s)	3.5
-tests/autotest/run_used_unit_rtl_aliases.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_uses_audit_include_anchor.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_uses_audit_include_suffix.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_uses_clause_aligned_dots.ps1	release	default: fast (2.1 s)	2.1
@@ -1247,13 +1246,9 @@ tests/autotest/run_uses_report_name_no_match.ps1	release	default: fast (3.2 s)	3
 tests/autotest/run_v151_CMP_store_rules.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v151_DFMA_form_rules.ps1	weekly	rule slow: 35.0 s >= 20 s	35.0
 tests/autotest/run_v151_DFMREN_form_rename.ps1	release	default: fast (12.2 s)	12.2
-tests/autotest/run_v151_DOCU5_tamper_rescan.ps1	release	default: fast (11.5 s)	11.5
-tests/autotest/run_v151_EXCL_closure_links.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_v151_EXT_facts.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v151_frame_guard.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_v151_GATE_compile_gate.ps1	weekly	rule slow: 25.3 s >= 20 s	25.3
 tests/autotest/run_v151_GR11_grammar_shapes.ps1	release	default: fast (8.3 s)	8.3
-tests/autotest/run_v151_INC_seal_forward.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v151_LIBFX_lib_effects.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_v151_NARROW_narrow_param.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_v151_OO_dupguid_crossunit.ps1	release	default: fast (2.3 s)	2.3
@@ -1298,7 +1293,6 @@ tests/autotest/run_v1511_RES_function_result_receiver.ps1	release	default: fast 
 tests/autotest/run_v1511_RES_library_reads.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_v1511_RES_parenless_library_call.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_v1511_SCM_rules.ps1	weekly	rule slow: 40.9 s >= 20 s	40.9
-tests/autotest/run_v1511_THR_waited_task_bom.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_v1511_TLSPERF.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_v1511_V151F_t03_t04.ps1	release	default: fast (15.4 s)	15.4
 tests/autotest/run_v1511_V151F_y7_cast.ps1	release	default: fast (5.9 s)	5.9
@@ -1333,10 +1327,8 @@ tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or lib
 tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
 tests/autotest/run_v152_DFMBIND.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v152_DFMDUP_single_decl.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_v152_DISRULE.ps1	weekly	rule slow: 23.9 s >= 20 s	23.9
 tests/autotest/run_v152_DOCPOL.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v152_EXPLAIN.ps1	release	default: fast (4.7 s)	4.7
-tests/autotest/run_v152_EXTINC_per_inclusion.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_v152_EXTP_refs.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_v152_EXTR_resolve.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
@@ -1345,7 +1337,6 @@ tests/autotest/run_v152_FINDOC2.ps1	release	default: fast (19.9 s)	19.9
 tests/autotest/run_v152_FIXLIB.ps1	weekly	rule realdb: needs a real project or library DB	68.6
 tests/autotest/run_v152_FPS.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_v152_frame_guard.ps1	release	default: fast (4.3 s)	4.3
-tests/autotest/run_v152_FRAME_unit_scope.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_v152_FUSCOPE_lsp_scope.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v152_FUSCOPE_usages_scope.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_v152_GATE2_fixers.ps1	weekly	rule slow: 34.2 s >= 20 s	34.2
