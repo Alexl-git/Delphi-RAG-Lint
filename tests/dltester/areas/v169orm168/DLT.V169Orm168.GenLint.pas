@@ -126,7 +126,7 @@ const
   ASSIGN_DPR = 'OrmGenAssignRun.dpr';
   DI_DPR = 'DiRun.dpr';
   DI_FILE_RX = '\\(uDIContainerConfig(_Client)?|uMic(Server|Client)DataService|uMicStreamFields)\.pas$';
-  DI_SERVER_RX = '\\uDIContainerConfig\.pas$';
+  DI_SERVER_RX = '\\(uDIContainerConfig)\.pas$';
   ANY_FILE_RX = '.';
   RULE_UNREACHABLE = 'di-registration-unreachable';
   RULE_PARAM_PREFIX = 'param-name-prefix';

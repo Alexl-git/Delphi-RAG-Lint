@@ -24,30 +24,37 @@ implementation
 
 procedure TABZLoggingSys.Warning(const AMsg: string; const AContext: TLogContext);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 procedure TABZLoggingSys.Trace(const AMsg: string; const AContext: TLogContext);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 procedure TABZLoggingSys.LogFireDACError(E: Exception; const AContext: TLogContext);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 procedure TABZLoggingSys.LogException(E: Exception; const AMsg: string; const AContext: TLogContext);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 procedure TABZLoggingSys.LogTransactionCommit(const AContext: TLogContext);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 procedure TABZLoggingSys.LogTransactionRollback(const AMsg: string; const AContext: TLogContext);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 procedure TABZLoggingSys.LogMessage(AType: TMessageType; const AMsg: string; ALevel: Integer);
 begin
+  { stub: the lint fixture never logs }
 end;
 
 end.
