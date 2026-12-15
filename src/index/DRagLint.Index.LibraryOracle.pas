@@ -1641,10 +1641,24 @@ begin
   Result:= (N = 'tobject') or (N = 'iinterface') or (N = 'iunknown');
 end;
 
+{ AStem ends with '.' + AUse. 1.69 PERF-INDEX3: compared in place -- a bind tests every candidate against
+  the program-wide uses list (hundreds of names), and the concatenation was one heap string per test. }
+function EndsWithUnit(const AStem, AUse: string): Boolean;
+begin
+  var Head: Integer:= Length(AStem) - Length(AUse);
+  Result:= (Head > 0) and (AStem[Head] = '.')
+    and CompareMem(PChar(AStem) + Head, PChar(AUse), Length(AUse) * SizeOf(Char));
+end;
+
+function NamesUnit(const AStem, AUse: string): Boolean;
+begin
+  Result:= (AUse = AStem) or EndsWithUnit(AStem, AUse);
+end;
+
 function InUses(const AStem: string; const AUses: TArray<string>): Boolean;
 begin
-  for var U: string in AUses do
-    if (U = AStem) or AStem.EndsWith('.' + U) then Exit(True);
+  for var I: Integer:= 0 to High(AUses) do
+    if NamesUnit(AStem, AUses[I]) then Exit(True);
   Result:= False;
 end;
 
@@ -1864,7 +1878,7 @@ begin
   var Best: Integer:= -1;
   for var C: TLibCand in ACands do
     for var U:= High(FSiteUses) downto 0 do
-      if InUses(C.UnitStem, [FSiteUses[U]]) then
+      if NamesUnit(C.UnitStem, FSiteUses[U]) then
       begin
         if U > Best then
         begin
@@ -1958,7 +1972,7 @@ begin
     Hits:= 0;
     for var C: TLibCand in ACands do
       for var U:= High(ADeclUses) downto 0 do
-        if InUses(C.UnitStem, [ADeclUses[U]]) then
+        if NamesUnit(C.UnitStem, ADeclUses[U]) then
         begin
           if U > Best then
           begin
@@ -1985,7 +1999,7 @@ begin
   for var U: string in AUses do
   begin
     if U = AStem then Exit(True);
-    if AStem.EndsWith('.' + U) then
+    if EndsWithUnit(AStem, U) then
     begin
       var Prefix: string:= Copy(AStem, 1, Length(AStem) - Length(U) - 1);
       if U.Contains('.') then Exit(True);
