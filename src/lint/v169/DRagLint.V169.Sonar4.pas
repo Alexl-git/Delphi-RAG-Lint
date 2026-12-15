@@ -11,10 +11,9 @@ unit DRagLint.V169.Sonar4;
     comment syntax for a dl:ok marker: baseline the finding (--baseline) or move the secret out.
 
   sent-not-handled (G-71, project-wide, warning, ON, lint-all only): a protocol command (an enum value) this project
-    SENDS -- names it in a routine that calls a routine of a transport unit (unit name Pipes.* / uPipe* / uBroadcast*,
-    the transport units' own routines excluded) -- that the COUNTERPART index never names outside its transport units.
-    The counterpart is the other side's project index, given explicitly as lint-all --counterpart-db <index> (the name
-    and the definitions of `ask sent-not-handled`, so the chart and the rule agree). Without --counterpart-db the rule
+    SENDS and the COUNTERPART index never names. Both definitions live in DRagLint.Storage.ProtocolCommands.SentCommands,
+    which `ask sent-not-handled` calls too, so the chart and the rule agree. The counterpart is the other side's project
+    index, given explicitly as lint-all --counterpart-db <index>. Without --counterpart-db the rule
     reports nothing: "never handled" cannot be told from "handled elsewhere". One finding per command, at its first
     send site (by path, line).
 
@@ -89,8 +88,8 @@ uses
   System.IOUtils
   , System.StrUtils
   , System.Generics.Defaults
-  , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite
+  , DRagLint.Storage.ProtocolCommands
   , DRagLint.V165.Sonar2
   ;
 
@@ -99,7 +98,6 @@ const
   CONFIG_EXTENSIONS: array[0..8] of string = ('.ini', '.json', '.dproj', '.env', '.cfg', '.config', '.properties',
     '.yaml', '.yml');
   MAX_CONFIG_BYTES = 1024 * 1024;
-  BOUNDARY_PATTERNS: array[0..2] of string = ('Pipes.%', 'uPipe%', 'uBroadcast%');
   MSG_SECRET = 'Value has the shape of a secret (key, token or private key) in a configuration file (CWE-798): ' +
     'anyone who can read the file or the repository has it -- read it from the environment or a vault';
 
@@ -166,100 +164,28 @@ begin
   end;
 end;
 
-{ The SQL predicate "file APathCol belongs to a transport unit" (the definition `ask sent-not-handled` uses). }
-function BoundaryFileSql(const AFileCol: string): string;
-begin
-  var LLikes: TArray<string>:= nil;
-  for var P: string in BOUNDARY_PATTERNS do
-    LLikes:= LLikes + ['u.qualified_name LIKE ''' + P + ''''];
-  Result:= AFileCol + ' IN (SELECT u.file_id FROM symbols u WHERE u.kind = ''unit'' AND (' + string.Join(' OR ', LLikes) + '))';
-end;
-
-{ Runs ASql on AStore and hands every row to AOnRow. }
-procedure ForRows(const AStore: TSQLiteSymbolStore; const ASql: string; const AOnRow: TProc<TFDQuery>);
-begin
-  var Q: TFDQuery:= TFDQuery.Create(nil);
-  try
-    Q.Connection:= AStore.GetConnection;
-    Q.SQL.Text:= ASql;
-    Q.Open;
-    while not Q.Eof do
-    begin
-      AOnRow(Q);
-      Q.Next;
-    end;
-  finally
-    Q.Free;
-  end;
-end;
-
 class function TSonar4Checks.SentNotHandled(const AStore, ACounterpart: ISymbolStore): TArray<TLintFinding>;
 begin
   Result:= nil;
   if (AStore = nil) or (ACounterpart = nil) or (AStore is not TSQLiteSymbolStore) or
      (ACounterpart is not TSQLiteSymbolStore) then
     Exit;
-  var LNear: TSQLiteSymbolStore:= AStore as TSQLiteSymbolStore;
-  var LFar: TSQLiteSymbolStore:= ACounterpart as TSQLiteSymbolStore;
-  var LHandled: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-  var LSeen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-  var LSenders: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
-  var LFirst: TList<TLintFinding>:= TList<TLintFinding>.Create;
-  try
-    ForRows(LFar,
-      'SELECT DISTINCT LOWER(tgt.name) FROM refs r' +
-      ' JOIN symbols tgt ON tgt.id = r.symbol_id AND tgt.kind = ''enum_value''',
-      procedure(Q: TFDQuery) begin LHandled.AddOrSetValue(Q.Fields[0].AsString, True); end);
-    ForRows(LNear,
-      'SELECT tgt.name, f.path, r.start_line, r.start_col, r.enclosing_symbol_id FROM refs r' +
-      ' JOIN symbols tgt ON tgt.id = r.symbol_id AND tgt.kind = ''enum_value''' +
-      ' JOIN files f ON f.id = r.file_id' +
-      ' WHERE NOT (' + BoundaryFileSql('r.file_id') + ')' +
-      '   AND EXISTS (SELECT 1 FROM call_edges ce' +
-      '        JOIN refs r2 ON r2.id = ce.ref_id JOIN symbols s ON s.id = ce.target_symbol_id' +
-      '       WHERE r2.enclosing_symbol_id = r.enclosing_symbol_id AND r2.start_line = r.start_line' +
-      '         AND ' + BoundaryFileSql('s.file_id') + ' AND ' + CallsOnlyEdgeSql('ce', LNear.HasCallEdgeKind) + ')' +
-      ' ORDER BY LOWER(tgt.name), f.path, r.start_line, r.start_col',
-      procedure(Q: TFDQuery)
-      begin
-        var LKey: string:= LowerCase(Q.Fields[0].AsString);
-        if LHandled.ContainsKey(LKey) then
-          Exit;
-        var LSender: string:= LKey + #0 + Q.Fields[4].AsString;
-        if not LSeen.ContainsKey(LSender) then
-        begin
-          LSeen.Add(LSender, True);
-          var LCount: Integer;
-          if not LSenders.TryGetValue(LKey, LCount) then LCount:= 0;
-          LSenders.AddOrSetValue(LKey, LCount + 1);
-        end;
-        if (LFirst.Count > 0) and SameText(LFirst.Last.SymbolName, Q.Fields[0].AsString) then
-          Exit;
-        var F: TLintFinding:= Default(TLintFinding);
-        F.RuleId:= RULE_SENT_NOT_HANDLED;
-        F.Severity:= SEV_WARNING;
-        F.SymbolName:= Q.Fields[0].AsString;
-        F.FilePath:= Q.Fields[1].AsString;
-        F.StartLine:= Q.Fields[2].AsInteger;
-        F.StartCol:= Q.Fields[3].AsInteger;
-        F.EndLine:= F.StartLine;
-        F.EndCol:= F.StartCol + Length(F.SymbolName);
-        LFirst.Add(F);
-      end);
-    for var F: TLintFinding in LFirst do
-    begin
-      var G: TLintFinding:= F;
-      var LSent: Integer;
-      if not LSenders.TryGetValue(LowerCase(F.SymbolName), LSent) then LSent:= 0;
-      G.Message:= Format('Protocol command %s is sent here (%d sending routine(s)) but the counterpart index never ' +
-        'handles it: the other side has no handler, or the command is dead', [F.SymbolName, LSent]);
-      Result:= Result + [G];
-    end;
-  finally
-    LFirst.Free;
-    LSenders.Free;
-    LSeen.Free;
-    LHandled.Free;
+  for var C: TSentCommand in SentCommands(AStore as TSQLiteSymbolStore, ACounterpart as TSQLiteSymbolStore) do
+  begin
+    if C.Handled then
+      Continue;
+    var F: TLintFinding:= Default(TLintFinding);
+    F.RuleId:= RULE_SENT_NOT_HANDLED;
+    F.Severity:= SEV_WARNING;
+    F.SymbolName:= C.Name;
+    F.FilePath:= C.Path;
+    F.StartLine:= C.Line;
+    F.StartCol:= C.Col;
+    F.EndLine:= F.StartLine;
+    F.EndCol:= F.StartCol + Length(F.SymbolName);
+    F.Message:= Format('Protocol command %s is sent here (%d sending routine(s)) but the counterpart index never ' +
+      'handles it: the other side has no handler, or the command is dead', [C.Name, C.Senders]);
+    Result:= Result + [F];
   end;
 end;
 
