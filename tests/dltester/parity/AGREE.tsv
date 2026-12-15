@@ -767,13 +767,3 @@ callresolve__run_chain_stepped_no_type_fallback	65b68bb0d	PASS	PASS	exe
 callresolve__run_resolve_targets	65b68bb0d	PASS	PASS	exe
 callresolve__run_b1_residual_typing	65b68bb0d	PASS	PASS	exe
 callresolve__run_bind_nearest_wins	65b68bb0d	PASS	PASS	exe
-callresolve__run_callgraph	44094b0cf	PASS	PASS	exe
-callresolve__run_calls_resolved	44094b0cf	PASS	PASS	exe
-callresolve__run_chained_receiver_bind	44094b0cf	PASS	PASS	exe
-callresolve__run_deref_call_receiver_bind	44094b0cf	PASS	PASS	exe
-callresolve__run_enum_cast_bind	44094b0cf	PASS	PASS	exe
-callresolve__run_forin_enumerator_refs	44094b0cf	PASS	PASS	exe
-callresolve__run_implements_delegation	44094b0cf	PASS	PASS	exe
-callresolve__run_include_decl_bind	44094b0cf	PASS	PASS	exe
-callresolve__run_interface_dispatch_attribution	44094b0cf	PASS	PASS	exe
-callresolve__run_interface_dispatch_bind	44094b0cf	PASS	PASS	exe

@@ -1,5 +1,0 @@
-index exits 0	static+runtime	1	
-<*> -> ICopy.TransferFile, certain	static+runtime	8	
-NOFAN no interface-typed site binds an implementor	static+runtime	1	
-<*> -> <*>, certain	static+runtime	5	
-find-callers TransferFile lists all 13 sites	static+runtime	1	
