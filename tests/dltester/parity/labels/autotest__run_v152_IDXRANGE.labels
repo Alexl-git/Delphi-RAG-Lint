@@ -1,0 +1,96 @@
+fires at line 26	runtime	1	
+fires at line 38	runtime	1	
+fires at line 50	runtime	1	
+fires at line 60	runtime	1	
+fires at line 66	runtime	1	
+fires at line 161	runtime	1	
+fires at line 209	runtime	1	
+fires at line 242	runtime	1	
+fires at line 262	runtime	1	
+fires at line 284	runtime	1	
+fires at line 324	runtime	1	
+fires at line 358	runtime	1	
+fires at line 382	runtime	1	
+fires at line 412	runtime	1	
+fires at line 425	runtime	1	
+fires at line 468	runtime	1	
+fires at line 491	runtime	1	
+fires at line 517	runtime	1	
+silent at line 74	runtime	1	
+silent at line 75	runtime	1	
+silent at line 83	runtime	1	
+silent at line 84	runtime	1	
+silent at line 91	runtime	1	
+silent at line 95	runtime	1	
+silent at line 96	runtime	1	
+silent at line 105	runtime	1	
+silent at line 107	runtime	1	
+silent at line 115	runtime	1	
+silent at line 118	runtime	1	
+silent at line 125	runtime	1	
+silent at line 128	runtime	1	
+silent at line 136	runtime	1	
+silent at line 137	runtime	1	
+silent at line 146	runtime	1	
+silent at line 147	runtime	1	
+silent at line 152	runtime	1	
+silent at line 154	runtime	1	
+silent at line 169	runtime	1	
+silent at line 174	runtime	1	
+silent at line 183	runtime	1	
+silent at line 184	runtime	1	
+silent at line 185	runtime	1	
+silent at line 193	runtime	1	
+silent at line 199	runtime	1	
+silent at line 200	runtime	1	
+silent at line 218	runtime	1	
+silent at line 219	runtime	1	
+silent at line 221	runtime	1	
+silent at line 222	runtime	1	
+silent at line 234	runtime	1	
+silent at line 235	runtime	1	
+silent at line 252	runtime	1	
+silent at line 253	runtime	1	
+silent at line 273	runtime	1	
+silent at line 274	runtime	1	
+silent at line 294	runtime	1	
+silent at line 297	runtime	1	
+silent at line 306	runtime	1	
+silent at line 309	runtime	1	
+silent at line 344	runtime	1	
+silent at line 368	runtime	1	
+silent at line 401	runtime	1	
+silent at line 403	runtime	1	
+silent at line 424	runtime	1	
+silent at line 433	runtime	1	
+silent at line 440	runtime	1	
+silent at line 461	runtime	1	
+silent at line 502	runtime	1	
+silent at line 507	runtime	1	
+exactly 18 findings (got 18)	runtime	1	
+unproven parallel array is a warning on the for line	runtime	1	
+parallel message names the other bound	runtime	1	
+index from a map lookup is a hint (ORM3 uJobList:997)	runtime	1	
+bad local caller keeps the parameter hint	runtime	1	
+parameter case is a hint	runtime	1	
+write case is a warning	runtime	1	
+message names the access line	runtime	1	
+positive control: config enables it without --rule (got 18)	runtime	1	
+default ON: the same findings without any config (got 18)	runtime	1	
+rules --json lists the rule	runtime	1	
+default_enabled true (owner C3; BK-RULEFP)	runtime	1	
+fixable true	runtime	1	
+fix_manual_only true	runtime	1	
+param exception_class default EArgumentOutOfRangeException	runtime	1	
+fix fixture: 2 findings before the fix (got 2)	runtime	1	
+batch --fix leaves the manual-only guard out	runtime	1	
+batch --fix names the manual-only rule	runtime	1	
+guard line inserted with the configured class	runtime	1	
+guard line sits right before the access	runtime	1	
+System.Math added to uses	runtime	1	
+System.SysUtils added to uses	runtime	1	
+unanchorable access untouched	runtime	1	
+after the fix only the unanchorable finding is left (got 1)	runtime	1	
+second --fix has nothing to fix	runtime	1	
+exported routine keeps the parameter hint (got 1)	runtime	2	
+invalid exception_class is a config error	runtime	1	

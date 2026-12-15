@@ -1,0 +1,8 @@
+fixture indexed	runtime	1	
+UTarget.TTarget.UserPassword depth 1 = 1 caller in 1 unit	runtime	1	
+UTarget.TTarget.UserPassword json depth-1 callers = 1	runtime	1	
+UTarget.TTarget.Pwd depth 1 = 1 caller in 1 unit	runtime	1	
+UTarget.TTarget.Pwd json depth-1 callers = 1	runtime	1	
+control: callgraph agrees (SetKnown only)	runtime	1	
+control: depth 2 walks on to UCaller.Outer	runtime	1	
+control: a type keeps its by-name answer	runtime	1	

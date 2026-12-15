@@ -1,0 +1,58 @@
+silent in Chain1 (FP class fixed)	runtime	1	
+silent in WhileTop (FP class fixed)	runtime	1	
+silent in ChainReset (FP class fixed)	runtime	1	
+silent in SetLenOnce (FP class fixed)	runtime	1	
+silent in SetLenField (FP class fixed)	runtime	1	
+silent in SetLenOpaque (FP class fixed)	runtime	1	
+silent in MakeLock (FP class fixed)	runtime	1	
+silent in CalleeLen (FP class fixed)	runtime	1	
+silent in CalleeLib (FP class fixed)	runtime	1	
+silent in ShapesMatch (FP class fixed)	runtime	1	
+silent in Compact (FP class fixed)	runtime	1	
+silent in Snapshot5 (FP class fixed)	runtime	1	
+silent in ForReuse (FP class fixed)	runtime	1	
+silent in OutSized (FP class fixed)	runtime	1	
+silent in OuterArr (FP class fixed)	runtime	1	
+silent in GrowByOne (FP class fixed)	runtime	1	
+silent in SnapDotted (FP class fixed)	runtime	1	
+silent in KeepNames (FP class fixed)	runtime	1	
+silent in LeadingComments (FP class fixed)	runtime	1	
+silent in SniffUtf8 (FP class fixed)	runtime	1	
+silent in ShadowChain (FP class fixed)	runtime	1	
+silent in OtherBranch (FP class fixed)	runtime	1	
+silent in SameSized (FP class fixed)	runtime	1	
+silent in Cands6 (FP class fixed)	runtime	1	
+silent in Handles3 (FP class fixed)	runtime	1	
+silent in RoundIdx (FP class fixed)	runtime	1	
+silent in Gauss (FP class fixed)	runtime	1	
+positive control fires in Chain1Bad	runtime	1	
+positive control fires in WhileTopBad	runtime	1	
+positive control fires in WhileTopNoContinueBad	runtime	1	
+positive control fires in ChainResetBad	runtime	1	
+positive control fires in SetLenOnceBad	runtime	1	
+positive control fires in SetLenFieldBad	runtime	1	
+positive control fires in SetLenFieldNilBad	runtime	1	
+positive control fires in SetLenOpaqueBad	runtime	1	
+positive control fires in CalleeLenBad	runtime	1	
+positive control fires in CalleeLibBad	runtime	1	
+positive control fires in ShapesMatchBad	runtime	1	
+positive control fires in CompactBad	runtime	1	
+positive control fires in Snapshot5Bad	runtime	1	
+positive control fires in ForReuseBad	runtime	1	
+positive control fires in OutSizedBad	runtime	1	
+positive control fires in OuterArrBad	runtime	1	
+positive control fires in GrowByOneBad	runtime	1	
+positive control fires in SnapDottedBad	runtime	1	
+positive control fires in KeepNamesBad	runtime	1	
+positive control fires in LeadingCommentsBad	runtime	1	
+positive control fires in SniffUtf8Bad	runtime	1	
+positive control fires in ShadowChainBad	runtime	1	
+positive control fires in OtherBranchBad	runtime	1	
+positive control fires in SameSizedBad	runtime	1	
+positive control fires in Cands6Bad	runtime	1	
+positive control fires in Handles3Bad	runtime	1	
+positive control fires in RoundIdxBad	runtime	1	
+positive control fires in GaussBad	runtime	1	
+positive control fires in GaussBad2	runtime	1	
+default ON: fires without --rule (got 29, narrowed 29)	runtime	1	
+rules --json: default_enabled true	runtime	1	

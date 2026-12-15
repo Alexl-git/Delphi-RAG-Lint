@@ -53,3 +53,13 @@ autotest__run_v1511_THR_waited_task_bom	d135de635	PASS	PASS	exe
 autotest__run_v152_DISRULE	d135de635	PASS	PASS	exe
 autotest__run_v152_EXTINC_per_inclusion	d135de635	PASS	PASS	exe
 autotest__run_v152_FRAME_unit_scope	d135de635	PASS	PASS	exe
+autotest__run_v152_HBFIX	60585bf69	PASS	PASS	exe
+autotest__run_v152_IDXRANGE	60585bf69	PASS	PASS	exe
+autotest__run_v152_IDXRANGE3	60585bf69	PASS	PASS	exe
+autotest__run_v152_TAINTDEDUP	60585bf69	PASS	PASS	exe
+autotest__run_v1523_TAINTFIELDS	60585bf69	PASS	PASS	exe
+autotest__run_v155_BKNAME	60585bf69	PASS	PASS	exe
+autotest__run_v165_SUBFIX_paren_index	60585bf69	PASS	PASS	exe
+autotest__run_v166_DTEST_HYG_no_bare_temp	60585bf69	PASS	PASS	exe
+autotest__run_v166_GH23	60585bf69	PASS	PASS	exe
+autotest__run_v166_GH25	60585bf69	PASS	PASS	exe

@@ -1,0 +1,17 @@
+exactly one taint-command-injection finding at uDedup.pas:<*>	static+runtime	2	
+two taint findings in the fixture, one per sink	static+runtime	1	
+SpawnTwo: message summarises 1 source, 2 paths	static+runtime	1	
+SpawnTwo: --json paths keeps both paths (arg 0 and arg 1 via Wrap)	static+runtime	1	
+SpawnTwo: one listed path crosses Wrap	static+runtime	1	
+message summarises 4 sources, 4 paths	static+runtime	1	
+message names the shortest path (source ParamStr, sink CreateProcess)	static+runtime	1	
+message drops the old "+N more paths" tail	static+runtime	1	
+--json paths keeps all 4 paths	static+runtime	1	
+every listed path runs source first, sink last	static+runtime	1	
+the paths name 4 distinct source sites	static+runtime	1	
+path = paths[0], the shortest	static+runtime	1	
+lint <file> --db: one finding at :<*> too	static+runtime	1	
+marker stamped on the sink line	static+runtime	1	
+markers suppress both merged findings	static+runtime	1	
+marker is neither stale nor unused	static+runtime	1	
+positive control: without the marker the sink is found	static+runtime	1	

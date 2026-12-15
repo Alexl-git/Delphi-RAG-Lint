@@ -1,0 +1,14 @@
+B1.<*> a bad name '<*>' is refused by both verbs, nothing written	static+runtime	8	
+B1x list and purge do not take --backup-name	static+runtime	1	
+B5a remote + default verify -> exit 1, names --verify quick, no password, nothing recorded	static+runtime	1	
+B5b remote + --verify quick is attempted (the host is unreachable: a connection error, not a refusal for the host), no password	static+runtime	1	
+B6 own name / address '<*>' counts as local: not refused as another machine	static+runtime	2	
+B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded	static+runtime	1	
+B5c alter-table --apply on a remote server without --verify quick -> exit 1 before anything is opened	static+runtime	1	
+B5d list works with no remote entries	static+runtime	1	
+B2a the default name	static+runtime	1	
+B2b --backup-name mine -> mine.fbk beside the database, recorded as chosen	static+runtime	1	
+B2c the same name again -> exit 1, the file is untouched, nothing more recorded	static+runtime	1	
+B2d --backup-dir still picks the folder	static+runtime	1	
+B3 purge deletes the old-form, the default-named and the chosen-name backups; the newest stays (purge is per database, whatever the folder)	static+runtime	1	
+B4 alter-table --apply --backup-name makes before-alter.fbk	static+runtime	1	

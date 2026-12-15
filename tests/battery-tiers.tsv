@@ -1346,12 +1346,9 @@ tests/autotest/run_v152_GH15.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v152_GH16.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v152_GH17.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v152_GH19.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_v152_HBFIX.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_v152_HBHOVER.ps1	release	default: fast (9.8 s)	9.8
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
 tests/autotest/run_v152_HUB_default.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
-tests/autotest/run_v152_IDXRANGE.ps1	weekly	rule slow: 33.5 s >= 20 s	33.5
-tests/autotest/run_v152_IDXRANGE3.ps1	release	default: fast (11.3 s)	11.3
 tests/autotest/run_v152_INITAPI_order.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v152_INT_menutree_cmd152.ps1	weekly	rule slow: 106.3 s >= 20 s	106.3
 tests/autotest/run_v152_INT14_allow_moved_reason.ps1	release	default: fast (7.9 s)	7.9
@@ -1369,7 +1366,6 @@ tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
 tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
 tests/autotest/run_v152_RTTI5.ps1	weekly	rule lintall: lint-all with extra rules, 19.7 s >= 15 s	19.7
 tests/autotest/run_v152_TAILS-ENG2.ps1	release	default: fast (8.9 s)	8.9
-tests/autotest/run_v152_TAINTDEDUP.ps1	release	default: fast (9.8 s)	9.8
 tests/autotest/run_v152_TTFINISH_prepare_queries.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_v152_UNCONN.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_v152_UNWITH_rows.ps1	weekly	rule realdb: needs a real project or library DB	4.2
@@ -1398,7 +1394,6 @@ tests/autotest/run_v1523_INCR_incremental.ps1	weekly	rule slow: 31.5 s >= 20 s	3
 tests/autotest/run_v1523_PROXY_child_killed.ps1	weekly	rule slow: 30.3 s >= 20 s	30.3
 tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
 tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1
-tests/autotest/run_v1523_TAINTFIELDS.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_workdir_cleanup.ps1	weekly	rule realdb: needs a real project or library DB	25.8
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_v153_BUGS_config_indexed_project.ps1	weekly	rule slow: 36.3 s >= 20 s	36.3
@@ -1427,7 +1422,6 @@ tests/autotest/run_v1541_CONSOLE.ps1	weekly	rule slow: 91.7 s >= 20 s	91.7
 tests/autotest/run_v1541_ORIGIN.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_v1541_REPOBKMSG.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v1541_UICALL.ps1	weekly	rule slow: 47.2 s >= 20 s	47.2
-tests/autotest/run_v155_BKNAME.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v155_DFMWRITE2.ps1	weekly	rule slow: 25.2 s >= 20 s	25.2
 tests/autotest/run_v155_GRIDCOL.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v155_UPDORM.ps1	release	default: fast (4.2 s)	4.2
@@ -1651,7 +1645,6 @@ tests/autotest/run_v165_RCD.ps1	weekly	rule slow: 29.6 s >= 20 s	29.6
 tests/autotest/run_v165_RG_B.ps1	weekly	rule slow: 34.5 s >= 20 s	34.5
 tests/autotest/run_v165_S2a_sonar2.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_v165_S2b_divzflow.ps1	release	default: fast (5.5 s)	5.5
-tests/autotest/run_v165_SUBFIX_paren_index.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_v165_W2_orphan_owner_perf.ps1	weekly	rule slow: 36.9 s >= 20 s	36.9
 tests/autotest/run_v165_X11_nested_include.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v165_X16_comment_edit_guard.ps1	weekly	rule slow: 256.9 s >= 20 s	256.9
@@ -1661,14 +1654,11 @@ tests/autotest/run_v166_AUTOFIX_B.ps1	weekly	rule slow: 182.6 s >= 20 s	182.6
 tests/autotest/run_v166_CH2a_relations_and_form_map.ps1	release	default: fast (13.3 s)	13.3
 tests/autotest/run_v166_CH2b_findings_map.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_v166_CH2b_thread_map.ps1	release	default: fast (8.0 s)	8.0
-tests/autotest/run_v166_DTEST_HYG_no_bare_temp.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_v166_DTEST_HYG_progress.ps1	weekly	rule slow: 22.4 s >= 20 s	22.4
 tests/autotest/run_v166_DTEST_HYG_results.ps1	weekly	rule slow: 26.9 s >= 20 s	26.9
 tests/autotest/run_v166_DTEST_HYG_temp_growth.ps1	weekly	rule slow: 71.4 s >= 20 s	71.4
 tests/autotest/run_v166_GATE_A_proof.ps1	weekly	rule slow: 24.2 s >= 20 s	24.2
 tests/autotest/run_v166_GATE_B_rename_proof.ps1	weekly	rule slow: 45.9 s >= 20 s	45.9
-tests/autotest/run_v166_GH23.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_v166_GH25.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v166_GH26.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_v166_GH27.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_v166_GH28.ps1	release	default: fast (1.9 s)	1.9

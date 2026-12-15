@@ -1,0 +1,18 @@
+fixture indexes	static+runtime	1	
+refs were read	static+runtime	1	
+{0}: .{1} bound to REWClassConv.{1} (receiver typed)	static	1	SKIP-ARM not printed in the seed run
+{0}: {1}[..] has a subscript type	static	1	SKIP-ARM not printed in the seed run
+paren literal index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	runtime	1	
+paren literal index: EWclassconv[..] has a subscript type	runtime	1	
+paren index with a field: .CharClass bound to REWClassConv.CharClass (receiver typed)	runtime	1	
+paren index with a field: EWclassconv[..] has a subscript type	runtime	1	
+paren sub-expression inside a longer index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	runtime	1	
+paren sub-expression inside a longer index: EWclassconv[..] has a subscript type	runtime	1	
+intrinsic call in the index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	runtime	1	
+intrinsic call in the index: IDs[..] has a subscript type	runtime	1	
+CONTROL no paren: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	runtime	1	
+CONTROL no paren: EWclassconv[..] has a subscript type	runtime	1	
+CONTROL dynamic array no paren: .CharClass bound to REWClassConv.CharClass (receiver typed)	runtime	1	
+CONTROL dynamic array no paren: IDs[..] has a subscript type	runtime	1	
+CONTROL project hard cast ^ (call-head rung): .SampCorr bound to REWClassConv.SampCorr (receiver typed)	runtime	1	
+CONTROL project hard cast implicit ^: .CharClass bound to REWClassConv.CharClass (receiver typed)	runtime	1	
