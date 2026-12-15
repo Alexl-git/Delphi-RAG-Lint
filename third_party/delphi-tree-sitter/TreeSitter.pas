@@ -1200,6 +1200,49 @@ type
 
 implementation
 
+{ 1.69 PERF-INDEX3: node-type names by address. ts_node_type returns a pointer into the grammar's static
+  name table, so one address always means one name; converting it on every NodeType call cost two heap
+  allocations and a codepage conversion. Open addressing; a slot is written once (name first, key last)
+  under GTypeLock and never changed, so readers need no lock. A full table only stops caching. }
+const
+  TYPE_SLOTS      = 4096; { a power of two }
+  TYPE_SLOT_MASK  = TYPE_SLOTS - 1;
+  TYPE_SLOTS_USED = TYPE_SLOTS div 2; { insertion stops here: a probe always meets a free slot }
+  TYPE_HASH_SHIFT = 12;
+
+var
+  GTypeKeys : array[0..TYPE_SLOT_MASK] of PAnsiChar;
+  GTypeNames: array[0..TYPE_SLOT_MASK] of string;
+  GTypeCount: Integer;
+  GTypeLock : TObject;
+
+{ The slot holding AName, or the free slot where its probe ends. }
+function TypeSlot(AName: PAnsiChar): Integer;
+begin
+  Result:= Integer((NativeUInt(AName) xor (NativeUInt(AName) shr TYPE_HASH_SHIFT)) and TYPE_SLOT_MASK);
+  while (GTypeKeys[Result] <> nil) and (GTypeKeys[Result] <> AName) do Result:= (Result + 1) and TYPE_SLOT_MASK;
+end;
+
+function TypeName(AName: PAnsiChar): string;
+begin
+  if AName = nil then Exit('');
+  var Slot: Integer:= TypeSlot(AName);
+  if GTypeKeys[Slot] = AName then Exit(GTypeNames[Slot]);
+  Result:= string(AnsiString(AName));
+  TMonitor.Enter(GTypeLock);
+  try
+    Slot:= TypeSlot(AName); { another thread may have filled it }
+    if (GTypeKeys[Slot] = nil) and (GTypeCount < TYPE_SLOTS_USED) then
+    begin
+      GTypeNames[Slot]:= Result;
+      GTypeKeys[Slot] := AName;
+      Inc(GTypeCount);
+    end;
+  finally
+    TMonitor.Exit(GTypeLock);
+  end;
+end;
+
 { TTSParser }
 
 constructor TTSParser.Create;
@@ -1313,9 +1356,24 @@ begin
 end;
 
 function TTSNodeHelper.ChildByField(const AFieldName: string): TTSNode;
+const
+  ASCII_MAX = #$7F;
 var
   ansiFieldName: AnsiString;
+  Buf: array[0..63] of AnsiChar;
 begin
+  { 1.69 PERF-INDEX3: a short ASCII name (every grammar field) is narrowed on the stack, no heap string }
+  var L: Integer:= Length(AFieldName);
+  if L <= Length(Buf) then
+  begin
+    var I: Integer:= 1;
+    while (I <= L) and (AFieldName[I] <= ASCII_MAX) do
+    begin
+      Buf[I - 1]:= AnsiChar(AFieldName[I]);
+      Inc(I);
+    end;
+    if I > L then Exit(ts_node_child_by_field_name(Self, @Buf[0], L));
+  end;
   ansiFieldName:= AnsiString(AFieldName);
   Result:= ts_node_child_by_field_name(Self, PAnsiChar(ansiFieldName), Length(ansiFieldName));
 end;
@@ -1421,7 +1479,7 @@ end;
 
 function TTSNodeHelper.NodeType: string;
 begin
-  Result:= string(AnsiString(ts_node_type(Self)));
+  Result:= TypeName(ts_node_type(Self));
 end;
 
 function TTSNodeHelper.Parent: TTSNode;
@@ -1653,5 +1711,7 @@ end;
 initialization
 //provide our own MM functions so we can free data allocated by TS with our FreeMem
 ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
+GTypeLock:= TObject.Create;
 finalization
+GTypeLock.Free;
 end.

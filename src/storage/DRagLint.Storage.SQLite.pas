@@ -7946,8 +7946,92 @@ begin
   if HasDataFlowValClass then Result:= Result + DATA_FLOWS_VAL_COL;
 end;
 
+const
+  EXT_PUT_CHUNK = 512; { rows per array-DML execution of one PutExtFacts upsert, as DF_PUT_CHUNK }
+
+{ A statement PutExtFacts runs once per row, through TExtBatch. }
+function IsExtUpsert(AIdx: Integer): Boolean;
+begin
+  Result:= AIdx in [EXT_INS_SYX, EXT_INS_DFA, EXT_INS_LOOP, EXT_INS_CLA, EXT_INS_SE, EXT_INS_MSW, EXT_INS_CAC,
+    EXT_INS_ASL, EXT_INS_AEV, EXT_INS_ASM];
+end;
+
+type
+  { 1.69 PERF-INDEX3: the rows of one prepared upsert, run as array DML -- FireDAC steps the statement once
+    per row in the order given (so rows, rowids and the write-on-difference rule are those of one ExecSQL per
+    row) and RowsAffected is the sum of the rows' changes. Values are given in the statement's parameter
+    order; a name out of order is still found, by name. }
+  TExtBatch = record
+  strict private
+    FQuery: TFDQuery;
+    FRow  : Integer;
+    FNext : Integer;
+    function Param(const AName: string): TFDParam;
+  public
+    Written: Int64; { rows inserted or updated }
+    Same   : Int64; { rows equal to the stored one, left alone }
+    procedure Start(AQuery: TFDQuery);
+    procedure Int(const AName: string; AValue: Int64);
+    procedure OptInt(const AName: string; AValue: Int64); { NULL unless > 0: an optional symbol id }
+    procedure Text(const AName, AValue: string);
+    procedure OptText(const AName, AValue: string);       { NULL for '' }
+    procedure EndRow;
+    procedure Flush;
+  end;
+
+function TExtBatch.Param(const AName: string): TFDParam;
+begin
+  Result:= FQuery.Params[FNext];
+  if Result.Name <> AName then Result:= FQuery.ParamByName(AName);
+  FNext:= (FNext + 1) mod FQuery.Params.Count;
+end;
+
+procedure TExtBatch.Start(AQuery: TFDQuery);
+begin
+  FQuery:= AQuery;
+  FRow  := 0;
+  FNext := 0;
+end;
+
+procedure TExtBatch.Int(const AName: string; AValue: Int64);
+begin
+  Param(AName).AsLargeInts[FRow]:= AValue;
+end;
+
+procedure TExtBatch.OptInt(const AName: string; AValue: Int64);
+begin
+  if AValue > 0 then Int(AName, AValue) else Param(AName).Clear(FRow);
+end;
+
+procedure TExtBatch.Text(const AName, AValue: string);
+begin
+  Param(AName).AsWideStrings[FRow]:= AValue;
+end;
+
+procedure TExtBatch.OptText(const AName, AValue: string);
+begin
+  if AValue <> '' then Text(AName, AValue) else Param(AName).Clear(FRow);
+end;
+
+procedure TExtBatch.EndRow;
+begin
+  Inc(FRow);
+  FNext:= 0;
+  if FRow = EXT_PUT_CHUNK then Flush;
+end;
+
+procedure TExtBatch.Flush;
+begin
+  if FRow = 0 then Exit;
+  FQuery.Execute(FRow);
+  Inc(Written, FQuery.RowsAffected);
+  Inc(Same, FRow - FQuery.RowsAffected);
+  FRow:= 0;
+end;
 procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFacts: TExtFileFacts;
   const ASymbolIds: TDictionary<Integer, Int64>);
+var
+  Batch: TExtBatch;
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
@@ -7966,6 +8050,7 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
           P:= LItem as TFDParam; { TFDParams enumerates TCollectionItem }
           P.DataType:= if MatchText(P.Name, EXT_TEXT_PARAMS) then ftWideString else ftLargeint;
         end;
+        if IsExtUpsert(AIdx) then Result.Params.ArraySize:= EXT_PUT_CHUNK;
         Result.Prepare;
       except
         Result.Free;
@@ -7976,11 +8061,6 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     Result:= FQExtFacts[AIdx];
   end;
 
-  { One upsert executed: written (inserted / updated) or left alone. }
-  procedure Tally(AQ: TFDQuery);
-  begin
-    if AQ.RowsAffected > 0 then Inc(FEmitExtWritten, AQ.RowsAffected) else Inc(FEmitExtSame);
-  end;
 
   { Delete the file's rows of one ordinal-keyed table past the new row count. }
   procedure TrimTail(AIdx, ACount: Integer);
@@ -7994,12 +8074,6 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     Inc(FEmitExtWritten, TQ.RowsAffected);
   end;
 
-  { NULL for 0 (no enclosing routine), the call_literal_args rule. }
-  procedure BindSid(AQ: TFDQuery; ASymbolId: Int64);
-  begin
-    if ASymbolId > 0 then AQ.ParamByName('sid').AsLargeInt:= ASymbolId
-    else AQ.ParamByName('sid').Clear;
-  end;
 
   { 1.63 EXT163-EMIT: string_exprs. The producer sets Ordinal / PartIndex; the parts of one
     expression are 0 .. k-1. Old part count per expression, upsert, then each expression cut back
@@ -8027,27 +8101,27 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
         finally
           VQ.Close;
         end;
-        VQ:= Prepared(EXT_INS_SE);
+        Batch.Start(Prepared(EXT_INS_SE));
         for var S: TStringExprPartRow in AFacts.StringExprs do
         begin
-          VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-          VQ.ParamByName('ord').AsLargeInt  := S.Ordinal;
-          VQ.ParamByName('pi' ).AsLargeInt  := S.PartIndex;
-          BindSid(VQ, S.SymbolId);
-          VQ.ParamByName('ln' ).AsLargeInt  := S.Line;
-          VQ.ParamByName('col').AsLargeInt  := S.Col;
-          VQ.ParamByName('shp').AsWideString:= S.Shape;
-          VQ.ParamByName('pl' ).AsLargeInt  := S.PartLine;
-          VQ.ParamByName('pc' ).AsLargeInt  := S.PartCol;
-          VQ.ParamByName('pk' ).AsWideString:= S.PartKind;
-          VQ.ParamByName('pt' ).AsWideString:= Copy(S.PartText, 1, CLA_VALUE_MAX);
-          VQ.ParamByName('px' ).AsLargeInt  := S.ParamIndex;
-          VQ.ParamByName('fx' ).AsLargeInt  := S.FmtArgIndex;
-          VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per string_exprs row inside the open file transaction -- the PutExtFacts write-on-difference pattern
-          Tally(VQ);
+          Batch.Int('fid', AToken.FileId);
+          Batch.Int('ord', S.Ordinal);
+          Batch.Int('pi', S.PartIndex);
+          Batch.OptInt('sid', S.SymbolId);
+          Batch.Int('ln', S.Line);
+          Batch.Int('col', S.Col);
+          Batch.Text('shp', S.Shape);
+          Batch.Int('pl', S.PartLine);
+          Batch.Int('pc', S.PartCol);
+          Batch.Text('pk', S.PartKind);
+          Batch.Text('pt', Copy(S.PartText, 1, CLA_VALUE_MAX));
+          Batch.Int('px', S.ParamIndex);
+          Batch.Int('fx', S.FmtArgIndex);
+          Batch.EndRow;
           if (not NewSe.TryGetValue(S.Ordinal, Cnt)) or (Cnt <= S.PartIndex) then
             NewSe.AddOrSetValue(S.Ordinal, S.PartIndex + 1);
         end;
+        Batch.Flush;
         VQ:= Prepared(EXT_DEL_SE);
         for var P: TPair<Integer, Integer> in OldSe do
         begin
@@ -8070,29 +8144,28 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
   { 1.63 EXT163-EMIT: member_string_writes, ordinal = array index; the tail past the new count goes. }
   procedure PutMemberStringWrites;
   var
-    J : Integer;
-    VQ: TFDQuery;
+    J: Integer;
   begin
     if Length(AFacts.MemberStringWrites) > 0 then
     begin
-      VQ:= Prepared(EXT_INS_MSW);
+      Batch.Start(Prepared(EXT_INS_MSW));
       for J:= 0 to High(AFacts.MemberStringWrites) do
       begin
         var W: TMemberStringWriteRow:= AFacts.MemberStringWrites[J];
-        VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-        VQ.ParamByName('ord').AsLargeInt  := J;
-        BindSid(VQ, W.SymbolId);
-        VQ.ParamByName('ln' ).AsLargeInt  := W.Line;
-        VQ.ParamByName('col').AsLargeInt  := W.Col;
-        VQ.ParamByName('tt' ).AsWideString:= W.TargetText;
-        VQ.ParamByName('nt' ).AsWideString:= W.NameText;
-        VQ.ParamByName('rcv').AsWideString:= W.ReceiverText;
-        VQ.ParamByName('val').AsWideString:= Copy(W.Value, 1, CLA_VALUE_MAX);
-        VQ.ParamByName('cpl').AsLargeInt  := W.Complete;
-        VQ.ParamByName('eo' ).AsLargeInt  := W.ExprOrdinal;
-        VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per member_string_writes row inside the open file transaction -- the PutExtFacts pattern
-        Tally(VQ);
+        Batch.Int('fid', AToken.FileId);
+        Batch.Int('ord', J);
+        Batch.OptInt('sid', W.SymbolId);
+        Batch.Int('ln', W.Line);
+        Batch.Int('col', W.Col);
+        Batch.Text('tt', W.TargetText);
+        Batch.Text('nt', W.NameText);
+        Batch.Text('rcv', W.ReceiverText);
+        Batch.Text('val', Copy(W.Value, 1, CLA_VALUE_MAX));
+        Batch.Int('cpl', W.Complete);
+        Batch.Int('eo', W.ExprOrdinal);
+        Batch.EndRow;
       end;
+      Batch.Flush;
     end;
     TrimTail(EXT_TRIM_MSW, Length(AFacts.MemberStringWrites));
   end;
@@ -8122,18 +8195,18 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
       finally
         VQ.Close;
       end;
-      VQ:= Prepared(EXT_INS_CAC);
+      Batch.Start(Prepared(EXT_INS_CAC));
       for var A: TCallArgCountRow in AFacts.CallArgCounts do
       begin
-        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-        VQ.ParamByName('cl' ).AsLargeInt:= A.CallLine;
-        VQ.ParamByName('cc' ).AsLargeInt:= A.CallCol;
-        VQ.ParamByName('an' ).AsLargeInt:= A.ArgCount;
-        VQ.ParamByName('hp' ).AsLargeInt:= A.HasParens;
-        VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per call_arg_counts row inside the open file transaction -- the PutExtFacts pattern
-        Tally(VQ);
+        Batch.Int('fid', AToken.FileId);
+        Batch.Int('cl', A.CallLine);
+        Batch.Int('cc', A.CallCol);
+        Batch.Int('an', A.ArgCount);
+        Batch.Int('hp', A.HasParens);
+        Batch.EndRow;
         OldCac.Remove((Int64(A.CallLine) shl POS_SHIFT) or A.CallCol);
       end;
+      Batch.Flush;
       VQ:= Prepared(EXT_DEL_CAC);
       for Key in OldCac.Keys do
       begin
@@ -8148,70 +8221,62 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     end;
   end;
 
-  { 1.69 EXT169-STORE: NULL for 0 (an optional symbol id: slot_sym, via_symbol_id). }
-  procedure BindOptSid(AQ: TFDQuery; const AName: string; ASymbolId: Int64);
-  begin
-    if ASymbolId > 0 then AQ.ParamByName(AName).AsLargeInt:= ASymbolId
-    else AQ.ParamByName(AName).Clear;
-  end;
 
   { 1.69 EXT169-STORE: alias_slots, upsert on (file, ordinal), tail trimmed. A row with no routine
     id (SymbolId <= 0: the test seam) is skipped; the ordinal counts the rows written. }
   procedure PutAliasSlots;
   var
-    N : Integer;
-    VQ: TFDQuery;
+    N: Integer;
   begin
-    N := 0;
-    VQ:= Prepared(EXT_INS_ASL);
+    N:= 0;
+    Batch.Start(Prepared(EXT_INS_ASL));
     for var S: TAliasSlotRow in AFacts.AliasSlots do
     begin
       if S.SymbolId <= 0 then Continue;
-      VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      VQ.ParamByName('ord').AsLargeInt  := N;
-      VQ.ParamByName('sid').AsLargeInt  := S.SymbolId;
-      VQ.ParamByName('sn' ).AsLargeInt  := S.SetNo;
-      VQ.ParamByName('sk' ).AsWideString:= S.SlotKind;
-      VQ.ParamByName('snm').AsWideString:= S.SlotName;
-      VQ.ParamByName('six').AsLargeInt  := S.SlotIndex;
-      BindOptSid(VQ, 'ssy', S.SlotSym);
-      VQ.ParamByName('rfk').AsWideString:= S.RefKind;
-      VQ.ParamByName('tyt').AsWideString:= S.TypeText;
-      VQ.ParamByName('ln' ).AsLargeInt  := S.Line;
-      VQ.ParamByName('col').AsLargeInt  := S.Col;
-      VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-11 EXT169-STORE: one prepared upsert per alias_slots row inside the open file transaction -- the PutExtFacts pattern
-      Tally(VQ);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('ord', N);
+      Batch.Int('sid', S.SymbolId);
+      Batch.Int('sn', S.SetNo);
+      Batch.Text('sk', S.SlotKind);
+      Batch.Text('snm', S.SlotName);
+      Batch.Int('six', S.SlotIndex);
+      Batch.OptInt('ssy', S.SlotSym);
+      Batch.Text('rfk', S.RefKind);
+      Batch.Text('tyt', S.TypeText);
+      Batch.Int('ln', S.Line);
+      Batch.Int('col', S.Col);
+      Batch.EndRow;
       Inc(N);
     end;
+    Batch.Flush;
     TrimTail(EXT_TRIM_ASL, N);
   end;
 
   { 1.69 EXT169-STORE: alias_events, same scheme as PutAliasSlots. }
   procedure PutAliasEvents;
   var
-    N : Integer;
-    VQ: TFDQuery;
+    N: Integer;
   begin
-    N := 0;
-    VQ:= Prepared(EXT_INS_AEV);
+    N:= 0;
+    Batch.Start(Prepared(EXT_INS_AEV));
     for var E: TAliasEventRow in AFacts.AliasEvents do
     begin
       if E.SymbolId <= 0 then Continue;
-      VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      VQ.ParamByName('ord').AsLargeInt  := N;
-      VQ.ParamByName('sid').AsLargeInt  := E.SymbolId;
-      VQ.ParamByName('sn' ).AsLargeInt  := E.SetNo;
-      VQ.ParamByName('evk').AsWideString:= E.EvKind;
-      VQ.ParamByName('vik').AsWideString:= E.ViaKind;
-      VQ.ParamByName('ln' ).AsLargeInt  := E.Line;
-      VQ.ParamByName('col').AsLargeInt  := E.Col;
-      VQ.ParamByName('cle').AsWideString:= E.Callee;
-      VQ.ParamByName('ai' ).AsLargeInt  := E.ArgIndex;
-      VQ.ParamByName('cnd').AsLargeInt  := Ord(E.Cond);
-      VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-11 EXT169-STORE: one prepared upsert per alias_events row inside the open file transaction -- the PutExtFacts pattern
-      Tally(VQ);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('ord', N);
+      Batch.Int('sid', E.SymbolId);
+      Batch.Int('sn', E.SetNo);
+      Batch.Text('evk', E.EvKind);
+      Batch.Text('vik', E.ViaKind);
+      Batch.Int('ln', E.Line);
+      Batch.Int('col', E.Col);
+      Batch.Text('cle', E.Callee);
+      Batch.Int('ai', E.ArgIndex);
+      Batch.Int('cnd', Ord(E.Cond));
+      Batch.EndRow;
       Inc(N);
     end;
+    Batch.Flush;
     TrimTail(EXT_TRIM_AEV, N);
   end;
 
@@ -8219,28 +8284,27 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     error (the resolve stage owns them) and is skipped like a row with no routine id. }
   procedure PutAliasSummaries;
   var
-    N : Integer;
-    VQ: TFDQuery;
+    N: Integer;
   begin
-    N := 0;
-    VQ:= Prepared(EXT_INS_ASM);
+    N:= 0;
+    Batch.Start(Prepared(EXT_INS_ASM));
     for var M: TAliasSummaryRow in AFacts.AliasSummaries do
     begin
       if (M.SymbolId <= 0) or (M.Depth <> 0) then Continue;
-      VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      VQ.ParamByName('ord').AsLargeInt  := N;
-      VQ.ParamByName('sid').AsLargeInt  := M.SymbolId;
-      VQ.ParamByName('sk' ).AsWideString:= M.SlotKind;
-      VQ.ParamByName('six').AsLargeInt  := M.SlotIndex;
-      VQ.ParamByName('eff').AsWideString:= M.Effect;
-      VQ.ParamByName('tgt').AsWideString:= M.Target;
-      VQ.ParamByName('dpt').AsLargeInt  := M.Depth;
-      VQ.ParamByName('cnd').AsLargeInt  := Ord(M.Cond);
-      BindOptSid(VQ, 'via', M.ViaSymbolId);
-      VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-11 EXT169-STORE: one prepared upsert per alias_summaries row inside the open file transaction -- the PutExtFacts pattern
-      Tally(VQ);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('ord', N);
+      Batch.Int('sid', M.SymbolId);
+      Batch.Text('sk', M.SlotKind);
+      Batch.Int('six', M.SlotIndex);
+      Batch.Text('eff', M.Effect);
+      Batch.Text('tgt', M.Target);
+      Batch.Int('dpt', M.Depth);
+      Batch.Int('cnd', Ord(M.Cond));
+      Batch.OptInt('via', M.ViaSymbolId);
+      Batch.EndRow;
       Inc(N);
     end;
+    Batch.Flush;
     TrimTail(EXT_TRIM_ASM, N);
   end;
 
@@ -8251,6 +8315,7 @@ var
   OldSyx: TDictionary<Int64, Boolean>;
 begin
   if not HasV156Facts then Exit;
+  Batch:= Default(TExtBatch);
   OldSyx:= TDictionary<Int64, Boolean>.Create;
   try
     Q:= Prepared(EXT_SEL_SYX);
@@ -8265,24 +8330,23 @@ begin
     finally
       Q.Close;
     end;
-    Q:= Prepared(EXT_INS_SYX);
+    Batch.Start(Prepared(EXT_INS_SYX));
     for var X in AFacts.SymbolExtras do
     begin
       if (ASymbolIds = nil) or not ASymbolIds.TryGetValue(X.SymbolIdx, Sid) then Continue;
-      Q.ParamByName('sid').AsLargeInt  := Sid;
-      Q.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      Q.ParamByName('nr' ).AsLargeInt  := X.NoReturn;
-      Q.ParamByName('vp' ).AsLargeInt  := X.VariantPart;
-      Q.ParamByName('vt' ).AsLargeInt  := Ord(X.VariantTag);
-      Q.ParamByName('pm' ).AsWideString:= X.ParamMode;
-      Q.ParamByName('pix').AsLargeInt  := X.ParamIndex;
+      Batch.Int('sid', Sid);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('nr', X.NoReturn);
+      Batch.Int('vp', X.VariantPart);
+      Batch.Int('vt', Ord(X.VariantTag));
+      Batch.Text('pm', X.ParamMode);
+      Batch.Int('pix', X.ParamIndex);
       { 1.63 FOLD-VREC (F8): '' (no branch holds the symbol) is stored as NULL, like a pre-1.63 row }
-      if X.VariantPath = '' then Q.ParamByName('vph').Clear { prepared as ftWideString (EXT_TEXT_PARAMS) }
-      else Q.ParamByName('vph').AsWideString:= X.VariantPath;
-      Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
-      Tally(Q);
+      Batch.OptText('vph', X.VariantPath);
+      Batch.EndRow;
       OldSyx.Remove(Sid);
     end;
+    Batch.Flush;
     Q:= Prepared(EXT_DEL_SYX);
     for Sid in OldSyx.Keys do
     begin
@@ -8295,85 +8359,84 @@ begin
   end;
   if Length(AFacts.DsFieldAccesses) > 0 then
   begin
-    Q:= Prepared(EXT_INS_DFA);
+    Batch.Start(Prepared(EXT_INS_DFA));
     for I:= 0 to High(AFacts.DsFieldAccesses) do
     begin
       var A: TDsFieldAccessRow:= AFacts.DsFieldAccesses[I];
-      Q.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      Q.ParamByName('sid').AsLargeInt  := A.SymbolId;
-      Q.ParamByName('ord').AsLargeInt  := I;
-      Q.ParamByName('md' ).AsWideString:= A.Mode;
-      Q.ParamByName('ln' ).AsLargeInt  := A.Line;
-      Q.ParamByName('col').AsLargeInt  := A.Col;
-      Q.ParamByName('shp').AsWideString:= A.Shape;
-      Q.ParamByName('dst').AsWideString:= A.DatasetText;
-      Q.ParamByName('ftx').AsWideString:= A.FieldText;
-      Q.ParamByName('fnm').AsWideString:= A.FieldName;
-      Q.ParamByName('nk' ).AsWideString:= A.NameKind;
-      Q.ParamByName('ntx').AsWideString:= Copy(A.NameText, 1, DSFA_NAME_TEXT_MAX);
-      Q.ParamByName('acc').AsWideString:= A.Accessor;
-      Q.ParamByName('rk' ).AsWideString:= A.RootKind;
-      Q.ParamByName('rn' ).AsWideString:= A.RootName;
-      Q.ParamByName('rix').AsLargeInt  := A.RootIndex;
-      Q.ParamByName('wc' ).AsWideString:= A.WithCtx;
-      Q.ParamByName('rsl').AsLargeInt  := A.RhsStartLine;
-      Q.ParamByName('rsc').AsLargeInt  := A.RhsStartCol;
-      Q.ParamByName('rel').AsLargeInt  := A.RhsEndLine;
-      Q.ParamByName('rec').AsLargeInt  := A.RhsEndCol;
-      Q.ParamByName('stl').AsLargeInt  := A.StmtLine;
-      Q.ParamByName('stc').AsLargeInt  := A.StmtCol;
-      Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
-      Tally(Q);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('sid', A.SymbolId);
+      Batch.Int('ord', I);
+      Batch.Text('md', A.Mode);
+      Batch.Int('ln', A.Line);
+      Batch.Int('col', A.Col);
+      Batch.Text('shp', A.Shape);
+      Batch.Text('dst', A.DatasetText);
+      Batch.Text('ftx', A.FieldText);
+      Batch.Text('fnm', A.FieldName);
+      Batch.Text('nk', A.NameKind);
+      Batch.Text('ntx', Copy(A.NameText, 1, DSFA_NAME_TEXT_MAX));
+      Batch.Text('acc', A.Accessor);
+      Batch.Text('rk', A.RootKind);
+      Batch.Text('rn', A.RootName);
+      Batch.Int('rix', A.RootIndex);
+      Batch.Text('wc', A.WithCtx);
+      Batch.Int('rsl', A.RhsStartLine);
+      Batch.Int('rsc', A.RhsStartCol);
+      Batch.Int('rel', A.RhsEndLine);
+      Batch.Int('rec', A.RhsEndCol);
+      Batch.Int('stl', A.StmtLine);
+      Batch.Int('stc', A.StmtCol);
+      Batch.EndRow;
     end;
+    Batch.Flush;
   end;
   TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
   if Length(AFacts.LoopFacts) > 0 then
   begin
-    Q:= Prepared(EXT_INS_LOOP);
+    Batch.Start(Prepared(EXT_INS_LOOP));
     for I:= 0 to High(AFacts.LoopFacts) do
     begin
       var L: TLoopFactRow:= AFacts.LoopFacts[I];
-      Q.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      Q.ParamByName('sid').AsLargeInt  := L.SymbolId;
-      Q.ParamByName('ord').AsLargeInt  := I;
-      Q.ParamByName('prn').AsLargeInt  := L.Parent;
-      Q.ParamByName('knd').AsWideString:= L.Kind;
-      Q.ParamByName('sl' ).AsLargeInt  := L.StartLine;
-      Q.ParamByName('sc' ).AsLargeInt  := L.StartCol;
-      Q.ParamByName('el' ).AsLargeInt  := L.EndLine;
-      Q.ParamByName('ec' ).AsLargeInt  := L.EndCol;
-      Q.ParamByName('csl').AsLargeInt  := L.CondStartLine;
-      Q.ParamByName('csc').AsLargeInt  := L.CondStartCol;
-      Q.ParamByName('cel').AsLargeInt  := L.CondEndLine;
-      Q.ParamByName('cec').AsLargeInt  := L.CondEndCol;
-      Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
-      Tally(Q);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('sid', L.SymbolId);
+      Batch.Int('ord', I);
+      Batch.Int('prn', L.Parent);
+      Batch.Text('knd', L.Kind);
+      Batch.Int('sl', L.StartLine);
+      Batch.Int('sc', L.StartCol);
+      Batch.Int('el', L.EndLine);
+      Batch.Int('ec', L.EndCol);
+      Batch.Int('csl', L.CondStartLine);
+      Batch.Int('csc', L.CondStartCol);
+      Batch.Int('cel', L.CondEndLine);
+      Batch.Int('cec', L.CondEndCol);
+      Batch.EndRow;
     end;
+    Batch.Flush;
   end;
   TrimTail(EXT_TRIM_LOOP, Length(AFacts.LoopFacts));
   if Length(AFacts.CallLiteralArgs) > 0 then
   begin
-    Q:= Prepared(EXT_INS_CLA);
+    Batch.Start(Prepared(EXT_INS_CLA));
     for I:= 0 to High(AFacts.CallLiteralArgs) do
     begin
       var C: TCallLiteralArgRow:= AFacts.CallLiteralArgs[I];
-      Q.ParamByName('fid').AsLargeInt  := AToken.FileId;
-      Q.ParamByName('ord').AsLargeInt  := I;
-      if C.SymbolId > 0 then Q.ParamByName('sid').AsLargeInt:= C.SymbolId
-      else Q.ParamByName('sid').Clear;
-      Q.ParamByName('cl' ).AsLargeInt  := C.CallLine;
-      Q.ParamByName('cc' ).AsLargeInt  := C.CallCol;
-      Q.ParamByName('cn' ).AsWideString:= C.CalleeName;
-      Q.ParamByName('rcv').AsWideString:= C.ReceiverText;
-      Q.ParamByName('ai' ).AsLargeInt  := C.ArgIndex;
-      Q.ParamByName('an' ).AsLargeInt  := C.ArgCount;
-      Q.ParamByName('ll' ).AsLargeInt  := C.LitLine;
-      Q.ParamByName('lc' ).AsLargeInt  := C.LitCol;
-      Q.ParamByName('lk' ).AsWideString:= C.LitKind;
-      Q.ParamByName('val').AsWideString:= Copy(C.Value, 1, CLA_VALUE_MAX);
-      Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
-      Tally(Q);
+      Batch.Int('fid', AToken.FileId);
+      Batch.Int('ord', I);
+      Batch.OptInt('sid', C.SymbolId);
+      Batch.Int('cl', C.CallLine);
+      Batch.Int('cc', C.CallCol);
+      Batch.Text('cn', C.CalleeName);
+      Batch.Text('rcv', C.ReceiverText);
+      Batch.Int('ai', C.ArgIndex);
+      Batch.Int('an', C.ArgCount);
+      Batch.Int('ll', C.LitLine);
+      Batch.Int('lc', C.LitCol);
+      Batch.Text('lk', C.LitKind);
+      Batch.Text('val', Copy(C.Value, 1, CLA_VALUE_MAX));
+      Batch.EndRow;
     end;
+    Batch.Flush;
   end;
   TrimTail(EXT_TRIM_CLA, Length(AFacts.CallLiteralArgs));
   if HasV163Tables then
@@ -8388,6 +8451,8 @@ begin
     PutAliasEvents;
     PutAliasSummaries;
   end;
+  Inc(FEmitExtWritten, Batch.Written);
+  Inc(FEmitExtSame, Batch.Same);
 end;
 
 { The WHERE clause of a by-routine reader: one col = :param term per GIVEN (> 0) filter, so SQLite

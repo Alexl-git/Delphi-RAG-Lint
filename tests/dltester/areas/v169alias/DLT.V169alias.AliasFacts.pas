@@ -53,6 +53,10 @@ type
     /// <summary>X11: Consume p0 has no frees / stores / returns row (precision control; needs a
     /// non-empty collection so it cannot pass vacuously).</summary>
     [Test] procedure X11_ConsumeNoEffect;
+    /// <summary>P2 (PERF-INDEX3): on every node of the fixture the wrapper's cached NodeType equals the raw
+    /// grammar name, twice over, and ChildByField by name equals the lookup by field id; a field name the
+    /// grammar lacks, a long one and a non-ASCII one answer the null node.</summary>
+    [Test] procedure P2_WrapperNamesMatchRaw;
   end;
 
 implementation
@@ -60,6 +64,8 @@ implementation
 uses
   System.SysUtils,
   DRagLint.Diagnostics.ParseCache,
+  TreeSitter,
+  TreeSitterLib,
   DLT.Paths;
 
 const
@@ -145,6 +151,48 @@ begin
   for E in R.Events do Result:= Result + Format(' [%d %s via=%s %s#%d @%d]', [E.SetNo, E.EvKind, E.ViaKind, E.Callee, E.ArgIndex, E.Line]);  // dl:ok concat-in-loop@1bb4 -- REVIEWED 2026-12-10 EXT169-ALIAS: failure-message dump of one routine (a handful of rows)
   Result:= Result + ' sums:';
   for M in R.Summaries do Result:= Result + Format(' [%s%d %s %s d%d]', [M.SlotKind, M.SlotIndex, M.Effect, M.Target, M.Depth]);  // dl:ok concat-in-loop@2477 -- REVIEWED 2026-12-10 EXT169-ALIAS: failure-message dump of one routine (a handful of rows)
+end;
+
+procedure TDLV169AliasFactsTest.P2_WrapperNamesMatchRaw;
+const
+  FIELDS: array[0..3] of string = ('name', 'body', 'entity', 'lhs');
+  LONG_NAME = 80; { past the wrapper's stack buffer }
+  NON_ASCII = #$00E9;
+var
+  Root : TTSNode;
+  Nodes: Integer;
+  Found: Integer;
+
+  procedure Visit(const pNode: TTSNode);
+  var
+    Raw: string;
+    F: string;
+    ById: TTSNode;
+  begin
+    Inc(Nodes);
+    Raw:= string(AnsiString(ts_node_type(pNode)));
+    Assert.AreEqual<string>(Raw, pNode.NodeType, 'first read');
+    Assert.AreEqual<string>(Raw, pNode.NodeType, 'cached read');
+    for F in FIELDS do
+    begin
+      ById:= pNode.ChildByField(Root.Language.FieldId[F]);
+      Assert.AreEqual<Boolean>(ById.IsNull, pNode.ChildByField(F).IsNull, Raw + '.' + F);
+      if ById.IsNull then Continue;
+      Inc(Found);
+      Assert.AreEqual<Integer>(Integer(ById.StartByte), Integer(pNode.ChildByField(F).StartByte), Raw + '.' + F);
+    end;
+    for var I: Integer:= 0 to pNode.ChildCount - 1 do Visit(pNode.Child(I));
+  end;
+
+begin
+  Root := TAstParseCache.Get(TDLPaths.Repo(FIXTURE)).Tree.RootNode;
+  Nodes:= 0;
+  Found:= 0;
+  Visit(Root);
+  Assert.IsTrue((Nodes > ROUTINES) and (Found > ROUTINES), Format('nodes %d, fields %d', [Nodes, Found]));
+  Assert.IsTrue(Root.ChildByField('no_such_field').IsNull, 'unknown field');
+  Assert.IsTrue(Root.ChildByField(StringOfChar('n', LONG_NAME)).IsNull, 'long name');
+  Assert.IsTrue(Root.ChildByField('nam' + NON_ASCII).IsNull, 'non-ASCII name');
 end;
 
 procedure TDLV169AliasFactsTest.P1_ElevenRoutines;
