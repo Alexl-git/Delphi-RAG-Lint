@@ -96,7 +96,7 @@
     "version": "1.67.0-alpha"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "2d89c01a35b4f022e2eca67c40f49902e778d7f36a8b733062045e1b8f326807",
+    "hash": "7d059faaa5a592b9cf00d2dce11d83e036fb771af8c1416ac6e6e12b5a30346b",
     "version": "1.68.3-alpha"
   },
   "features/class-surface.md": {
@@ -272,7 +272,7 @@
     "version": "1.68.3-alpha"
   },
   "features/cycles-fix.md": {
-    "hash": "dcfa31b26dc23674711924e13d2f83d7819fc6581c34aa983b365b2aea244771",
+    "hash": "15021dd191084f70d89c073bf5a1f3e2c7a10e510c7a54ea64c5ccab021ecd5b",
     "version": "1.68.3-alpha"
   },
   "features/data-clump.md": {
@@ -1292,7 +1292,7 @@
     "version": "1.68.3-alpha"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "a907beaba6e949d392942db0613f1512b2638f11eb3445861fd2909b5d5a9b96",
+    "hash": "614d4a00cc5fd33bf7ba4701ffa0ac3cf58a289bc770f01194ac740fca6c0cee",
     "version": "1.68.3-alpha"
   },
   "features/v1511-ext-fixes.md": {
