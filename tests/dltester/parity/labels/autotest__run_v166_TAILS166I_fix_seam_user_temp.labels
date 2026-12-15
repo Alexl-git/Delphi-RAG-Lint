@@ -1,0 +1,4 @@
+A user temp, TEMP redirected to a sibling: fix applied	static	1	
+B TEMP spelled 8.3 (<*>), fixture spelled long: fix applied	static	1	
+C control: seam OFF -> REFUSED (no-project), file untouched	static	1	
+D control: LOCALAPPDATA but not Temp -> REFUSED, file untouched	static	1	
