@@ -1,0 +1,12 @@
+A0 fixture: the fresh index has a call edge	static+runtime	1	
+A1 fresh DB: lint-all ran	static+runtime	1	
+A2 fresh DB: no note	static+runtime	1	
+B1 touched, edges intact	static+runtime	1	
+B2 touched, edges intact: no false note	static+runtime	1	
+C0 the resolve pass withheld the stale file: 0 edges	static+runtime	1	
+C1 the note names exactly one file (UC.pas makes no call)	static+runtime	1	
+C2 the note says what to do	static+runtime	1	
+E1 --json: the note is on stderr	static+runtime	1	
+E2 --json: stdout carries no note	static+runtime	1	
+D1 reindex: edges are back	static+runtime	1	
+D2 reindex: the note is gone	static+runtime	1	

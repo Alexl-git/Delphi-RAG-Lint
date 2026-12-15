@@ -66,3 +66,116 @@ autotest__run_lint_global_only_uses_edge	METHOD (event binding, not a resource) 
 autotest__run_lint_global_only_uses_edge	METHOD (event binding, not a resource) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	UNRESOLVED (type declared nowhere) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	UNRESOLVED (type declared nowhere) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_note_not_interleaved	1. the no-index note is one whole line	TDLT4ds3LintNoteNotInterleavedTest.T1LintNoteNotInterleavedCheck	exe	check-for-check
+autotest__run_lint_note_not_interleaved	2. every finding line starts with <file>:<line>:<col>	TDLT4ds3LintNoteNotInterleavedTest.T1LintNoteNotInterleavedCheck	exe	check-for-check
+autotest__run_lint_note_not_interleaved	3. the project-rules note is one whole line	TDLT4ds3LintNoteNotInterleavedTest.T1LintNoteNotInterleavedCheck	exe	check-for-check
+autotest__run_lint_note_not_interleaved	4. CONTROL: stdout alone has the findings and no note	TDLT4ds3LintNoteNotInterleavedTest.T1LintNoteNotInterleavedCheck	exe	check-for-check
+autotest__run_lint_note_not_interleaved	5. CONTROL: --quiet prints no note	TDLT4ds3LintNoteNotInterleavedTest.T1LintNoteNotInterleavedCheck	exe	check-for-check
+autotest__run_lint_project_note	V2 POSITIVE CONTROL the rule ran and reported a unit-not-in-dpr finding	TDLT4ds3LintProjectNoteTest.T1LintProjectNoteCheck	exe	check-for-check
+autotest__run_lint_project_note	no false "no index covers this file" claim	TDLT4ds3LintProjectNoteTest.T1LintProjectNoteCheck	exe	check-for-check
+autotest__run_lint_project_note	the note says it was a project-level run	TDLT4ds3LintProjectNoteTest.T1LintProjectNoteCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	index exits 0	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C0 positive control: enum-ordinal-persisted fires with the cache off	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C0 cache off writes nothing	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C1 parity: cache off == filling run	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C1 parity: cache off == hit	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C2 one cache file written	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C2 the cache holds <*>	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C3 second run is a rule-cache HIT	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C4 pinned enums: enum-ordinal-persisted gone with the cache off (control)	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_cache_store_rules	C4 cached run == live run after the edit (no stale entry)	TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck	exe	check-for-check
+autotest__run_lint_rule_help	1 catalog is real	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	2a lint --project --rule help: exit 0	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	2b no catalog rule omitted	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	3 project-level rules apart, before the rest	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	4 lint <file> --rule help	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	5 lint-project --rule help	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	6 --json rules[] = catalog	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	7a lint: unknown rule exit 2	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	7b lint-project: unknown rule exit 2	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_help	8 every rule lint-project names is accepted (<*>)	TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	control: OFF rules silent by default	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	control: --enable finds both	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	item1: --rule on OFF rule returns it	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	item2: --rule a,b returns both	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	item2: list excludes a third OFF rule	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	item2: --disable still wins	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	item2: unknown id in list exits 2	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_list_guard	unknown single id exits 2	TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	P0 CONTROL: a bare run enters the project pass (breakdown printed)	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	P1 --rule unused-local does NOT enter the whole-store project pass	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	P2 and still reports its own finding	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T0 CONTROL: a bare run enters <*>	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T1 --rule unused-local skips <*>	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T1 and still reports unused-local	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule {0} enters {1}	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule {0} enters nothing else	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule {0} still reports its finding	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	M0 FIXTURE: allow wrote a live marker	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L0 CONTROL: a bare lint-all enters the project pass	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L0 CONTROL: a bare lint-all runs many .scm rules	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L1 lint-all --rule unused-local does NOT enter the project pass	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L2 and runs NO .scm query	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L3 and still reports unused-local	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L4 lint-all --rule <an .scm rule> runs exactly that one query	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L5 lint-all --rule unused-public-symbol DOES enter the project pass	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	L6 and reports its finding	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	R0 CONTROL: a bare lint is silent about the live marker	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	R1 lint --rule review-marker-unused does NOT call the live marker unused	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	R2 lint-all --rule review-marker-unused does NOT call the live marker unused	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	G1 lint --rule local-field-prefix reports FCount	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	D0 CONTROL: the rule catalogue parsed	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	D1 <*> parsed from CLI.pas	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	D1 <*> emit sites found	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	D2 <*> carries every id its checker emits	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	D3 <*> names no id its checker never emits	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule used-before-assignment enters flow	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule used-before-assignment enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule used-before-assignment still reports its finding a gate that drops the checker it needs	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule float-equality-comparison enters type-aware	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule float-equality-comparison enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule float-equality-comparison still reports its finding a gate that drops the checker it needs	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule string-equality-comparison enters type-aware	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule string-equality-comparison enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule unused-public-symbol enters project-rules	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule unused-public-symbol enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule unused-public-symbol still reports its finding a gate that drops the checker it needs	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule fan-out enters class-metrics	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule fan-out enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule used-unit-not-resolvable enters used-unit-resolvable	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule used-unit-not-resolvable enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule with-hides-outer-symbol enters with-hiding	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_rule_narrows_checkers	T2 --rule with-hides-outer-symbol enters nothing else also entered:	TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	SANITY: fixture indexed with no errors	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	SANITY: the per-file verb actually resolved the store for this file	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	A1 store-backed `lint <file> --db` does NOT report the E-prefixed exception class	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	A2 CONTROL: the same run still reports the genuinely mis-prefixed class	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	A3 PARITY: lint-all agrees -- silent on EFoo, reports Foo	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	A4 store-free `lint <file>` does NOT report EFoo (fallback recognizes Exception name)	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stage1_store_parity	A5 CONTROL: store-free still reports EBar (E-prefix without exception ancestor)	TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck	exe	check-for-check
+autotest__run_lint_stale_note	A0 fixture: the fresh index has a call edge	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	A1 fresh DB: lint-all ran	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	A2 fresh DB: no note	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	B1 touched, edges intact	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	B2 touched, edges intact: no false note	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	C0 the resolve pass withheld the stale file: 0 edges	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	C1 the note names exactly one file (UC.pas makes no call)	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	C2 the note says what to do	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	E1 --json: the note is on stderr	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	E2 --json: stdout carries no note	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	D1 reindex: edges are back	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stale_note	D2 reindex: the note is gone	TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	SANITY: fixture indexed with no errors	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B1 the real file, store-backed, is SILENT about the record local	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B2 CONTROL: the same text at a temp path, WITHOUT --stand-in-for, differs	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B0 ANTI-VACUITY: the real store-backed run produces findings to compare	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B3 --stand-in-for reproduces the real file findings EXACTLY	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B4 no output line names the snapshot path	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B5 the store resolved for the stand-in identity (store=True, fid<>0)	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B6 a forward-slash --stand-in-for does NOT write to the real source file	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B6b CONTROL: that same forward-slash run still produced the findings	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B7 no finding MESSAGE names the materialised stand-in directory	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B8 CONTROL: the stand-in run produced findings (it really materialised)	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B8 the run's OWN stand-in directory is gone after it exits (pid <*>)	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B9 a DEAD owner's stand-in directory is swept	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check
+autotest__run_lint_stand_in_for	B9b CONTROL: a LIVE process's stand-in directory is kept	TDLT4ds3LintStandInForTest.T1LintStandInForCheck	exe	check-for-check

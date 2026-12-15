@@ -653,19 +653,10 @@ tests/autotest/run_lint_file_flow_matches_lintall.ps1	release	default: fast (5.6
 tests/autotest/run_lint_file_project_rule_parity.ps1	release	default: fast (15.4 s)	15.4
 tests/autotest/run_lint_library_unit_project_rules_guard.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_lint_line_too_long.ps1	release	default: fast (6.0 s)	6.0
-tests/autotest/run_lint_note_not_interleaved.ps1	release	default: fast (8.5 s)	8.5
 tests/autotest/run_lint_own_roots.ps1	release	default: fast (12.5 s)	12.5
 tests/autotest/run_lint_project_db_resolution.ps1	weekly	rule slow: 26.5 s >= 20 s	26.5
-tests/autotest/run_lint_project_note.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_lint_rule_cache_store_rules.ps1	weekly	rule slow: 24.8 s >= 20 s	24.8
 tests/autotest/run_lint_rule_cache.ps1	weekly	rule slow: 103.5 s >= 20 s	103.5
-tests/autotest/run_lint_rule_help.ps1	release	default: fast (17.4 s)	17.4
-tests/autotest/run_lint_rule_list_guard.ps1	release	default: fast (10.6 s)	10.6
-tests/autotest/run_lint_rule_narrows_checkers.ps1	weekly	rule slow: 41.9 s >= 20 s	41.9
 tests/autotest/run_lint_schema_rules.ps1	weekly	rule slow: 48.3 s >= 20 s	48.3
-tests/autotest/run_lint_stage1_store_parity.ps1	release	default: fast (16.1 s)	16.1
-tests/autotest/run_lint_stale_note.ps1	release	default: fast (12.7 s)	12.7
-tests/autotest/run_lint_stand_in_for.ps1	release	default: fast (15.4 s)	15.4
 tests/autotest/run_lint_tree_compile_probe.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_lint_tree_compile_shadow.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_lint_tree.ps1	release	default: fast (9.0 s)	9.0

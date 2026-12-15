@@ -339,3 +339,12 @@ autotest__run_lint_fp_rns_property_write	9595f05da	PASS	PASS	exe
 autotest__run_lint_fp_sized_plus_one	9595f05da	PASS	PASS	exe
 autotest__run_lint_file_scoped_loop_parity	9595f05da	PASS	PASS	exe
 autotest__run_lint_global_only_uses_edge	9595f05da	PASS	PASS	exe
+autotest__run_lint_note_not_interleaved	f7255dd05	PASS	PASS	exe
+autotest__run_lint_project_note	f7255dd05	PASS	PASS	exe
+autotest__run_lint_rule_cache_store_rules	f7255dd05	PASS	PASS	exe
+autotest__run_lint_rule_help	f7255dd05	PASS	PASS	exe
+autotest__run_lint_rule_list_guard	f7255dd05	PASS	PASS	exe
+autotest__run_lint_rule_narrows_checkers	f7255dd05	PASS	PASS	exe
+autotest__run_lint_stage1_store_parity	f7255dd05	PASS	PASS	exe
+autotest__run_lint_stale_note	f7255dd05	PASS	PASS	exe
+autotest__run_lint_stand_in_for	f7255dd05	PASS	PASS	exe

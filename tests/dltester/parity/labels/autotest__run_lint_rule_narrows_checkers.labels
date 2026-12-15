@@ -1,0 +1,44 @@
+P0 CONTROL: a bare run enters the project pass (breakdown printed)	static+runtime	1	
+P1 --rule unused-local does NOT enter the whole-store project pass	static+runtime	1	
+P2 and still reports its own finding	static+runtime	1	
+T0 CONTROL: a bare run enters <*>	static+runtime	6	
+T1 --rule unused-local skips <*>	static+runtime	7	
+T1 and still reports unused-local	static+runtime	1	
+T2 --rule {0} enters {1}	static	1	SKIP-ARM not printed in the seed run
+T2 --rule {0} enters nothing else	static	1	SKIP-ARM not printed in the seed run
+T2 --rule {0} still reports its finding	static	1	SKIP-ARM not printed in the seed run
+M0 FIXTURE: allow wrote a live marker	static+runtime	1	
+L0 CONTROL: a bare lint-all enters the project pass	static+runtime	1	
+L0 CONTROL: a bare lint-all runs many .scm rules	static+runtime	1	
+L1 lint-all --rule unused-local does NOT enter the project pass	static+runtime	1	
+L2 and runs NO .scm query	static+runtime	1	
+L3 and still reports unused-local	static+runtime	1	
+L4 lint-all --rule <an .scm rule> runs exactly that one query	static+runtime	1	
+L5 lint-all --rule unused-public-symbol DOES enter the project pass	static+runtime	1	
+L6 and reports its finding	static+runtime	1	
+R0 CONTROL: a bare lint is silent about the live marker	static+runtime	1	
+R1 lint --rule review-marker-unused does NOT call the live marker unused	static+runtime	1	
+R2 lint-all --rule review-marker-unused does NOT call the live marker unused	static+runtime	1	
+G1 lint --rule local-field-prefix reports FCount	static+runtime	1	
+D0 CONTROL: the rule catalogue parsed	static+runtime	1	
+D1 <*> parsed from CLI.pas	static+runtime	7	
+D1 <*> emit sites found	static+runtime	7	
+D2 <*> carries every id its checker emits	static+runtime	7	
+D3 <*> names no id its checker never emits	static+runtime	7	
+T2 --rule used-before-assignment enters flow	runtime	1	
+T2 --rule used-before-assignment enters nothing else also entered:	runtime	1	
+T2 --rule used-before-assignment still reports its finding a gate that drops the checker it needs	runtime	1	
+T2 --rule float-equality-comparison enters type-aware	runtime	1	
+T2 --rule float-equality-comparison enters nothing else also entered:	runtime	1	
+T2 --rule float-equality-comparison still reports its finding a gate that drops the checker it needs	runtime	1	
+T2 --rule string-equality-comparison enters type-aware	runtime	1	
+T2 --rule string-equality-comparison enters nothing else also entered:	runtime	1	
+T2 --rule unused-public-symbol enters project-rules	runtime	1	
+T2 --rule unused-public-symbol enters nothing else also entered:	runtime	1	
+T2 --rule unused-public-symbol still reports its finding a gate that drops the checker it needs	runtime	1	
+T2 --rule fan-out enters class-metrics	runtime	1	
+T2 --rule fan-out enters nothing else also entered:	runtime	1	
+T2 --rule used-unit-not-resolvable enters used-unit-resolvable	runtime	1	
+T2 --rule used-unit-not-resolvable enters nothing else also entered:	runtime	1	
+T2 --rule with-hides-outer-symbol enters with-hiding	runtime	1	
+T2 --rule with-hides-outer-symbol enters nothing else also entered:	runtime	1	

@@ -1,0 +1,10 @@
+index exits 0	static+runtime	1	
+C0 positive control: enum-ordinal-persisted fires with the cache off	static+runtime	1	
+C0 cache off writes nothing	static+runtime	1	
+C1 parity: cache off == filling run	static+runtime	1	
+C1 parity: cache off == hit	static+runtime	1	
+C2 one cache file written	static+runtime	1	
+C2 the cache holds <*>	static+runtime	2	
+C3 second run is a rule-cache HIT	static+runtime	1	
+C4 pinned enums: enum-ordinal-persisted gone with the cache off (control)	static+runtime	1	
+C4 cached run == live run after the edit (no stale entry)	static+runtime	1	

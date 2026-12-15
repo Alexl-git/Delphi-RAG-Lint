@@ -1,0 +1,5 @@
+1. the no-index note is one whole line	static+runtime	1	
+2. every finding line starts with <file>:<line>:<col>	static+runtime	1	
+3. the project-rules note is one whole line	static+runtime	1	
+4. CONTROL: stdout alone has the findings and no note	static+runtime	1	
+5. CONTROL: --quiet prints no note	static+runtime	1	

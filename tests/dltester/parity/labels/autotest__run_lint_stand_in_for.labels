@@ -1,0 +1,14 @@
+SANITY: fixture indexed with no errors	static+runtime	1	
+B1 the real file, store-backed, is SILENT about the record local	static+runtime	1	
+B2 CONTROL: the same text at a temp path, WITHOUT --stand-in-for, differs	static+runtime	1	
+B0 ANTI-VACUITY: the real store-backed run produces findings to compare	static+runtime	1	
+B3 --stand-in-for reproduces the real file findings EXACTLY	static+runtime	1	
+B4 no output line names the snapshot path	static+runtime	1	
+B5 the store resolved for the stand-in identity (store=True, fid<>0)	static+runtime	1	
+B6 a forward-slash --stand-in-for does NOT write to the real source file	static+runtime	1	
+B6b CONTROL: that same forward-slash run still produced the findings	static+runtime	1	
+B7 no finding MESSAGE names the materialised stand-in directory	static+runtime	1	
+B8 CONTROL: the stand-in run produced findings (it really materialised)	static+runtime	1	
+B8 the run's OWN stand-in directory is gone after it exits (pid <*>)	static+runtime	1	
+B9 a DEAD owner's stand-in directory is swept	static+runtime	1	
+B9b CONTROL: a LIVE process's stand-in directory is kept	static+runtime	1	

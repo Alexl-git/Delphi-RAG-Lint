@@ -1,0 +1,10 @@
+1 catalog is real	static+runtime	1	
+2a lint --project --rule help: exit 0	static+runtime	1	
+2b no catalog rule omitted	static+runtime	1	
+3 project-level rules apart, before the rest	static+runtime	1	
+4 lint <file> --rule help	static+runtime	1	
+5 lint-project --rule help	static+runtime	1	
+6 --json rules[] = catalog	static+runtime	1	
+7a lint: unknown rule exit 2	static+runtime	1	
+7b lint-project: unknown rule exit 2	static+runtime	1	
+8 every rule lint-project names is accepted (<*>)	static+runtime	1	

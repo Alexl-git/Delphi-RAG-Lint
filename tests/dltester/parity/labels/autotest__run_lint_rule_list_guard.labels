@@ -1,0 +1,8 @@
+control: OFF rules silent by default	static+runtime	1	
+control: --enable finds both	static+runtime	1	
+item1: --rule on OFF rule returns it	static+runtime	1	
+item2: --rule a,b returns both	static+runtime	1	
+item2: list excludes a third OFF rule	static+runtime	1	
+item2: --disable still wins	static+runtime	1	
+item2: unknown id in list exits 2	static+runtime	1	
+unknown single id exits 2	static+runtime	1	
