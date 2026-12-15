@@ -1,0 +1,6 @@
+A a walk raises wal_autocheckpoint, as SQLite reports it	static+runtime	1	
+B first walk exits 0	static+runtime	1	
+C the WAL was folded into the main file	static+runtime	1	
+D the rows are there	static+runtime	1	
+E a re-parse over existing rows commits	static+runtime	1	
+F still three files	static+runtime	1	

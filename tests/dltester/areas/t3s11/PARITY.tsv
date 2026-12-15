@@ -192,3 +192,9 @@ autotest__run_witness_flag_tiering	the witness-flag read is STILL REPORTED (not 
 autotest__run_witness_flag_tiering	the witness-flag read says POSSIBLE, at warning	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
 autotest__run_witness_flag_tiering	the PLAIN may-case does NOT say POSSIBLE	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
 autotest__run_witness_flag_tiering	and its message NAMES the flag, so the pairing can be checked	TDLT3s11WitnessFlagTieringTest.T1WitnessCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	A a walk raises wal_autocheckpoint, as SQLite reports it	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	B first walk exits 0	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	C the WAL was folded into the main file	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	D the rows are there	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	E a re-parse over existing rows commits	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check
+autotest__run_wal_batch_threshold_guard	F still three files	TDLT3s11WalBatchThresholdGuardTest.T1WalCheck	exe	check-for-check

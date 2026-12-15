@@ -1108,7 +1108,6 @@ tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_verify_index_tests.ps1	weekly	rule slow: 21.7 s >= 20 s	21.7
 tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_wal_batch_threshold_guard.ps1	release	default: fast (5.5 s)	5.5
 tests/baseline/run_baseline_tests.ps1	release	default: fast (1.1 s)	1.1
 tests/callresolve/run_ambiguous_calls.ps1	release	default: fast (1.9 s)	1.9
 tests/callresolve/run_b1_residual_typing.ps1	release	default: fast (3.7 s)	3.7
