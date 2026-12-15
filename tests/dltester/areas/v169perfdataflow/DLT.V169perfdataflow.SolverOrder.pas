@@ -12,8 +12,8 @@ unit DLT.V169perfdataflow.SolverOrder;
 /// directory, indexed once, and the process-wide solver counters (DataFlowStats) are read before and
 /// after -- white-box, so the ratio check runs only when the engine is in-process (the default).
 /// C4 pins the one under-cap row the order change flipped on the DL self-index (fixture
-/// tests\lint-project\perf-dataflow\uPumpJournal.pas, PumpTableJournaled verbatim): the solver order is part of
-/// the extractor contract (DataFlowSweepOrder remarks), so its deterministic answer is pinned here.
+/// tests\lint-project\perf-dataflow\uPumpJournal.pas, PumpTableJournaled verbatim). The flip was a non-monotone
+/// transfer, fixed by lane PERF-DATAFLOW3: the row is now the same under every sweep order (OrderIndependence D2/D3).
 /// Category v169perfdataflow.</remarks>
 
 interface
@@ -45,15 +45,18 @@ type
     /// <summary>The solves of the index run made at most MAX_VISITS_PER_BLOCK visits per CFG block
     /// (before 1.69: 434). In-process engine only; exe mode has no counters to read.</summary>
     [Test] procedure C1_VisitsPerBlockBounded;
-    /// <summary>The index run finished within BUDGET_SECONDS (before 1.69: ~22 s).</summary>
-    [Test] procedure C2_IndexWithinBudget;
+    /// <summary>The index run made at most VISIT_BUDGET solver visits in all (before 1.69: 524k). A count, not
+    /// a wall clock: the 1.69 PERF-DATAFLOW 15 s budget failed under machine load with the solver unchanged.
+    /// In-process engine only, like C1.</summary>
+    [Test] procedure C2_IndexVisitBudget;
     /// <summary>Positive control: the routine's CFG was solved (more than MIN_BLOCKS blocks, under the
     /// fallback cap) and wrote data_flows rows, so C1 / C2 cannot pass because the walk was skipped.</summary>
     [Test] procedure C3_FlowRowsWritten;
     /// <summary>The Format argument at the TABLE_DONE journal line of PumpTableJournaled gets VStart's
     /// RowsTotal source with cond = 0: VStart is assigned once, before the loop, and never again, so the
-    /// value MUST reach. The pre-1.69 FIFO order answered cond = 1 (visit-order dependent MUST sets); the
-    /// reverse-postorder sweep answers 0, deterministically. Pinned because the order is extractor contract.</summary>
+    /// value MUST reach. Index order answered cond = 1 before lane PERF-DATAFLOW3: the PARAMCHAIN-LOCAL gate
+    /// (VMark may hold pResume only on one path) put the ref token into MUST only while it held, a non-monotone
+    /// transfer. Now the token is in MUST on every path and the answer is 0 under every order.</summary>
     [Test] procedure C4_PumpJournalCondPinned;
   end;
 
@@ -75,8 +78,9 @@ const
   /// <summary>A reverse-postorder sweep visits each block once per loop-nesting level plus a final
   /// confirming sweep; one loop here, so 3 is the expected ceiling and 4 leaves room.</summary>
   MAX_VISITS_PER_BLOCK = 4;
-  /// <summary>Wall-clock budget for indexing the one generated unit (1.69 fix: ~8 s, of which data flow 0.4 s; before: ~21 s).</summary>
-  BUDGET_SECONDS = 15;
+  /// <summary>Solver visits for indexing the one generated unit, every solve of every lattice included: the
+  /// reverse-postorder sweep makes about 3 per block (~1200 blocks); the FIFO queue before 1.69 made 524k.</summary>
+  VISIT_BUDGET = 6000;
   /// <summary>The generated routine must reach the CFG solver: more blocks than this.</summary>
   MIN_BLOCKS = 1000;
   /// <summary>Fixture of C4 and its two pinned lines: `VStart := VMark.RowsTotal;` and the TABLE_DONE
@@ -167,10 +171,16 @@ begin
     MAX_VISITS_PER_BLOCK], TFormatSettings.Invariant));
 end;
 
-procedure TDLV169SolverOrderTest.C2_IndexWithinBudget;
+procedure TDLV169SolverOrderTest.C2_IndexVisitBudget;
 begin
-  Assert.IsTrue(FSeconds < BUDGET_SECONDS, Format('index took %.1f s, budget %d s; engine said: %s',
-    [FSeconds, BUDGET_SECONDS, FErr], TFormatSettings.Invariant));
+  if not FInProc then
+  begin
+    Assert.Pass(Format('exe engine mode: the solver counters live in the child process (index took %.1f s)',
+      [FSeconds], TFormatSettings.Invariant));
+    Exit;
+  end;
+  Assert.IsTrue(FVisits <= VISIT_BUDGET, Format('solver visits %d, budget %d (%d blocks); engine said: %s',
+    [FVisits, VISIT_BUDGET, FBlocks, FErr], TFormatSettings.Invariant));
 end;
 
 procedure TDLV169SolverOrderTest.C3_FlowRowsWritten;
