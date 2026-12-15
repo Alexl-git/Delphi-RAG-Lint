@@ -186,3 +186,18 @@ autotest__run_v152_FIXLIB	(c) the with at line 48 is gone	TDLT3s9V152FixLibTest.
 autotest__run_v152_FIXLIB	(c) it is not a no-op: the file changed	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
 autotest__run_v152_FIXLIB	(c) the result compiles and prints what the untouched program printed	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
 autotest__run_v152_FIXLIB	(d) the manifest the engine finds names no platform library	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	RED container-map refused as unknown question	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	container-map exits 0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	interface states equal the pinned table	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	meta counts pinned (5 interfaces, 4 regs, 5 sites, 2+1 units, one of each state, 1 unbound call, 1 generic)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: ISvcC node is red (#F4B6BC), ISvcB orange (#FBD9B5), ISvcD grey (#EEF0F3), ISvcE yellow (#FFF4CC), ISvcA green (#E2F1EF)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: 4 registration edges, 5 resolve edges	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: registration rows carry the lifetime, resolve rows the routine	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	dot: the not-drawn notes name the unbound call and the generic resolve	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	csv: ISvcB 2 registrations in CMConfig;CMConfig2, lifetimes singleton;transient, 1 resolve in CMUse	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	every drawn row and linked interface is clickable	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-3 the state comparer rejects the table with ISvcC changed	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-4 --cap 2 draws ISvcA and ISvcB only, Hidden=3, csv keeps 5	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-1 variant registering ISvcC: ISvcC ok, Unregistered=0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-2 variant TSvcB2 transient: ISvcB ok, MixedLifetimes=0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1a_container_map	PC-5 an index without container code is refused (NO DI registrations)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check

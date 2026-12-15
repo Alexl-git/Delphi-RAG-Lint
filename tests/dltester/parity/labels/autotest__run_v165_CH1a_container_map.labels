@@ -1,0 +1,15 @@
+RED container-map refused as unknown question	static	1	SKIP-ARM not printed in the seed run
+container-map exits 0	static+runtime	1	
+interface states equal the pinned table	static+runtime	1	
+meta counts pinned (5 interfaces, 4 regs, 5 sites, 2+1 units, one of each state, 1 unbound call, 1 generic)	static+runtime	1	
+dot: ISvcC node is red (#F4B6BC), ISvcB orange (#FBD9B5), ISvcD grey (#EEF0F3), ISvcE yellow (#FFF4CC), ISvcA green (#E2F1EF)	static+runtime	1	
+dot: 4 registration edges, 5 resolve edges	static+runtime	1	
+dot: registration rows carry the lifetime, resolve rows the routine	static+runtime	1	
+dot: the not-drawn notes name the unbound call and the generic resolve	static+runtime	1	
+csv: ISvcB 2 registrations in CMConfig;CMConfig2, lifetimes singleton;transient, 1 resolve in CMUse	static+runtime	1	
+every drawn row and linked interface is clickable	static+runtime	1	
+PC-3 the state comparer rejects the table with ISvcC changed	static+runtime	1	
+PC-4 --cap 2 draws ISvcA and ISvcB only, Hidden=3, csv keeps 5	static+runtime	1	
+PC-1 variant registering ISvcC: ISvcC ok, Unregistered=0	static+runtime	1	
+PC-2 variant TSvcB2 transient: ISvcB ok, MixedLifetimes=0	static+runtime	1	
+PC-5 an index without container code is refused (NO DI registrations)	static+runtime	1	
