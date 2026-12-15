@@ -1,0 +1,13 @@
+index exits 0 (<*>))	static	1	SKIP-ARM not printed in the seed run
+CONTROL broken twin raises parser-error/syntax-error	static+runtime	1	
+ASSERT no parser-error/syntax-error with a field named Platform	static+runtime	1	
+CONTROL plain field list: Alpha, Beta	static+runtime	1	
+ASSERT record TProjectContext indexed	static+runtime	1	
+ASSERT record TLibraryDefault indexed	static+runtime	1	
+ASSERT field <*>	static+runtime	3	
+ASSERT field Platform in the MIDDLE of a list (L8)	static+runtime	1	
+ASSERT field Platform STARTING a list (L13)	static+runtime	1	
+ASSERT rename plans the declaration edit (L13)	static+runtime	1	
+ASSERT rename plans the use site (L22)	static+runtime	1	
+index exits 0 (good) exit=0	runtime	1	
+index exits 0 (bad) exit=0	runtime	1	

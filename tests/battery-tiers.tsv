@@ -892,14 +892,10 @@ tests/autotest/run_register_project_guard.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_rename_delegation.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_rename_dotted_specifier.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_rename_element_type.ps1	weekly	rule slow: 37.8 s >= 20 s	37.8
-tests/autotest/run_rename_field_dirword.ps1	weekly	rule slow: 588.9 s >= 20 s	588.9
 tests/autotest/run_rename_form_component.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_rename_multiproject_gate.ps1	weekly	rule slow: 45.2 s >= 20 s	45.2
 tests/autotest/run_rename_other_paths.ps1	weekly	rule slow: 36.5 s >= 20 s	36.5
-tests/autotest/run_rename_owners_harness.ps1	weekly	rule realdb: needs a real project or library DB	626.6
 tests/autotest/run_rename_precise.ps1	weekly	rule slow: 111.9 s >= 20 s	111.9
-tests/autotest/run_rename_qname_local_hints.ps1	weekly	rule slow: 295.5 s >= 20 s	295.5
-tests/autotest/run_rename_ranges_dfm.ps1	weekly	rule slow: 467.9 s >= 20 s	467.9
 tests/autotest/run_rename_recpath.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_rename_residue.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
 tests/autotest/run_rename_write_explicit_library.ps1	release	default: fast (7.3 s)	7.3

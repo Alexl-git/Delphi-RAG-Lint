@@ -5,3 +5,153 @@ autotest__run_rename_write_explicit_library	2 apply without --library-db names t
 autotest__run_rename_write_explicit_library	3 apply with --library-db reads the library (override-of-library)	TDLT3s4RenameWriteExplicitLibraryTest.T1RenameWriteExplicitLibraryCheck	exe	case=3 apply with --library-db reads the library (override-of-library)
 autotest__run_rename_write_explicit_library	5 write without library_db: no served-library proof (2 not proved incl. no-library)	TDLT3s4RenameWriteExplicitLibraryTest.T1RenameWriteExplicitLibraryCheck	exe	case=5 write without library_db: no served-library proof (2 not proved incl. no-library)
 autotest__run_rename_write_explicit_library	6 write with library_db reads the library (1 not proved)	TDLT3s4RenameWriteExplicitLibraryTest.T1RenameWriteExplicitLibraryCheck	exe	case=6 write with library_db reads the library (1 not proved)
+autotest__run_rename_owners_harness	F1 indexed A.dpr	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	F2 indexed T.dpr	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	F3 indexed shared\ as a library DB	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	F4 indexed many\ (5 units) as a library DB	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	F5 indexed M.dproj	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	F6 indexed N.dpr (uTrans absent)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	B1 RenameOwnersHarness.dpr builds (Win64 Debug)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	H1 harness ran to completion	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M1 the DB whose closure holds the file is a member	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M2 ... also when the caller spells the path in another case	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M3 same unit NAME at another path is not a member	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M4 an unopenable DB is unknown, not notmember	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M5 ... and says why	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M6 a DB file that does not exist is unknown	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M7 ... with reason "db file not found"	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M8 a definite answer carries no reason	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M9 a DB mid --rebuild (rows cleared, walk not completed) is unknown, not notmember	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M10 ... and says the rebuild is in progress	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	M11 positive control: a completed index run makes it a member again	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O1 every manifest DB for the platform is probed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O2 owners by full path, plan order (twin T excluded)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O3 a library owner is kept and marked library	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O4 the project owner carries its project file	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O5 a library owner has no project file	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O6 nothing unknown when every DB opened	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O7 the preferred DB is listed first	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O8 the same DB under two spellings is probed once	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O9 ... and owns once	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O10 an unreadable DB is reported unknown, not dropped	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O11 ... as "dbpath: reason"	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O12 a configured DB whose file does not exist is NOT unknown (Ruling 14)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O13 ... it is listed unindexed as "section (dbpath)"	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O14 ... and the probe did not create it	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	O15 every DB present -> nothing unindexed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	C1 a just-built DB has no changed files	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	C2 after an edit, the edited file is listed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	C3 ... by its full path	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	C4 the FULL list: 5 of 5 changed files	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	C5 ... same count as the probe, which keeps only 3 examples	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R1 a fresh owner is fresh	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R2 ... with no reason and no reindex	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R3 a stale owner is reindexed (fresh_after=reindexed)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R4 ... once, as index --project <projectFile> --db <db>	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R5 ... and ChangedFilePaths is empty afterwards	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R6 an unopenable DB is unverified	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R7 ... with the error as reason, and is never reindexed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R8 a DB file that does not exist is unverified, not created	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R9 a folder DB (no project file) is unverified	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R10 ... with the exact reason, and is never reindexed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R11 a reindex that reports failure leaves it unverified	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R12 a reindex that changes nothing: still stale, named, with the --rebuild hint (M5)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R13 a DB without its completed-run stamp is stale, not fresh	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R14 a PREVIEW (no reindex callback) reports a stale owner stale (Ruling 12)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R15 ... with its changed-file count, and never reindexes	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R16 ... and the owner DB size+mtime are unchanged	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R17 a stale folder DB in a preview is unverified, as on an apply	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R18 an index stamped with ANOTHER project's tag is unverified, never reindexed, with the exact reason	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R19 a .dproj member missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R20 ... an APPLY reindexes it once and the owner is reindexed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R21 an EMPTY project_tag (pre-stamp index) is not a mismatch: fresh, no reindex	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R22 a reindex that still leaves the member out: unverified, with the rebuild hint	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R23 a unit reached only through a member's uses, missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R24 ... an APPLY reindexes it once and the owner is reindexed	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	R25 a reindex that still leaves it out: unverified, with the rebuild hint	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	G1 every edit still holds its expected text: not stale	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	G2 ONE edit's line moved on disk: the set is stale	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	G3 ... and the stale edit is named (file:line)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	G4 a file that no longer exists is stale	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	P1 MergeEdits: the duplicate folds, the edit only B has survives	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	P2 ... and every merged edit carries ONE spelling (the --file one)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	P3 Apply: two spellings are one file group (1 file touched)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	P4 ... both edits written	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	P5 ... and the .bak is the ORIGINAL bytes, written once	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	P6 RefusalOf: overlapping deletes under two spellings are refused	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	AW1 batch: only the stale plan is dropped, the other's edits kept	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	AW2 single fix: one stale plan drops EVERY plan of the run, no edit kept	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	AW3 ... the collateral plan says why it was not written	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	AW4 ... and carries no edits	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	LM1 the member under a library root (any case / slash) is dropped, the rest kept	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	LM2 ... a sibling folder sharing the root's prefix is NOT library	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	LM3 no library roots: every member kept (positive control)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_owners_harness	Z1 a real project DB was not touched (size+mtime)	TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck	exe	check-for-check
+autotest__run_rename_field_dirword	index exits 0 (<*>))	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	CONTROL broken twin raises parser-error/syntax-error	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT no parser-error/syntax-error with a field named Platform	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	CONTROL plain field list: Alpha, Beta	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT record TProjectContext indexed	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT record TLibraryDefault indexed	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT field <*>	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT field Platform in the MIDDLE of a list (L8)	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT field Platform STARTING a list (L13)	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT rename plans the declaration edit (L13)	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	ASSERT rename plans the use site (L22)	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	index exits 0 (good) exit=0	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_field_dirword	index exits 0 (bad) exit=0	TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	<*> index exits 0	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	<*> --json parses to edits	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	<*> range {0}:{1}:{2} replaces '{3}'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	<*> --json exits 0	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	<*> has >= <*> edits	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	handler --json exits 0	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	handler	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	handler --json carries a Unit1.dfm edit	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	handler --apply exits 0	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	dfm binding is OnClick = OkClick	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	no stale Button1Click in dfm	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	pas decl renamed	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	pas impl header renamed	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	dfm still CRLF, no lone LF	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	non-handler --apply exits 0	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	dfm byte-identical	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	pas Helper renamed	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	B <*> exits 2	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	B <*> names Unit2.dfm	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	B <*> says binary	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	B sources unchanged	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	B unrelated rename not refused	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	S <*> exits 2	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	S <*> says out of date	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	S sources unchanged	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	R unshifted Compute --apply exits 0	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	R unshifted Compute fully renamed	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.Compute range Unit1.pas:36:12 replaces 'Compute' found='Compute'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.Compute range Unit1.pas:25:10 replaces 'Compute' found='Compute'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.Compute range Unit1.pas:21:10 replaces 'Compute' found='Compute'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.Helper range Unit1.pas:39:18 replaces 'Helper' found='Helper'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.Helper range Unit1.pas:35:3 replaces 'Helper' found='Helper'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.Helper range Unit1.pas:17:15 replaces 'Helper' found='Helper'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.Count range Unit1.pas:36:30 replaces 'Count' found='Count'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.Count range Unit1.pas:18:14 replaces 'Count' found='Count'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.FCount range Unit1.pas:36:20 replaces 'FCount' found='FCount'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.FCount range Unit1.pas:36:3 replaces 'FCount' found='FCount'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.FCount range Unit1.pas:18:34 replaces 'FCount' found='FCount'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TForm1.FCount range Unit1.pas:14:5 replaces 'FCount' found='FCount'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TShape1 range Unit1.pas:32:6 replaces 'TShape1' found='TShape1'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_ranges_dfm	Unit1.TShape1 range Unit1.pas:9:3 replaces 'TShape1' found='TShape1'	TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	local rename exits 0	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	local rename finds the edits	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	no unresolved-reference note for a routine-local target	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	local CONST rename exits 0 with edits	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	no unresolved-reference note for a local const	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	bare name exits 1	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	message keeps the No edits computed prefix	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	message says to qualify	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	message lists the local candidate qname	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	message lists the field candidate qname	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	asking file Unit2: its own candidate is listed before Unit1's	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	no --in: alphabetical (Unit1 before Unit2)	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	unknown qname exits 1	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_qname_local_hints	unknown qname message intact	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check

@@ -1,0 +1,41 @@
+<*> index exits 0	static+runtime	5	
+<*> --json parses to edits	static+runtime	6	
+<*> range {0}:{1}:{2} replaces '{3}'	static	1	SKIP-ARM not printed in the seed run
+<*> --json exits 0	static+runtime	5	
+<*> has >= <*> edits	static+runtime	5	
+handler --json exits 0	static+runtime	1	
+handler	static+runtime	3	
+handler --json carries a Unit1.dfm edit	static+runtime	1	
+handler --apply exits 0	static+runtime	1	
+dfm binding is OnClick = OkClick	static+runtime	1	
+no stale Button1Click in dfm	static+runtime	1	
+pas decl renamed	static+runtime	1	
+pas impl header renamed	static+runtime	1	
+dfm still CRLF, no lone LF	static+runtime	1	
+non-handler --apply exits 0	static+runtime	1	
+dfm byte-identical	static+runtime	1	
+pas Helper renamed	static+runtime	1	
+B <*> exits 2	static+runtime	3	
+B <*> names Unit2.dfm	static+runtime	3	
+B <*> says binary	static+runtime	3	
+B sources unchanged	static+runtime	1	
+B unrelated rename not refused	static+runtime	1	
+S <*> exits 2	static+runtime	2	
+S <*> says out of date	static+runtime	2	
+S sources unchanged	static+runtime	1	
+R unshifted Compute --apply exits 0	static+runtime	1	
+R unshifted Compute fully renamed	static+runtime	1	
+Unit1.Compute range Unit1.pas:36:12 replaces 'Compute' found='Compute'	runtime	1	
+Unit1.Compute range Unit1.pas:25:10 replaces 'Compute' found='Compute'	runtime	1	
+Unit1.Compute range Unit1.pas:21:10 replaces 'Compute' found='Compute'	runtime	1	
+Unit1.TForm1.Helper range Unit1.pas:39:18 replaces 'Helper' found='Helper'	runtime	1	
+Unit1.TForm1.Helper range Unit1.pas:35:3 replaces 'Helper' found='Helper'	runtime	1	
+Unit1.TForm1.Helper range Unit1.pas:17:15 replaces 'Helper' found='Helper'	runtime	1	
+Unit1.TForm1.Count range Unit1.pas:36:30 replaces 'Count' found='Count'	runtime	1	
+Unit1.TForm1.Count range Unit1.pas:18:14 replaces 'Count' found='Count'	runtime	1	
+Unit1.TForm1.FCount range Unit1.pas:36:20 replaces 'FCount' found='FCount'	runtime	1	
+Unit1.TForm1.FCount range Unit1.pas:36:3 replaces 'FCount' found='FCount'	runtime	1	
+Unit1.TForm1.FCount range Unit1.pas:18:34 replaces 'FCount' found='FCount'	runtime	1	
+Unit1.TForm1.FCount range Unit1.pas:14:5 replaces 'FCount' found='FCount'	runtime	1	
+Unit1.TShape1 range Unit1.pas:32:6 replaces 'TShape1' found='TShape1'	runtime	1	
+Unit1.TShape1 range Unit1.pas:9:3 replaces 'TShape1' found='TShape1'	runtime	1	
