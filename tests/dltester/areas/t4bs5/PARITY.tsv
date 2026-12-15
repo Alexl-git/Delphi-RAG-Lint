@@ -108,3 +108,171 @@ autotest__run_v152_TTFINISH_prepare_queries	rollback: refused, exit 1	TDLT4bs5Tt
 autotest__run_v152_TTFINISH_prepare_queries	rollback: both files byte-identical	TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck	exe	check-for-check
 autotest__run_v1523_COLS-TAILS	<*> <*> line <*> at character column <*> (byte column <*>)	TDLT4bs5Cols1523TailsTest.T1Cols1523TailsCheck	exe	check-for-check
 autotest__run_v1523_COLS-TAILS	D2 index DIAG for the .dfm parse error prints character column <*> (byte column <*>)	TDLT4bs5Cols1523TailsTest.T1Cols1523TailsCheck	exe	check-for-check
+autotest__run_v1523_cycles_fixhint	a: text plan prints dry run / apply lines	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
+autotest__run_v1523_cycles_fixhint	a: every dry run / apply line names --no-hub-surface	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
+autotest__run_v1523_cycles_fixhint	b: json carries dry_run / apply commands	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
+autotest__run_v1523_cycles_fixhint	b: every json command names --no-hub-surface	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
+autotest__run_v1523_cycles_fixhint	c: control: the default json carries commands	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
+autotest__run_v1523_cycles_fixhint	c: control: and none names --no-hub-surface	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
+autotest__run_v1523_hermetic_selfheal	H1 fresh entry is complete	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
+autotest__run_v1523_hermetic_selfheal	H2 planted incomplete entry is healed	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
+autotest__run_v1523_hermetic_selfheal	H3 healed call returns the same exe path	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
+autotest__run_v1523_hermetic_selfheal	H4 complete entry untouched	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
+autotest__run_v154_frame_guard	all 21 v154 scaffold units exist and are in their project files ()	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	every v154 lane is a BuildLanes row of V151.Dispatch with its five hooks ()	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	CLI.Repo: IsRepoDfmWriteSub(pSub) -> RunRepoDfmWriteVerb( on exactly one line (got 1)	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	CLI.Repo: IsRepoHandlersSub(pSub) -> RunRepoHandlersVerb( on exactly one line (got 1)	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	CLI.Repo: IsRepoFibSub(pSub) -> RunRepoFibVerb( on exactly one line (got 1)	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	CLI.Repo: the unknown-sub-verb message takes the lanes' names	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	config: schema_rules.local_naming_match = true loads	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	config: schema_rules.local_naming_match = 1 is refused by name	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	config: schema_rules = [] is refused by name	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v154_frame_guard	DRAGLINT_VERSION is 1.54 or later (got 1.68)	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O1a alias and table qualifier	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O1b quoted table name as qualifier ("Tools.DB".Price)	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O1c Origin "X.DB".COL, ALIAS."X.DB".COL, X.DB.COL under a star: only Code, ID, Part lack a table	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O1d unquoted Origin X.DB.COL	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O1f a repeated column name gets the suffix _1 in list order	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O1e a computed item has no table	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O2a join: select list vs Origin = conflict	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O2b single table: the conflict is reported too	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O3a calc of one table, column macro	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O3b calc of the other table	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O5 calc over another calc field: fixpoint	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O4 calc over two tables unresolved	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6a calc reading a computed column	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6b calc nobody assigns	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6c calc reading no field	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6d a cycle of calc fields that reads no table field	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6g the condition of an if whose branches assign another field is not read	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6f a cycle of calc fields over ONE table: that table (survey: cycle guard)	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O6e nothing unresolved is written	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O7a lookup in the table of its key field	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O7b key fields in two tables	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8a unqualified column, no schema facts	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8b star column without Origin, no schema facts	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8c bare Origin, no schema facts	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O9a event code of the same table stored with macros	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O9b event code reading another table BLOCKED	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O10a JOIN dataset line	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O10b a join is not unresolved	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O10c joins summary line	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O10d --json: join tables, noTable reasons, totals	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8d unqualified column: the one FROM table that has it	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8g with schema keys the two-table calc Mixed is placed through an offered FORM relation, all unchecked	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8e bare Origin and a star column: the one table that has it	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O8f a star column in two tables without Origin: ambiguous, not picked	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O11 uOrders qryJoin is a JOIN; its calc field without code is reported	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v1541_ORIGIN	O12 dry run: exit 0	TDLT4bs5V1541OriginTest.T1V1541OriginCheck	exe	check-for-check
+autotest__run_v156_B14	fixture markers found (fixture input)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	index exits 0	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	data_flows has rows at all (POSITIVE CONTROL for every negative below)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	ds_field_accesses has rows	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	loop_facts has rows	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T1 two read rows at the product line	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T1 QTY: byname, literal, AsFloat, dataset qryO, root other	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T1 PRICE: byname, literal, AsFloat	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T2 write row: shape accessor, field_text tblMTOTAL, name_kind component	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T2 flow rows at the SAME position are of kind write (the walk's own row), never dsfield	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T2 dsfield source QTY, via local, class float	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T2 dsfield source PRICE, via local	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T2 the dsfield source sits at the read row's position	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T3 write row: byname NOTE on tblM, AsString	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T3 flow: dst dsfield NOTE / tblM <- src dsfield NAME, direct	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T3 no write-kind row at that site (never both kinds)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T3 rhs range starts at the right side	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T4 write row: values FLAG, no accessor, rhs range 4 wide (True)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T4 no flow row at that position (positive control: T3 has one)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T5 write row: field_name empty, name_text vName, name_kind expr (a local variable)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T5 flow row: dsfield with an empty dst_name	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T6 FTbl.FieldByName('X') write: root_kind field	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T6 exactly one destination kind, with a dsfield source A from parameter 0	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T8 pSrc.FieldByName('A') read: root_kind param, root_index 0	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T7 vT['Y'] write: shape default, root_kind local	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T7 exactly one destination kind (dsfield), with a dsfield source X	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	find: bare qryO.FindField('QTY') is a read row, shape find, no accessor	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	accessor read on a local (vF.AsFloat): row with root_kind local	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	the field object read by name reaches the write through the local (dsfield QTY, via local)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	index: tblM.Fields[0] write and qryC.Fields[1] read, name_kind index	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	Clear on a by-name field: write, accessor Clear, no rhs range	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	exactly one row for the Clear site (the core is not reported a second time)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	Assign: write, shape accessor, rhs range = the argument	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	FieldValues read and default-property read	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	accessor READ rows: the private field and the parameter, NOT the form component	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	accessor read on a parameter gives a dsfield source (index 0); on the private field the walk's own ref at the same position	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	M-VIAFLT write row	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	a string local carries the dsfield sources NAME and CITY to a by-name write	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T9 Sum: one while loop, whole statement range, no parent	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T9 condition range lies on the while line, after the keyword	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T9 the write after the loop has a dsfield source AMOUNT inside the loop range, via local	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T9 for loop (positive control for the kind column)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T9 for-in + nested repeat: parent = the for-in's ordinal; until condition range	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T9 ordinals are 0..n-1 in file order	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T10 write row: root_kind with, with_ctx tblM, TOTAL, dataset_text empty	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T10 the read row keeps dataset_text qryO and carries the with context	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T11 6b: dsfield row with source QTY, cond 1	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T11 6b: the parameter in the right side is a param source	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T10 two with entities: innermost first	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T10 accessor read inside with: row emitted (private field)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T11 every flow row whose destination lies in a with body is a dsfield row with cond 1	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T12 Fill: write row root_kind param, root_index 0	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T12 flow: dst dsfield, dst_index 0 <- src param 1	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T12 caller: argument 1 has a dsfield source RATE; argument 0 has a row too	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	Plain (no dataset code): no access row, no dsfield flow (positive control: Direct has both)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	access ordinals are 0..n-1 in file order	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	no two access rows share a position and mode	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	never a write row and a dsfield row at one position (there are rows of both kinds)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	base engine indexes the fixture	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T13 the rows without a dsfield kind are EXACTLY the base engine's rows	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T13 positive control: the comparison reports a removed row	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T13 the base engine has no dsfield row (so every dsfield row is this lane's)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T14 lint findings on the fixture equal the base engine's (and there are some)	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T16 reindex exits 0, the new write is there	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T16 one more access row than before, ordinals still 0..n-1	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_B14	T16 counts equal a fresh index	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
+autotest__run_v156_FB1	P0 the fixture index holds value rows AND pre-1.56 rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A2 step 1 = the two fields of the product	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A3 four rows, all four VALUE rows, no pre-1.56 row	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A4 classes follow the declarations: 2 float (FPrice, pPrice), 2 int (FQty, pQty)	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A5 the index tracks values; every row clickable	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A6 the two parameters are reported as not followed	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A7 rows name the far end and its class	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A8 one edge per row, pointing at the selection	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A9 no not-tracked note on a tracking index	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B1 six rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B2 the caller's argument is the result of Twice, then its parameter	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B3 all six are ValueRows: the pre-1.56 row of Twice has a classed twin and is drawn once	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B4 POSITIVE CONTROL of FlowRows: a string field has one row, without a class	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C2 step 1 = FTotal, FLabel, the IntToStr argument	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C3 six rows, all value rows (IntToStr argument and GLastTotal have classed twins)	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C4 step 2: three CURRENCY values (FTotal is Currency) reach a Boolean field, a unit variable and a result; the tag says VALUE, never the Boolean field's type	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C5 a callee outside the index is drawn by name and not followed	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C6 edges point away from the selection	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C7 a string compared: one BOOL value row beside the int result and two class-less rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	D1 answered with zero rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	D2 the focus says why: a write site and no row	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	E1 the callee's parameter, then the callee's result	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	F1 a procedure has no value: exit 1, and the answer says so	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	F2 no chart was answered	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	G1 step 1 still counts three, one is hidden and said	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	H1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	H2 ValueTracking false, no value row counted	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	H3 the focus says numeric values are NOT tracked	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	H4 a zero-row answer there is not passed off as evidence	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	H needs -BaseExe <an engine before 1.56>	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	run_v156_FB1	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FIXTAINT	POSITIVE CONTROL: a string path (GetEnvironmentVariable -> DeleteFile) still fires taint-path-traversal	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V1 value row gives no finding (<*>)	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V3 project `external` WinExec import is the catalogued sink	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V3 control: a project METHOD named WinExec is project code, no finding	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V6 TFDQuery.Open(concatenated SQL) = the SQL rule only	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V6 constant SQL: no finding	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V5 an exception object at a handler sink is no source of its own	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V5 a site reached directly AND through an exception = ONE finding	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V5 the merged finding keeps both paths	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V2 XPath row prints CWE-643	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V2 LDAP row prints CWE-90	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V4 control: the exception fixture has taint findings without a config	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
+autotest__run_v156_FIXTAINT	V4 "disable": ["paramstr"] silences exception paths too	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check

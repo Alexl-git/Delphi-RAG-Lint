@@ -1,0 +1,6 @@
+a: text plan prints dry run / apply lines	static+runtime	1	
+a: every dry run / apply line names --no-hub-surface	static+runtime	1	
+b: json carries dry_run / apply commands	static+runtime	1	
+b: every json command names --no-hub-surface	static+runtime	1	
+c: control: the default json carries commands	static+runtime	1	
+c: control: and none names --no-hub-surface	static+runtime	1	

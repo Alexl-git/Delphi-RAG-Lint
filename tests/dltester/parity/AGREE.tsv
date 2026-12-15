@@ -158,3 +158,10 @@ autotest__run_v152_FPS	afc3b349b	PASS	PASS	exe
 autotest__run_v152_NOISE2	afc3b349b	PASS	PASS	exe
 autotest__run_v152_TTFINISH_prepare_queries	afc3b349b	PASS	PASS	exe
 autotest__run_v1523_COLS-TAILS	afc3b349b	PASS	PASS	exe
+autotest__run_v1523_cycles_fixhint	d553be638	PASS	PASS	exe
+autotest__run_v1523_hermetic_selfheal	d553be638	PASS	PASS	exe
+autotest__run_v154_frame_guard	d553be638	PASS	PASS	exe
+autotest__run_v1541_ORIGIN	d553be638	PASS	PASS	exe
+autotest__run_v156_B14	d553be638	PASS	PASS	exe
+autotest__run_v156_FB1	d553be638	PASS	PASS	exe
+autotest__run_v156_FIXTAINT	d553be638	PASS	PASS	exe

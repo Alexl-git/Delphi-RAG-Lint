@@ -1,0 +1,66 @@
+fixture markers found (fixture input)	static+runtime	1	
+index exits 0	static+runtime	1	
+data_flows has rows at all (POSITIVE CONTROL for every negative below)	static+runtime	1	
+ds_field_accesses has rows	static+runtime	1	
+loop_facts has rows	static+runtime	1	
+T1 two read rows at the product line	static+runtime	1	
+T1 QTY: byname, literal, AsFloat, dataset qryO, root other	static+runtime	1	
+T1 PRICE: byname, literal, AsFloat	static+runtime	1	
+T2 write row: shape accessor, field_text tblMTOTAL, name_kind component	static+runtime	1	
+T2 flow rows at the SAME position are of kind write (the walk's own row), never dsfield	static+runtime	1	
+T2 dsfield source QTY, via local, class float	static+runtime	1	
+T2 dsfield source PRICE, via local	static+runtime	1	
+T2 the dsfield source sits at the read row's position	static+runtime	1	
+T3 write row: byname NOTE on tblM, AsString	static+runtime	1	
+T3 flow: dst dsfield NOTE / tblM <- src dsfield NAME, direct	static+runtime	1	
+T3 no write-kind row at that site (never both kinds)	static+runtime	1	
+T3 rhs range starts at the right side	static+runtime	1	
+T4 write row: values FLAG, no accessor, rhs range 4 wide (True)	static+runtime	1	
+T4 no flow row at that position (positive control: T3 has one)	static+runtime	1	
+T5 write row: field_name empty, name_text vName, name_kind expr (a local variable)	static+runtime	1	
+T5 flow row: dsfield with an empty dst_name	static+runtime	1	
+T6 FTbl.FieldByName('X') write: root_kind field	static+runtime	1	
+T6 exactly one destination kind, with a dsfield source A from parameter 0	static+runtime	1	
+T8 pSrc.FieldByName('A') read: root_kind param, root_index 0	static+runtime	1	
+T7 vT['Y'] write: shape default, root_kind local	static+runtime	1	
+T7 exactly one destination kind (dsfield), with a dsfield source X	static+runtime	1	
+find: bare qryO.FindField('QTY') is a read row, shape find, no accessor	static+runtime	1	
+accessor read on a local (vF.AsFloat): row with root_kind local	static+runtime	1	
+the field object read by name reaches the write through the local (dsfield QTY, via local)	static+runtime	1	
+index: tblM.Fields[0] write and qryC.Fields[1] read, name_kind index	static+runtime	1	
+Clear on a by-name field: write, accessor Clear, no rhs range	static+runtime	1	
+exactly one row for the Clear site (the core is not reported a second time)	static+runtime	1	
+Assign: write, shape accessor, rhs range = the argument	static+runtime	1	
+FieldValues read and default-property read	static+runtime	1	
+accessor READ rows: the private field and the parameter, NOT the form component	static+runtime	1	
+accessor read on a parameter gives a dsfield source (index 0); on the private field the walk's own ref at the same position	static+runtime	1	
+M-VIAFLT write row	static	1	SKIP-ARM not printed in the seed run
+a string local carries the dsfield sources NAME and CITY to a by-name write	static+runtime	1	
+T9 Sum: one while loop, whole statement range, no parent	static+runtime	1	
+T9 condition range lies on the while line, after the keyword	static+runtime	1	
+T9 the write after the loop has a dsfield source AMOUNT inside the loop range, via local	static+runtime	1	
+T9 for loop (positive control for the kind column)	static+runtime	1	
+T9 for-in + nested repeat: parent = the for-in's ordinal; until condition range	static+runtime	1	
+T9 ordinals are 0..n-1 in file order	static+runtime	1	
+T10 write row: root_kind with, with_ctx tblM, TOTAL, dataset_text empty	static+runtime	1	
+T10 the read row keeps dataset_text qryO and carries the with context	static+runtime	1	
+T11 6b: dsfield row with source QTY, cond 1	static+runtime	1	
+T11 6b: the parameter in the right side is a param source	static+runtime	1	
+T10 two with entities: innermost first	static+runtime	1	
+T10 accessor read inside with: row emitted (private field)	static+runtime	1	
+T11 every flow row whose destination lies in a with body is a dsfield row with cond 1	static+runtime	1	
+T12 Fill: write row root_kind param, root_index 0	static+runtime	1	
+T12 flow: dst dsfield, dst_index 0 <- src param 1	static+runtime	1	
+T12 caller: argument 1 has a dsfield source RATE; argument 0 has a row too	static+runtime	1	
+Plain (no dataset code): no access row, no dsfield flow (positive control: Direct has both)	static+runtime	1	
+access ordinals are 0..n-1 in file order	static+runtime	1	
+no two access rows share a position and mode	static+runtime	1	
+never a write row and a dsfield row at one position (there are rows of both kinds)	static+runtime	1	
+base engine indexes the fixture	static	1	SKIP-ARM not printed in the seed run
+T13 the rows without a dsfield kind are EXACTLY the base engine's rows	static	1	SKIP-ARM not printed in the seed run
+T13 positive control: the comparison reports a removed row	static	1	SKIP-ARM not printed in the seed run
+T13 the base engine has no dsfield row (so every dsfield row is this lane's)	static	1	SKIP-ARM not printed in the seed run
+T14 lint findings on the fixture equal the base engine's (and there are some)	static	1	SKIP-ARM not printed in the seed run
+T16 reindex exits 0, the new write is there	static+runtime	1	
+T16 one more access row than before, ordinals still 0..n-1	static+runtime	1	
+T16 counts equal a fresh index	static+runtime	1	

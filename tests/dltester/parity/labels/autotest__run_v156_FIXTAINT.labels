@@ -1,0 +1,13 @@
+POSITIVE CONTROL: a string path (GetEnvironmentVariable -> DeleteFile) still fires taint-path-traversal	static+runtime	1	
+V1 value row gives no finding (<*>)	static+runtime	3	
+V3 project `external` WinExec import is the catalogued sink	static+runtime	1	
+V3 control: a project METHOD named WinExec is project code, no finding	static+runtime	1	
+V6 TFDQuery.Open(concatenated SQL) = the SQL rule only	static+runtime	1	
+V6 constant SQL: no finding	static+runtime	1	
+V5 an exception object at a handler sink is no source of its own	static+runtime	1	
+V5 a site reached directly AND through an exception = ONE finding	static+runtime	1	
+V5 the merged finding keeps both paths	static+runtime	1	
+V2 XPath row prints CWE-643	static+runtime	1	
+V2 LDAP row prints CWE-90	static+runtime	1	
+V4 control: the exception fixture has taint findings without a config	static+runtime	1	
+V4 "disable": ["paramstr"] silences exception paths too	static+runtime	1	
