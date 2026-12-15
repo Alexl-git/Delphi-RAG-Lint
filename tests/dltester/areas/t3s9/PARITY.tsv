@@ -141,3 +141,48 @@ autotest__run_v165_EXT165_STORE	PP positive control: Foo(7, ...) keeps its liter
 autotest__run_v165_EXT165_STORE	PP positive control: Bar(0) keeps its real literal 0	TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck	exe	check-for-check
 autotest__run_v165_fp165_createprocess_quoted	unsafe-shellexecute fires exactly on the TP lines (a quoted program token is pinned)	TDLT3s9V165Fp165CreateprocessQuotedTest.T1CreateprocessQuotedCheck	exe	check-for-check
 autotest__run_v165_fp165_sql_format	sql-injection-concat fires exactly on the TP lines (Format array arg binds nothing)	TDLT3s9V165Fp165SqlFormatTest.T1SqlFormatCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	index exit 0	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	rows read	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	S1 <*> sealed	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	S2 <*> not sealed	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V1 TMulti.A part 1 path 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V1 TMulti.B part 1 path 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V1 TMulti.C part 2 path 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.FId no row	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.Kind tag, path ""	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.I part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V2 TAdv.S part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TOuter.TInner.P part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TOuter.TInner.N part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TGen.V part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TGen.Raw part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Head no row	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Lo part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Hi part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 TPacked.Whole part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 GVar GI part 1	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_GAPS_c14_sealed	V3 GVar GS part 2	TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P1 control: the known-predicate rule fires on both ZzMarker identifiers	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P2 a misspelt predicate is a RULE-LOAD-FAIL naming it	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P3 the misspelt rule reports nothing (it used to match every identifier)	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L1 control: --rule writeln-in-gui-app fires zz-picked twice	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L1 --rule writeln-in-gui-app never compiles (or reports) the broken rules it does not run	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L1 profile: exactly one query compiled for --rule writeln-in-gui-app	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L2 the broken rule is reported once, at first use	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L3 a broken rule the literal pre-filter skips for this file is never compiled, never reported	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	L2 control: the good rule still fires beside the broken ones	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v165_LAZYQ	P4 audit: all 147 shipped rules load (RULE-LOAD-FAIL lines: 0)	TDLT3s9V165LazyQTest.T1LazyQCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	baseline program runs	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	fixture: line 48 is the class with, line 70 the record with	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(a) library DB: the class with (line 48) has an edit	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(b) no library: the class with (line 48) is declined	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(b) POSITIVE CONTROL: no library, the record with (line 70) is still planned	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) no --library-db: the manifest library resolves the class with (line 48) -- it has an edit	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) the platform library is opened once per fix run (one NOTE line)	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) the dry run (no --apply) writes nothing	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) --apply exits 0	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) the write went through the compile gate	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) the with at line 48 is gone	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) it is not a no-op: the file changed	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(c) the result compiles and prints what the untouched program printed	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check
+autotest__run_v152_FIXLIB	(d) the manifest the engine finds names no platform library	TDLT3s9V152FixLibTest.T1FixLibCheck	exe	check-for-check

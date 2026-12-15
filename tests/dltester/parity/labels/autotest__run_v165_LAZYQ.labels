@@ -1,0 +1,10 @@
+P1 control: the known-predicate rule fires on both ZzMarker identifiers	runtime	1	
+P2 a misspelt predicate is a RULE-LOAD-FAIL naming it	runtime	1	
+P3 the misspelt rule reports nothing (it used to match every identifier)	runtime	1	
+L1 control: --rule writeln-in-gui-app fires zz-picked twice	runtime	1	
+L1 --rule writeln-in-gui-app never compiles (or reports) the broken rules it does not run	runtime	1	
+L1 profile: exactly one query compiled for --rule writeln-in-gui-app	runtime	1	
+L2 the broken rule is reported once, at first use	runtime	1	
+L3 a broken rule the literal pre-filter skips for this file is never compiled, never reported	runtime	1	
+L2 control: the good rule still fires beside the broken ones	runtime	1	
+P4 audit: all 147 shipped rules load (RULE-LOAD-FAIL lines: 0)	runtime	1	

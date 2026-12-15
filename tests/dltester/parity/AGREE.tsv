@@ -486,3 +486,6 @@ autotest__run_v165_EXT165_RES	53bead611	PASS	PASS	exe
 autotest__run_v165_EXT165_STORE	53bead611	PASS	PASS	exe
 autotest__run_v165_fp165_createprocess_quoted	53bead611	PASS	PASS	exe
 autotest__run_v165_fp165_sql_format	53bead611	PASS	PASS	exe
+autotest__run_v165_GAPS_c14_sealed	9b112ddb4	PASS	PASS	exe
+autotest__run_v165_LAZYQ	9b112ddb4	PASS	PASS	exe
+autotest__run_v152_FIXLIB	9b112ddb4	PASS	PASS	exe
