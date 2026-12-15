@@ -1343,7 +1343,6 @@ tests/autotest/run_v1523_GH21.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_v1523_hermetic_selfheal.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v1523_IDXRANGE-TP.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v1523_INCR_incremental.ps1	weekly	rule slow: 31.5 s >= 20 s	31.5
-tests/autotest/run_v1523_PROXY_child_killed.ps1	weekly	rule slow: 30.3 s >= 20 s	30.3
 tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
 tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1
 tests/autotest/run_v1523_TAINTFIELDS.ps1	release	default: fast (4.4 s)	4.4
