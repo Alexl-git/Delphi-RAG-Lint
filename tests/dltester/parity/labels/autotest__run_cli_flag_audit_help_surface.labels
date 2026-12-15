@@ -1,0 +1,4 @@
+V --help really documents --force32 and --size-guard-mb	static+runtime	1	
+P1 POSITIVE CONTROL an undocumented parsed flag (--from-block) is still in Table 1	static+runtime	1	
+T1 --force32 is NOT reported accepted-undocumented	static+runtime	1	
+T2 --size-guard-mb is NOT reported accepted-undocumented	static+runtime	1	

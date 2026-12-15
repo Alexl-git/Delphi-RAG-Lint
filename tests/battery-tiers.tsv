@@ -154,16 +154,9 @@ tests/autotest/run_bare_except_anchor.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_bare_ident_uses_scope_guard.ps1	release	default: fast (5.1 s)	5.1
 tests/autotest/run_bare_raise_no_exception.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_bare_rhs_refs.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_battery_heartbeat_guard.ps1	release	default: fast (16.6 s)	16.6
 tests/autotest/run_battery_jobs_guard.ps1	weekly	rule slow: 30.4 s >= 20 s	30.4
-tests/autotest/run_battery_logcount_guard.ps1	release	default: fast (0.8 s)	0.8
-tests/autotest/run_battery_prepare_guard.ps1	release	default: fast (0.8 s)	0.8
-tests/autotest/run_battery_pwsh7_guard.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_battery_skipverified_guard.ps1	release	default: fast (15.3 s)	15.3
-tests/autotest/run_battery_stderr_guard.ps1	release	default: fast (10.9 s)	10.9
-tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_battery_tier_guard.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_battery_timeout_budget_guard.ps1	release	default: fast (13.7 s)	13.7
 tests/autotest/run_bind_parity.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_bookmarks_strip_restore.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_bookmarks.ps1	release	default: fast (1.4 s)	1.4
@@ -193,9 +186,7 @@ tests/autotest/run_classref_kind.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_classref_type_use.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_cli_error_reason.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_cli_exit_unknown.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_cli_flag_audit_help_surface.ps1	release	default: fast (15.0 s)	15.0
 tests/autotest/run_cli_followups_guard.ps1	weekly	rule slow: 22.0 s >= 20 s	22.0
-tests/autotest/run_cli_narrowing_is_reported.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_cli_note_once_guard.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_cli_ux_1316.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_cli141_followups.ps1	release	default: fast (4.7 s)	4.7
@@ -246,7 +237,6 @@ tests/autotest/run_context_callers_scoped_to_target.ps1	release	default: fast (2
 tests/autotest/run_context_capped_surface_docs.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_context_class_qualified_name.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_context_header_version.ps1	release	default: fast (1.8 s)	1.8
-tests/autotest/run_context_library_calls.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_context_member_surface_lean.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_context_record_surface.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_context_stale_anchor.ps1	release	default: fast (2.3 s)	2.3

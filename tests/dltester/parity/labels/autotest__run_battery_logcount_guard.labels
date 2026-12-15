@@ -1,0 +1,4 @@
+positive control: the old plain-text counter over-counts the clean log	static+runtime	1	
+clean log (PASS lines containing FAIL) counts 0	static+runtime	1	
+bad log counts the 3 real fail lines	static+runtime	1	
+missing log counts 0	static+runtime	1	

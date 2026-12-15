@@ -1,0 +1,18 @@
+a non-matching --only exits non-zero	static+runtime	1	
+it names the selector that matched nothing	static+runtime	1	
+it lists what IS selectable	static+runtime	1	
+no section name appears twice in the selectable list	static+runtime	1	
+the selectable count is the number of distinct names	static+runtime	1	
+it states that nothing was indexed	static+runtime	1	
+a partially-matching --only still exits non-zero	static+runtime	1	
+it names the typo	static+runtime	1	
+it does NOT accuse the valid selector	static+runtime	1	
+a VALID --only still exits 0	static+runtime	1	
+a valid --only reports no error	static+runtime	1	
+4a (no --platform) still exits non-zero and lists the selectable names	static+runtime	1	
+4b ... worded "selectable", NOT "for this platform" (no platform was chosen)	static+runtime	1	
+4c ... three DISTINCT names, counted as three	static+runtime	1	
+4d ... the library is listed ONCE, with both platforms	static+runtime	1	
+4e (--platform Win64) is worded "selectable for this platform"	static+runtime	1	
+4f ... and lists the library once, as plain "Library" (one platform)	static+runtime	1	
+4g positive control: --only Library (the listed name) exits 0	static+runtime	1	

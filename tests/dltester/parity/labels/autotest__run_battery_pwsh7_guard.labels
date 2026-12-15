@@ -1,0 +1,4 @@
+PS5: battery refuses, exit 2, names pwsh 7	static+runtime	1	
+PS5: refusal is one line	static+runtime	1	
+CONTROL pwsh 7: -List enumerates and exits 0	static+runtime	1	
+doc states pwsh 7: <*>	static+runtime	2	
