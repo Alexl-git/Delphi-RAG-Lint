@@ -44,3 +44,13 @@ autotest__run_v161_SBOMVEX	5e81d68c6	PASS	PASS	exe
 autotest__run_cyclefix_r2	5e81d68c6	PASS	PASS	exe
 autotest__run_v152_BK-TOOLING2B	5e81d68c6	PASS	PASS	exe
 autotest__run_v153_SETTINGS_VSCODE	5e81d68c6	PASS	PASS	exe
+autotest__run_cond_libver	5e81d68c6	PASS	PASS	exe
+autotest__run_convert_lazy_paths	5e81d68c6	PASS	PASS	exe
+autotest__run_convert_link_cast	5e81d68c6	PASS	PASS	exe
+autotest__run_cq_library_defaults	5e81d68c6	PASS	PASS	exe
+autotest__run_ctor_dtor_kind_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_cyclefix_b1_memberwrite	5e81d68c6	PASS	PASS	exe
+autotest__run_cyclefix_c1_guarded	5e81d68c6	PASS	PASS	exe
+autotest__run_cyclefix_c7_typecast	5e81d68c6	PASS	PASS	exe
+autotest__run_cyclefix_instmethod	5e81d68c6	PASS	PASS	exe
+autotest__run_marker_span	5e81d68c6	PASS	PASS	exe
