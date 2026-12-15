@@ -1,0 +1,105 @@
+autotest__run_drift	index rootA exits 0	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_drift	rootB missing	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_drift	rootA not missing	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_drift	drift count 1	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_drift	rootA clean	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_drift	rootB (has .pas) flagged	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_drift	rootC (no source) NOT flagged	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T1 the engine and plugin constants parse	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T2 the engine's default build limit is 0 (none)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T3 the plugin CYCLE_FIX_TIMEOUT_MS is 0 (none)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T4 ProcRun reads a limit <= 0 as no deadline	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T5 the plugin cancel grace is above the engine's CChildStandDownMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T5b positive control: an equal grace is NOT above	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_cyclefix_timeouts	T7 ChildApplyLimitMs: INFINITE when unbounded, else 3 builds + CReindexSteps + CKillMarginMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
+autotest__run_encoding_ingest	HighByte.pas has 0xAE byte	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	HighByte.pas has 0xA9 byte	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	Utf16.pas starts FF FE (UTF-16LE BOM)	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	index exits 0	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	HighByte.pas indexed (-> line present)	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	HighByte.pas NOT skipped	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	HighByte.pas produced symbols (> 0)	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	Utf16.pas indexed (-> line present)	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	Utf16.pas NOT skipped	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	Utf16.pas produced symbols (> 0)	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	query --text Micronite exits 0	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_encoding_ingest	query --text finds the transcoded literal	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: index exits 0	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: forms-csv exits 0	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: csv exists	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: REAL-CAPTION control -- edge captioned 'Real'	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: brace-comment caller ignored	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: line/star-paren comment caller ignored	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: caption did not fall back to '(via OpenReal)'	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: root form present as the main form	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	<*>: no form reported unresolved	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_formsmap_comment_scrub	notrail: fixture copy really has no trailing EOL	TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck	exe	check-for-check
+autotest__run_large_magic_number_float	initialised float var 0.1 / 0.01 do NOT fire (lines 8, 9)	TDLT4bs1LargeMagicNumberFloatTest.T1LargeMagicNumberFloatCheck	exe	check-for-check
+autotest__run_large_magic_number_float	float statement literals 0.01 / 1.5e3 / 3.14159 do NOT fire (lines 15-17)	TDLT4bs1LargeMagicNumberFloatTest.T1LargeMagicNumberFloatCheck	exe	check-for-check
+autotest__run_large_magic_number_float	a large float 12345.5 does NOT fire (line 20)	TDLT4bs1LargeMagicNumberFloatTest.T1LargeMagicNumberFloatCheck	exe	check-for-check
+autotest__run_large_magic_number_float	CONTROL: integer GInt := 12345 STILL fires (line 18)	TDLT4bs1LargeMagicNumberFloatTest.T1LargeMagicNumberFloatCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	declaration renamed (FHandle -> Handle)	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	declaration renamed (FLastError -> LastError)	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	assignment site renamed	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	expression/use site renamed	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	no F-prefixed local survives	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	a local named exactly the prefix is left alone	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	a local stripping to a digit-leading name is left alone	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	with autofix_off the file is untouched	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_local_field_prefix_autofix	and it SAYS why (autofix_off)	TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	index	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	P branch calls, one call row each	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	L positive control PlainRead (83) fires	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	L else-arm read (69) fires	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	L then-arm read (76) fires	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	L condition-defined V is not read-before-assign (62)	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	L exactly 3 findings	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	S positive control PlainOut (99) fires	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	S else-arm out arg does not kill the store (89)	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	D else-arm arg flow row	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_ifelse_walker_audit	C if-expr counts the real inline if only	TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A1 the breakdown header is printed under DRAGLINT_PROFILE	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A1 phase line present: <*>	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A2 both the slot and the breakdown total were parsed	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A2 the slot printed enough precision to be divisible (vacuity guard)	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A2 the breakdown SUMS to the slot it decomposes (0.75..1.05)	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A3 CONTROL findings are IDENTICAL with and without the profiler	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	A3 CONTROL the plain run prints NO breakdown	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_flowchecker_profile_breakdown	VACUITY the fixture produced findings at all	TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	all twelve routine headers located	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	P1 plain Exit before assignment -> fires	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	P2 raise arm + fall-through arm unassigned -> fires	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	P3 guard raise then partial assignment -> fires	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	P4 out param, plain Exit before assignment -> fires	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	every finding carries a start_line (shape check)	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G1 guard raise CreateFmt	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G2 guard raise Exception.Create	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G3 raise in nested begin/end	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G4 except handler re-raises	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G5 Halt(1) arm	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G6 Abort arm	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G7 Exit(0) guard	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	G8 out param guard raise	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	all twelve edge-case routine headers located	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U1 class declares its own Abort	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U5 local routine named Halt	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U6 ancestor outside the unit (cannot tell)	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U8 Abort inside with (cannot tell)	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U2 user Abort: no object-leak on L	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U2 user Abort: no write-only-local on L	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U3 qualified System.SysUtils.Abort	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U4 qualified System.Halt(1)	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	U7 in-unit ancestor chain without Abort	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	S1 empty except handler	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	S2 on E do Writeln handler	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	L1 Halt(1) with a live object -> no object-leak	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_function_result_noreturn_paths	L2 raise with a live object -> object-leak (positive control)	TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	VACUITY the fixture was indexed	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	VACUITY schema --format json lists tables	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	FRESH the engine creates dfm_properties and comment_facts	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	<*> Q query answers	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	<*> S schema reads it and the dropped tables stay absent	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	<*> F forms-csv falls back to the text, no AV	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	<*> L lint-tree reads it, no AV	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check
+autotest__run_file_facts_v25_read_compat	W index into the v24 copy: exit 0, both tables created	TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck	exe	check-for-check

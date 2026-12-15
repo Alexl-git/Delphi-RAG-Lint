@@ -1,0 +1,9 @@
+declaration renamed (FHandle -> Handle)	static+runtime	1	
+declaration renamed (FLastError -> LastError)	static+runtime	1	
+assignment site renamed	static+runtime	1	
+expression/use site renamed	static+runtime	1	
+no F-prefixed local survives	static+runtime	1	
+a local named exactly the prefix is left alone	static+runtime	1	
+a local stripping to a digit-leading name is left alone	static+runtime	1	
+with autofix_off the file is untouched	static+runtime	1	
+and it SAYS why (autofix_off)	static+runtime	1	

@@ -1,0 +1,10 @@
+<*>: index exits 0	static+runtime	2	
+<*>: forms-csv exits 0	static+runtime	2	
+<*>: csv exists	static+runtime	2	
+<*>: REAL-CAPTION control -- edge captioned 'Real'	static+runtime	2	
+<*>: brace-comment caller ignored	static+runtime	2	
+<*>: line/star-paren comment caller ignored	static+runtime	2	
+<*>: caption did not fall back to '(via OpenReal)'	static+runtime	2	
+<*>: root form present as the main form	static+runtime	2	
+<*>: no form reported unresolved	static+runtime	2	
+notrail: fixture copy really has no trailing EOL	static+runtime	1	

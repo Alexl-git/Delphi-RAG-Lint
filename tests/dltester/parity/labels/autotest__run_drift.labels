@@ -1,0 +1,7 @@
+index rootA exits 0	static+runtime	1	
+rootB missing	static+runtime	1	
+rootA not missing	static+runtime	1	
+drift count 1	static+runtime	1	
+rootA clean	static+runtime	1	
+rootB (has .pas) flagged	static+runtime	1	
+rootC (no source) NOT flagged	static+runtime	1	

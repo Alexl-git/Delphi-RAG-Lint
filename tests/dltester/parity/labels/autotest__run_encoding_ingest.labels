@@ -1,0 +1,12 @@
+HighByte.pas has 0xAE byte	static+runtime	1	
+HighByte.pas has 0xA9 byte	static+runtime	1	
+Utf16.pas starts FF FE (UTF-16LE BOM)	static+runtime	1	
+index exits 0	static+runtime	1	
+HighByte.pas indexed (-> line present)	static+runtime	1	
+HighByte.pas NOT skipped	static+runtime	1	
+HighByte.pas produced symbols (> 0)	static+runtime	1	
+Utf16.pas indexed (-> line present)	static+runtime	1	
+Utf16.pas NOT skipped	static+runtime	1	
+Utf16.pas produced symbols (> 0)	static+runtime	1	
+query --text Micronite exits 0	static+runtime	1	
+query --text finds the transcoded literal	static+runtime	1	

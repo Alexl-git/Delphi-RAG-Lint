@@ -67,3 +67,13 @@ autotest__run_v166_GH26	734862a97	PASS	PASS	exe
 autotest__run_v166_GH27	734862a97	PASS	PASS	exe
 autotest__run_v166_GH28	734862a97	PASS	PASS	exe
 autotest__run_v166_GH29	734862a97	PASS	PASS	exe
+autotest__run_drift	0893598cf	PASS	PASS	exe
+autotest__run_cyclefix_timeouts	0893598cf	PASS	PASS	exe
+autotest__run_encoding_ingest	0893598cf	PASS	PASS	exe
+autotest__run_formsmap_comment_scrub	0893598cf	PASS	PASS	exe
+autotest__run_large_magic_number_float	0893598cf	PASS	PASS	exe
+autotest__run_local_field_prefix_autofix	0893598cf	PASS	PASS	exe
+autotest__run_ifelse_walker_audit	0893598cf	PASS	PASS	exe
+autotest__run_flowchecker_profile_breakdown	0893598cf	PASS	PASS	exe
+autotest__run_function_result_noreturn_paths	0893598cf	PASS	PASS	exe
+autotest__run_file_facts_v25_read_compat	0893598cf	PASS	PASS	exe

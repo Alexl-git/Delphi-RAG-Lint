@@ -1,0 +1,8 @@
+VACUITY the fixture was indexed	static+runtime	1	
+VACUITY schema --format json lists tables	static+runtime	1	
+FRESH the engine creates dfm_properties and comment_facts	static+runtime	1	
+<*> Q query answers	static+runtime	2	
+<*> S schema reads it and the dropped tables stay absent	static+runtime	2	
+<*> F forms-csv falls back to the text, no AV	static+runtime	2	
+<*> L lint-tree reads it, no AV	static+runtime	2	
+W index into the v24 copy: exit 0, both tables created	static+runtime	1	

@@ -1,0 +1,11 @@
+index	static+runtime	1	
+P branch calls, one call row each	static+runtime	1	
+L positive control PlainRead (83) fires	static+runtime	1	
+L else-arm read (69) fires	static+runtime	1	
+L then-arm read (76) fires	static+runtime	1	
+L condition-defined V is not read-before-assign (62)	static+runtime	1	
+L exactly 3 findings	static+runtime	1	
+S positive control PlainOut (99) fires	static+runtime	1	
+S else-arm out arg does not kill the store (89)	static+runtime	1	
+D else-arm arg flow row	static+runtime	1	
+C if-expr counts the real inline if only	static+runtime	1	
