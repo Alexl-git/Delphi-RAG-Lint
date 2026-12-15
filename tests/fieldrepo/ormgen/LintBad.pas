@@ -39,6 +39,9 @@ type
     procedure ReadIt(pData: TDataSet);
     procedure Take(Obj: Integer);  { param-name-prefix }
     function When: TDateTime;
+    { v169 ORM-TAIL controls: param-name-prefix spares Owner (owner ruling 1), multiple-statements-per-line,
+      commented-out-code }
+    procedure TakeOwner(Owner: TComponent);
   end;
 
 implementation
@@ -111,6 +114,12 @@ end;
 function TmcBad.When: TDateTime;
 begin
   Result := StrToDateTime('01/01/2020');
+end;
+
+procedure TmcBad.TakeOwner(Owner: TComponent);
+begin
+  QRYBad := Owner.Tag; Inc(QRYBad);
+  // QRYBad := Owner.ComponentCount;
 end;
 
 end.

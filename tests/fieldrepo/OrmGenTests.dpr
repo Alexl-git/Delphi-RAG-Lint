@@ -745,12 +745,12 @@ begin
   Check('P8c server DI declares RegisterOnce over PTypeInfo and uses System.TypInfo',
     (Length(vPlan) = 8) and vPlan[4].NewText.Contains('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);') and
     vPlan[4].NewText.Contains('  System.TypInfo,'));
-  { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block }
-  Check('P9 client DI: no u<T>_CLIENT in uses, ends uses with IuMicObject, LINE_ITEM only in the comment block',
-    (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,') and
-    not vPlan[5].NewText.Substring(0, vPlan[5].NewText.IndexOf('// end uses')).Contains('_CLIENT') and
-    vPlan[5].NewText.Contains('  IuMicObject'#13#10) and not vPlan[5].NewText.Contains('IuMicObject,') and
-    vPlan[5].NewText.Contains('TDataService_LINE_ITEM_CLIENT.Create'));
+  { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block.
+    v169 ORM-TAIL (ORM3S-6 ruling 4): its body references no unit at all, so it has no uses clause (the old list --
+    Spring, Spring.Container, iLoggingServiceP, IuMicObject, ... -- was all unused-unit-in-uses) }
+  Check('P9 client DI: no uses clause, LINE_ITEM only in the comment block',
+    (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('uses') and not vPlan[5].NewText.Contains('IuMicObject') and
+    not vPlan[5].NewText.Contains('Spring') and vPlan[5].NewText.Contains('TDataService_LINE_ITEM_CLIENT.Create'));
   ApplyOrmChanges(vPlan, True);
   TestBaseUnitsOnce(pRepo, vSrv, vCli);
   { update-orm right after generation must change nothing (regions of new units = region generators) }

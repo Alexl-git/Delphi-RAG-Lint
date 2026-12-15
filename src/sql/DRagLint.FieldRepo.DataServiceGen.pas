@@ -230,16 +230,8 @@ begin
   DIText.Add('procedure RegisterDependenciesClient;');
   DIText.Add('                      '               );
   DIText.Add('implementation        '               );
-  DIText.Add('                      '               );
-  DIText.Add('uses                  '               );
-  DIText.Add('  System.Rtti,        '               );
-  DIText.Add('  Spring,             '               );
-  DIText.Add('  Spring.Container,   '               );
-  DIText.Add('  iLoggingServiceP,   '               );
-  DIText.Add('  uLoggingServiceP,   '               );
-  DIText.Add('  iSetupDefaults,     '               );
-  DIText.Add('  uSetupDefaults,     '               );
-  DIText.Add('  IuMicObject         '               );  // v162 ORMGEN5.2 D2: the last uses entry; the CLIENT units are listed only when referenced
+  { v169 ORM-TAIL (ORM3S-6 ruling 4): no uses clause -- the body references no unit (every CLIENT registration is a
+    comment), so each listed unit was unused-unit-in-uses }
 end;
 
 procedure AddServerRegistration(DIText, DIText2: TStringList; const TblName: string);  // dl:ok param-name-prefix@1687 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -286,8 +278,6 @@ end;
 
 procedure FinishClientDI(DITextClient, DIText2Client: TStringList);  // dl:ok param-name-prefix@42fa -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
-  DITextClient.Add       ('                                              '                                  );
-  DITextClient.Add       ('  ;  // end uses                             '                                   );
   DITextClient.Add       ('                                              '                                  );
   DITextClient.Add       ('procedure RegisterDependenciesClient;         '                                  );
   DITextClient.Add       ('// CLIENT data services require TPipeClientConnection injected by the ViewModel.');
