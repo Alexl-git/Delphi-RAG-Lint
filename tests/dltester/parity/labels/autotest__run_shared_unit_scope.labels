@@ -1,0 +1,17 @@
+index {0}	static	1	SKIP-ARM not printed in the seed run
+precondition: P2 lists the shared unit (one files row, same path)	static+runtime	1	
+POSITIVE CONTROL: DeadBeat (dead in both) IS reported	static+runtime	1	
+POSITIVE CONTROL: GDead (dead in both) IS reported	static+runtime	1	
+Beat (called only in P2) is NOT reported	static+runtime	1	
+GLive (written only in P2) is NOT reported	static+runtime	1	
+CTextOnly (no ref: named only in a directive of P2) is NOT reported	static+runtime	1	
+POSITIVE CONTROL: CTextDead (only a comment of P2 names it) IS reported	static+runtime	1	
+fresh siblings: no withheld note (control)	static+runtime	1	
+stale listing DB: DeadBeat is NOT reported (cannot prove it dead)	static+runtime	1	
+stale listing DB: GDead is NOT reported	static+runtime	1	
+stale listing DB: the withheld checks are SAID, naming P2 (INBOX-orm3-server-153 item 2)	static+runtime	1	
+POSITIVE CONTROL: a marker on a decided/no-finding line IS review-marker-unused	static+runtime	1	
+undecided unused-public-symbol marker NOT reported unused	static+runtime	1	
+undecided unused-global marker NOT reported unused	static+runtime	1	
+index P1.sqlite exit=0	runtime	1	
+index P2.sqlite exit=0	runtime	1	

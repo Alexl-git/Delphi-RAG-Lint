@@ -1,0 +1,7 @@
+SANITY: the linter ran and produced output	static+runtime	1	
+POSITIVE CONTROL: TrueLeak (TStringList.Create, never freed) still fires	static+runtime	1	
+POSITIVE CONTROL: GenericLeak (TList<Integer>.Create, never freed) still fires	static+runtime	1	
+B-08: inline `var Labels:= TArray<string>.Create(..)` is not a leak	static+runtime	1	
+B-08: typed `L:= TArray<Integer>.Create(..)` is not a leak	static+runtime	1	
+B-08: qualified `System.TArray<string>.Create(..)` is not a leak	static+runtime	1	
+exactly the 2 true leaks are reported	static+runtime	1	

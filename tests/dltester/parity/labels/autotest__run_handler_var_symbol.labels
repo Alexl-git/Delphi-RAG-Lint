@@ -1,0 +1,11 @@
+index exits 0	static+runtime	1	
+four local_var rows named E (3 handlers + 1 routine var)	static+runtime	1	
+RunTwo handler 1: EConvertError, lines 21-24 clause	static+runtime	1	
+RunTwo handler 2: Exception	static+runtime	1	
+RunShadow routine var E: Integer (control)	static+runtime	1	
+RunShadow handler E: unit-qualified type kept	static+runtime	1	
+handler clause ranges do not overlap	static+runtime	1	
+`on Exception do` (RunBare) adds no local_var	static+runtime	1	
+control: ordinary locals S still emitted (3)	static+runtime	1	
+E.Message rows carry receiver_type_text (needs R1)	static	1	SKIP-ARM not printed in the seed run
+E.Message receiver_type_text = Exception (R1 not merged; typed=1). This half is INCAPABLE of failing until -RequireReceiverType.	runtime	1	SKIP-ARM skipped in the seed run

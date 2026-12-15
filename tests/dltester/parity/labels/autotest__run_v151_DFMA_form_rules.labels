@@ -1,0 +1,24 @@
+lint: inherited-form-handler-without-inherited at UChildForm.pas:21	runtime	1	
+lint: only that handler fires (got 1)	runtime	1	
+control: --disable removes it	runtime	2	
+lint: form-access-before-create at UMain.pas:30	runtime	1	
+lint: one form-access-before-create (got 1)	runtime	1	
+lint: form-autocreate-and-manual at UMain.pas:37	runtime	1	
+lint: one form-autocreate-and-manual (got 1)	runtime	1	
+lint: foreign-form-control-access at UMain.pas:52	runtime	1	
+lint: one foreign-form-control-access (got 1)	runtime	1	
+lint: UMain.dfm reference to dmMain is covered by uses UDm	runtime	1	
+control: --disable removes form-access-before-create	runtime	1	
+control: --disable removes form-autocreate-and-manual	runtime	1	
+default: foreign-form-control-access is ON by default (1.52 DEFAULTS)	runtime	1	
+control: --disable removes foreign-form-control-access	runtime	1	
+lint: unit-missing-from-uses at UOrphan.dfm:7	runtime	1	
+index inherit exit 0	runtime	1	
+index proj exit 0	runtime	1	
+lint-all: inherited-form-handler-without-inherited at UChildForm.pas:21	runtime	1	
+lint-all: only that handler fires (got 1)	runtime	1	
+lint-all: form-access-before-create at UMain.pas:30	runtime	1	
+lint-all: form-autocreate-and-manual at UMain.pas:37	runtime	1	
+lint-all: foreign-form-control-access at UMain.pas:52	runtime	1	
+lint-all: unit-missing-from-uses at UOrphan.dfm:7	runtime	1	
+lint-all: counts 1/1/1 (got 1/1/1)	runtime	1	

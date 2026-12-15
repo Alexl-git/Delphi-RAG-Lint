@@ -1,0 +1,5 @@
+index exits 0	static+runtime	1	
+db built	static+runtime	1	
+owner-parented lbl (TLabel.Create(Self)) NOT flagged	static+runtime	1	
+genuine leak: TStringList.Create (no owner) IS flagged	static+runtime	1	
+genuine leak: TLabel.Create(nil) (explicit nil owner) IS flagged	static+runtime	1	

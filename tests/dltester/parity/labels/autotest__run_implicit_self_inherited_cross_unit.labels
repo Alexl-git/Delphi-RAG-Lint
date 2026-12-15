@@ -1,0 +1,14 @@
+Desc2.pas:<*> Label1 -> field Desc1.TDesc1Form.Label1	static+runtime	3	
+nested routine: Tag write (18)	static+runtime	1	
+nested routine: FCount read (18)	static+runtime	1	
+two units up via implementation uses: FCount read (23)	static+runtime	1	
+published field, unit-qualified heritage: Label2 read (24)	static+runtime	1	
+inherited property: Mid read (25)	static+runtime	1	
+two units up: Label1 read (26)	static+runtime	1	
+FCount write (27)	static+runtime	1	
+generic descendant: FCount read (39)	static+runtime	1	
+local shadow: FCount write (34) -> the LOCAL	static+runtime	1	
+local shadow: FCount read (35) -> the LOCAL	static+runtime	1	
+beside it, Tag write (35) is still the inherited field	static+runtime	1	
+unrelated class: TE4Other.FCount write (23 of uE4Base) -> its OWN field	static+runtime	1	
+no uE4Leaf ref binds to the unrelated TE4Other	static+runtime	1	

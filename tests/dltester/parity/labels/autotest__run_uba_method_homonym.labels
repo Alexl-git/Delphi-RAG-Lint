@@ -1,0 +1,3 @@
+H1 an out-arg to a homonym METHOD is NOT reported (the free routine must not answer)	static+runtime	1	
+C1 CONTROL a never-assigned local passed by value to a free routine IS reported	static+runtime	1	
+C2 VACUITY the run reported something at all	static+runtime	1	

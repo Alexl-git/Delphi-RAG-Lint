@@ -1,0 +1,8 @@
+fixture index built	static+runtime	1	
+1 usages without a database exits 2	static+runtime	1	
+1 usages names the missing database	static+runtime	1	
+1 usages prints no zero summary	static+runtime	1	
+2 CONTROL usages with --db exits 0	static+runtime	1	
+2 CONTROL usages with --db finds the call	static+runtime	1	
+3 CONTROL find-callers with no manifest also says database not found	static+runtime	1	
+4 CONTROL find-callers with a manifest answers without --db	static+runtime	1	

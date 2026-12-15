@@ -1,0 +1,4 @@
+a: Database: line present	static+runtime	1	
+a: names the new database	static+runtime	1	
+b: second run (DB exists) does not say new	static+runtime	1	
+c: explicit --db to a new file is not announced	static+runtime	1	

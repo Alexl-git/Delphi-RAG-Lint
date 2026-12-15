@@ -1,0 +1,7 @@
+fixture indexed	static+runtime	1	
+CONTROL progress lines are emitted at all	static+runtime	1	
+the per-file scan never reports 100%	static+runtime	1	
+at least one POST-SCAN phase reports progress	static+runtime	1	
+a post-scan phase names itself (not just a number)	static+runtime	1	
+the percent sequence never goes backwards	static+runtime	1	
+100% appears only as the FINAL percent (or not at all)	static+runtime	1	

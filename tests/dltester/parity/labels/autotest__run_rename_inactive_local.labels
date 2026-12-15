@@ -1,0 +1,2 @@
+local via <*>: 5 edits incl. the inactive branch, no refusal	static+runtime	2	
+control: a unit-level variable stays refused [no-ref-occurrence]	static+runtime	1	

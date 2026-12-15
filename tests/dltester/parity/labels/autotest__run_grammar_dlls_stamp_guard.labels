@@ -1,0 +1,8 @@
+G1 stamp recorded and equals the loaded DLLs	static+runtime	1	
+G1 stamp names all three DLLs	static+runtime	1	
+G2 POSITIVE CONTROL: other dfm DLL -> differ true	static+runtime	1	
+G2 text names DIFFERS + rebuild remedy	static+runtime	1	
+G5 verdict not changed by the difference	static+runtime	1	
+G3 incremental run with B notes the difference	static+runtime	1	
+G3 incremental run does not relabel (stamp still A's)	static+runtime	1	
+G4 --rebuild with B stamps B	static+runtime	1	

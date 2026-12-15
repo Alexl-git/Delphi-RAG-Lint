@@ -1,0 +1,24 @@
+index the copy	static+runtime	1	
+-Root run on a second copy exits 0	static+runtime	1	
+-Root: copy2 got the 3 new files	static+runtime	1	
+-Root: copy2 changed	static+runtime	1	
+-Root: the original copy is byte-unchanged	static+runtime	1	
+-Root with no common directory: exit 2 with REFUSE	static+runtime	1	
+Cycle 1 follows: exit 0	static+runtime	1	
+Cycle 1 created 3 new files	static+runtime	1	
+POSITIVE CONTROL: without -Root the plan changed its own tree (copy)	static+runtime	1	
+POSITIVE CONTROL: without -Root the plan did not touch copy3	static+runtime	1	
+Cycle 2 is refused (exit 2)	static+runtime	1	
+Cycle 2 says no mechanical steps	static+runtime	1	
+Cycle 3 follows mechanically (R1): exit 0	static+runtime	1	
+Cycle 3 is not refused	static+runtime	1	
+Cycle 3 changed its copy	static+runtime	1	
+Cycle 1 has a predicted block	static+runtime	1	
+predicted block == actual cycles output, group order included	static+runtime	1	
+POSITIVE CONTROL: swapped group lines no longer compare equal	static+runtime	1	
+-Root with exactly one new unit and one edit: exit 0	static+runtime	1	
+-Root one new unit: file created under the new root	static+runtime	1	
+-Root one new unit: original root untouched	static+runtime	1	
+-Root with exactly one new unit and no edits: exit 0	static+runtime	1	
+REFUSE exits 2: <*>	static+runtime	5	
+REFUSE exits 2: cycle not in plan	static+runtime	1	

@@ -1,0 +1,4 @@
+T1 legacy --qname path: a missing DB exits 2 (got <*>)	static+runtime	1	
+T1b and says Database not found	static+runtime	1	
+V the missing DB was not created	static+runtime	1	
+C1 CONTROL --kind symbol path: a missing DB exits 2 (got <*>)	static+runtime	1	

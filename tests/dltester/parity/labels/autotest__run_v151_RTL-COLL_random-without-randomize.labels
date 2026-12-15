@@ -1,0 +1,4 @@
+unseeded: exactly one finding	static+runtime	1	
+unseeded: at uDice.pas:11	static+runtime	1	
+seeded (Randomize in another unit): silent	static+runtime	1	
+positive control: disabled rule reports nothing	static+runtime	1	

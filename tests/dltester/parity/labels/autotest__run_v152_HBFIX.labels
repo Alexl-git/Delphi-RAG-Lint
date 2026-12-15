@@ -1,0 +1,6 @@
+index <*> (exit 0)	static+runtime	3	
+<*>: <*>	static+runtime	15	
+<*>: exit <*>	static+runtime	15	
+H3 --max-seconds <*> is a usage error	static+runtime	2	
+H3 --help lists --max-seconds on the check-init line	static+runtime	1	
+comparator control: a flipped verdict is reported	static+runtime	1	

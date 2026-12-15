@@ -1,0 +1,10 @@
+S0 gen-orm wrote the unit	static+runtime	1	
+N2a update-orm rewrote the unit (stale region gone)	static+runtime	1	
+N2b the write went through a temp file + replace: the hard link still holds the old bytes	static+runtime	1	
+N2c no temp file stays beside the unit	static+runtime	1	
+F1 gen-orm --overwrite-edited: exit 3 and the message names the flag	static+runtime	1	
+F2 gen-orm --backup-dir (a repo backup flag): exit 3 and the message names the flag	static+runtime	1	
+F3 gen-orm --bogus (known before this change): exit 3	static+runtime	1	
+F4 control: update-orm still takes --overwrite-edited	static+runtime	1	
+F5 control: gen-orm still takes its own flags (--no-backup --no-manifest --save-form), dry run exit 0	static+runtime	1	
+no exception	static	1	SKIP-ARM not printed in the seed run

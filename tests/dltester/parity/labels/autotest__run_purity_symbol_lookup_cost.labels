@@ -1,0 +1,10 @@
+V the fixture index was built	static+runtime	1	
+V the profiled re-index printed the symbol-lookup line	static+runtime	1	
+P1 POSITIVE CONTROL the stage looked up >= 1000 symbols (saw <*>)	static+runtime	1	
+C1 mean symbol-load cost per lookup {0:N3} ms is below {1} ms	static	1	SKIP-ARM not printed in the seed run
+C2 single-row fetches (<*>) are at most 5% of lookups (<*>) -- the per-file preload serves the rest	static+runtime	1	
+E1 POSITIVE CONTROL both databases hold the fixture's routines (<*>.Count) / <*>.Count))	static	1	SKIP-ARM not printed in the seed run
+E1 incremental purity verdicts equal a --rebuild (<*>.Count) differing row(s))	static	1	SKIP-ARM not printed in the seed run
+C1 mean symbol-load cost per lookup 0.007 ms is below 0.15 ms	runtime	1	
+E1 POSITIVE CONTROL both databases hold the fixture's routines (1200 / 1200)	runtime	1	
+E1 incremental purity verdicts equal a --rebuild (0 differing row(s))	runtime	1	

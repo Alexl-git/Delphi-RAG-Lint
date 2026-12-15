@@ -1,0 +1,28 @@
+all twelve routine headers located	static+runtime	1	
+P1 plain Exit before assignment -> fires	static+runtime	1	
+P2 raise arm + fall-through arm unassigned -> fires	static+runtime	1	
+P3 guard raise then partial assignment -> fires	static+runtime	1	
+P4 out param, plain Exit before assignment -> fires	static+runtime	1	
+every finding carries a start_line (shape check)	static+runtime	1	
+G1 guard raise CreateFmt	static+runtime	1	
+G2 guard raise Exception.Create	static+runtime	1	
+G3 raise in nested begin/end	static+runtime	1	
+G4 except handler re-raises	static+runtime	1	
+G5 Halt(1) arm	static+runtime	1	
+G6 Abort arm	static+runtime	1	
+G7 Exit(0) guard	static+runtime	1	
+G8 out param guard raise	static+runtime	1	
+all twelve edge-case routine headers located	static+runtime	1	
+U1 class declares its own Abort	static+runtime	1	
+U5 local routine named Halt	static+runtime	1	
+U6 ancestor outside the unit (cannot tell)	static+runtime	1	
+U8 Abort inside with (cannot tell)	static+runtime	1	
+U2 user Abort: no object-leak on L	static+runtime	1	
+U2 user Abort: no write-only-local on L	static+runtime	1	
+U3 qualified System.SysUtils.Abort	static+runtime	1	
+U4 qualified System.Halt(1)	static+runtime	1	
+U7 in-unit ancestor chain without Abort	static+runtime	1	
+S1 empty except handler	static+runtime	1	
+S2 on E do Writeln handler	static+runtime	1	
+L1 Halt(1) with a live object -> no object-leak	static+runtime	1	
+L2 raise with a live object -> object-leak (positive control)	static+runtime	1	

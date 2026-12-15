@@ -1,0 +1,5 @@
+A1 missing index.json: exit 1	static+runtime	1	
+A2 refuses and names the full path	static+runtime	1	
+A3 refuses before the featuregen gate	static+runtime	1	
+B1 control: with index.json the WWW check passes	static+runtime	1	
+B2 control: the run reaches the next step (featuregen gate)	static+runtime	1	

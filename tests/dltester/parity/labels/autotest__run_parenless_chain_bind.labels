@@ -1,0 +1,5 @@
+index ran	static+runtime	1	
+rows read	static+runtime	1	
+<*> binds <*>.<*>	static+runtime	16	
+<*> types <*>.<*>	static+runtime	6	
+<*> declines <*>.<*>	static+runtime	3	

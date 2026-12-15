@@ -1,0 +1,10 @@
+all 21 v154 scaffold units exist and are in their project files ()	runtime	1	
+every v154 lane is a BuildLanes row of V151.Dispatch with its five hooks ()	runtime	1	
+CLI.Repo: IsRepoDfmWriteSub(pSub) -> RunRepoDfmWriteVerb( on exactly one line (got 1)	runtime	1	
+CLI.Repo: IsRepoHandlersSub(pSub) -> RunRepoHandlersVerb( on exactly one line (got 1)	runtime	1	
+CLI.Repo: IsRepoFibSub(pSub) -> RunRepoFibVerb( on exactly one line (got 1)	runtime	1	
+CLI.Repo: the unknown-sub-verb message takes the lanes' names	runtime	1	
+config: schema_rules.local_naming_match = true loads	runtime	1	
+config: schema_rules.local_naming_match = 1 is refused by name	runtime	1	
+config: schema_rules = [] is refused by name	runtime	1	
+DRAGLINT_VERSION is 1.54 or later (got 1.68)	runtime	1	

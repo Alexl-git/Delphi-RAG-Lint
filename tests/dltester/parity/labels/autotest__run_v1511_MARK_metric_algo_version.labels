@@ -1,0 +1,9 @@
+1 deep-nesting fires on the unmarked probe	static+runtime	1	
+2 a wrong marker is stale and names the expected hash	static+runtime	1	
+3 the expected hash verifies	static+runtime	1	
+4 metric-neutral body edit stays verified (T3)	static+runtime	1	
+5 metric growth under the same algorithm is stale	static+runtime	1	
+6 algorithm change + edited body -> stale	static+runtime	1	
+7 algorithm change + unchanged body -> re-measured, not stale	static+runtime	1	
+8 legacy marker verifies as before	static+runtime	1	
+9 legacy marker + growth -> stale	static+runtime	1	

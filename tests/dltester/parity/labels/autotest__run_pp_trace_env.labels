@@ -1,0 +1,7 @@
+no file named '<*>' in cwd	static+runtime	2	
+TEMP log has an IF line (index) and a pp-directives line (lint-all)	static+runtime	2	
+a stderr NOTE names the log	static+runtime	2	
+trace file has an IF line and a pp-directives line	static+runtime	1	
+no TEMP log, no NOTE	static+runtime	1	
+no TEMP log, no trace file in cwd	static+runtime	1	
+run_pp_trace_env	runtime	1	

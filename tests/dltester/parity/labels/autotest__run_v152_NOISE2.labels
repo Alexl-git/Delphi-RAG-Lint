@@ -1,0 +1,11 @@
+rule is live on the fixture (positive control: any finding)	static+runtime	1	
+(a) Q.Length := 50000 is silent	static+runtime	1	
+(a) Q.Interval := 3000 is silent	static+runtime	1	
+(a) Self.Q.Size := 5000000 is silent	static+runtime	1	
+(a) twin: X := 50000 still fires	static+runtime	1	
+(a) twin: X := Q.Count * 3000 still fires	static+runtime	1	
+(a) twin: Q.Interval := X * 3000 still fires	static+runtime	1	
+(b) ReadInteger default is silent	static+runtime	1	
+(b) ReadInt64 default is silent	static+runtime	1	
+(b) twin: same shape on Lookup still fires	static+runtime	1	
+(b) twin: literal after the Read* call fires	static+runtime	1	

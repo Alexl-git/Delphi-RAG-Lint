@@ -1,0 +1,8 @@
+fixture indexed	runtime	1	
+P.dpr is not DEAD IMPORT	runtime	1	
+P.dpr is labelled PROJECT FILE	runtime	1	
+control: C.pas stays DEAD IMPORT	runtime	1	
+summary counts 0 of 1 importing file(s) + 1 project file	runtime	1	
+json: P.dpr row project_file = true	runtime	1	
+control json: C.pas row has no project_file	runtime	1	
+control: unit A referenced from the .dpr keeps 1 of 1	runtime	1	

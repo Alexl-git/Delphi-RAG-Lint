@@ -1,0 +1,24 @@
+fixture indexed	static+runtime	1	
+1a --format json emits a parseable document	static+runtime	1	
+1b it declares its schema	static+runtime	1	
+1c it names the unit and the project	static+runtime	1	
+1d it reports applied=false on a dry run	static+runtime	1	
+2a uMoveMe is offered as a move	static+runtime	1	
+2b uDropMe is offered as a remove	static+runtime	1	
+2c uKeepMe is NOT offered (referenced from the interface)	static+runtime	1	
+3a --only still LISTS the deselected candidate	static+runtime	1	
+3b and marks it deselected rather than skipped	static+runtime	1	
+3c the selected candidate is NOT deselected	static+runtime	1	
+3d the selection is echoed back	static+runtime	1	
+3e positive control: no --only means nothing is deselected	static+runtime	1	
+4a an unmatched selection is listed under unmatched	static+runtime	1	
+4b and every real candidate is deselected	static+runtime	1	
+5 "nothing to change" still emits JSON	static+runtime	1	
+7a --apply with nothing to change still emits JSON	static+runtime	1	
+7b and reports applied=false, because nothing was written	static+runtime	1	
+7c and no .bak was left behind (the claim matches the disk)	static+runtime	1	
+8 the counts object carries deselected	static+runtime	1	
+9a the sweep says --only does not apply to it	static+runtime	1	
+9b and says the same of --format json	static+runtime	1	
+6a text mode prints no JSON	static+runtime	1	
+6b text mode still names the candidates	static+runtime	1	

@@ -1,0 +1,6 @@
+E1 index answers on its heartbeat pipe with action index	static+runtime	1	
+E2 index status ADVANCES (seq grows, n takes >= 3 values)	static+runtime	1	
+E3 positive control: a plain status reply carries no beat field	static+runtime	1	
+E4 shutdown on the heartbeat pipe is unknown; the index still ends 0	static+runtime	1	
+E5 lint-all reports its per-file scan and n advances	static+runtime	1	
+E6 query (a verb that does not report) answers no heartbeat	static+runtime	1	

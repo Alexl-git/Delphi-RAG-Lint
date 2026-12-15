@@ -1,0 +1,7 @@
+control: both fixtures parsed with no errors	static+runtime	1	
+control: the rule ran and still reports something	static+runtime	1	
+a store read ONLY by the except handler is NOT reported (lopened)	static+runtime	1	
+the same, for a second local in the same block (lwritten)	static+runtime	1	
+CONTROL: the no-branch shape stays silent (it was never broken)	static+runtime	1	
+POSITIVE CONTROL: a genuine dead store in a try body IS still reported	static+runtime	1	
+REGRESSION CONTROL: no phantom double-free from the inlined finally	static+runtime	1	

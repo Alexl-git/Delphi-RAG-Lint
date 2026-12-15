@@ -1,0 +1,10 @@
+A1 a `var` parameter arg is NOT reported	static+runtime	1	
+A2 an `out` parameter arg is NOT reported	static+runtime	1	
+C1 CONTROL a `const` parameter arg IS still reported	static+runtime	1	
+C2 CONTROL a value parameter arg IS still reported	static+runtime	1	
+C3 VACUITY the run reported something at all	static+runtime	1	
+S1 a never-assigned local passed BY VALUE is now reported	static+runtime	1	
+S2 CONTROL the same local ASSIGNED first is NOT reported	static+runtime	1	
+S3 a bare arg to a POINTER-typed value parameter stays silent	static+runtime	1	
+C4 store-free `lint <file>` still reports <*>	static+runtime	4	
+C5 `lint <file> --db` agrees with `lint-all`	static+runtime	1	

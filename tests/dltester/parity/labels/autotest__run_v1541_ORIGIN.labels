@@ -1,0 +1,36 @@
+O1a alias and table qualifier	static+runtime	1	
+O1b quoted table name as qualifier ("Tools.DB".Price)	static+runtime	1	
+O1c Origin "X.DB".COL, ALIAS."X.DB".COL, X.DB.COL under a star: only Code, ID, Part lack a table	static+runtime	1	
+O1d unquoted Origin X.DB.COL	static+runtime	1	
+O1f a repeated column name gets the suffix _1 in list order	static+runtime	1	
+O1e a computed item has no table	static+runtime	1	
+O2a join: select list vs Origin = conflict	static+runtime	1	
+O2b single table: the conflict is reported too	static+runtime	1	
+O3a calc of one table, column macro	static+runtime	1	
+O3b calc of the other table	static+runtime	1	
+O5 calc over another calc field: fixpoint	static+runtime	1	
+O4 calc over two tables unresolved	static+runtime	1	
+O6a calc reading a computed column	static+runtime	1	
+O6b calc nobody assigns	static+runtime	1	
+O6c calc reading no field	static+runtime	1	
+O6d a cycle of calc fields that reads no table field	static+runtime	1	
+O6g the condition of an if whose branches assign another field is not read	static+runtime	1	
+O6f a cycle of calc fields over ONE table: that table (survey: cycle guard)	static+runtime	1	
+O6e nothing unresolved is written	static+runtime	1	
+O7a lookup in the table of its key field	static+runtime	1	
+O7b key fields in two tables	static+runtime	1	
+O8a unqualified column, no schema facts	static+runtime	1	
+O8b star column without Origin, no schema facts	static+runtime	1	
+O8c bare Origin, no schema facts	static+runtime	1	
+O9a event code of the same table stored with macros	static+runtime	1	
+O9b event code reading another table BLOCKED	static+runtime	1	
+O10a JOIN dataset line	static+runtime	1	
+O10b a join is not unresolved	static+runtime	1	
+O10c joins summary line	static+runtime	1	
+O10d --json: join tables, noTable reasons, totals	static+runtime	1	
+O8d unqualified column: the one FROM table that has it	static+runtime	1	
+O8g with schema keys the two-table calc Mixed is placed through an offered FORM relation, all unchecked	static+runtime	1	
+O8e bare Origin and a star column: the one table that has it	static+runtime	1	
+O8f a star column in two tables without Origin: ambiguous, not picked	static+runtime	1	
+O11 uOrders qryJoin is a JOIN; its calc field without code is reported	static+runtime	1	
+O12 dry run: exit 0	static+runtime	1	

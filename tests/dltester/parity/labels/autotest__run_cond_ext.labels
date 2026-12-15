@@ -1,0 +1,21 @@
+I1 folder index of lib\ (built-ins) built	static+runtime	1	
+I2 ProjA (PROJ_X;PROJ_Q) index built	static+runtime	1	
+I3 ProjB (no extra define) index built	static+runtime	1	
+I4 ProjC (PROJ_Y) index built	static+runtime	1	
+I5 ProjA index holds the lib units (LibUnit, LibPlain, LibUser)	static+runtime	1	
+X0 file_build, file_conditionals, project_copies exist (folder + project DB)	static+runtime	1	
+X1 LibUnit header (built-ins) = every symbol with its roles (include, inactive include, Defined(), numeric)	static+runtime	1	
+X2 LibUnit header is the same under every profile (ProjA, ProjB, ProjC)	static+runtime	1	
+X3 a Declared() argument is never stored (tlibmarker absent; extra_sym from the same inactive branch present)	static+runtime	1	
+X4 LibPlain = mswindows=1, LibUser has no row, no .inc carries a header (host files only)	static+runtime	1	
+X5 every lib unit has one file_build row with a 16-hex active_fp in all four DBs	static+runtime	1	
+X6 LibUnit active_fp: ProjA (PROJ_X) differs from the library; ProjC (PROJ_Y, via the include) differs; ProjB equals it	static+runtime	1	
+X7 LibPlain and LibUser active_fp are the same under every profile	static+runtime	1	
+X8 profile_digest: '' for the built-ins folder run, the project's 8-hex define digest for ProjA / ProjB (and they differ)	static+runtime	1	
+X10 project_copies exists and the indexer writes no row of it (COND-SEL does)	static+runtime	1	
+P2 the fixture edit applies (both PROJ_Q tests removed)	static+runtime	1	
+X11 incremental reindex after the edit: proj_q is undefined-only (4), the rest unchanged	static+runtime	1	
+X12 an index without the preprocessor writes neither header nor fingerprint rows (tables present)	static+runtime	1	
+P1 an index built by the pre-1.67 engine has none of the three tables	static	1	SKIP-ARM not printed in the seed run
+X9 the 1.67 engine adds the tables to that index and fills LibUnit (the bump re-parse, here --force-reparse)	static	1	SKIP-ARM not printed in the seed run
+P1 / X9 (no -OldExe / DRAGLINT_COND_OLD_EXE: the additive-migration pair needs a pre-1.67 engine)	runtime	1	SKIP-ARM skipped in the seed run

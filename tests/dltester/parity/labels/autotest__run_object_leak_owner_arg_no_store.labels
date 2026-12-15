@@ -1,0 +1,8 @@
+the run is store-free (the lint says no index covers the file)	static+runtime	1	
+TButton.Create(Self), parented to a PANEL (the converter shape) is NOT reported	static+runtime	1	
+TButton.Create(Self), parented to Self is NOT reported	static+runtime	1	
+TTimer.Create(Application) is NOT reported	static+runtime	1	
+TButton.Create(AOwner) is NOT reported	static+runtime	1	
+TButton.Create(nil) IS reported (explicit nil owner: nobody frees it)	static+runtime	1	
+TButton.Create(<other variable>) IS still reported store-free (not the idiom)	static+runtime	1	
+an unowned TStringList.Create IS reported (the rule still works)	static+runtime	1	

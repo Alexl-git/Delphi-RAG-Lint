@@ -1,0 +1,197 @@
+autotest__run_usages_access_tag	1 control: the document carries rows for FCount	TDLT4ds6UsagesAccessTagTest.T1UsagesAccessTagCheck	exe	check-for-check
+autotest__run_usages_access_tag	2 an Inc / var-argument site carries "access" (readwrite or var)	TDLT4ds6UsagesAccessTagTest.T1UsagesAccessTagCheck	exe	check-for-check
+autotest__run_usages_access_tag	3 the plain write (C.FCount := 0) and the plain read carry NO access tag	TDLT4ds6UsagesAccessTagTest.T1UsagesAccessTagCheck	exe	check-for-check
+autotest__run_usages_access_tag	4 the text rows show [readwrite] or [var]	TDLT4ds6UsagesAccessTagTest.T1UsagesAccessTagCheck	exe	check-for-check
+autotest__run_usages_field_access	1 {0}:{1} is a bound member-access, mode {2}	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	2 bare write W1 is under writes	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	3 dotted read R1 is under reads	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	4 dotted write W2 is under writes	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	5 R1 and W2 are NOT under calls	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	6a TJob.Streaming: one declaration	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	6b TJob.Streaming: R1 under reads	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	6c TJob.Streaming: W1 + W2 under writes	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	6d TJob.Streaming: TOther.Streaming read R9 NOT listed	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	6e bare Streaming DOES list R9 (control for 6d)	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	7 text counts equal JSON counts	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	1 uUse.pas:8 is a bound member-access, mode read	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_field_access	1 uJob.pas:24 is a bound member-access, mode write	TDLT4ds6UsagesFieldAccessTest.T1UsagesFieldAccessCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	fixture index built	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	1 usages without a database exits 2	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	1 usages names the missing database	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	1 usages prints no zero summary	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	2 CONTROL usages with --db exits 0	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	2 CONTROL usages with --db finds the call	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	3 CONTROL find-callers with no manifest also says database not found	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_no_db_guard	4 CONTROL find-callers with a manifest answers without --db	TDLT4ds6UsagesNoDbGuardTest.T1UsagesNoDbGuardCheck	exe	check-for-check
+autotest__run_usages_rw	1 fixture has the property access rows	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	2a plain usages keeps its document	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	2b plain FPlain lacks the property site R1 (what --rw adds)	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	3a one target, kind property	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	3b accessors named as fields	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	3c readers = property site + private field mention	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	4 writers = property site + private field mention	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	5 TBar.Plain site not attributed to TFoo.Plain	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	6a field names its property	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	6b field readers include the property site	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	6c field writers include the property site	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	7a getter: property site + direct call are readers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	7b getter has no writers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	7c setter: property site is a writer	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	7d setter has no readers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	8a accessor kinds are method	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	8b readers: property site + direct getter call	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	8c writers: property site	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	9a accessor read from the declaration	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	9b field mention is a reader	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	9c field mention is a writer	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	10a multi-line accessors	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	10b readers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	10c writers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	11a a plain routine has calls	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	11b ...and no readers or writers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	12a bare name: one target per declaration	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	12b TBar.Plain owns its own write	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	13a text counts = JSON	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	13b text names the site and the route	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	14 no such symbol: exit 1	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	15a POSITIVE CONTROL: Inc/Dec arguments are writers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	15b ...and their arg label is inc-dec	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	15c the read in a longer expression stays a reader (A6); Inc sites are not readers	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	16 var argument of a resolved call: reader AND writer	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	17 out argument: writer only	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	18 const / by-value arguments stay readers; writers are the := (A6) and the out argument (A7, third position)	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	19 second-line argument of a var parameter: reader and writer	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	20 argument of an UNRESOLVED call stays a reader (not guessed)	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	21 var argument inside a longer expression (FLong + 1) stays a reader	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_usages_rw	22 text names the argument kind and the note states the coverage	TDLT4ds6UsagesRwTest.T1UsagesRwCheck	exe	check-for-check
+autotest__run_v151_THR-A_queue_nil_dpk	queue-nil-in-package dpk membership (1 / 0 / 0)	TDLT4ds6V151ThrAQueueNilDpkTest.T1V151ThrAQueueNilDpkCheck	exe	check-for-check
+autotest__run_v151_TYP_unrelated_class_cast	fixture indexed	TDLT4ds6V151TypUnrelatedClassCastTest.T1V151TypUnrelatedClassCastCheck	exe	check-for-check
+autotest__run_v151_TYP_unrelated_class_cast	lint output is JSON	TDLT4ds6V151TypUnrelatedClassCastTest.T1V151TypUnrelatedClassCastCheck	exe	check-for-check
+autotest__run_v151_TYP_unrelated_class_cast	fires at <*>	TDLT4ds6V151TypUnrelatedClassCastTest.T1V151TypUnrelatedClassCastCheck	exe	check-for-check
+autotest__run_v151_TYP_unrelated_class_cast	silent at <*>	TDLT4ds6V151TypUnrelatedClassCastTest.T1V151TypUnrelatedClassCastCheck	exe	check-for-check
+autotest__run_v151_TYP_unrelated_class_cast	positive control: --disable removes the findings	TDLT4ds6V151TypUnrelatedClassCastTest.T1V151TypUnrelatedClassCastCheck	exe	check-for-check
+autotest__run_v152_DFMBIND	A: all editors assigned in code -> silent	TDLT4ds6V152DfmbindTest.T1V152DfmbindCheck	exe	check-for-check
+autotest__run_v152_DFMBIND	B (control): twin without assignments -> 2 findings	TDLT4ds6V152DfmbindTest.T1V152DfmbindCheck	exe	check-for-check
+autotest__run_v152_DFMBIND	C: assignment in ANOTHER unit does not silence -> 2	TDLT4ds6V152DfmbindTest.T1V152DfmbindCheck	exe	check-for-check
+autotest__run_v152_DFMBIND	D: only edtF1 assigned -> edtF2/edtF3 pair still fires (1)	TDLT4ds6V152DfmbindTest.T1V152DfmbindCheck	exe	check-for-check
+autotest__run_v152_DFMBIND	E: assignments in comments/strings do not silence -> 2	TDLT4ds6V152DfmbindTest.T1V152DfmbindCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id exits 0 (got 0)	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Rule:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Meaning:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Why it matters:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Bad:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Good:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Default:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Fixable:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	known id prints section 'Suppress:'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	Why is fed from the wiki row (certificate validation)	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	Suppress shows the dl:ok marker	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	Default shows ON	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	sidecar rule exits 0	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	Meaning is the sidecar message	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	no wiki row: Why falls back to the category sentence	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	unknown id exits 2 (got 2)	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	unknown id names the nearest id bare-except on stderr	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	positive control: a known id prints no 'Nearest ids'	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	--json is one valid JSON object	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	--json id	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	--json carries every fact (meaning, why, default_enabled, fixable, suppress.line_marker)	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	unknown id --json exits 2 with valid JSON listing nearest	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	no id exits 2 (got 2)	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_EXPLAIN	--concept block (no -DbPath)	TDLT4ds6V152ExplainTest.T1V152ExplainCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	golden block read from the engine tests	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	print: exit 0	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	print: stdout is the golden block	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	print: status line on stderr	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	print: --step-size reaches the block	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	print: --progress-form reaches the block	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	print: --step-size 0 is a usage error	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	plan: exit 0	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	plan: stdout is a unified diff	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	plan: nothing written (hash check)	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	json: parses, mode plan	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	json: uFolders planned with counts	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	json: uTestHelper excluded	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	json: project plan wrote nothing	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	query: an absent --query is exit 1, no fallback	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	table: an absent --table is exit 1	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	query/table: the named pair is accepted (case-insensitive)	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	flags: --plan --apply is exit 2	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	flags: --apply without --project is exit 2	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	flags: no --in / --all is exit 2	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	binary dfm: a binary-dfm line, exit 1	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	missing dfm: a missing-dfm line, exit 1	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	apply: exit 0	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	apply: status applied	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	apply: the commented block is in the unit	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	apply: the backup .BCK1 exists	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	apply: the excluded unit is untouched	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	apply: the gate built the project (compile gate lines)	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	rollback: exit 1	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	rollback: bytes identical (POSITIVE CONTROL for apply)	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_GENPAIMPL_cli	rollback: refused-by-gate reported	TDLT4ds6V152GenpaimplCliTest.T1V152GenpaimplCliCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	A0 control: check-init lists >= 1 writer of scData.GData	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	A1 hover json has set_by	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	A2 set_by.writers == check-init writers	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	A3 set_by.verdict == check-init verdict	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	A4 set_by.state = listed	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	B0 control: check-init lists 0 writers of suData.GExempt	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	B1 never-set state	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	B2 never-set writers = []	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	B3 never-set verdict NEVER-SET	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	B4 md says never set	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C1 budget-exceeded state	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C2 md says budget exceeded	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C3 writers still equal check-init	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C4 control: no override is not budget-exceeded	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C5 max-seconds cap: budget-exceeded	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C5 max-seconds cap: budget.timed_out	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	C5 control: no override is not timed out	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	D1 json verdict UNKNOWN-CALLEE	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	D2 md names UNKNOWN-CALLEE	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	E1 routine hover parsed	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	E2 routine has no set_by key	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	F1 md has a Set by: line naming the first writer	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_HBHOVER	G1 plain has no Set by	TDLT4ds6V152HbhoverTest.T1V152HbhoverCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	1 deep-nesting fires on the unmarked probe	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	2 a wrong marker is stale and names the v2 hash	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	3 a current v2 marker: suppressed, no stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	4 legacy (v1) marker, unchanged code: suppressed + exactly one hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	8 the hint names the rule and the re-stamp command	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	5 legacy marker + growth: stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	6 v2 marker + algorithm bump + unchanged body: suppressed + exactly one hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	7 v2 marker + algorithm bump + edited body: stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_PROJ2	C1 catalog row: project-wide, warning, default ON	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	index exit 0	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F1 UDeadUnit fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F2 UDeadForm (form nobody opens) fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F3 UDeadFormInit (form + init, unopened) fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N1 UDiReg (self-registering DI unit) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N2 UNamedForm (opened by name) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N3 UMain (program code creates the form) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N4 UUsed / UShared silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N5 exactly three findings	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	D1 default run reports UDeadUnit (rule ON by default)	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	P1 positive control: --disable silences F1-F3	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	O1 unit-not-in-dpr reports UShared (outside the root) once	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	P2 positive control: --disable unit-not-in-dpr -> UShared not reported	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_RTTI5	CONTROL the fixture names expectations	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 1 the message names the field and the named-type fix	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 1 a public field and a section-less lead field say public (1.68 G-68)	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 2 no config: the rule ships OFF	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 3 --rule: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 index exits 0	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 lint-all --rule: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 lint-all --enable: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 plain lint-all: OFF	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	TInsp.DisplayFire: NssDistConvert[i] reported	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	ConvFire: NssConv[i] reported	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ConvSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ForSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in AmbigSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ShadowSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ClampSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in WhileHighSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in CorrelatedSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
+autotest__run_v1523_IDXRANGE-TP	silent in ParallelSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check

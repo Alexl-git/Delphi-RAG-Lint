@@ -1,0 +1,4 @@
+index built	static+runtime	1	
+P2 the index holds the .dpk contains rows (section package)	static+runtime	1	
+X1 B (listed by P.dpr and Pk.dpk, named by nobody) is reported "listed only by P.dpr"	static+runtime	1	
+P1 A (called by the program body) is not reported	static+runtime	1	

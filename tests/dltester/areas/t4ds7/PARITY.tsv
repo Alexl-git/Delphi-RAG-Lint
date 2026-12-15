@@ -1,0 +1,247 @@
+autotest__run_v153_BUGS_link_orm	L1 control: one class link per project index, db indexes = --db positions	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v153_BUGS_link_orm	L2 only the LAST --db holds rows	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v153_BUGS_link_orm	L3 no field of one index is linked through a class of another	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v153_BUGS_link_orm	L4 each field is linked once	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v153_BUGS_link_orm	L5 stdout names the database written	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v153_BUGS_link_orm	L6 control: both real field links present	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v153_BUGS_link_orm	L7 SQL index first: the project index (last) is the output	TDLT4ds7LinkOrmTest.T1LinkOrmCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	fixture markers found (fixture input)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	index exits 0	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	data_flows has rows at all (POSITIVE CONTROL for every negative below)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	IntArg: Integer param -> SinkI argument, val_class int, direct	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	StampArg: TDateTime param -> SinkD argument, val_class datetime	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	FloatMul: d := Q.A.AsFloat * Q.B.AsFloat; M.T.AsFloat := d -> write row, val_class float, via local	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	IsBlank: Result := S = '' -> result row from the string param, val_class bool	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	LenOf: Result := Length(S) -> result row from the string param, val_class int	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	SumUp: Total := Total + Q.Amount.AsCurrency in a loop -> result row, val_class currency, via local, cond 1	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	CountUp: Inc(Cnt, Step) -> result row from Step, val_class int	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	Mixed: the string param row keeps val_class empty	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	Mixed: the Integer param reaches the same sink as a value row (int)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	ParseIt: TryStrToInt(S, N); SinkI(N) -> argout source, val_class int	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	every val_class is one this lane emits	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	the fixture shows all five classes	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	Plain: POSITIVE CONTROL -- the string rows exist	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	NEGATIVE: Plain (strings only) has no value row	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	KillInt: POSITIVE CONTROL -- B reaches the sink	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	NEGATIVE: KillInt: the overwritten A does not reach the sink	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	plain run: the real emitters (EXT-B2 raise, EXT-B3 dsfield) write their rows	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(a) GLastTotal := FTotal: POSITIVE CONTROL -- the pre-1.56 row is kept (val_class empty)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(a) GLastTotal := FTotal: a value row, val_class currency	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(a) GLastName := FName: POSITIVE CONTROL -- the string row exists	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	NEGATIVE: (a) a string field written to a string unit variable gains no value row	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(b) IntToStr(FQty): POSITIVE CONTROL -- the pre-1.56 argument row is kept	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(b) IntToStr(FQty): a value row, val_class int	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(c) SetQty(Twice(pCount)): POSITIVE CONTROL -- the pre-1.56 ref row is kept	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(c) SetQty(Twice(pCount)): the function result is a value row, val_class int	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(d) GLastTotal := pOrder.Total: POSITIVE CONTROL -- the pre-1.56 object row is kept	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(d) GLastTotal := pOrder.Total: the source is the method result (ref Total), val_class currency	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	(d) GLastTotal := pOrder.Total: exactly one class-less ref row, the parameter-rooted member Total (1.67 EXT-PARAMCHAIN)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	Untyped: a Currency unit variable types what is written to it (param row, val_class currency)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	Ambiguous: POSITIVE CONTROL -- the FCode argument row exists	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	FIXR-B #6: FCode is Integer in THIS class (a string in TOtherStub): the row takes its owner's class, int	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	base engine indexed the fixture and wrote rows (POSITIVE CONTROL)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	rows with val_class empty == the base engine's rows (set diff 0)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	value rows are additions	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	hook run exits 0	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	expression hook: the dsfield source born at .AsFloat reaches the write through d	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	write hook: a dsfield destination row at the accessor write	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	statement hook: Msg reaches the raise (dst raise, argument 0)	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTB1_valclass	hooks only ADD rows: every other row is identical to the plain run	TDLT4ds7ExtB1ValclassTest.T1ExtB1ValclassCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	VACUITY the fixture was indexed	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T1 the nine 1.56 tables exist	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T1 concept_texts_fts exists (FTS5)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T2 columns of <*>	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T3 the 15 indexes exist	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T3 idx_refs_file_line is on refs(file_id, start_line)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T4 data_flows.val_class exists	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T4 symbol_facts.must_writes exists	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T5 no emitter registered: the fact tables are empty	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T5 the fact tables are readable after a plain run	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 seeded run ends with exit 0	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 uExtsA.pas read back 3 rows of each fact (syx >= 3)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 uExtsB.pas read back 1 row of each fact + the real loop of SumTo (syx >= 1)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 no read-back difference reported	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 must_writes read back as the real analysis wrote it	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 four rows of every per-file fact (loops: 4 seeded + 1 real), one indirect edge	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 control: must_writes is not seeded (Fill stores FTotal, not Result)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 ds_field_accesses.symbol_id joins the routine that was seeded	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T6 ordinals are 0..n-1 within the file	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T7 second seeded run ends with exit 0	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T7 the touched unit was re-emitted	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T7 rows are replaced, not added	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T7 GetIndirectEdges reads the edge of run 1	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T8 VACUITY the base engine built an index without the tables	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T8 this engine reads the older index	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T8 a read verb issues no DDL	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T8 a writer run of this engine adds the nine tables	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T8 and writes the facts of the re-emitted units	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T9 VACUITY the include was parsed in both define contexts	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T9 -NoParserEmitter: this engine really has no parser emitter	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T9 control: the parser emitter is in this engine (pC of Both is var)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T9 symbol_extras of the context-only routines: pA and pB are both out	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T9 call_literal_args of both contexts, each literal once	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_EXTS_schema	T8 (no -BaseExe)	TDLT4ds7ExtsSchemaTest.T1ExtsSchemaCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F1 POSITIVE CONTROL: the string twin (<*>) still fires taint-path-traversal	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F1 a value row written to a field / global is no taint carrier (<*>)	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F4 staging: the guard printed the current baseline line	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F4 POSITIVE CONTROL: the untouched staged tree passes	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F4 a touched <*> makes the guard FAIL	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F4 control: a touched src\lint unit (outside the surface) leaves the guard green	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F7 doc-comment: ValClass '' is the pre-1.56 set INCLUDING the legacy twin of a classed row	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F7 doc-comment names the reader <*>	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F7 lineage LoadFlows reads both row sets as the doc-comment says (no val_class condition in its SQL)	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_FIXRA	F7 control: HappensBefore CollectArguments filters val_class = '' (the doc-comment says so)	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
+autotest__run_v156_frame_guard	the v156 frame holds: 33 engine units in dpr + dproj, 8 dispatch rows, CLI.Repo + --concept wiring ()	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: the unbroken copy passes	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: 'one dproj entry removed' makes the guard FAIL (dproj:query\DRagLint.Query.LockSites.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: 'one dpr entry removed' makes the guard FAIL (dpr:DRagLint.CLI.RepoWiki.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: 'one dispatch row removed' makes the guard FAIL (dispatch-row:OOB2)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: 'one stub file deleted' makes the guard FAIL (file:sql\DRagLint.FieldRepo.ZipBackup.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: 'one stub renamed inside' makes the guard FAIL (unit-name:index\DRagLint.Index.RepoCopy.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: 'CLI.Repo dispatch line gone' makes the guard FAIL (cli-repo-dispatch:IsRepoGridCopySub(pSub) x0)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_frame_guard	control: '--concept call removed' makes the guard FAIL (cli-concept-call)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
+autotest__run_v156_GCR	R0 the fixture lines were cut: a collection, a string list, a continued string with its trailing blank	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R1a a column without an editor names neither	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R1b class and lines in the insert	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R1c a class without lines; lines without a class	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R1d nothing written by a dry run	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2a apply	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2b colStatus: class, and the collection lines as the DFM has them	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2c colKind: the string list	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2d colPrice: a string continued over lines, the blank after "=" kept; Options.Editing is not an editor line	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2e colDone: a class, PROPERTIES NULL	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2f colNote: lines, PROPERTIES_CLASS_NAME NULL	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2g colQty: no editor, both NULL	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R2h a banded column: stored too; Position.BandIndex is not an editor line	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R3 a second read has no change	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R4_0 the DFM was edited in three places	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R4a four updates, nothing else	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R4b applied: the stored rows follow the file	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R4c and then no change	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R5 backup -> restore -> read: no change	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R7 a binary DFM: the stored lines are those of its text form	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R6a schema 4: the columns are planned without the editor, and the run says why	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v156_GCR	R6b schema 4: apply works	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
+autotest__run_v167_dot_default_guard	S1 no src\**\*.pas carries the developer Graphviz path	TDLT4ds7DotDefaultGuardTest.T1DotDefaultGuardCheck	exe	check-for-check
+autotest__run_v167_dot_default_guard	B1 Graphviz installed at <*> -> site takes it (no dot error)	TDLT4ds7DotDefaultGuardTest.T1DotDefaultGuardCheck	exe	check-for-check
+autotest__run_v167_dot_default_guard	B1 no dot anywhere -> site refuses with the dot error	TDLT4ds7DotDefaultGuardTest.T1DotDefaultGuardCheck	exe	check-for-check
+autotest__run_v167_dot_default_guard	B1 the error names the Graphviz default install <*>	TDLT4ds7DotDefaultGuardTest.T1DotDefaultGuardCheck	exe	check-for-check
+autotest__run_v167_dot_default_guard	B1 the output does not name the developer Graphviz path	TDLT4ds7DotDefaultGuardTest.T1DotDefaultGuardCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	index built	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	P1 TakeProc P := GlobalBump -> one address edge	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	P2 TakeAddr @GlobalBump -> one address edge	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	P3 TakeMethod M := pB.Bump -> one address edge	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	P4 CallsIt GlobalBump; -> one plain call edge	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	P5 <*> writes a global: not effect-free	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	P6 CallsIt (a real call of GlobalBump) is not effect-free	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	X1 TakeMethod (M := pB.Bump, address taken) is effect-free, no witness	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	X2 <*> (address taken) is effect-free, no witness	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	S0 instrument: the edit removed GlobalBump's write	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	S1 the incremental run is SCOPED and re-derives purity in scope	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	S1b the scoped purity run re-derives exactly 3 routines (GlobalBump, TBox.Bump, CallsIt), no address taker	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	S2 every uPurLib / uPurAddr verdict after the scoped run equals a fresh index	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PIN_purity_address	S3 CallsIt is effect-free once GlobalBump writes nothing (the caller closure followed the CALL edge)	TDLT4ds7PinPurityAddressTest.T1PinPurityAddressCheck	exe	check-for-check
+autotest__run_v167_PTR167	I1 private library index over lib\ built: TList + TList.Items read back (2 rows)	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	I2 markers P1..P8 + D1..D6 (PMain.pas) and S1 (Spring.pas) found (15)	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	I3 control run (copies off): indexed, no project_copies row, the fixture types Spring.Pointer / Spring.Cardinal / Spring.TBox / Twins.TBox are 4 symbols	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	I4 copy run (copies auto): exactly one project_copies row, lib\System.Classes.pas	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	I5 instrument: every probed ref read back in both runs	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	P1 control (library): the L[0] subscript carries no generic-Pointer fact	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	P2 copy is live: P3 L.POnly (PROJ_P-only) binds into the copy	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	P3 Pointer<Integer> named WITH its type argument binds the project generic in both runs: G typed and its type use bound Spring.Pointer	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	P4 a built-in with no project twin (N: Integer) is never typed by a project symbol	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	P5 the project's own NON-generic TBox beside the generic TBox<T> still wins a bare TBox: B typed and its type use bound Twins.TBox	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	P6 TBox<Integer> WITH its argument binds the generic: GB typed and its type use bound Spring.TBox	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X1 copy run: the L[0] subscript (non-generic TList, Items: Pointer) is NOT typed as the generic Spring.Pointer<T>	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X2 copy run: L.Items[1] -- neither its subscript fact nor its type is the generic Spring.Pointer<T>	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X3 both runs: P (declared `P: Pointer`, the built-in) is NOT typed as the generic Spring.Pointer<T>	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X4 both runs: Result of `function Run(..): Pointer` is NOT typed as the generic Spring.Pointer<T>	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X5 both runs: the bare type uses `: Pointer` (D1 result, D2 variable) are NOT bound to the generic Spring.Pointer<T>	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X6 both runs: a bare `Pointer` inside the unit that declares Pointer<T> (Spring.pas S1) is NOT bound to it	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_PTR167	X7 both runs: another built-in (C: Cardinal beside Cardinal<T>) -- neither C's type nor its type use is the generic Spring.Cardinal<T>	TDLT4ds7Ptr167Test.T1Ptr167Check	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	index library fixture <*> exits 0	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	r1 colliding library row: classref-args=3	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	r1 colliding library row: rows for tlibbaseclass AND TLibBaseClass	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	c1 colliding library row: the project class-ref row stays	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	r2 --case-sensitive: classref-args=3	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	r2 --case-sensitive: rows for tlibbaseclass AND TLibBaseClass	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	c2 --case-sensitive: the project class-ref row stays	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	c3 plain library: classref-args=3	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_classref_library_case	c4 plain library: rows for tlibbaseclass, TLibBaseClass, TLocalBaseClass	TDLT4ds7Tails167ClassrefLibraryCaseTest.T1Tails167ClassrefLibraryCaseCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	index fixture exits 0	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r1 Second: Item.BetaField -> TBeta.BetaField (not First.Item: TAlpha)	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r2 Third: Gadget.BetaField -> unit var Gadget: TBeta (not First.Gadget)	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r3 Third: bare Pos is not First.Pos	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r4 Inner: Item.BetaField -> Outer local Item: TBeta	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r5 Second declaration line: Item -> Second.Item	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	r6 Zeta: own param Shade: TBeta shadows unit var Shade: TAlpha (sorts first by name)	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c1 First: own param Item.AlphaField -> TAlpha.AlphaField	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c2 Second: bare Item -> Second.Item	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c3 Third: bare Gadget -> unit var HijackFixture.Gadget	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c4 First declaration line: Item -> First.Item	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TAILS167_typeat_param_scope	c5 First: own param Gadget shadows unit var -> TAlpha.AlphaField	TDLT4ds7Tails167TypeatParamScopeTest.T1Tails167TypeatParamScopeCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I0 fixture markers U1..U8, V1..V3, InCopy, InImpl found	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I1 private library (lib\LibCopy + lib2\LibCore) built	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I2 ProjT indexed against the private library	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I3 the project index holds LibCopy.pas (search path) and not LibCore.pas (library only)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I4 type_use refs read back (>= 11)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I5 project_copies rows for LibCopy.pas and LibCopy2.pas written by hand	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I6 resolve pass with the copy row	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P8 a generic class of the copy never gets a library target (U7 TCopyGen<Integer>): bound by symbol or declined	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	I7 resolve pass without the copy row	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P1 a visible project class wins by symbol_id (U5 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P2 a project class the site cannot see still declines the library one (V1 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P3 an UNSCOPED project enum value still declines (U4 TLoose)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P4 a PROJECT unit's implementation-section record still declines (U3 TComparer, LibCopy not a copy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P5 a PROJECT unit's class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P11 two project units declaring TDup: the one used last wins by symbol_id (U8)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X9 a library type in the IMPLEMENTATION of a used unit is not visible: LibHidden used last, still LibCore.TStore (V3)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P1 (copy) a visible project class wins by symbol_id (U5 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P2 (copy) a project class the site cannot see still declines the library one (V1 TShadowed)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P3 (copy) an UNSCOPED project enum value still declines (U4 TLoose)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P6 the copy's visible class stays the project type stream's (U6 TCopyThing -> LibCopy.TCopyThing)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P7 a site in the copy binds the copy's own implementation record (InImpl TComparer)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P12 two COPIES declaring TDup stay the project type stream's: the one used last by symbol_id, no target (U8)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X4 a copy's implementation-section record is not a project declaration -> LibCore.TComparer (U3)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X5 a copy's class the site cannot see is not a project declaration -> LibCore.TCopyThing (V2)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X6 the copy's scoped value still hides nothing -> LibCore.TBase (U1)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X7 a site inside the copy (System.JSON's shape in Loader) -> LibCore.TBase (InCopy)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	X8 the scoped project value with the copy row -> LibCore.TPlain (U2)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P9 without the row U3 TComparer declines again (the stream cleared its own target)	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v167_TYU1B	P10 without the row V2 TCopyThing declines again	TDLT4ds7Tyu1bTest.T1Tyu1bCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	index built	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R1 find-callees text marks the address target [address]	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P1 find-callees text: the real call Execute is listed, unmarked	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R2 find-callees --json: "edge":"address" on the address target	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P2 find-callees --json: no "edge" key on a call; "resolution" stays the LAST key	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R3 find-callees --calls-only leaves the address target out, keeps Execute	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R4 call-path walks an address edge by default (Run -> HandlePage found)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R5b call-path --calls-only: no path through an address edge (exit 1)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P3 call-path --calls-only still finds a real call (Run -> Execute)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R6a callgraph callees walks the address edge (HandlePage, then Save under it)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R6b callgraph --calls-only: no HandlePage subtree, Execute kept	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R6c callgraph callers --calls-only: Run / Run2 are not callers of HandlePage (root printed, exit 0)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R7a reverse-calltree walks the address edge (Run and Run2 above HandlePage)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R7b reverse-calltree --calls-only: neither Run nor Run2 (root printed, exit 0)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R8a butterfly walks the address edge (Run in the callers wing, Save in the callees wing)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R8b butterfly --calls-only: no Run in the callers wing, Save kept	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R9 find-callers --resolved: both address sites are [callback] rows (the 1.65 shape), none [certain]	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R10 find-callers --resolved --json: confidence callback, "edge":"address", resolution name-only on both rows	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R11 find-callers --resolved: the member-access address site pO.Tick is a [callback] row with "edge":"address"	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P4 find-callers --resolved: a real call (HandlePage -> Save) stays certain, no "edge" key	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	R12 find-deadcode: an address-taken routine is reached (HandlePage, Tick, Helper not dead)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P5 find-deadcode: a routine nobody references stays dead (Ev.TOwner.Run4)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	C1 metrics fan_out of Ev.TOwner.Run counts Execute only (an address take is not a call)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	C2 metrics fan_out of Ev.TOwner.Run2 counts Attach only	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	C3 metrics fan_in of Ev.TOwner.HandlePage is 0 (nobody calls it)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	P6 metrics fan_out of Ev.TOwner.Run4 keeps the paren-less call GetValue	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	O0 the -OldExe index has no edge_kind column (else O1-O2 prove nothing)	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	O1 find-callees --calls-only on an old index: no SQL error, Execute listed	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_address_readers	O2 metrics on an old index: no SQL error	TDLT4ds7Read168AddressReadersTest.T1Read168AddressReadersCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	index built	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	P2 the index holds the .dpk contains rows (section package)	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	X1 B (listed by P.dpr and Pk.dpk, named by nobody) is reported "listed only by P.dpr"	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check
+autotest__run_v168_READ168_proj2_package	P1 A (called by the program body) is not reported	TDLT4ds7Read168Proj2PackageTest.T1Read168Proj2PackageCheck	exe	check-for-check

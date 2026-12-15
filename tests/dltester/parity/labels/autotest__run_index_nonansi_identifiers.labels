@@ -1,0 +1,5 @@
+index exits 0	static+runtime	1	
+qualified_name stored as UTF-8 '<*>'	static+runtime	4	
+name of that row is UTF-8 '<*>'	static+runtime	4	
+query --name finds <*> by its real spelling (exact, id <*>)	static+runtime	3	
+no stored symbol name holds a literal ?	static+runtime	1	

@@ -1,0 +1,3 @@
+non-hit: field-only taint not read downstream (line <*>)	static+runtime	3	
+hit kept (line <*>)	static+runtime	3	
+exactly three taint-path-traversal findings	static+runtime	1	

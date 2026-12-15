@@ -1,0 +1,8 @@
+index rootA exits 0	static+runtime	1	
+premise: walker indexes 0 files under an excluded root	static+runtime	1	
+control: root without --exclude is MISSING	static+runtime	1	
+control: non-matching --exclude still MISSING	static+runtime	1	
+excluded root is not MISSING	static+runtime	1	
+excluded root is named EXCLUDED	static+runtime	1	
+drift is clean with it excluded	static+runtime	1	
+glob exclude (case-insensitive) honoured	static+runtime	1	

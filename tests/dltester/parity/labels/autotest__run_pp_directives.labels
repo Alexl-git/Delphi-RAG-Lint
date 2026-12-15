@@ -1,0 +1,13 @@
+table exists and U.pas has rows	static+runtime	1	
+the 9 expected rows (directive, symbol, line, col, region, branch)	static+runtime	1	
+a file with no directive has no rows	static+runtime	1	
+<*> : findings identical, table vs scan	static+runtime	2	
+<*> : U.pas read from the table	static+runtime	2	
+<*> : U2.pas (no rows) scanned	static+runtime	2	
+<*> : DRAGLINT_PP_TABLE=0 scans U.pas	static+runtime	2	
+ifdef-undefined-symbol : the 4 expected findings at their line:col	static+runtime	1	
+platform-divergent-define : EUREKALOG at U.pas:6:1	static+runtime	1	
+stale U.pas -> scan fallback, same findings	static+runtime	1	
+no table -> scan	static	1	SKIP-ARM not printed in the seed run
+no table -> same findings	static	1	SKIP-ARM not printed in the seed run
+run_pp_directives	runtime	1	

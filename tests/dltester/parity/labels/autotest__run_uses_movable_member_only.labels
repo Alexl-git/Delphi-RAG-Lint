@@ -1,0 +1,6 @@
+index exits 0	static+runtime	1	
+member-only: uK on uA.pas:6 is NOT movable	static+runtime	1	
+member-only: unused-unit-in-uses owns uA.pas:6	static+runtime	1	
+positive: uK on uP.pas:6 is movable (TK named in the implementation)	static+runtime	1	
+positive: uH on uQ.pas:6 is movable (helper member needs the unit in scope)	static+runtime	1	
+exactly two movable findings	static+runtime	1	

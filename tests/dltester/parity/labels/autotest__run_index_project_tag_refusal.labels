@@ -1,0 +1,19 @@
+V setup: AlphaApp indexes into a fresh DB (exit 0)	static+runtime	1	
+V setup: the DB is stamped AlphaApp (got '<*>')	static+runtime	1	
+V setup: uA.pas is in it	static+runtime	1	
+P1 the SAME project re-indexes into its own DB (exit 0)	static+runtime	1	
+R1 BetaApp into AlphaApp's DB is refused (exit <*>)	static+runtime	1	
+R2 the refusal names both projects and suggests resolve-dbs	static+runtime	1	
+R3 the refused DB is byte-identical	static+runtime	1	
+R3b no BetaApp member leaked into it	static+runtime	1	
+R3c the stamp is still AlphaApp (got '<*>')	static+runtime	1	
+R5 the bare-path project form is refused too (exit <*>)	static+runtime	1	
+R5b ... byte-identical	static+runtime	1	
+R4 --rebuild proceeds (exit <*>)	static+runtime	1	
+R4b ... and says whose index it replaced	static+runtime	1	
+R4c ... restamped BetaApp (got '<*>')	static+runtime	1	
+R4d ... and no AlphaApp row survives (no mixed closure)	static+runtime	1	
+P2 a fresh, untagged DB accepts BetaApp (exit 0)	static+runtime	1	
+V setup: a folder scan builds an untagged DB (exit 0)	static+runtime	1	
+V setup: its tag is empty (got '<*>')	static+runtime	1	
+P3 a DB with an empty tag accepts a project (exit 0)	static+runtime	1	

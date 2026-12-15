@@ -1,0 +1,6 @@
+index exits 0	static+runtime	1	
+uLib exports were discovered at all (total > 1)	static+runtime	1	
+uUser references at least one uLib export	static+runtime	1	
+uDead references NONE of uLib's exports	static+runtime	1	
+and it saw the same export surface	static+runtime	1	
+a name in a COMMENT or STRING LITERAL is NOT a reference	static+runtime	1	

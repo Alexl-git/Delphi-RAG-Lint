@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+flags ovctcmmn	static+runtime	1	
+does NOT flag TakeJob (project member)	static+runtime	1	
+does NOT flag System.SysUtils (RTL net)	static+runtime	1	
+does NOT flag App.Helpers (dotted project member)	static+runtime	1	
+does NOT flag Payroll_SERVER (sibling server skip)	static+runtime	1	
+finding is on VarInsp.pas (uses file)	static+runtime	1	
+ovctcmmn finding line is 5	static+runtime	1	

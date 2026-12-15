@@ -1,0 +1,5 @@
+A: all editors assigned in code -> silent	static+runtime	1	
+B (control): twin without assignments -> 2 findings	static+runtime	1	
+C: assignment in ANOTHER unit does not silence -> 2	static+runtime	1	
+D: only edtF1 assigned -> edtF2/edtF3 pair still fires (1)	static+runtime	1	
+E: assignments in comments/strings do not silence -> 2	static+runtime	1	

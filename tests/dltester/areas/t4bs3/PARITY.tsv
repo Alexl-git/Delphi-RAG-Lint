@@ -1,0 +1,50 @@
+autotest__run_uses_movable_member_only	index exits 0	TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck	exe	check-for-check
+autotest__run_uses_movable_member_only	member-only: uK on uA.pas:6 is NOT movable	TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck	exe	check-for-check
+autotest__run_uses_movable_member_only	member-only: unused-unit-in-uses owns uA.pas:6	TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck	exe	check-for-check
+autotest__run_uses_movable_member_only	positive: uK on uP.pas:6 is movable (TK named in the implementation)	TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck	exe	check-for-check
+autotest__run_uses_movable_member_only	positive: uH on uQ.pas:6 is movable (helper member needs the unit in scope)	TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck	exe	check-for-check
+autotest__run_uses_movable_member_only	exactly two movable findings	TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	index exit 0	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J1 JSON parses, exit 0 (non-empty answer)	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J1 default prints 200 rows	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J1 truncated=true	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J1 row_limit=200	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J1 total_rows=1226	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J1 stderr NOTE names the cap and the total	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J2 --limit 0 prints all 1226 rows	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J2 truncated=false, total_rows=1226	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J2 no NOTE on stderr	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J3 control: 150 rows, truncated=false	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J3 control: total_rows=150	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J3 control: no NOTE on stderr	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J4 text footer names the cap and the total	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J5 --output without --limit writes all 1226 rows	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J5 no NOTE on stderr	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J6 control: --output --limit 10 writes 10 rows, truncated, total 1226	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_json_cap_reported	J6 control: and says so on stderr	TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	index exits 0	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	column <*> present (case exact)	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	column <*> signature = '<*>'	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	table IPCHART present	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	quoted table Quoted_Tab present, quotes stripped	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	table-level CONSTRAINT/UNIQUE/CHECK clauses still emit no column	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_quoted_identifiers	no stored name keeps its quotes	TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck	exe	check-for-check
+autotest__run_sql_column_position	fixture indexed	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	all five columns indexed (PRIMARY KEY clause is not a column)	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	{0} at line {1}	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	{0} at column {1}	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	ID (on the CREATE line -- the control) at line 2 got line 2	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	ID (on the CREATE line -- the control) at column 24 got col 24	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	REASON at line 3 got line 3	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	REASON at column 3 got col 3	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	NOTE_TEXT at line 4 got line 4	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	NOTE_TEXT at column 5 got col 5	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	TABLE at line 5 got line 5	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	TABLE at column 3 got col 3	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	AMOUNT at line 6 got line 6	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_sql_column_position	AMOUNT at column 3 got col 3	TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck	exe	check-for-check
+autotest__run_required_text_prefilter	the paren-LESS form is still reported (the only form ORM3 actually has)	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
+autotest__run_required_text_prefilter	the parenthesised + UPPERCASE form is still reported (filter is case-insensitive)	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
+autotest__run_required_text_prefilter	a comment/string mention yields no finding (the QUERY declines, not the filter)	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
+autotest__run_required_text_prefilter	a file that never mentions it yields no finding	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
+autotest__run_required_text_prefilter	SANITY: gettickcount-wraparound produced at least one finding overall	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check

@@ -1,0 +1,13 @@
+A0 `drag-lint --help` (no verb) exits 0	static+runtime	1	
+A0b the no-verb banner carries the version header	static+runtime	1	
+A `<*> --help` exits 0	static+runtime	9	
+A `<*> --help` prints a 'drag-lint <*>' usage line	static+runtime	9	
+B `<*> <*>` exits 0	static+runtime	6	
+B `<*> <*>` is NOT taken as a positional path	static+runtime	6	
+C `lint --json --help` exits 0 (help wins mid-line)	static+runtime	1	
+C `query find-callers --help` exits 0 (after a subcommand)	static+runtime	1	
+C1 `<*> --zzz-not-a-flag` STILL fails (exit <> 0)	static+runtime	2	
+C1 `<*> --zzz-not-a-flag` STILL names the unknown argument	static+runtime	2	
+C2 `rules <*>` does NOT print the help banner	static+runtime	5	
+C3 an unknown VERB still exits 2	static+runtime	1	
+C3 an unknown VERB still says so	static+runtime	1	

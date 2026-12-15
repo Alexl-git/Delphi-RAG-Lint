@@ -1,0 +1,10 @@
+a Debug: uDebugOnly in scope	static+runtime	1	
+a Debug: uReleaseOnly out of scope	static+runtime	1	
+b Debug: uCommon in scope (control)	static+runtime	1	
+c Release: uReleaseOnly in scope	static+runtime	1	
+c Release: uDebugOnly out of scope	static+runtime	1	
+c Release: uCommon in scope	static+runtime	1	
+d marker Release + --build-config Debug: uDebugOnly in scope	static+runtime	1	
+d marker Release + --build-config Debug: uReleaseOnly out of scope	static+runtime	1	
+e marker Debug + --build-config Release: uReleaseOnly in scope	static+runtime	1	
+e marker Debug + --build-config Release: uDebugOnly out of scope	static+runtime	1	

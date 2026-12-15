@@ -1,0 +1,6 @@
+V the fixture index was built	static+runtime	1	
+V2 POSITIVE CONTROL [<*>] default run wrote a report naming TWorkerAlpha	static+runtime	2	
+C16 [<*>] default (ascii) output has no UTF-8 BOM	static+runtime	2	
+C16 [<*>] default output is pure 7-bit ASCII	static+runtime	2	
+C16 [<*>] utf8 output has no BOM	static+runtime	2	
+C16 [<*>] utf16 output is UTF-16LE (option is honoured): twice the ascii length, no BOM	static+runtime	2	

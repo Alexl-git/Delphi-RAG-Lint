@@ -1,0 +1,8 @@
+setup: project index built	static+runtime	1	
+document --project --apply --reindex exits 0	static+runtime	1	
+no "readonly database" error	static+runtime	1	
+POSITIVE CONTROL: the run really edited the source	static+runtime	1	
+the managed block was written	static+runtime	1	
+a second run exits 0	static+runtime	1	
+a second run is a no-op (the reindex left the index fresh)	static+runtime	1	
+the index is still WAL (header byte 18 = 2)	static+runtime	1	

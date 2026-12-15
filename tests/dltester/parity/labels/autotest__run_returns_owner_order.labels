@@ -1,0 +1,13 @@
+fresh index exits 0	static+runtime	1	
+all five methods have a facts row	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+O7: GetWidget (non-T/I class, later unit) shows Owns returned (<*>)	static+runtime	2	
+O7 CONTROL: GetHandle (HWND alias, later unit) shows none (<*>)	static+runtime	2	
+O7 CONTROL: GetFlags (DWORD alias, later unit) shows none (<*>)	static+runtime	2	
+O7 CONTROL: GetThing and GetLocal still show Owns returned (<*>)	static+runtime	2	
+incremental reindex exits 0	static+runtime	1	
+stored returns_owner identical in both orders	static+runtime	1	
+POSITIVE CONTROL: GetThing (T class, later unit) borrowed in both	static+runtime	1	
+POSITIVE CONTROL: GetLocal (non-T/I class, same unit) borrowed in both	static+runtime	1	
+doc-drift after incremental reindex is 0 (got <*>)	static+runtime	1	
+document after incremental reindex proposes no edit	static+runtime	1	

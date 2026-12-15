@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+column <*> present (case exact)	static+runtime	10	
+column <*> signature = '<*>'	static+runtime	10	
+table IPCHART present	static+runtime	1	
+quoted table Quoted_Tab present, quotes stripped	static+runtime	1	
+table-level CONSTRAINT/UNIQUE/CHECK clauses still emit no column	static+runtime	1	
+no stored name keeps its quotes	static+runtime	1	

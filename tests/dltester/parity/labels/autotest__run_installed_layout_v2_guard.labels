@@ -1,0 +1,22 @@
+S1 WorkDir accepted as scratch	static+runtime	1	
+S2 positive control: the real APPDATA is refused	static+runtime	1	
+O1 OFF: the exe-side manifest answers, APPDATA ignored	static+runtime	1	
+O2 an unknown switch value stays OFF	static+runtime	1	
+O3 OFF: the fatal log is beside the exe	static+runtime	1	
+M1 manifest where --json answers and creates nothing	static+runtime	1	
+V1 v2: APPDATA wins over the exe side	static+runtime	1	
+V2 v2: a relative outDir resolves against the folder the file was FOUND in	static+runtime	1	
+V2a where: origin appdata, layout v2, log + library dirs under LOCALAPPDATA	static+runtime	1	
+V2a where answered	static	1	SKIP-ARM not printed in the seed run
+V3 v2: the fatal log lands in LOCALAPPDATA\drag-lint\logs	static+runtime	1	
+V4 v2: no APPDATA manifest falls back to the exe side	static+runtime	1	
+E1 explicit wins with the switch OFF	static+runtime	1	
+E2 explicit wins over APPDATA in v2	static+runtime	1	
+E3 a missing explicit file never falls through to another manifest	static+runtime	1	
+E4 and it is named on stderr	static+runtime	1	
+F1 --manifest beats DRAGLINT_MANIFEST	static+runtime	1	
+F2 a real index --all --manifest reaches the section (children inherit it)	static+runtime	1	
+W1 v2: register-project writes the APPDATA manifest	static+runtime	1	
+W2 v2: register-project leaves the exe side alone	static+runtime	1	
+M2 nothing moved: the exe-side manifest is still there and answers once the switch is off	static+runtime	1	
+R1 the real manifest locations and fatal logs did not change	static+runtime	1	

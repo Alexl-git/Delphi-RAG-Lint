@@ -1,0 +1,121 @@
+T1 exit 0 on a completed walk	static+runtime	1	
+T1 summary line names the counts	static+runtime	1	
+T1 instances.tsv written	static+runtime	1	
+T1 dfm_path is the fixture	static+runtime	1	
+T1 pas_unit is the sibling	static+runtime	1	
+T1 surface=dfm	static+runtime	1	
+T1 form_class	static+runtime	1	
+T1 object_path is dotted	static+runtime	1	
+T1 component_name	static+runtime	1	
+T1 component_class bare	static+runtime	1	
+T1 property is the leaf path	static+runtime	1	
+T1 wrapper TBitmap	static+runtime	1	
+T1 format bmp	static+runtime	1	
+T1 bytes = payload length	static+runtime	1	
+T1 width 128	static+runtime	1	
+T1 height 32	static+runtime	1	
+T1 bpp 24	static+runtime	1	
+T1 palette_entries 0	static+runtime	1	
+T1 payload_sha is SHA-256 of the payload	static+runtime	1	
+T1 image_file names images\<sha>.bmp	static+runtime	1	
+T1 image file exists	static+runtime	1	
+T1 image file is the BARE image (BM first), not the wrapped payload	static+runtime	1	
+T2c Png1 wrapper TPngImage, format png	static+runtime	1	
+T2c Png1 image file is exactly the PNG (image starts right after the class name)	static+runtime	1	
+T2c BtnIco image file is exactly the ICO (no 4-byte size assumed)	static+runtime	1	
+T2 twelve rows	static	1	SKIP-ARM not printed in the seed run
+T2 Btn1 count_prop NumGlyphs	static+runtime	1	
+T2 Btn1 count_value 4	static+runtime	1	
+T2 Btn1 count_effective 4 (no db: from the value)	static+runtime	1	
+T2 Btn1 inferred_n 4 (128/32)	static+runtime	1	
+T2 Btn1 agree Y	static+runtime	1	
+T2 Btn1 kind strip	static+runtime	1	
+T2 Btn1 inherited empty	static+runtime	1	
+T2 Btn2 inherited Y	static+runtime	1	
+T2 Btn2 form_class TFrmB	static+runtime	1	
+T2 Btn2 count_value 3 vs inferred 2 -> agree N	static+runtime	1	
+T2 icon wrapper TIcon format ico	static+runtime	1	
+T2 icon has no count -> count_prop, agree, inferred_n empty	static+runtime	1	
+T2 icon kind single	static+runtime	1	
+T2 icon width/height 0 (not a BMP)	static+runtime	1	
+T2 TImageList.Bitmap kind container, wrapper empty	static+runtime	1	
+T2 TImageList image_file uses .bin	static+runtime	1	
+T2 cxImageList item row property ImageInfo[0].Image.Data	static+runtime	1	
+T2 cxImageList item kind container, format bmp	static+runtime	1	
+T2 cxImageList item shares Btn1 sha	static+runtime	1	
+T8 BitBtn1 wrapper empty (no class-name preamble)	static+runtime	1	
+T8 BitBtn1 format bmp	static+runtime	1	
+T8 BitBtn1 width 64 height 32	static+runtime	1	
+T8 BitBtn1 count_value 2, inferred_n 2, agree Y, kind strip	static+runtime	1	
+T8 BitBtn1 image_file .bmp	static+runtime	1	
+T8 BitBtn1 image file is the bare BMP (BM first), length = image length	static+runtime	1	
+T8 Svg1 format svg, wrapper empty	static+runtime	1	
+T8 Svg1 width/height 0 (not inferred for SVG)	static+runtime	1	
+T8 Svg1 kind single	static+runtime	1	
+T8 Svg1 image_file .svg	static+runtime	1	
+T8 Svg1 image file text starts with <?xml	static+runtime	1	
+T8 Fake1 format empty (NOT emf)	static+runtime	1	
+T8 Fake1 image_file .bin	static+runtime	1	
+T8 EmfCtl format emf	static+runtime	1	
+T9 Bare1 wrapper empty (bare, no preamble)	static+runtime	1	
+T9 Bare1 format bmp	static+runtime	1	
+T9 Bare1 width 96 height 32	static+runtime	1	
+T9 Bare1 bpp 24	static+runtime	1	
+T9 Bare1 inferred_n 3 (96/32)	static+runtime	1	
+T9 Bare1 image file is the exact bare BMP, same length as the source strip	static+runtime	1	
+T9 Coll1 format empty (falls through, not length-prefixed)	static+runtime	1	
+T9 Coll1 wrapper empty (preamble also rejects it)	static+runtime	1	
+T9 Coll1 image_file .bin	static+runtime	1	
+T2 positive control: no count property -> count_value, count_effective, agree EMPTY; inferred_n still 4	static+runtime	1	
+T2 positive control: kind strip from inferred_n alone	static+runtime	1	
+T2 dotted count_prop keeps full dotted name OptionsImage.NumGlyphs	static+runtime	1	
+T2 dotted count_value 2	static+runtime	1	
+T2 dotted count_effective 2, inferred_n 2, agree Y	static+runtime	1	
+T3 db run exit 0	static+runtime	1	
+T3 class_unit Abcbtn for TabcToggleBtn	static+runtime	1	
+T3 count_default 1 (declared on the ancestor)	static+runtime	1	
+T3 count_effective stays 4 when the value is present	static+runtime	1	
+T3 TSpeedButton not in this index -> class_unit empty, count_default empty	static+runtime	1	
+T3 no value + declared default 1 -> count_effective 1, inferred 4, agree N, kind strip	static+runtime	1	
+T4 classes.tsv written	static+runtime	1	
+T4 eight classes	static+runtime	1	
+T4 TabcToggleBtn instances 2	static+runtime	1	
+T4 graphic_props Picture.Data	static+runtime	1	
+T4 count_props NumGlyphs	static+runtime	1	
+T4 count_default 1	static+runtime	1	
+T4 n_distribution 4:1;3:1	static+runtime	1	
+T4 inferred_distribution 4:1;2:1	static+runtime	1	
+T4 disagreements 1	static+runtime	1	
+T4 formats bmp:2	static+runtime	1	
+T4 distinct_payloads 2	static+runtime	1	
+T4 runtime_refs 2 (UsesBtn.pas touches Picture twice)	static+runtime	1	
+T4 unresolved class -> runtime_refs empty	static+runtime	1	
+T5 gallery.html written	static+runtime	1	
+T5 gallery references every image file and nothing else	static+runtime	1	
+T5 one h2 per class	static+runtime	1	
+T5 Btn1 strip has 3 separators at 32/64/96 px	static+runtime	1	
+T5 caption carries N/inferred/agree	static+runtime	1	
+T5 no script tag	static+runtime	1	
+T6 append of the same root is idempotent	static+runtime	1	
+T6 append of a second root adds its rows	static+runtime	1	
+T6 merged classes.tsv counts both roots	static+runtime	1	
+T6 images dir holds one file per distinct sha (11)	static+runtime	1	
+T6 without --append the file is REPLACED	static+runtime	1	
+T7 binary .dfm decoded: one row, object_path BtnBin, count 4, 128x32	static+runtime	1	
+T7 binary row keeps the ORIGINAL dfm_path	static+runtime	1	
+T7 unparseable file listed in skipped.tsv with a reason	static+runtime	1	
+T7 summary counts skipped=1 dfm=2	static+runtime	1	
+T7 skipped.tsv exists even when empty (db run)	static+runtime	1	
+T13 finding3: exactly one row from the cxImageList1 collection	static+runtime	1	
+T13 finding3: the row is ImageInfo[0].Image.Data	static+runtime	1	
+T13 finding3: no row property mentions Caption (no phantom blob)	static+runtime	1	
+T14 finding1: append+db runtime_refs stays 2 when the LAST append walks none of this class	static+runtime	1	
+T14 finding1: append+db instances 3 across the merge	static+runtime	1	
+T15 finding2: dotted tree fallback count_prop/default/effective/inferred/agree	static+runtime	1	
+T15 finding2: dotted tree fallback run wrote instances.tsv	static	1	SKIP-ARM not printed in the seed run
+T16 finding4: gallery.html is byte-identical across repeated runs	static+runtime	1	
+E1 utf16 dfm: walk completes, skipped=0	static+runtime	1	
+E1 utf16 dfm: the file is parsed, its object row present	static+runtime	1	
+T1 empty tree -> exit 0 and says 0 graphics	static+runtime	1	
+T1 missing root -> exit 2	static+runtime	1	
+T1 no --root -> exit 2 with usage	static+runtime	1	

@@ -1,0 +1,6 @@
+both indexes built	static+runtime	1	
+member resolves on the USED unit type	static+runtime	1	
+it is NOT the decoy the file never uses	static+runtime	1	
+CONTROL A: the file OWN field beats a same-named field in a USED unit	static+runtime	1	
+CONTROL B: an UNCONTESTED member from an unused unit still resolves	static+runtime	1	
+CONTROL C: hovering the LHS type names the SAME unit as the member	static+runtime	1	

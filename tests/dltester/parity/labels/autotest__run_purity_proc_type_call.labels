@@ -1,0 +1,8 @@
+V the fixture index was built	static+runtime	1	
+V all thirteen routines carry a purity verdict	static+runtime	1	
+<*> <*> is NOT effect-free (effect_free <*>, summary '<*>')	static+runtime	9	
+W <*> witness names the procedural read	static+runtime	2	
+C1 CONTROL a direct call of a writing routine is not effect-free	static+runtime	1	
+C2 CONTROL pure arithmetic stays effect-free	static+runtime	1	
+C3 CONTROL assigning a routine to a proc var (no call) stays effect-free	static+runtime	1	
+C4 CONTROL Assigned(P) (no call) stays effect-free	static+runtime	1	

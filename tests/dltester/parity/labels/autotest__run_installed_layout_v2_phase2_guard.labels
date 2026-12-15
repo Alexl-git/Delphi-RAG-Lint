@@ -1,0 +1,22 @@
+S1 WorkDir accepted as scratch	static+runtime	1	
+S2 positive control: the real APPDATA is refused	static+runtime	1	
+A0 baseline (layout OFF): both exe-side sections plan	static+runtime	1	
+D1 migrate without --apply plans (outcome migrated, applied false) and touches nothing	static+runtime	1	
+D2 --apply with the layout OFF is refused (exit 2, layout-off) and touches nothing	static+runtime	1	
+D3 --apply with an explicit manifest is refused (exit 2, explicit) and touches nothing	static+runtime	1	
+A1 migrate --apply (v2): exit 0, applied, roaming file written	static+runtime	1	
+A2 the exe-side file is RENAMED to .migrated-<date>, byte-identical, not deleted	static+runtime	1	
+A3 v2 after migrate: the ROAMING file answers with the same sections and every DB path unchanged	static+runtime	1	
+A4 unknown keys survive and includes are absolute	static+runtime	1	
+A5 a re-run has nothing to migrate (exit 0)	static+runtime	1	
+A6 an existing roaming file is never overwritten (exit 2, target-exists; both files intact)	static+runtime	1	
+N1 v2: %DLGUARD_OUT% in outDir expands	static+runtime	1	
+N2 OFF: outDir stays literal (today's behaviour)	static+runtime	1	
+N3 v2: an unset name stays literal	static+runtime	1	
+L1 v2: a roaming manifest with no outDir puts DBs in LOCALAPPDATA\drag-lint\library	static+runtime	1	
+L2 v2: an explicit manifest with no outDir keeps DBs beside itself	static+runtime	1	
+C1 OFF: register-project with no manifest creates nothing	static+runtime	1	
+C2 v2 dry run creates nothing	static+runtime	1	
+C3 v2 --apply creates the roaming manifest with the section, nothing beside the exe	static+runtime	1	
+V1 DRAGLINT_LAYOUT=v1 is OFF: the roaming manifest is not read	static+runtime	1	
+R1 the real manifest locations did not change	static+runtime	1	

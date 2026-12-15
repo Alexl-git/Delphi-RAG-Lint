@@ -1,0 +1,6 @@
+P1 POSITIVE CONTROL unmarked line 12 reports both rules	static+runtime	1	
+P2 POSITIVE CONTROL one comment naming both rules suppresses both (line 11)	static+runtime	1	
+T1 first comment suppresses magic-literal on line 10	static+runtime	1	
+T2 SECOND // dl:ok comment suppresses large-magic-number on line 10	static+runtime	1	
+T3 the second marker is checked too (hashless -> review-marker-stale for large-magic-number)	static+runtime	1	
+N1 NEGATIVE CONTROL a dl:ok without its own // stays prose (line 13 still reports large-magic-number)	static+runtime	1	

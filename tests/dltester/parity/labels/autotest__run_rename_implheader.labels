@@ -1,0 +1,9 @@
+index exits 0	static+runtime	1	
+db built	static+runtime	1	
+rename exits 0	static+runtime	1	
+interface declaration renamed to DoItNow	static+runtime	1	
+implementation header renamed to TThing.DoItNow (the bug)	static+runtime	1	
+call site renamed to t.DoItNow	static+runtime	1	
+no stale TThing.DoIt impl header remains	static+runtime	1	
+no stale t.DoIt call site remains	static+runtime	1	
+no stale interface "procedure DoIt;" decl remains	static+runtime	1	

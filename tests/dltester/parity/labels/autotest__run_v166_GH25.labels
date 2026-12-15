@@ -1,0 +1,12 @@
+index exits 0	static+runtime	1	
+control: fresh index verdict current	static+runtime	1	
+control: fresh index stale_files 0	static+runtime	1	
+changed file: verdict files-changed	static+runtime	1	
+changed file: stale_files 1	static+runtime	1	
+changed file: remedy names index	static+runtime	1	
+changed file: info exit 0	static+runtime	1	
+text form: verdict files-changed	static+runtime	1	
+text form: remedy line	static+runtime	1	
+reindex exits 0	static+runtime	1	
+control: after reindex verdict current	static+runtime	1	
+control: after reindex stale_files 0	static+runtime	1	

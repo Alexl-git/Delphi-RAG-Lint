@@ -1,0 +1,279 @@
+autotest__run_v152_HBFIX	index <*> (exit 0)	TDLT4as5V152HbfixTest.T5HbfixCheck	exe	check-for-check
+autotest__run_v152_HBFIX	<*>: <*>	TDLT4as5V152HbfixTest.T5HbfixCheck	exe	check-for-check
+autotest__run_v152_HBFIX	<*>: exit <*>	TDLT4as5V152HbfixTest.T5HbfixCheck	exe	check-for-check
+autotest__run_v152_HBFIX	H3 --max-seconds <*> is a usage error	TDLT4as5V152HbfixTest.T5HbfixCheck	exe	check-for-check
+autotest__run_v152_HBFIX	H3 --help lists --max-seconds on the check-init line	TDLT4as5V152HbfixTest.T5HbfixCheck	exe	check-for-check
+autotest__run_v152_HBFIX	comparator control: a flipped verdict is reported	TDLT4as5V152HbfixTest.T5HbfixCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 26	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 38	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 50	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 60	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 66	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 161	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 209	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 242	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 262	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 284	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 324	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 358	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 382	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 412	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 425	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 468	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 491	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fires at line 517	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 74	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 75	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 83	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 84	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 91	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 95	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 96	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 105	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 107	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 115	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 118	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 125	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 128	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 136	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 137	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 146	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 147	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 152	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 154	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 169	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 174	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 183	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 184	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 185	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 193	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 199	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 200	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 218	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 219	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 221	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 222	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 234	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 235	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 252	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 253	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 273	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 274	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 294	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 297	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 306	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 309	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 344	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 368	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 401	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 403	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 424	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 433	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 440	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 461	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 502	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	silent at line 507	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	exactly 18 findings (got 18)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	unproven parallel array is a warning on the for line	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	parallel message names the other bound	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	index from a map lookup is a hint (ORM3 uJobList:997)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	bad local caller keeps the parameter hint	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	parameter case is a hint	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	write case is a warning	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	message names the access line	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	positive control: config enables it without --rule (got 18)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	default ON: the same findings without any config (got 18)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	rules --json lists the rule	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	default_enabled true (owner C3; BK-RULEFP)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fixable true	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fix_manual_only true	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	param exception_class default EArgumentOutOfRangeException	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	fix fixture: 2 findings before the fix (got 2)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	batch --fix leaves the manual-only guard out	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	batch --fix names the manual-only rule	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	guard line inserted with the configured class	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	guard line sits right before the access	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	System.Math added to uses	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	System.SysUtils added to uses	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	unanchorable access untouched	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	after the fix only the unanchorable finding is left (got 1)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	second --fix has nothing to fix	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	exported routine keeps the parameter hint (got 1)	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE	invalid exception_class is a config error	TDLT4as5V152IdxrangeTest.T5IdxrangeCheck	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in Chain1 (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in WhileTop (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in ChainReset (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in SetLenOnce (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in SetLenField (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in SetLenOpaque (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in MakeLock (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in CalleeLen (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in CalleeLib (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in ShapesMatch (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in Compact (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in Snapshot5 (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in ForReuse (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in OutSized (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in OuterArr (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in GrowByOne (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in SnapDotted (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in KeepNames (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in LeadingComments (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in SniffUtf8 (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in ShadowChain (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in OtherBranch (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in SameSized (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in Cands6 (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in Handles3 (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in RoundIdx (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	silent in Gauss (FP class fixed)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in Chain1Bad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in WhileTopBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in WhileTopNoContinueBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in ChainResetBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SetLenOnceBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SetLenFieldBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SetLenFieldNilBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SetLenOpaqueBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in CalleeLenBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in CalleeLibBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in ShapesMatchBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in CompactBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in Snapshot5Bad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in ForReuseBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in OutSizedBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in OuterArrBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in GrowByOneBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SnapDottedBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in KeepNamesBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in LeadingCommentsBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SniffUtf8Bad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in ShadowChainBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in OtherBranchBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in SameSizedBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in Cands6Bad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in Handles3Bad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in RoundIdxBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in GaussBad	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	positive control fires in GaussBad2	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	default ON: fires without --rule (got 29, narrowed 29)	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_IDXRANGE3	rules --json: default_enabled true	TDLT4as5V152Idxrange3Test.T5Idxrange3Check	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	exactly one taint-command-injection finding at uDedup.pas:<*>	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	two taint findings in the fixture, one per sink	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	SpawnTwo: message summarises 1 source, 2 paths	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	SpawnTwo: --json paths keeps both paths (arg 0 and arg 1 via Wrap)	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	SpawnTwo: one listed path crosses Wrap	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	message summarises 4 sources, 4 paths	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	message names the shortest path (source ParamStr, sink CreateProcess)	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	message drops the old "+N more paths" tail	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	--json paths keeps all 4 paths	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	every listed path runs source first, sink last	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	the paths name 4 distinct source sites	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	path = paths[0], the shortest	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	lint <file> --db: one finding at :<*> too	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	marker stamped on the sink line	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	markers suppress both merged findings	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	marker is neither stale nor unused	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v152_TAINTDEDUP	positive control: without the marker the sink is found	TDLT4as5V152TaintdedupTest.T5TaintdedupCheck	exe	check-for-check
+autotest__run_v1523_TAINTFIELDS	non-hit: field-only taint not read downstream (line <*>)	TDLT4as5V1523TaintfieldsTest.T5TaintfieldsCheck	exe	check-for-check
+autotest__run_v1523_TAINTFIELDS	hit kept (line <*>)	TDLT4as5V1523TaintfieldsTest.T5TaintfieldsCheck	exe	check-for-check
+autotest__run_v1523_TAINTFIELDS	exactly three taint-path-traversal findings	TDLT4as5V1523TaintfieldsTest.T5TaintfieldsCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B1.<*> a bad name '<*>' is refused by both verbs, nothing written	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B1x list and purge do not take --backup-name	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B5a remote + default verify -> exit 1, names --verify quick, no password, nothing recorded	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B5b remote + --verify quick is attempted (the host is unreachable: a connection error, not a refusal for the host), no password	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B6 own name / address '<*>' counts as local: not refused as another machine	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B5c alter-table --apply on a remote server without --verify quick -> exit 1 before anything is opened	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B5d list works with no remote entries	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B2a the default name	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B2b --backup-name mine -> mine.fbk beside the database, recorded as chosen	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B2c the same name again -> exit 1, the file is untouched, nothing more recorded	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B2d --backup-dir still picks the folder	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B3 purge deletes the old-form, the default-named and the chosen-name backups; the newest stays (purge is per database, whatever the folder)	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B4 alter-table --apply --backup-name makes before-alter.fbk	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	fixture indexes	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	refs were read	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	{0}: .{1} bound to REWClassConv.{1} (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	{0}: {1}[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	paren literal index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	paren literal index: EWclassconv[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	paren index with a field: .CharClass bound to REWClassConv.CharClass (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	paren index with a field: EWclassconv[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	paren sub-expression inside a longer index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	paren sub-expression inside a longer index: EWclassconv[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	intrinsic call in the index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	intrinsic call in the index: IDs[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	CONTROL no paren: .SampCorr bound to REWClassConv.SampCorr (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	CONTROL no paren: EWclassconv[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	CONTROL dynamic array no paren: .CharClass bound to REWClassConv.CharClass (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	CONTROL dynamic array no paren: IDs[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	CONTROL project hard cast ^ (call-head rung): .SampCorr bound to REWClassConv.SampCorr (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v165_SUBFIX_paren_index	CONTROL project hard cast implicit ^: .CharClass bound to REWClassConv.CharClass (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_no_bare_temp	2296 unit(s): no bare TEMP write	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_no_bare_temp	control RED: all 4 planted shapes found, the comment and the exemption ignored	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_no_bare_temp	(2 checks: tree clean, control RED)	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	exe	check-for-check
+autotest__run_v166_GH23	fixture indexed	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	UTarget.TTarget.UserPassword depth 1 = 1 caller in 1 unit	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	UTarget.TTarget.UserPassword json depth-1 callers = 1	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	UTarget.TTarget.Pwd depth 1 = 1 caller in 1 unit	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	UTarget.TTarget.Pwd json depth-1 callers = 1	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	control: callgraph agrees (SetKnown only)	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	control: depth 2 walks on to UCaller.Outer	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH23	control: a type keeps its by-name answer	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
+autotest__run_v166_GH25	index exits 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	control: fresh index verdict current	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	control: fresh index stale_files 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	changed file: verdict files-changed	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	changed file: stale_files 1	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	changed file: remedy names index	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	changed file: info exit 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	text form: verdict files-changed	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	text form: remedy line	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	reindex exits 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	control: after reindex verdict current	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH25	control: after reindex stale_files 0	TDLT4as5V166Gh25Test.T5Gh25Check	exe	check-for-check
+autotest__run_v166_GH26	index exits 0	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: stdout SKIP line kept	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	stderr warns, naming the file	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	stderr warning names --max-file-kb	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	Done line counts the size skip	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	outline: says skipped for size	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	outline: names --max-file-kb	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	query --name: notes the size skip	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	find-callers: no usages --rw hint	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	find-callers: notes the size skip	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: --max-file-kb 0 indexes it, no warning	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: outline answers after the full index	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	control: find-callers finds SmallU.Go, no size note	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH26	C:\TEMP\claude\lanes\v169\TEST-CONV3\scratch\t4as5\tmp\dl-v166-gh26-29396\src\BigU.pas: 7 KB exceeds parse limit (4 KB)	TDLT4as5V166Gh26Test.T5Gh26Check	exe	check-for-check
+autotest__run_v166_GH27	fixture indexed	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: Put json without --line = first overload (def_line 3)	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	Put names its 2 overloads on stderr	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	Put stderr lists both declaration lines	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 4 picks the second overload	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 4 prints no overload note	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 10 (implementation line) picks the second overload	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	--line 99 exits 1 and names the lines	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	plain Twice prints its signature	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: plain Twice keeps the qname header	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: Twice prints no overload note	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH27	control: md Twice lists the parameters	TDLT4as5V166Gh27Test.T5Gh27Check	exe	check-for-check
+autotest__run_v166_GH28	fixture indexed	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	P.dpr is not DEAD IMPORT	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	P.dpr is labelled PROJECT FILE	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	control: C.pas stays DEAD IMPORT	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	summary counts 0 of 1 importing file(s) + 1 project file	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	json: P.dpr row project_file = true	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	control json: C.pas row has no project_file	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH28	control: unit A referenced from the .dpr keeps 1 of 1	TDLT4as5V166Gh28Test.T5Gh28Check	exe	check-for-check
+autotest__run_v166_GH29	index exits 0	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	control: --name TFoo.Bar --resolved answers 1	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	--qname Ov2.TFoo.Bar --resolved answers 1	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	--qname alone implies --resolved (1 caller, not TBaz.Bar)	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	--qname --json: one row, target Ov2.TFoo.Bar	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	banner: no "silently returns 0"	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	banner: --resolved --name TClass.Method	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	usage: find-callers lists --qname	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	context usage: --no-docs once	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check
+autotest__run_v166_GH29	context usage: --max-callers default 5	TDLT4as5V166Gh29Test.T5Gh29Check	exe	check-for-check

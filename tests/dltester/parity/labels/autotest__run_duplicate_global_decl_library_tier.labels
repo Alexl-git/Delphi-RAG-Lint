@@ -1,0 +1,19 @@
+library index exits 0	static+runtime	1	
+project index exits 0	static+runtime	1	
+lint-all --json parses	static+runtime	1	
+CMaxThings (UsesA uses LibUnitA): REPORTED	static+runtime	1	
+... names library unit LibUnitA and the masking site	static+runtime	1	
+... severity warning	static+runtime	1	
+... anchored in UsesA.pas	static+runtime	1	
+TWidget (NoUse does NOT use LibUnitA): SILENT -- the uses-filter	static+runtime	1	
+GLibOnly (ImplUse uses LibUnitB in IMPLEMENTATION): REPORTED	static+runtime	1	
+CScoped (uses Suffixed vs library Scope.Suffixed): REPORTED by unit-scope suffix	static+runtime	1	
+Frob (Three1+Three2+library): the stronger 3-declaration message	static+runtime	1	
+... it counts 2 project units	static+runtime	1	
+Frob: the project tier STILL reports the project duplicate (unchanged)	static+runtime	1	
+CProjOnly (Dup1+Dup2, not in library): reported exactly as today	static+runtime	1	
+... with NO library wording	static+runtime	1	
+no finding mentions a library unit the file does not use	static+runtime	1	
+project-only lint-all parses	static+runtime	1	
+no CMaxThings/GLibOnly/CScoped finding without the fixture library	static+runtime	1	
+CProjOnly still reported	static+runtime	1	

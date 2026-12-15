@@ -1,0 +1,3 @@
+both units reach the report as MISSING (scenario fires)	static+runtime	1	
+a backup-shaped name stays STALE (positive control)	static+runtime	1	
+a live unit whose name merely contains Backup is NOT stale	static+runtime	1	

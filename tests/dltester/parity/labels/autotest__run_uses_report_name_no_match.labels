@@ -1,0 +1,13 @@
+s [int] cast. Out = [string](Get-Content $out -Raw -ErrorAction SilentlyContinue) Err = [string](Get-Content $err -Raw -ErrorAction SilentlyContinue) } } Push-Location C:\TEMP try { & { $ErrorActionPreference =	static	1	SKIP-ARM not printed in the seed run
+index exits 0	static+runtime	1	
+1a --name urA exits 0	static+runtime	1	
+1b --name urA writes >= 1 data row (urA -> urB)	static+runtime	1	
+1c summary line is "uses-report: 1 source units, N rows written to <csv>"	static+runtime	1	
+2a --name NoSuchUnit exits 2	static+runtime	1	
+2b stderr carries "ERROR: uses-report: no index passed contains a source unit named NoSuchUnit"	static+runtime	1	
+2c no output file is written	static+runtime	1	
+2d stdout does NOT carry the "0 source units" summary	static+runtime	1	
+2e pre-existing output file is untouched on refusal	static+runtime	1	
+3a no --name exits 0	static+runtime	1	
+3b no --name reports 2 source units with the normal summary	static+runtime	1	
+3c no --name writes the output file	static+runtime	1	

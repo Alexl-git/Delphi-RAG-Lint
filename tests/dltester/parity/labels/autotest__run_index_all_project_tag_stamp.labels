@@ -1,0 +1,8 @@
+V the one-root section indexed (exit 0)	static+runtime	1	
+V the database the manifest names exists	static+runtime	1	
+T1 a one-root closure section stamps the project file's name (got '<*>')	static+runtime	1	
+V the two-root section indexed (exit 0)	static+runtime	1	
+T2 after the section grows a second root, the old project's stamp is gone (got '<*>')	static+runtime	1	
+T3 a one-root section stamps again after being cleared (got '<*>')	static+runtime	1	
+V the folder section indexed (exit 0)	static+runtime	1	
+P1 a folder (library) section over a stamped DB clears the stamp (got '<*>')	static+runtime	1	

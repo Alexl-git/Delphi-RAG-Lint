@@ -1,0 +1,4 @@
+--limit 3 returns the null literal	static+runtime	1	
+--substring 'null' returns the literal	static+runtime	1	
+unlimited: 5 comments + 1 literal = 6 rows	static+runtime	1	
+--kind comment: 5 rows, all comments	static+runtime	1	

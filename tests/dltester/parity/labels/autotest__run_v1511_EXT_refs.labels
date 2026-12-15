@@ -1,0 +1,20 @@
+T1 pointer base type emits a bound type_use	static+runtime	1	
+T2 forward and inline pointer base types emit bound type_use refs	static+runtime	1	
+S1 dotted specifier roots are property-spec refs bound to the field	static+runtime	1	
+S2 dotted specifier members are bound	static+runtime	1	
+S3 a three-part specifier path binds every member	static+runtime	1	
+S4 indexed specifier root is a bound property-spec ref	static+runtime	1	
+S5 one ref per specifier token and kind	static+runtime	1	
+G1 generic constraint emits a bound type_use	static+runtime	1	
+G2 generic implementation header emits its class qualifier	static+runtime	1	
+G3 generic owner of a nested type emits owner and argument	static+runtime	1	
+G4 type parameters emit no ref where they are declared	static+runtime	1	
+D1 message directive constant emits a bound read	static+runtime	1	
+H1 a member of a call result is bound and names its receiver ref	static+runtime	1	
+H2 inherited X is bound to the ancestor member	static+runtime	1	
+H3 for-in writes the loop variable and reads the collection	static+runtime	1	
+H4 bare specifiers are bound property-spec refs	static+runtime	1	
+H5 record-constant field names are bound record-field refs	static+runtime	1	
+H6 a member of a subscripted receiver is bound through the element type	static+runtime	1	
+H7 B01 a hard-cast receiver gives the static type and the receiver ref	static+runtime	1	
+H8 no parse error in any fixture	static+runtime	1	

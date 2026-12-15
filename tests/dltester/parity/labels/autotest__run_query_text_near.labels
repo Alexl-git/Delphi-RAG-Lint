@@ -1,0 +1,14 @@
+no --near: all 6 rows	static+runtime	1	
+--hops 1: Seed + A	static+runtime	1	
+--hops 2: Seed, A, B	static+runtime	1	
+--hops 3: Seed, A, B, D	static+runtime	1	
+default hops is 2	static+runtime	1	
+callees direction too: seed D --hops 1 = D + B	static+runtime	1	
+--hops 4 exits 2	static+runtime	1	
+--hops 4 refusal text	static+runtime	1	
+--near Missing exits 2	static+runtime	1	
+--near Missing names the symbol	static+runtime	1	
+--hops-uses adds U	static+runtime	1	
+--near-boost keeps all 6	static+runtime	1	
+--near-boost puts Seed, A first	static+runtime	1	
+--near-boost prints hop=	static+runtime	1	

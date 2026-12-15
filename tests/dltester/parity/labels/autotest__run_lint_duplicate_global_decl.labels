@@ -1,0 +1,28 @@
+POSITIVE const: CDup is reported exactly once	static+runtime	1	
+and the finding names BOTH declaring sites	static+runtime	1	
+and it says the kind is a const	static+runtime	1	
+POSITIVE var: gDup is reported	static+runtime	1	
+and it says the kind is a var	static+runtime	1	
+the identical pair is reported	static+runtime	1	
+and says the declarations are identical	static+runtime	1	
+and does NOT carry the differ escalation	static+runtime	1	
+the differing pair is reported	static+runtime	1	
+and DOES carry the differ escalation	static+runtime	1	
+both stay at warning -- the escalation is textual only	static+runtime	1	
+NORMALIZATION: integer vs Integer is reported, NOT escalated	static+runtime	1	
+SPACING: [1 .. 10] vs [1..10] is reported, NOT escalated	static+runtime	1	
+SPACING CONTROL: a REAL size difference still escalates	static+runtime	1	
+SINGLE DECL: a name declared once is never reported	static+runtime	1	
+SECTION: interface in one unit, implementation in the other -> SILENT	static+runtime	1	
+CLASS MEMBER: a class const of the same name -> SILENT	static+runtime	1	
+COPY: a - Copy.pas twin fabricates no duplicates	static+runtime	1	
+TYPE: a duplicated array type is reported	static+runtime	1	
+and a DIFFERING type declaration still escalates	static+runtime	1	
+RECORD: a duplicated record is reported	static+runtime	1	
+ROUTINE: a duplicated top-level procedure is reported	static+runtime	1	
+REGISTER: Delphi's registration protocol name -> SILENT	static+runtime	1	
+CAP: a name in 8 units is reported once	static+runtime	1	
+and the message ELIDES the tail instead of printing every site	static+runtime	1	
+and it still states the true unit count	static+runtime	1	
+a disabling config reports nothing	static+runtime	1	
+POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	

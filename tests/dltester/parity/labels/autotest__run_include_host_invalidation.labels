@@ -1,0 +1,6 @@
+setup: IncB.pas has the include row IncA	static+runtime	1	
+a: positive control: a no-change reindex keeps the IncA include row	static+runtime	1	
+a: positive control: the no-change reindex re-parses nothing (every file up to date)	static+runtime	1	
+b: after editing only the .inc, IncB.pas has the include row DefA	static+runtime	1	
+b: and no stale IncA include row	static+runtime	1	
+b: exactly two files re-parsed (the .inc and its host IncB.pas)	static+runtime	1	

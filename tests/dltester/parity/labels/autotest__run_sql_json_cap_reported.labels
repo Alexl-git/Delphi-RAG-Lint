@@ -1,0 +1,18 @@
+index exit 0	static+runtime	1	
+J1 JSON parses, exit 0 (non-empty answer)	static+runtime	1	
+J1 default prints 200 rows	static+runtime	1	
+J1 truncated=true	static+runtime	1	
+J1 row_limit=200	static+runtime	1	
+J1 total_rows=1226	static+runtime	1	
+J1 stderr NOTE names the cap and the total	static+runtime	1	
+J2 --limit 0 prints all 1226 rows	static+runtime	1	
+J2 truncated=false, total_rows=1226	static+runtime	1	
+J2 no NOTE on stderr	static+runtime	1	
+J3 control: 150 rows, truncated=false	static+runtime	1	
+J3 control: total_rows=150	static+runtime	1	
+J3 control: no NOTE on stderr	static+runtime	1	
+J4 text footer names the cap and the total	static+runtime	1	
+J5 --output without --limit writes all 1226 rows	static+runtime	1	
+J5 no NOTE on stderr	static+runtime	1	
+J6 control: --output --limit 10 writes 10 rows, truncated, total 1226	static+runtime	1	
+J6 control: and says so on stderr	static+runtime	1	

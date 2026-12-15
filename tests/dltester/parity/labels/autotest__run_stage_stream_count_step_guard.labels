@@ -1,0 +1,4 @@
+C1 a NO PROGRESS line during a count names the counting step	static+runtime	1	
+C2 the run exits 0	static+runtime	1	
+C4 the beat line names the counting step too	static+runtime	1	
+C3 CONTROL: no count hold -> no NO PROGRESS line	static+runtime	1	

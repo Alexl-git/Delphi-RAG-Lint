@@ -1,0 +1,22 @@
+index exits 0	static+runtime	1	
+NestedHelper is indexed as a symbol	static+runtime	1	
+NestedHelper is qualified by its enclosing routine (nestsyms.OuterOne.NestedHelper)	static+runtime	1	
+NestedHelper is a routine kind	static+runtime	1	
+both SharedName routines are indexed, not collapsed into one	static+runtime	1	
+their qualified names name their DIFFERENT enclosing routines	static+runtime	1	
+OuterOne is still indexed exactly once	static+runtime	1	
+document --unit public surface is still exactly the 3 interface decls	static+runtime	1	
+N1 NestedHelper has local_var NestedLocal, NestedOther	static+runtime	1	
+N2 NestedHelper has inline local InlineOne	static+runtime	1	
+N2 NestedHelper has for-var local LoopVar	static+runtime	1	
+N1/N2 qualified_name is Unit.Outer.Nested.X	static+runtime	1	
+N3 OuterOne keeps exactly its own two locals	static+runtime	1	
+N3 OuterOne did NOT gain NestedLocal/InlineOne/LoopVar	static+runtime	1	
+N4 TwinHost.SharedName has HostOnly only	static+runtime	1	
+N4 TwinGuest.SharedName has GuestOnly only	static+runtime	1	
+N5 ResolvedYadf (space before ;) is a local of OuterOne	static+runtime	1	
+D1 TwoLoops has TWO local_var Item rows with distinct signatures (TAlpha, TBeta)	static+runtime	1	
+D1 each TwoLoops Item.Ping binds to its OWN declaration (1st -> TAlpha.Ping, 2nd -> TBeta.Ping, distinct lines)	static+runtime	1	
+D1 negative control: Late.Item.Ping with no preceding declaration declines; the later one binds	static+runtime	1	
+D1 control: OneLoop Item.Ping still resolves to duploc.TAlpha.Ping (the rung is alive)	static+runtime	1	
+control: NestedHelper has exactly 4 locals (delete one from the fixture -> red)	static+runtime	1	

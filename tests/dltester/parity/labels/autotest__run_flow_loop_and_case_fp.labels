@@ -1,0 +1,8 @@
+loop COUNTER is not write-only (the loop reads it every test)	static+runtime	1	
+loop BOUND is not write-only (the loop reads it)	static+runtime	1	
+a commented empty case branch is not reported	static+runtime	1	
+a genuinely write-only local is still reported	static+runtime	1	
+an UNcommented empty case branch is still reported	static+runtime	1	
+indexed store in a literal-bound loop counts as assigned	static+runtime	1	
+plain store in a literal-bound loop counts as assigned	static+runtime	1	
+a NON-literal bound still warns (loop really can run zero times)	static+runtime	1	

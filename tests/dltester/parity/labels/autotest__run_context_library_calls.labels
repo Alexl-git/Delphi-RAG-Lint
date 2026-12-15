@@ -1,0 +1,24 @@
+indexes built	static+runtime	1	
+fixture precondition: Go has 6 external_target refs (plan C3)	static+runtime	1	
+appx: markdown has the Library calls line with N	static+runtime	1	
+appx: json carries library_calls.count	static+runtime	1	
+appx: json library_calls.top is a non-empty list	static+runtime	1	
+app (no library): the line is ABSENT	static+runtime	1	
+app CONTROL: the bundle still resolved Go	static+runtime	1	
+app (no library): json has no library_calls key	static+runtime	1	
+R2 precondition: find-callees binds some Go calls through the oracle	static+runtime	1	
+R2 app + --library-db: the Library calls line counts the oracle hits	static+runtime	1	
+R2 app + --library-db: json library_calls.count	static+runtime	1	
+R2 app + --library-db: json library_calls.via is oracle	static+runtime	1	
+R2 appx (stored external_target): json via is stored	static+runtime	1	
+R2 appx + --library-db: stored refs are not double counted	static+runtime	1	
+R2 --library-db none: no oracle, no library_calls key	static+runtime	1	
+DEFAULT: no --library-db, the manifest library binds Go	static+runtime	1	
+DEFAULT: via is oracle	static+runtime	1	
+DEFAULT: the markdown line is there	static+runtime	1	
+OPT-OUT: --library-db none keeps the stored-only answer	static+runtime	1	
+PLATFORM: no library DB for Win32, no key, no error	static+runtime	1	
+PLATFORM CONTROL: that bundle still resolved Go	static+runtime	1	
+PLATFORM: a section that does not target the platform is not opened	static+runtime	1	
+KIND: a project section named like a library is not opened	static+runtime	1	
+SELF: the project DB is never its own library	static+runtime	1	

@@ -1,0 +1,20 @@
+index exits 0	static+runtime	1	
+positive: uB flagged on uA.pas line 6	static+runtime	1	
+positive: uB flagged on uE.pas line 11 (last entry)	static+runtime	1	
+positive: leading-comma uB flagged in uF/uG/uH/uI (line 10)	static+runtime	1	
+positive: aligned dotted name + trailing comment, and the next entry, flagged in uL	static+runtime	1	
+negative: uC (used in the interface) and uD (unused) not flagged	static+runtime	1	
+message names the unit and points at uses-fix	static+runtime	1	
+severity is hint	static+runtime	1	
+fix: result is byte-identical to expected\uA.fixed.pas	static+runtime	1	
+fix: last entry -- result is byte-identical to expected\uE.fixed.pas	static+runtime	1	
+fix: leading-comma -- result is byte-identical to expected\<*>.fixed.pas	static+runtime	6	
+fix: second run leaves the bytes unchanged	static+runtime	1	
+fix: reindexed fixed file no longer fires	static+runtime	1	
+drift: index exits 0	static+runtime	1	
+drift: uB flagged on uJ.pas line 7 (positive control)	static+runtime	1	
+utf8: the file is still valid UTF-8 and keeps its non-ASCII comment	static+runtime	1	
+utf8: uB left the interface uses AND joined the implementation uses (whole fix, no half)	static+runtime	1	
+utf8: --json row says applied, not declined	static+runtime	1	
+ON by default: no config, no --rule -> fires	static+runtime	1	
+config enabled -> fires without --rule	static+runtime	1	

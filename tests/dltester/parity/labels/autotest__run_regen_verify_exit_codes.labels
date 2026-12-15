@@ -1,0 +1,7 @@
+repo init exits 0	static+runtime	1	
+seed-fb --ddl exits 0	static+runtime	1	
+regen-plan exits 0	static+runtime	1	
+missing databases: exit 2	static+runtime	1	
+missing databases: a reason, no FATAL	static+runtime	1	
+missing source and target named alike: exit 2, no FATAL	static+runtime	1	
+control: a stale plan directory is exit 2 with its own reason	static+runtime	1	

@@ -1,0 +1,8 @@
+scenario fires: the manifest glob *BACKUP* makes Conv.Backup STALE	static+runtime	1	
+text: Conv.Backup names the manifest glob "*BACKUP*" and indexes.exclude	static+runtime	1	
+text: uCache_BACKUP names a built-in pattern	static+runtime	1	
+text: uData_20240101 names the date stamp	static+runtime	1	
+json parses	static+runtime	1	
+json: Conv.Backup reason names *BACKUP* and indexes.exclude	static+runtime	1	
+json: uCache_BACKUP reason says built-in	static+runtime	1	
+control: without the manifest Conv.Backup is not stale, uCache_BACKUP still is	static+runtime	1	

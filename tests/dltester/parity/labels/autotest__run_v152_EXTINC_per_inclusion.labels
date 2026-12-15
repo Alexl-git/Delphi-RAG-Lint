@@ -1,0 +1,9 @@
+index exit 0	static+runtime	1	
+T control: X is declared in ExShared.inc	static+runtime	1	
+T X exists once per define context: Double + Integer	static+runtime	1	
+T TShape exists once per define context: Double + Integer	static+runtime	1	
+C host ExA (COMPILE1): ExA.PingA is called from ExBody.inc:4	static+runtime	1	
+C host ExB (no define): ExB.PingB is called from ExBody.inc:6	static+runtime	1	
+C host ExA: ExA.PingB is NOT called from the include (inactive branch there)	static+runtime	1	
+C host ExB: ExB.PingA is NOT called from the include (inactive branch there)	static+runtime	1	
+W twin (ExC + ExD, both COMPILE1): Y exists exactly once, Integer	static+runtime	1	

@@ -1,0 +1,8 @@
+library index exits 0	static+runtime	1	
+project index exits 0	static+runtime	1	
+both dbs built	static+runtime	1	
+precondition: fixture indexed TMyForm in the project db	static+runtime	1	
+fixture lines located	static+runtime	1	
+split-chain owner-parented TMyForm.Create(AOwner) NOT flagged (line <*>)	static+runtime	1	
+control: TMyForm.Create(nil) IS still flagged (line <*>)	static+runtime	1	
+control: TPlainThing.Create IS still flagged (line <*>)	static+runtime	1	

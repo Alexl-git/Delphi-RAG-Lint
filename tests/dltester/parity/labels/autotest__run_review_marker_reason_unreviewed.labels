@@ -1,0 +1,17 @@
+all fixture lines located	static+runtime	1	
+no review-marker-reason-unreviewed without opt-in	static+runtime	1	
+POSITIVE CONTROL: the unmarked statement fires	static+runtime	1	
+no stamp (line <*>) is reported	static+runtime	1	
+recent stamp <*> (line <*>) is silent	static+runtime	1	
+stamp <*>, 400 days old (line <*>), is reported	static+runtime	1	
+...and the message quotes the age and the limit	static+runtime	1	
+future stamp <*> (line <*>) is reported	static+runtime	1	
+limit 500: the 400-day stamp (line <*>) is now silent	static+runtime	1	
+limit 500: the missing stamp is still reported	static+runtime	1	
+`allow` wrote a hashed marker	static+runtime	1	
+...which suppresses the finding	static+runtime	1	
+...with no stale hint	static+runtime	1	
+after stamping, the finding is STILL suppressed	static+runtime	1	
+...still no stale hint	static+runtime	1	
+...and the stamped marker is not reported unreviewed	static+runtime	1	
+review-marker-reason-unreviewed	runtime	1	

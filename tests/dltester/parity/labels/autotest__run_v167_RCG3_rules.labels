@@ -1,0 +1,32 @@
+fires <*> L<*>	static+runtime	13	
+<*> silent elsewhere in <*> (<*> FIRE line(s))	static+runtime	5	
+near-miss <*> L<*> silent	static+runtime	3	
+<*> has firing controls (<*> >= <*> { <*>.Min } else { 1 }))	static	1	SKIP-ARM not printed in the seed run
+<*> ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines	static+runtime	1	
+<*> OFF by default: a plain lint reports 0	static+runtime	4	
+overlap <*> L<*>: near rules silent (others: <*> { <*> -join ',' } else { 'none' }))	static	1	SKIP-ARM not printed in the seed run
+rules lists <*> (<*>, <*>, enabled=<*>.ToLower()))	static	1	SKIP-ARM not printed in the seed run
+dunitx-expected-exception-without-fail has firing controls (1 >= 1)	runtime	1	
+overlap dunitx-expected-exception-without-fail L36: near rules silent (others: none)	runtime	1	
+inline-declaration-captured-by-anonymous has firing controls (6 >= 1)	runtime	1	
+overlap inline-declaration-captured-by-anonymous L27: near rules silent (others: none)	runtime	1	
+overlap inline-declaration-captured-by-anonymous L101: near rules silent (others: none)	runtime	1	
+overlap inline-declaration-captured-by-anonymous L106: near rules silent (others: none)	runtime	1	
+overlap inline-declaration-captured-by-anonymous L111: near rules silent (others: none)	runtime	1	
+overlap inline-declaration-captured-by-anonymous L116: near rules silent (others: none)	runtime	1	
+overlap inline-declaration-captured-by-anonymous L121: near rules silent (others: none)	runtime	1	
+monitor-wait-not-in-loop has firing controls (2 >= 2)	runtime	1	
+overlap monitor-wait-not-in-loop L28: near rules silent (others: none)	runtime	1	
+overlap monitor-wait-not-in-loop L40: near rules silent (others: used-before-assignment)	runtime	1	
+raise-in-hash-or-tostring has firing controls (2 >= 2)	runtime	1	
+overlap raise-in-hash-or-tostring L26: near rules silent (others: none)	runtime	1	
+overlap raise-in-hash-or-tostring L35: near rules silent (others: none)	runtime	1	
+file-exists-toctou has firing controls (2 >= 2)	runtime	1	
+overlap file-exists-toctou L17: near rules silent (others: default-encoding-io)	runtime	1	
+overlap file-exists-toctou L22: near rules silent (others: none)	runtime	1	
+rules lists dunitx-expected-exception-without-fail (other, warning, enabled=false)	runtime	1	
+rules lists inline-declaration-captured-by-anonymous (bug-patterns, warning, enabled=false)	runtime	1	
+rules lists monitor-wait-not-in-loop (concurrency, warning, enabled=false)	runtime	1	
+rules lists raise-in-hash-or-tostring (bug-patterns, warning, enabled=false)	runtime	1	
+rules lists file-exists-toctou (security, hint, enabled=true)	runtime	1	
+(49 checks)	runtime	1	

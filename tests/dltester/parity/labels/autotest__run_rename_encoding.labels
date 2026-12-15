@@ -1,0 +1,11 @@
+<*> index exits 0	static+runtime	5	
+<*> --json exits 0	static+runtime	4	
+<*> --json has 3 edits	static+runtime	4	
+<*> range {0}:{1} is the name	static	1	SKIP-ARM not printed in the seed run
+<*> --apply exits 0	static+runtime	4	
+<*> --apply bytes are exact	static+runtime	5	
+U	static+runtime	3	
+U2 non-ASCII new name	static+runtime	1	
+A	static+runtime	3	
+B	static+runtime	3	
+C	static+runtime	3	

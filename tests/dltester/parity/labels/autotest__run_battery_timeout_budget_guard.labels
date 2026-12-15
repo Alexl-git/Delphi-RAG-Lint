@@ -1,0 +1,4 @@
+parallel run timed out the sleeper	static+runtime	1	
+parallel TIMEOUT report names the effective budget 4s	static+runtime	1	
+parallel TIMEOUT report does NOT print the base 2s	static+runtime	1	
+POSITIVE CONTROL: serial run reports the base 2s	static+runtime	1	

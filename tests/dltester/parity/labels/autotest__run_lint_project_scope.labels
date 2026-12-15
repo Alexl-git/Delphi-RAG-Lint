@@ -1,0 +1,13 @@
+bare run emitted parseable JSON	static+runtime	1	
+bare run sees all four units	static+runtime	1	
+scoped run emitted parseable JSON	static+runtime	1	
+scoped run KEEPS the project member	static+runtime	1	
+scoped run KEEPS the transitive dependency	static+runtime	1	
+scoped run DROPS the other project's unit	static+runtime	1	
+scoped run DROPS the unreferenced stray	static+runtime	1	
+scoping actually reduces the finding count	static+runtime	1	
+scope summary stays out of the JSON and out of stderr under --json	static+runtime	1	
+control: text mode prints the scope summary	static+runtime	1	
+AppB scope keeps UnitB	static+runtime	1	
+AppB scope drops UnitA	static+runtime	1	
+unresolvable --project exits 2 (usage), not 0	static+runtime	1	

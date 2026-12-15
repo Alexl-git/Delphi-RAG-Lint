@@ -1,0 +1,31 @@
+golden block read from the engine tests	static	1	SKIP-ARM not printed in the seed run
+print: exit 0	static	1	SKIP-ARM not printed in the seed run
+print: stdout is the golden block	static	1	SKIP-ARM not printed in the seed run
+print: status line on stderr	static	1	SKIP-ARM not printed in the seed run
+print: --step-size reaches the block	static	1	SKIP-ARM not printed in the seed run
+print: --progress-form reaches the block	static	1	SKIP-ARM not printed in the seed run
+print: --step-size 0 is a usage error	static	1	SKIP-ARM not printed in the seed run
+plan: exit 0	static	1	SKIP-ARM not printed in the seed run
+plan: stdout is a unified diff	static	1	SKIP-ARM not printed in the seed run
+plan: nothing written (hash check)	static	1	SKIP-ARM not printed in the seed run
+json: parses, mode plan	static	1	SKIP-ARM not printed in the seed run
+json: uFolders planned with counts	static	1	SKIP-ARM not printed in the seed run
+json: uTestHelper excluded	static	1	SKIP-ARM not printed in the seed run
+json: project plan wrote nothing	static	1	SKIP-ARM not printed in the seed run
+query: an absent --query is exit 1, no fallback	static	1	SKIP-ARM not printed in the seed run
+table: an absent --table is exit 1	static	1	SKIP-ARM not printed in the seed run
+query/table: the named pair is accepted (case-insensitive)	static	1	SKIP-ARM not printed in the seed run
+flags: --plan --apply is exit 2	static	1	SKIP-ARM not printed in the seed run
+flags: --apply without --project is exit 2	static	1	SKIP-ARM not printed in the seed run
+flags: no --in / --all is exit 2	static	1	SKIP-ARM not printed in the seed run
+binary dfm: a binary-dfm line, exit 1	static	1	SKIP-ARM not printed in the seed run
+missing dfm: a missing-dfm line, exit 1	static	1	SKIP-ARM not printed in the seed run
+apply: exit 0	static	1	SKIP-ARM not printed in the seed run
+apply: status applied	static	1	SKIP-ARM not printed in the seed run
+apply: the commented block is in the unit	static	1	SKIP-ARM not printed in the seed run
+apply: the backup .BCK1 exists	static	1	SKIP-ARM not printed in the seed run
+apply: the excluded unit is untouched	static	1	SKIP-ARM not printed in the seed run
+apply: the gate built the project (compile gate lines)	static	1	SKIP-ARM not printed in the seed run
+rollback: exit 1	static	1	SKIP-ARM not printed in the seed run
+rollback: bytes identical (POSITIVE CONTROL for apply)	static	1	SKIP-ARM not printed in the seed run
+rollback: refused-by-gate reported	static	1	SKIP-ARM not printed in the seed run

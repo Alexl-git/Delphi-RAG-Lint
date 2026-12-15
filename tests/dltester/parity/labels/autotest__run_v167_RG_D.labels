@@ -1,0 +1,40 @@
+live section stopped: <*>	static	1	SKIP-ARM not printed in the seed run
+P1 --help lists repo regen-plan (1 line(s))	runtime	1	
+P2 --help line of repo regen-plan does not say internal / experimental (0 such line(s))	runtime	1	
+P1 --help lists repo regen-verify (1 line(s))	runtime	1	
+P2 --help line of repo regen-verify does not say internal / experimental (0 such line(s))	runtime	1	
+P1 --help lists repo regen-build (1 line(s))	runtime	1	
+P2 --help line of repo regen-build does not say internal / experimental (0 such line(s))	runtime	1	
+P3 --help regen-build: never replaces a database, the swap stays an owner step	runtime	1	
+P4 registry repo-regen-db: status shipped (status shipped)	runtime	1	
+P5 registry repo-regen-db: questions and access present	runtime	1	
+P6 README.md names the regen verbs without (internal) / experimental (0 stale line(s))	runtime	1	
+P7 README.md lists regen-build among the repo subs	runtime	1	
+P6 docs\AI-USAGE.md names the regen verbs without (internal) / experimental (0 stale line(s))	runtime	1	
+P7 docs\AI-USAGE.md lists regen-build among the repo subs	runtime	1	
+P8 wiki repo-regen-db: not marked internal, says drag-lint never replaces a live database	runtime	1	
+L0 repo init + seed-fb --ddl + regen-plan (no source)	runtime	1	
+L1 POSITIVE CONTROL: --apply builds a NEW file (exit 0) (exit 0)	runtime	1	
+L2 seed a repository from A + regen-plan --source A	runtime	1	
+L3 dry run: exit 0 and says DRY RUN (exit 0)	runtime	1	
+L3 dry run: the target was NOT created	runtime	1	
+L4 --apply onto a NEW file: exit 0, created (exit 0)	runtime	1	
+L4 --apply: verified with 0 findings	runtime	1	
+L4 --apply: prints the owner's next steps (never replaces; the swap is the owner's)	runtime	1	
+L4 --apply: next step 1 = a verified repo backup of the source	runtime	1	
+L4 --apply: next step 2 = regen-verify --for-swap on this plan directory	runtime	1	
+L4 --apply: no password echoed in the next steps	runtime	1	
+L4 the new file holds the source rows (isql, not drag-lint: 2 customers, 2 orders) CONCATENATION	runtime	1	
+L5 refusal: --target = the source -> exit 2 (exit 2)	runtime	1	
+L5 the source A is byte-identical	runtime	1	
+L6 refusal: --target = an EXISTING database -> exit 2, "exists" (exit 2)	runtime	1	
+L6 the existing database B is byte-identical	runtime	1	
+L7 refusal: --discard of a built and verified target -> exit 2 (exit 2)	runtime	1	
+L7 the built target C is still there, byte-identical	runtime	1	
+L8 refusal: --for-swap without a verified backup -> exit 2, names the backup (exit 2)	runtime	1	
+L8 no SWAP CARD without a backup	runtime	1	
+L9 POSITIVE CONTROL: --for-swap with a verified backup -> exit 0, SWAP CARD (exit 0)	runtime	1	
+L9 the card says drag-lint runs none of its steps	runtime	1	
+L10 --apply --json: exit 0 and stdout is ONE JSON object (exit 0)	runtime	1	
+L11 no verb renamed or replaced a database: A, B, C, D at their names, B byte-identical, nothing *pre-regen*	runtime	1	
+count: 38 checks expected (ran 38)	runtime	1	

@@ -1,0 +1,8 @@
+the section is at the TOP of the report	static+runtime	1	
+a real cycle is NAMED in the section	static+runtime	1	
+the ordinary finding line SURVIVES below it	static+runtime	1	
+it does NOT claim none detected when a cycle exists	static+runtime	1	
+a clean project says none detected, with the denominator	static+runtime	1	
+a DISABLED rule reports NOT CHECKED	static+runtime	1	
+a DISABLED rule does NOT say none detected	static+runtime	1	
+the section did not leak into --format json	static+runtime	1	

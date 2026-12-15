@@ -1,0 +1,9 @@
+control: incremental index -> WriteInherited writes "FOwn, FBaseField"	static+runtime	1	
+control: incremental index -> WriteAdded writes "FBaseField"	static+runtime	1	
+rebuild -> same facts as incremental	static+runtime	1	
+reconcile --db heal re-parsed the edited member (WriteAdded has a facts row)	static+runtime	1	
+B-24 reconcile --db heal -> WriteInherited keeps inherited FBaseField	static+runtime	1	
+B-24 reconcile --db heal -> WriteAdded writes inherited FBaseField	static+runtime	1	
+B-24 a following incremental index agrees (nothing left stale)	static+runtime	1	
+one stage list: Stage(..'facts-inherited'..) occurs once in DRagLint.CLI.pas	static+runtime	1	
+one stage list: Stage(..'ancestry'..) occurs once in DRagLint.CLI.pas	static+runtime	1	

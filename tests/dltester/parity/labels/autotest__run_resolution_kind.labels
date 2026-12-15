@@ -1,0 +1,16 @@
+resolved Solo: one row, resolution=exact	static+runtime	1	
+resolved Solo: resolution is the LAST key of the row	static+runtime	1	
+resolved Pick: literal-argument overload calls are exact, an unreadable-shape call stays ambiguous	static+runtime	1	
+resolved A_Predicate: a callback reach is name-only	static+runtime	1	
+resolved text: totals line names the kinds	static+runtime	1	
+name path Solo: json rows carry resolution	static+runtime	1	
+CONTROL name path Solo: an exact row AND a name-only row in one answer	static+runtime	1	
+name path Missing: an undeclared callee is name-only	static+runtime	1	
+name path text: totals line names the kinds	static+runtime	1	
+find-callees: resolved edges carry exact and ambiguous	static+runtime	1	
+usages: calls rows carry exact and name-only	static+runtime	1	
+context json: caller_resolution counts exact >= 1 and name-only >= 1	static+runtime	1	
+context markdown: a name-only caller is suffixed [name-only]	static+runtime	1	
+external: a library-bound call is resolution=external	static+runtime	1	
+CONTROL external: same site without a library DB is name-only	static+runtime	1	
+find-callees external rows are resolution=external	static+runtime	1	

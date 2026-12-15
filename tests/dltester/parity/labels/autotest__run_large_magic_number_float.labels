@@ -1,0 +1,4 @@
+initialised float var 0.1 / 0.01 do NOT fire (lines 8, 9)	static+runtime	1	
+float statement literals 0.01 / 1.5e3 / 3.14159 do NOT fire (lines 15-17)	static+runtime	1	
+a large float 12345.5 does NOT fire (line 20)	static+runtime	1	
+CONTROL: integer GInt := 12345 STILL fires (line 18)	static+runtime	1	

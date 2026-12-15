@@ -1,0 +1,7 @@
+<*> n0 plan parsed	static+runtime	2	
+<*> n1 no edit in a nested routine's own var R	static+runtime	2	
+<*> n2 no edit in a nested routine's own const R	static+runtime	2	
+<*> p1 POSITIVE CONTROL: every outer R use incl. nested UsesOuter edited (5 edits)	static+runtime	2	
+<*> p2 header-arg shadowing holds (OwnArg R:= 9 untouched)	static+runtime	2	
+a1 outer renamed	static+runtime	1	
+a2 nested own R kept	static+runtime	1	

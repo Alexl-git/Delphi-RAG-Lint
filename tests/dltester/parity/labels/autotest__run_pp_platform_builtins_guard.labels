@@ -1,0 +1,4 @@
+<*> has <*>	static+runtime	133	
+<*> lacks <*>	static+runtime	39	
+<*> EXACT = compiler output	static+runtime	2	
+unknown platform = Win64 default set	static+runtime	1	

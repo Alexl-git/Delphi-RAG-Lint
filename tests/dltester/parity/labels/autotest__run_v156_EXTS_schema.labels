@@ -1,0 +1,34 @@
+VACUITY the fixture was indexed	static+runtime	1	
+T1 the nine 1.56 tables exist	static+runtime	1	
+T1 concept_texts_fts exists (FTS5)	static+runtime	1	
+T2 columns of <*>	static+runtime	9	
+T3 the 15 indexes exist	static+runtime	1	
+T3 idx_refs_file_line is on refs(file_id, start_line)	static+runtime	1	
+T4 data_flows.val_class exists	static+runtime	1	
+T4 symbol_facts.must_writes exists	static+runtime	1	
+T5 no emitter registered: the fact tables are empty	static	1	SKIP-ARM not printed in the seed run
+T5 the fact tables are readable after a plain run	static+runtime	1	
+T6 seeded run ends with exit 0	static+runtime	1	
+T6 uExtsA.pas read back 3 rows of each fact (syx >= 3)	static+runtime	1	
+T6 uExtsB.pas read back 1 row of each fact + the real loop of SumTo (syx >= 1)	static+runtime	1	
+T6 no read-back difference reported	static+runtime	1	
+T6 must_writes read back as the real analysis wrote it	static+runtime	1	
+T6 four rows of every per-file fact (loops: 4 seeded + 1 real), one indirect edge	static+runtime	1	
+T6 control: must_writes is not seeded (Fill stores FTotal, not Result)	static+runtime	1	
+T6 ds_field_accesses.symbol_id joins the routine that was seeded	static+runtime	1	
+T6 ordinals are 0..n-1 within the file	static+runtime	1	
+T7 second seeded run ends with exit 0	static+runtime	1	
+T7 the touched unit was re-emitted	static+runtime	1	
+T7 rows are replaced, not added	static+runtime	1	
+T7 GetIndirectEdges reads the edge of run 1	static+runtime	1	
+T8 VACUITY the base engine built an index without the tables	static	1	SKIP-ARM not printed in the seed run
+T8 this engine reads the older index	static	1	SKIP-ARM not printed in the seed run
+T8 a read verb issues no DDL	static	1	SKIP-ARM not printed in the seed run
+T8 a writer run of this engine adds the nine tables	static	1	SKIP-ARM not printed in the seed run
+T8 and writes the facts of the re-emitted units	static	1	SKIP-ARM not printed in the seed run
+T9 VACUITY the include was parsed in both define contexts	static+runtime	1	
+T9 -NoParserEmitter: this engine really has no parser emitter	static	1	SKIP-ARM not printed in the seed run
+T9 control: the parser emitter is in this engine (pC of Both is var)	static+runtime	1	
+T9 symbol_extras of the context-only routines: pA and pB are both out	static+runtime	1	
+T9 call_literal_args of both contexts, each literal once	static+runtime	1	
+T8 (no -BaseExe)	runtime	1	SKIP-ARM skipped in the seed run

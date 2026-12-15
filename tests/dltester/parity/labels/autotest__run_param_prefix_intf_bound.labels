@@ -1,0 +1,7 @@
+BOUND: TStoreImpl.Save Obj (uImpl.pas:11) silent	static+runtime	1	
+INTF: IStore.Save Obj (uIntf.pas:8) fires	static+runtime	1	
+CONTROL: TStoreImpl.Extra Count (uImpl.pas:13) fires	static+runtime	1	
+PLAIN: TPlain.Save Obj (uImpl.pas:18) fires	static+runtime	1	
+exactly three findings	static+runtime	1	
+LIBRARY: TRunner.Run Ctx (uUseLib.pas:11, ILibSvc in the library only) silent under lint --rule	static+runtime	1	
+LIBRARY control: TRunner.Other Num (uUseLib.pas:12) fires	static+runtime	1	

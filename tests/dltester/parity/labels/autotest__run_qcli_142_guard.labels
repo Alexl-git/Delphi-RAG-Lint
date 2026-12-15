@@ -1,0 +1,17 @@
+fixture index built	static+runtime	1	
+1 qualified plain find-callers still answers 0 (exit 1)	static+runtime	1	
+1 the hint says the plain form wants the BARE name and names it	static+runtime	1	
+1 the hint does not recommend usages with the dotted name	static+runtime	1	
+1 CONTROL bare name finds the calls	static+runtime	1	
+1 CONTROL a bare-name hit prints no hint	static+runtime	1	
+2 plain find-callers on a getter answers only the property's read specifier	static+runtime	1	
+2 plain does not follow the property readers (owner default)	static+runtime	1	
+2 CONTROL --resolved finds the getter caller	static+runtime	1	
+3 usages with a manifest beside the exe and no --db exits 2	static+runtime	1	
+3 the message says usages does not read the manifest and asks for --db	static+runtime	1	
+3 CONTROL find-callers with the same manifest answers without --db	static+runtime	1	
+4 four H.Feed(..) call sites are four usages, not eight	static+runtime	1	
+4 no position is listed twice	static+runtime	1	
+4 POSITIVE CONTROL two calls on one line (line <*>) stay two usages	static+runtime	1	
+4 POSITIVE CONTROL a plain property read still counts	static+runtime	1	
+4 CONTROL the store still holds BOTH refs at the qualified site (read-time fix, no store change)	static+runtime	1	

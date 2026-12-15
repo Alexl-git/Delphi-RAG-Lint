@@ -1,0 +1,21 @@
+fixture indexed	static+runtime	1	
+plain cycles reports both groups (star and knot)	static+runtime	1	
+without --hub no hub line is printed	static+runtime	1	
+--hub exits 0	static+runtime	1	
+star: hub h with 3 in / 3 out implementation edges	static+runtime	1	
+star: spoke->hub surface is the one global with its member names	static+runtime	1	
+star: hub->spoke surface counts the constructions and var writes	static+runtime	1	
+star: lighter side is spoke->hub	static+runtime	1	
+star: the dead S3 -> S1 edge is the one zero-ref edge of 7	static+runtime	1	
+knot: hubs: none	static+runtime	1	
+--hub json exits 0	static+runtime	1	
+--hub json parses	static	1	SKIP-ARM not printed in the seed run
+json: both groups present	static+runtime	1	
+json star: exactly one hub, h	static+runtime	1	
+json star: in/out edges 3/3, both sides break alone	static+runtime	1	
+json star: spoke_to_hub = var GH with members F1 and M	static+runtime	1	
+json star: hub_to_spoke construction 3, var_write 3, units 3	static+runtime	1	
+json star: lighter_side spoke->hub	static+runtime	1	
+json star: zero_ref_edges 1	static+runtime	1	
+json knot: no hubs	static+runtime	1	
+json knot: zero_ref_edges 0 (every edge carries a call)	static+runtime	1	

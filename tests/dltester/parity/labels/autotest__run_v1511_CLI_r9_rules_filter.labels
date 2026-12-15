@@ -1,0 +1,6 @@
+control: rules --json lists more than 100 rules	static+runtime	1	
+rules --rule <id> --json: exactly that rule	static+runtime	1	
+rules --rule <id> --json: summary.total = 1	static+runtime	1	
+rules --rule <id> text: 1 rule, the id is listed	static+runtime	1	
+rules --rule a,b --json: both, nothing else	static+runtime	1	
+rules --rule <unknown>: exit 2	static+runtime	1	

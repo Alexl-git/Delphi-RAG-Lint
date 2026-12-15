@@ -1,0 +1,18 @@
+8 hover md: Used in:	static+runtime	1	
+9 hover json: facts[] Used in:	static+runtime	1	
+1 Work: Called from: uCons.TConsumer.Go	static+runtime	1	
+2 Value: Work [rw]	static+runtime	1	
+3 Value: Go [rw]	static+runtime	1	
+4 Flag: Work [w] and Go [rw]	static+runtime	1	
+5 Value/Flag: no Used by: line	static+runtime	1	
+6 Work: no Used in: line	static+runtime	1	
+7 Unused: no Used in: line	static+runtime	1	
+10 second document run is byte-identical	static+runtime	1	
+11 GetValue: Called from: kept + via Value Work [r], Go [r]	static+runtime	1	
+12 SetValue: via Value Work [w], Go [w]	static+runtime	1	
+13 hover md GetValue: Used in (via property Value):	static+runtime	1	
+14 Work / Flag: no via line	static+runtime	1	
+18 idempotence: second document on GetValue is byte-identical	static+runtime	1	
+17 POSITIVE CONTROL: --db A alone writes no Used in	static+runtime	1	
+15 cross-DB Flag: Used in: uUser.TUser.Run [rw], no Used by:	static+runtime	1	
+16 cross-DB GetValue: via property Value uUser.TUser.Run [r]	static+runtime	1	

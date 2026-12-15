@@ -1,0 +1,4 @@
+black-on-white = 21.00	static+runtime	1	
+same color = 1.00	static+runtime	1	
+keyword-blue on dark FAILS 4.5	static+runtime	1	
+EnsureReadable clears 4.5	static+runtime	1	

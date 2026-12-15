@@ -1,0 +1,9 @@
+1 ReadIt [r] rendered; Inc site stored as a read of uP.TAlpha.Cnt	static+runtime	1	
+2 Inc(FA.Cnt): IncIt [w]	static+runtime	1	
+3 Bump(FA.Cnt) var: VarIt [rw]	static+runtime	1	
+4 Take(FA.Cnt) out: OutIt [w]	static+runtime	1	
+5 NEGATIVE Show(FA.Cnt) const: ConstIt [r]	static+runtime	1	
+6 usages --rw writers == Used in w entries	static+runtime	1	
+7 T2 Items[0] := 1 write via SetItem; Items[1] read via GetItem	static+runtime	1	
+8 T6 RO write / WO read: moded, no accessor	static+runtime	1	
+9 T4 A.Flag binds TAlpha only; TBeta.Flag unused; FU.Flag unbound but name-listed	static+runtime	1	

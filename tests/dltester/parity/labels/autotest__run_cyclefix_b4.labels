@@ -1,0 +1,13 @@
+<*> a0 planned (exit 0)	static+runtime	7	
+<*> a1 no base-class refusal	static+runtime	7	
+<*> a2 TOrder gets the base class TOrderBase	static+runtime	7	
+<*> a3 the field switches to TArray<TOrderBase>	static	1	SKIP-ARM not printed in the seed run
+<*> a4 the stored parameter switches to TOrderBase	static	1	SKIP-ARM not printed in the seed run
+<*> ctl the {BAD} marker is in <*>	static+runtime	5	
+<*> r0 planned (exit 0)	static+runtime	5	
+<*> r1 TOrder is refused with base-class	static+runtime	5	
+<*> r2 the refusal names <*>:<*>	static+runtime	5	
+<*> r3 the refusal says '<*>'	static+runtime	5	
+<*> a<*> the plan switches: <*>	static+runtime	11	
+accessorvirtual r1 TOrder gets no base class	static+runtime	1	
+accessorvirtual r2 the plan names the accessor and its directive	static+runtime	1	

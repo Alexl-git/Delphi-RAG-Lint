@@ -1,0 +1,3 @@
+c1 lint <file> --db reports discarded-effect-free-result once at line 121 (got 1: 121)	runtime	1	
+c2 control: lint-all reports discarded-effect-free-result once (got 1)	runtime	1	
+c3 --disable discarded-effect-free-result silences it (got 0, other findings 11)	runtime	1	

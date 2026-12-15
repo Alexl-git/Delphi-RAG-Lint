@@ -1,0 +1,8 @@
+POSITIVE CONTROL: without the flag both lib units are indexed	static+runtime	1	
+OQ4: closure unit under the excluded root is STILL indexed	static+runtime	1	
+OQ4: the run names the kept unit in a NOTE	static+runtime	1	
+sibling prefix libx (not under lib\) is not counted as kept	static+runtime	1	
+sibling prefix libx still indexed	static+runtime	1	
+project file still indexed	static+runtime	1	
+--rebuild with the flag still indexes LibU.pas	static+runtime	1	
+run_index_project_exclude_under	runtime	1	

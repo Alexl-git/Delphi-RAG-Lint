@@ -1,0 +1,4 @@
+B1 the seam fired: a failure note is printed	static+runtime	1	
+B2 beats continue after the failed one	static+runtime	1	
+B3 the run still exits 0	static+runtime	1	
+B4 CONTROL: no seam -> beats, no failure note	static+runtime	1	

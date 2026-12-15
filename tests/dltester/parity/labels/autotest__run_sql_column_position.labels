@@ -1,0 +1,14 @@
+fixture indexed	static+runtime	1	
+all five columns indexed (PRIMARY KEY clause is not a column)	static+runtime	1	
+{0} at line {1}	static	1	SKIP-ARM not printed in the seed run
+{0} at column {1}	static	1	SKIP-ARM not printed in the seed run
+ID (on the CREATE line -- the control) at line 2 got line 2	runtime	1	
+ID (on the CREATE line -- the control) at column 24 got col 24	runtime	1	
+REASON at line 3 got line 3	runtime	1	
+REASON at column 3 got col 3	runtime	1	
+NOTE_TEXT at line 4 got line 4	runtime	1	
+NOTE_TEXT at column 5 got col 5	runtime	1	
+TABLE at line 5 got line 5	runtime	1	
+TABLE at column 3 got col 3	runtime	1	
+AMOUNT at line 6 got line 6	runtime	1	
+AMOUNT at column 3 got col 3	runtime	1	

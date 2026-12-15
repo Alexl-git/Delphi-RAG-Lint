@@ -1,0 +1,3 @@
+POSITIVE CONTROL: the fixture trips class-metrics in many files	static+runtime	1	
+class-metrics findings are emitted in source order (path, line)	static+runtime	1	
+lint-all output is byte-identical across a reindex	static+runtime	1	

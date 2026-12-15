@@ -1,0 +1,29 @@
+TSeScoped (after $SCOPEDENUMS ON) carries scopedenums	static+runtime	1	
+TSeParen (the (*$ *) spelling, lower case) carries scopedenums	static+runtime	1	
+NEG: TSePlain (before any switch) carries nothing	static+runtime	1	
+NEG: TSeAfter (after $SCOPEDENUMS OFF) carries nothing	static+runtime	1	
+NEG: TSeIfdef (ON only in an inactive IFDEF branch) carries nothing	static+runtime	1	
+NEG: TSeComment (ON only inside comments) carries nothing	static+runtime	1	
+A_CONST csOne binds to the unit const	static+runtime	1	
+A_VAR csTwo binds to the unit var	static+runtime	1	
+A_ANCFIELD csThree binds to the ANCESTOR field	static+runtime	1	
+A_ANCPROP csProp binds to the ANCESTOR property	static+runtime	1	
+A_FIELD csFour binds to the own field	static+runtime	1	
+A_LOCAL csFive binds to the local	static+runtime	1	
+B_UNBOUND csSix is NOT bound (E14 decline)	static+runtime	1	
+N_ALIAS csAlias binds to the aliasing const	static+runtime	1	
+N_UNPREFIXED_BOUND Left binds to the ancestor property	static+runtime	1	
+A_SAMETYPE_PROP Client binds to the TSeAlign-typed property	static+runtime	1	
+A_ENUMTARGET Top binds to the Integer property	static+runtime	1	
+N_UNBOUND_OTHER csWith (under an untypable with) is NOT bound	static+runtime	1	
+N_INACTIVE: the index has no ref in the inactive branch	static+runtime	1	
+<*> fires exactly once, as a warning naming the enum value	static+runtime	10	
+A_CONST message names what it binds to and the meant value	static+runtime	1	
+<*> fires exactly once, as a hint	static+runtime	3	
+B_UNBOUND message says write TSeColor.csSix and E2003	static+runtime	1	
+single-file lint --rule agrees on an (a) and a (b) site	static+runtime	1	
+<*> is SILENT	static+runtime	17	
+total = the 13 positives, nothing else	static+runtime	1	
+rules --json lists enum-bare-read-scoped	static+runtime	1	
+a disabling config reports nothing	static+runtime	1	
+POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	

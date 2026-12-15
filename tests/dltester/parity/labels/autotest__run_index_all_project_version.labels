@@ -1,0 +1,14 @@
+<*> index --all exits 0	static+runtime	4	
+1. index exits 0	static+runtime	1	
+1. ASSERT: --project 18.8 defines VER330 (RioOnly)	static+runtime	1	
+1. ASSERT: ... and not VER370 (FlorenceOnly absent)	static+runtime	1	
+jobs=<*> ASSERT: section Rio (18.8) gets VER330	static+runtime	2	
+jobs=<*> ASSERT: section Flo (20.4) gets VER370	static+runtime	2	
+jobs=<*> CONTROL: section Bare (no ProjectVersion) keeps the installed 13	static+runtime	2	
+jobs=<*> ASSERT: Flo (20.4) under --target-compiler 10.3 gets VER330	static+runtime	2	
+jobs=<*> ASSERT: Bare under --target-compiler 10.3 gets VER330	static+runtime	2	
+6. index exits 0	static+runtime	1	
+6. ASSERT: --project 20.5 on a Delphi 12 box defines VER370 (FlorenceOnly)	static+runtime	1	
+6. ASSERT: pp-profile --dproj (20.5) says compilerversion=37 and ver370	static+runtime	1	
+7. ASSERT: pp-profile --dproj Rio (18.8) says compilerversion=33 and ver330, as index (block 1)	static+runtime	1	
+7. CONTROL: pp-profile --target-compiler 37 still beats the ProjectVersion	static+runtime	1	

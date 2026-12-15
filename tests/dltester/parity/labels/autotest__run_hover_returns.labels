@@ -1,0 +1,15 @@
+db created	static+runtime	1	
+bool: mined Result := S2.Length > 0	static+runtime	1	
+bool: return_type boolean	static+runtime	1	
+bool: returns_lines carries the Result:= source line (12)	static+runtime	1	
+int: ERROR_OK present	static+runtime	1	
+int: ERROR_NO_USER present	static+runtime	1	
+int: ERROR_BAD present	static+runtime	1	
+int: ERROR_OK dedup (1 occurrence)	static+runtime	1	
+int: returns_lines are the first-seen source lines [16,17,18]	static+runtime	1	
+proc: empty returns	static+runtime	1	
+params carry name+type	static+runtime	1	
+ExitLoop(AVal) call not mined as a return	static+runtime	1	
+Looper: Result := ERROR_OK is mined (not AVal)	static+runtime	1	
+md: Returns (observed) line shows the mined case	static+runtime	1	
+md: procedure has NO Returns (observed) line	static+runtime	1	

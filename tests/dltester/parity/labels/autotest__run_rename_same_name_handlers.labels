@@ -1,0 +1,24 @@
+<*> index exits 0	static+runtime	4	
+json exits 0	static+runtime	1	
+json edit set is exact	static+runtime	1	
+json has no Unit2 edit	static+runtime	1	
+json has no Unit4 edit	static+runtime	1	
+dry run exits 0	static+runtime	1	
+dry run names Unit1.dfm	static+runtime	1	
+dry run names Unit3.dfm	static+runtime	1	
+dry run does not name Unit2	static+runtime	1	
+dry run does not name Unit4	static+runtime	1	
+dry run writes nothing	static+runtime	1	
+apply exits 0	static+runtime	1	
+<*> byte-identical	static+runtime	4	
+Unit1.pas decl renamed	static+runtime	1	
+Unit1.pas impl renamed	static+runtime	1	
+Unit1.dfm binding rewritten	static+runtime	1	
+Unit3.dfm binding rewritten	static+runtime	1	
+Unit3.pas byte-identical	static+runtime	1	
+U apply exits 0	static+runtime	1	
+U Unit1.pas keeps its UTF-8 BOM	static+runtime	1	
+U Unit1.pas non-ASCII comment intact	static+runtime	1	
+U Unit1.pas renamed	static+runtime	1	
+U Unit1.dfm binding rewritten	static+runtime	1	
+U Unit1.dfm still LF-only	static+runtime	1	

@@ -1,0 +1,5 @@
+B1 one index, verdict missing	static+runtime	1	
+A1 no FATAL, exit 0	static+runtime	1	
+A2 both indexes reported	static+runtime	1	
+A3 garbage -> unreadable, present	static+runtime	1	
+A4 missing still -> missing	static+runtime	1	

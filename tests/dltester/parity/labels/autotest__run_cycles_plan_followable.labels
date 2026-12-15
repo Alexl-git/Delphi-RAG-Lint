@@ -1,0 +1,28 @@
+SANITY: the ten demo units indexed with no errors	static+runtime	1	
+POSITIVE CONTROL: plain report finds the 4-unit group with interface coupling	static+runtime	1	
+TDemoLogLevel: kind enum + exact declaration lines (doc comment included)	static+runtime	1	
+TDemoAuditKind: kind enum + exact declaration lines	static+runtime	1	
+TDemoSession: kind class-with-methods + declaration lines	static+runtime	1	
+TDemoSession: the method-body line ranges are listed	static+runtime	1	
+TDemoSession: base-class extraction chosen, class kept in place	static+runtime	1	
+TDemoSession: the choice is justified by what the bodies use	static+runtime	1	
+consumers of TDemoLogLevel: DemoConfig interface, first use line 23	static+runtime	1	
+consumers of TDemoLogLevel: the .dpr, first use line 56	static+runtime	1	
+consumers of TDemoSessionBase: DemoLogger lines 40 and 53 switch to the base	static+runtime	1	
+DemoConfig: DemoLogger moves from interface to implementation uses	static+runtime	1	
+DemoSession: DemoAudit moves from interface to implementation uses	static+runtime	1	
+new unit <*>: full content given	static+runtime	3	
+new units: the uses rule names the cycle units it must never use	static+runtime	1	
+.dpr registration line for a new unit	static+runtime	1	
+.dproj DCCReference line for a new unit	static+runtime	1	
+edits: bottom-up ordering is stated	static+runtime	1	
+edits: the class header replacement is spelled out	static+runtime	1	
+DONE is defined	static+runtime	1	
+Part B is present and marked optional	static+runtime	1	
+Part B names the global that keeps the implementation cycle alive	static+runtime	1	
+checklist is present	static+runtime	1	
+checklist has a compile step	static+runtime	1	
+checklist says to save new units as ASCII + CRLF	static+runtime	1	
+checklist gives the re-index command for this project	static+runtime	1	
+checklist predicts the implementation-only result: three groups, the 4-unit one implementation-only	static+runtime	1	
+the old "cycle N should be gone" promise is gone	static+runtime	1	

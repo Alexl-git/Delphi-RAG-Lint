@@ -1,0 +1,11 @@
+golden has rows	static+runtime	1	
+menu-tree --format paths exits 0	static+runtime	1	
+paths equal expected-paths.txt cell by cell	static+runtime	1	
+positive control: a one-cell golden edit is reported	static+runtime	1	
+menu-tree --format json exits 0 and parses	static+runtime	1	
+json schema = menu-tree/1	static+runtime	1	
+json: two roots, five external roots	static+runtime	1	
+no --db -> exit 2	static+runtime	1	
+no --db -> "menu-tree: need --db"	static+runtime	1	
+touched unit -> exit 3 (stale index refused)	static+runtime	1	
+run_menu_tree_guard	runtime	1	

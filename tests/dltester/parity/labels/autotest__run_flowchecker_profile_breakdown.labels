@@ -1,0 +1,8 @@
+A1 the breakdown header is printed under DRAGLINT_PROFILE	static+runtime	1	
+A1 phase line present: <*>	static+runtime	8	
+A2 both the slot and the breakdown total were parsed	static+runtime	1	
+A2 the slot printed enough precision to be divisible (vacuity guard)	static+runtime	1	
+A2 the breakdown SUMS to the slot it decomposes (0.75..1.05)	static+runtime	1	
+A3 CONTROL findings are IDENTICAL with and without the profiler	static+runtime	1	
+A3 CONTROL the plain run prints NO breakdown	static+runtime	1	
+VACUITY the fixture produced findings at all	static+runtime	1	

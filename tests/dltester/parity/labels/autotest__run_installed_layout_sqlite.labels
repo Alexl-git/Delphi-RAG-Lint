@@ -1,0 +1,5 @@
+with sqlite3.dll: info reports FTS5=True	static+runtime	1	
+with sqlite3.dll: index exits 0	static+runtime	1	
+with sqlite3.dll: query finds the indexed symbol	static+runtime	1	
+CONTROL without sqlite3.dll: info reports FTS5=False	static+runtime	1	
+CONTROL without sqlite3.dll: index fails	static+runtime	1	

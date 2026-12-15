@@ -1,0 +1,62 @@
+autotest__run_engine_heartbeat_guard	E1 index answers on its heartbeat pipe with action index	TDLT4ds1bEngineHeartbeatGuardTest.T1EngineHeartbeatGuardCheck	exe	check-for-check
+autotest__run_engine_heartbeat_guard	E2 index status ADVANCES (seq grows, n takes >= 3 values)	TDLT4ds1bEngineHeartbeatGuardTest.T1EngineHeartbeatGuardCheck	exe	check-for-check
+autotest__run_engine_heartbeat_guard	E3 positive control: a plain status reply carries no beat field	TDLT4ds1bEngineHeartbeatGuardTest.T1EngineHeartbeatGuardCheck	exe	check-for-check
+autotest__run_engine_heartbeat_guard	E4 shutdown on the heartbeat pipe is unknown; the index still ends 0	TDLT4ds1bEngineHeartbeatGuardTest.T1EngineHeartbeatGuardCheck	exe	check-for-check
+autotest__run_engine_heartbeat_guard	E5 lint-all reports its per-file scan and n advances	TDLT4ds1bEngineHeartbeatGuardTest.T1EngineHeartbeatGuardCheck	exe	check-for-check
+autotest__run_engine_heartbeat_guard	E6 query (a verb that does not report) answers no heartbeat	TDLT4ds1bEngineHeartbeatGuardTest.T1EngineHeartbeatGuardCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	V1 the three fixture indexes were built	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	O1 without the switch a G-link book is still REFUSED (exit 1, not yet realised)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	I1 info --json advertises glyph_stitch (1.56 GLYPH promotion; the switch stays OFF by default per run)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A0 dry run exits 0 with a parsed apply/1	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A1 N=4: glyph-stitched, identity, no dropped slot, rule line 3	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A2 N=5: glyph-stitched, slots 1-4, dropped_slots [5], named to the rule line	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A3 N=2: glyph-no-alternative with source_n	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A4 N=3 on a 64 wide bitmap: glyph-not-a-strip	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A5 a PNG payload: glyph-format-unsupported	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A6 count property ABSENT = the declared default 1: no N=1 alternative here, so glyph-no-alternative with source_n 1	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A7 an EMPTY source glyph is not an error: no outcome at all	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A8 a count link produces no outcome of its own (one per instance with a glyph)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A9 invariant 1 holds: items[] = the sum of the six arrays	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A10 converted[] still counts INSTANCES (13), not outcomes	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A11 three TODO kinds are items with field todos	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A12 the source count property is not reported dropped: G[count] replaced it	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	A13 Picture.Data is not reported dropped or mismatched	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W0 --apply exits 0 and wrote the target type	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W1 the converted .dfm parses (DfmLoadCheck)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 <*>: stitched pixels equal the source columns (N=<*>, slots <*>, <*>)bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W3 POSITIVE CONTROL the pixel compare FAILS on the wrong slot order	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W4 <*>: a TODO outcome writes neither the image nor the count	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W5 btnNone: no source glyph, no target leaf	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	C1 <*>: G[count] = <*>, the chosen alternative's slots	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	C2 <*>: the count leaf is AFTER the image leaf	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	T1 one TODO line per TODO outcome, in the unit	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	T2 the TODOs sit at the TOP of the implementation section	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	T3 each TODO names instance, source path and rule line	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	T4 text mode prints a prominent GLYPH TODO line per TODO outcome	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	T5 text mode prints the ruled glyph-stitched sentence	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	P1 a book with no G-link has no glyph outcome and no glyph TODO	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	P2 glyphs[] is present and empty with the switch off too (additive)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	K1 no --castlib: nothing is stitched, every glyph is a TODO naming the cast library	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	V2 a descendant of a table class validates under the switch	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	V3 a class outside the table is a validate ERROR under the switch, naming the class	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	V4 POSITIVE CONTROL without the switch the same book is not refused for its reader	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	V5 parse-only stays silent: nothing to resolve	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	S1 a plain-path G-link does NOT rename its .pas access site	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	S2 the site is reported, never silent	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	S3 a no-cast G-link across different leaf types writes nothing (no identity to keep the framing by)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	D0 the decode checker builds (RAD Studio + DevExpress dcus)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	D2 TdxSmartGlyph reads <*>	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	D3 no glyph on the converted form fails to decode	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	R1 all <*> real VARINSP buttons stitch (want 20)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	R2 every real payload: slot 2 then slot 1 equal the source columns, pixel by pixel	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	R3 all 20 real results DECODE in TdxSmartGlyph: half the source width, same height, two glyphs	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	R4 no real glyph fails to decode	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btn4: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 24bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btn5: stitched pixels equal the source columns (N=5, slots 1,2,3,4, 24bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btn3: stitched pixels equal the source columns (N=3, slots 3,1, 24bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btnP8: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 8bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btnP4: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 4bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btnP1: stitched pixels equal the source columns (N=5, slots 1,2,3,4, 1bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btn16: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 16bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_glyph_strip	W2 btn32: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 32bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check

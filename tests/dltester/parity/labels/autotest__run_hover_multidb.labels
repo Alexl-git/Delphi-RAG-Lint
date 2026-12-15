@@ -1,0 +1,10 @@
+target db built	static+runtime	1	
+decoy dbs built	static+runtime	1	
+target FIRST resolves	static+runtime	1	
+target MIDDLE resolves	static+runtime	1	
+target LAST resolves	static+runtime	1	
+returns mined (False)	static+runtime	1	
+returns mined (rlines <> 0)	static+runtime	1	
+return_type boolean	static+runtime	1	
+params carry name+type	static+runtime	1	
+absent symbol -> No symbol matched	static+runtime	1	

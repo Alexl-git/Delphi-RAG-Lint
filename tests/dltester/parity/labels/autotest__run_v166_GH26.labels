@@ -1,0 +1,14 @@
+index exits 0	static+runtime	1	
+control: stdout SKIP line kept	static+runtime	1	
+stderr warns, naming the file	static+runtime	1	
+stderr warning names --max-file-kb	static+runtime	1	
+Done line counts the size skip	static+runtime	1	
+outline: says skipped for size	static+runtime	1	
+outline: names --max-file-kb	static+runtime	1	
+query --name: notes the size skip	static+runtime	1	
+find-callers: no usages --rw hint	static+runtime	1	
+find-callers: notes the size skip	static+runtime	1	
+control: --max-file-kb 0 indexes it, no warning	static+runtime	1	
+control: outline answers after the full index	static+runtime	1	
+control: find-callers finds SmallU.Go, no size note	static+runtime	1	
+C:\TEMP\claude\lanes\v169\TEST-CONV3\scratch\t4as5\tmp\dl-v166-gh26-29396\src\BigU.pas: 7 KB exceeds parse limit (4 KB)	runtime	2	SKIP-ARM skipped in the seed run

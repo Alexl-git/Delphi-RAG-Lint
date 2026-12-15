@@ -1,0 +1,13 @@
+index exits 0	static+runtime	1	
+<*> exits 0	static+runtime	3	
+<*> notes Unit3.dfm (binary descendant form)	static+runtime	3	
+<*> notes Unit4.dfm (not in the index)	static+runtime	3	
+<*> CONTROL no note for Unit6.dfm (indexed text, rewritten)	static+runtime	3	
+<*> CONTROL no note for Unit5.dfm (unrelated form)	static+runtime	3	
+--json stdout is still a bare edit array	static+runtime	1	
+--json rewrites Unit6.dfm (indexed descendant)	static+runtime	1	
+CONTROL Helper rename exits 0	static+runtime	1	
+CONTROL Helper rename: no note	static+runtime	1	
+--apply refuses (lane 144: a form that no longer loads is no compile error), exit 2, naming [dfm-not-rewritten]	static+runtime	1	
+--apply leaves Unit4.dfm (unindexed) as it was	static+runtime	1	
+--apply wrote nothing: Unit6.dfm as it was	static+runtime	1	

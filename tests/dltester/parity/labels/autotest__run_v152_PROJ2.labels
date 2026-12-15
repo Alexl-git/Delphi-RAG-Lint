@@ -1,0 +1,14 @@
+C1 catalog row: project-wide, warning, default ON	static+runtime	1	
+index exit 0	static	1	SKIP-ARM not printed in the seed run
+F1 UDeadUnit fires	static+runtime	1	
+F2 UDeadForm (form nobody opens) fires	static+runtime	1	
+F3 UDeadFormInit (form + init, unopened) fires	static+runtime	1	
+N1 UDiReg (self-registering DI unit) silent	static+runtime	1	
+N2 UNamedForm (opened by name) silent	static+runtime	1	
+N3 UMain (program code creates the form) silent	static+runtime	1	
+N4 UUsed / UShared silent	static+runtime	1	
+N5 exactly three findings	static+runtime	1	
+D1 default run reports UDeadUnit (rule ON by default)	static+runtime	1	
+P1 positive control: --disable silences F1-F3	static+runtime	1	
+O1 unit-not-in-dpr reports UShared (outside the root) once	static+runtime	1	
+P2 positive control: --disable unit-not-in-dpr -> UShared not reported	static+runtime	1	

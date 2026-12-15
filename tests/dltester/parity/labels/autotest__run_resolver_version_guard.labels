@@ -1,0 +1,10 @@
+DRAGLINT_RESOLVER_VERSION is declared	static+runtime	1	
+resolver surface manifest exists	static+runtime	1	
+manifest is non-empty	static+runtime	1	
+every manifest entry resolves to real source	static+runtime	1	
+no resolve-vocabulary routine is unclassified	static+runtime	1	
+baseline exists	static	1	SKIP-ARM not printed in the seed run
+baseline carries exactly ONE active line	static+runtime	1	
+resolve surface unchanged	static+runtime	1	
+resolve changed AND the version was bumped	static	1	SKIP-ARM not printed in the seed run
+resolve changed but DRAGLINT_RESOLVER_VERSION did NOT	static	1	SKIP-ARM not printed in the seed run

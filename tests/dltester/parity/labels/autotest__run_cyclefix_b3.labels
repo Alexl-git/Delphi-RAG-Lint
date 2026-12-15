@@ -1,0 +1,28 @@
+a0 indexed	static+runtime	1	
+a1 mechanical (plan dump)	static+runtime	1	
+a2 the edge r1form -> r1title is cut by routine-call inversion	static+runtime	1	
+a3 Step 3 creates R1Title.Untangle with both pointer types and both variables	static+runtime	1	
+a4 the line that calls both routines is rewritten once, with both pointers	static+runtime	1	
+a5 R1Title gets ONE initialization section with both assignments	static+runtime	1	
+a6 the follower applies it (exit 0)	static+runtime	1	
+a7 re-indexed	static+runtime	1	
+a8 no cycle remains	static+runtime	1	
+b0 indexed	static+runtime	1	
+b1 mechanical (plan dump)	static+runtime	1	
+b2 the edge r1form -> r1title is cut by routine-call inversion	static+runtime	1	
+b3 the new leaf holds the const AND the pointer	static+runtime	1	
+b4 R1Title loses the const and assigns the pointer	static+runtime	1	
+b5 the follower applies it (exit 0)	static+runtime	1	
+b6 re-indexed	static+runtime	1	
+b7 no cycle remains	static+runtime	1	
+c0 indexed	static+runtime	1	
+c1 mechanical (plan dump)	static+runtime	1	
+c2 the leaf declares the enum, then the pointer type that names it	static+runtime	1	
+c3 the follower applies it (exit 0)	static+runtime	1	
+c4 re-indexed	static+runtime	1	
+c5 no cycle remains	static+runtime	1	
+d0 indexed	static+runtime	1	
+d1 still refused: signature-in-cycle	static+runtime	1	
+e0 the declaration was found	static+runtime	1	
+e1 indexed	static+runtime	1	
+e2 refused: unsupported-directive naming R1TitleLen	static+runtime	1	

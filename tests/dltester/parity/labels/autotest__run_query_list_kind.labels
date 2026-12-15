@@ -1,0 +1,9 @@
+fixture indexed	static+runtime	1	
+exits 0	static+runtime	1	
+text lists all <*> units (more than sql's 200-row default)	static+runtime	1	
+the DOCUMENTED unit LU001 is listed (not the --no-docs filter)	static+runtime	1	
+--json parses and lists all <*> units	static+runtime	1	
+query --kind class --all lists TListMe	static+runtime	1	
+and lists no unit rows	static+runtime	1	
+query --kind unit WITHOUT --all still exits 2 asking for --name	static+runtime	1	
+query --all WITHOUT --kind exits 2 and names --kind	static+runtime	1	

@@ -1,0 +1,4 @@
+IncB.pas implementation_line = 10	static+runtime	1	
+IncA.pas implementation_line = 12	static+runtime	1	
+positive control: IncA.pas own uses IncB, implementation, line 15	static+runtime	1	
+IncUses.dpr implementation_line = 0	static+runtime	1	

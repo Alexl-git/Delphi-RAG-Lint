@@ -1,0 +1,3 @@
+App.Aligned.Used is NOT reported as EXTRA	static+runtime	1	
+App.Truly.Orphan IS reported as EXTRA	static+runtime	1	
+closure contains App.Aligned.Used	static+runtime	1	

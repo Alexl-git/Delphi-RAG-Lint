@@ -1,0 +1,6 @@
+SANITY: both units indexed with no errors	static+runtime	1	
+POSITIVE CONTROL: a FRESH index withholds NOTHING (hash basis matches the indexer)	static+runtime	1	
+SANITY: Build resolves as a caller before the stale run	static+runtime	1	
+SANITY: the resolve pass actually ran (else the next assert is vacuous)	static+runtime	1	
+the guard FIRES: a stale source file has its receiver write withheld	static+runtime	1	
+DATA SURVIVED: Build is STILL a resolved caller after the stale run	static+runtime	1	

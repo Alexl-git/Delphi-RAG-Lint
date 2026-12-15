@@ -1,0 +1,18 @@
+fixture indexed	static+runtime	1	
+1a hover md shows noreturn	static+runtime	1	
+1b hover json facts carry noreturn	static+runtime	1	
+1c control: Plain has no noreturn	static+runtime	1	
+1d autodoc facts block shows noreturn	static+runtime	1	
+2a --name Plain exit 0	static+runtime	1	
+2b --name Plain lists uNr.Fail	static+runtime	1	
+2c --qname unchanged: exit 0, lists uNr.Fail, no header	static+runtime	1	
+2d ambiguous --name: both candidates headed	static+runtime	1	
+2e ambiguous --name: both callees listed	static+runtime	1	
+2f unknown --name exits 1 (not the usage error 2)	static+runtime	1	
+2g neither --name nor --qname is still a usage error	static+runtime	1	
+2h --help lists find-callees --name	static+runtime	1	
+3a a phrase inside ONE literal matches	static+runtime	1	
+3b documented limit: a phrase spanning two literals does not match	static+runtime	1	
+3c --help states the one-literal limit	static+runtime	1	
+4a uses-fix ran	static+runtime	1	
+4b no draglint_usesfix* dir left in TEMP	static+runtime	1	

@@ -1,0 +1,42 @@
+fixture markers found (fixture input)	static+runtime	1	
+index exits 0	static+runtime	1	
+data_flows has rows at all (POSITIVE CONTROL for every negative below)	static+runtime	1	
+IntArg: Integer param -> SinkI argument, val_class int, direct	static+runtime	1	
+StampArg: TDateTime param -> SinkD argument, val_class datetime	static+runtime	1	
+FloatMul: d := Q.A.AsFloat * Q.B.AsFloat; M.T.AsFloat := d -> write row, val_class float, via local	static+runtime	1	
+IsBlank: Result := S = '' -> result row from the string param, val_class bool	static+runtime	1	
+LenOf: Result := Length(S) -> result row from the string param, val_class int	static+runtime	1	
+SumUp: Total := Total + Q.Amount.AsCurrency in a loop -> result row, val_class currency, via local, cond 1	static+runtime	1	
+CountUp: Inc(Cnt, Step) -> result row from Step, val_class int	static+runtime	1	
+Mixed: the string param row keeps val_class empty	static+runtime	1	
+Mixed: the Integer param reaches the same sink as a value row (int)	static+runtime	1	
+ParseIt: TryStrToInt(S, N); SinkI(N) -> argout source, val_class int	static+runtime	1	
+every val_class is one this lane emits	static+runtime	1	
+the fixture shows all five classes	static+runtime	1	
+Plain: POSITIVE CONTROL -- the string rows exist	static+runtime	1	
+NEGATIVE: Plain (strings only) has no value row	static+runtime	1	
+KillInt: POSITIVE CONTROL -- B reaches the sink	static+runtime	1	
+NEGATIVE: KillInt: the overwritten A does not reach the sink	static+runtime	1	
+plain run: the real emitters (EXT-B2 raise, EXT-B3 dsfield) write their rows	static+runtime	1	
+(a) GLastTotal := FTotal: POSITIVE CONTROL -- the pre-1.56 row is kept (val_class empty)	static+runtime	1	
+(a) GLastTotal := FTotal: a value row, val_class currency	static+runtime	1	
+(a) GLastName := FName: POSITIVE CONTROL -- the string row exists	static+runtime	1	
+NEGATIVE: (a) a string field written to a string unit variable gains no value row	static+runtime	1	
+(b) IntToStr(FQty): POSITIVE CONTROL -- the pre-1.56 argument row is kept	static+runtime	1	
+(b) IntToStr(FQty): a value row, val_class int	static+runtime	1	
+(c) SetQty(Twice(pCount)): POSITIVE CONTROL -- the pre-1.56 ref row is kept	static+runtime	1	
+(c) SetQty(Twice(pCount)): the function result is a value row, val_class int	static+runtime	1	
+(d) GLastTotal := pOrder.Total: POSITIVE CONTROL -- the pre-1.56 object row is kept	static+runtime	1	
+(d) GLastTotal := pOrder.Total: the source is the method result (ref Total), val_class currency	static+runtime	1	
+(d) GLastTotal := pOrder.Total: exactly one class-less ref row, the parameter-rooted member Total (1.67 EXT-PARAMCHAIN)	static+runtime	1	
+Untyped: a Currency unit variable types what is written to it (param row, val_class currency)	static+runtime	1	
+Ambiguous: POSITIVE CONTROL -- the FCode argument row exists	static+runtime	1	
+FIXR-B #6: FCode is Integer in THIS class (a string in TOtherStub): the row takes its owner's class, int	static+runtime	1	
+base engine indexed the fixture and wrote rows (POSITIVE CONTROL)	static	1	SKIP-ARM not printed in the seed run
+rows with val_class empty == the base engine's rows (set diff 0)	static	1	SKIP-ARM not printed in the seed run
+value rows are additions	static	1	SKIP-ARM not printed in the seed run
+hook run exits 0	static+runtime	1	
+expression hook: the dsfield source born at .AsFloat reaches the write through d	static+runtime	1	
+write hook: a dsfield destination row at the accessor write	static+runtime	1	
+statement hook: Msg reaches the raise (dst raise, argument 0)	static+runtime	1	
+hooks only ADD rows: every other row is identical to the plain run	static+runtime	1	

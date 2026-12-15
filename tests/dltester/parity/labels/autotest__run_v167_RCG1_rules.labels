@@ -1,0 +1,43 @@
+fires <*> L<*>	static+runtime	18	
+<*> silent elsewhere in <*> (<*> FIRE line(s))	static+runtime	7	
+near-miss <*> L<*> silent	static+runtime	22	
+<*> has firing controls (<*> >= <*> { <*>.Min } else { 1 }))	static	1	SKIP-ARM not printed in the seed run
+<*> ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines	static+runtime	4	
+<*> plain lint at the shipped threshold reports 0 (the fixture is below it)	static+runtime	1	
+<*> OFF by default: a plain lint reports 0	static+runtime	3	
+overlap <*> L<*>: near rules silent (others: <*> { <*> -join ',' } else { 'none' }))	static	1	SKIP-ARM not printed in the seed run
+library root exporting a routine: dpr-declares-routine silent	static+runtime	1	
+rules lists <*> (<*>, <*>, enabled=<*>.ToLower()))	static	1	SKIP-ARM not printed in the seed run
+class-too-large has firing controls (4 >= 2)	runtime	1	
+overlap class-too-large L6: near rules silent (others: none)	runtime	1	
+overlap class-too-large L26: near rules silent (others: none)	runtime	1	
+overlap class-too-large L84: near rules silent (others: none)	runtime	1	
+overlap class-too-large L98: near rules silent (others: none)	runtime	1	
+routine-nesting-depth has firing controls (2 >= 2)	runtime	1	
+overlap routine-nesting-depth L19: near rules silent (others: none)	runtime	1	
+overlap routine-nesting-depth L32: near rules silent (others: none)	runtime	1	
+ctor-dtor-name has firing controls (4 >= 1)	runtime	1	
+overlap ctor-dtor-name L8: near rules silent (others: none)	runtime	1	
+overlap ctor-dtor-name L9: near rules silent (others: none)	runtime	1	
+overlap ctor-dtor-name L16: near rules silent (others: none)	runtime	1	
+overlap ctor-dtor-name L17: near rules silent (others: destructor-without-override)	runtime	1	
+grouped-declaration has firing controls (4 >= 1)	runtime	1	
+overlap grouped-declaration L8: near rules silent (others: none)	runtime	1	
+overlap grouped-declaration L12: near rules silent (others: none)	runtime	1	
+overlap grouped-declaration L17: near rules silent (others: none)	runtime	1	
+overlap grouped-declaration L19: near rules silent (others: none)	runtime	1	
+legacy-object-type has firing controls (1 >= 1)	runtime	1	
+overlap legacy-object-type L6: near rules silent (others: none)	runtime	1	
+type-alias-not-distinct has firing controls (2 >= 1)	runtime	1	
+overlap type-alias-not-distinct L12: near rules silent (others: none)	runtime	1	
+overlap type-alias-not-distinct L13: near rules silent (others: none)	runtime	1	
+dpr-declares-routine has firing controls (1 >= 1)	runtime	1	
+overlap dpr-declares-routine L8: near rules silent (others: none)	runtime	1	
+rules lists class-too-large (complexity, info, enabled=true)	runtime	1	
+rules lists routine-nesting-depth (complexity, info, enabled=true)	runtime	1	
+rules lists ctor-dtor-name (naming, info, enabled=true)	runtime	1	
+rules lists grouped-declaration (structure, hint, enabled=false)	runtime	1	
+rules lists legacy-object-type (modernize, hint, enabled=false)	runtime	1	
+rules lists type-alias-not-distinct (structure, hint, enabled=false)	runtime	1	
+rules lists dpr-declares-routine (structure, hint, enabled=true)	runtime	1	
+(88 checks)	runtime	1	
