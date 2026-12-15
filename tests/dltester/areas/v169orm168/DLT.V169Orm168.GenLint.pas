@@ -93,10 +93,16 @@ type
     /// included: the client DI unit lists no unused unit).</summary>
     [Test] procedure DiUnitsHaveNoFinding;
     /// <summary>L-ORMGEN6: a program that calls RegisterDependenciesServer at start-up (as the ORM3 SERVER does) gets no
-    /// di-registration-unreachable for the generated registrations, RegisterOnce included.</summary>
+    /// di-registration-unreachable for the generated registrations.</summary>
     [Test] procedure RegistrationReachedFromStartUp;
-    /// <summary>Control of RegistrationReachedFromStartUp: without the call the rule fires on the DI unit.</summary>
+    /// <summary>Control of RegistrationReachedFromStartUp: without the call the rule fires on the DI unit, its root
+    /// RegisterDependenciesServer included (one or more findings: a chain may be reported root-only).</summary>
     [Test] procedure RegistrationUnreachableWithoutCall;
+    /// <summary>Owner 2026-12-15 (Q1b): the per-table registrations are generic, so the DI rules see them -- resolving
+    /// a registered data service and data object (ORMFIX) is not di-resolve-unregistered ...</summary>
+    [Test] procedure RegisteredDataServiceResolveIsClean;
+    /// <summary>... and resolving the data service of a table the DI unit does not register (EMPTYFIX) is.</summary>
+    [Test] procedure UnregisteredDataServiceResolveFires;
   end;
 
 implementation
@@ -130,12 +136,22 @@ const
   ANY_FILE_RX = '.';
   RULE_UNREACHABLE = 'di-registration-unreachable';
   RULE_PARAM_PREFIX = 'param-name-prefix';
-  { a SERVER-like program: the registrations run at start-up; the client data services are named so their units are used }
-  DI_PROGRAM_HEAD = 'program DiRun;'#13#10#13#10'{$APPTYPE CONSOLE}'#13#10#13#10'uses'#13#10'  uORMFIX_CLIENT,'#13#10 +
+  RULE_UNREGISTERED = 'di-resolve-unregistered';
+  ROOT_ROUTINE = 'RegisterDependenciesServer';
+  { a SERVER-like program: the registrations run at start-up; the client data services are named so their units are
+    used; it resolves a registered table (ORMFIX: service + object) and one the DI unit does not register (EMPTYFIX) }
+  DI_PROGRAM_HEAD = 'program DiRun;'#13#10#13#10'{$APPTYPE CONSOLE}'#13#10#13#10'uses'#13#10'  Spring.Container,'#13#10 +
+    '  IuMicObject,'#13#10'  iORMFIX,'#13#10'  iEMPTYFIX,'#13#10'  uORMFIX_CLIENT,'#13#10 +
     '  uPLAINFIX_CLIENT,'#13#10'  uDIContainerConfig,'#13#10'  DIContainerConfig_Client in ''uDIContainerConfig_Client.PAS'';' +
-    #13#10#13#10'begin'#13#10;
+    #13#10#13#10'var'#13#10'  GService: IDataService<ImcORMFIX>;'#13#10'  GObject: ImcORMFIX;'#13#10 +
+    '  GMissing: IDataService<ImcEMPTYFIX>;'#13#10#13#10'begin'#13#10;
   DI_PROGRAM_CALLS = '  RegisterDependenciesServer;'#13#10'  RegisterDependenciesClient;'#13#10;
-  DI_PROGRAM_TAIL = '  Writeln(TDataService_ORMFIX_CLIENT.ClassName, TDataService_PLAINFIX_CLIENT.ClassName);'#13#10'end.'#13#10;
+  { each Resolve is the right side of an assignment: di-resolve-unregistered (1.69 engine) does not see a Resolve
+    used inside an expression such as `Resolve<I> <> nil` }
+  DI_PROGRAM_TAIL = '  Writeln(TDataService_ORMFIX_CLIENT.ClassName, TDataService_PLAINFIX_CLIENT.ClassName);'#13#10 +
+    '  GService:= GlobalContainer.Resolve<IDataService<ImcORMFIX>>;'#13#10'  GObject:= GlobalContainer.Resolve<ImcORMFIX>;'#13#10 +
+    '  GMissing:= GlobalContainer.Resolve<IDataService<ImcEMPTYFIX>>;'#13#10 +
+    '  Writeln(Assigned(GService), Assigned(GObject), Assigned(GMissing));'#13#10'end.'#13#10;
   WITH_STATEMENT_RX = '(?im)^\s*with\s';
   ASSIGNTO_LOCAL_RX = 'var LDest:= Tmc\w+\(pDest\);';
   COLUMN_COPY = ':= Self.f';
@@ -337,8 +353,32 @@ end;
 procedure TDLV169Orm168GenLint.RegistrationUnreachableWithoutCall;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  Assert.IsTrue(Length(Matching(FDiNoCall, DI_SERVER_RX, RULE_UNREACHABLE)) > 0,
-    RULE_UNREACHABLE + ' did not fire on the uncalled DI unit: the zero above would be vacuous');
+  var Joined: string:= string.Join(' ; ', Matching(FDiNoCall, DI_SERVER_RX, RULE_UNREACHABLE));
+  Assert.IsTrue(Joined.Contains(ROOT_ROUTINE), RULE_UNREACHABLE + ' did not fire on the root ' + ROOT_ROUTINE +
+    ' of the uncalled DI unit: the zero above would be vacuous; got: ' + Joined);
+end;
+
+{ the di-resolve-unregistered rows of the DI project that name the interface (the resolves sit in DiRun.dpr) }
+function UnregisteredRows(const pRows: TArray<string>; const pIntf: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Row: string in Matching(pRows, ANY_FILE_RX, RULE_UNREGISTERED) do
+    if Row.Contains(pIntf) then
+      Result:= Result + [Row];
+end;
+
+procedure TDLV169Orm168GenLint.RegisteredDataServiceResolveIsClean;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.IsTrue(Length(UnregisteredRows(FDi, 'ImcORMFIX')) = 0, string.Join(' ; ', UnregisteredRows(FDi, 'ImcORMFIX')));
+end;
+
+procedure TDLV169Orm168GenLint.UnregisteredDataServiceResolveFires;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.IsTrue(Length(UnregisteredRows(FDi, 'ImcEMPTYFIX')) > 0, RULE_UNREGISTERED +
+    ' is silent on Resolve<IDataService<ImcEMPTYFIX>>: the DI rules do not see the generated registrations; all: ' +
+    string.Join(' ; ', Matching(FDi, ANY_FILE_RX, RULE_UNREGISTERED)));
 end;
 
 initialization

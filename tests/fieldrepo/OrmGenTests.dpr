@@ -738,13 +738,15 @@ begin
   Check('P8a server DI has no SafeRegister and no except handler',
     (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('SafeRegister') and not vPlan[4].NewText.Contains('except'),
     vPlan[4].NewText);
-  Check('P8b server DI registers ORDERS through RegisterOnce (service, per-thread) and (object, transient)',
+  { v169 ORM-TAIL (owner 2026-12-15, Q1b): GENERIC registrations the DI lint rules can read (di-resolve-unregistered,
+    di-duplicate-registration, di-impl-not-implementing then cover the data services); supersedes the PTypeInfo
+    RegisterOnce helper of ORMGEN6. Still one flat line per service (no HasService branch per table). }
+  Check('P8b server DI registers ORDERS generically (service, per-thread) and (object, transient)',
     (Length(vPlan) = 8) and
-    vPlan[4].NewText.Contains('  RegisterOnce(TypeInfo(IDataService<ImcORDERS>), TypeInfo(TDataService_ORDERS_SERVER), True);') and
-    vPlan[4].NewText.Contains('  RegisterOnce(TypeInfo(ImcORDERS), TypeInfo(TmcORDERS), False);'));
-  Check('P8c server DI declares RegisterOnce over PTypeInfo and uses System.TypInfo',
-    (Length(vPlan) = 8) and vPlan[4].NewText.Contains('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);') and
-    vPlan[4].NewText.Contains('  System.TypInfo,'));
+    vPlan[4].NewText.Contains('  GlobalContainer.RegisterType<TDataService_ORDERS_SERVER>.Implements<IDataService<ImcORDERS>>.AsSingletonPerThread;') and
+    vPlan[4].NewText.Contains('  GlobalContainer.RegisterType<TmcORDERS>.Implements<ImcORDERS>;'));
+  Check('P8c server DI has no RegisterOnce helper and no System.TypInfo',
+    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('RegisterOnce') and not vPlan[4].NewText.Contains('System.TypInfo'));
   { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block.
     v169 ORM-TAIL (ORM3S-6 ruling 4): its body references no unit at all, so it has no uses clause (the old list --
     Spring, Spring.Container, iLoggingServiceP, IuMicObject, ... -- was all unused-unit-in-uses) }
