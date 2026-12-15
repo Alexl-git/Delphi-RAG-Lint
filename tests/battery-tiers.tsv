@@ -370,7 +370,6 @@ tests/autotest/run_cyclefix_r2_dcc.ps1	weekly	rule realdb: needs a real project 
 tests/autotest/run_cyclefix_r2_inherited_dcc.ps1	weekly	rule realdb: needs a real project or library DB	30.0
 tests/autotest/run_cyclefix_r2_multiclass_dcc.ps1	weekly	rule realdb: needs a real project or library DB	198.3
 tests/autotest/run_cyclefix_r2_typedecl_dcc.ps1	weekly	rule realdb: needs a real project or library DB	42.6
-tests/autotest/run_cyclefix_r2.ps1	weekly	rule realdb: needs a real project or library DB	180.8
 tests/autotest/run_cyclefix_raisecast_dcc.ps1	weekly	rule realdb: needs a real project or library DB	80.7
 tests/autotest/run_cyclefix_refusal_line.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_cyclefix_refusal_reasons.ps1	weekly	rule realdb: needs a real project or library DB	12.3
