@@ -1,0 +1,9 @@
+1. SANITY: the index exists	static+runtime	1	
+2. NON-VACUITY: CLI reports raises and handles for EMyFail	static+runtime	1	
+3. draglint/usages answered	static+runtime	1	
+4. the reply carries raises and handles keys	static+runtime	1	
+5. LSP raises equal the CLI raises	static+runtime	1	
+6. LSP handles equal the CLI handles	static+runtime	1	
+7. NO raise/handle row is filed under calls	static+runtime	1	
+8. POSITIVE CONTROL: the ordinary call to Boom is still in calls	static+runtime	1	
+9. the whole payload equals the CLI payload (EMyFail)	static+runtime	1	

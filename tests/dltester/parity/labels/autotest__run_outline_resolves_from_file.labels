@@ -1,0 +1,7 @@
+V the probe target exists	static+runtime	1	
+T1 outline does NOT claim "no project database resolves here" when resolve-dbs found one	static	1	SKIP-ARM not printed in the seed run
+T2 outline exits 0 and returns symbols for an indexed file	static	1	SKIP-ARM not printed in the seed run
+T3 DISCRIMINATION a file in no index is REFUSED, not answered with an empty outline	static+runtime	1	
+T4 an explicit --db is honoured unchanged	static	1	SKIP-ARM not printed in the seed run
+T1/T2 outline-vs-resolve-dbs agreement	runtime	1	SKIP-ARM skipped in the seed run
+T4 explicit --db	runtime	1	SKIP-ARM skipped in the seed run

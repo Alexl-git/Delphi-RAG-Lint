@@ -439,3 +439,13 @@ autotest__run_lintall_no_library_warning	bb65388d2	PASS	PASS	exe
 autotest__run_lintall_nolibrary_warning	23b626997	PASS	PASS	exe
 autotest__run_cyclefix_r1	34e47d23c	PASS	PASS	exe
 autotest__run_cyclefix_clause_edits	34e47d23c	PASS	PASS	exe
+autotest__run_lsp_usage_buckets_guard	c7f3392db	PASS	PASS	exe
+autotest__run_rules_loader_dedupe	c7f3392db	PASS	PASS	exe
+autotest__run_plugin_refresh_findings_queued	c7f3392db	PASS	PASS	exe
+autotest__run_v152_BK-SCOPEUI_lsp_refs	c7f3392db	PASS	PASS	exe
+autotest__run_v152_FUSCOPE_lsp_scope	c7f3392db	PASS	PASS	exe
+autotest__run_lsp_usages_guard	c7f3392db	PASS	PASS	exe
+autotest__run_lsp_uri_encoding_guard	c7f3392db	PASS	PASS	exe
+autotest__run_mcp_protocol_guard	c7f3392db	PASS	PASS	exe
+autotest__run_query_callers_shared_guard	c7f3392db	PASS	PASS	exe
+autotest__run_outline_resolves_from_file	c7f3392db	PASS	PASS	exe

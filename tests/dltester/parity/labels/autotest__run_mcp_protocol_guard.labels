@@ -1,0 +1,20 @@
+read DRAGLINT_VERSION out of Core.Model	static+runtime	1	
+serve exited cleanly	static+runtime	1	
+got a reply for every request that carried an id	static+runtime	1	
+initialize replied	static+runtime	1	
+initialize declares the tools capability	static+runtime	1	
+serverInfo.name is drag-lint	static+runtime	1	
+serverInfo.version matches DRAGLINT_VERSION	static+runtime	1	
+ping returns a result (not an error)	static+runtime	1	
+tools/list returns a non-empty tools array	static+runtime	1	
+every tool is self-describing (name+description+inputSchema)	static+runtime	1	
+prompts/list returns a prompts array	static+runtime	1	
+resources/list returns a resources array	static+runtime	1	
+resources/list does NOT answer with a prompts key	static+runtime	1	
+resources/templates/list is not method-not-found	static+runtime	1	
+resources/templates/list returns a resourceTemplates array	static+runtime	1	
+resources/read is not method-not-found	static+runtime	1	
+resources/read reports resource-not-found (-32002)	static+runtime	1	
+located HandleInitialize	static+runtime	1	
+HandleInitialize references DRAGLINT_VERSION	static+runtime	1	
+HandleInitialize hardcodes no x.y.z version string	static+runtime	1	
