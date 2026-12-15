@@ -425,3 +425,13 @@ autotest__run_lsp_fix_code_action_guard	81f94a19a	PASS	PASS	exe
 autotest__run_lsp_folding_range_guard	81f94a19a	PASS	PASS	exe
 autotest__run_lsp_full_rules_guard	81f94a19a	PASS	PASS	exe
 autotest__run_lsp_hover_called_from_guard	81f94a19a	PASS	PASS	exe
+autotest__run_lsp_hover_directives_no_doc_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_hover_exceptions_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_hover_unindexed_file	94c98295b	PASS	PASS	exe
+autotest__run_lsp_hover_via_callers_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_ide_parity_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_if_sourceconst_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_impl_decl_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_inlay_hint_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_library_fallback_guard	94c98295b	PASS	PASS	exe
+autotest__run_lsp_library_flow_timeout_guard	94c98295b	PASS	PASS	exe

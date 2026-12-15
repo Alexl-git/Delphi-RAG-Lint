@@ -1,0 +1,8 @@
+built fixture indexes	static+runtime	1	
+a: hover resolves from the defaults library	static+runtime	1	
+a: draglint/context notice says "library from context defaults"	static+runtime	1	
+b: hover resolves from the listed library	static+runtime	1	
+b: no fallback notice (listed library wins)	static+runtime	1	
+c: no library answer (no wrong-platform leak)	static+runtime	1	
+c: no fallback notice	static+runtime	1	
+c: the existing no-library notice is still given	static+runtime	1	

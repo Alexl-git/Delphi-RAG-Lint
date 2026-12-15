@@ -1,0 +1,33 @@
+fixture indexed	static+runtime	1	
+H1 hover Risky (no-doc path): exactly one Raises: line	static+runtime	1	
+H1 hover Risky: EFoo (bound), EArgumentException (spelled), source order	static+runtime	1	
+H1 hover Safe (doc path): Raises: EFoo (handler) -- the reraise under on E: EFoo	static+runtime	1	
+H1 control: the doc path really is the doc path (summary text shown)	static+runtime	1	
+H3 hover Plain: no Raises: line	static+runtime	1	
+H2 hoverBundle markdown carries the line	static+runtime	1	
+H2 hoverBundle model facts carry the line (the IDE popup renders these)	static+runtime	1	
+L1 lens on Risky: raises 2 types	static+runtime	1	
+L1 lens on Safe: raises 1 type, handles 2 types	static+runtime	1	
+L1 no exception lens on Plain	static+runtime	1	
+L1 caller lenses still there (Risky 1 caller)	static+runtime	1	
+C1 callerCounts has an exceptions array	static+runtime	1	
+C1 callerCounts exceptions: Risky line = raises 2 types	static+runtime	1	
+C1 callerCounts exceptions: Safe line = raises 1 type, handles 2 types	static+runtime	1	
+C1 callerCounts exceptions: nothing on Plain	static+runtime	1	
+C1 callerCounts counts unchanged (Risky 1)	static+runtime	1	
+X1 executeCommandProvider advertises draglint.exceptionFacts	static+runtime	1	
+X1 the exception lens runs draglint.exceptionFacts with [uri, line]	static+runtime	1	
+X2 exceptionFacts on Safe: 3 rows (reraise EFoo, handles EFoo, handles EConvertError)	static+runtime	1	
+X2 rows carry uri/line/action/type/via and point into the fixture	static+runtime	1	
+X3 exceptionFacts on Plain (no raise): [] (negative)	static+runtime	1	
+O1 OFF: hover still answers	static+runtime	1	
+O1 OFF: no Raises: line	static+runtime	1	
+O1 OFF markdown == ON markdown minus its Raises: line (Risky, no-doc)	static+runtime	1	
+O1 OFF markdown == ON markdown minus its Raises: line (Safe, doc)	static+runtime	1	
+O1 OFF: no Raises: in bundle facts	static+runtime	1	
+O1 OFF: no exception lens	static+runtime	1	
+O1 OFF: caller lenses unchanged	static+runtime	1	
+O1 OFF: callerCounts exceptions = [] (counts still there)	static+runtime	1	
+O1 OFF: exceptionFacts answers []	static+runtime	1	
+O2 OFF: executeCommandProvider does NOT advertise draglint.exceptionFacts	static+runtime	1	
+O2 OFF: the other commands are still advertised (showCallers, setContext)	static+runtime	1	

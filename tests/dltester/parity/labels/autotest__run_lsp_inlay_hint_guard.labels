@@ -1,0 +1,15 @@
+S5: defaults library built	static+runtime	1	
+fixture indexed	static+runtime	1	
+initialize advertises inlayHintProvider = true	static+runtime	1	
+the method answered (not -32601)	static+runtime	1	
+exactly four hints in the whole file	static+runtime	1	
+hint 'pA:' at the first argument (<*>,<*>)	static+runtime	1	
+hint 'pB:' at the second argument (<*>,<*>)	static+runtime	1	
+hints are kind 2 (Parameter) with paddingRight true	static+runtime	1	
+overloaded Dup gives no hint	static+runtime	1	
+wrong argument count gives no hint	static+runtime	1	
+S4: 'const [ref] pR' is stripped to pR and pS (labels pR:, pS:)	static+runtime	1	
+S3: a one-line range answers only that line (the two Add hints)	static+runtime	1	
+S3: a range on the LAST call line still answers its hints	static+runtime	1	
+a range with no call answers []	static+runtime	1	
+unknown URI answers [] (not an error)	static+runtime	1	

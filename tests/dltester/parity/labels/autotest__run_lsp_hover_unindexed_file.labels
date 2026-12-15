@@ -1,0 +1,36 @@
+built both fixture indexes	static+runtime	1	
+TLooseThing absent from the library index	static+runtime	1	
+TLooseThing absent from the project index	static+runtime	1	
+Apply absent from the project index (as in the real report)	static+runtime	1	
+located all three probe positions	static+runtime	1	
+indexed-file hover resolves the project symbol	static+runtime	1	
+LSP-UNOWNED CONTROL: an owned file carries no not-in-this-project label	static+runtime	1	
+does NOT name the far-away library class	static+runtime	1	
+names the loose unit own Apply	static+runtime	1	
+shows the loose parameter ALooseArg	static+runtime	1	
+LSP-UNOWNED (D2): the unowned answer is labelled (from <db>; file not in this project)	static+runtime	1	
+no indexer progress line on the protocol channel	static+runtime	1	
+no SKIP/ERROR indexer line on the protocol channel	static+runtime	1	
+the reply was still a parseable frame	static+runtime	1	
+declaration hover does NOT name the library class	static+runtime	1	
+declaration hover names the loose Apply	static+runtime	1	
+library-only routine still resolves from an unindexed file	static+runtime	1	
+loose source byte-identical after hovering	static+runtime	1	
+no ephemeral database dropped beside the user source	static+runtime	1	
+PC: definition in an INDEXED file still resolves to that file	static+runtime	1	
+definition on the loose Apply resolves to the LOOSE file	static+runtime	1	
+definition on the loose Apply does NOT offer the library namesake	static+runtime	1	
+NC2: no indexer progress line on the protocol channel (definition path)	static+runtime	1	
+NC: a LIBRARY-ONLY name still resolves to the library from a loose file	static+runtime	1	
+references on the loose Apply include the LOOSE file	static+runtime	1	
+BREADTH CONTROL: references still reach the OTHER stores	static+runtime	1	
+NC: references on a library-only name keep BOTH the loose call site and the library declaration	static+runtime	1	
+completion after the receiver dot offers the loose type members	static+runtime	1	
+PC: completion in an INDEXED file is unaffected	static+runtime	1	
+located the inherited-write probe position	static+runtime	1	
+hover names the loose method itself	static+runtime	1	
+PC: Writes names the OWN field FOwn	static+runtime	1	
+Writes names the SAME-UNIT inherited field FBaseField (facts-inherited ran on the ephemeral store)	static+runtime	1	
+order: own field first, inherited after (spec F3)	static+runtime	1	
+NC2: no indexer/post-pass line on the protocol channel (facts-inherited path)	static+runtime	1	
+no ephemeral database dropped beside the second loose source	static+runtime	1	
