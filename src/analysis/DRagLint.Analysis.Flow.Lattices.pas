@@ -1593,14 +1593,15 @@ var
 
   { inline `var x := e` / `var x: T;` / nested declVars in the body. }
   procedure AddInlineVars(const N: TTSNode);
-  var I: Integer; Lhs, IdN: TTSNode;
+  var I: Integer; Lhs, IdN: TTSNode; T: string;
   begin
     if N.IsNull then Exit;
-    if (N.NodeType = 'defProc') or (N.NodeType = 'lambda') then Exit; { own scope }
-    if N.NodeType = 'declVars' then AddDeclVars(N);
-    if N.NodeType = 'varDef' then
+    T := N.NodeType;
+    if (T = 'defProc') or (T = 'lambda') then Exit; { own scope }
+    if T = 'declVars' then AddDeclVars(N);
+    if T = 'varDef' then
       PendingDefs := PendingDefs + [N];   { registered after the walk, see below }
-    if N.NodeType = 'foreach' then
+    if T = 'foreach' then
     begin
       { `for var X in` declares an inline loop variable }
       var ItN := N.ChildByField('iterator');
@@ -1610,7 +1611,7 @@ var
         if not IdN.IsNull then AddInline(IdN, Default(TTSNode), Integer(N.EndByte));
       end;
     end;
-    if N.NodeType = 'assignment' then
+    if T = 'assignment' then
     begin
       Lhs := N.ChildByField('lhs');
       if (not Lhs.IsNull) and (Lhs.NodeType = 'varAssignDef') then

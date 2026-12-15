@@ -744,6 +744,16 @@ type
     { 151 PF: GetUnitUsesForFile per DECLARING file, read once per pass -- BindExternally's
       DeclUses read it per library-typed receiver (21015 reads, 11.4 s of a CLIENT resolve). }
     FDeclFileUses: TDictionary<Int64, TArray<TUnitUse>>;
+    { 1.69 PERF-INDEX3: SiteUsesInOrder's one-file cache (241k calls on DL, refs arrive file by file) --
+      the head (System, SysInit, interface uses), the implementation uses with their start lines, whether
+      those lines ascend (then the visible set is a prefix), and the last answer with its prefix length. }
+    FSiteUsesFile : Int64;
+    FSiteUsesHead : TArray<string>;
+    FSiteUsesImpl : TArray<string>;
+    FSiteUsesLines: TArray<Integer>;
+    FSiteUsesAsc  : Boolean;
+    FSiteUsesK    : Integer;
+    FSiteUsesLast : TArray<string>;
     FDprUses  : TArray<string>;
     FDprLoaded: Boolean;
     { D01: the project's helper rows per lower-cased library type name (type_helpers by name). }
@@ -4889,7 +4899,9 @@ type
     /// the interface uses, then the implementation uses written above the site (lower-cased).</summary>
     /// <param name="ARef">The site; FileId and StartLine read.</param>
     /// <returns>The list TLibraryOracle.SiteUses / BindTypeName's ADeclUses expect.</returns>
-    /// <remarks>Caches the file's unit_uses rows in FDeclFileUses.</remarks>
+    /// <remarks>Caches the file's unit_uses rows in FDeclFileUses, and (1.69 PERF-INDEX3) the last file's split
+    /// lists and last answer in FSiteUses*; the answer for a site equals the uncached one, list order included.
+    /// The returned array may be shared with the cache: callers must not write its elements.</remarks>
     function SiteUsesInOrder(const ARef: TReference): TArray<string>;
     /// <summary>1.69 COND-ORACLE-REST: the field or property a bare read inherits through the LIBRARY
     /// ancestor of AClassId when the oracle finds it in a COND-SEL project copy.</summary>
@@ -5998,6 +6010,7 @@ begin
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
+  FSiteUsesFile:= -1; { 1.69 PERF-INDEX3: no file cached yet }
   FDprUses   := [];
   FDprLoaded := False;
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
@@ -15457,17 +15470,43 @@ function TCallResolver.SiteUsesInOrder(const ARef: TReference): TArray<string>;
 var
   FileUses: TArray<TUnitUse>;
 begin
-  Result:= ['system', 'sysinit'];
-  if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
+  if ARef.FileId <> FSiteUsesFile then
   begin
-    FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
-    FDeclFileUses.Add(ARef.FileId, FileUses);
+    if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
+    begin
+      FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
+      FDeclFileUses.Add(ARef.FileId, FileUses);
+    end;
+    FSiteUsesHead := ['system', 'sysinit'];
+    FSiteUsesImpl := [];
+    FSiteUsesLines:= [];
+    FSiteUsesAsc  := True;
+    for var U: TUnitUse in FileUses do
+      if U.Section <> uusImplementation then FSiteUsesHead:= FSiteUsesHead + [LowerCase(U.UnitName)]
+      else if U.OriginPath = '' then
+      begin
+        if (FSiteUsesLines <> nil) and (U.StartLine < FSiteUsesLines[High(FSiteUsesLines)]) then FSiteUsesAsc:= False;
+        FSiteUsesImpl := FSiteUsesImpl + [LowerCase(U.UnitName)];
+        FSiteUsesLines:= FSiteUsesLines + [U.StartLine];
+      end;
+    FSiteUsesFile:= ARef.FileId;
+    FSiteUsesK   := -1;
   end;
-  var Impl: TArray<string>:= [];
-  for var U: TUnitUse in FileUses do
-    if U.Section <> uusImplementation then Result:= Result + [LowerCase(U.UnitName)]
-    else if (U.OriginPath = '') and (U.StartLine < ARef.StartLine) then Impl:= Impl + [LowerCase(U.UnitName)];
-  Result:= Result + Impl;
+  if not FSiteUsesAsc then
+  begin { lines out of order: filter one by one, as written }
+    Result:= FSiteUsesHead;
+    for var I: Integer:= 0 to High(FSiteUsesImpl) do
+      if FSiteUsesLines[I] < ARef.StartLine then Result:= Result + [FSiteUsesImpl[I]];
+    Exit;
+  end;
+  var K: Integer:= 0;
+  while (K <= High(FSiteUsesLines)) and (FSiteUsesLines[K] < ARef.StartLine) do Inc(K);
+  if K <> FSiteUsesK then
+  begin
+    FSiteUsesLast:= FSiteUsesHead + Copy(FSiteUsesImpl, 0, K);
+    FSiteUsesK   := K;
+  end;
+  Result:= FSiteUsesLast;
 end;
 function TCallResolver.LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;

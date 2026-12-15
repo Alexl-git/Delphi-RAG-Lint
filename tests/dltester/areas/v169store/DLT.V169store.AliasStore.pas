@@ -43,6 +43,9 @@ type
     [Test] procedure X12_RewriteTrims;
     /// <summary>S2: a depth &gt; 0 stage row (ordinal NULL) survives the per-file trim.</summary>
     [Test] procedure S2_StageRowSurvivesTrim;
+    /// <summary>B1 (PERF-INDEX3): a write longer than one array-DML batch lands every row in order, and a later
+    /// batch does not inherit a NULL or a value from the row that used its cell before.</summary>
+    [Test] procedure B1_ManyRowsCrossBatches;
   end;
 
 implementation
@@ -238,6 +241,57 @@ begin
   Put(0, 0, 0);
   Assert.AreEqual('0', Scalar('SELECT (SELECT COUNT(*) FROM alias_slots) + (SELECT COUNT(*) FROM alias_events) + ' +
     '(SELECT COUNT(*) FROM alias_summaries)'), 'empty write clears the file');
+end;
+
+procedure TDLV169StoreAliasTest.B1_ManyRowsCrossBatches;
+const
+  ROWS_FIRST  = 1100; { two full batches of 512 and a part }
+  ROWS_SECOND = 600;
+
+  { pRows slots; slot_sym is set on the rows whose ordinal has parity pParity, NULL on the others. }
+  procedure Write(pRows, pParity: Integer);
+  var
+    Tok: TFileTxToken;
+    F  : TExtFileFacts;
+    Sid: Int64;
+  begin
+    Tok:= FStore.OpenFileTx(FILE_NAME, 0, 'sha', 'delphi13');
+    try
+      Sid:= FStore.UpsertSymbol(Tok, Routine);
+      F:= Default(TExtFileFacts);
+      SetLength(F.AliasSlots, pRows);
+      for var I: Integer:= 0 to pRows - 1 do
+      begin
+        F.AliasSlots[I].SymbolId := Sid;
+        F.AliasSlots[I].SetNo    := SET_ONE;
+        F.AliasSlots[I].SlotKind := 'local';
+        F.AliasSlots[I].SlotName := 'v' + IntToStr(I);
+        F.AliasSlots[I].SlotIndex:= -1;
+        F.AliasSlots[I].SlotSym  := if Ord(Odd(I)) = pParity then Sid else 0;
+        F.AliasSlots[I].RefKind  := 'obj';
+        F.AliasSlots[I].Line     := I;
+        F.AliasSlots[I].Col      := COL_ANY;
+      end;
+      FStore.PutExtFacts(Tok, F, nil);
+      FStore.CommitFileTx(Tok);
+    except
+      FStore.RollbackFileTx(Tok);
+      raise;
+    end;
+  end;
+
+  { rows / rows whose name and line match the ordinal / rows whose slot_sym follows pParity }
+  function Seen(pParity: Integer): string;
+  begin
+    Result:= Scalar(Format('SELECT COUNT(*) || ''/'' || SUM(slot_name = ''v'' || ordinal AND line = ordinal) || ''/'' || ' +
+      'SUM((slot_sym IS NOT NULL) = (ordinal %% 2 = %d)) FROM alias_slots', [pParity]));
+  end;
+
+begin
+  Write(ROWS_FIRST, 0);
+  Assert.AreEqual('1100/1100/1100', Seen(0), 'first write');
+  Write(ROWS_SECOND, 1);
+  Assert.AreEqual('600/600/600', Seen(1), 'shorter write, NULL pattern flipped');
 end;
 
 procedure TDLV169StoreAliasTest.S2_StageRowSurvivesTrim;
