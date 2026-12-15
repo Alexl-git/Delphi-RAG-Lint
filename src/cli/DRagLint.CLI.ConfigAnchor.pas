@@ -46,11 +46,13 @@ function SettingsAnchorOr(const pAnchor, pDbPath: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.ConfigAnchor.IndexedProjectFile, DRagLint.CLI.RuleScope.FindConfigAbove, ExtractFilePath, StringReplace</para>
+/// <para>Calls: DRagLint.CLI.ConfigAnchor.IndexedProjectFile, DRagLint.CLI.RuleScope.FindConfigAbove, System.SysUtils.ExtractFilePath, System.SysUtils.StringReplace</para>
 /// <para>Returns: if ProjectFile = '' then ''</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.ConfigAnchor.IndexedProjectFile"/>
 /// <seealso cref="DRagLint.CLI.RuleScope.FindConfigAbove"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConfigPathOr(const pPath, pProject, pDbPath: string): string;
@@ -77,10 +79,12 @@ function IndexedProjectFile(const pDbPath: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.RuleScope.FindConfigAbove, ExtractFilePath, StringReplace</para>
+/// <para>Calls: DRagLint.CLI.RuleScope.FindConfigAbove, System.SysUtils.ExtractFilePath, System.SysUtils.StringReplace</para>
 /// <para>Returns: FindConfigAbove(if TDirectory.Exists(Full) then Full else ExtractFilePath(Full))</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RuleScope.FindConfigAbove"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConfigAboveAnchor(const pAnchor: string): string;
@@ -96,9 +100,13 @@ function ConfigAboveAnchor(const pAnchor: string): string;
 /// thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts, ExcludeTrailingPathDelimiter, ExtractFilePath, Format, Writeln</para>
+/// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.GetCurrentDir, Writeln</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.ConfigAnchor.LoadIndexFacts"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.GetCurrentDir"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure NoteNoLintConfig(const pPath, pProject, pDbPath: string);

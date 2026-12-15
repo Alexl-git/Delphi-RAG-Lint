@@ -51,10 +51,13 @@ type
 /// Pure; every text is XML-escaped. Rows shorter than pColumns are padded, never truncated.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Adapter.Grid.CellOpen, DRagLint.Charts.Text.XmlText, Format</para>
+/// <para>Calls: Default, DRagLint.Charts.Adapter.Grid.CellOpen, DRagLint.Charts.Text.XmlText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Charts.Adapter.Grid.CellOpen"/>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GridDot(const pGraphName, pCorner: string; const pColumns: TArray<string>; const pRows: TArray<TGridRow>): string;

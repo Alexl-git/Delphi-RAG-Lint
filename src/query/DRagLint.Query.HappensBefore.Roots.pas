@@ -124,7 +124,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.MemberClassOf (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey, DRagLint.Query.HappensBefore.Types.HbProfileAdd, DRagLint.Query.Implementors.ImplementingMethodsOf, FStopCheck</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey, DRagLint.Query.HappensBefore.Types.HbProfileAdd, DRagLint.Query.Implementors.ImplementingMethodsOf, FStopCheck, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.THashSet.Add, System.Generics.Collections.THashSet.ToArray</para>
     /// <para>Reads: FAnswersLoaded, FStore, FAnswers, FStopCheck   Writes: FAnswersLoaded</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
@@ -134,21 +134,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadAnswers;
-    /// <summary><!-- drag-lint:auto sum -->True when pName descends from TThread (the
-    /// descendant set is loaded on the first question).</summary>
     /// <param name="pName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
     /// FThreadClasses.Contains(LowerCase(pName)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.MemberClassOf (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, LowerCase</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, System.Generics.Collections.THashSet.Add, System.Generics.Collections.THashSet.Contains, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FThreadsLoaded, FStore, FThreadClasses   Writes: FThreadsLoaded</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
+    /// <seealso cref="System.Generics.Collections.THashSet.Add"/>
+    /// <seealso cref="System.Generics.Collections.THashSet.Contains"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.DeclaredClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsThreadClass(const pName: string): Boolean;
@@ -171,16 +169,17 @@ type
     /// holds no symbol in it); cached per path.</summary>
     /// <param name="pPath"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; S.FileId.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsCallRefAt (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, LowerCase</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FFileIds, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.DeclaredClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FileIdOf(const pPath: string): Int64;
@@ -192,13 +191,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ScanCallers (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindReferencesTo, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindReferencesTo, System.SysUtils.SameText/2</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindReferencesTo"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.DeclaredClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsExportedByClause(const pSym: TSymbol): Boolean;
@@ -208,13 +207,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ScanCallers (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Query.HappensBefore.Roots.ReturnsValue, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.FileIdOf, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Query.HappensBefore.Roots.ReturnsValue, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.FileIdOf, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.ReturnsValue"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.FileIdOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsCallRefAt(const pSym: TSymbol; const pCaller: TResolvedCaller): Boolean;
@@ -228,14 +227,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsCallRefAt, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsExportedByClause, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsCallRefAt, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsExportedByClause, System.SysUtils.SameText/2</para>
     /// <para>Reads: FStore</para>
     /// <para>Mutates: pAddressTaken (out), pExported (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsCallRefAt"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsExportedByClause"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScanCallers(const pSym: TSymbol; out pAddressTaken, pExported: Boolean): Boolean;
@@ -267,13 +266,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.DeclaredClassOf (DRagLint.Query.HappensBefore.Roots.pas)</para>
-    /// <para>Calls: DRagLint.Query.HappensBefore.Roots.HasWord, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsThreadClass, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ParentClassOf, SameText, Trim</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Roots.HasWord, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsThreadClass, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ParentClassOf, System.Generics.Collections.THashSet.Contains, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <para>Reads: FAnswers</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.HasWord"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsThreadClass"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ParentClassOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
+    /// <seealso cref="System.Generics.Collections.THashSet.Contains"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemberClassOf(const pSym: TSymbol): THbEscapeClass;
@@ -283,13 +282,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Roots.EscapeClassOf (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Create (DRagLint.Query.HappensBefore.Verb.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.THashSet.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FAnswers, FThreadClasses, FFileIds</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.THashSet.Create"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.DeclaredClassOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Destroy"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.FileIdOf"/>
-    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.IsCallRefAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pStore: ISymbolStore);
@@ -379,12 +379,14 @@ function RootsOfOrders(const pOrders: TArray<TProgramInitOrder>): THbRoots;
 /// runs outside it. Keeps at most HB_CACHE_VERSIONS versions (oldest dropped first).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Lint.InitSections.ProgramInitOrders, DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey, pStop</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Lint.InitSections.ProgramInitOrders, DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey, pStop, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <para>Returns: ProgramInitOrders(pStore, Stop)</para>
 /// <para>Mutates: pCached (out)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
 /// <seealso cref="DRagLint.Lint.InitSections.ProgramInitOrders"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbCachedInitOrders(const pStore: ISymbolStore; const pStop: TFunc<Boolean>;

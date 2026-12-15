@@ -43,7 +43,7 @@ const
 /// whose unit is a unit of either index. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.AncestorNotInProject.CollectAncestorNotInProject.KnownUnit, DRagLint.Lint.AncestorNotInProject.CollectAncestorNotInProject.RootClassOfFile, DRagLint.Lint.AncestorNotInProject.CollectAncestorNotInProject.UnknownUses, DRagLint.Lint.AncestorNotInProject.FirstAncestor (+6 more)</para>
+/// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.AncestorNotInProject.CollectAncestorNotInProject.KnownUnit, DRagLint.Lint.AncestorNotInProject.CollectAncestorNotInProject.RootClassOfFile, DRagLint.Lint.AncestorNotInProject.CollectAncestorNotInProject.UnknownUses, DRagLint.Lint.AncestorNotInProject.FirstAncestor (+10 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 84 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>

@@ -80,15 +80,15 @@ type
       /// can never disagree about which rows are candidates.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.Walk (DRagLint.Doc.Wiki.pas), DRagLint.Hover.Renderer.WikiIndicatorLines (DRagLint.Hover.Renderer.pas)</para>
-      /// <para>Calls: LowerCase, Pos</para>
+      /// <para>Calls: Pos, System.SysUtils.LowerCase/1</para>
       /// <para>Returns: (ARaw &lt;&gt; '') and (Pos(WIKI_MARK, LowerCase(ARaw)) &gt; 0)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.MatchScore"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function HasMarker(const ARaw: string): Boolean; static;
@@ -142,15 +142,15 @@ type
       /// disagreeing about where a topic ends.</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.RenderHoverPlain (DRagLint.Hover.Renderer.pas)</para>
-      /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.Walk, Trim</para>
+      /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.Walk, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.SysUtils.Trim</para>
       /// <para>Returns: Trim(Rest.Text)</para>
       /// <para>Mutates: ANames (out)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.Walk"/>
+      /// <seealso cref="System.Classes.TStringList.Create"/>
+      /// <seealso cref="System.Classes.TStrings.GetTextStr"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function StripTopics(const AText: string; out ANames: TArray<string>): string; static;
@@ -169,16 +169,16 @@ type
       /// feature exists to accept.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas), DRagLint.Context.Bundler.TContextBundler.Build.MatchWikiTopics (DRagLint.Context.Bundler.pas)</para>
-      /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord, LowerCase, StartsStr, Trim</para>
+      /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
       /// <para>Returns: 0; S</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 25 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock"/>
+      /// <seealso cref="System.StrUtils.StartsStr"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function MatchScore(const ATopic: TWikiTopic; const ATerm: string): Integer; static;
@@ -197,15 +197,15 @@ type
       /// two.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas), DRagLint.Context.Bundler.TContextBundler.Build.MatchWikiTopics (DRagLint.Context.Bundler.pas)</para>
-      /// <para>Calls: CompareText</para>
+      /// <para>Calls: System.SysUtils.CompareText/2</para>
       /// <para>Returns: Length(ANameA) - Length(ANameB); CompareText(ANameA, ANameB)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.CompareText"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.MatchScore"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CompareRanked(AScoreA: Integer; const ANameA: string;
@@ -220,16 +220,16 @@ type
       /// mangling a prose line that merely mentions a tag.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.Walk (DRagLint.Doc.Wiki.pas)</para>
-      /// <para>Calls: Trim</para>
+      /// <para>Calls: System.SysUtils.Trim</para>
       /// <para>Returns: True</para>
       /// <para>Complexity: 10 (cyclomatic, outer body), 24 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.MatchScore"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function IsMarkupOnly(const ALine: string): Boolean; static;
@@ -239,14 +239,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.Walk (DRagLint.Doc.Wiki.pas)</para>
-      /// <para>Calls: Trim</para>
+      /// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.Trim"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.MatchScore"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SplitList(const AText: string): TArray<string>; static;
@@ -258,15 +258,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.MatchScore (DRagLint.Doc.Wiki.pas)</para>
-      /// <para>Calls: CharInSet, PosEx</para>
+      /// <para>Calls: System.StrUtils.PosEx, System.SysUtils.CharInSet/2</para>
       /// <para>Returns: False</para>
-      /// <para>Pure</para>
+      /// <para>Effect-free (proven)</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.StrUtils.PosEx"/>
+      /// <seealso cref="System.SysUtils.CharInSet"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.MatchScore"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ContainsWholeWord(const AHay, ANeedle: string): Boolean; static;
@@ -287,7 +287,7 @@ type
       /// verb still showed, or leave one it did not.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock (DRagLint.Doc.Wiki.pas), DRagLint.Doc.Wiki.TWikiParser.StripTopics (DRagLint.Doc.Wiki.pas)</para>
-      /// <para>Calls: CharInSet, Copy, Default, DRagLint.Doc.Wiki.TWikiParser.HasMarker, DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly, DRagLint.Doc.Wiki.TWikiParser.SplitList, DRagLint.Doc.Wiki.TWikiParser.Walk.Flush, DRagLint.Doc.Wiki.TWikiParser.Walk.Keep, DRagLint.Doc.Wiki.TWikiParser.Walk.StartTopic, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, LowerCase, StartsStr, StartsText, Trim</para>
+      /// <para>Calls: Copy, Default, DRagLint.Doc.Wiki.TWikiParser.HasMarker, DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly, DRagLint.Doc.Wiki.TWikiParser.SplitList, DRagLint.Doc.Wiki.TWikiParser.Walk.Flush, DRagLint.Doc.Wiki.TWikiParser.Walk.Keep, DRagLint.Doc.Wiki.TWikiParser.Walk.StartTopic, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, System.Classes.TStringList.Add (+11 more)</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 155 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>

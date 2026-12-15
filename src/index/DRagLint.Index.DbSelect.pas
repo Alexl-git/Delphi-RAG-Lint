@@ -58,11 +58,12 @@ type
       /// the earlier section's symbol.</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas) (+4 more)</para>
-      /// <para>Calls: DRagLint.Index.DbSelect.TDbSelect.Resolve.Append, DRagLint.Index.Plan.ResolvePlan, SameText</para>
+      /// <para>Calls: DRagLint.Index.DbSelect.TDbSelect.Resolve.Append, DRagLint.Index.Plan.ResolvePlan, System.SysUtils.SameText/2</para>
       /// <para>Returns: OutList</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.DbSelect.TDbSelect.Resolve.Append"/>
       /// <seealso cref="DRagLint.Index.Plan.ResolvePlan"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Resolve(const AManifest: TIndexManifest; const APlatform: string; AResolver: TProjectResolver; ARequireExists: Boolean = True): TArray<string>; static;

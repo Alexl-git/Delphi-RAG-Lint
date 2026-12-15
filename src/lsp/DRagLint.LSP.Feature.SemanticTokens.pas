@@ -55,10 +55,14 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
-    /// <seealso cref="DRagLint.LSP.Feature.SemanticTokens.TLspSemanticTokensFeature.Handle"/>
-    /// <seealso cref="DRagLint.LSP.Feature.SemanticTokens.TLspSemanticTokensFeature.Methods"/>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure AddCapabilities(ACaps: TJSONObject); override;
@@ -76,7 +80,7 @@ type
     /// unknown/unreadable file answers {data: []}.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.SemanticTokens.AddDeclarations, DRagLint.LSP.Feature.SemanticTokens.Encode, DRagLint.LSP.Feature.SemanticTokens.SplitLines, DRagLint.LSP.Feature.SemanticTokens.TByteMap.Build, DRagLint.LSP.Feature.SemanticTokens.WalkSyntax, DRagLint.LSP.SyntaxTree.ParseDelphiUtf8, DRagLint.Preprocess.Types.NormalizeLoneCR, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.SemanticTokens.AddDeclarations, DRagLint.LSP.Feature.SemanticTokens.Encode, DRagLint.LSP.Feature.SemanticTokens.SplitLines (+11 more)</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: override</para>

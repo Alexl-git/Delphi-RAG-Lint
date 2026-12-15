@@ -17,11 +17,12 @@ uses
 /// <param name="pRepo">An open repository connection, schema 2 or later.</param>
 /// <param name="pSkipped">Receives one line per relation that is not an edge, with the reason.</param>
 /// <returns>A new graph; the caller frees it.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// A relation whose parent side has no key is never an edge (rows would multiply). Read-only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.RepoPaths.RunRepoPathsVerb (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Graph (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create, DRagLint.FieldRepo.RelationRepo.ColumnsOf, DRagLint.FieldRepo.RelationRepo.ReadColumns, DRagLint.FieldRepo.RelationRepo.ReadKeys, DRagLint.FieldRepo.RelationRepo.ReadRelationColumns, DRagLint.FieldRepo.RelationRepo.ReadRelations, DRagLint.FieldRepo.RelationRepo.SameColumnSet, DRagLint.FieldRepo.Schema.RepoSchemaVersion, SameText, UpperCase</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create, DRagLint.FieldRepo.RelationRepo.ColumnsOf, DRagLint.FieldRepo.RelationRepo.ReadColumns, DRagLint.FieldRepo.RelationRepo.ReadKeys, DRagLint.FieldRepo.RelationRepo.ReadRelationColumns, DRagLint.FieldRepo.RelationRepo.ReadRelations, DRagLint.FieldRepo.RelationRepo.SameColumnSet, DRagLint.FieldRepo.Schema.RepoSchemaVersion (+6 more)</para>
 /// <para>Returns: TFrRelationGraph.Create</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
@@ -59,9 +60,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RelationRepo.ColumnsOf, DRagLint.FieldRepo.RelationRepo.ReadColumns</para>
+/// <para>Calls: DRagLint.FieldRepo.RelationRepo.ColumnsOf, DRagLint.FieldRepo.RelationRepo.ReadColumns, System.Generics.Collections.TDictionary.Create/0</para>
 /// <seealso cref="DRagLint.FieldRepo.RelationRepo.ColumnsOf"/>
 /// <seealso cref="DRagLint.FieldRepo.RelationRepo.ReadColumns"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadTableKeys(pRepo: TFDConnection): TArray<TFrTableKey>;
@@ -73,9 +75,10 @@ function LoadTableKeys(pRepo: TFDConnection): TArray<TFrTableKey>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RelationRepo.ReadRelations, DRagLint.FieldRepo.Schema.RepoSchemaVersion, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.RelationRepo.ReadRelations, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.UpperCase/1</para>
 /// <seealso cref="DRagLint.FieldRepo.RelationRepo.ReadRelations"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadStoredRelationNames(pRepo: TFDConnection): TArray<string>;

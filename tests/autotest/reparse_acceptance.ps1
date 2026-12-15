@@ -142,6 +142,11 @@ function Get-CopyPred([string]$Db, [string]$Table, $Fts) {
   if ($Table -eq 'files') { return 'id IN (SELECT id FROM cf)' }
   if ($cols -contains 'key' -and $cols -contains 'value') { return "lower(substr(key, instr(key, ':') + 1)) IN (SELECT lower(path) FROM files WHERE id IN (SELECT id FROM cf))" }
   if ($cols -contains 'file_id') { return 'file_id IN (SELECT id FROM cf)' }
+  # 1.69 PP-INC: pp_inc_variants / pp_inc_regions are shared by host files (pp_inc_hosts). A variant whose
+  # every host is a copy exists only because of the copies; one any non-copy host links stays a common row.
+  $copyVariant = 'SELECT variant_id FROM pp_inc_hosts GROUP BY variant_id HAVING sum(CASE WHEN file_id IN (SELECT id FROM cf) THEN 0 ELSE 1 END) = 0'
+  if ($Table -eq 'pp_inc_variants') { return "id IN ($copyVariant)" }
+  if ($Table -eq 'pp_inc_regions') { return "variant_id IN ($copyVariant)" }
   $symCols = @($cols | Where-Object { $_ -eq 'symbol_id' -or $_ -like '*_symbol_id' })
   if ($Table -like '*_edges') {
     $parts = @($cols | ForEach-Object {

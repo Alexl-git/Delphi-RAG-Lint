@@ -45,13 +45,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -112,7 +112,7 @@ type
     /// Reads the index and the repository read-only. Unresolved or conflicting tables and unknown fields are skipped, never guessed.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.RepoFacts.ILintRepoFacts.RepoFile, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, DRagLint.V165.REPO.Ext2.CheckConstraints, DRagLint.V165.REPO.Ext2.CheckForm, DRagLint.V165.REPO.Ext2.CheckUnused</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.RepoFacts.ILintRepoFacts.RepoFile, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, DRagLint.V165.REPO.Ext2.CheckConstraints, DRagLint.V165.REPO.Ext2.CheckForm, DRagLint.V165.REPO.Ext2.CheckUnused, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: nil; VPass.Found.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>

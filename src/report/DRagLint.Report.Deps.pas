@@ -156,7 +156,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.WalkBfs (DRagLint.Report.Deps.pas)</para>
-/// <para>Calls: LowerCase</para>
+/// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsLibraryPath(const APath: string): Boolean;
@@ -172,9 +174,11 @@ function IsLibraryPath(const APath: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas)</para>
-/// <para>Calls: DRagLint.Report.Deps.ClassifyByName, LowerCase</para>
+/// <para>Calls: DRagLint.Report.Deps.ClassifyByName, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 17 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.Deps.ClassifyByName"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassifyDepsGroup(const AUnitName, AResolvedPath: string; AResolved: Boolean): TDepsGroup;
@@ -201,15 +205,18 @@ function DepsGroupStr(AGroup: TDepsGroup): string;
 /// <param name="AStores"><!-- drag-lint:auto type -->const TArray&lt;ISymbolStore&gt;</param>
 /// <param name="AOpts"><!-- drag-lint:auto type -->const TDepsOptions</param>
 /// <returns><!-- drag-lint:auto type -->TDepsReport</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.UsesReport.DoDepsReport (DRagLint.CLI.UsesReport.pas)</para>
-/// <para>Calls: CompareText, Copy, DRagLint.Report.Deps.GroupOrd, DRagLint.Report.Deps.IsLibraryPath, DRagLint.Report.Deps.LoadFilesAndEdges, DRagLint.Report.Deps.WalkBfs, LowerCase, Pos</para>
+/// <para>Calls: Copy, DRagLint.Report.Deps.GroupOrd, DRagLint.Report.Deps.IsLibraryPath, DRagLint.Report.Deps.LoadFilesAndEdges, DRagLint.Report.Deps.WalkBfs, Pos, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem (+8 more)</para>
 /// <para>Complexity: 30 (cyclomatic, outer body), 181 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.Deps.GroupOrd"/>
 /// <seealso cref="DRagLint.Report.Deps.IsLibraryPath"/>
 /// <seealso cref="DRagLint.Report.Deps.LoadFilesAndEdges"/>
 /// <seealso cref="DRagLint.Report.Deps.WalkBfs"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildDepsReport(const AStores: TArray<ISymbolStore>;

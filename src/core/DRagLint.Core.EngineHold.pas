@@ -180,7 +180,7 @@ function ReleaseEngineHold(out AError: string; const AOwner: string = ''; AAll: 
 /// Read-only: tidies nothing, writes nothing. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas)</para>
-/// <para>Calls: CompareText, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.LongestDeadline, DRagLint.Core.EngineHold.NowEpochUtc, DRagLint.Core.EngineHold.ReadDeadline, DRagLint.Core.EngineHold.ReadOwners, Integer</para>
+/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.LongestDeadline, DRagLint.Core.EngineHold.NowEpochUtc, DRagLint.Core.EngineHold.ReadDeadline, DRagLint.Core.EngineHold.ReadOwners, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
 /// <para>Returns: nil; List.ToArray</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
@@ -201,13 +201,16 @@ function EngineHoldEntries: TArray<TEngineHoldEntry>;
 /// read. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), [dclDragLintWizard]DragLint.Plugin.Editor.EnsureLspClient (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.JobQueue.TDragLintJobQueue.WaitWhileEngineHeld (DragLint.Plugin.JobQueue.pas), [dclDragLintWizard]DragLint.Plugin.StatusBar.TDragLintStatusBar.PollEngineHold (DragLint.Plugin.StatusBar.pas)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.NowEpochUtc, Integer, Trim, TryStrToInt64</para>
+/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.NowEpochUtc, Integer, System.SysUtils.TEncoding.GetASCII, System.SysUtils.Trim, System.SysUtils.TryStrToInt64</para>
 /// <para>Returns: False; True</para>
 /// <para>Catches: Exception (empty); Exception (swallowed)</para>
 /// <para>Mutates: ASecondsLeft (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
 /// <seealso cref="DRagLint.Core.EngineHold.NowEpochUtc"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TryStrToInt64"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EngineIsHeld(out ASecondsLeft: Integer): Boolean;

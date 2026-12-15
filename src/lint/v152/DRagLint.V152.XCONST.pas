@@ -37,13 +37,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V152.XCONST.TV152XCONSTRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V152.XCONST.TV152XCONSTRules.CheckFile"/>
     /// <seealso cref="DRagLint.V152.XCONST.TV152XCONSTRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V152.XCONST.TV152XCONSTRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -53,7 +53,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.XCONST.Support.XcCmdLineValue, DRagLint.V152.XCONST.Support.XcLiteralAt, DRagLint.V152.XCONST.Support.XcTokenize, Format, SameText, StrToIntDef</para>
+    /// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.XCONST.Support.XcCmdLineValue, DRagLint.V152.XCONST.Support.XcLiteralAt, DRagLint.V152.XCONST.Support.XcTokenize, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.StrToIntDef</para>
     /// <para>Returns: nil; [F]</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>

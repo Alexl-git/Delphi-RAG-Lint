@@ -26,9 +26,9 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.AddGroupLines (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.AllIterationCmd (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.AnnounceSeams (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ApplyGroup (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.BaselineCompile (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.CancelledApply (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.CycleFixPlatform (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.DeleteDefaultScratch (DRagLint.CLI.CycleFix.pas) ?,
-  /// [drag-lint]DRagLint.CLI.CycleFix.FinishFixRun (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.LoopAll (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.NewRunDoc (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.PassBaselineGate (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.PrintAll (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReindexTargetProblem (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReportCancelledBeforeWrite (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReportCycleFixError (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReportError (DRagLint.CLI.CycleFix.pas) ?,
-  /// [drag-lint]DRagLint.CLI.CycleFix.ReportGateRefusal (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunAll (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunAllSelected (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunCycleFix (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunHubSurfaceFix (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunRepairProbe (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ShadowLineAtExit (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.StageFor (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas) ?,
-  /// [drag-lint]DRagLint.CLI.CycleFix.TamperAllowed (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.VerifyAfter (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
+  /// [drag-lint]DRagLint.CLI.CycleFix.FinishFixRun (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.LoopAll (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.NewRunDoc (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.PassBaselineGate (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.PrintAll (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReindexCmd (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReindexTargetProblem (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReportCancelledBeforeWrite (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReportCycleFixError (DRagLint.CLI.CycleFix.pas) ?,
+  /// [drag-lint]DRagLint.CLI.CycleFix.ReportError (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ReportGateRefusal (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunAll (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunAllSelected (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunCycleFix (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunHubSurfaceFix (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunRepairProbe (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ShadowLineAtExit (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.StageFor (DRagLint.CLI.CycleFix.pas) ?,
+  /// [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.TamperAllowed (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.VerifyAfter (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CycleFix</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -130,10 +130,13 @@ type
 /// written. Each write passes FailWriteForTests (DRAGLINT_TEST_FAIL_WRITE_AT).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.ApplyGroup (DRagLint.CLI.CycleFix.pas)</para>
-/// <para>Calls: DRagLint.CLI.CycleFix.ShadowPathOf, DRagLint.Refactor.CompileGate.WriteStaged, Format, FormatDateTime</para>
+/// <para>Calls: DRagLint.CLI.CycleFix.ShadowPathOf, DRagLint.Refactor.CompileGate.WriteStaged, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.Now</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.CycleFix.ShadowPathOf"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.WriteStaged"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: string; pNoBackup: Boolean;
@@ -167,7 +170,7 @@ function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: st
 /// answered when the run ends, with its own result.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.CycleFix.CycleFixPlatform, DRagLint.CLI.CycleFix.DeleteDefaultScratch, DRagLint.CLI.CycleFix.R3DefaultGroup, DRagLint.CLI.CycleFix.ReportCancelledBeforeWrite, DRagLint.CLI.CycleFix.RerunAfterReindex, DRagLint.CLI.CycleFix.RunAllSelected, DRagLint.CLI.CycleFix.RunCycleFixGroups, DRagLint.CLI.CycleFix.RunHubSurfaceFix, DRagLint.CLI.CycleFix.StartStandDownChannel, DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete, ExpandFileName, SameText</para>
+/// <para>Calls: DRagLint.CLI.CycleFix.CycleFixPlatform, DRagLint.CLI.CycleFix.DeleteDefaultScratch, DRagLint.CLI.CycleFix.R3DefaultGroup, DRagLint.CLI.CycleFix.ReportCancelledBeforeWrite, DRagLint.CLI.CycleFix.RerunAfterReindex, DRagLint.CLI.CycleFix.RunAllSelected, DRagLint.CLI.CycleFix.RunCycleFixGroups, DRagLint.CLI.CycleFix.RunHubSurfaceFix, DRagLint.CLI.CycleFix.StartStandDownChannel, DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: CExitError; if Opts.HubSurface then RunHubSurfaceFix(Opts, pStore, pSccs, pGraph, pLibStore); CExitRefused</para>
 /// <para>Catches: ECycleFixCancelled (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.CycleFix.CycleFixPlatform"/>
@@ -213,10 +216,13 @@ procedure ReportCycleFixError(const pOpts: TCycleFixOptions; const pMessage: str
 /// `cycles --fix` (RunCycleFix) and `cycles --plan --apply` (DoCycles), so both take the same group.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.RunCycleFix (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHubSurface.HubSurfaceRewrite, IndexStr, LowerCase</para>
+/// <para>Calls: DRagLint.Report.CycleHubSurface.HubSurfaceRewrite, System.Generics.Collections.TList.GetItem, System.StrUtils.IndexStr, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: 0</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 13 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.HubSurfaceRewrite"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+/// <seealso cref="System.StrUtils.IndexStr"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function R3DefaultGroup(const pStore, pLibStore: ISymbolStore; const pSccs: TList<TArray<string>>;
@@ -236,8 +242,11 @@ function R3DefaultGroup(const pStore, pLibStore: ISymbolStore; const pSccs: TLis
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHubSurface.HubSurfaceFixJson, FreeAndNil</para>
+/// <para>Calls: DRagLint.Report.CycleHubSurface.HubSurfaceFixJson, System.Generics.Collections.TList.GetItem, System.JSON.TJSONValue.GetValue/1, System.SysUtils.FreeAndNil</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.HubSurfaceFixJson"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+/// <seealso cref="System.JSON.TJSONValue.GetValue"/>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HubSurfaceFixHook(const pStore, pLibStore: ISymbolStore; const pSccs: TList<TArray<string>>;

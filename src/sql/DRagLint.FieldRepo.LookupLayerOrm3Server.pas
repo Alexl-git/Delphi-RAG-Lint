@@ -42,7 +42,10 @@ function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayer
 /// itself (the server-side facts say none exists for the default list).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
-/// <para>Calls: Trim, UpperCase</para>
+/// <para>Calls: System.Classes.TStrings.Add, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
+/// <seealso cref="System.Classes.TStrings.Add"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure Orm3LookupOwnerSteps(const pOptions: TLookupLayerOptions; pSteps: TStrings);

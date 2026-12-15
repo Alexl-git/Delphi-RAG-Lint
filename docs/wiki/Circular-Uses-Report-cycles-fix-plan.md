@@ -275,6 +275,8 @@ The engine never guesses; every kind it can give:
   `exception-semantics` (since 1.47 only when the name of the helper below is taken: a consumer that handles EInvalidCast and casts with an unguarded `as` gets `function As<Surface>(const pX: TObject): I<Surface>` before the routine that casts -- nil for nil, else the interface, else `raise EInvalidCast.CreateRes(@SInvalidCast)`, the class and message the failed class cast raised; every `X as TX` of that consumer goes through it; since 1.49 an `as` whose receiver's static type is unknown -- `GetOwner as TX` -- goes through the same helper instead of refusing `receiver-unknown`, handler or not; a hard cast `TX(X).M` under an EInvalidCast handler becomes `(X as I).M` and the plan states that behaviour change), `ancestry-unknown`, `with-member`, `unresolved-qualified-type`,
   `type-unresolved` (no index tells which unit declares a member's type: in practice a unit the compiler finds only as a `.dcu`; a System-unit type such as `TArray<T>`, `UInt32` or `TDate` needs no uses entry and is not refused since 1.69), `leaf-uses-cycle`.
 
+A third-party unit (DevExpress, Spring4D, JVCL ...) is found only when its source is indexed in the project DB or in the `--library-db` you pass; the platform library DB (`resolve-dbs --platform <p>`) covers the RTL / VCL only. When a member type comes from a third-party unit that no index reads, the run refuses it `type-unresolved` (the reason names `--library-db` when none was read): index the third-party sources (a library DB of its own, named with `--library-db`) and run again.
+
 ### Four shapes that are cut since 1.43
 
 * **Two units whose moved types need each other (the F2047 shape, `cycle-lab\illegal`).** One new

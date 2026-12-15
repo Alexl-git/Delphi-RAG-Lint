@@ -21,8 +21,12 @@ uses
 /// Writes to stdout (the verbs' existing contract); not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit.Fail (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: Writeln</para>
+/// <para>Calls: System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, Writeln</para>
 /// <para>Returns: CExitError</para>
+/// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReportVerbError(pJson: Boolean; const pSchema, pMessage: string): Integer;
@@ -63,12 +67,15 @@ type
 /// Sets the process-wide CompileGate build-timeout global; a locked scratch log is reported to stderr, never fatal.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.ScratchGate.ApplyThroughScratch, ExpandFileName, Format, FormatDateTime, StrToIntDef, Writeln</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.ScratchGate.ApplyThroughScratch, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.Now, System.SysUtils.StrToIntDef, Writeln</para>
 /// <para>Returns: ApplyThroughScratch(pConn, Req)</para>
 /// <para>Catches: EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.ScratchGate.ApplyThroughScratch"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyOneFileThroughScratch(pConn: TFDConnection; const pArgs: TOneFileApplyArgs; const pBytes: TBytes): TGateOutcome;

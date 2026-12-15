@@ -295,9 +295,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveAt (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveName (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveCall (DRagLint.Query.HappensBefore.Verb.pas) (+1 more)</para>
-    /// <para>Calls: Create</para>
+    /// <para>Calls: System.SysUtils.Exception.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FCandidates</para>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateCandidates(const pMsg: string; const pCandidates: TArray<string>);
@@ -388,10 +389,12 @@ function HbWorseVerdict(pA, pB: THbVerdict): THbVerdict;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveSite (DRagLint.Query.HappensBefore.Verb.pas)</para>
-/// <para>Calls: Default, DRagLint.Query.HappensBefore.Types.SplitLastColon, Trim, TryStrToInt</para>
+/// <para>Calls: Default, DRagLint.Query.HappensBefore.Types.SplitLastColon, System.SysUtils.Trim, System.SysUtils.TryStrToInt</para>
 /// <para>Returns: False; (pSite.FileName &lt;&gt; '') and (pSite.Line &gt;= 1)</para>
 /// <para>Mutates: pSite (out)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Types.SplitLastColon"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TryStrToInt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbParseAt(const pAt: string; out pSite: THbSite): Boolean;
@@ -447,8 +450,10 @@ function HbBudgetWhy: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.FinishLimits (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Types.HbBudgetWhy (DRagLint.Query.HappensBefore.Types.pas)</para>
-/// <para>Calls: FormatFloat</para>
+/// <para>Calls: System.SysUtils.FormatFloat/3, System.SysUtils.TFormatSettings.Invariant</para>
 /// <para>Returns: FormatFloat('0.###', GHbCapSeconds, TFormatSettings.Invariant)</para>
+/// <seealso cref="System.SysUtils.FormatFloat"/>
+/// <seealso cref="System.SysUtils.TFormatSettings.Invariant"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbCapText: string;
@@ -459,7 +464,8 @@ function HbCapText: string;
 /// Diagnostic only: one process-wide list, so concurrent check-init calls would interleave their phases.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: GetEnvironmentVariable</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure HbProfileReset;
@@ -471,7 +477,8 @@ procedure HbProfileReset;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.Run (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure HbProfileAdd(const pPhase: string; pMs: Int64; const pNote: string = '');

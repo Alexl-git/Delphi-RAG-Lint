@@ -35,11 +35,13 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoOutline (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Query.Regions.FindRegions, Format, Writeln</para>
+/// <para>Calls: DRagLint.Query.Regions.FindRegions, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetDefault, Writeln</para>
 /// <para>Returns: nil; FindRegions(TFile.ReadAllText(AFileName, TEncoding.Default))</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Query.Regions.FindRegions"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetDefault"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRegionsInFile(const AFileName: string): TArray<TRegionSpan>;
@@ -73,6 +75,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.RegionIdMatches (DRagLint.Query.Regions.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToLower"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RegionKey(const AId: string): string;
@@ -86,9 +92,11 @@ function RegionKey(const AId: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Query.Regions.RegionKey, MatchesMask, SameText</para>
+/// <para>Calls: DRagLint.Query.Regions.RegionKey, MatchesMask, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: SameText(AId, APattern) or SameText(RegionKey(AId), RegionKey(APattern))</para>
 /// <seealso cref="DRagLint.Query.Regions.RegionKey"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RegionIdMatches(const AId, APattern: string): Boolean;
@@ -102,8 +110,13 @@ function RegionIdMatches(const AId, APattern: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
-/// <para>Calls: ExpandFileName, ExtractFileExt, MatchesMask, MatchText, SameText</para>
+/// <para>Calls: MatchesMask, System.StrUtils.MatchText, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: SameText(P, ExpandFileName(F)) or SameText(P, F) or P.ToLower.EndsWith('\' + F.ToLower)</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RegionFileMatches(const APath, AFilter: string): Boolean;
@@ -121,8 +134,11 @@ function RegionFileMatches(const APath, AFilter: string): Boolean;
 /// its last index can misplace symbols; callers warn on a newer file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
-/// <para>Calls: CompareText, DRagLint.Core.Model.TSymbolKindHelper.ToText, InRange</para>
+/// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, System.Generics.Collections.TArray.Sort/1, System.Math.InRange/3, System.SysUtils.CompareText/2</para>
 /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.Math.InRange"/>
+/// <seealso cref="System.SysUtils.CompareText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SymbolsInRegion(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): TArray<TRegionSymbol>;

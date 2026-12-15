@@ -67,11 +67,14 @@ uses
 /// patterns are created once per process and are read-only thereafter.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Tolerance.EnsureRegexes, DRagLint.Preprocess.Tolerance.StripCodeLine</para>
+/// <para>Calls: DRagLint.Preprocess.Tolerance.EnsureRegexes, DRagLint.Preprocess.Tolerance.StripCodeLine, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Trim/0, System.SysUtils.TStringHelper.TrimRight/0</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 83 lines (full implementation)</para>
 /// <para>Mutates: ABytes (var)</para>
 /// <seealso cref="DRagLint.Preprocess.Tolerance.EnsureRegexes"/>
 /// <seealso cref="DRagLint.Preprocess.Tolerance.StripCodeLine"/>
+/// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyTolerances(var ABytes: TBytes): Integer;

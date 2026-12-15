@@ -15,9 +15,14 @@ interface
 /// A folder that cannot be listed is skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFilePath, SameText, Writeln</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectFilesNear(const AFile: string): TArray<string>;
@@ -32,10 +37,13 @@ function ProjectFilesNear(const AFile: string): TArray<string>;
 /// project's index answers for those.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.CLI.UnitContext.ReadTextOrEmpty, DRagLint.CLI.UnitContext.TextNamesFile, ExpandFileName, ExtractFileExt, ExtractFilePath, SameText</para>
+/// <para>Calls: DRagLint.CLI.UnitContext.ReadTextOrEmpty, DRagLint.CLI.UnitContext.TextNamesFile, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Returns: TextNamesFile(ReadTextOrEmpty(AProjectFile), Dir, Abs); TextNamesFile(ReadTextOrEmpty(ChangeFileExt(AProjectFile, '.dpr')), Dir, Abs)</para>
 /// <seealso cref="DRagLint.CLI.UnitContext.ReadTextOrEmpty"/>
 /// <seealso cref="DRagLint.CLI.UnitContext.TextNamesFile"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectListsFile(const AProjectFile, AFile: string): Boolean;
@@ -44,13 +52,18 @@ function ProjectListsFile(const AProjectFile, AFile: string): Boolean;
 /// <param name="AFile">A .pas file.</param>
 /// <returns>The names, dotted as written, without duplicates; empty when the file
 /// cannot be read.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Text scan with comments and strings removed. Both branches of an $IFDEF
 /// count, which is the conservative reading for "does it need a project".
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.UsagesLibraryDb (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.UnitContext.ReadTextOrEmpty, LowerCase</para>
+/// <para>Calls: DRagLint.CLI.UnitContext.ReadTextOrEmpty, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Split/1</para>
 /// <seealso cref="DRagLint.CLI.UnitContext.ReadTextOrEmpty"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnitsUsedBy(const AFile: string): TArray<string>;

@@ -31,7 +31,7 @@ interface
 /// empty id.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Explain.GatherFacts, DRagLint.CLI.Explain.PrintJson, DRagLint.CLI.Explain.PrintText, DRagLint.CLI.Explain.ReportUnknown, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog, SameText, Trim, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Explain.GatherFacts, DRagLint.CLI.Explain.PrintJson, DRagLint.CLI.Explain.PrintText, DRagLint.CLI.Explain.ReportUnknown, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog, System.SysUtils.SameText/2, System.SysUtils.Trim, Writeln</para>
 /// <para>Returns: EXIT_UNKNOWN; 0; ReportUnknown(Catalog, Trim(pRuleId), pJson)</para>
 /// <seealso cref="DRagLint.CLI.Explain.GatherFacts"/>
 /// <seealso cref="DRagLint.CLI.Explain.PrintJson"/>

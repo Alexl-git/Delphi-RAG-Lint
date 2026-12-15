@@ -77,13 +77,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build (DRagLint.Analysis.Flow.Lattices.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FVars, FByName, FMultiDecl</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Add"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Alias"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -141,15 +142,15 @@ type
     /// slot, with its own type and its own assigned-ness (B-14).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Flow.Lattices.ApplyWithRecordEntity (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs.Walk (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.FreedOperandVar (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.LeftmostBaseVar (DRagLint.Analysis.Flow.Lattices.pas) (+12 more)</para>
-    /// <para>Calls: DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOf, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt.InHole</para>
+    /// <para>Calls: DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOf, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt.InHole, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: IndexOf(ALowerName); -1; I</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 34 lines (full implementation)</para>
     /// <para>Reads: FMultiDecl, FVars</para>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOf"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt.InHole"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Add"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Alias"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IndexOfAt(const ALowerName: string; APos: Integer): Integer;
@@ -172,16 +173,18 @@ type
     /// function name -> the Result slot for the `F := value` definition form).</summary>
     /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AIdx"><!-- drag-lint:auto type -->Integer</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build.AddDeclVars (DRagLint.Analysis.Flow.Lattices.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Reads: FByName</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Add"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Create"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Alias(const ALowerName: string; AIdx: Integer);
@@ -190,13 +193,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build.MarkCaptures (DRagLint.Analysis.Flow.Lattices.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.SetItem</para>
     /// <para>Reads: FVars   Writes: FVars</para>
     /// <para>Pure</para>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.Generics.Collections.TList.SetItem"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Add"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Alias"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
-    /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure MarkCaptured(AIdx: Integer);
@@ -358,7 +362,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.GenOf (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.Transfer (DRagLint.Analysis.Flow.Lattices.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.IsValuedExit, DRagLint.Analysis.Flow.Lattices.ApplyEntryDefs, DRagLint.Analysis.Flow.Lattices.ApplyWithRecordEntity, DRagLint.Analysis.Flow.Lattices.AssignmentBaseIndex, DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOf, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.IsValuedExit, DRagLint.Analysis.Flow.Lattices.ApplyEntryDefs, DRagLint.Analysis.Flow.Lattices.ApplyWithRecordEntity, DRagLint.Analysis.Flow.Lattices.AssignmentBaseIndex, DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FVars, FSrc, FIsRecordMethodDef, FParamMode</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.IsValuedExit"/>
@@ -474,7 +478,7 @@ type
     /// <exception cref="EDefAsgnGenMismatch"><!-- drag-lint:auto exc -->block %d: memoised gen-set disagrees with a direct transfer --</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.Equals, DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.GenOf, DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.TransferDirect, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.VerifyGenMode</para>
+    /// <para>Calls: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.Equals, DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.GenOf, DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.TransferDirect, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.VerifyGenMode, System.SysUtils.Exception.CreateFmt</para>
     /// <para>Implements: DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
     /// <para>Reads: FVars</para>
     /// <para>Pure</para>
@@ -620,7 +624,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TFreedVal</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Analysis.Flow.Lattices.ApplyEntryDefs, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.DetectFreedVarKind, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.Analysis.Flow.Lattices.ApplyEntryDefs, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.DetectFreedVarKind, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Implements: DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
     /// <para>Reads: FVars, FSrc</para>
     /// <para>Pure</para>
@@ -628,7 +632,7 @@ type
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.DetectFreedVarKind"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Transfer(const ABlock: TCfgBlock; const AIn: TFreedVal): TFreedVal;
@@ -745,7 +749,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;Boolean&gt; -- Observed: Copy(AIn).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Copy, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Copy, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Implements: DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 45 lines (full implementation)</para>
     /// <para>Reads: FVars, FSrc</para>
@@ -754,7 +758,7 @@ type
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Transfer(const ABlock: TCfgBlock; const AIn: TArray<Boolean>): TArray<Boolean>;
@@ -898,7 +902,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;Boolean&gt; -- Observed: Copy(AIn).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Copy, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.CollectCallArgs, DRagLint.Analysis.Flow.Lattices.DetectFreedVar, DRagLint.Analysis.Flow.Lattices.ExprIsConstructor, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, FOwns, Integer, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Copy, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.CollectCallArgs, DRagLint.Analysis.Flow.Lattices.DetectFreedVar, DRagLint.Analysis.Flow.Lattices.ExprIsConstructor, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, FOwns, Integer (+6 more)</para>
     /// <para>Implements: DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Reads: FSrc, FVars, FOwns</para>
@@ -1051,9 +1055,11 @@ function ArgValueNode(const AArg: TTSNode): TTSNode;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TEscape.Transfer (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Diagnostics.FlowChecks.SelfLinkedConstruction (DRagLint.Diagnostics.FlowChecks.pas)</para>
-/// <para>Calls: ArgValueNode, DRagLint.Analysis.Flow.Lattices.CollectCallArgs.Walk, LeftmostBaseVar, NodeStr, Trim</para>
+/// <para>Calls: ArgValueNode, DRagLint.Analysis.Flow.Lattices.CollectCallArgs.Walk, LeftmostBaseVar, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, Trim</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.CollectCallArgs.Walk"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectCallArgs(const ANode: TTSNode; const ASrc: TBytes;
@@ -1066,9 +1072,11 @@ function CollectCallArgs(const ANode: TTSNode; const ASrc: TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.Flow.Lattices.DetectFreedVar (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.DetectFreedVarKind (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.ExprIsConstructor (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.ReceiverIsDynArrayType (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Diagnostics.FlowChecks.ConstructorTransfersOwnership (DRagLint.Diagnostics.FlowChecks.pas) (+5 more)</para>
-/// <para>Calls: DRagLint.Analysis.Flow.Lattices.NodeStr, LowerCase, Trim</para>
+/// <para>Calls: DRagLint.Analysis.Flow.Lattices.NodeStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.NodeStr"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NodeText(const N: TTSNode; const ASrc: TBytes): string;
@@ -1085,14 +1093,14 @@ function NodeText(const N: TTSNode; const ASrc: TBytes): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.Flow.Lattices.AssignmentBaseIndex (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.CollectCallArgs.Walk (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs.Walk (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.DetectFreedVar (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Diagnostics.FlowChecks.CollectInterfaceDerefs.Walk (DRagLint.Diagnostics.FlowChecks.pas)</para>
-/// <para>Calls: DRagLint.Analysis.Flow.Lattices.FirstIdentChild, DRagLint.Analysis.Flow.Lattices.FirstOperandChild, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+/// <para>Calls: DRagLint.Analysis.Flow.Lattices.FirstIdentChild, DRagLint.Analysis.Flow.Lattices.FirstOperandChild, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 37 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.FirstIdentChild"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.FirstOperandChild"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.NodeStr"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LeftmostBaseVar(const N: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable): Integer;
@@ -1149,12 +1157,12 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
 /// alone. Pinned by tests\autotest\run_uba_with_record.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.TransferDirect (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas)</para>
-/// <para>Calls: AIsRecordMethodDef, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, LowerCase, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+/// <para>Calls: AIsRecordMethodDef, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.IndexOf, System.Generics.Collections.TList.Remove, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.NodeStr"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.IndexOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ApplyWithRecordEntity(const AItem: TCfgItem; const ASrc: TBytes;
@@ -1174,13 +1182,13 @@ procedure ApplyWithRecordEntity(const AItem: TCfgItem; const ASrc: TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TEscape.Transfer (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TFreedState.Transfer (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TLiveness.Transfer (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Liveness.ApplyItemBackward (DRagLint.Analysis.Liveness.pas), DRagLint.Diagnostics.FlowChecks.OutAwareBackward (DRagLint.Diagnostics.FlowChecks.pas) (+8 more)</para>
-/// <para>Calls: DRagLint.Analysis.Flow.Lattices.FirstIdentChild, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+/// <para>Calls: DRagLint.Analysis.Flow.Lattices.FirstIdentChild, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.FirstIdentChild"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.NodeStr"/>
 /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AssignmentTargetIndex(const ANode: TTSNode; const ASrc: TBytes;

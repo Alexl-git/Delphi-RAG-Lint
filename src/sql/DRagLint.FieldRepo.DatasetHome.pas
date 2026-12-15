@@ -45,7 +45,12 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DatasetHome.DatasetHomeDfmPath (DRagLint.FieldRepo.DatasetHome.pas)</para>
-/// <para>Calls: ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileName, ExtractFilePath, SameText</para>
+/// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DatasetHomeBaseFolder(const pRepoFile: string): string;
@@ -58,9 +63,12 @@ function DatasetHomeBaseFolder(const pRepoFile: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddHome (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DatasetHome.DatasetHomeBaseFolder, ExpandFileName, ExtractRelativePath, IncludeTrailingPathDelimiter</para>
+/// <para>Calls: DRagLint.FieldRepo.DatasetHome.DatasetHomeBaseFolder, System.SysUtils.ExpandFileName, System.SysUtils.ExtractRelativePath, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: ExtractRelativePath(IncludeTrailingPathDelimiter(DatasetHomeBaseFolder(pRepoFile)), ExpandFileName(pDfmFile))</para>
 /// <seealso cref="DRagLint.FieldRepo.DatasetHome.DatasetHomeBaseFolder"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractRelativePath"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DatasetHomeDfmPath(const pRepoFile, pDfmFile: string): string;
@@ -72,8 +80,9 @@ function DatasetHomeDfmPath(const pRepoFile, pDfmFile: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanHomes (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: if Length(pHome) &gt; HOME_NAME_LEN then</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DatasetHomeBlock(const pHome: string): string;

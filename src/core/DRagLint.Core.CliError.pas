@@ -33,7 +33,11 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAsk (DRagLint.Charts.AskVerb.pas), DRagLint.Core.CliError.WriteCliError (DRagLint.Core.CliError.pas)</para>
+/// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: O.ToJSON</para>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const pKey, pValue: string): string;

@@ -93,7 +93,7 @@ function ReadProtocolStatus: TProtocolStatus;
 /// already written and the exit stays 0.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.UnsafeTestRoot, ExpandFileName</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: EXIT_SETUP; EXIT_REFUSED; EXIT_OK</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Mutates: pReport (out)</para>
@@ -120,7 +120,7 @@ function RegisterProtocol(const pHandler: string; pForce, pDryRun: Boolean; out 
 /// test-root exception as RegisterProtocol.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.UnsafeTestRoot</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: EXIT_SETUP; EXIT_OK; EXIT_REFUSED</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <para>Mutates: pReport (out)</para>
@@ -129,6 +129,7 @@ function RegisterProtocol(const pHandler: string; pForce, pDryRun: Boolean; out 
 /// <seealso cref="DRagLint.Core.ProtocolReg.ReadProtocolStatus"/>
 /// <seealso cref="DRagLint.Core.ProtocolReg.RemoveLegacyCopy"/>
 /// <seealso cref="DRagLint.Core.ProtocolReg.UnsafeTestRoot"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnregisterProtocol(pForce, pDryRun: Boolean; out pReport: string): Integer;
@@ -143,7 +144,7 @@ function UnregisterProtocol(pForce, pDryRun: Boolean; out pReport: string): Inte
 /// error ('--handler needs a value').
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.Emit, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RegisterProtocol, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.StatusJson, DRagLint.Core.ProtocolReg.UnregisterProtocol, DRagLint.Core.ProtocolReg.UnsafeTestRoot, DRagLint.Core.ProtocolReg.UsageError, ExtractFileDir, ParamStr, Writeln</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.Emit, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RegisterProtocol, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.StatusJson, DRagLint.Core.ProtocolReg.UnregisterProtocol, DRagLint.Core.ProtocolReg.UnsafeTestRoot, DRagLint.Core.ProtocolReg.UsageError, ParamStr, System.SysUtils.ExtractFileDir, System.SysUtils.TStringHelper.ToLower/0, Writeln</para>
 /// <para>Returns: UsageError('unknown sub-verb "' + ParamStr(2) + '"'); RegisterProtocol(Handler, Force, DryRun, Report); UnregisterProtocol(Force, DryRun, Report); if Status.Kind = pcOurs then EXIT_OK</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 49 lines (full implementation)</para>
 /// <para>Touches: file system</para>

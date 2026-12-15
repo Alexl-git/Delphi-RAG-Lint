@@ -40,7 +40,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnits, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnits, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
@@ -127,7 +127,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, Format, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, System.Classes.TStringList.Create/0, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: 1; if pOptions.Apply and AnyRefused(Skipped) then 1</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
 /// <para>Catches: EOrmGenError (swallowed); ERepoError (swallowed)</para>
@@ -211,7 +211,6 @@ begin
   DIText.Add('                      '               );
   DIText.Add('uses                  '               );
   DIText.Add('  System.Rtti,        '               );
-  DIText.Add('  System.TypInfo,'                    );  // v166 ORMGEN6: PTypeInfo of RegisterOnce
   DIText.Add('  Spring,             '               );
   DIText.Add('  Spring.Container,   '               );
   DIText.Add('  iLoggingServiceP,   '               );
@@ -230,16 +229,8 @@ begin
   DIText.Add('procedure RegisterDependenciesClient;');
   DIText.Add('                      '               );
   DIText.Add('implementation        '               );
-  DIText.Add('                      '               );
-  DIText.Add('uses                  '               );
-  DIText.Add('  System.Rtti,        '               );
-  DIText.Add('  Spring,             '               );
-  DIText.Add('  Spring.Container,   '               );
-  DIText.Add('  iLoggingServiceP,   '               );
-  DIText.Add('  uLoggingServiceP,   '               );
-  DIText.Add('  iSetupDefaults,     '               );
-  DIText.Add('  uSetupDefaults,     '               );
-  DIText.Add('  IuMicObject         '               );  // v162 ORMGEN5.2 D2: the last uses entry; the CLIENT units are listed only when referenced
+  { v169 ORM-TAIL (ORM3S-6 ruling 4): no uses clause -- the body references no unit (every CLIENT registration is a
+    comment), so each listed unit was unused-unit-in-uses }
 end;
 
 procedure AddServerRegistration(DIText, DIText2: TStringList; const TblName: string);  // dl:ok param-name-prefix@1687 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -247,10 +238,11 @@ begin
   DIText.Add(Format('  i%s,       ', [TblName]));
   DIText.Add(Format('  u%s,       ', [TblName]));
   DIText.Add(Format('  u%s_SERVER,', [TblName]));
-  { v166 ORMGEN6: one flat RegisterOnce call per service (was SafeRegister: an anonymous method in a try .. except
-    on E: Exception do ; -- every registration error swallowed although HasService already guarded each one) }
-  DIText2.Add(Format('  RegisterOnce(TypeInfo(IDataService<Imc%s>), TypeInfo(TDataService_%s_SERVER), True);', [TblName, TblName]));
-  DIText2.Add(Format('  RegisterOnce(TypeInfo(Imc%s), TypeInfo(Tmc%s), False);', [TblName, TblName]));
+  { v169 ORM-TAIL (owner 2026-12-15): one flat GENERIC registration per service, which the DI lint rules read
+    (v166 ORMGEN6's RegisterOnce(PTypeInfo) helper hid them; before it, SafeRegister swallowed every error) }
+  DIText2.Add(Format('  GlobalContainer.RegisterType<TDataService_%s_SERVER>.Implements<IDataService<Imc%s>>.AsSingletonPerThread;',
+    [TblName, TblName]));
+  DIText2.Add(Format('  GlobalContainer.RegisterType<Tmc%s>.Implements<Imc%s>;', [TblName, TblName]));
 end;
 
 procedure FinishServerDI(DIText, DIText2: TStringList);  // dl:ok param-name-prefix@6ab5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -259,18 +251,8 @@ begin
   DIText.Add       ('                                                                                                     ');
   DIText.Add       ('  ;                                                                                                  ');
   DIText.Add       ('                                                                                                     ');
-  DIText.Add       ('// One registration per service: a service already registered (hand-written code, an earlier call) is');
-  DIText.Add       ('// kept; any other registration error raises at start-up. Spring4D passes nil for AOwner when it');
-  DIText.Add       ('// creates a TComponent descendant (the Tmc<T> data classes).');
-  DIText.Add       ('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);');
-  DIText.Add       ('begin');
-  DIText.Add       ('  if GlobalContainer.Registry.HasService(pService) then');
-  DIText.Add       ('    Exit;');
-  DIText.Add       ('  var LRegistration:= GlobalContainer.RegisterType(pImpl).Implements(pService);');
-  DIText.Add       ('  if pPerThread then');
-  DIText.Add       ('    LRegistration.AsSingletonPerThread;');
-  DIText.Add       ('end;');
-  DIText.Add       ('                                                                                                     ');
+  DIText.Add       ('// One generic registration per service; a registration error raises at start-up. Spring4D passes nil');
+  DIText.Add       ('// for AOwner when it creates a TComponent descendant (the Tmc<T> data classes).');
   DIText.Add       ('procedure RegisterDependenciesServer;                                                                ');
   DIText.Add       ('begin                                                                                                ');
   DIText.Add       ('  GlobalContainer.RegisterType<TABZLoggingSys>.Implements<IABZLoggingSys>.AsSingleton;              ' );
@@ -286,8 +268,6 @@ end;
 
 procedure FinishClientDI(DITextClient, DIText2Client: TStringList);  // dl:ok param-name-prefix@42fa -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
-  DITextClient.Add       ('                                              '                                  );
-  DITextClient.Add       ('  ;  // end uses                             '                                   );
   DITextClient.Add       ('                                              '                                  );
   DITextClient.Add       ('procedure RegisterDependenciesClient;         '                                  );
   DITextClient.Add       ('// CLIENT data services require TPipeClientConnection injected by the ViewModel.');

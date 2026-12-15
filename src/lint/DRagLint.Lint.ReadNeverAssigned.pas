@@ -60,6 +60,8 @@ const
 /// that a ref READS and that has no write evidence anywhere in the project (see
 /// the unit comment for the evidence and the exempt shapes), anchored at the
 /// symbol's declaration.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// An UNBOUND write of a field's name (a receiver the resolver could not bind) silences the name
 /// project-wide, except that when ref_receivers and ref_types give the receiver a known static type
@@ -73,7 +75,7 @@ const
 /// silence.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CharInSet, CompareText, ContainsText, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.GlobalExempt (+25 more)</para>
+/// <para>Calls: CharInSet, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.GlobalExempt, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.NoteUnboundWrite, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.ParentOf (+39 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 28 (cyclomatic, outer body), 347 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>

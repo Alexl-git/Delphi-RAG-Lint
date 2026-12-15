@@ -20,7 +20,7 @@ uses
 /// naming the overload count and their lines. Pinned by tests\autotest\run_v166_GH27.ps1.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc (+13 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc (+15 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 36 (cyclomatic, outer body), 159 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -38,10 +38,11 @@ function DoHover(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Hover.Contrast.ContrastRatio, DRagLint.Hover.Contrast.EnsureReadable, Format, Writeln</para>
+/// <para>Calls: DRagLint.Hover.Contrast.ContrastRatio, DRagLint.Hover.Contrast.EnsureReadable, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: 0</para>
 /// <seealso cref="DRagLint.Hover.Contrast.ContrastRatio"/>
 /// <seealso cref="DRagLint.Hover.Contrast.EnsureReadable"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoContrastSelfTest: Integer;

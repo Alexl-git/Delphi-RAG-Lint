@@ -55,9 +55,12 @@ function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILooku
 /// The plan reads the files at the time of the call. The planner has to give a second lookup into the same
 /// table the files of the first one (or call the probe again after applying), else it generates the component twice.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.FieldRepo.LookupLocal.PlanOf, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupLocal.PlanOf, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
 /// <para>Returns: VPlan.Changes</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupLocal.PlanOf"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackPlan;  // dl:ok unused-public-symbol@325f -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162

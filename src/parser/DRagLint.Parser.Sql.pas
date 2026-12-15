@@ -87,7 +87,7 @@ type
       /// <returns><!-- drag-lint:auto -->TParseResult -- Observed: Default(TParseResult).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Default, DRagLint.Parser.Sql.ComputeLineCol, DRagLint.Parser.Sql.FindMatchingParen, DRagLint.Parser.Sql.ParseColumnList, DRagLint.Parser.Sql.ReadSqlExceptionMessage, DRagLint.Parser.Sql.StoredIdent, DRagLint.Parser.Sql.StripCommentsAndStrings, DRagLint.Parser.Sql.TSqlState.AddRef, DRagLint.Parser.Sql.TSqlState.AddSymbol, DRagLint.Parser.Sql.TSqlState.Create</para>
+      /// <para>Calls: Default, DRagLint.Parser.Sql.ComputeLineCol, DRagLint.Parser.Sql.FindMatchingParen, DRagLint.Parser.Sql.ParseColumnList, DRagLint.Parser.Sql.ReadSqlExceptionMessage, DRagLint.Parser.Sql.StoredIdent, DRagLint.Parser.Sql.StripCommentsAndStrings, DRagLint.Parser.Sql.TSqlState.AddRef, DRagLint.Parser.Sql.TSqlState.AddSymbol, DRagLint.Parser.Sql.TSqlState.Create, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
       /// <para>Complexity: 14 (cyclomatic, outer body), 153 lines (full implementation)</para>
       /// <para>Pure</para>

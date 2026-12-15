@@ -66,8 +66,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.FactRow (DRagLint.Charts.Q.ContainerMap.pas) (+21 more)</para>
-    /// <para>Calls: IntToStr</para>
+    /// <para>Calls: System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Anchored(const pCaption: string; pLine: Integer; const pHref, pTip: string;
@@ -160,9 +161,12 @@ function NoteRow(const pText: string): TDotRow;
 /// IsNullOrWhiteSpace (Char.IsWhiteSpace), not Delphi Trim.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.FocusTable (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.FocusLabel (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas) (+18 more)</para>
-/// <para>Calls: DRagLint.Charts.Dot.IsBlank, DRagLint.Charts.Text.XmlText, Format</para>
+/// <para>Calls: DRagLint.Charts.Dot.IsBlank, DRagLint.Charts.Text.XmlText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringHelper.Replace/2</para>
 /// <seealso cref="DRagLint.Charts.Dot.IsBlank"/>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddDisclosureRow(pTable: TStringBuilder; const pText: string; const pInk: string = NOTE_INK;
@@ -184,9 +188,12 @@ procedure AddDisclosureRow(pTable: TStringBuilder; const pText: string; const pI
 /// the PS; text is escaped with XmlText.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.DrawDot (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddClusters (DRagLint.Charts.Q.ContainerMap.pas) (+28 more)</para>
-/// <para>Calls: DRagLint.Charts.Dot.IsBlank, DRagLint.Charts.Text.XmlText, Format</para>
+/// <para>Calls: DRagLint.Charts.Dot.IsBlank, DRagLint.Charts.Text.XmlText, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <seealso cref="DRagLint.Charts.Dot.IsBlank"/>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AddRowCluster(pSb: TStringBuilder; const pCid, pNid, pTitle, pSubtitle: string;
@@ -209,11 +216,13 @@ function AddRowCluster(pSb: TStringBuilder; const pCid, pNid, pTitle, pSubtitle:
 /// dot itself from the caller's $Dot; here the caller resolves it and passes the path.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.DotMessages, DRagLint.Charts.Dot.Quoted, DRagLint.Charts.Process.RunCapture, ExpandFileName, FileExists, SysErrorMessage</para>
+/// <para>Calls: DRagLint.Charts.Dot.DotMessages, DRagLint.Charts.Dot.Quoted, DRagLint.Charts.Process.RunCapture, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.FileExists, System.SysUtils.SysErrorMessage</para>
 /// <para>Returns: DotMessages(Run)</para>
 /// <seealso cref="DRagLint.Charts.Dot.DotMessages"/>
 /// <seealso cref="DRagLint.Charts.Dot.Quoted"/>
 /// <seealso cref="DRagLint.Charts.Process.RunCapture"/>
+/// <seealso cref="System.SysUtils.DeleteFile"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArray<string>;  // dl:ok unused-public-symbol@5662 -- REVIEWED 2026-11-29 REVFIX: a test seam, called from tests\charts\ChartsTests.CoreDot.pas (the two seams have 5 call sites there, found by text search); lint-all reads only the CLI project DB, which does not index tests\charts, so the callers are invisible to it -- an index-scope gap, not dead code
@@ -226,6 +235,7 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// <param name="pMessages">dot's messages (see DotRun).</param>
 /// <returns>The five paths and the SVG anchor count.</returns>
 /// <exception cref="EChartsDot">As DotRun.</exception>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
 /// <remarks>
 /// Port of Invoke-DotLayout (Emit-Common.ps1:2814).
 /// G-77 S1 + S2, spec 3.4.2 and owner ruling Q158-G77-2 (grow at most 2:1 up to the width, then only downward):
@@ -238,7 +248,7 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// run here goes through the persistent font cache (UseDotFontCache, called first; same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) (+39 more)</para>
-/// <para>Calls: Ceil, DRagLint.Charts.Dot.DotRun, DRagLint.Charts.Dot.FlippedRankDir, DRagLint.Charts.Dot.IsTopDown, DRagLint.Charts.Dot.MeasureLayout, DRagLint.Charts.Dot.Skew, DRagLint.Charts.Dot.StaggeredFanOuts, DRagLint.Charts.Dot.SvgSize, DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Charts.Dot.WithGraphAttr, ForceDirectories, Min</para>
+/// <para>Calls: DRagLint.Charts.Dot.DotRun, DRagLint.Charts.Dot.FlippedRankDir, DRagLint.Charts.Dot.IsTopDown, DRagLint.Charts.Dot.MeasureLayout, DRagLint.Charts.Dot.Skew, DRagLint.Charts.Dot.StaggeredFanOuts, DRagLint.Charts.Dot.SvgSize, DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Charts.Dot.WithGraphAttr, System.Math.Ceil/1, System.Math.Min/2, System.SysUtils.ForceDirectories, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 55 lines (full implementation)</para>
 /// <para>Mutates: pMessages (out)</para>
 /// <para>Touches: file system</para>
@@ -258,6 +268,7 @@ function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessage
 /// <param name="pLevels">Ranks to spread the leaves over; below 2 changes nothing.</param>
 /// <returns>pDot with ` [minlen=N]` (or `minlen=N, ` inside an existing attribute list) added to each staggered
 /// edge whose N is above 1; pDot itself, byte for byte, when nothing is staggered.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// A leaf is a node with exactly one edge. A fan is a node with at least six leaf edges out (a fan-out) or in (a
 /// fan-in); smaller fans are not touched, nor is an edge that already names a minlen. A line holding an edge chain
@@ -265,10 +276,14 @@ function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessage
 /// Node and attribute lines are never rewritten, so the compare adapter reads the result like any chart's DOT.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.WithMinlen</para>
+/// <para>Calls: DRagLint.Charts.Dot.WithMinlen, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: pDot; string.Join(#10, Lines)</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Dot.WithMinlen"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 
@@ -306,13 +321,14 @@ function DotFontConfigText(const pFontDirs: TArray<string>; const pCacheDir: str
 /// dot.exe reads them. Thread-safe (fonts.conf is written under a lock); idempotent.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas), DRagLint.Site.Chart.RenderSiteCharts (DRagLint.Site.Chart.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.DotFontConfigText, DRagLint.Charts.Dot.DotShipsFontconfig, DRagLint.Charts.Dot.SystemFontDirs, DRagLint.Charts.Dot.WriteFontConf, GetEnvironmentVariable, PChar, SameText, SetEnvironmentVariable</para>
+/// <para>Calls: DRagLint.Charts.Dot.DotFontConfigText, DRagLint.Charts.Dot.DotShipsFontconfig, DRagLint.Charts.Dot.SystemFontDirs, DRagLint.Charts.Dot.WriteFontConf, PChar, SetEnvironmentVariable, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.DotFontConfigText"/>
 /// <seealso cref="DRagLint.Charts.Dot.DotShipsFontconfig"/>
 /// <seealso cref="DRagLint.Charts.Dot.SystemFontDirs"/>
 /// <seealso cref="DRagLint.Charts.Dot.WriteFontConf"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UseDotFontCache(const pDotExe, pRoot: string): Boolean;

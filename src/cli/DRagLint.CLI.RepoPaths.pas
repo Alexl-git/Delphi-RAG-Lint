@@ -13,8 +13,9 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsImplementedSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_PATHS)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoPathsSub(const pSub: string): Boolean;
@@ -31,7 +32,7 @@ function IsRepoPathsSub(const pSub: string): Boolean;
 /// Reads the repository only. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoPaths.FlagValue, DRagLint.CLI.RepoPaths.HasFlag, DRagLint.CLI.RepoPaths.RunPaths, DRagLint.CLI.RepoPaths.RunStats, DRagLint.FieldRepo.RelationRepo.LoadRelationGraph, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.SchemaFacts.HasSchema, StrToIntDef, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoPaths.FlagValue, DRagLint.CLI.RepoPaths.HasFlag, DRagLint.CLI.RepoPaths.RunPaths, DRagLint.CLI.RepoPaths.RunStats, DRagLint.FieldRepo.RelationRepo.LoadRelationGraph, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.SchemaFacts.HasSchema, System.SysUtils.StrToIntDef, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; if VStats then RunStats(VGraph, VDepth, Length(VSkipped), pJson)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <para>Touches: file system</para>

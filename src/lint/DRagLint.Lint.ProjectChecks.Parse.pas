@@ -48,8 +48,13 @@ type
 /// 'System.SysUtils' -> 'sysutils' (matches the index's last-segment norm).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable (DRagLint.Lint.ProjectChecks.pas)</para>
-/// <para>Calls: ChangeFileExt, Copy, ExtractFileExt, ExtractFileName, LastDelimiter, LowerCase</para>
+/// <para>Calls: Copy, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFileName, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormUnit(const AName: string): string;
@@ -74,8 +79,12 @@ function NormUnit(const AName: string): string;
 /// why the truncation is not simply removed.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
-/// <para>Calls: ChangeFileExt, ExtractFileExt, ExtractFileName, LowerCase</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormUnitQualified(const AName: string): string;
@@ -105,9 +114,13 @@ function StripPasCommentsKeepLayout(const ASrc: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
-/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, SameText</para>
+/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
 /// <para>Mutates: AUsesStartLine (out)</para>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseUsesFromContent(const AContent: string; out AUsesStartLine: Integer): TArray<string>;  // dl:ok unused-public-symbol@5bdd -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -134,8 +147,13 @@ function ExtractUsesNames(const AProgramPath: string; out AUsesStartLine: Intege
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteScannedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
-/// <para>Calls: ExtractFileExt, SameText</para>
+/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadDCCReferences(const ADprojPath: string): TArray<string>;
@@ -146,8 +164,11 @@ function ReadDCCReferences(const ADprojPath: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteScannedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
-/// <para>Calls: ChangeFileExt, ExtractFileName, ExtractFilePath</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindSiblingProgramFile(const ADprojPath: string): string;
@@ -160,8 +181,10 @@ function FindSiblingProgramFile(const ADprojPath: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
-/// <para>Calls: LowerCase, Trim</para>
+/// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsStandardUnitAlias(const AUnitName: string): Boolean;  // dl:ok unused-public-symbol@bc94 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -176,9 +199,12 @@ function IsStandardUnitAlias(const AUnitName: string): Boolean;  // dl:ok unused
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
-/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.IsUnscopedRtlUnit, LowerCase, StartsText, Trim</para>
+/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.IsUnscopedRtlUnit, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.IsUnscopedRtlUnit"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRtlNamespaceUnit(const AUnitName: string): Boolean;  // dl:ok unused-public-symbol@a5f9 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

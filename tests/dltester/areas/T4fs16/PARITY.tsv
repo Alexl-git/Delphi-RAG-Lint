@@ -539,10 +539,10 @@ autotest__run_with_and_external_refs	CONTROL: the same shape in the TAKEN branch
 autotest__run_dangling_else_cfg	Bad: no used-before-assignment (out arg in the inner condition dominates both branches)	TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck	exe	check-for-check
 autotest__run_dangling_else_cfg	Good: no used-before-assignment (the begin..end shape still works)	TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck	exe	check-for-check
 autotest__run_dangling_else_cfg	Unsafe: the rule STILL FIRES on a genuinely unassigned read	TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck	exe	check-for-check
-autotest__run_dfm_grammar_corpus_ab	SKIP: manual A/B harness, pass -BaseDll <A\tree-sitter-dfm.dll>	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	check-for-check
-autotest__run_dfm_grammar_corpus_ab	C1 both sides classified the same * files	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	pattern
-autotest__run_dfm_grammar_corpus_ab	C2 control *: ERR on A, OK on B	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	pattern
-autotest__run_dfm_grammar_corpus_ab	C3 no regression: files B fails that A parsed = *	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	pattern
+autotest__run_dfm_grammar_corpus_ab	SKIP: manual A/B harness, pass -BaseDll <A\tree-sitter-dfm.dll>	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	none	check-for-check
+autotest__run_dfm_grammar_corpus_ab	C1 both sides classified the same * files	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	none	pattern
+autotest__run_dfm_grammar_corpus_ab	C2 control *: ERR on A, OK on B	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	none	pattern
+autotest__run_dfm_grammar_corpus_ab	C3 no regression: files B fails that A parsed = *	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	none	pattern
 autotest__run_flow_store_precision	all three fixture statements located	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	check-for-check
 autotest__run_flow_store_precision	both indexes built	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	check-for-check
 autotest__run_flow_store_precision	TTimer.Create(Self) is OWNED, not a leak (line *)	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	pattern

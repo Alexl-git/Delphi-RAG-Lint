@@ -60,13 +60,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V156.FACTA.Support.SiteKey</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V156.FACTA.Support.SiteKey, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>Reads: FEdges, FStore, FFileId   Writes: FEdges</para>
     /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.SiteKey"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadEdges;
@@ -94,16 +94,17 @@ type
     /// <param name="AId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
     /// FStore.GetSymbolExtra(AId).NoReturn &lt;&gt; NORETURN_NONE.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FById, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SymbolNeverReturns(AId: Int64): Boolean;
@@ -116,17 +117,18 @@ type
     /// <param name="ACallLine"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
     /// HeaderHasNoReturn(Proc.ChildByField(FIELD_HEADER)).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, Integer, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, Integer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSTree.RootNode</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 25 lines (full implementation)</para>
     /// <para>Reads: FFileId, FStore, FImplNoRet, FProcsRead, FPath, FSrc, FProcs   Writes: FProcsRead, FProcs</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.HeaderHasNoReturn"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ImplHeaderNoReturn(AId: Int64; ACallLine: Integer): Boolean;
@@ -147,16 +149,17 @@ type
     /// under the same name makes the answer False.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, LowerCase</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FByName, FStore, FLibStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NameNeverReturns(const AName: string): Boolean;
@@ -166,13 +169,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FHits</para>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddHit(const AStatement: TTSNode);
@@ -186,13 +189,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.Create (DRagLint.V156.FACTA.Support.pas), DRagLint.V166.VariantPunning.TVrpRun.Analyse (DRagLint.V166.VariantPunning.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FLibStore, FFileId, FPath, FSrc, FById, FByName, FHits (+1 more)</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.DeclOnlyNoReturn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const APath: string; const ASrc: TBytes);
@@ -220,7 +224,7 @@ type
     /// comes after that header, as for dcc64 37.0 (W1080 before it, none after).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.SiteKey, DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit, DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee, DRagLint.V156.FACTA.Support.TNoReturnFacts.DeclOnlyNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.ImplHeaderNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.LoadEdges, DRagLint.V156.FACTA.Support.TNoReturnFacts.NameNeverReturns, DRagLint.V156.FACTA.Support.TNoReturnFacts.SymbolNeverReturns, Integer, MatchStr, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.SiteKey, DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit, DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee, DRagLint.V156.FACTA.Support.TNoReturnFacts.DeclOnlyNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.ImplHeaderNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.LoadEdges, DRagLint.V156.FACTA.Support.TNoReturnFacts.NameNeverReturns, DRagLint.V156.FACTA.Support.TNoReturnFacts.SymbolNeverReturns, Integer, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Returns: False; SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Line); NameNeverReturns(NodeText(Name, FSrc))</para>
     /// <para>Reads: FStore, FPath, FEdges, FSrc</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
@@ -296,13 +300,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FCtx, FFindings</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Emit(const ASeverity, AMessage, ASymbolName: string; const ANode: TTSNode);
@@ -329,14 +333,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.FACTA.Support.IsNoCode, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.IsNoCode, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Mutates: ANext (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.FACTA.Support.IsNoCode"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean; static;
@@ -347,13 +351,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.StatementKeyword, DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, DRagLint.V156.FACTA.Support.Unwrapped, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.StatementKeyword, DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, DRagLint.V156.FACTA.Support.Unwrapped, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.StatementKeyword"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.FlatText"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Text"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.Unwrapped"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function KeepsCompilerQuiet(const ANext: TTSNode; const ARoutineName: string): Boolean;
@@ -365,12 +369,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Contains"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NeverReturns(ACfg: TCfg): Boolean; static;
@@ -386,12 +391,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.FACTA.Support.TNoReturnRun.IsFinallyEntryEdge</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.TNoReturnRun.IsFinallyEntryEdge, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.IsFinallyEntryEdge"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Contains"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FallsOffEnd(ACfg: TCfg): Boolean;
@@ -409,13 +414,13 @@ type
     /// statement is compound (an entry block with no item of its own), is followed as before.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.FallsOffEnd (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.FACTA.Support.FinallyBodyOf, DRagLint.V156.FACTA.Support.NodeWithin, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.FinallyBodyOf, DRagLint.V156.FACTA.Support.NodeWithin, System.Generics.Collections.TList.GetItem, TreeSitter.TTSNodeHelper.IsNull</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.FACTA.Support.FinallyBodyOf"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.NodeWithin"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean; static;
@@ -427,17 +432,18 @@ type
     /// second is not seen.</summary>
     /// <param name="AOffset"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: NoRetOff or WarnOff.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: Min, Odd, StartsStr, UpperCase</para>
+    /// <para>Calls: Odd, System.Generics.Collections.TStack.Create/0, System.Generics.Collections.TStack.Pop, System.Generics.Collections.TStack.Push, System.Math.Min/2, System.StrUtils.StartsStr, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TStringHelper.Split/2, System.SysUtils.UpperCase/1</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Reads: FRawSrc</para>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TStack.Create"/>
+    /// <seealso cref="System.Generics.Collections.TStack.Pop"/>
+    /// <seealso cref="System.Generics.Collections.TStack.Push"/>
+    /// <seealso cref="System.Math.Min"/>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NoReturnWarningOff(AOffset: Integer): Boolean;
@@ -449,7 +455,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, Integer, LowerCase, MatchStr, SameText, SplitString, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, Integer, System.StrUtils.MatchStr, System.StrUtils.SplitString, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 15 lines (full implementation)</para>
     /// <para>Reads: FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl"/>
@@ -485,13 +491,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.MayBeMarked (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.V156.FACTA.Support.IsInterfaceName, DRagLint.V156.FACTA.Support.LastName, Trim</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.V156.FACTA.Support.IsInterfaceName, DRagLint.V156.FACTA.Support.LastName, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Reads: FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.IsInterfaceName"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.LastName"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasInterfaces(AClassId: Int64): Boolean;
@@ -504,7 +510,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: ContainsStr, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.V156.FACTA.Support.AnyFixed, DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnRun.HasInterfaces, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, Integer (+7 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.V156.FACTA.Support.AnyFixed, DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnRun.HasInterfaces, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, Integer, System.StrUtils.ContainsStr (+7 more)</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 19 lines (full implementation)</para>
     /// <para>Reads: FCtx</para>
     /// <para>Mutates: AName (out)</para>
@@ -520,7 +526,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.Check (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText, DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle, DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective, DRagLint.V156.FACTA.Support.TNoReturnRun.Emit, DRagLint.V156.FACTA.Support.TNoReturnRun.FallsOffEnd, DRagLint.V156.FACTA.Support.TNoReturnRun.IsDeclaredNoReturn, DRagLint.V156.FACTA.Support.TNoReturnRun.KeepsCompilerQuiet, DRagLint.V156.FACTA.Support.TNoReturnRun.MayBeMarked (+8 more)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText, DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle, DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective, DRagLint.V156.FACTA.Support.TNoReturnRun.Emit, DRagLint.V156.FACTA.Support.TNoReturnRun.FallsOffEnd, DRagLint.V156.FACTA.Support.TNoReturnRun.IsDeclaredNoReturn, DRagLint.V156.FACTA.Support.TNoReturnRun.KeepsCompilerQuiet, DRagLint.V156.FACTA.Support.TNoReturnRun.MayBeMarked (+10 more)</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Reads: FFacts, FSrc</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
@@ -537,14 +543,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.TV156FACTARules.CheckFile (DRagLint.V156.FACTA.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.TNoReturnFacts.Create, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.TNoReturnFacts.Create, System.Generics.Collections.TList.Create/0, TreeSitter.TTSTree.RootNode</para>
     /// <para>constructor</para>
     /// <para>Reads: FParsed, FSrc   Writes: FCtx, FFindings, FParsed, FSrc, FRawSrc, FRoot, FFacts</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const ACtx: TV151FileCtx);
@@ -579,13 +585,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.TV156FACTARules.CheckFile (DRagLint.V156.FACTA.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: FFindings.ToArray</para>
     /// <para>Reads: FFindings</para>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Findings: TArray<TLintFinding>;

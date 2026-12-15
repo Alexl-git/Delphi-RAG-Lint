@@ -66,7 +66,9 @@ type
 /// '' (Delphi strings are never nil). The single quote is NOT escaped, as in the PS.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Grid.CellOpen (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Dot.AddDisclosureRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.ArchDelta.NodeLine (DRagLint.Charts.Q.ArchDelta.pas) (+41 more)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: pS.Replace('&amp;', '&amp;amp;').Replace('&lt;', '&amp;lt;').Replace('&gt;', '&amp;gt;').Replace('"', '&amp;quot;')</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XmlText(const pS: string): string;
@@ -80,9 +82,11 @@ function XmlText(const pS: string): string;
 /// not, so '/' is normalised first; IsNullOrWhiteSpace is matched with Trim.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.TChainWalker.ResolveRePointTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.GroupByKey (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+51 more)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Charts.Text.FileNameOf, Trim</para>
+/// <para>Calls: DRagLint.Charts.Text.FileNameOf, System.SysUtils.ChangeFileExt, System.SysUtils.Trim</para>
 /// <para>Returns: UNKNOWN_TEXT; ChangeFileExt(FileNameOf(pFile), '')</para>
 /// <seealso cref="DRagLint.Charts.Text.FileNameOf"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnitNameOf(const pFile: string): string;
@@ -96,8 +100,10 @@ function UnitNameOf(const pFile: string): string;
 /// StartsWith(..., OrdinalIgnoreCase), so the unit match is case-blind (StartsText).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RoutineLabel (DRagLint.Charts.Q.Consumers.pas) (+25 more)</para>
-/// <para>Calls: Copy, StartsText, Trim</para>
+/// <para>Calls: Copy, System.StrUtils.StartsText, System.SysUtils.Trim</para>
 /// <para>Returns: ''; Copy(pQName, Length(pUnit) + 2, MaxInt); pQName</para>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ShortName(const pQName, pUnit: string): string;
@@ -113,8 +119,9 @@ function ShortName(const pQName, pUnit: string): string;
 /// The '&amp;amp;' between the two parameters is literal, as the PS emits it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+50 more)</para>
-/// <para>Calls: DRagLint.Charts.Text.EscapeDataString, IntToStr</para>
+/// <para>Calls: DRagLint.Charts.Text.EscapeDataString, System.SysUtils.IntToStr/1</para>
 /// <seealso cref="DRagLint.Charts.Text.EscapeDataString"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RowHref(const pFile: string; pLine: Integer): string;
@@ -128,7 +135,8 @@ function RowHref(const pFile: string; pLine: Integer): string;
 /// Port of Get-DisclosureText (Emit-Common.ps1:736). No trap: integers only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.AddCluster (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas) (+14 more)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DisclosureText(pHiddenRows, pHiddenSites: Integer; const pNoun: string = 'routines'): string;
@@ -144,8 +152,10 @@ function DisclosureText(pHiddenRows, pHiddenSites: Integer; const pNoun: string 
 /// the prefix, which a case-insensitive comparison makes irrelevant, so no sort is done.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.ArchDiagram.CommonRootOf (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.IndexRootLen (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.CrossesBoundary.IndexRootLen (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.ProtocolTrace.IndexRootLen (DRagLint.Charts.Q.ProtocolTrace.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: 0; Length(Common)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CommonRootLen(const pDirs: TArray<string>): Integer;
@@ -160,9 +170,12 @@ function CommonRootLen(const pDirs: TArray<string>): Integer;
 /// treats '/' as a separator and Delphi ExtractFileDir does not, so '/' is normalised first.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.ProtocolTrace.Emit (DRagLint.Charts.Q.ProtocolTrace.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Text.NormalSeparators, ExtractFileDir, Trim</para>
+/// <para>Calls: Copy, DRagLint.Charts.Text.NormalSeparators, System.SysUtils.ExtractFileDir, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: UNKNOWN_TEXT; ROOT_ZONE; string.Join(ZONE_SEP, Copy(Parts, pRootLen, MaxInt))</para>
 /// <seealso cref="DRagLint.Charts.Text.NormalSeparators"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PathZone(const pPath: string; pRootLen: Integer): string;
@@ -176,9 +189,10 @@ function PathZone(const pPath: string; pRootLen: Integer): string;
 /// closed: .NET splits on '/' as well as '\'; Delphi ExtractFileName does not.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.DotAnswerRows (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.ShellHtml (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.TextShellHtml (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.XrefText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas) (+64 more)</para>
-/// <para>Calls: DRagLint.Charts.Text.NormalSeparators, ExtractFileName</para>
+/// <para>Calls: DRagLint.Charts.Text.NormalSeparators, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: ExtractFileName(NormalSeparators(pPath))</para>
 /// <seealso cref="DRagLint.Charts.Text.NormalSeparators"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FileNameOf(const pPath: string): string;

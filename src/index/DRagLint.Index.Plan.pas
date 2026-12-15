@@ -112,7 +112,7 @@ type
 /// Not thread-safe; call from a single thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas) (+8 more)</para>
-/// <para>Calls: Default, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.TIndexManifest.FindSection, DRagLint.Index.Plan.AppendUnique, DRagLint.Index.Plan.BuildFilter, DRagLint.Index.Plan.ClassifyMode, DRagLint.Index.Plan.CollectRootsByName, DRagLint.Index.Plan.CollectRootsExcept, DRagLint.Index.Plan.CompilerLabelOfBds, DRagLint.Index.Plan.ExpandDbPath (+6 more)</para>
+/// <para>Calls: Default, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.TIndexManifest.FindSection, DRagLint.Index.Plan.AppendUnique, DRagLint.Index.Plan.BuildFilter, DRagLint.Index.Plan.ClassifyMode, DRagLint.Index.Plan.CollectRootsByName, DRagLint.Index.Plan.CollectRootsExcept, DRagLint.Index.Plan.CompilerLabelOfBds, DRagLint.Index.Plan.ExpandDbPath (+11 more)</para>
 /// <para>Returns: Default(TIndexPlan)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 134 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.Manifest.ExpandSectionDb"/>

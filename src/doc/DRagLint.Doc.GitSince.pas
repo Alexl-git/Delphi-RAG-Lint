@@ -62,12 +62,15 @@ type
     /// changes the emitted date.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.GitSince.ParsePorcelainAuthorDate, DRagLint.Doc.GitSince.SpawnGit, Format, Trim</para>
+    /// <para>Calls: DRagLint.Doc.GitSince.ParsePorcelainAuthorDate, DRagLint.Doc.GitSince.SpawnGit, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.GetCurrentDir, System.SysUtils.Trim</para>
     /// <para>Returns: ''; ParsePorcelainAuthorDate(Output)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.GitSince.ParsePorcelainAuthorDate"/>
     /// <seealso cref="DRagLint.Doc.GitSince.SpawnGit"/>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
+    /// <seealso cref="System.SysUtils.ExtractFileName"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FirstCommitDate(const ARepoDir, AFile: string; ALine: Integer): string;

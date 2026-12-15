@@ -123,9 +123,12 @@ function SolveRoutine(const pStore: ISymbolStore; pRoutineId: Int64; const pMark
 /// (ruling HB4). Read-only; one store read per call.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.ComputeMustF (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ComputeMustF (DRagLint.Query.HappensBefore.Receiver.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, SameText, Trim</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbFactMustWrites(const pStore: ISymbolStore; pRoutineId: Int64; const pName: string): Boolean;
@@ -169,13 +172,13 @@ function SolveRoutineInForce(const pStore: ISymbolStore; pRoutineId: Int64;
 /// CHARACTER columns (1.52 EXTGAPS2) before they are compared with pSite.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Intra.TIntraSolver.ApplyClears (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.ApplyMarks (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.Occurrences (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.QueryBlocked (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.Run (DRagLint.Query.HappensBefore.Intra.pas) (+3 more)</para>
-/// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, InRange, Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartByte, TreeSitter.TTSNodeHelper.StartPoint</para>
+/// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, Integer, System.Math.InRange/3, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartByte, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <para>Returns: AfterStart and BeforeEnd</para>
 /// <seealso cref="DRagLint.Core.Encoding.Utf8ByteColToCharCol"/>
+/// <seealso cref="System.Math.InRange"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
 /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbNodeContains(const pSrc: TBytes; const pNode: TTSNode; const pSite: THbSite): Boolean;

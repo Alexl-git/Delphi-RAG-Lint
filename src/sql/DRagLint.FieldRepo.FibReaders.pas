@@ -80,10 +80,11 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FibReaders.GroupFibReaders (DRagLint.FieldRepo.FibReaders.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FibReaders.IsMatch, DRagLint.FieldRepo.FibReaders.IsProse, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.IsMatch, DRagLint.FieldRepo.FibReaders.IsProse, System.SysUtils.SameText/2</para>
 /// <para>Returns: if IsProse(pHit.Text) then frcMessage</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.IsMatch"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.IsProse"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;  // dl:ok unused-public-symbol@b5db -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
@@ -95,9 +96,10 @@ function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;  // dl:ok un
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FibReaders.AddHit (DRagLint.FieldRepo.FibReaders.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FibReaders.AddSortedUnique, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.AddSortedUnique, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.AddSortedUnique"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FibTableNames(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@5635 -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
@@ -106,13 +108,16 @@ function FibTableNames(const pText: string): TArray<string>;  // dl:ok unused-pu
 /// <param name="pHits">Hits of `FIB$` searches (any sources); hits whose Text has no `FIB$` are ignored.</param>
 /// <param name="pIncludeMentions">False drops frcMention hits before grouping.</param>
 /// <returns>One reader per file + routine, ordered by file (case-insensitive), then first line.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.FibReaders.AddHit, DRagLint.FieldRepo.FibReaders.ClassifyFibHit, DRagLint.FieldRepo.FibReaders.RoutineOf, UpperCase</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FibReaders.AddHit, DRagLint.FieldRepo.FibReaders.ClassifyFibHit, DRagLint.FieldRepo.FibReaders.RoutineOf, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.UpperCase/1</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.AddHit"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.ClassifyFibHit"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.RoutineOf"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GroupFibReaders(const pHits: TArray<TStringLitMatch>; pIncludeMentions: Boolean): TArray<TFibReader>;
@@ -126,9 +131,12 @@ function GroupFibReaders(const pHits: TArray<TStringLitMatch>; pIncludeMentions:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FibReaders.ClassWords, DRagLint.FieldRepo.FibReaders.CountWith, Format, IntToStr</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.ClassWords, DRagLint.FieldRepo.FibReaders.CountWith, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.TrimRight/0</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.ClassWords"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.CountWith"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FibReadersLines(const pReaders: TArray<TFibReader>; pCapped: Boolean): TArray<string>;
@@ -141,10 +149,13 @@ function FibReadersLines(const pReaders: TArray<TFibReader>; pCapped: Boolean): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FibReaders.CountWith, DRagLint.FieldRepo.FibReaders.ReaderJson</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.CountWith, DRagLint.FieldRepo.FibReaders.ReaderJson, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.CountWith"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.ReaderJson"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FibReadersJson(const pReaders: TArray<TFibReader>; pCapped: Boolean): string;

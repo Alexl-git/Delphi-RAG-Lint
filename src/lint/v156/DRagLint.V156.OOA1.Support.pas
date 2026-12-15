@@ -20,6 +20,8 @@ const
 /// <summary>ambiguous-unit-reference of one project.</summary>
 /// <param name="ACtx">The project; Store is not nil.</param>
 /// <returns>One finding per (unit, name) at the first bare reference; nil when none.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Only the directly used PROJECT units are compared (a library unit is not in the project index).
 /// A name is left alone when the using unit declares it too, when the reference is qualified or bound to a local
@@ -28,7 +30,7 @@ const
 /// member of that name (an inherited member would win over both units).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA1.TV156OOA1Rules.CheckProject (DRagLint.V156.OOA1.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOA1.Support.HasMemberNamed, DRagLint.V156.OOA1.Support.IsBenignGroup, DRagLint.V156.OOA1.Support.MakeFinding, DRagLint.V156.OOA1.Support.MemberAccessPositions, DRagLint.V156.OOA1.Support.PositionKey, DRagLint.V156.OOA1.Support.UnitLevelDecls, Format, IfThen, MatchStr</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOA1.Support.HasMemberNamed, DRagLint.V156.OOA1.Support.IsBenignGroup, DRagLint.V156.OOA1.Support.MakeFinding, DRagLint.V156.OOA1.Support.MemberAccessPositions, DRagLint.V156.OOA1.Support.PositionKey (+17 more)</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 30 (cyclomatic, outer body), 119 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>

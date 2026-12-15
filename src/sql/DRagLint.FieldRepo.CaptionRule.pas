@@ -41,8 +41,10 @@ type
 /// ORDER_NO is a real caption (ORM3-FILL.0 counted 50 such labels as real).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.CaptionRule.BestCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.ChooseCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: SameText, Trim</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: (Trim(pCaption) = '') or SameText(Trim(pCaption), Trim(pFieldName))</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsDefaultCaption(const pFieldName, pCaption: string): Boolean;
@@ -55,8 +57,13 @@ function IsDefaultCaption(const pFieldName, pCaption: string): Boolean;
 /// Applied to candidates only, never to a stored repository caption.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.CaptionRule.BestCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.ChooseCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadColumn (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: VBuilder.ToString</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormaliseCaption(const pCaption: string): string;
@@ -72,11 +79,12 @@ function NormaliseCaption(const pCaption: string): string;
 /// <remarks>
 /// Never asks. Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption, System.SysUtils.Trim</para>
 /// <para>Returns: pRepoCaption; VOther; ''</para>
 /// <para>Mutates: pOrigin (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
 /// <seealso cref="DRagLint.FieldRepo.CaptionRule.NormaliseCaption"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;  // dl:ok unused-public-symbol@64d5 -- REVIEWED 2026-11-30 public API pinned by tests\fieldrepo\CaptionRuleTests.dpr and kept for LOOKUP-SPEC (stub signature), outside the cli project closure
@@ -91,10 +99,11 @@ function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrig
 /// Pure; deterministic whatever the order of pCandidates (only the index depends on it).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: CompareStr, DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption</para>
+/// <para>Calls: DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption, System.SysUtils.CompareStr/2</para>
 /// <para>Returns: -1; VI</para>
 /// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
 /// <seealso cref="DRagLint.FieldRepo.CaptionRule.NormaliseCaption"/>
+/// <seealso cref="System.SysUtils.CompareStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>): Integer;

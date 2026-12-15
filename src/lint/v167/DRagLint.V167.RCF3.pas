@@ -97,13 +97,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCF3.IsKeyword, LowerCase, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, Trim</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCF3.IsKeyword, System.SysUtils.LowerCase/1, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
     /// <seealso cref="DRagLint.V167.RCF3.IsKeyword"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function KeywordText(const ASrc: TBytes; const ASection: TTSNode): string; static;
@@ -115,14 +115,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: BlankGap, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk, KeywordText, PairKind</para>
+    /// <para>Calls: BlankGap, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk, KeywordText, PairKind, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SectionPairs(const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TRcf3SectionPair>; static;
@@ -203,14 +203,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.LastKeyword, DRagLint.V167.RCF3.TRcf3Checks.KeywordText, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs, Format</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.LastKeyword, DRagLint.V167.RCF3.TRcf3Checks.KeywordText, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs, System.SysUtils.Format/2</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
     /// <seealso cref="DRagLint.V167.RCF3.LastKeyword"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.SectionPairs"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ConsecutiveSections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -223,14 +223,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: BlankGap, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.UnitIsEmpty, Empty, Format, HasCommentChild, KeywordText, LastKeyword (+7 more)</para>
+    /// <para>Calls: BlankGap, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.UnitIsEmpty, Empty, Format, HasCommentChild, KeywordText, LastKeyword (+10 more)</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UnitNode"/>
     /// <seealso cref="DRagLint.V167.RCF3.UnitIsEmpty"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EmptySections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -243,7 +243,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: CompareText, Default, DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.CommaGap, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.TRcf3Checks.UsesKey, Format, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Default, DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.CommaGap, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.TRcf3Checks.UsesKey, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator (+8 more)</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
@@ -272,13 +272,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

@@ -47,6 +47,8 @@ const
 /// of the type. A filler value -- named for its own ordinal, Dummy0 at 0 -- is
 /// never reported. Each finding's ScopeFile / ScopeLine is the enum type's
 /// declaration, where one dl:ok reviews every value of the type.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem; via System.Generics.Collections.TDictionary.SetItem</exception>
 /// <remarks>
 /// Reads refs file by file (one query per file) and symbols by kind;
 /// never reads source text. A same-named enum pair makes typed symbols ambiguous:
@@ -54,7 +56,7 @@ const
 /// and its type may be reported -- the documented false-positive shape.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.ScanFile, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName, DRagLint.Lint.UnusedEnumValue.IsOrdinalFiller, Format, LowerCase, SameText</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.ScanFile, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName, DRagLint.Lint.UnusedEnumValue.IsOrdinalFiller, Format, SameText, System.Generics.Collections.TDictionary.Add (+13 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 143 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
@@ -76,7 +78,10 @@ function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding
 /// both match a typed symbol to an enum type by this name. Pure string function.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue (DRagLint.Lint.UnusedEnumValue.pas)</para>
-/// <para>Calls: CharInSet, Copy, LastDelimiter, Pos, TrimLeft</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.LastDelimiter, System.SysUtils.TrimLeft</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
+/// <seealso cref="System.SysUtils.TrimLeft"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DeclaredTypeName(const ASignature: string): string;

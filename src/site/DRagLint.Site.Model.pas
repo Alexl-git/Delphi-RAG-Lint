@@ -282,16 +282,17 @@ type
     FTotalPages: Integer;
     /// <param name="pQName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pUrl"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Model.TSiteModel.BuildLinks (DRagLint.Site.Model.pas)</para>
-    /// <para>Calls: LowerCase</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FUrls</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddUrl(const pQName, pUrl: string);
@@ -299,29 +300,30 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Model.TSiteLoader.Order (DRagLint.Site.Model.pas)</para>
-    /// <para>Calls: LowerCase</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FPages, FByQName</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddPage(pPage: TSitePage);
     /// <summary><!-- drag-lint:auto sum -->the cref map: every kept page by its qualified
     /// name, then every listed member by its own (a page wins over a member of the same
     /// name), then each page's short name when exactly one page carries it</summary>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.SetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Model.TSiteLoader.Run (DRagLint.Site.Model.pas)</para>
-    /// <para>Calls: DRagLint.Site.Model.TSiteModel.AddUrl, LowerCase</para>
+    /// <para>Calls: DRagLint.Site.Model.TSiteModel.AddUrl, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FPages, FShort, FShortPage   Writes: FShort, FShortPage</para>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BuildLinks;
@@ -330,13 +332,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FPages, FByQName, FUrls, FShort, FShortPage</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -386,14 +389,14 @@ type
     /// Tried in the order Resolve uses, pages only (never a member).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Model.TSiteLoader.ResolveHasA (DRagLint.Site.Model.pas)</para>
-    /// <para>Calls: DRagLint.Site.Model.TSiteModel.Find, LowerCase</para>
+    /// <para>Calls: DRagLint.Site.Model.TSiteModel.Find, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Returns: nil; Find(Key); Find(pUnitQName + '.' + Key)</para>
     /// <para>Reads: FShortPage</para>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolvePage(const pName, pUnitQName: string): TSitePage;
@@ -406,14 +409,14 @@ type
     /// type / unit name that exactly one page carries.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas)</para>
-    /// <para>Calls: LowerCase</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Returns: ''</para>
     /// <para>Reads: FUrls, FShort</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Resolve(const pCref, pUnitQName: string): string;
@@ -423,14 +426,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.SearchIndexJson (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.LinkTo (DRagLint.Site.Generator.pas) (+4 more)</para>
-    /// <para>Calls: LowerCase</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FByQName</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Find(const pQName: string): TSitePage;

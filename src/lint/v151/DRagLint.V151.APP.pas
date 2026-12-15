@@ -33,13 +33,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.APP.TV151APPRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.APP.TV151APPRules.CheckFile"/>
     /// <seealso cref="DRagLint.V151.APP.TV151APPRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V151.APP.TV151APPRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -49,7 +49,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant, DRagLint.V151.APP.Support.TAppChecks.ContractUnitDeclaresClass, DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert, DRagLint.V151.APP.Support.TAppChecks.TlsVerificationDisabled, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService, DRagLint.V151.APP.Support.TAppChecks.WeakCipher, DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp, DRagLint.V151.APP.Support.TAppSrc.Create</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant, DRagLint.V151.APP.Support.TAppChecks.ContractUnitDeclaresClass, DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert, DRagLint.V151.APP.Support.TAppChecks.TlsVerificationDisabled, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService, DRagLint.V151.APP.Support.TAppChecks.WeakCipher, DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp, DRagLint.V151.APP.Support.TAppSrc.Create, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: nil; Acc.ToArray</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Directives: static</para>

@@ -84,12 +84,13 @@ type
 /// <returns>The model. Text that is not such a DOT gives an empty model, never an
 /// exception; an entity that is not a character (a lone surrogate, past U+10FFFF) is kept
 /// as written.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Duplicate nodes and edges (same identity) collapse into one: a chart is a
 /// set. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.ItemsFor (DRagLint.Charts.Adapters.pas), DRagLint.Charts.Compare.LoadNewSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.LoadOldSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Render.GraphRowsHtml (DRagLint.Charts.Render.pas)</para>
-/// <para>Calls: AddNode, DRagLint.Charts.Adapter.Graph.AttrOf, DRagLint.Charts.Adapter.Graph.DecodeEntities, DRagLint.Charts.Adapter.Graph.GroupOf, DRagLint.Charts.Adapter.Graph.IdentityOf, DRagLint.Charts.Adapter.Graph.Unquote, Resolve</para>
+/// <para>Calls: AddNode, DRagLint.Charts.Adapter.Graph.AttrOf, DRagLint.Charts.Adapter.Graph.DecodeEntities, DRagLint.Charts.Adapter.Graph.GroupOf, DRagLint.Charts.Adapter.Graph.IdentityOf, DRagLint.Charts.Adapter.Graph.Unquote, Resolve, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/1 (+10 more)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Adapter.Graph.AttrOf"/>
 /// <seealso cref="DRagLint.Charts.Adapter.Graph.DecodeEntities"/>
@@ -107,9 +108,13 @@ function ParseDot(const pDotText: string): TGraphModel;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.ItemsFor (DRagLint.Charts.Adapters.pas), DRagLint.Charts.Render.GraphRowsHtml (DRagLint.Charts.Render.pas)</para>
-/// <para>Calls: DRagLint.Charts.Diff.TDiffItem.Make</para>
+/// <para>Calls: DRagLint.Charts.Diff.TDiffItem.Make, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: Items.ToArray</para>
 /// <seealso cref="DRagLint.Charts.Diff.TDiffItem.Make"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Sort"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GraphItems(const pModel: TGraphModel): TArray<TDiffItem>;
@@ -123,10 +128,13 @@ function GraphItems(const pModel: TGraphModel): TArray<TDiffItem>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.LoadSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.ProduceNewSide (DRagLint.Charts.Compare.pas)</para>
-/// <para>Calls: ChangeFileExt, ExtractFileExt, SameText</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Returns: (DotPath &lt;&gt; '') and TFile.Exists(DotPath)</para>
 /// <para>Mutates: pDotText (out), pSvgPath (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadGraphSource(const pPath: string; out pDotText, pSvgPath: string): Boolean;

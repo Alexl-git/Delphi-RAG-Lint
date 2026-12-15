@@ -37,15 +37,17 @@ type
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <param name="pDb">The application database for row counts; nil = RowCount -1.</param>
 /// <returns>The tables; nil when there are none.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Reads; never writes. No size cap (E1).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables (DRagLint.FieldRepo.LookupLayerOrm3Server.pas)</para>
-/// <para>Calls: CompareText, Default, DRagLint.FieldRepo.LookupTables.CountRows, DRagLint.FieldRepo.LookupTables.InNameList, DRagLint.FieldRepo.LookupTables.ReadLookupRows, DRagLint.FieldRepo.LookupTables.RepoPrimaryKey, Trim, UpperCase</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.LookupTables.CountRows, DRagLint.FieldRepo.LookupTables.InNameList, DRagLint.FieldRepo.LookupTables.ReadLookupRows, DRagLint.FieldRepo.LookupTables.RepoPrimaryKey, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+11 more)</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.CountRows"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.InNameList"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.ReadLookupRows"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.RepoPrimaryKey"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;

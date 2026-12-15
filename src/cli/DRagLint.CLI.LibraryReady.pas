@@ -79,7 +79,7 @@ function LibraryReadinessToken(AState: TLibraryReadiness): string;
 /// default): binding against an old parse would record a fingerprint the next `info` calls stale.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.LibraryReady.ClassifyLibraryStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, Format</para>
+/// <para>Calls: DRagLint.CLI.LibraryReady.ClassifyLibraryStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2</para>
 /// <para>Returns: lrMissing; lrSchemaOld; lrUnreadable</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AStampFp (out), AWhy (out)</para>
@@ -100,8 +100,10 @@ function ProbeLibraryReadiness(const ALibDb, APlatform: string; out AWhy, AStamp
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.KeepStoredBuild (DRagLint.CLI.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.OneFileRefusal (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) (+1 more)</para>
-/// <para>Calls: Copy</para>
+/// <para>Calls: Copy, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: ''</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FingerprintLimbValue(const AFingerprint, APrefix: string): string;
@@ -133,11 +135,15 @@ function ChooseLibraryPlatform(const APlatformArg, AProjectFingerprint, ADproj, 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.CycleFixPlatform (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.EffectiveIndexPlatform (DRagLint.CLI.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, Copy, DRagLint.CLI.LibraryReady.CanonicalPlatform, ExtractFileExt, Pos, SameText, Trim</para>
+/// <para>Calls: Copy, DRagLint.CLI.LibraryReady.CanonicalPlatform, Pos, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: ''</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.LibraryReady.CanonicalPlatform"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlatformOfDproj(const ADproj: string): string;

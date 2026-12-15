@@ -8206,10 +8206,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "c7a2773fcd5c4ae1efa32ec2db0d0145a5c446cffb5c6743b28c5dba4f3d27a4"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "80ee02b01fd0e2244a783d3547db854e41f1177e5a8f648073eb007109215616"
       }
     },
     {
@@ -9624,7 +9624,7 @@
       "status": "shipped",
       "since": "1.52.0-alpha",
       "summary": "missing-doc skips published form handlers (1.69, optional handler notes); doc-placeholder flags template summaries, doc-malformed-summary declaration-like ones",
-      "intro": "Read this to see which declarations missing-doc expects a doc comment on (since 1.69 a published event handler such as Button1Click never needs one; a public method still does), how to keep a one-line handler note above the private section, and how doc-placeholder and doc-malformed-summary catch summaries that are not descriptions.",
+      "intro": "Read this to see which declarations missing-doc expects a doc comment on (since 1.69 a published event handler such as Button1Click never needs one; a public method still does), how to keep a one-line handler note above the private section or the class end, and how doc-placeholder and doc-malformed-summary catch summaries that are not descriptions.",
       "wikiPage": "v152-docpol",
       "surfaces": [
         {
@@ -9645,10 +9645,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-14",
+        "date": "2026-12-15",
         "by": "ENGINE",
         "build": "1.68.3-alpha",
-        "surfaceHash": "a16e1b6029df8a5e2f438bae5c576364b70a71f29d240cf42aea59b5b7eecf0d"
+        "surfaceHash": "787a5b2890b94af13b0c3d6fb3ce20e277f2d988c0501c9f4013aba39653b152"
       }
     },
     {
@@ -11462,7 +11462,7 @@
       "surfaces": [
         {
           "type": "script",
-          "path": "tests/autotest/run_convert_book_split.ps1"
+          "path": "tests/dltester/areas/t4fs11/DLT.T4fs11.ConvertBookSplit.pas"
         },
         {
           "type": "exe",
@@ -18685,7 +18685,7 @@
         "build": "1.66.0-alpha",
         "surfaceHash": "722be0bded395a00777b1955b869c340095e55879c34a5be1c8bbd3167276080"
       },
-      "tests": ["tests\\autotest\\run_v167_RG_D.ps1", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\autotest\\run_fieldrepo_regen_verify.ps1", "tests\\autotest\\run_regen_verify_exit_codes.ps1", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\autotest\\run_v166_RG_C_legacy.ps1", "tests\\autotest\\run_v167_PIPEMOD_fb.ps1"]
+      "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\autotest\\run_fieldrepo_regen_verify.ps1", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\autotest\\run_v166_RG_C_legacy.ps1", "tests\\autotest\\run_v167_PIPEMOD_fb.ps1"]
     },
     {
       "id": "tt1-dataset-homes",
@@ -24767,7 +24767,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A Spring4D Resolve<I> reachable from the program for an interface that no registration in the project names (RegisterType..Im... (dependency-injection, warning)",
+        "summary": "A Spring4D Resolve<I> reachable from the program, in any expression position (assigned, an if-condition, an argument), for an... (dependency-injection, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

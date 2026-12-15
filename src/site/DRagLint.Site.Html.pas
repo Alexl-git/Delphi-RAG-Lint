@@ -83,10 +83,15 @@ type
 /// <param name="pText">Any text.</param>
 /// <returns>pText with &amp; &lt; &gt; and the double quote escaped, and every character outside printable 7-bit
 /// ASCII (tab, CR and LF excepted) written as a numeric reference, so the page stays 7-bit ASCII.</returns>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.OldStages (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.PageHead (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) (+9 more)</para>
+/// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HtmlEscape(const pText: string): string;
@@ -117,13 +122,14 @@ function SiteSlug(const pQName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.PageHtml (DRagLint.Site.Generator.pas)</para>
-/// <para>Calls: DRagLint.Site.Html.DocXmlToHtml, DRagLint.Site.Html.HtmlEscape, DRagLint.Site.Html.Section, DRagLint.Site.Html.TSiteDoc.HasAny</para>
+/// <para>Calls: DRagLint.Site.Html.DocXmlToHtml, DRagLint.Site.Html.HtmlEscape, DRagLint.Site.Html.Section, DRagLint.Site.Html.TSiteDoc.HasAny, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: ''; SB.ToString</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 48 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Site.Html.DocXmlToHtml"/>
 /// <seealso cref="DRagLint.Site.Html.HtmlEscape"/>
 /// <seealso cref="DRagLint.Site.Html.Section"/>
 /// <seealso cref="DRagLint.Site.Html.TSiteDoc.HasAny"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderDocBlock(const pDoc: TSiteDoc; const pResolve: TSiteLinkResolver; const pRootPrefix: string): string;

@@ -104,10 +104,13 @@ type
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.DiffSides (DRagLint.Charts.Compare.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Diff.MakeEdit, DRagLint.Charts.Diff.StepsDown</para>
+/// <para>Calls: Copy, DRagLint.Charts.Diff.MakeEdit, DRagLint.Charts.Diff.StepsDown, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Diff.MakeEdit"/>
 /// <seealso cref="DRagLint.Charts.Diff.StepsDown"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MyersDiff(const pOld, pNew: TArray<TDiffItem>): TArray<TDiffEdit>;
@@ -123,10 +126,14 @@ function MyersDiff(const pOld, pNew: TArray<TDiffItem>): TArray<TDiffEdit>;
 /// in GNU diff. Ranges follow the TDiffHunk rules. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.DiffSides (DRagLint.Charts.Compare.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Diff.NextChange, Max, Min</para>
+/// <para>Calls: Copy, DRagLint.Charts.Diff.NextChange, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Max/2, System.Math.Min/2</para>
 /// <para>Returns: Hunks.ToArray</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 57 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Diff.NextChange"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.Math.Max"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildHunks(const pEdits: TArray<TDiffEdit>; pContext: Integer = 3): TArray<TDiffHunk>;

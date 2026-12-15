@@ -18,8 +18,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoEnumGenSub(const pSub: string): Boolean;
@@ -42,7 +43,7 @@ function IsRepoEnumGenSub(const pSub: string): Boolean;
 /// regenerated; database values outside a code set are listed as bugs, never added.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoEnumGen.CollectJson, DRagLint.CLI.RepoEnumGen.LegacyTypeNames, DRagLint.CLI.RepoEnumGen.ResolveDbs, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, DRagLint.FieldRepo.EnumGen.TEnumGen.Summary, FileExists, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoEnumGen.CollectJson, DRagLint.CLI.RepoEnumGen.LegacyTypeNames, DRagLint.CLI.RepoEnumGen.ResolveDbs, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, DRagLint.FieldRepo.EnumGen.TEnumGen.Summary, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetUTF8, Write, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>

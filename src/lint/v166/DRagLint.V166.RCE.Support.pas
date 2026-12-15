@@ -70,8 +70,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: Props</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfmObj.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -105,8 +107,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
-    /// <para>Writes: Objs</para>
+    /// <para>Writes: Objs, FHandlerRx</para>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Handler"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.LoadBeside"/>
@@ -130,15 +134,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas)</para>
-    /// <para>Calls: ChangeFileExt, DRagLint.V166.RCE.Support.TRceDfm.Create, DRagLint.V166.RCE.Support.TRceDfmObj.Create, FileExists, LowerCase, SameText, Trim</para>
+    /// <para>Calls: DRagLint.V166.RCE.Support.TRceDfm.Create, DRagLint.V166.RCE.Support.TRceDfmObj.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <para>Returns: nil; LDfm</para>
-    /// <para>Complexity: 26 (cyclomatic, outer body), 76 lines (full implementation)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 79 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfmObj.Create"/>
-    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
-    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Handler"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LoadBeside(const AUnitPath: string): TRceDfm; static;
@@ -149,8 +154,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckCalc (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckChange (DRagLint.V166.RCE2.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: ''; LValue</para>
-    /// <para>Reads: Objs</para>
+    /// <para>Reads: Objs, FHandlerRx</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.LoadBeside"/>
@@ -184,7 +192,9 @@ function RceRoutines(const ASrc: TBytes; const ARoot: TTSNode): TArray<TRceRouti
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCapture (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
-/// <para>Calls: Min</para>
+/// <para>Calls: System.Math.Min/2</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RceLine(const ARoutine: TRceRoutine; AOffset: Integer): Integer;
@@ -213,8 +223,10 @@ function RceFinding(const AFile, ARule, ASeverity, AMsg: string; ALine: Integer)
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCaptures (DRagLint.V166.RCE2.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2</para>
 /// <para>Returns: 0</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RceClose(const AMasked: string; AOpen: Integer): Integer;
@@ -227,9 +239,13 @@ function RceClose(const AMasked: string; AOpen: Integer): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.CharInSet/2</para>
 /// <para>Returns: LOut.ToArray</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 26 lines (full implementation)</para>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RceArgs(const AMasked: string; AOpen, AClose: Integer): TArray<TRceSpan>;
@@ -241,10 +257,12 @@ function RceArgs(const AMasked: string; AOpen, AClose: Integer): TArray<TRceSpan
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRaise (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.LoopSpans (DRagLint.V166.RCE2.pas)</para>
-/// <para>Calls: Copy, DRagLint.V166.RCE.Support.IsOpener, LowerCase, SameText</para>
+/// <para>Calls: Copy, DRagLint.V166.RCE.Support.IsOpener, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: Length(AMasked); M.Index - 1</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V166.RCE.Support.IsOpener"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RceStmtEnd(const AMasked: string; AStart: Integer): Integer;
@@ -256,8 +274,13 @@ function RceStmtEnd(const AMasked: string; AStart: Integer): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckStream (DRagLint.V166.RCE2.pas)</para>
-/// <para>Calls: IntToStr, LowerCase</para>
+/// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.SetItem, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 39 lines (full implementation)</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Delete"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcePath(const AMasked: string; AOffset: Integer): string;

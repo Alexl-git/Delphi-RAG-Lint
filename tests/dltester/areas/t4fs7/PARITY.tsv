@@ -100,11 +100,11 @@ autotest__run_serve_multidb_warning_guard	the served list is emitted	TDLT4fs7Ser
 autotest__run_serve_multidb_warning_guard	and it NAMES both databases	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=and it NAMES both databases
 autotest__run_serve_multidb_warning_guard	and calls none of them ignored	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=and calls none of them ignored
 autotest__run_serve_multidb_warning_guard	a single --db produces no such warning	TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck	exe	case=a single --db produces no such warning
-autotest__run_serve_wire_utf8	S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply
-autotest__run_serve_wire_utf8	S{0} {1}: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
-autotest__run_serve_wire_utf8	S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)
-autotest__run_serve_wire_utf8	S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
-autotest__run_serve_wire_utf8	S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	exe	case=S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)
+autotest__run_serve_wire_utf8	S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	none	case=S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply
+autotest__run_serve_wire_utf8	S{0} {1}: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	none	case=S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
+autotest__run_serve_wire_utf8	S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	none	case=S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)
+autotest__run_serve_wire_utf8	S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	none	case=S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
+autotest__run_serve_wire_utf8	S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)	TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	none	case=S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)
 autotest__run_v151_SERVE_all_dbs	built fixture indexes	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=built fixture indexes
 autotest__run_v151_SERVE_all_dbs	S0 find_symbol finds the project routine (control)	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S0 find_symbol finds the project routine (control)
 autotest__run_v151_SERVE_all_dbs	S1 find_symbol finds the FIRST library section's routine	TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	exe	case=S1 find_symbol finds the FIRST library section's routine

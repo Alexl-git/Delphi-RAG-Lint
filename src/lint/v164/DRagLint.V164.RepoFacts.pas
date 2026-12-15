@@ -359,10 +359,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.IsLookupComponent (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.MakeFinding (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.RoleOf (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoDfmComponent.Value (DRagLint.V164.RepoFacts.pas) (+2 more)</para>
-    /// <para>Calls: Default, SameText</para>
+    /// <para>Calls: Default, System.SysUtils.SameText/2</para>
     /// <para>Returns: True; False</para>
     /// <para>Reads: Props</para>
     /// <para>Mutates: pProp (out)</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.TRepoDfmComponent.Value"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -569,11 +570,12 @@ type
 /// -wal changes. A failed read is retried on the next call. Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject (DRagLint.V165.REPO.Ext2.pas)</para>
-/// <para>Calls: DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V164.RepoFacts.Refresh, SameText</para>
+/// <para>Calls: DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V164.RepoFacts.Refresh, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil; GFacts</para>
 /// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
 /// <seealso cref="DRagLint.V164.RepoFacts.Refresh"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LintRepoFactsOf(const pStore: ISymbolStore): ILintRepoFacts;

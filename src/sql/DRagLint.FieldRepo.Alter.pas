@@ -218,8 +218,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoAlter.SelectLines (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.RunPrechecks (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas)</para>
+    /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: THashSHA2.GetHashString(VText.ToString)</para>
     /// <para>Reads: LiveFingerprint, DatabaseName, TableName, HookAfter, HookBefore, Changes</para>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.AppendFormat"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
     /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -254,9 +259,13 @@ function PlanAlter(const pRepo: TFrRepoTable; const pLive: TFrTableFacts; const 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.Run (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Alter.LiveFingerprint.AddType</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.LiveFingerprint.AddType, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: THashSHA2.GetHashString(VText.ToString)</para>
 /// <seealso cref="DRagLint.FieldRepo.Alter.LiveFingerprint.AddType"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.AppendFormat"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LiveFingerprint(const pLive: TFrTableFacts): string;
@@ -285,7 +294,11 @@ function SameType(const pLeft, pRight: TFrTypeFacts): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.ReadArgs (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Exception.CreateFmt, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.ToUpper/0</para>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToUpper"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseRenames(const pText: string): TArray<TFrRename>;

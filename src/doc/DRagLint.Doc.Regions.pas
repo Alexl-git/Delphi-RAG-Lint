@@ -220,12 +220,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.IsManagedText (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: StartsStr, TrimLeft</para>
+    /// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.TrimLeft</para>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
+    /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripForDisplay"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripMark"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsManagedText(const S: string): Boolean;  // dl:ok compiler-magic-comments@e170 -- the doc comment quotes the legacy 'TODO: describe.' sentinel this routine detects; it is not a TODO
@@ -250,12 +250,12 @@ type
     /// One executable home; both callers read it.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McIsEngineOwnedRegardlessOfContent (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsManagedText, SameText, Trim</para>
+    /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsManagedText, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedText"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripForDisplay"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripMark"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsEngineOwnedTagText(const S: string): Boolean;  // dl:ok compiler-magic-comments@4482 -- the doc comment quotes the legacy 'TODO: describe.' sentinel this routine detects; it is not a TODO
@@ -278,12 +278,12 @@ type
     /// was promoted for the same reason, and check 9's own comment in Drift).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: StartsStr, TrimLeft</para>
+    /// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.TrimLeft</para>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
+    /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripForDisplay"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripMark"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsEngineSummaryBody(const S: string): Boolean;
@@ -298,12 +298,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitEngineParam (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas) (+4 more)</para>
-    /// <para>Calls: Copy, StartsStr, TrimLeft</para>
+    /// <para>Calls: Copy, System.StrUtils.StartsStr, System.SysUtils.TrimLeft</para>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
+    /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripForDisplay"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripMark(const S: string): string;
@@ -325,12 +325,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitVanishedParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.IsManagedDesc (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsManagedText, SameText, Trim</para>
+    /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsManagedText, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedText"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripForDisplay"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripMark"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsManagedDesc(const S: string): Boolean;  // dl:ok compiler-magic-comments@e01e -- the doc comment quotes the legacy 'TODO: describe.' sentinel this routine detects; it is not a TODO
@@ -354,12 +354,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.TDocRegions.StripForDisplay (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.StripMark, StringReplace, Trim</para>
+    /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.StripMark, System.SysUtils.StringReplace, System.SysUtils.Trim</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripMark"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripForDisplay(const S: string): string;
@@ -389,7 +389,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McPrepareRemarks (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: Copy, Pos, PosEx</para>
+    /// <para>Calls: Copy, Pos, System.StrUtils.PosEx</para>
+    /// <seealso cref="System.StrUtils.PosEx"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.SplitResidualLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.StandaloneBodyOf"/>
@@ -453,12 +454,12 @@ type
     /// once per field, each time excluding that field's own container.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McClassifyStandalone (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Regions.TDocBlockScanner.StripElement, DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc, SameText</para>
+    /// <para>Calls: DRagLint.Doc.Regions.TDocBlockScanner.StripElement, DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc, System.SysUtils.SameText/2</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.StripElement"/>
     /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.SplitResidualLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.StandaloneBodyOf"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.StripManagedBlock"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BuildStandaloneFor(const ARawBlock, AOwnTagName: string): TParsedDoc;
@@ -506,7 +507,7 @@ type
     /// extra parses on every plainly-documented symbol).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McClassifyStandalone (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Doc.Regions.ContainerIndexOf, DRagLint.Doc.Regions.EnsureResidualRegexes, DRagLint.Doc.Regions.IsSingularMatchContainer, DRagLint.Doc.Regions.MaskMatches, DRagLint.Doc.Regions.NormalizeContainerBody, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, SameText</para>
+    /// <para>Calls: Copy, DRagLint.Doc.Regions.ContainerIndexOf, DRagLint.Doc.Regions.EnsureResidualRegexes, DRagLint.Doc.Regions.IsSingularMatchContainer, DRagLint.Doc.Regions.MaskMatches, DRagLint.Doc.Regions.NormalizeContainerBody, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
     /// <para>Returns: AFallback; Body</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Regions.ContainerIndexOf"/>
@@ -695,7 +696,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McPrepareFacts (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.RenderFactsBlock (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.EscXmlAttr, DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.AppendFact, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinEsc, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.MoreSuffix, Format, IsCertain, SameText, WrapFactLine</para>
+    /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.EscXmlAttr, DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.AppendFact, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinEsc, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.MoreSuffix, IsCertain (+8 more)</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 330 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Model.CanBeCallTarget"/>
     /// <seealso cref="DRagLint.Doc.Regions.EscXml"/>
@@ -761,13 +762,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Regions.AddBehaviourFactLines, DRagLint.Doc.Regions.AddClosingFactLines, DRagLint.Doc.Regions.AddCoreFactLines, DRagLint.Doc.Regions.AddTouchWiringFactLines</para>
+    /// <para>Calls: DRagLint.Doc.Regions.AddBehaviourFactLines, DRagLint.Doc.Regions.AddClosingFactLines, DRagLint.Doc.Regions.AddCoreFactLines, DRagLint.Doc.Regions.AddTouchWiringFactLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.ToStringArray</para>
     /// <para>Returns: Lines.ToStringArray</para>
     /// <seealso cref="DRagLint.Doc.Regions.AddBehaviourFactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.AddClosingFactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.AddCoreFactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.AddTouchWiringFactLines"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FormatPhase2FactLines(const AFacts: TDocFacts; AComplexityMin: Integer = 10;
@@ -792,12 +793,13 @@ type
     /// list. Guard: tests\autotest\run_used_in_render.ps1.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.JoinUsedInEntries</para>
+    /// <para>Calls: DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.JoinUsedInEntries, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: Lines.ToArray</para>
     /// <seealso cref="DRagLint.Doc.Regions.EscXml"/>
     /// <seealso cref="DRagLint.Doc.Regions.JoinUsedInEntries"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FormatUsedInLines(const AFacts: TDocFacts): TArray<string>;
@@ -872,7 +874,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.TDocRegions.MergeComment (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: Default, DRagLint.Doc.Regions.HasMalformedManagedFence, DRagLint.Doc.Regions.McClassifyStandalone, DRagLint.Doc.Regions.McEmitDeprecated, DRagLint.Doc.Regions.McEmitExampleSeeSince, DRagLint.Doc.Regions.McEmitExceptions, DRagLint.Doc.Regions.McEmitParams, DRagLint.Doc.Regions.McEmitRemarks, DRagLint.Doc.Regions.McEmitResidual, DRagLint.Doc.Regions.McEmitReturns (+6 more)</para>
+    /// <para>Calls: Default, DRagLint.Doc.Regions.HasMalformedManagedFence, DRagLint.Doc.Regions.McClassifyStandalone, DRagLint.Doc.Regions.McEmitDeprecated, DRagLint.Doc.Regions.McEmitExampleSeeSince, DRagLint.Doc.Regions.McEmitExceptions, DRagLint.Doc.Regions.McEmitParams, DRagLint.Doc.Regions.McEmitRemarks, DRagLint.Doc.Regions.McEmitResidual, DRagLint.Doc.Regions.McEmitReturns (+10 more)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Regions.HasMalformedManagedFence"/>
     /// <seealso cref="DRagLint.Doc.Regions.McClassifyStandalone"/>
@@ -1107,9 +1109,13 @@ type
 /// loops. Inverse: FoldFactLine.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.AddWrappedFact (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.Regions.SelfTestFactWrap (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.AppendFact (DRagLint.Doc.Regions.pas), DRagLint.Doc.SharedFacts.InsertFactLines (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReplaceFactLines (DRagLint.Doc.SharedFacts.pas) (+1 more)</para>
-/// <para>Calls: Copy, DRagLint.Doc.Regions.LastBreakBlank</para>
+/// <para>Calls: Copy, DRagLint.Doc.Regions.LastBreakBlank, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: [APrefix + AText]; L.ToArray</para>
 /// <seealso cref="DRagLint.Doc.Regions.LastBreakBlank"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WrapFactLine(const APrefix, AText: string): TArray<string>;
@@ -1135,9 +1141,13 @@ function WrapFactLine(const APrefix, AText: string): TArray<string>;
 /// facts after it. A legacy line without &lt;para&gt; is always one line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.FenceCarriesTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ForgetTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ListTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.Regions.SelfTestFactWrap (DRagLint.Doc.Regions.pas), DRagLint.Doc.SharedFacts.AfterUsedInUnits (DRagLint.Doc.SharedFacts.pas) (+2 more)</para>
-/// <para>Calls: Copy, Pos, TrimLeft</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.TrimRight/1</para>
 /// <para>Returns: ALines[AStart].TrimRight([#13]); Joined</para>
 /// <para>Mutates: ALast (out)</para>
+/// <seealso cref="System.SysUtils.TrimLeft"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FoldFactLine(const ALines: TArray<string>; AStart: Integer;
@@ -1174,7 +1184,7 @@ function FactLinePrefix(const ALine: string): string;
 /// line without &lt;para&gt; is never broken.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestFactWrap (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, DRagLint.Doc.Regions.FactLinePrefix, DRagLint.Doc.Regions.FoldFactLine, DRagLint.Doc.Regions.SelfTestFactWrap.Expect, DRagLint.Doc.Regions.SelfTestFactWrap.Joined, DRagLint.Doc.Regions.SelfTestFactWrap.Rejoined, DRagLint.Doc.Regions.SelfTestFactWrap.WellWrapped, DRagLint.Doc.Regions.WrapFactLine, Format, StringOfChar</para>
+/// <para>Calls: Copy, DRagLint.Doc.Regions.FactLinePrefix, DRagLint.Doc.Regions.FoldFactLine, DRagLint.Doc.Regions.SelfTestFactWrap.Expect, DRagLint.Doc.Regions.SelfTestFactWrap.Joined, DRagLint.Doc.Regions.SelfTestFactWrap.Rejoined, DRagLint.Doc.Regions.SelfTestFactWrap.WellWrapped, DRagLint.Doc.Regions.WrapFactLine, StringOfChar, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: AFailure = ''</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 159 lines (full implementation)</para>
 /// <para>Mutates: AFailure (out)</para>
@@ -1213,8 +1223,9 @@ function SelfTestFactWrap(out AFailure: string): Boolean;
 /// (Regions -&gt; Facts -&gt; Harvest -&gt; Regions) never forms.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Harvest.HarvestText (DRagLint.Doc.Harvest.pas), DRagLint.Doc.Regions.AddBehaviourFactLines (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.AddClosingFactLines (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.AddCoreFactLines (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.AddTouchWiringFactLines (DRagLint.Doc.Regions.pas) (+12 more)</para>
-/// <para>Calls: StringReplace</para>
+/// <para>Calls: System.SysUtils.StringReplace</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EscXml(const S: string): string;

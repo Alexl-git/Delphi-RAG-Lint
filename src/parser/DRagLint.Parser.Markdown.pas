@@ -76,7 +76,7 @@ type
       /// empty.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Copy, Default, Delete, DRagLint.Parser.Markdown.IndentOf, DRagLint.Parser.Markdown.IsListItem, DRagLint.Parser.Markdown.TMdState.Append, DRagLint.Parser.Markdown.TMdState.Create, DRagLint.Parser.Markdown.TMdState.Flush, DRagLint.Parser.Markdown.TMdState.SkipLine, DRagLint.Parser.Markdown.TMdState.TryHeading, EndsStr, StartsStr, Trim, TrimLeft</para>
+      /// <para>Calls: Copy, Default, Delete, DRagLint.Parser.Markdown.IndentOf, DRagLint.Parser.Markdown.IsListItem, DRagLint.Parser.Markdown.TMdState.Append, DRagLint.Parser.Markdown.TMdState.Create, DRagLint.Parser.Markdown.TMdState.Flush, DRagLint.Parser.Markdown.TMdState.SkipLine, DRagLint.Parser.Markdown.TMdState.TryHeading (+8 more)</para>
       /// <para>Returns: Default(TParseResult)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 40 lines (full implementation)</para>

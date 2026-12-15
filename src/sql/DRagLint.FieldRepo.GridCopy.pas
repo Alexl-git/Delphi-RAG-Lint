@@ -321,8 +321,10 @@ function GridCopyDefaultIds(const pPlan: TGridCopyPlan): TArray<Integer>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridCopy.ChosenIds (DRagLint.CLI.RepoGridCopy.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectGridCopy(const pPlan: TGridCopyPlan; const pLines: TArray<string>): TArray<Integer>;
@@ -357,9 +359,11 @@ function ApplyGridCopy(const pPlan: TGridCopyPlan; const pIds: TArray<Integer>):
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.GridCopy.CountOf, ExtractFileName, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.GridCopy.CountOf, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetText"/>
 /// <seealso cref="DRagLint.FieldRepo.GridCopy.CountOf"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderGridCopyText(const pPlan: TGridCopyPlan): TArray<string>;
@@ -371,9 +375,13 @@ function RenderGridCopyText(const pPlan: TGridCopyPlan): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Seal (DRagLint.FieldRepo.GridCopy.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridCopy.CountOf, ExtractFileName</para>
+/// <para>Calls: DRagLint.FieldRepo.GridCopy.CountOf, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.GridCopy.CountOf"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.Add"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderGridCopyJson(const pPlan: TGridCopyPlan): string;

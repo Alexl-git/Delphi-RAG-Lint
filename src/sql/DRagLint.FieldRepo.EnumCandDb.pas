@@ -35,12 +35,13 @@ type
     /// failing value query sets that column's DbError and the run goes on.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumCandDb.AddDbColumns, DRagLint.FieldRepo.EnumCandDb.OpenFb, DRagLint.FieldRepo.EnumCandDb.ReadValues</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCandDb.AddDbColumns, DRagLint.FieldRepo.EnumCandDb.OpenFb, DRagLint.FieldRepo.EnumCandDb.ReadValues, System.Classes.TStrings.SetTextStr</para>
     /// <para>Transaction: starts, rolls back</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.AddDbColumns"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.OpenFb"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.ReadValues"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Fill(const AConnection: string; var ACands: TArray<TEnumCandidate>); static;

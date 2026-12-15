@@ -34,13 +34,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -50,15 +50,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V152.RTTI5.Support.AnonymousFieldMessage, DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes, ExtractFileExt, SameText</para>
+    /// <para>Calls: Default, DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V152.RTTI5.Support.AnonymousFieldMessage, DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
     /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
     /// <seealso cref="DRagLint.V152.RTTI5.Support.AnonymousFieldMessage"/>
     /// <seealso cref="DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes"/>
-    /// <seealso cref="DRagLint.V152.RTTI5.TV152RTTI5Rules.Catalog"/>
-    /// <seealso cref="DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckDfm"/>
+    /// <seealso cref="System.SysUtils.ExtractFileExt"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

@@ -194,11 +194,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase, DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites, InRange</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase, DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites, System.Math.InRange/3</para>
     /// <para>Returns: LClean and LSmallSet and LUsed and LIntOk</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites"/>
+    /// <seealso cref="System.Math.InRange"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText"/>
     /// <!-- drag-lint:auto END -->
@@ -211,9 +213,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
-    /// <para>Calls: QuotedStr</para>
+    /// <para>Calls: System.SysUtils.QuotedStr</para>
     /// <para>Returns: string.Join(', ', LParts)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.QuotedStr"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit"/>
     /// <!-- drag-lint:auto END -->

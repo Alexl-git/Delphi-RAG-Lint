@@ -56,8 +56,11 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <seealso cref="DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Handle"/>
     /// <seealso cref="DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
@@ -72,7 +75,7 @@ type
     /// <param name="AParams">prepare: textDocument + position; the others: {item}.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Feature.CallHierarchy.Incoming, DRagLint.LSP.Feature.CallHierarchy.Outgoing, DRagLint.LSP.Feature.CallHierarchy.Prepare, DRagLint.LSP.HierarchyUtil.FindItemSymbol</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Feature.CallHierarchy.Incoming, DRagLint.LSP.Feature.CallHierarchy.Outgoing, DRagLint.LSP.Feature.CallHierarchy.Prepare, DRagLint.LSP.HierarchyUtil.FindItemSymbol, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.GetValue</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: override</para>

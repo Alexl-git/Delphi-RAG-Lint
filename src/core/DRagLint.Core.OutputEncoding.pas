@@ -57,9 +57,11 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas), DRagLint.CLI.ParseArgs (DRagLint.CLI.pas), DRagLint.Core.OutputEncoding.OutputEncodingOnCommandLine (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Calls: LowerCase, Trim</para>
+/// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pEncoding (out)</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryParseOutputEncoding(const pText: string; out pEncoding: TOutputEncoding): Boolean;
@@ -80,14 +82,20 @@ function OutputEncodingName(pEncoding: TOutputEncoding): string;
 /// (lower-case hex); ASCII is returned unchanged.</summary>
 /// <param name="pText">Any text.</param>
 /// <returns>Pure 7-bit ASCII text; equal to pText when pText is ASCII.</returns>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// Deterministic. Exactly reversible inside JSON (a literal backslash
 /// there is already `\\`); in plain text it is reversible unless the original
 /// itself held a backslash, `u` and four hex digits.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.OutputEncoding.EncodeForOutput (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Calls: IntToHex, LowerCase</para>
+/// <para>Calls: System.SysUtils.IntToHex/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.IntToHex"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EscapeNonAscii(const pText: string): string;
@@ -100,10 +108,13 @@ function EscapeNonAscii(const pText: string): string;
 /// handles directly. Thread-safe: it only reads the current mode.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.ControlChannel.StderrLine (DRagLint.Core.ControlChannel.pas), DRagLint.Core.OutputEncoding.ReencodingTextOut (DRagLint.Core.OutputEncoding.pas), DRagLint.Core.OutputEncoding.WriteOutputFile (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Calls: DRagLint.Core.OutputEncoding.CountLost, DRagLint.Core.OutputEncoding.EscapeNonAscii</para>
+/// <para>Calls: DRagLint.Core.OutputEncoding.CountLost, DRagLint.Core.OutputEncoding.EscapeNonAscii, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUnicode, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: TEncoding.UTF8.GetBytes(pText); TEncoding.Unicode.GetBytes(pText); TEncoding.ASCII.GetBytes(EscapeNonAscii(pText))</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.CountLost"/>
 /// <seealso cref="DRagLint.Core.OutputEncoding.EscapeNonAscii"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUnicode"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EncodeForOutput(const pText: string): TBytes;
@@ -145,10 +156,11 @@ function CurrentOutputEncoding: TOutputEncoding;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.OutputEncoding.TryParseOutputEncoding, ParamStr, SameText</para>
+/// <para>Calls: DRagLint.Core.OutputEncoding.TryParseOutputEncoding, ParamStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pEncoding (out), pValue (out)</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.TryParseOutputEncoding"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OutputEncodingOnCommandLine(out pEncoding: TOutputEncoding; out pValue: string): Boolean;
@@ -164,9 +176,10 @@ function OutputEncodingOnCommandLine(out pEncoding: TOutputEncoding; out pValue:
 /// as its first member.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.CLI.DoHealthReport (DRagLint.CLI.pas) (+14 more)</para>
-/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.EncodeForOutput, IntToStr</para>
+/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.EncodeForOutput, System.SysUtils.IntToStr/1</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.EncodeForOutput"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteOutputFile(const pPath, pText: string);
@@ -190,7 +203,8 @@ function LossyOutputCount: Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LossyOutputWarning(pCount: Integer): string;

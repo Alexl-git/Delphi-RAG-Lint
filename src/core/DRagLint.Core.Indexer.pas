@@ -234,13 +234,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Format, Writeln</para>
+      /// <para>Calls: System.SysUtils.Format/2, Writeln</para>
       /// <para>Reads: FPreprocessFellBack   Writes: FPreprocessFellBack</para>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure LogPreprocessFallbackOnce(const AFilePath: string; const AError: Exception);
@@ -257,6 +257,7 @@ type
       /// <param name="AUnitFiles">INCRPP: the project unit files whose constants an IF of
       /// the host read; recorded as plain entries, so editing one re-parses the host.</param>
       /// <param name="AKeepContexts"><!-- drag-lint:auto type -->Boolean</param>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
       /// <remarks>
       /// 1.52.3 INCRPP-LIMITS: an unresolved relative include also gets one
       /// UNRESOLVED_NEAR_MARK rule entry (its folder + name), which the store re-asks with
@@ -270,15 +271,15 @@ type
       /// recorded them and a library host kept the active code of the old include.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry, DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, LowerCase, SameText</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry, DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 64 lines (full implementation)</para>
       /// <para>Reads: FIncContexts, FIncSearchPaths, FStore</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
@@ -293,18 +294,19 @@ type
       /// stored context hash still names the bytes a skipped host would produce.</param>
       /// <returns>One entry per distinct context, ordered by its first host path; hosts with
       /// equal bytes share an entry.</returns>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: CompareText, DRagLint.Core.Indexer.TIndexer.CollectIncVariants.AddCtx, DRagLint.Core.Indexer.TIndexer.HostIncContexts, DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantHosts, IncCtxSha, LowerCase, SameText</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.CollectIncVariants.AddCtx, DRagLint.Core.Indexer.TIndexer.HostIncContexts, DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantHosts, IncCtxSha, SameText, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue (+9 more)</para>
       /// <para>Returns: L.ToArray</para>
       /// <para>Reads: FStore</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants.AddCtx"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.HostIncContexts"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantHosts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CollectIncVariants(const AIncPath: string; const ARun: TList<TIncInclusion>; AStoredValid: Boolean): TArray<TIncVariantCtx>;
@@ -316,7 +318,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.CollectIncVariants (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Indexer.TIndexer.LogPreprocessFallbackOnce, DRagLint.Preprocess.PreprocessReport, DRagLint.Preprocess.Types.TPPOptionsDefault, SameText</para>
+      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Indexer.TIndexer.LogPreprocessFallbackOnce, DRagLint.Preprocess.PreprocessReport, DRagLint.Preprocess.Types.TPPOptionsDefault, System.SysUtils.SameText/2</para>
       /// <para>Reads: FProfile, FIncSearchPaths</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -324,7 +326,7 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.LogPreprocessFallbackOnce"/>
       /// <seealso cref="DRagLint.Preprocess.PreprocessReport"/>
       /// <seealso cref="DRagLint.Preprocess.Types.TPPOptionsDefault"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HostIncContexts(const AHostPath, AIncKey: string): TArray<TBytes>;
@@ -333,14 +335,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.IParser.FileExtensions, LowerCase, SameText</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.IParser.FileExtensions, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
       /// <para>Reads: FParsers</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Interfaces.IParser.FileExtensions"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ParserFor(const AExtension: string): IParser;
@@ -351,13 +353,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ReportFileDiagnostics (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.Indexer.HumanDuration, Format, Writeln</para>
+      /// <para>Calls: DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.Indexer.HumanDuration, System.SysUtils.Format/2, Writeln</para>
       /// <para>Reads: FProgressTotal, FProgressWatch, FProgressDone   Writes: FProgressDone</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
       /// <seealso cref="DRagLint.Core.Indexer.HumanDuration"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ReportProgress(const APath: string; ASymbols, ARefs, AErrors: Integer);
@@ -371,14 +373,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.FlushDeferredIncReports (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.ReportProgress, DRagLint.Core.Interfaces.ISymbolStore.IncludeIsUsesFragment, ExtractFileExt, SameText, Writeln</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.ReportProgress, DRagLint.Core.Interfaces.ISymbolStore.IncludeIsUsesFragment, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, Writeln</para>
       /// <para>Reads: FStore   Writes: FParseErrorFiles</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ReportProgress"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IncludeIsUsesFragment"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
+      /// <seealso cref="System.SysUtils.ExtractFileExt"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ReportFileDiagnostics(const AFilePath: string; ASymbols, ARefs: Integer; const ADiags: TArray<string>);
@@ -402,14 +404,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ShouldPruneDir (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: LowerCase, StartsStr</para>
+      /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1</para>
       /// <para>Reads: FExcludeRoots</para>
       /// <para>Pure</para>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+      /// <seealso cref="System.StrUtils.StartsStr"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsUnderExcludeRoot  (const APath: string): Boolean;
@@ -420,13 +422,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.DirPrunedByFilter, DRagLint.Core.Indexer.TIndexer.IsUnderExcludeRoot, IncludeTrailingPathDelimiter</para>
+      /// <para>Calls: DRagLint.Core.Indexer.DirPrunedByFilter, DRagLint.Core.Indexer.TIndexer.IsUnderExcludeRoot, System.SysUtils.IncludeTrailingPathDelimiter</para>
       /// <para>Reads: FWalkFilter</para>
       /// <seealso cref="DRagLint.Core.Indexer.DirPrunedByFilter"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.IsUnderExcludeRoot"/>
+      /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ShouldPruneDir      (const ADir : string): Boolean;
@@ -441,14 +443,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: ExtractFileExt, ExtractFileName, SameText, StartsText</para>
+      /// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
       /// <para>Reads: FWalkFilter</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.StrUtils.StartsText"/>
+      /// <seealso cref="System.SysUtils.ExtractFileExt"/>
+      /// <seealso cref="System.SysUtils.ExtractFileName"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function SqlFileAllowedFilter(const APath: string): Boolean;
@@ -465,13 +467,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: 0; DbId</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveEnclosingSymbolId(const ASymbols: TArray<TSymbol>;
@@ -503,7 +506,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFolder (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.IndexFile, DRagLint.Core.Indexer.TIndexer.ParserFor, DRagLint.Core.Indexer.TIndexer.ShouldPruneDir, DRagLint.Core.Indexer.TIndexer.SqlFileAllowedFilter, DRagLint.Core.Indexer.TIndexer.WalkAndIndex, DRagLint.Index.Glob.TGlob.MatchesAny, DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored, DRagLint.Index.IgnoreFiles.TIgnoreStack.PopDir, DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir, ExcludeTrailingPathDelimiter, ExtractFileExt, ExtractFileName, Format, SameText, Writeln</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.IndexFile, DRagLint.Core.Indexer.TIndexer.ParserFor, DRagLint.Core.Indexer.TIndexer.ShouldPruneDir, DRagLint.Core.Indexer.TIndexer.SqlFileAllowedFilter, DRagLint.Core.Indexer.TIndexer.WalkAndIndex, DRagLint.Index.Glob.TGlob.MatchesAny, DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored, DRagLint.Index.IgnoreFiles.TIgnoreStack.PopDir, DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir, DRagLint.Parser.TextDoc.IsTextDocExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, Writeln</para>
       /// <para>Complexity: 17 (cyclomatic, outer body), 77 lines (full implementation)</para>
       /// <para>Reads: FIgnoreStack, FWalkFilter, FCountOnly   Writes: FProgressTotal</para>
       /// <para>Recursive</para>
@@ -522,16 +525,18 @@ type
       /// share one copy per distinct identifier.</summary>
       /// <param name="A">The identifiers to intern; may be empty.</param>
       /// <returns>An array of the same length whose strings are pooled.</returns>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Reads: FIntern</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Intern(const A: TArray<string>): TArray<string>;
@@ -539,10 +544,11 @@ type
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <param name="AParsers"><!-- drag-lint:auto type -->const TArray&lt;IParser&gt;</param>
       /// <param name="ADocConfig"><!-- drag-lint:auto type -->const TDocConfig</param>
+      /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+1 more)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook, DRagLint.Core.Interfaces.TIndexPassHooks.RegisterIndirectEdges, DRagLint.Core.Interfaces.TWalkFilter.Create, GetEnvironmentVariable</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook, DRagLint.Core.Interfaces.TIndexPassHooks.RegisterIndirectEdges, DRagLint.Core.Interfaces.TWalkFilter.Create, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.GetEnvironmentVariable</para>
       /// <para>Overload 1 of 2</para>
       /// <para>constructor</para>
       /// <para>Reads: FParsers   Writes: FStore, FDocConfig, FParsers, FExcludeRoots, FVisited, FVisitedKeys, FHeld, FIntern (+8 more)</para>
@@ -550,8 +556,8 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook"/>
       /// <seealso cref="DRagLint.Core.Interfaces.TIndexPassHooks.RegisterIndirectEdges"/>
       /// <seealso cref="DRagLint.Core.Interfaces.TWalkFilter.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.Add"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const AStore: ISymbolStore; const AParsers: TArray<IParser>; const ADocConfig: TDocConfig); overload;
@@ -589,14 +595,14 @@ type
       /// <param name="ARecursive"><!-- drag-lint:auto type -->Boolean = True</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.FlushDeferredIncReports, DRagLint.Core.Indexer.TIndexer.WalkAndIndex, Format, Writeln</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.FlushDeferredIncReports, DRagLint.Core.Indexer.TIndexer.WalkAndIndex, System.SysUtils.Format/2, Writeln</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.IndexFolder</para>
       /// <para>Reads: FProgressTotal, FDeferIncReports   Writes: FProgressTotal, FProgressDone, FCountOnly, FProgressWatch, FDeferIncReports</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.FlushDeferredIncReports"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.WalkAndIndex"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure IndexFolder(const APath: string; ARecursive: Boolean = True);
@@ -622,12 +628,13 @@ type
       /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
       /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
       /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->DRAGLINT_INDEX_TEST_FAIL_FILE: injected store failure</exception>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <exception cref="EStandDownTaken"><!-- drag-lint:auto exc -->via DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken: maintenance stand-down taken</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFile (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows (+105 more)</para>
-      /// <para>Complexity: 154 (cyclomatic, outer body), 864 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows, DRagLint.Core.Indexer.CountTopLevelNamed (+123 more)</para>
+      /// <para>Complexity: 155 (cyclomatic, outer body), 867 lines (full implementation)</para>
       /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+11 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
       /// <para>Catches: EFileBatchLost (swallowed); EStandDownTaken (re-raise); Exception (re-raise); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -722,29 +729,30 @@ type
       /// FVisited.ToArray.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.VisitedFiles</para>
       /// <para>Reads: FVisited</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function VisitedFiles: TArray<string>;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: ExcludeTrailingPathDelimiter, IncludeTrailingPathDelimiter, LowerCase</para>
+      /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.LowerCase/1</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.AddExcludeRoot</para>
       /// <para>Reads: FExcludeRoots</para>
       /// <para>Pure</para>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.FailedFiles"/>
+      /// <seealso cref="System.Generics.Collections.TList.Add"/>
+      /// <seealso cref="System.Generics.Collections.TList.Contains"/>
+      /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+      /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AddExcludeRoot(const APath: string);
@@ -779,14 +787,14 @@ type
       /// <param name="AFilter"><!-- drag-lint:auto type -->const TWalkFilter</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Index.IgnoreFiles.TIgnoreStack.Create, FreeAndNil</para>
+      /// <para>Calls: DRagLint.Index.IgnoreFiles.TIgnoreStack.Create, System.SysUtils.FreeAndNil</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.SetWalkFilter</para>
       /// <para>Reads: FIgnoreStack, FWalkFilter   Writes: FWalkFilter, FIgnoreStack</para>
       /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Create"/>
+      /// <seealso cref="System.SysUtils.FreeAndNil"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetWalkFilter(const AFilter: TWalkFilter);
@@ -814,13 +822,14 @@ type
       /// <remarks>
       /// Clears the contexts remembered so far.
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.SetIncludeContext</para>
       /// <para>Reads: FIncContexts   Writes: FIncludeContext, FIncSearchPaths</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetIncludeContext(AEnabled: Boolean; const ASearchPaths: TArray<string>);
@@ -833,6 +842,7 @@ type
       /// names (F3). Must run AFTER ResolveAncestry. Clears the held list.</summary>
       /// <returns>Number of symbol_facts rows rewritten. 0 on a run that parsed
       /// nothing (F7), and then it prints nothing.</returns>
+      /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
       /// <remarks>
       /// Implements IIndexer.ApplyInheritedFieldFacts. Reach is the
       /// SAME database: a base class in the platform library is out of reach
@@ -845,7 +855,7 @@ type
       /// rewritten even when nothing was held (a stale list is cleared).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: AddAncestorFile, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.FieldsOfAncestors, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.NoteAncestorFiles, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.StoreAncestorFiles, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts, IndexText, JoinCappedDisplay, LowerCase, SameText, StringReplace</para>
+      /// <para>Calls: AddAncestorFile, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.FieldsOfAncestors, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.NoteAncestorFiles, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.StoreAncestorFiles, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts, IndexText, JoinCappedDisplay, LowerCase (+9 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.ApplyInheritedFieldFacts</para>
       /// <para>Reads: FHeld, FParsedPaths, FStore, FIntern</para>
       /// <para>Pure</para>
@@ -891,7 +901,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.SelfCheckExpect, DRagLint.Core.Indexer.SelfCheckRoutineReaders, DRagLint.Core.Indexer.SelfCheckSig/1, DRagLint.Core.Interfaces.ISymbolStore.GetCallLiteralArgs, DRagLint.Core.Interfaces.ISymbolStore.GetDsFieldAccesses, DRagLint.Core.Interfaces.ISymbolStore.GetLoopFacts, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtras, DRagLint.Core.Interfaces.ISymbolStore.HasV156Facts, ExtractFileName, Format, Writeln</para>
+      /// <para>Calls: DRagLint.Core.Indexer.SelfCheckExpect, DRagLint.Core.Indexer.SelfCheckRoutineReaders, DRagLint.Core.Indexer.SelfCheckSig/1, DRagLint.Core.Interfaces.ISymbolStore.GetCallLiteralArgs, DRagLint.Core.Interfaces.ISymbolStore.GetDsFieldAccesses, DRagLint.Core.Interfaces.ISymbolStore.GetLoopFacts, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtras, DRagLint.Core.Interfaces.ISymbolStore.HasV156Facts, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, Writeln</para>
       /// <para>Reads: FStore</para>
       /// <seealso cref="DRagLint.Core.Indexer.SelfCheckExpect"/>
       /// <seealso cref="DRagLint.Core.Indexer.SelfCheckRoutineReaders"/>
@@ -912,13 +922,13 @@ type
       /// Not thread-safe: unit initialization only. Hooks run in registration order.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Index.AliasFacts.TAliasFacts.RegisterHooks (DRagLint.Index.AliasFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
-      /// <para>Calls: Delete, SameText</para>
+      /// <para>Calls: Delete, System.SysUtils.SameText/2</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure RegisterRoutineFactsHook(const AName: string; AHook: TRoutineFactsHook); static;
@@ -955,10 +965,14 @@ type
 /// Touches the file system (the .scanignore probe); thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ShouldPruneDir (DRagLint.Core.Indexer.pas), DRagLint.Index.Drift.AnalyzeLibraryDrift/4 (DRagLint.Index.Drift.pas)</para>
-/// <para>Calls: DRagLint.Index.Glob.TGlob.MatchesAny, ExcludeTrailingPathDelimiter, ExtractFileName, LowerCase</para>
+/// <para>Calls: DRagLint.Index.Glob.TGlob.MatchesAny, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: True; False</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Glob.TGlob.MatchesAny"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DirPrunedByFilter(const ADir: string; const AFilter: TWalkFilter): Boolean;

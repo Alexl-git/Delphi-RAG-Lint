@@ -16,11 +16,14 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ReportCap, DRagLint.Storage.FileMembership.ConnectReadOnly, Format, StringOfChar, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ReportCap, DRagLint.Storage.FileMembership.ConnectReadOnly, StringOfChar, System.Classes.TStrings.SetTextStr, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: 0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ReportCap"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoTop(const AArgs: TArgs): Integer;
@@ -31,7 +34,7 @@ function DoTop(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.FileMembership.ConnectWriter, ExtractFileName, Format, StrToIntDef, Trim, UpCase, Writeln</para>
+/// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.FileMembership.ConnectWriter, System.Classes.TStrings.SetTextStr, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim, System.SysUtils.TStringHelper.ToUpper/0, UpCase, Writeln</para>
 /// <para>Returns: 0</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 114 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
@@ -40,6 +43,9 @@ function DoTop(const AArgs: TArgs): Integer;
 /// <para>Transaction: starts, commits, rolls back</para>
 /// <seealso cref="DRagLint.Core.FileTime.NowUnixUtc"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectWriter"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoImportLog(const AArgs: TArgs): Integer;
@@ -50,11 +56,15 @@ function DoImportLog(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, Format, LowerCase, UpperCase, Writeln</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.UpperCase/1, Writeln</para>
 /// <para>Returns: 0</para>
 /// <para>SQL: reads COMPILER_FINDINGS</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoQueryHints(const AArgs: TArgs): Integer;

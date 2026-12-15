@@ -146,17 +146,18 @@ type
       /// but returns only the file paths (we need the absolute-path set, not unit names).</summary>
       /// <param name="ADprPath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AMembers"><!-- drag-lint:auto type -->TDictionary&lt;string, string&gt;</param>
+      /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, LowerCase, Pos, SameText</para>
+      /// <para>Calls: Copy, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, Pos, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Trim/0</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 105 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CollectDprMembers(const ADprPath: string; AMembers: TDictionary<string, string>);
@@ -169,13 +170,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-      /// <para>Calls: DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, LowerCase</para>
+      /// <para>Calls: DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CollectDprojMembers(const ADprojPath: string; AMembers: TDictionary<string, string>);
@@ -210,14 +211,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
-      /// <para>Calls: Copy, ExtractRelativePath, SameText</para>
+      /// <para>Calls: Copy, System.SysUtils.ExtractRelativePath, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/1</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.ExtractRelativePath"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function MakeRelPath(const AFile, ABase: string): string; static;
@@ -227,14 +228,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-      /// <para>Calls: IncludeTrailingPathDelimiter, LowerCase, StringReplace</para>
+      /// <para>Calls: System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.StartsWith/1</para>
       /// <para>Returns: False</para>
       /// <para>Reads: FLibraryRoots</para>
+      /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.StringReplace"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function UnderLibraryRoot(const AFile: string): Boolean;
@@ -269,7 +270,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.StaleNameReason, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, LowerCase, SameText</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.StaleNameReason, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+8 more)</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 131 lines (full implementation)</para>
       /// <para>Reads: FLibraryRoots, FStaleGlobs</para>
       /// <para>Touches: file system</para>
@@ -297,7 +298,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, LowerCase, SameText</para>
+      /// <para>Calls: Default, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
       /// <para>Returns: Default(TReconcileApplyResult)</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 105 lines (full implementation)</para>
       /// <para>Touches: file system</para>
@@ -305,7 +306,7 @@ type
       /// <seealso cref="DRagLint.Index.Reconcile.EditDpr"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDproj"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Apply(const AProjectFile: string; const AResult: TReconcileResult): TReconcileApplyResult;

@@ -158,9 +158,13 @@ type
 /// Port of Get-ShimTokens. Pure. Every step line of a routine asks for its enclosing chain; passing these tokens down avoids re-tokenizing per ask.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.CalcConditions (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Shim.EnclosingChainFromLines (DRagLint.Charts.Trace.Shim.pas), DRagLint.Charts.Trace.Shim.EnclosingConditionFromLines (DRagLint.Charts.Trace.Shim.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadLineInfo (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.AddTokens, Max, Min</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.AddTokens, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Max/2, System.Math.Min/2</para>
 /// <para>Returns: List.ToArray</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.AddTokens"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ShimTokens(const pStripped: TArray<string>; pFrom, pTo: Integer): TArray<TShimToken>;
@@ -175,13 +179,14 @@ function ShimTokens(const pStripped: TArray<string>; pFrom, pTo: Integer): TArra
 /// Port of Get-GuardConditionFromLines. Pure; the caller checks freshness (AC-14). Innermost guard only (T4-R4).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.CalcConditions (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.GuardCondition (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Trace.Shim.AddTokens, DRagLint.Charts.Trace.Shim.NewShimUnknown, DRagLint.Charts.Trace.Shim.ResolveShimStatement, Max</para>
+/// <para>Calls: Copy, Default, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Trace.Shim.AddTokens, DRagLint.Charts.Trace.Shim.NewShimUnknown, DRagLint.Charts.Trace.Shim.ResolveShimStatement, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Max/2</para>
 /// <para>Returns: NewShimUnknown(X, 'is outside the file'); NewShimUnknown(X, 'is not an Exit in this copy of the file'); NewShimUnknown(X, 'shares its line with another Exit'); ResolveShimStatement(X, X.TokCount, pExitLine, pExitLine)</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 55 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.AddTokens"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.NewShimUnknown"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.ResolveShimStatement"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GuardConditionFromLines(const pRaw, pStripped: TArray<string>; pExitLine, pRoutineStart: Integer): TShimResult;
@@ -198,12 +203,14 @@ function GuardConditionFromLines(const pRaw, pStripped: TArray<string>; pExitLin
 /// Port of Get-EnclosingConditionFromLines. Innermost if only (T4-R4). Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.CalcConditions.ChainOf (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Shim.EnclosingChainFromLines (DRagLint.Charts.Trace.Shim.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Trace.Shim.NewShimUnknown, DRagLint.Charts.Trace.Shim.ResolveShimStatement, DRagLint.Charts.Trace.Shim.ShimTokens, Max, Min, SameStr</para>
+/// <para>Calls: Default, DRagLint.Charts.Trace.Shim.NewShimUnknown, DRagLint.Charts.Trace.Shim.ResolveShimStatement, DRagLint.Charts.Trace.Shim.ShimTokens, System.Math.Max/2, System.Math.Min/2, System.SysUtils.SameStr/2</para>
 /// <para>Returns: NewShimUnknown(X, 'is outside the file'); ResolveShimStatement(X, X.TokCount, pLine, pLine)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 30 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.NewShimUnknown"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.ResolveShimStatement"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.ShimTokens"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnclosingConditionFromLines(const pRaw, pStripped: TArray<string>; pLine, pCol, pRoutineStart: Integer;
@@ -221,10 +228,13 @@ function EnclosingConditionFromLines(const pRaw, pStripped: TArray<string>; pLin
 /// Port of Get-EnclosingChainFromLines. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadLineInfo (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.EnclosingConditionFromLines, DRagLint.Charts.Trace.Shim.ShimTokens</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.EnclosingConditionFromLines, DRagLint.Charts.Trace.Shim.ShimTokens, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: List.ToArray</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.EnclosingConditionFromLines"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.ShimTokens"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnclosingChainFromLines(const pRaw, pStripped: TArray<string>; pLine, pCol, pRoutineStart: Integer;
@@ -238,10 +248,12 @@ function EnclosingChainFromLines(const pRaw, pStripped: TArray<string>; pLine, p
 /// Port of Get-GuardFailSpan (final-review I1). Tokens are read from the stripped line: begin / try / case .. end nests, and an `if` nested in the branch takes the next `else` for itself. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadGuards (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Charts.Trace.Shim.IsIn, Min, SameStr</para>
+/// <para>Calls: Copy, Default, DRagLint.Charts.Trace.Shim.IsIn, System.Math.Min/2, System.SysUtils.SameStr/2</para>
 /// <para>Returns: Default(TGuardSpan)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.IsIn"/>
+/// <seealso cref="System.Math.Min"/>
+/// <seealso cref="System.SysUtils.SameStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GuardFailSpan(const pG: TShimResult; const pStripped: string): TGuardSpan;
@@ -271,10 +283,11 @@ function InShimCondition(const pG: TShimResult; pLine, pCol: Integer): Boolean;
 /// Port of Get-StatementSpan. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.FindCalcWrites (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Calc.ResolveCalcRead (DRagLint.Charts.Trace.Calc.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Charts.Trace.Shim.IsIn, Min</para>
+/// <para>Calls: Copy, Default, DRagLint.Charts.Trace.Shim.IsIn, System.Math.Min/2</para>
 /// <para>Returns: Default(TStatementSpan)</para>
 /// <para>Complexity: 24 (cyclomatic, outer body), 78 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.IsIn"/>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StatementSpan(const pStripped: TArray<string>; pLine, pCol, pLastLine: Integer): TStatementSpan;
@@ -302,9 +315,10 @@ function InStatementRhs(const pSp: TStatementSpan; pLine, pCol0: Integer): Boole
 /// Port of Get-ReceiverStart. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.FindCalcWrites (DRagLint.Charts.Trace.Calc.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2</para>
 /// <para>Returns: -1; if P &lt; E then P + 1</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 14 lines (full implementation)</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReceiverStart(const pS: string; pMemberCol: Integer): Integer;
@@ -334,9 +348,10 @@ function AssignExprAt(const pRaw, pStripped: string; pCol: Integer): string;
 /// Port of Get-ConcatAssignExpr. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.PayloadText (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Source.PsTrim, LastDelimiter</para>
+/// <para>Calls: Copy, DRagLint.Charts.Source.PsTrim, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: ''; PsTrim(Copy(pRaw, M.Length + 1, E - M.Length))</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConcatAssignExpr(const pRaw, pStripped: string): string;
@@ -352,8 +367,9 @@ function ConcatAssignExpr(const pRaw, pStripped: string): string;
 /// Port of Get-LiteralSourceText. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.ElseNote (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Copy</para>
+/// <para>Calls: Copy, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: Tk; '''' + pText.Replace('''', '''''') + ''''</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LiteralSourceText(const pText: string; pCol, pEcol: Integer; const pRawLine: string; pHasRaw: Boolean): string;
@@ -368,9 +384,11 @@ function LiteralSourceText(const pText: string; pCol, pEcol: Integer; const pRaw
 /// Port of Test-OtherTableBranch. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.Grp, SameStr</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.Grp, System.SysUtils.SameStr/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.Grp"/>
+/// <seealso cref="System.SysUtils.SameStr"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToUpperInvariant"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OtherTableBranch(const pKeyword, pCondition, pAnchorTable: string; const pTables: TArray<string>): Boolean;
@@ -383,9 +401,10 @@ function OtherTableBranch(const pKeyword, pCondition, pAnchorTable: string; cons
 /// Port of Get-TraceAnchorText.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkAlso (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkRead (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkWrite (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn (DRagLint.Charts.Trace.Anchor.pas) (+21 more)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.LeafOf, IntToStr</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.LeafOf, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: LeafOf(pPath) + ':' + IntToStr(pLine)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.LeafOf"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceAnchorText(const pPath: string; pLine: Integer): string;
@@ -399,10 +418,12 @@ function TraceAnchorText(const pPath: string; pLine: Integer): string;
 /// Port of Get-TraceNoteLocator.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.PropertyReadField (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Calc.CalcFieldByNameRow (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Calc.CalcSourceRow (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Calc.NewCalcInfo (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Calc.ResolveCalcField (DRagLint.Charts.Trace.Calc.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.LeafOf, DRagLint.Charts.Trace.Shim.TraceAnchorText, IntToStr, SameText</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.LeafOf, DRagLint.Charts.Trace.Shim.TraceAnchorText, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: if SameText(LeafOf(pAnchorFile), LeafOf(pRefFile)) then ':' + IntToStr(pRefLine)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.LeafOf"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceAnchorText"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceNoteLocator(const pAnchorFile, pRefFile: string; pRefLine: Integer): string;
@@ -429,7 +450,9 @@ function TraceWord(const pS: string; pMax: Integer = TRACE_WORD_MAX): string;
 /// Port of ConvertTo-TraceNoteText.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WriteNotesAndTitle (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowDirectChain (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Calc.CalcFieldByNameRow (DRagLint.Charts.Trace.Calc.pas) (+3 more)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: pS.Replace('; ', ', ')</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceNoteText(const pS: string): string;

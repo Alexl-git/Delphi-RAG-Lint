@@ -68,12 +68,13 @@ function ReportLogicalLines(const pText: string; out pForm: TReportForm): TArray
 /// empty answer against a full one is one delete and N inserts. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapters.ItemsFor (DRagLint.Charts.Adapters.pas)</para>
-/// <para>Calls: DRagLint.Charts.Adapter.Text.BuildLogical, DRagLint.Charts.Adapter.Text.NormaliseKey, DRagLint.Charts.Adapter.Text.SplitPhysical, DRagLint.Charts.Diff.TDiffItem.Make</para>
+/// <para>Calls: DRagLint.Charts.Adapter.Text.BuildLogical, DRagLint.Charts.Adapter.Text.NormaliseKey, DRagLint.Charts.Adapter.Text.SplitPhysical, DRagLint.Charts.Diff.TDiffItem.Make, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: List.ToArray</para>
 /// <seealso cref="DRagLint.Charts.Adapter.Text.BuildLogical"/>
 /// <seealso cref="DRagLint.Charts.Adapter.Text.NormaliseKey"/>
 /// <seealso cref="DRagLint.Charts.Adapter.Text.SplitPhysical"/>
 /// <seealso cref="DRagLint.Charts.Diff.TDiffItem.Make"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReportItems(const pText: string): TArray<TDiffItem>;
@@ -91,10 +92,13 @@ function ReportItems(const pText: string): TArray<TDiffItem>;
 /// in a later cell is data and stays), 'step 12' -> 'step N'; (5) whitespace runs collapsed to one space, trimmed. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas)</para>
-/// <para>Calls: ContainsStr, DRagLint.Charts.Adapter.Text.MapPlainLine, DRagLint.Charts.DocInsight.ScrubLine</para>
+/// <para>Calls: DRagLint.Charts.Adapter.Text.MapPlainLine, DRagLint.Charts.DocInsight.ScrubLine, System.StrUtils.ContainsStr, System.SysUtils.TStringHelper.Trim/0, System.SysUtils.TStringHelper.TrimRight/0</para>
 /// <para>Returns: ''; RxSpaces.Replace(S, ' ').Trim</para>
 /// <seealso cref="DRagLint.Charts.Adapter.Text.MapPlainLine"/>
 /// <seealso cref="DRagLint.Charts.DocInsight.ScrubLine"/>
+/// <seealso cref="System.StrUtils.ContainsStr"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormaliseKey(const pLogicalLine: string): string;

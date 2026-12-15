@@ -108,17 +108,18 @@ type
     FDeclMemo : TDictionary<string, TArray<TUsesCandidate>>;
     FPathMemo : TDictionary<string, string>;
     FLevelMemo: TDictionary<string, Boolean>;
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.IsKnown (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Resolve (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TUsesUnitIndex.SameUnit (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, ExtractFileExt, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Reads: FBuilt, FStores, FStems, FByTail   Writes: FBuilt</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Create"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Build;
@@ -126,17 +127,18 @@ type
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed:
     /// TPath.GetFileNameWithoutExtension(FStores[AStore].GetFilePath(AFileId)).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TUsesUnitIndex.ExportSymbol (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, IntToStr</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: FPathMemo, FStores</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Create"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StemOf(AStore: Integer; AFileId: Int64): string;
@@ -151,14 +153,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, Format</para>
+    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2</para>
     /// <para>Reads: FLevelMemo, FStores</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Create"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AtUnitLevel(AStore: Integer; const ASym: TSymbol): Boolean;
@@ -166,16 +168,18 @@ type
     /// <summary>Wraps the run's stores.</summary>
     /// <param name="AStores">The --db stores, in --db order. Not owned.</param>
     /// <param name="ADbs">Their paths, index-aligned (may be shorter: '' then).</param>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.Apply.TConvertTreeCache.UnitIndex (DRagLint.Convert.Apply.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
     /// <para>Writes: FStores, FDbs, FStems, FByTail, FDeclMemo, FPathMemo, FLevelMemo</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Destroy"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.ExportNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStores: TArray<ISymbolStore>; const ADbs: TArray<string>);
@@ -198,14 +202,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.HelperProvided (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TReconciler.PlanDangling (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TUsesUnitIndex.IsKnown (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Returns: ''; L[0]</para>
     /// <para>Reads: FStems, FByTail</para>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Create"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Resolve(const AName: string): string;
@@ -216,14 +220,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.DecideWatch (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Resolve, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Resolve, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>Returns: Resolve(AName) &lt;&gt; ''; FByTail.TryGetValue(LowerCase(Trim(AName)), L) and (L.Count &gt; 0)</para>
     /// <para>Reads: FByTail</para>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Resolve"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Create"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsKnown(const AName: string): Boolean;
@@ -235,14 +239,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.BuildToTypeAdd (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BuildApplyPlan.PickTieCandidate (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BuildApplyPlan.PickTieCandidate.Choose (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.DemoteOnlySkips (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas) (+11 more)</para>
-    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build, EndsStr, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build, System.Generics.Collections.TDictionary.ContainsKey, System.StrUtils.EndsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>Returns: not (FStems.ContainsKey(Short) and FStems.ContainsKey(Long))</para>
     /// <para>Reads: FStems</para>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Create"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.DeclaringUnits"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.StrUtils.EndsStr"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SameUnit(const A, B: string): Boolean;
@@ -253,17 +257,18 @@ type
     /// <param name="AName">A bare identifier.</param>
     /// <param name="AClassesOnly">True: class/interface/record declarations only.</param>
     /// <returns>Candidates in store order; memoised.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.PlanUsesAdditions (DRagLint.Convert.Apply.pas), DRagLint.Convert.UsesReconcile.TReconciler.ComponentUnits (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TReconciler.PlanDangling (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TReconciler.PlanNewNames (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: BoolToStr, Default, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.StemOf, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, ExtractFileExt, LowerCase, SameText</para>
+    /// <para>Calls: Default, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.StemOf, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.SysUtils.BoolToStr, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 33 lines (full implementation)</para>
     /// <para>Reads: FDeclMemo, FStores, FDbs</para>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.StemOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclaringUnits(const AName: string; AClassesOnly: Boolean): TArray<TUsesCandidate>;
@@ -276,13 +281,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.HelperProvided (DRagLint.Convert.UsesReconcile.pas), DRagLint.Convert.UsesReconcile.TReconciler.PlanDangling (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindHelperMemberNamesInUnit, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindHelperMemberNamesInUnit, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Substring/2</para>
     /// <para>Reads: FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindHelperMemberNamesInUnit"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExportNames(const AUnit: string; AHelpers: Boolean): TArray<string>;
@@ -296,15 +301,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.PlanDangling (DRagLint.Convert.UsesReconcile.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.StemOf, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, SameText</para>
+    /// <para>Calls: Default, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.StemOf, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, System.SysUtils.SameText/2</para>
     /// <para>Returns: True; False</para>
     /// <para>Reads: FStores</para>
     /// <para>Mutates: ASym (out), AParent (out)</para>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.StemOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.AtUnitLevel"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.Build"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExportSymbol(const AUnit, AName: string; out ASym: TSymbol; out AParent: string): Boolean;
@@ -401,11 +406,13 @@ function ReconcileUses(AIndex: TUsesUnitIndex; const AIn: TUsesReconcileInput): 
 /// A parser failure propagates; ReconcileUses turns it into 'degraded'.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.Reconcile (DRagLint.Convert.UsesReconcile.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Parser.Delphi13.TDelphi13Parser.Create, DRagLint.Parser.DFM.TDFMParser.Create, ExtractFileExt, SameText</para>
+/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Parser.Delphi13.TDelphi13Parser.Create, DRagLint.Parser.DFM.TDFMParser.Create, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Parser.Parse(TEncoding.UTF8.GetBytes(AText), APath)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.IParser.Parse"/>
 /// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
 /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Create"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReindexText(const APath, AText: string): TParseResult;
@@ -423,8 +430,9 @@ function ReindexText(const APath, AText: string): TParseResult;
 /// reference shifted every splice on its line).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.PlanAccessSites (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.ClassifyValueCastSite (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.FindMemberAccessSites (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.PlanMigrateSites.PlanSite (DRagLint.Convert.Apply.pas), DRagLint.Convert.UsesReconcile.TReconciler.CollectNames (DRagLint.Convert.UsesReconcile.pas)</para>
-/// <para>Calls: EnsureRange</para>
+/// <para>Calls: System.Math.EnsureRange/3</para>
 /// <para>Returns: EnsureRange(AByteCol, 1, Length(ALine) + 1)</para>
+/// <seealso cref="System.Math.EnsureRange"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CharColumn(const ALine: string; AByteCol: Integer): Integer;

@@ -119,9 +119,10 @@ procedure RequireLocalFbServer(const pConnection: string);  // dl:ok unused-publ
 /// Judgment call, 1.55 (owner Q10 = B): a backup of a remote server is allowed, its verification is not.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RemoteBackupProblem (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.BackupFbDatabase (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost, System.SysUtils.Format/2</para>
 /// <para>Returns: ''</para>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteFbHost"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoteVerifyProblem(const pConnection: string; pVerify: TFrVerifyMode): string;
@@ -135,9 +136,10 @@ function RemoteVerifyProblem(const pConnection: string; pVerify: TFrVerifyMode):
 /// Default ruling 1.55 until the owner answers; flip it by returning '' here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.BackupArgsProblem (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.BackupFbDatabase (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost, System.SysUtils.Format/2</para>
 /// <para>Returns: ''; Format('--backup-name is not used with a server on another machine (%s): it would overwrite a file of that name there without a word; the automatic time-stamped name is used, so nothing is overwritten', [VHost])</para>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteFbHost"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoteNameProblem(const pConnection, pBackupName: string): string;
@@ -150,8 +152,11 @@ function RemoteNameProblem(const pConnection, pBackupName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteBackupFile (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: Copy, LastDelimiter, Max</para>
+/// <para>Calls: Copy, System.Math.Max/2, System.SysUtils.LastDelimiter, System.SysUtils.TStringHelper.TrimRight/1</para>
 /// <para>Returns: VFolder + VSep + pFile</para>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ServerBackupFile(const pDatabase, pFolder, pFile: string): string;  // dl:ok unused-public-symbol@ecf2 -- REVIEWED 2026-11-26 v155 INT: public as the test seam of the server path rule; BackupTests.dpr Q2 (outside the indexed project) calls it
@@ -162,7 +167,8 @@ function ServerBackupFile(const pDatabase, pFolder, pFile: string): string;  // 
 /// Q16 A (1.55): a Server key holding one of them is this machine, like localhost.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbBackup.IsOwnAddress (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: AnsiString, GetEnvironmentVariable, gethostbyname, inet_ntoa, PAnsiChar, PInAddr, PPAnsiChar, WSAStartup</para>
+/// <para>Calls: AnsiString, gethostbyname, inet_ntoa, PAnsiChar, PInAddr, PPAnsiChar, System.SysUtils.GetEnvironmentVariable, WSAStartup</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OwnAddresses: TArray<string>;  // dl:ok unused-public-symbol@bb41 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
@@ -178,10 +184,12 @@ function OwnAddresses: TArray<string>;  // dl:ok unused-public-symbol@bb41 -- RE
 /// is the evidence (Q16 A).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbBackup.IsOwnAddress, DRagLint.FieldRepo.FbBackup.RemoteAddress, GetEnvironmentVariable, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.IsOwnAddress, DRagLint.FieldRepo.FbBackup.RemoteAddress, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2</para>
 /// <para>Returns: if ((pHost &lt;&gt; '') and SameText(pHost, GetEnvironmentVariable('COMPUTERNAME'))) or IsOwnAddress(pHost) then ''</para>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.IsOwnAddress"/>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteAddress"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoteAttachmentHost(const pHost, pAttachment: string): string;  // dl:ok unused-public-symbol@9765 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
@@ -197,10 +205,12 @@ function RemoteAttachmentHost(const pHost, pAttachment: string): string;  // dl:
 /// not checked. The purge recognises the name as an automatic one.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.BackupManifest.BackupFileName, DRagLint.FieldRepo.FbBackup.ServerBackupFile, LastDelimiter, Max, MilliSecondOf</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.BackupManifest.BackupFileName, DRagLint.FieldRepo.FbBackup.ServerBackupFile, MilliSecondOf, System.Math.Max/2, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: ServerBackupFile(pDatabase, pFolder, BackupFileName(VName, pNow, MILLISECOND_SUFFIX_BASE + MilliSecondOf(pNow)))</para>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.BackupFileName"/>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.ServerBackupFile"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoteBackupFile(const pDatabase, pFolder: string; pNow: TDateTime): string;  // dl:ok unused-public-symbol@d3a8 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
@@ -252,7 +262,7 @@ function FbDatabaseFile(const pConnection: string): string;
 /// that is dropped. It is opened without its database triggers. Messages hold no password of their own; the caller scrubs what the driver adds. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.FbBackup.DatabaseFile, DRagLint.FieldRepo.FbBackup.OpenLocal, DRagLint.FieldRepo.FbBackup.ReadSource, DRagLint.FieldRepo.FbBackup.Recorded, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, DRagLint.FieldRepo.FbBackup.VerifyByRestore, DRagLint.FieldRepo.FbBackup.WriteBackup, Int64</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.FbBackup.DatabaseFile, DRagLint.FieldRepo.FbBackup.OpenLocal, DRagLint.FieldRepo.FbBackup.ReadSource, DRagLint.FieldRepo.FbBackup.Recorded, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, DRagLint.FieldRepo.FbBackup.VerifyByRestore, DRagLint.FieldRepo.FbBackup.WriteBackup, Int64, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: Default(TFrBackupResult)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <para>Catches: Exception (raises EFrBackupError)</para>

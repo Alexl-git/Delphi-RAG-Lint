@@ -59,7 +59,7 @@ type
 /// pArgs.AllowLiveDb is set: the clone-guard override is a process environment variable.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.AnswerIndexLines, DRagLint.Charts.Ask.BundleSlug, DRagLint.Charts.Ask.DotAnswerRows, DRagLint.Charts.Ask.IsEmptyDir, DRagLint.Charts.Ask.LastSegments, DRagLint.Charts.Ask.MetaJson, DRagLint.Charts.Ask.MoveOver, DRagLint.Charts.Ask.RegenerateText, DRagLint.Charts.Ask.ReportCommandText, DRagLint.Charts.Ask.RunEmitter (+15 more)</para>
+/// <para>Calls: DRagLint.Charts.Ask.AnswerIndexLines, DRagLint.Charts.Ask.BundleSlug, DRagLint.Charts.Ask.DotAnswerRows, DRagLint.Charts.Ask.IsEmptyDir, DRagLint.Charts.Ask.LastSegments, DRagLint.Charts.Ask.MetaJson, DRagLint.Charts.Ask.MoveOver, DRagLint.Charts.Ask.RegenerateText, DRagLint.Charts.Ask.ReportCommandText, DRagLint.Charts.Ask.RunEmitter (+21 more)</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 76 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
@@ -95,12 +95,13 @@ function BundleSlug(const pTarget: string): string;
 /// ParseCommandLine and names the same question.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Ask.ReportCommandText.Keep, DRagLint.Charts.ReportHeader.BuildCommandLine, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, ExpandFileName</para>
+/// <para>Calls: Default, DRagLint.Charts.Ask.ReportCommandText.Keep, DRagLint.Charts.ReportHeader.BuildCommandLine, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: 'COMMAND ' + BuildCommandLine(Shown)</para>
 /// <seealso cref="DRagLint.Charts.Ask.ReportCommandText.Keep"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.BuildCommandLine"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Get"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Has"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReportCommandText(const pCmd: TReportCommand): string;
@@ -113,7 +114,7 @@ function ReportCommandText(const pCmd: TReportCommand): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.InList, DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, DRagLint.Charts.ReportHeader.TReportCommand.Get, Format, IntToStr, SameText</para>
+/// <para>Calls: DRagLint.Charts.Ask.InList, DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, DRagLint.Charts.ReportHeader.TReportCommand.Get, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 24 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Ask.InList"/>
 /// <seealso cref="DRagLint.Charts.Ask.ReadsCounterpart"/>
@@ -149,7 +150,7 @@ function AnswerIndexLines(const pArgs: TQuestionArgs): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Ask.CapHow, DRagLint.Charts.Ask.HtmlDecode, DRagLint.Charts.Ask.Scrub, DRagLint.Charts.Ask.TrimWs, DRagLint.Charts.Ask.UnescapeDataString, DRagLint.Charts.Text.FileNameOf, Format, StrToIntDef</para>
+/// <para>Calls: Copy, DRagLint.Charts.Ask.CapHow, DRagLint.Charts.Ask.HtmlDecode, DRagLint.Charts.Ask.Scrub, DRagLint.Charts.Ask.TrimWs, DRagLint.Charts.Ask.UnescapeDataString, DRagLint.Charts.Text.FileNameOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add (+6 more)</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Ask.CapHow"/>
 /// <seealso cref="DRagLint.Charts.Ask.HtmlDecode"/>
@@ -171,9 +172,14 @@ function DotAnswerRows(const pDotLines: TArray<string>; const pRegenerate: strin
 /// holds one -- XmlText escapes every '&amp;' and the emitters add only &amp;#183;.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.DotAnswerRows (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: CharInSet, Copy, PosEx, StrToIntDef</para>
+/// <para>Calls: Copy, System.StrUtils.PosEx, System.SysUtils.CharInSet/2, System.SysUtils.StrToIntDef, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: pText; SB.ToString</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <seealso cref="System.StrUtils.PosEx"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HtmlDecode(const pText: string): string;
@@ -184,9 +190,13 @@ function HtmlDecode(const pText: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.DotAnswerRows (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: Byte, DRagLint.Charts.Ask.HexVal</para>
+/// <para>Calls: Byte, DRagLint.Charts.Ask.HexVal, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: pText; SB.ToString</para>
 /// <seealso cref="DRagLint.Charts.Ask.HexVal"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnescapeDataString(const pText: string): string;

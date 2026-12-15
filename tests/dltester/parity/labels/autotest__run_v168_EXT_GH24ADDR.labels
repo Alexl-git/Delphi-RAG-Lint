@@ -1,0 +1,13 @@
+index built	static+runtime	1	
+instrument: refs read back (>= 30 rows)	static+runtime	1	
+P1 Run -> Execute call edge (certain)	static+runtime	1	
+P2 R.OnPage := HandlePage ref bound to Ev.TOwner.HandlePage (find-callers sees it)	static+runtime	1	
+P3 V := GetValue stays a PLAIN call edge (edge_kind NULL or column absent)	static+runtime	1	
+P4 field read FCount gets no call edge	static+runtime	1	
+P5 indirect_edges already link Execute -> HandlePage (event, bound at line 45)	static+runtime	1	
+X0 call_edges.edge_kind column exists	static+runtime	1	
+X1 R.OnPage := HandlePage -> edge to Ev.TOwner.HandlePage, edge_kind address	static+runtime	1	
+X2 R.Attach(HandlePage) -> edge to Ev.TOwner.HandlePage, edge_kind address	static+runtime	1	
+X3 pR.OnTick := pO.Tick (member-access) -> edge to EvMa.TMaOwner.Tick, edge_kind address, identity kept	static+runtime	1	
+X4 Result := @Helper -> edge to EvMa.Helper, edge_kind address, identity kept	static+runtime	1	
+X5 log: main-stream address line + parenless address count = stored address edges (main >= 1, parenless >= 3)	static+runtime	1	

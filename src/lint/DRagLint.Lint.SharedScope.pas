@@ -93,14 +93,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.V164.DI.Project.TDiProject.Query (DRagLint.V164.DI.Project.pas) ?</para>
-    /// <para>Calls: FResolve, Trim</para>
+    /// <para>Calls: FResolve, System.SysUtils.Trim</para>
     /// <para>Reads: FResolve</para>
     /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Open(const AName: string): ISymbolStore;
@@ -126,24 +126,26 @@ type
     /// <param name="ASibling"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ProbeIndexFreshness(ASibling,
     /// 1).Verdict = fvFresh.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: DRagLint.Index.Freshness.ProbeIndexFreshness, LowerCase</para>
+    /// <para>Calls: DRagLint.Index.Freshness.ProbeIndexFreshness, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FUsable</para>
     /// <seealso cref="DRagLint.Index.Freshness.ProbeIndexFreshness"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsUsable(const AName: string; const ASibling: ISymbolStore): Boolean;
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+6 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, FLister (+13 more)</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 66 lines (full implementation)</para>
     /// <para>Reads: FLister, FNamesOk, FNames, FStore, FListing, FWhyNot   Writes: FNamesOk, FNames</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -163,13 +165,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FResolve, FLister, FListing, FWhyNot, FUsable, FBlocked</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Open"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore; const AResolve: TSiblingStoreResolver;
@@ -179,14 +182,14 @@ type
     /// Console processes: first writes one stderr line per listing project whose missing or stale index
     /// made verdicts svUndecided (how many, and the reindex command) -- a withheld finding is never silent.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld, System.Generics.Collections.TDictionary.GetEnumerator</para>
     /// <para>Reads: FBlocked, FUsable, FWhyNot, FListing</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceBlocked"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceScanWithheld"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -196,18 +199,19 @@ type
     /// <param name="AProjects">Out: the listing projects (comma-separated) for a message;
     /// for svUndecided, why no verdict was reached.</param>
     /// <returns>The verdict; see TSharedVerdict.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: AUsed, DRagLint.Lint.SharedScope.TSharedScope.IsUsable, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.TSharedScope.ResolvePath, Format, LowerCase</para>
+    /// <para>Calls: AUsed, DRagLint.Lint.SharedScope.TSharedScope.IsUsable, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.TSharedScope.ResolvePath, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: svUndecided; svUnusedEverywhere</para>
     /// <para>Reads: FListing, FWhyNot, FBlocked</para>
     /// <para>Mutates: AProjects (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Open"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.ResolvePath"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Judge(const AUnitPath: string; const AUsed: TSiblingUse; out AProjects: string): TSharedVerdict;
@@ -238,17 +242,19 @@ type
     /// <returns><!-- drag-lint:auto -->TDictionary&lt;string,
     /// TArray&lt;TReference&gt;&gt; -- Observed: TDictionary&lt;string,
     /// TArray&lt;TReference&gt;&gt;.Create.</returns>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow, DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey, LowerCase, Pointer</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow, DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FByStore, FNames</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Load(const AStore: ISymbolStore): TDictionary<string, TArray<TReference>>;
@@ -256,16 +262,18 @@ type
     /// <summary>Creates the cache for the given names; nothing is read until the first lookup.</summary>
     /// <param name="ALowerNames">The lower-cased names every later lookup asks for; a name outside
     /// this set always answers empty.</param>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
     /// <para>Writes: FNames, FByStore, FLines</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+    /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const ALowerNames: TArray<string>);
@@ -291,13 +299,13 @@ type
     /// four characters, ASCII lower-casing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: CharInSet, Copy, LowerCase, Pos</para>
+    /// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ReceiverKey(const AReceiver: string): string; static;
@@ -308,13 +316,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.NamedElsewhere (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: nil</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RefsNaming(const ASibling: ISymbolStore; const ALow: string): TArray<TReference>;
@@ -322,19 +330,20 @@ type
     /// <param name="ASibling">An open sibling store; must not be nil.</param>
     /// <param name="AFileId">A file id of that store.</param>
     /// <returns>The file's lines; nil when it cannot be read.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: TFile.ReadAllLines(ASibling.GetFilePath(AFileId)); nil</para>
     /// <para>Reads: FLines</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinesOf(const ASibling: ISymbolStore; AFileId: Int64): TArray<string>;
@@ -351,8 +360,9 @@ type
 /// "suppresses nothing" (DLOK-UNDECIDED).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-/// <para>Calls: DRagLint.Lint.SharedScope.SiteKey</para>
+/// <para>Calls: DRagLint.Lint.SharedScope.SiteKey, System.Generics.Collections.TDictionary.AddOrSetValue</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule: string);
@@ -365,9 +375,10 @@ procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Lint.SharedScope.SiteKey</para>
+/// <para>Calls: DRagLint.Lint.SharedScope.SiteKey, System.Generics.Collections.TDictionary.ContainsKey</para>
 /// <para>Returns: GUndecided.ContainsKey(SiteKey(AFile, ALine, ARule))</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: string): Boolean;
@@ -398,12 +409,14 @@ function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: strin
 /// files no manifest or group names (a copy run without a project path records none and scans nothing).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.AddPeer, DRagLint.Lint.SharedScope.GroupProjsIn, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, ExtractFileName, ExtractFilePath, SameText</para>
+/// <para>Calls: DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.AddPeer, DRagLint.Lint.SharedScope.GroupProjsIn, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 48 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.AddGroupPeers"/>
 /// <seealso cref="DRagLint.Lint.SharedScope.AddPeer"/>
 /// <seealso cref="DRagLint.Lint.SharedScope.GroupProjsIn"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Boolean;
@@ -424,10 +437,14 @@ procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Bo
 /// the CLI's copy BESIDE it, so a shared unit (Core.Model) was judged by the plugin alone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
-/// <para>Calls: ExpandFileName, ExtractFileDir, ExtractFileName, SameText</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 46 lines (full implementation)</para>
 /// <para>Mutates: ARegRoot (out), ACopyRoot (out)</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<string>;
@@ -442,8 +459,11 @@ function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<stri
 /// Pure; the caller checks that the file exists.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, ExpandFileName, IncludeTrailingPathDelimiter, StartsText</para>
+/// <para>Calls: Copy, System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: ''; IncludeTrailingPathDelimiter(ACopyRoot) + Copy(Db, Length(Prefix) + 1, MaxInt)</para>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;

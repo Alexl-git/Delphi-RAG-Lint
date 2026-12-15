@@ -92,16 +92,16 @@ type
     /// with no IDE, and the caller has a further source to try.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot (DRagLint.Core.StudioEnv.pas)</para>
-    /// <para>Calls: Trim</para>
+    /// <para>Calls: System.SysUtils.Trim</para>
     /// <para>Returns: ''; Trim(Reg.ReadString(REG_VALUE))</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: registry</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.SelfTest"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ReadRegistryRoot: string; static;
@@ -119,16 +119,16 @@ type
     /// <see cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/> instead.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.StudioEnv.TStudioEnv.Root (DRagLint.Core.StudioEnv.pas), DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty (DRagLint.Core.StudioEnv.pas), DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas)</para>
-    /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot, ExcludeTrailingPathDelimiter, GetEnvironmentVariable, Trim</para>
+    /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.GetEnvironmentVariable, System.SysUtils.Trim</para>
     /// <para>Returns: True; False</para>
     /// <para>Mutates: ADiagnostic (out), ARoot (out)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
+    /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+    /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function TryRoot(out ARoot: string; out ADiagnostic: string): Boolean; static;
@@ -167,14 +167,14 @@ type
     /// literal.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat (DRagLint.Core.StudioEnv.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas)</para>
-    /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot</para>
+    /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot, System.SysUtils.Exception.Create/1</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.TryRoot"/>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Root: string; static;
@@ -209,15 +209,15 @@ type
     /// the folder is the version's Public Documents.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir (DRagLint.Project.Resolver.pas)</para>
-    /// <para>Calls: ExcludeTrailingPathDelimiter, GetEnvironmentVariable</para>
+    /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.GetEnvironmentVariable</para>
     /// <para>Returns: ''; ExcludeTrailingPathDelimiter(Found.Groups[1].Value); TPath.Combine(TPath.Combine(GetEnvironmentVariable('PUBLIC'), PUBLIC_REL), AStudioKey)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+    /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.SelfTest"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CommonDirOf(const ARoot, AStudioKey: string): string; static;
@@ -240,7 +240,7 @@ type
     /// single-purpose CLI verb.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoSelfTestStudioRoot (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.Root, DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat, DRagLint.Core.StudioEnv.TStudioEnv.SelfTest.Expect, GetEnvironmentVariable, PChar, SetEnvironmentVariable</para>
+    /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.Root, DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat, DRagLint.Core.StudioEnv.TStudioEnv.SelfTest.Expect, PChar, SetEnvironmentVariable, System.SysUtils.GetEnvironmentVariable</para>
     /// <para>Returns: True</para>
     /// <para>Mutates: AFailure (out)</para>
     /// <para>Directives: static</para>
@@ -248,7 +248,7 @@ type
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.SelfTest.Expect"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
+    /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SelfTest(out AFailure: string): Boolean; static;

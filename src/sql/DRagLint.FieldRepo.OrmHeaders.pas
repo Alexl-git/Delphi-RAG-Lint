@@ -52,13 +52,14 @@ function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): st
 /// not an error and adds no note. A second call on the result changes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.Rx, DRagLint.FieldRepo.OrmHeaders.Splice, DRagLint.FieldRepo.OrmHeaders.UnitState, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.Rx, DRagLint.FieldRepo.OrmHeaders.Splice, DRagLint.FieldRepo.OrmHeaders.UnitState, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Replace/3</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <para>Mutates: pNewIntf (out), pNewUnit (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.IntfState"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Splice"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UnitState"/>
+/// <seealso cref="System.Classes.TStrings.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasIntf: Boolean; pNotes: TStrings;
@@ -71,9 +72,13 @@ procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasI
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmHeaders.IntfState (DRagLint.FieldRepo.OrmHeaders.pas), DRagLint.FieldRepo.OrmHeaders.UnitState (DRagLint.FieldRepo.OrmHeaders.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Trim/0</para>
 /// <para>Returns: Hits.ToArray</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindAssignICalls(const pText: string): TArray<Integer>;
@@ -126,8 +131,10 @@ function IsAssignOverloadPair(const pIntfText, pUnitText, pIdent: string): Boole
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/2</para>
 /// <para>Returns: True; False</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string): Boolean;
@@ -140,16 +147,20 @@ function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string):
 /// (the file changed after the index was built); not cleared.</param>
 /// <returns>The rewritten text; pText itself when a site is stale (the whole file is left alone then) or there is
 /// nothing to rewrite.</returns>
+/// <exception cref="EArgumentOutOfRangeException"><!-- drag-lint:auto exc -->via System.Classes.TStrings.AddStrings</exception>
 /// <remarks>
 /// Pure text function; only the letter I of each name is removed, every other byte is kept. A site that
 /// already reads Assign( is done and neither rewritten nor stale, so a second run changes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: Copy, Delete, DRagLint.FieldRepo.OrmHeaders.CallAt, DRagLint.FieldRepo.OrmHeaders.LineStarts, Format, InRange, IntToStr</para>
+/// <para>Calls: Copy, Delete, DRagLint.FieldRepo.OrmHeaders.CallAt, DRagLint.FieldRepo.OrmHeaders.LineStarts, System.Classes.TStringList.Create/0, System.Classes.TStringList.Insert, System.Classes.TStrings.Add, System.Classes.TStrings.AddStrings/1, System.Generics.Collections.TArray.Sort/1, System.Math.InRange/3, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: pText</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.CallAt"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.LineStarts"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStringList.Insert"/>
+/// <seealso cref="System.Classes.TStrings.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCallerSite>; pFixed, pStale: TStrings): string;
@@ -163,9 +174,10 @@ function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCalle
 /// Inside it a column named like the parameter hides the parameter.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx, System.SysUtils.Format/2</para>
 /// <para>Returns: Rx(Format('\bwith\s+%s\s+as\s+%s%s\s+do\b', [pParam, CLASS_PREFIX, pIdent])).IsMatch(pText)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HasOrmWithHeader(const pText, pIdent, pParam: string): Boolean;

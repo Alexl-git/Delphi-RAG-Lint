@@ -206,11 +206,12 @@ function PlanDfmWrite(pRepo: TFDConnection; const pFiles: TArray<string>; const 
 /// not in the other.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.PlanDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: VPlanner.Execute(pFiles, pDataset, pFields)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
@@ -234,8 +235,12 @@ function BdeDatasetRoots: TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas)</para>
-/// <para>Calls: QuotedStr, SameText, Trim</para>
+/// <para>Calls: System.SysUtils.Exception.CreateFmt, System.SysUtils.QuotedStr, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: dbpFull; VPolicy</para>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.QuotedStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BdePolicyOf(const pText: string): TDfmwBdePolicy;
@@ -290,9 +295,10 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// String classes are the narrow ones; the planner widens them to match the dataset.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ClassOfRow (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn, System.SysUtils.SameText/2</para>
 /// <para>Returns: ClassOfColumn(pFieldType, pSubType, pScale); if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING; ''; ACCESSOR_CLASSES[VI][1]</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, pVarType: string): string;  // dl:ok unused-public-symbol@7924 -- REVIEWED 2026-11-23 DFMWFIX: tests/fieldrepo/DfmWriteTests.dpr calls it; outside this project index

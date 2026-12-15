@@ -320,8 +320,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.MakeRow (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcNormalise (DRagLint.FieldRepo.Reconcile.pas)</para>
-/// <para>Calls: EndsText, MatchText, SameText</para>
+/// <para>Calls: System.StrUtils.EndsText, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
 /// <para>Returns: rccSchema; rccFormLocal; rccEvent; rccLookup; rccPresentation; rccBehaviour</para>
+/// <seealso cref="System.StrUtils.EndsText"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcClassOf(const pProp: string): TRcClass;  // dl:ok unused-public-symbol@64f6 -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
@@ -335,12 +338,13 @@ function RcClassOf(const pProp: string): TRcClass;  // dl:ok unused-public-symbo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.Decide (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.MakeRow (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcBuildRows (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcPlanHash (DRagLint.FieldRepo.Reconcile.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.NormaliseBody, DRagLint.FieldRepo.Reconcile.NormaliseScalar, DRagLint.FieldRepo.Reconcile.RcClassOf, DRagLint.FieldRepo.Reconcile.UnquoteDfm, MatchStr, MatchText, SameText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.NormaliseBody, DRagLint.FieldRepo.Reconcile.NormaliseScalar, DRagLint.FieldRepo.Reconcile.RcClassOf, DRagLint.FieldRepo.Reconcile.UnquoteDfm, System.StrUtils.MatchStr, System.StrUtils.MatchText, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: NORM_BODY + NormaliseBody(pValue); NORM_CAPTION + pValue; NORM_RAW + (if UnquoteDfm(VText, VInner) then VInner else VText); NORM_IDENT + (if VText = CODE_TRUE then BOOL_TRUE else BOOL_FALSE); NormaliseScalar(VText)</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.NormaliseBody"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.NormaliseScalar"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcClassOf"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.UnquoteDfm"/>
+/// <seealso cref="System.StrUtils.MatchStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcNormalise(const pProp, pValue: string): string;  // dl:ok unused-public-symbol@6f2b -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
@@ -351,8 +355,11 @@ function RcNormalise(const pProp, pValue: string): string;  // dl:ok unused-publ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.RcFieldPropValue (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcGridFacts (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.ReconcileRun.RowFacts (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.IndexOf"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcSplitFieldProps(const pFieldProps: string): TArray<TArray<string>>;
@@ -364,9 +371,10 @@ function RcSplitFieldProps(const pFieldProps: string): TArray<TArray<string>>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Current (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.RcSplitFieldProps, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.RcSplitFieldProps, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''; VPair[1]</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcSplitFieldProps"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcFieldPropValue(const pFieldProps, pName: string): string;
@@ -380,9 +388,13 @@ function RcFieldPropValue(const pFieldProps, pName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ReconcileRun.WriteValue (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups, SameText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.Sort, System.Classes.TStrings.ToStringArray, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: string.Join(#13#10, VList.ToStringArray)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStringList.Sort"/>
+/// <seealso cref="System.Classes.TStrings.ToStringArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcMergeFieldProp(const pFieldProps, pName, pValue: string; pRemove: Boolean): string;
@@ -395,9 +407,12 @@ function RcMergeFieldProp(const pFieldProps, pName, pValue: string; pRemove: Boo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ReconcileRun.RowFacts (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.RcSplitFieldProps, DRagLint.FieldRepo.Reconcile.UnquoteDfm, IndexText, IntToStr, MatchText, SameText, StartsText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.RcSplitFieldProps, DRagLint.FieldRepo.Reconcile.UnquoteDfm, System.StrUtils.IndexText, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Substring/1</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcSplitFieldProps"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.UnquoteDfm"/>
+/// <seealso cref="System.StrUtils.IndexText"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcGridFacts(const pProperties: string): TArray<TArray<string>>;
@@ -409,6 +424,8 @@ function RcGridFacts(const pProperties: string): TArray<TArray<string>>;
 /// <param name="pIsFieldName">True for a DISPLAY_LABEL value equal to the field name (CaptionRule.IsDefaultCaption).</param>
 /// <returns>One row per (table, field, property) with at least one stated value, sorted by table, field, property;
 /// alternatives sorted by votes descending, then value.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Rule (deterministic): votes = distinct sources per normalised value; a DISPLAY_LABEL equal to the field name ranks
 /// last (considered only when no other value exists, and then only when the repository caption is empty); the single
@@ -418,7 +435,7 @@ function RcGridFacts(const pProperties: string): TArray<TArray<string>>;
 /// (reconciled) whatever the DFMs say.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: CompareText, DRagLint.FieldRepo.Reconcile.FieldKey, DRagLint.FieldRepo.Reconcile.MakeRow, DRagLint.FieldRepo.Reconcile.RcNormalise, DRagLint.FieldRepo.Reconcile.SourceKey, DRagLint.FieldRepo.Reconcile.TBuildRow.AltOf, DRagLint.FieldRepo.Reconcile.TBuildRow.Create, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.FieldKey, DRagLint.FieldRepo.Reconcile.MakeRow, DRagLint.FieldRepo.Reconcile.RcNormalise, DRagLint.FieldRepo.Reconcile.SourceKey, DRagLint.FieldRepo.Reconcile.TBuildRow.AltOf, DRagLint.FieldRepo.Reconcile.TBuildRow.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryAdd, System.Generics.Collections.TDictionary.TryGetValue (+10 more)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.FieldKey"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.MakeRow"/>
@@ -437,9 +454,11 @@ function RcBuildRows(const pFacts: TArray<TRcFact>; const pCurrent: TRcCurrentFu
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.DiffBodies (DRagLint.FieldRepo.Reconcile.pas)</para>
-/// <para>Calls: Int64, Max</para>
+/// <para>Calls: Int64, System.Math.Max/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: ''; string.Join(#10, VOut)</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 44 lines (full implementation)</para>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcLineDiff(const pFrom, pTo: string): string;  // dl:ok unused-public-symbol@3709 -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
@@ -450,11 +469,13 @@ function RcLineDiff(const pFrom, pTo: string): string;  // dl:ok unused-public-s
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.RcNormalise, DRagLint.FieldRepo.Reconcile.RcStatusName, DRagLint.FieldRepo.Reconcile.TRcRow.Key, LowerCase, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.RcNormalise, DRagLint.FieldRepo.Reconcile.RcStatusName, DRagLint.FieldRepo.Reconcile.TRcRow.Key, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: LowerCase(THashSHA1.GetHashString(VText.ToString))</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcNormalise"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcStatusName"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.TRcRow.Key"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcPlanHash(const pRows: TArray<TRcRow>): string;
@@ -479,12 +500,14 @@ function RcStatusName(pStatus: TRcStatus): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.RcReportJson (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcReportText (DRagLint.FieldRepo.Reconcile.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.FieldPropName, DRagLint.FieldRepo.Reconcile.IsFieldPropsProp, DRagLint.FieldRepo.Reconcile.RcStatusName, MatchText, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.FieldPropName, DRagLint.FieldRepo.Reconcile.IsFieldPropsProp, DRagLint.FieldRepo.Reconcile.RcStatusName, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True; MatchText(RcStatusName(pRow.Status), pFilter.Statuses); pFilter.IncludeAgree or (pRow.Status &lt;&gt; rcsAgree)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 18 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.FieldPropName"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.IsFieldPropsProp"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcStatusName"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcListed(const pRow: TRcRow; const pFilter: TRcFilter): Boolean;  // dl:ok unused-public-symbol@6629 -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
@@ -496,7 +519,9 @@ function RcListed(const pRow: TRcRow; const pFilter: TRcFilter): Boolean;  // dl
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.RcReportText (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.ReconcileRun.Resolve (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: ExtractFileName</para>
+/// <para>Calls: System.SysUtils.ExtractFileName</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcOriginText(const pSource: TRcSource): string;
@@ -509,10 +534,14 @@ function RcOriginText(const pSource: TRcSource): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoReconcile.ReconcileOnRepo (DRagLint.CLI.RepoReconcile.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.Reconcile.UnescapeTyped, SameText, StartsText, Trim, TrimLeft, TryStrToInt, UpperCase</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Reconcile.UnescapeTyped, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryAdd, System.StrUtils.StartsText, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TrimLeft (+6 more)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 54 lines (full implementation)</para>
 /// <para>Mutates: pPlan (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.UnescapeTyped"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryAdd"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcParsePicks(const pLines: TArray<string>; out pPlan: string): TArray<TRcPick>;
@@ -522,10 +551,11 @@ function RcParsePicks(const pLines: TArray<string>; out pPlan: string): TArray<T
 /// <param name="pRows">Every row.</param>
 /// <param name="pFilter">Which rows are listed.</param>
 /// <returns>A new object; the caller frees it.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoReconcile.Report (DRagLint.CLI.RepoReconcile.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.Reconcile.FieldJson, DRagLint.FieldRepo.Reconcile.FieldKey, DRagLint.FieldRepo.Reconcile.NullableText, DRagLint.FieldRepo.Reconcile.RcListed, DRagLint.FieldRepo.Reconcile.RowJson, DRagLint.FieldRepo.Reconcile.RuleJson, DRagLint.FieldRepo.Reconcile.StatusCountsJson, DRagLint.FieldRepo.Reconcile.StringsJson, FillChar</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Reconcile.FieldJson, DRagLint.FieldRepo.Reconcile.FieldKey, DRagLint.FieldRepo.Reconcile.NullableText, DRagLint.FieldRepo.Reconcile.RcListed, DRagLint.FieldRepo.Reconcile.RowJson, DRagLint.FieldRepo.Reconcile.RuleJson, DRagLint.FieldRepo.Reconcile.StatusCountsJson, DRagLint.FieldRepo.Reconcile.StringsJson, FillChar (+15 more)</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.FieldJson"/>
@@ -546,7 +576,7 @@ function RcReportJson(const pHeader: TRcHeader; const pRows: TArray<TRcRow>; con
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoReconcile.Report (DRagLint.CLI.RepoReconcile.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.OneLine, DRagLint.FieldRepo.Reconcile.RcListed, DRagLint.FieldRepo.Reconcile.RcOriginText, DRagLint.FieldRepo.Reconcile.RcStatusName, DRagLint.FieldRepo.Reconcile.TRcRow.Key, FillChar, Format, IntToStr, Min</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.OneLine, DRagLint.FieldRepo.Reconcile.RcListed, DRagLint.FieldRepo.Reconcile.RcOriginText, DRagLint.FieldRepo.Reconcile.RcStatusName, DRagLint.FieldRepo.Reconcile.TRcRow.Key, FillChar, System.Math.Min/2, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.OneLine"/>
 /// <seealso cref="DRagLint.FieldRepo.Reconcile.RcListed"/>

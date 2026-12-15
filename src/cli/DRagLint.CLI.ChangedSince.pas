@@ -44,12 +44,13 @@ type
 /// Read-only; prints nothing. Runs `git rev-parse` or `hg log` once.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.ResolveRevision, Format</para>
+/// <para>Calls: DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.ResolveRevision, System.SysUtils.Format/2</para>
 /// <para>Returns: FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)</para>
 /// <para>Mutates: pRefusal (out)</para>
 /// <seealso cref="DRagLint.CLI.ChangedSince.StartFolder"/>
 /// <seealso cref="DRagLint.Query.Vcs.FindWorkingCopy"/>
 /// <seealso cref="DRagLint.Query.Vcs.ResolveRevision"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckChangedSince(const pRequest: TChangedSinceRequest; out pRefusal: string): Boolean;
@@ -70,7 +71,7 @@ function CheckChangedSince(const pRequest: TChangedSinceRequest; out pRefusal: s
 /// revision, so the lines match what lint-all just scanned.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.ChangedLinesSince, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.Files, DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.IsChanged, DRagLint.Query.Vcs.IVcsChangedLines.RevisionId, DRagLint.Query.Vcs.VcsKindName, Format</para>
+/// <para>Calls: Copy, DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.ChangedLinesSince, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.Files, DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.IsChanged, DRagLint.Query.Vcs.IVcsChangedLines.RevisionId, DRagLint.Query.Vcs.VcsKindName, System.SysUtils.Format/2</para>
 /// <para>Returns: FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)</para>
 /// <para>Mutates: pMessage (out), pFindings (var)</para>
 /// <seealso cref="DRagLint.CLI.ChangedSince.StartFolder"/>

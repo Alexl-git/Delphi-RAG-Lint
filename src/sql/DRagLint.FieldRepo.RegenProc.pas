@@ -216,8 +216,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.SetIdentities (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.SetSequences (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.SetStatistics (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.WriteDropped (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TFbRowSink.InsertFor (DRagLint.FieldRepo.RegenBuildFb.pas) (+30 more)</para>
-/// <para>Calls: StringReplace</para>
+/// <para>Calls: System.SysUtils.StringReplace</para>
 /// <para>Returns: '"' + StringReplace(pName, '"', '""', [rfReplaceAll]) + '"'</para>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuoteName(const pName: string): string;
@@ -228,8 +229,9 @@ function QuoteName(const pName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProc.CommentStatements (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ProceduralStatements (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.UdfDeclaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenSql.CommentOn (DRagLint.FieldRepo.RegenSql.pas)</para>
-/// <para>Calls: StringReplace</para>
+/// <para>Calls: System.SysUtils.StringReplace</para>
 /// <para>Returns: '''' + StringReplace(pText, '''', '''''', [rfReplaceAll]) + ''''</para>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuoteText(const pText: string): string;
@@ -242,8 +244,13 @@ function QuoteText(const pText: string): string;
 /// Spaces inside string literals are collapsed too (spec 6.2 "whitespace-normalised").
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.ColumnValue (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.ConstraintFactName (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.ConstraintValue (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.FactMap (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.IndexValue (DRagLint.FieldRepo.RegenPlan.pas) (+3 more)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VBuilder.ToString</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.GetLength"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormaliseSource(const pText: string): string;
@@ -255,10 +262,11 @@ function NormaliseSource(const pText: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProc.TriggerStatement (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.ReadOthers (DRagLint.FieldRepo.RegenProcFb.pas)</para>
-/// <para>Calls: Include, InRange, Integer</para>
+/// <para>Calls: Include, Integer, System.Math.InRange/3</para>
 /// <para>Returns: True; False; VSeen &lt;&gt; []</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 37 lines (full implementation)</para>
 /// <para>Mutates: pText (out)</para>
+/// <seealso cref="System.Math.InRange"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TriggerTypeText(pType: Int64; out pText: string): Boolean;
@@ -285,8 +293,9 @@ function ObjectKey(const pObject: TRgObject): string;
 /// are not in the list are ignored.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProc.ProceduralStatements (DRagLint.FieldRepo.RegenProc.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.Topological</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.Topological, System.Generics.Collections.TArray.Sort/1</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.Topological"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;  // dl:ok unused-public-symbol@620d -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
@@ -342,8 +351,12 @@ function CommentStatements(const pExtract: TRgExtract): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.ProceduralFile (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: AdjustLineBreaks</para>
+/// <para>Calls: System.SysUtils.AdjustLineBreaks, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VBuilder.ToString</para>
+/// <seealso cref="System.SysUtils.AdjustLineBreaks"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ScriptText(const pStatements: TArray<string>): string;  // dl:ok unused-public-symbol@8803 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
@@ -355,10 +368,11 @@ function ScriptText(const pStatements: TArray<string>): string;  // dl:ok unused
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProc.CompareExtracts (DRagLint.FieldRepo.RegenProc.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddFact, DRagLint.FieldRepo.RegenProc.AddObjectFacts</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddFact, DRagLint.FieldRepo.RegenProc.AddObjectFacts, System.Generics.Collections.TArray.Sort/1</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.AddFact"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.AddObjectFacts"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;  // dl:ok unused-public-symbol@a607 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
@@ -372,7 +386,7 @@ function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;  // dl:ok un
 /// A key missing as a whole gives one MISS / EXTRA line, not one per field.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddDifference, DRagLint.FieldRepo.RegenProc.ExtractFacts, DRagLint.FieldRepo.RegenProc.FactMap, DRagLint.FieldRepo.RegenProc.KeySet, DRagLint.FieldRepo.RegenProc.Shorten</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddDifference, DRagLint.FieldRepo.RegenProc.ExtractFacts, DRagLint.FieldRepo.RegenProc.FactMap, DRagLint.FieldRepo.RegenProc.KeySet, DRagLint.FieldRepo.RegenProc.Shorten, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.AddDifference"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.ExtractFacts"/>
@@ -413,13 +427,15 @@ function DifferenceText(const pDifference: TRgDifference): string;  // dl:ok unu
 /// (NONE included), so the declaration rebuilds the same RDB$FUNCTION_ARGUMENTS rows on Firebird 4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadRoutines (DRagLint.FieldRepo.RegenProcFb.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProc.QuoteText, DRagLint.FieldRepo.RegenProc.UdfTypeText, Format, IntToStr</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProc.QuoteText, DRagLint.FieldRepo.RegenProc.UdfTypeText, System.Generics.Collections.TArray.Sort/1, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Mutates: pStatement (out), pReason (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteText"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.UdfTypeText"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Integer; const pArgs: TArray<TRgUdfArg>;
@@ -440,9 +456,11 @@ function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Intege
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadGrants (DRagLint.FieldRepo.RegenProcFb.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.KnownLetter, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.KnownLetter, System.Generics.Collections.TArray.BinarySearch/6, System.SysUtils.Format/2</para>
 /// <para>Returns: ''; Format('grant on %s to %s: the grantee (object type %d) no longer exists', [pObject, pUser, pUserType]); Format('grant on %s to %s: the object (object type %d) no longer exists', [pObject, pUser, pObjectType])</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.KnownLetter"/>
+/// <seealso cref="System.Generics.Collections.TArray.BinarySearch"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrphanGrantReason(pUserType: Integer; const pUser: string; pObjectType: Integer; const pObject: string;

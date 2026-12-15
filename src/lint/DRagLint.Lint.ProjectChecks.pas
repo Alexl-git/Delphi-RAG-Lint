@@ -53,7 +53,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V152.PROJ2.Support.FindUnlistedClosureOutsideRoots (DRagLint.V152.PROJ2.Support.pas)</para>
-      /// <para>Calls: Default, DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.NormUnit, DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified, DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences, DRagLint.Lint.ProjectChecks.RealCasedFileName, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks, DRagLint.Lint.ProjectChecks.TProjectChecks.WithoutRoots, ExtractFileExt (+6 more)</para>
+      /// <para>Calls: Default, DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.NormUnit, DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified, DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences, DRagLint.Lint.ProjectChecks.RealCasedFileName, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks, DRagLint.Lint.ProjectChecks.TProjectChecks.WithoutRoots, StemSatisfies (+16 more)</para>
       /// <para>Complexity: 37 (cyclomatic, outer body), 205 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames"/>
@@ -76,11 +76,13 @@ type
       /// Pure; touches no file system state beyond path expansion. Thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
-      /// <para>Calls: ExpandFileName, IncludeTrailingPathDelimiter, LowerCase, StartsStr, StringReplace, Trim</para>
+      /// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.ExpandFileName, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace, System.SysUtils.Trim</para>
       /// <para>Directives: static</para>
-      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks"/>
-      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr"/>
-      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable"/>
+      /// <seealso cref="System.StrUtils.StartsStr"/>
+      /// <seealso cref="System.SysUtils.ExpandFileName"/>
+      /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.StringReplace"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function WithoutRoots(const AFiles, ARoots: TArray<string>): TArray<string>; static;
@@ -98,6 +100,7 @@ type
       /// only place such code still compiles); anchored on the source line.
       /// (3) a closure source looks a class up by name, `GetClass|FindClass('TName')`, and TName is
       /// declared only in a candidate unit; anchored on the source line.</returns>
+      /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
       /// <remarks>
       /// Candidates are the .pas files directly in the folders of the closure units and
       /// of the .dproj (no recursion) that are not themselves closure members and do not share a
@@ -109,7 +112,7 @@ type
       /// file system; no DB access; thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
-      /// <para>Calls: AddAdvice, Copy, Default, DRagLint.Lint.ProjectChecks.AddMatches, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.Lint.ProjectChecks.ReadTextOrEmpty, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.CollectCandidates, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanDfm, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanSource (+11 more)</para>
+      /// <para>Calls: AddAdvice, Copy, Default, DRagLint.Lint.ProjectChecks.AddMatches, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.Lint.ProjectChecks.ReadTextOrEmpty, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.CollectCandidates, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanDfm, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanSource (+21 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.AddMatches"/>
@@ -132,7 +135,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-      /// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix (+10 more)</para>
+      /// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix (+18 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 164 lines (full implementation)</para>
       /// <para>Catches: Exception (empty)</para>

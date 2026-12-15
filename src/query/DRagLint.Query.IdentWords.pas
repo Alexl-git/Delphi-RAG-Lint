@@ -21,8 +21,14 @@ interface
 /// stripped. Pure, thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.IdentWords.SelfTestIdentWords (DRagLint.Query.IdentWords.pas), DRagLint.Storage.SQLite.ConceptTerms (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.LastIndexOf/1</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.GetLength"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitIdentifierWords(const AName: string): string;
@@ -33,10 +39,11 @@ function SplitIdentifierWords(const AName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestIdentWords (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Query.IdentWords.SplitIdentifierWords, Format</para>
+/// <para>Calls: DRagLint.Query.IdentWords.SplitIdentifierWords, System.SysUtils.Format/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: AFailure (out)</para>
 /// <seealso cref="DRagLint.Query.IdentWords.SplitIdentifierWords"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelfTestIdentWords(out AFailure: string): Boolean;

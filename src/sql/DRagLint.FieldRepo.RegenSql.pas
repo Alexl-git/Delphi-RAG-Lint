@@ -84,10 +84,12 @@ function DomainStatement(const pDomain: TFbDomain): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.TableStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.ColumnDeclaration, DRagLint.FieldRepo.RegenSql.TableColumns, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.ColumnDeclaration, DRagLint.FieldRepo.RegenSql.TableColumns, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenSql.ColumnDeclaration"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenSql.TableColumns"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CreateTableStatement(const pTable: TFbTable; const pModel: TFbSchemaModel): string;
@@ -98,8 +100,9 @@ function CreateTableStatement(const pTable: TFbTable; const pModel: TFbSchemaMod
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.SequenceStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SequenceStatement(const pGenerator: TFbGenerator): string;
@@ -114,7 +117,7 @@ function SequenceStatement(const pGenerator: TFbGenerator): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.IsSystemConstraintName, DRagLint.FieldRepo.RegenSql.QuotedList, DRagLint.FieldRepo.RegenSql.ReferencedColumns, DRagLint.FieldRepo.RegenSql.RuleClause, DRagLint.FieldRepo.RegenSql.UsingIndex</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.IsSystemConstraintName, DRagLint.FieldRepo.RegenSql.QuotedList, DRagLint.FieldRepo.RegenSql.ReferencedColumns, DRagLint.FieldRepo.RegenSql.RuleClause, DRagLint.FieldRepo.RegenSql.UsingIndex, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: VHead + 'PRIMARY KEY (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint); VHead + 'UNIQUE (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint); VHead + 'FOREIGN KEY (' + QuotedList(pConstraint.Columns) + ') REFERENCES ' + QuoteName(pConstraint.RefTable); VHead + pConstraint.CheckSource</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenSql.IsSystemConstraintName"/>
@@ -132,7 +135,9 @@ function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFb
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.ConstraintFactName (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenSql.ConstraintStatement (DRagLint.FieldRepo.RegenSql.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsSystemConstraintName(const pName: string): Boolean;
@@ -160,12 +165,13 @@ function IndexStatements(const pIndex: TFbIndex): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.ComputedOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.InlineType, DRagLint.FieldRepo.RegenSql.TableColumns, DRagLint.FieldRepo.RegenSql.TypeFactsOf, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.InlineType, DRagLint.FieldRepo.RegenSql.TableColumns, DRagLint.FieldRepo.RegenSql.TypeFactsOf, System.SysUtils.Format/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenSql.InlineType"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenSql.TableColumns"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenSql.TypeFactsOf"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComputedStatements(const pTable: string; const pModel: TFbSchemaModel): TArray<string>;
@@ -191,7 +197,11 @@ function SchemaCommentStatements(const pModel: TFbSchemaModel): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.SqlFile (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VBuilder.ToString</para>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SqlFileText(const pHeader, pStatements: TArray<string>): string;
@@ -204,8 +214,13 @@ function SqlFileText(const pHeader, pStatements: TArray<string>): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.FactMap (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenSql.ComputedStatements (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenSql.CreateTableStatement (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: CompareStr</para>
+/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareStr/2</para>
 /// <para>Returns: VList.ToArray</para>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Sort"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.CompareStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TableColumns(const pModel: TFbSchemaModel; const pTable: string; pComputed: Boolean): TArray<TFbColumn>;

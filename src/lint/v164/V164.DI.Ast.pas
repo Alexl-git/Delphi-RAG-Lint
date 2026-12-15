@@ -117,13 +117,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckDfm"/>
     /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckFile"/>
     /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckProject"/>
-    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -133,14 +133,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, SameText, TreeSitter.TTSTree.RootNode, V164.DI.Ast.TDiAstChecks.Check</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, System.SysUtils.SameText/2, TreeSitter.TTSTree.RootNode, V164.DI.Ast.TDiAstChecks.Check</para>
     /// <para>Returns: nil; TDiAstChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LWants)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
-    /// <seealso cref="V164.DI.Ast.TDiAstChecks.Check"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

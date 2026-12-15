@@ -11,7 +11,7 @@
   "surfaces": [
     {
       "type": "script",
-      "path": "tests/autotest/run_convert_book_split.ps1"
+      "path": "tests/dltester/areas/t4fs11/DLT.T4fs11.ConvertBookSplit.pas"
     },
     {
       "type": "exe",

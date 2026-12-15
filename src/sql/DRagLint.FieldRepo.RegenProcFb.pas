@@ -72,12 +72,13 @@ function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of
 /// <param name="pConnection">An open source connection; read-only SNAPSHOT transaction as above.</param>
 /// <returns>Statements in creation order. Computed and identity columns become plain columns of their type;
 /// global temporary tables keep their ON COMMIT kind.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// A stand-in for regen-plan files 10 / 20 / 25 (lanes RG-PLAN / RG-DIALECT) used only by
 /// RebuildAndCompare.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DbProvider.IFrDbDialect.CreateDomain, DRagLint.FieldRepo.DbProvider.IFrDbDialect.TypeClause, DRagLint.FieldRepo.DbProviderFb.FirebirdDialect, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProcFb.EndReadOnly, DRagLint.FieldRepo.RegenProcFb.Rows, DRagLint.FieldRepo.RegenProcFb.StartReadOnly, DRagLint.FieldRepo.RegenProcFb.TypeFromRow, DRagLint.FieldRepo.RegenProcFb.UserObject</para>
+/// <para>Calls: DRagLint.FieldRepo.DbProvider.IFrDbDialect.CreateDomain, DRagLint.FieldRepo.DbProvider.IFrDbDialect.TypeClause, DRagLint.FieldRepo.DbProviderFb.FirebirdDialect, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProcFb.EndReadOnly, DRagLint.FieldRepo.RegenProcFb.Rows, DRagLint.FieldRepo.RegenProcFb.StartReadOnly, DRagLint.FieldRepo.RegenProcFb.TypeFromRow, DRagLint.FieldRepo.RegenProcFb.UserObject, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 63 lines (full implementation)</para>
 /// <para>SQL: reads RDB$GENERATORS, RDB$INDEX_SEGMENTS, RDB$RELATION_CONSTRAINTS, RDB$RELATIONS</para>
 /// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbDialect.CreateDomain"/>
@@ -106,7 +107,7 @@ function ReadShellStatements(pConnection: TFDConnection): TArray<string>;  // dl
 /// so everything that depends on it shows up as a MISS too. The target file stays on disk for the caller (a
 /// scratch file). The database default character set and page size are taken from the source.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: Default, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.RegenProc.CommentStatements, DRagLint.FieldRepo.RegenProc.CompareExtracts, DRagLint.FieldRepo.RegenProc.GrantStatements, DRagLint.FieldRepo.RegenProc.ProceduralStatements, DRagLint.FieldRepo.RegenProcFb.ApplyAll, DRagLint.FieldRepo.RegenProcFb.ConnectionPairs, DRagLint.FieldRepo.RegenProcFb.ConnectionValue, DRagLint.FieldRepo.RegenProcFb.EndReadOnly (+6 more)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.RegenProc.CommentStatements, DRagLint.FieldRepo.RegenProc.CompareExtracts, DRagLint.FieldRepo.RegenProc.GrantStatements, DRagLint.FieldRepo.RegenProc.ProceduralStatements, DRagLint.FieldRepo.RegenProcFb.ApplyAll, DRagLint.FieldRepo.RegenProcFb.ConnectionPairs, DRagLint.FieldRepo.RegenProcFb.ConnectionValue, DRagLint.FieldRepo.RegenProcFb.EndReadOnly (+10 more)</para>
 /// <para>Returns: Default(TRgRebuildResult)</para>
 /// <para>SQL: reads MON$DATABASE, RDB$DATABASE</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.OpenSourceConnection"/>

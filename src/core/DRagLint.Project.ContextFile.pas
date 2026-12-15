@@ -141,7 +141,7 @@ function ContextFileFor(const AProjectFile: string): string;
 /// A .dpr source is never stale; a missing source is not stale.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas)</para>
-/// <para>Calls: Default, DRagLint.Project.ContextFile.FileSha1Hex, DRagLint.Project.ContextFile.GetStr, DRagLint.Project.ContextFile.GetStrArray, DRagLint.Project.ContextFile.SafeParseObject, ExtractFileExt, SameText, TJSONObject</para>
+/// <para>Calls: Default, DRagLint.Project.ContextFile.FileSha1Hex, DRagLint.Project.ContextFile.GetStr, DRagLint.Project.ContextFile.GetStrArray, DRagLint.Project.ContextFile.SafeParseObject, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TPair.Create, System.JSON.TJSONAncestor.Value (+8 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: ACtx (out)</para>
 /// <para>Touches: file system</para>
@@ -149,6 +149,7 @@ function ContextFileFor(const AProjectFile: string): string;
 /// <seealso cref="DRagLint.Project.ContextFile.GetStr"/>
 /// <seealso cref="DRagLint.Project.ContextFile.GetStrArray"/>
 /// <seealso cref="DRagLint.Project.ContextFile.SafeParseObject"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryLoadProjectContext(const AFile: string; out ACtx: TProjectContext): Boolean;
@@ -161,12 +162,16 @@ function TryLoadProjectContext(const AFile: string; out ACtx: TProjectContext): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Project.ContextFile.TryLoadProjectContext, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFilePath, SameText</para>
+/// <para>Calls: Default, DRagLint.Project.ContextFile.TryLoadProjectContext, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: ACtx (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Project.ContextFile.TryLoadProjectContext"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindProjectContextForUnit(const AUnitPath: string; out ACtx: TProjectContext): Boolean;
@@ -181,11 +186,13 @@ function FindProjectContextForUnit(const AUnitPath: string; out ACtx: TProjectCo
 /// kept in Platform but its defines are the Win64 built-ins (a known limit).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Project.ContextFile.FileSha1Hex, DRagLint.Project.DefineProfile.ResolveActiveBuild, ExtractFileExt, SameText</para>
+/// <para>Calls: Default, DRagLint.Project.ContextFile.FileSha1Hex, DRagLint.Project.DefineProfile.ResolveActiveBuild, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TProjectContext)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Project.ContextFile.FileSha1Hex"/>
 /// <seealso cref="DRagLint.Project.DefineProfile.ResolveActiveBuild"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildProjectContext(const ADproj, APlatform, AConfig: string): TProjectContext;
@@ -197,12 +204,13 @@ function BuildProjectContext(const ADproj, APlatform, AConfig: string): TProject
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.NowUtc, DRagLint.Core.JsonFile.WriteJsonFileAtomic, DRagLint.Project.ContextFile.IsoUtc, DRagLint.Project.ContextFile.StrArrayToJson</para>
+/// <para>Calls: DRagLint.Core.FileTime.NowUtc, DRagLint.Core.JsonFile.WriteJsonFileAtomic, DRagLint.Project.ContextFile.IsoUtc, DRagLint.Project.ContextFile.StrArrayToJson, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.FileTime.NowUtc"/>
 /// <seealso cref="DRagLint.Core.JsonFile.WriteJsonFileAtomic"/>
 /// <seealso cref="DRagLint.Project.ContextFile.IsoUtc"/>
 /// <seealso cref="DRagLint.Project.ContextFile.StrArrayToJson"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SaveProjectContext(const ACtx: TProjectContext; const AFile: string);
@@ -213,9 +221,10 @@ procedure SaveProjectContext(const ACtx: TProjectContext; const AFile: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas), DRagLint.Project.ContextFile.TryLoadProjectContext (DRagLint.Project.ContextFile.pas)</para>
-/// <para>Calls: LowerCase</para>
+/// <para>Calls: System.SysUtils.LowerCase/1</para>
 /// <para>Returns: LowerCase(THashSHA1.GetHashStringFromFile(AFile)); ''</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FileSha1Hex(const AFile: string): string;

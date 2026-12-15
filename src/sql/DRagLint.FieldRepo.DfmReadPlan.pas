@@ -528,10 +528,11 @@ procedure RegisterDfmrFactObserver(const pObserver: TDfmrFactObserver);
 /// The one resolver of read-dfm and of the index's repository copy (1.56 GCR-2).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.DatasetTable (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource, Format</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TDatasetSource)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.CleanTableName"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.ReadSelectSource"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SourceOf(const pDataset: TDfmrDataset; const pColumns: TDfmrColumnCheck = nil): TDatasetSource;
@@ -547,10 +548,13 @@ function SourceOf(const pDataset: TDfmrDataset; const pColumns: TDfmrColumnCheck
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.CodeContext (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.LookupColumn (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.LookupOrigin (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.JoinOrigins (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadColumn (DRagLint.FieldRepo.DfmReadPlan.pas) (+2 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/7, SameText, Trim, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/7, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: False; SqlFieldColumn(pSource.Sql, pField.FieldName, pField.Origin, pSource.Columns, pTable, pColumn, pReason); pTable &lt;&gt; ''</para>
 /// <para>Mutates: pTable (out), pColumn (out), pReason (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FieldSource(const pSource: TDatasetSource; const pField: TDfmrField; out pTable, pColumn, pReason: string): Boolean;
@@ -589,11 +593,12 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// goes through an offered relation unchecked.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Execute (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: VRead.Execute(pFiles, pDataset)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
@@ -646,6 +651,11 @@ function ApplyDfmRead(pRepo: TFDConnection; const pPlan: TDfmrPlan; const pChose
 /// Read-dfm compares two FIELD_PROPS texts as sets of these entries; write-dfm applies them one by one.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.PropSet (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ApplyFieldProps (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Reconcile.RcMergeFieldProp (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcSplitFieldProps (DRagLint.FieldRepo.Reconcile.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Trim/0</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FrFieldPropGroups(const pProps: string): TArray<string>;

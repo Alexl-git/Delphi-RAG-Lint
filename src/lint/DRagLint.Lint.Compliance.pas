@@ -93,13 +93,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FMap</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.TryGet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -120,10 +121,11 @@ type
     /// <returns>A new table the caller owns. A MISSING file gives an empty table (and sets
     /// <see cref="Missing"/>); the file is optional so an old rules dir still works.</returns>
     /// <exception cref="EComplianceError">The file exists but is malformed.</exception>
+    /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Compliance.IsCertId, DRagLint.Lint.Compliance.IsCweId, DRagLint.Lint.Compliance.IsMisraId, DRagLint.Lint.Compliance.ReadIds, DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceTable.Create, IndexStr, IndexText, ParamStr, TJSONObject</para>
+    /// <para>Calls: DRagLint.Lint.Compliance.IsCertId, DRagLint.Lint.Compliance.IsCweId, DRagLint.Lint.Compliance.IsMisraId, DRagLint.Lint.Compliance.ReadIds, DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceTable.Create, ParamStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+9 more)</para>
     /// <para>Returns: TComplianceTable.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Touches: file system</para>
@@ -139,18 +141,19 @@ type
     /// <param name="ARulesDir">As for <see cref="Load"/>.</param>
     /// <param name="AError">Receives the EComplianceError text, '' when the file is fine.</param>
     /// <returns>The table (empty when the file is missing or malformed).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Compliance.TComplianceTable.Create, DRagLint.Lint.Compliance.TComplianceTable.Load</para>
+    /// <para>Calls: DRagLint.Lint.Compliance.TComplianceTable.Create, DRagLint.Lint.Compliance.TComplianceTable.Load, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: T</para>
     /// <para>Catches: EComplianceError (swallowed)</para>
     /// <para>Mutates: AError (out)</para>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.TryGet"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Shared(const ARulesDir: string; out AError: string): TComplianceTable;
@@ -161,15 +164,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
-    /// <para>Calls: Default</para>
+    /// <para>Calls: Default, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FMap.TryGetValue(AId, ALabels)</para>
     /// <para>Reads: FMap</para>
     /// <para>Mutates: ALabels (out)</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TryGet(const AId: string; out ALabels: TComplianceLabels): Boolean;
@@ -178,6 +181,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Returns: FMap.Count</para>
     /// <para>Reads: FMap</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
@@ -210,8 +214,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
-/// <para>Calls: MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(AName, COMPLIANCE_PROFILE_NAMES)</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsComplianceProfile(const AName: string): Boolean;
@@ -222,8 +227,10 @@ function IsComplianceProfile(const AName: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas)</para>
-/// <para>Calls: MatchStr, SameText</para>
+/// <para>Calls: System.StrUtils.MatchStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; Length(ALabels.Cwe) &gt; 0; Length(ALabels.Cert) &gt; 0; Length(ALabels.Misra) &gt; 0</para>
+/// <seealso cref="System.StrUtils.MatchStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComplianceProfileSelects(const AName: string; const ALabels: TComplianceLabels): Boolean;

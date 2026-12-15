@@ -61,6 +61,8 @@ const
 /// when nothing in the declaring file names them; interface
 /// section declarations (const, var, type alias) when nothing in any file does,
 /// unless another project that lists the unit names them (see AShared). Anchored at the declaration.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Name-keyed and conservative: a homonym used anywhere in scope keeps
 /// a symbol silent, and so does a mention in a string or a compiler directive
@@ -68,7 +70,7 @@ const
 /// branch is invisible to the refs but visible to the text fallback.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+23 more)</para>
+/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+36 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 331 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

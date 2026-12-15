@@ -316,8 +316,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2</para>
     /// <para>Reads: Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, ElapsedMs</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToLine: string;
@@ -349,7 +350,7 @@ type
       /// run.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
-      /// <para>Calls: DRagLint.Lint.TaintRules.AppendEntries, DRagLint.Lint.TaintRules.ApplyScalars, DRagLint.Lint.TaintRules.InStrs, DRagLint.Lint.TaintRules.ParseObject, DRagLint.Lint.TaintRules.TTaintConfig.Defaults, IfThen, ParamStr, Writeln</para>
+      /// <para>Calls: DRagLint.Lint.TaintRules.AppendEntries, DRagLint.Lint.TaintRules.ApplyScalars, DRagLint.Lint.TaintRules.InStrs, DRagLint.Lint.TaintRules.ParseObject, DRagLint.Lint.TaintRules.TTaintConfig.Defaults, ParamStr, System.StrUtils.IfThen, System.SysUtils.TEncoding.GetUTF8, Writeln</para>
       /// <para>Returns: TTaintConfig.Defaults</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 67 lines (full implementation)</para>
       /// <para>Touches: file system</para>

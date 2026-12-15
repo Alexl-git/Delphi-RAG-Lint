@@ -89,14 +89,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows"/>
     /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckFile"/>
     /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckProject"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Wants(const ANarrowRule: string): Boolean; static;

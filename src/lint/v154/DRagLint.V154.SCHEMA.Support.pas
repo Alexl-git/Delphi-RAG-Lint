@@ -30,7 +30,7 @@ const
 /// what it read, or why not; any other run hears it from DRagLint.Lint.SchemaRules.RunSchemaRules.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
-/// <para>Calls: DRagLint.Lint.SchemaRules.ReportSchemaRun, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V154.SCHEMA.Support.IsQuiet, DRagLint.V154.SCHEMA.Support.Refresh, SameText</para>
+/// <para>Calls: DRagLint.Lint.SchemaRules.ReportSchemaRun, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V154.SCHEMA.Support.IsQuiet, DRagLint.V154.SCHEMA.Support.Refresh, System.SysUtils.SameText/2</para>
 /// <para>Returns: GFacts</para>
 /// <seealso cref="DRagLint.Lint.SchemaRules.ReportSchemaRun"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
@@ -47,8 +47,10 @@ function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MayUseFields(const AFile: string): Boolean;
@@ -78,7 +80,7 @@ function CheckUnit(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AF
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
-/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SCHEMA.Support.CheckUse, DRagLint.V154.SCHEMA.Support.IsWrittenUse, DRagLint.V154.SCHEMA.Support.NewQuery, DRagLint.V154.SCHEMA.Support.UsesOf, SameText</para>
+/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SCHEMA.Support.CheckUse, DRagLint.V154.SCHEMA.Support.IsWrittenUse, DRagLint.V154.SCHEMA.Support.NewQuery, DRagLint.V154.SCHEMA.Support.UsesOf, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>SQL: reads SQLITE_MASTER</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckUse"/>

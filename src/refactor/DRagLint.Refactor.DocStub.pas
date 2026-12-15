@@ -33,7 +33,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoGenerateDocs (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.DocStub.ExtractParamList, DRagLint.Refactor.DocStub.ParseParamNames, DRagLint.Refactor.DocStub.ReadSourceLine, DRagLint.Refactor.DocStub.SignatureDeclaresReturn, DRagLint.Refactor.DocStub.SignatureHasReturn, Trim</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.DocStub.ExtractParamList, DRagLint.Refactor.DocStub.ParseParamNames, DRagLint.Refactor.DocStub.ReadSourceLine, DRagLint.Refactor.DocStub.SignatureDeclaresReturn, DRagLint.Refactor.DocStub.SignatureHasReturn, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <para>Pure</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 89 lines (full implementation)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
@@ -57,8 +57,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.MineParamNotes (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.MineParamTypes (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.SourceParamListWithComments (DRagLint.Doc.Facts.pas) (+1 more)</para>
-/// <para>Calls: Copy, LastDelimiter, Pos, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.Trim</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExtractParamList(const ASig: string): string;
@@ -93,11 +95,12 @@ function ExtractParamList(const ASig: string): string;
 /// only locates where a <c>//</c> comment starts.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-/// <para>Calls: DRagLint.Analysis.Purity.StripCommentsAndStrings, DRagLint.Refactor.DocStub.CollapseSpaces, DRagLint.Refactor.DocStub.CutLineComments, DRagLint.Refactor.DocStub.LineCommentPos</para>
+/// <para>Calls: DRagLint.Analysis.Purity.StripCommentsAndStrings, DRagLint.Refactor.DocStub.CollapseSpaces, DRagLint.Refactor.DocStub.CutLineComments, DRagLint.Refactor.DocStub.LineCommentPos, System.SysUtils.TStringHelper.Contains/1</para>
 /// <seealso cref="DRagLint.Analysis.Purity.StripCommentsAndStrings"/>
 /// <seealso cref="DRagLint.Refactor.DocStub.CollapseSpaces"/>
 /// <seealso cref="DRagLint.Refactor.DocStub.CutLineComments"/>
 /// <seealso cref="DRagLint.Refactor.DocStub.LineCommentPos"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SignatureWithoutComments(const ASig, AName, AFilePath: string; ADeclLine: Integer): string;
@@ -146,10 +149,14 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.MineParamTypes (DRagLint.Doc.Facts.pas), DRagLint.Refactor.DocStub.ParseParamNames (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: Copy, DRagLint.Refactor.DocStub.ExtractPascalComments, LowerCase, Pos, Trim</para>
+/// <para>Calls: Copy, DRagLint.Refactor.DocStub.ExtractPascalComments, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: Acc.ToArray</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Refactor.DocStub.ExtractPascalComments"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseParamDecls(const AParamList: string): TArray<TParamDecl>;
@@ -162,8 +169,11 @@ function ParseParamDecls(const AParamList: string): TArray<TParamDecl>;
 /// before the identifier.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Refactor.DocStub.TDocStubGenerator.Generate (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: LowerCase, Trim</para>
+/// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SignatureHasReturn(const ASig: string): Boolean;
@@ -187,9 +197,10 @@ function SignatureHasReturn(const ASig: string): Boolean;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.CollectDiscardedEffectFreeResult (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.DocStub.TDocStubGenerator.Generate (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: Copy, Trim</para>
+/// <para>Calls: Copy, System.SysUtils.Trim</para>
 /// <para>Returns: Copy(S, i, MaxInt).Contains(':')</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SignatureDeclaresReturn(const ASig: string): Boolean;
@@ -210,9 +221,12 @@ function SignatureDeclaresReturn(const ASig: string): Boolean;
 /// checker-vs-writer disagreement the marker exists to end.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.DetectMethodDirectives (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: LowerCase, Trim</para>
+/// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: LowerCase(Trim(ASig)).StartsWith('constructor')</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SignatureIsConstructor(const ASig: string): Boolean;
@@ -232,9 +246,14 @@ function SignatureIsConstructor(const ASig: string): Boolean;
 /// up disagreeing about where a comment starts.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.MineParamNotes (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.SourceParamListWithComments (DRagLint.Doc.Facts.pas), DRagLint.Refactor.DocStub.ParseParamDecls (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: Copy, Trim</para>
+/// <para>Calls: Copy, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Mutates: ARest (out)</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.GetLength"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExtractPascalComments(const AText: string; out ARest: string): string;

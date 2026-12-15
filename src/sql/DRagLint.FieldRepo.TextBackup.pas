@@ -37,9 +37,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.SqlBackup.SplitLines (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.SqlBackup.TSqlParser.Fail (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.Fail (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.UnescapeRepoValue (DRagLint.FieldRepo.TextBackup.pas)</para>
-    /// <para>Calls: Create, IntToStr</para>
+    /// <para>Calls: System.SysUtils.Exception.Create/1, System.SysUtils.IntToStr/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FLineNo</para>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateAt(pLineNo: Integer; const pMessage: string);
@@ -56,9 +58,13 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.TextBackup.AddTextLines (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.KeyPart (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.ScalarText (DRagLint.FieldRepo.TextBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.TextBackup.NeedsUnicodeEscape, IntToHex</para>
+/// <para>Calls: DRagLint.FieldRepo.TextBackup.NeedsUnicodeEscape, System.SysUtils.IntToHex/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VSb.ToString</para>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.NeedsUnicodeEscape"/>
+/// <seealso cref="System.SysUtils.IntToHex"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EscapeRepoValue(const pValue: string; pInHeader: Boolean): string;
@@ -85,7 +91,7 @@ function UnescapeRepoValue(const pText: string): string;
 /// Deterministic: the same rows always give the same lines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstMark.ConstTableMarks (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.TextBackup.BackupRepository (DRagLint.FieldRepo.TextBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.TextBackup.AddRecord, DRagLint.FieldRepo.TextBackup.OrderByClause, IntToStr</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.TextBackup.AddRecord, DRagLint.FieldRepo.TextBackup.OrderByClause, System.Classes.TStrings.Add, System.Classes.TStrings.Clear, System.Classes.TStrings.SetTextStr, System.SysUtils.IntToStr/1</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
@@ -104,9 +110,12 @@ procedure BackupRepositoryToStrings(pConnection: TFDConnection; pLines: TStrings
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoBackup (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoBackup.RunRepoFormatBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.Migrate.MigrateRepository (DRagLint.FieldRepo.Migrate.pas), DRagLint.FieldRepo.ReconcileRun.ApplyReconcilePicks (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: Byte, DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings, DRagLint.FieldRepo.TextBackup.WriteFileAtomic</para>
+/// <para>Calls: Byte, DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings, DRagLint.FieldRepo.TextBackup.WriteFileAtomic, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.Exception.Create/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.WriteFileAtomic"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
+/// <seealso cref="System.Classes.TStrings.GetCount"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BackupRepository(pConnection: TFDConnection; const pFileName: string);
@@ -122,7 +131,7 @@ procedure BackupRepository(pConnection: TFDConnection; const pFileName: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.MigrateRepoRows, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.TextBackup.InsertRows, DRagLint.FieldRepo.TextBackup.TBackupParser.Create, DRagLint.FieldRepo.TextBackup.TBackupParser.Parse, DRagLint.FieldRepo.TextBackup.UserTablesEmpty</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.MigrateRepoRows, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.TextBackup.InsertRows, DRagLint.FieldRepo.TextBackup.TBackupParser.Create, DRagLint.FieldRepo.TextBackup.TBackupParser.Parse, DRagLint.FieldRepo.TextBackup.UserTablesEmpty, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.MigrateRepoRows"/>
@@ -145,10 +154,13 @@ procedure RestoreRepositoryFromStrings(pConnection: TFDConnection; pLines: TStri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.TextBackup.ERepoBackupFormatError.CreateAt, DRagLint.FieldRepo.TextBackup.RestoreRepositoryFromStrings, IntToHex, PosEx</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.TextBackup.ERepoBackupFormatError.CreateAt, DRagLint.FieldRepo.TextBackup.RestoreRepositoryFromStrings, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.StrUtils.PosEx, System.SysUtils.IntToHex/2, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.ERepoBackupFormatError.CreateAt"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.RestoreRepositoryFromStrings"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.StrUtils.PosEx"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RestoreRepository(pConnection: TFDConnection; const pFileName: string;
@@ -161,9 +173,13 @@ procedure RestoreRepository(pConnection: TFDConnection; const pFileName: string;
 /// Used by `repo restore` to create a missing repository at the backup's own version.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.TextBackup.BackupLineVersion</para>
+/// <para>Calls: DRagLint.FieldRepo.TextBackup.BackupLineVersion, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.LoadFromFile/2, System.SysUtils.TEncoding.GetASCII</para>
 /// <para>Returns: if VLines.Count = 0 then 0</para>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupLineVersion"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
+/// <seealso cref="System.Classes.TStrings.GetCount"/>
+/// <seealso cref="System.Classes.TStrings.LoadFromFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupFileVersion(const pFileName: string): Integer;

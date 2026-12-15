@@ -39,13 +39,13 @@ type
     /// Declares dfm-god-handler (structure, hint, OFF, parameter threshold = 5) and dfm-control-overlap (bug-patterns, info, OFF).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.V151Rule, IntToStr</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add, System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckFile"/>
-    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -75,7 +75,7 @@ type
     /// Align, Anchors-to-the-far-edge, hidden controls, stacking parents and backdrops that contain a control.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, DRagLint.V156.DFMR.AddFinding, DRagLint.V156.DFMR.Support.FindGodHandlers, DRagLint.V156.DFMR.Support.FindOverlaps, Format, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, DRagLint.V156.DFMR.AddFinding, DRagLint.V156.DFMR.Support.FindGodHandlers, DRagLint.V156.DFMR.Support.FindOverlaps, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>

@@ -82,8 +82,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.Run (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: VPair.TableName; ''</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
@@ -104,7 +105,7 @@ function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDatas
 /// CAPTION, WIDTH, PROPERTIES. An existing unbound entry is never changed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridReadPlan.HasPlacement, DRagLint.FieldRepo.GridReadPlan.TPlanner.Create, DRagLint.FieldRepo.GridReadPlan.TPlanner.Run, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridReadPlan.HasPlacement, DRagLint.FieldRepo.GridReadPlan.TPlanner.Create, DRagLint.FieldRepo.GridReadPlan.TPlanner.Run, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: VPlanner.Run(pForm, pTables)</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrViewClassName"/>
 /// <seealso cref="DRagLint.FieldRepo.GridReadPlan.HasPlacement"/>
@@ -136,9 +137,13 @@ function GridReadDefaultChanges(const pPlan: TFrGridReadPlan): TArray<TFrChange>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridRead.ChosenChanges (DRagLint.CLI.RepoGridRead.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, QuotedStr, SameText, Trim</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, System.SysUtils.Exception.Create/1, System.SysUtils.QuotedStr, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/2, System.SysUtils.TStringHelper.Substring/1</para>
 /// <para>Returns: SelectChanges(pPlan.ChangeSet, pLines)</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.QuotedStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<string>): TArray<TFrChange>;

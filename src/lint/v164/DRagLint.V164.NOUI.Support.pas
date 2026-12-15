@@ -57,15 +57,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows (DRagLint.V164.NOUI.Support.pas)</para>
-    /// <para>Calls: DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndCell, DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndRow</para>
+    /// <para>Calls: DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndCell, DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndRow, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength</para>
     /// <para>Returns: Rows.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 60 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndCell"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndRow"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ParseCsv(const AText: string): TArray<TArray<string>>; static;
@@ -77,15 +77,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
-    /// <para>Calls: ContainsText, Default, DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv, DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows.Col, SameText, StartsText</para>
+    /// <para>Calls: Default, DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv, DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows.Col, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsText, System.StrUtils.StartsText, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 43 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows.Col"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UnresolvedRows(const ACsv: string): TArray<TNoUiRow>; static;
@@ -96,6 +96,7 @@ type
     /// <param name="AText">Source text with comments blanked (StripPasCommentsKeepLayout).</param>
     /// <param name="AClasses">Case-insensitive class-name keys; a key found in such a use gets True.
     /// Owned by the caller.</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.SetItem</exception>
     /// <remarks>
     /// Not a use: a type annotation (": TfrmX", "array of TfrmX", "is" / "as"), member
     /// access ("TfrmX.Create", which the walker traces), the heritage "class(TfrmX)", a type-only
@@ -103,14 +104,14 @@ type
     /// detection).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.V164.NOUI.Support.IsIdentChar, DRagLint.V164.NOUI.Support.IsIdentStart, DRagLint.V164.NOUI.Support.IsValueContext, Trim</para>
+    /// <para>Calls: Copy, DRagLint.V164.NOUI.Support.IsIdentChar, DRagLint.V164.NOUI.Support.IsIdentStart, DRagLint.V164.NOUI.Support.IsValueContext, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.SetItem, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V164.NOUI.Support.IsIdentChar"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.IsIdentStart"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.IsValueContext"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure MarkRegistryUses(const AText: string; const AClasses: TDictionary<string, Boolean>); static;
@@ -139,14 +140,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
-    /// <para>Calls: DRagLint.V164.NOUI.Support.IsIdentChar, StartsText, TrimLeft</para>
+    /// <para>Calls: DRagLint.V164.NOUI.Support.IsIdentChar, System.StrUtils.StartsText, System.SysUtils.TrimLeft</para>
     /// <para>Returns: StartsText(WORD_PROGRAM, T) and ((Length(T) = Length(WORD_PROGRAM)) or not IsIdentChar(T[Length(WORD_PROGRAM) + 1]))</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V164.NOUI.Support.IsIdentChar"/>
+    /// <seealso cref="System.StrUtils.StartsText"/>
+    /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.Run"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsProgramDpr(const ADprText: string): Boolean; static;
@@ -157,14 +158,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2</para>
     /// <para>Returns: Format('Form %s (%s): no menu/click path found %s', [ARow.FormName, AFormClass, Why]) + ADVICE</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.Run"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ShownFromDpr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function MessageFor(const ARow: TNoUiRow; const AFormClass: string): string; static;
@@ -176,10 +177,11 @@ type
     /// and the one .dpr among them stands in for an empty AProjectPath.</param>
     /// <returns>Findings; nil when the project is not a program, has no forms, no root form or the
     /// walker fails (the failure is written to stderr, never raised).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V164.NOUI.TV164NoUiRules.CheckProject (DRagLint.V164.NOUI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.FormsMap.GenerateFormsCsvReadOnly, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.V164.NOUI.Support.ResolveDpr, DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr, DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses, DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor, DRagLint.V164.NOUI.Support.TNoUiPath.ShownFromDpr, DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows, SameText, Writeln</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.FormsMap.GenerateFormsCsvReadOnly, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.V164.NOUI.Support.ResolveDpr, DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr, DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses (+13 more)</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 21 (cyclomatic, outer body), 84 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>

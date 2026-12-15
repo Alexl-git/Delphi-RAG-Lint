@@ -32,7 +32,7 @@ const
 /// why ApplyGated still follows. Never raises for a build or copy failure. Not thread-safe (the gate's globals).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch (DRagLint.Refactor.VerbShape.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.ScratchGate.BuildMirror, DRagLint.Refactor.ScratchGate.FoldersToMirror, DRagLint.Refactor.ScratchGate.MirrorProject, ExpandFileName, Format, IncludeTrailingPathDelimiter</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.ScratchGate.BuildMirror, DRagLint.Refactor.ScratchGate.FoldersToMirror, DRagLint.Refactor.ScratchGate.MirrorProject, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(pReq)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -62,7 +62,7 @@ function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TG
 /// renameCompileGate. Never raises for a build or copy failure. Not thread-safe (the gate's globals).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.ScratchGate.FoldersOf, DRagLint.Refactor.ScratchGate.IntoMirror, DRagLint.Refactor.ScratchGate.MirrorProject, DRagLint.Refactor.ScratchGate.OutOfMirror, IncludeTrailingPathDelimiter, Writeln</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.ScratchGate.FoldersOf, DRagLint.Refactor.ScratchGate.IntoMirror, DRagLint.Refactor.ScratchGate.MirrorProject, DRagLint.Refactor.ScratchGate.OutOfMirror, System.SysUtils.IncludeTrailingPathDelimiter, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(MReq)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>

@@ -173,29 +173,32 @@ type
       FArgs       : TList<TClassRefArg>;
       FEdgeKeys   : TDictionary<string, Boolean>;
       FCounters   : TDispatchCounters;
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause, Int64, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause, Int64, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 98 lines (full implementation)</para>
     /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTypes;
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Calls: System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>SQL: reads UNIT_USES</para>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadUses;
@@ -206,13 +209,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.SignatureArityRange, Trim</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.SignatureArityRange, System.SysUtils.Trim</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function  ArityMatches(const ABaseSig, AImplSig: string): Boolean; static;
@@ -222,13 +225,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.GetItem</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeKey"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Clear"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>); static;
@@ -236,35 +239,37 @@ type
     /// <param name="AImpl"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AConf"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.DelegatedInterfaces (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: IntToStr</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TList.Add, System.SysUtils.IntToStr/1</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddEdge(ABase, AImpl: Int64; const AKind, AConf: string);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 48 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ResolveOverrides;
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget, DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName, DRagLint.Index.DispatchResolver.TDispatchResolver.DelegatedInterfaces, DRagLint.Index.DispatchResolver.TDispatchResolver.NarrowByParamTypes</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget, DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName, DRagLint.Index.DispatchResolver.TDispatchResolver.DelegatedInterfaces, DRagLint.Index.DispatchResolver.TDispatchResolver.NarrowByParamTypes, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator (+10 more)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 76 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
@@ -277,30 +282,35 @@ type
     /// <param name="AClassId"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="ADottedName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ASig"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
+    /// <!-- drag-lint:auto -->METHRES-DISPATCH: ADottedName is the clause row's lower-cased name
+    /// (`ijob.execute`, `ifoo&lt;t&gt;.bar`, `unit.ijob.execute`), ASig its signature (`= RunJob`).
+    /// Records (ijob, execute, runjob) for AClassId.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.DispatchResolver.LastSegment, LastDelimiter, LowerCase, Trim</para>
+    /// <para>Calls: Copy, DRagLint.Index.DispatchResolver.LastSegment, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.LastSegment"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddClause(AClassId: Int64; const ADottedName, ASig: string);
     /// <summary><!-- drag-lint:auto sum -->D2: every property whose directives read
     /// `implements IA,IB`, by class.</summary>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.DispatchResolver.LastSegment, LowerCase, Trim</para>
+    /// <para>Calls: Copy, DRagLint.Index.DispatchResolver.LastSegment, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.LastSegment"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadDelegates;
@@ -312,16 +322,17 @@ type
     /// <param name="ADirect"><!-- drag-lint:auto type -->const TList&lt;Int64&gt;</param>
     /// <returns><!-- drag-lint:auto -->TDictionary&lt;Int64, Boolean&gt; -- Observed:
     /// TDictionary&lt;Int64, Boolean&gt;.Create.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Last</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  DelegatedInterfaces(AClassId: Int64; const ADirect: TList<Int64>): TDictionary<Int64, Boolean>;
@@ -335,12 +346,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
     /// <para>Mutates: ATarget (out)</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  ClauseTarget(AClassId, AIntfId: Int64; const AMethName: string; out ATarget: string): Boolean;
@@ -355,19 +367,21 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectByName(AFromClass: Int64; const AName, ASig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.IsClassRefTypeName, DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf</para>
+    /// <para>Calls: DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.IsClassRefTypeName, DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+6 more)</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 116 lines (full implementation)</para>
     /// <para>SQL: reads CALL_EDGES, REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments"/>
@@ -381,34 +395,37 @@ type
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ACache"><!-- drag-lint:auto type -->TDictionary&lt;string, Boolean&gt;</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; not Q.IsEmpty; True.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs.ParamsOf (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, LowerCase, StartsText, Trim</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.IsBareName"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.LastSegment"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  IsClassRefTypeName(const ATypeText: string; ACache: TDictionary<string, Boolean>): Boolean;
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: [];
     /// SL.ToStringArray.</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
+    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
     /// <para>Catches: EFOpenError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  LinesOf(AFileId: Int64): TArray<string>;
@@ -420,14 +437,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Calls: System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 49 lines (full implementation)</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <para>Mutates: AConf (out)</para>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  ClassByName(const AName: string; ASiteFile: Int64; out AConf: string): Int64;
@@ -458,15 +476,17 @@ type
     /// <param name="AConn">An open connection to the same database; only SELECTs run on it.</param>
     /// <param name="AExtraStores">Library stores consulted ONLY to recognise a library
     /// `class of` type (Vcl.Forms.TFormClass) as a parameter type; may be nil.</param>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
-    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore; AConn: TFDConnection; const AExtraStores: TArray<ISymbolStore>);
@@ -506,7 +526,7 @@ type
     /// class name passed to a parameter whose type is a class reference.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides</para>
+    /// <para>Calls: Default, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TList.Clear</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses"/>

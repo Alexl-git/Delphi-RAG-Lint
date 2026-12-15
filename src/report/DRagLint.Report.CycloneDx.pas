@@ -86,10 +86,11 @@ type
     /// <param name="pError">Receives the reason on False; '' on True.</param>
     /// <returns>False when the file is missing, is not JSON, has no "libraries" array, or a row has no
     /// "key" / "name", a duplicate key, an unknown member, or neither "paths" nor "units".</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas) ?, DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas)</para>
-    /// <para>Calls: Default, DRagLint.Report.CycloneDx.ReadRow, FileExists, Format, LowerCase, TJSONArray, TJSONObject</para>
+    /// <para>Called from: DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Calls: Default, DRagLint.Report.CycloneDx.ReadRow, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3 (+6 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Reads: FRows   Writes: FRows</para>
@@ -97,8 +98,10 @@ type
     /// <para>Mutates: pError (out)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Report.CycloneDx.ReadRow"/>
-    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchPath"/>
-    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchUnit"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LoadFromFile(const pPath: string; out pError: string): Boolean;
@@ -122,11 +125,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Report.CycloneDx.TSbomBuilder.Classify (DRagLint.Report.CycloneDx.pas)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.GetLength, System.SysUtils.TStringHelper.StartsWith/2, System.SysUtils.TStringHelper.Substring/2</para>
     /// <para>Returns: I; CNoRow</para>
     /// <para>Reads: FRows</para>
-    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.LoadFromFile"/>
-    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchPath"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.GetLength"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MatchUnit(const pUnit: string): Integer;
@@ -270,11 +276,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.Create (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Calls: System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Reads: FLinkedUnits   Writes: FUnits, FEdges, FLinkedUnits, FVulnerabilities</para>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="System.Classes.TStringList.SetCaseSensitive"/>
+    /// <seealso cref="System.Classes.TStringList.SetSorted"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddEdge"/>
-    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddUnit"/>
-    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -297,8 +306,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.FileUnit (DRagLint.CLI.Sbom.pas), DRagLint.CLI.Sbom.TSbomRun.SourcelessUnit (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add</para>
     /// <para>Returns: FUnits.Add(LUnit)</para>
     /// <para>Reads: FUnits</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddEdge"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Create"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Destroy"/>
@@ -311,7 +322,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.Follow (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add</para>
     /// <para>Reads: FEdges</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddUnit"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Create"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Destroy"/>

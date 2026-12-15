@@ -16,7 +16,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: CharInSet, ComputeStem, Copy, CsvEscape, Delete, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader, DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate, DRagLint.CLI.UsesReport.DoUsesReport.LoadFilesAndEdges, DRagLint.CLI.UsesReport.DoUsesReport.OpenStores (+16 more)</para>
+/// <para>Calls: CharInSet, ComputeStem, Copy, CsvEscape, Delete, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader, DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate, DRagLint.CLI.UsesReport.DoUsesReport.LoadFilesAndEdges, DRagLint.CLI.UsesReport.DoUsesReport.OpenStores (+19 more)</para>
 /// <para>Returns: 0; 2</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 383 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>

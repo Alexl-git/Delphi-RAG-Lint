@@ -37,13 +37,13 @@ type
     /// Declares container-items-leak: category resource-lifetime, warning, ON by default.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckDfm"/>
     /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckFile"/>
     /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckProject"/>
-    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

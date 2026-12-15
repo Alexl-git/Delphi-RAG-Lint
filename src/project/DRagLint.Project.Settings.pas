@@ -114,14 +114,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ResolveAnchor (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, SameText, StringReplace</para>
+    /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function WalkUp(const pStart: string): string; static;
@@ -131,12 +131,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.FindNode (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.PutNode (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.RemovePath (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair, System.JSON.TJSONString.Value</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.JSON.TJSONObject.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetPair"/>
+    /// <seealso cref="System.JSON.TJSONString.Value"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FindPair(pObj: TJSONObject; const pName: string): TJSONPair; static;
@@ -146,13 +147,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, TJSONObject</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, System.SysUtils.TStringHelper.Split/1, TJSONObject</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindPair"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FindNode(pRoot: TJSONObject; const pKey: string): TJSONValue; static;
@@ -161,13 +162,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.WriteJson</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.WriteJson, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteJson"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ToCompact(pV: TJSONValue): string; static;
@@ -177,15 +178,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ToCompact (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteJson (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.IsScalar, DRagLint.Project.Settings.JsonEscape, DRagLint.Project.Settings.TProjectSettings.WriteJson, IfThen, TJSONArray, TJSONBool, TJSONNumber, TJSONObject, TJSONString</para>
+    /// <para>Calls: DRagLint.Project.Settings.IsScalar, DRagLint.Project.Settings.JsonEscape, DRagLint.Project.Settings.TProjectSettings.WriteJson, System.JSON.TJSONAncestor.ToString, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair, System.JSON.TJSONString.Value, System.StrUtils.IfThen (+7 more)</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.IsScalar"/>
     /// <seealso cref="DRagLint.Project.Settings.JsonEscape"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.ToString"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure WriteJson(pV: TJSONValue; pIndent: Integer; pSb: TStringBuilder); static;
@@ -197,14 +198,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.RemovePath (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, DRagLint.Project.Settings.TProjectSettings.RemovePath, TJSONObject</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, DRagLint.Project.Settings.TProjectSettings.RemovePath, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.RemovePair, TJSONObject</para>
     /// <para>Recursive</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONObject.RemovePair"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RemovePath(pObj: TJSONObject; const pSegs: TArray<string>; pIdx: Integer): Boolean; static;
@@ -215,30 +216,31 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, TJSONObject</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONPair.SetJsonValue, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Split/1, TJSONObject</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindPair"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
+    /// <seealso cref="System.JSON.TJSONPair.SetJsonValue"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure PutNode(pRoot: TJSONObject; const pKey: string; pVal: TJSONValue); static;
     /// <param name="pFile"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TJSONObject -- Observed: TJSONObject(V).</returns>
+    /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
     /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s: not a JSON object</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Create (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: TJSONObject</para>
+    /// <para>Calls: System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetUTF8, TJSONObject</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.JSON.TJSONObject.Create"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ParseRoot(const pFile: string): TJSONObject; static;
@@ -249,14 +251,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ParseValue (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, TJSONArray, Trim</para>
+    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.TrimLeft/0, TJSONArray</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.CheckPlainText"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="System.JSON.TJSONAncestor.Value"/>
+    /// <seealso cref="System.JSON.TJSONArray.Add"/>
+    /// <seealso cref="System.JSON.TJSONArray.Create"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ParsePathList(const pKey, pText: string): TJSONArray; static;
@@ -268,13 +270,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, DRagLint.Project.Settings.TProjectSettings.ParsePathList, MatchText, SameText</para>
+    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, DRagLint.Project.Settings.TProjectSettings.ParsePathList, System.JSON.TJSONBool.Create, System.JSON.TJSONString.Create/1, System.StrUtils.MatchText, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.CheckPlainText"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParsePathList"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONString.Create"/>
+    /// <seealso cref="System.StrUtils.MatchText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ParseValue(const pDef: TSettingDef; const pText: string): TJSONValue; static;
@@ -313,14 +315,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FileFor, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteJson, ExtractFileDir</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FileFor, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteJson, System.SysUtils.ExtractFileDir, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Writes: FLocalFileCreated</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FileFor"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RootFor"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteJson"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WriteRoot(pLocal: Boolean);
@@ -330,12 +332,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: System.SysUtils.Exception.CreateFmt</para>
     /// <para>Reads: FProjectFile</para>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckEditable(const pDef: TSettingDef; pLocal: Boolean);
@@ -346,14 +349,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.UnknownKeys (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindDef, TJSONObject</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindDef, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair, System.JSON.TJSONString.Value, System.SysUtils.TStringHelper.StartsWith/1, TJSONObject</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Mutates: pOut (var)</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetPair"/>
+    /// <seealso cref="System.JSON.TJSONString.Value"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectUnknown(pRoot: TJSONObject; const pTag: string; pLocal: Boolean; var pOut: TArray<string>);
@@ -401,15 +404,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Project.OwnRoots.AnchorDirForDb, DRagLint.Project.Settings.TProjectSettings.WalkUp, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, StringReplace</para>
+    /// <para>Calls: DRagLint.Project.OwnRoots.AnchorDirForDb, DRagLint.Project.Settings.TProjectSettings.WalkUp, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.StringReplace</para>
     /// <para>Returns: ''; if TDirectory.Exists(Full) then ExcludeTrailingPathDelimiter(Full); WalkUp(pInFile); AnchorDirForDb(pDb); WalkUp(pCwd)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.OwnRoots.AnchorDirForDb"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WalkUp"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
+    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ResolveAnchor(const pProject, pInFile, pDb, pCwd: string): string; static;
@@ -419,15 +422,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.ParseRoot, ExcludeTrailingPathDelimiter, ExpandFileName</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.ParseRoot, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName</para>
     /// <para>constructor</para>
     /// <para>Reads: FAnchor, FProjectFile, FLocalFile   Writes: FAnchor, FProjectFile, FLocalFile, FProjRoot, FLocalRoot</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParseRoot"/>
+    /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pAnchor: string);
@@ -450,13 +453,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.Settings.DoGet (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.ReportEdit (DRagLint.CLI.Settings.pas), DRagLint.Project.Settings.TProjectSettings.AsBool (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.AsString (DRagLint.Project.Settings.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ToCompact</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ToCompact, System.SysUtils.Exception.CreateFmt</para>
     /// <para>Reads: FLocalRoot, FProjRoot</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindNode"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ToCompact"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Get(const pKey: string): TSettingValue;
@@ -501,7 +504,7 @@ type
     /// Write = temp file plus replace; 2-space indent, CRLF, 7-bit ASCII, key order kept.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ParseValue, DRagLint.Project.Settings.TProjectSettings.PutNode, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.ToCompact, DRagLint.Project.Settings.TProjectSettings.WriteRoot</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ParseValue, DRagLint.Project.Settings.TProjectSettings.PutNode, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.ToCompact, DRagLint.Project.Settings.TProjectSettings.WriteRoot, System.SysUtils.Exception.CreateFmt</para>
     /// <para>Returns: True</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
@@ -519,7 +522,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.RemovePath, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteRoot</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.RemovePath, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteRoot, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: RemovePath(RootFor(pLocal), pKey.Split(['.']), 0)</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
@@ -553,13 +556,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get, TJSONString</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get, System.JSON.TJSONString.Value, System.JSON.TJSONValue.ParseJSONValue/3, TJSONString</para>
     /// <para>Returns: ''; TJSONString(V).Value</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Get"/>
+    /// <seealso cref="System.JSON.TJSONString.Value"/>
+    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AsString(const pKey: string): string;

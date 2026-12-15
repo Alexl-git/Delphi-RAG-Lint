@@ -33,13 +33,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V152.ATLA.TV152ATLARules.CheckDfm"/>
     /// <seealso cref="DRagLint.V152.ATLA.TV152ATLARules.CheckFile"/>
-    /// <seealso cref="DRagLint.V152.ATLA.TV152ATLARules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -49,7 +49,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.ATLA.Support.TAtlaChecks.ContractClasses, DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports, DRagLint.V152.ATLA.Support.TAtlaChecks.LoadContractGlobs, DRagLint.V152.ATLA.Support.TAtlaChecks.ReservedIdentifiers, ExtractFilePath, ParamStr</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.ATLA.Support.TAtlaChecks.ContractClasses, DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports, DRagLint.V152.ATLA.Support.TAtlaChecks.LoadContractGlobs, DRagLint.V152.ATLA.Support.TAtlaChecks.ReservedIdentifiers, ParamStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFilePath</para>
     /// <para>Returns: if Acc.Count = 0 then nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
@@ -100,14 +100,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: ChangeFileExt, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles, DRagLint.V152.ATLA.Support.TAtlaChecks.DpkVisibleFrom, DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports, FileExists</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles, DRagLint.V152.ATLA.Support.TAtlaChecks.DpkVisibleFrom, DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists</para>
     /// <para>Returns: nil; if Acc.Count = 0 then nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ContainedFiles"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.DpkVisibleFrom"/>
     /// <seealso cref="DRagLint.V152.ATLA.Support.TAtlaChecks.ImplicitImports"/>
-    /// <seealso cref="DRagLint.V152.ATLA.TV152ATLARules.Catalog"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

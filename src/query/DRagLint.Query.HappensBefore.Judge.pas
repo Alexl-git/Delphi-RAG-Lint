@@ -20,9 +20,10 @@ interface
 /// e.g. a modal login form shown before Application.Run).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pA (out), pB (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbvPresetEvents(const pPreset: string; out pA, pB: string): Boolean;
@@ -39,10 +40,13 @@ function HbvPresetEvents(const pPreset: string; out pA, pB: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas)</para>
-/// <para>Calls: Format, IndexText</para>
+/// <para>Calls: System.StrUtils.IndexText, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: Ix &gt;= 0</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 23 lines (full implementation)</para>
 /// <para>Mutates: pError (out), pB (var), pA (var)</para>
+/// <seealso cref="System.StrUtils.IndexText"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HbvPresetTarget(const pPreset: string; var pA, pB: string; out pError: string): Boolean;

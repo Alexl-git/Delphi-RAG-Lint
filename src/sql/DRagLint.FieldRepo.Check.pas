@@ -66,7 +66,7 @@ type
 /// database facts (indices and their segments, identity and computed columns, table kinds, CHECK text) come last.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes, DRagLint.FieldRepo.Check.CheckInputs, DRagLint.FieldRepo.Check.CheckKindFlags (+10 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes, DRagLint.FieldRepo.Check.CheckInputs, DRagLint.FieldRepo.Check.CheckKindFlags (+13 more)</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 79 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.Check.AliasKey"/>
@@ -85,9 +85,10 @@ function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.SeverityName, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.SeverityName, System.SysUtils.Format/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.Check.SeverityName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderCheckText(const pFindings: TArray<TFrCheckFinding>): TArray<string>;
@@ -98,9 +99,13 @@ function RenderCheckText(const pFindings: TArray<TFrCheckFinding>): TArray<strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.SeverityName, LowerCase</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.SeverityName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.Check.SeverityName"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderCheckJson(const pFindings: TArray<TFrCheckFinding>): string;

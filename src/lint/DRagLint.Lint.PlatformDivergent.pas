@@ -78,10 +78,11 @@ type
     /// directives from pp_directives instead of re-lexing it. Same findings.</param>
     /// <returns>At most one warning per divergent symbol, anchored at its first
     /// test site.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ProjectSearchDirs, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ScanFileTests, DRagLint.Lint.PlatformDivergent.CollectDivergences, DRagLint.Lint.PlatformDivergent.ComparedPlatforms, DRagLint.Lint.PlatformDivergent.MakeFinding, DRagLint.Lint.PlatformDivergent.TryReadDproj, DRagLint.Preprocess.Profile.DprojConfigNames, IndexText, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ProjectSearchDirs, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ScanFileTests, DRagLint.Lint.PlatformDivergent.CollectDivergences, DRagLint.Lint.PlatformDivergent.ComparedPlatforms, DRagLint.Lint.PlatformDivergent.MakeFinding, DRagLint.Lint.PlatformDivergent.TryReadDproj, DRagLint.Preprocess.Profile.DprojConfigNames, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+8 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 67 lines (full implementation)</para>
     /// <para>Touches: file system</para>

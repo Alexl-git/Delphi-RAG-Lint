@@ -22,7 +22,7 @@ interface
 /// The repository is opened read only. Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoConstGen.CommandLineFlag, DRagLint.CLI.RepoConstGen.CommandLineValue, DRagLint.CLI.RepoConstGen.Generate, DRagLint.CLI.RepoConstGen.ReadOptions, DRagLint.CLI.RepoConstGen.UsageError, ExpandFileName, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoConstGen.CommandLineFlag, DRagLint.CLI.RepoConstGen.CommandLineValue, DRagLint.CLI.RepoConstGen.Generate, DRagLint.CLI.RepoConstGen.ReadOptions, DRagLint.CLI.RepoConstGen.UsageError, System.SysUtils.ExpandFileName, Writeln</para>
 /// <para>Returns: EXIT_FAIL; EXIT_USAGE; Generate(pRepoPath, if pOutFile = '' then '' else ExpandFileName(pOutFile), VModule, VOpt, VDry)</para>
 /// <para>Catches: EConstGenError (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -44,12 +44,13 @@ function RunRepoGenConst(const pRepoPath, pOutFile: string): Integer;
 /// step never takes a failed check for a verdict. Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoConstGen.CheckUnitFile, DRagLint.CLI.RepoConstGen.CommandLineValue, ExpandFileName, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoConstGen.CheckUnitFile, DRagLint.CLI.RepoConstGen.CommandLineValue, System.SysUtils.ExpandFileName, Writeln</para>
 /// <para>Returns: EXIT_USAGE; CheckUnitFile(pRepoPath, ExpandFileName(VFile))</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoConstGen.CheckUnitFile"/>
 /// <seealso cref="DRagLint.CLI.RepoConstGen.CommandLineValue"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoCheckConst(const pRepoPath: string): Integer;

@@ -105,7 +105,7 @@ const
 /// _D-RAG folder or a missing / malformed file records nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.Verb.CheckInitProves (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.AddReason, DRagLint.Query.HappensBefore.AddWriterReasons, DRagLint.Query.HappensBefore.AnswerEveryUse, DRagLint.Query.HappensBefore.ApplyCalleeMarkers, DRagLint.Query.HappensBefore.Events.CollectEvents, DRagLint.Query.HappensBefore.Events.HbIsNeverSet, DRagLint.Query.HappensBefore.Fields.CheckInstanceField, DRagLint.Query.HappensBefore.FinishLimits (+16 more)</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.AddReason, DRagLint.Query.HappensBefore.AddWriterReasons, DRagLint.Query.HappensBefore.AnswerEveryUse, DRagLint.Query.HappensBefore.ApplyCalleeMarkers, DRagLint.Query.HappensBefore.Events.CollectEvents, DRagLint.Query.HappensBefore.Events.HbIsNeverSet, DRagLint.Query.HappensBefore.Fields.CheckInstanceField, DRagLint.Query.HappensBefore.FinishLimits (+17 more)</para>
 /// <para>Returns: Default(THbAnswer); CheckInstanceField(Index, Store, Events, MaxR)</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>

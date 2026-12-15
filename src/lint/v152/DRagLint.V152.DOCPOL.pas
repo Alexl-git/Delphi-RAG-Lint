@@ -33,13 +33,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V152.DOCPOL.TV152DOCPOLRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V152.DOCPOL.TV152DOCPOLRules.CheckFile"/>
     /// <seealso cref="DRagLint.V152.DOCPOL.TV152DOCPOLRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V152.DOCPOL.TV152DOCPOLRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -49,7 +49,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.DOCPOL.IsDocKind, DRagLint.V152.DOCPOL.IsGeneratedUnit, DRagLint.V152.DOCPOL.MakeFinding, DRagLint.V152.DOCPOL.Support.IsPlaceholderSummary, DRagLint.V152.DOCPOL.Support.SummaryOpensWithDeclaration, Format</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.DOCPOL.IsDocKind, DRagLint.V152.DOCPOL.IsGeneratedUnit, DRagLint.V152.DOCPOL.MakeFinding, DRagLint.V152.DOCPOL.Support.IsPlaceholderSummary, DRagLint.V152.DOCPOL.Support.SummaryOpensWithDeclaration, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Directives: static</para>

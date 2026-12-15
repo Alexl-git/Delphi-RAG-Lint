@@ -45,7 +45,7 @@ uses
 /// reproduces the whole input UTF-8 byte stream exactly (no gaps, no overlaps).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoDumpPpLex (DRagLint.CLI.pas), DRagLint.Core.Indexer.BuildPpDirectiveRows (DRagLint.Core.Indexer.pas), DRagLint.Lint.IfdefUndefined.ScanSource (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Preprocess.PreprocessInto (DRagLint.Preprocess.pas), DRagLint.Preprocess.ScanIncludeConditionals (DRagLint.Preprocess.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.Lexer.IsAsciiLetter, DRagLint.Preprocess.Lexer.IsKnownKeyword, DRagLint.Preprocess.Lexer.LexDirectives.FlushText, DRagLint.Preprocess.Lexer.LexDirectives.LineAt, DRagLint.Preprocess.Lexer.SliceToStr, LowerCase, Trim</para>
+/// <para>Calls: Default, DRagLint.Preprocess.Lexer.IsAsciiLetter, DRagLint.Preprocess.Lexer.IsKnownKeyword, DRagLint.Preprocess.Lexer.LexDirectives.FlushText, DRagLint.Preprocess.Lexer.LexDirectives.LineAt, DRagLint.Preprocess.Lexer.SliceToStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.Trim</para>
 /// <para>Returns: Chunks.ToArray</para>
 /// <para>Complexity: 47 (cyclomatic, outer body), 186 lines (full implementation)</para>
 /// <para>Pure</para>

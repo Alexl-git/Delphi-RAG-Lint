@@ -264,14 +264,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
-    /// <para>Calls: CompareText, DRagLint.FieldRepo.EnumCandReport.ScoreOne, DRagLint.FieldRepo.EnumCandReport.SingleValued</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCandReport.ScoreOne, DRagLint.FieldRepo.EnumCandReport.SingleValued, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
     /// <para>Mutates: ACands (var)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.ScoreOne"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.SingleValued"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Sort"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Score(var ACands: TArray<TEnumCandidate>); static;
@@ -282,13 +282,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumCandReport.CandidateJson, DRagLint.FieldRepo.EnumCandReport.JsonStr, Format</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCandReport.CandidateJson, DRagLint.FieldRepo.EnumCandReport.JsonStr, System.SysUtils.Format/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.CandidateJson"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.JsonStr"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ToJson(const ACands: TArray<TEnumCandidate>; const AStats: TEnumCandStats): string; static;
@@ -299,14 +299,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText, DRagLint.FieldRepo.EnumCandReport.DbValuesText, DRagLint.FieldRepo.EnumCandReport.TEnumCandidate.AllValues, Format, UpperCase</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText, DRagLint.FieldRepo.EnumCandReport.DbValuesText, DRagLint.FieldRepo.EnumCandReport.TEnumCandidate.AllValues, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.UpperCase/1</para>
     /// <para>Returns: LBuilder.ToString</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.DbValuesText"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandidate.AllValues"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
+    /// <seealso cref="System.SysUtils.Format"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ToText(const ACands: TArray<TEnumCandidate>; const AStats: TEnumCandStats): string; static;
@@ -317,9 +317,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.EnumCandDb.AddDbColumns (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddIndexColumns (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddRepoColumns (DRagLint.FieldRepo.EnumCandReport.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2</para>
     /// <para>Returns: 'SMALLINT'; 'INTEGER'; 'BIGINT'; 'BOOLEAN'; Format('CHAR(%d)', [ACharLength]); Format('VARCHAR(%d)', [ACharLength]); Format('TYPE %d', [AFieldType])</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson"/>

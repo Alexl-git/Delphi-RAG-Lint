@@ -50,9 +50,12 @@ type
 /// field removes nothing else. S3: expanding an expanded selection gives the same selection. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanSelection (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadSelection.DependenciesOf, DRagLint.FieldRepo.DfmReadSelection.IndexOfField</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSelection.DependenciesOf, DRagLint.FieldRepo.DfmReadSelection.IndexOfField, System.Generics.Collections.TStack.Create/0, System.Generics.Collections.TStack.Pop, System.Generics.Collections.TStack.Push, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadSelection.DependenciesOf"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadSelection.IndexOfField"/>
+/// <seealso cref="System.Generics.Collections.TStack.Create"/>
+/// <seealso cref="System.Generics.Collections.TStack.Pop"/>
+/// <seealso cref="System.Generics.Collections.TStack.Push"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExpandSelection(const pSelected: TArray<string>;

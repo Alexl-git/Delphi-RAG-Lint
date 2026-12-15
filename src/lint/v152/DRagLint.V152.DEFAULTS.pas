@@ -121,7 +121,9 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.DEFAULTS.V152FormObjectExemptList (DRagLint.V152.DEFAULTS.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function V152ParseExemptList(const AText: string): TArray<string>;  // dl:ok unused-public-symbol@9d61 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -134,10 +136,11 @@ function V152ParseExemptList(const AText: string): TArray<string>;  // dl:ok unu
 /// A missing shipped file is an empty list, never an error. Reads one small file per call.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: DRagLint.Lint.Config.TLintConfig.FormObjectUseDefaultList, DRagLint.V152.DEFAULTS.V152ParseExemptList, ParamStr</para>
+/// <para>Calls: DRagLint.Lint.Config.TLintConfig.FormObjectUseDefaultList, DRagLint.V152.DEFAULTS.V152ParseExemptList, ParamStr, System.SysUtils.TEncoding.GetANSI</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Lint.Config.TLintConfig.FormObjectUseDefaultList"/>
 /// <seealso cref="DRagLint.V152.DEFAULTS.V152ParseExemptList"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function V152FormObjectExemptList(const ACfg: TLintConfig): TArray<string>;
@@ -149,8 +152,12 @@ function V152FormObjectExemptList(const ACfg: TLintConfig): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: Copy, EndsStr, LastDelimiter, SameText, StartsText</para>
+/// <para>Calls: Copy, System.StrUtils.EndsStr, System.StrUtils.StartsText, System.SysUtils.LastDelimiter, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.StrUtils.EndsStr"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function V152IsExemptClass(const AList: TArray<string>; const AClass: string): Boolean;

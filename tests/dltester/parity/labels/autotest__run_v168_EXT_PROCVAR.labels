@@ -1,0 +1,8 @@
+index built	static+runtime	1	
+instrument: refs read back (>= 30 rows)	static+runtime	1	
+P1 plain call Twice(4) bound + edge to PvUnit.Twice	static+runtime	1	
+P2 member-access pT[0].GetVal bound to PvUnit.TRec.GetVal	static+runtime	1	
+P3 Assigned(FOnPing) read stays a read with no call edge	static+runtime	1	
+P4 call_edges stay routine-targeted (no edge to a variable / field / param)	static+runtime	1	
+P5 indirect_edges already link vF(1) (line 47) -> PvUnit.Twice (method-pointer)	static+runtime	1	
+<*>: call ref bound to <*>	static+runtime	7	

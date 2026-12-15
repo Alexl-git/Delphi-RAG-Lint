@@ -51,12 +51,13 @@ type
 /// from any thread; holds no shared state.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.RunLintAll (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.MCP.ClientConfig.RunStep (DRagLint.MCP.ClientConfig.pas) (+1 more)</para>
-/// <para>Calls: CreateFile, CreatePipe, CreateProcessW, DRagLint.Charts.Process.CloseIfOpen, DRagLint.Charts.Process.Decode, DRagLint.Charts.Process.DrainPipe, FillChar, GetExitCodeProcess, Integer, PChar, PWideChar, SetHandleInformation, TerminateProcess, UniqueString, WaitForSingleObject</para>
+/// <para>Calls: CreateFile, CreatePipe, CreateProcessW, DRagLint.Charts.Process.CloseIfOpen, DRagLint.Charts.Process.Decode, DRagLint.Charts.Process.DrainPipe, FillChar, GetExitCodeProcess, Integer, PChar (+6 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 96 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Process.CloseIfOpen"/>
 /// <seealso cref="DRagLint.Charts.Process.Decode"/>
 /// <seealso cref="DRagLint.Charts.Process.DrainPipe"/>
+/// <seealso cref="System.Classes.TBytesStream.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCapture(const pCommandLine, pWorkDir: string; pTimeoutMs: Cardinal;
@@ -70,7 +71,11 @@ function RunCapture(const pCommandLine, pWorkDir: string; pTimeoutMs: Cardinal;
 /// Pure; thread-safe. Lives beside RunCapture, whose command line it builds.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.RunLintAll (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.MCP.ClientConfig.EngineCommand (DRagLint.MCP.ClientConfig.pas), DRagLint.MCP.ClientConfig.RunInitVerbFromCommandLine (DRagLint.MCP.ClientConfig.pas), DRagLint.Site.Chart.RunBatch (DRagLint.Site.Chart.pas)</para>
+/// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Append/2, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QuoteArg(const pValue: string): string;

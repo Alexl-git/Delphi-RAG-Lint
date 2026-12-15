@@ -13,12 +13,12 @@ autotest__run_cycles_plan_library_platform	w2 Win32 project, --causes --format j
 autotest__run_cycles_plan_library_platform	pc1 Win64 project, --plan: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
 autotest__run_cycles_plan_library_platform	pc2 --platform win64 on a Win32 project: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
 autotest__run_cycles_plan_library_platform	pc3 a named --library-db wins	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
-autotest__run_cycles_plan_partb_speed	no Loader index copy (-Db) or project: measurement guard, nothing to measure	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	exact
-autotest__run_cycles_plan_partb_speed	cycles --plan exit code 0 (got *)	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
-autotest__run_cycles_plan_partb_speed	the plan prints a Part B section	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
-autotest__run_cycles_plan_partb_speed	DRAGLINT_CYCLE_TIMING printed the RenderPartB stage	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
-autotest__run_cycles_plan_partb_speed	RenderPartB * ms <= budget * ms	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
-autotest__run_cycles_plan_partb_speed	plan stdout byte-identical to *	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
+autotest__run_cycles_plan_partb_speed	no Loader index copy (-Db) or project: measurement guard, nothing to measure	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	exact
+autotest__run_cycles_plan_partb_speed	cycles --plan exit code 0 (got *)	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
+autotest__run_cycles_plan_partb_speed	the plan prints a Part B section	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
+autotest__run_cycles_plan_partb_speed	DRAGLINT_CYCLE_TIMING printed the RenderPartB stage	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
+autotest__run_cycles_plan_partb_speed	RenderPartB * ms <= budget * ms	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
+autotest__run_cycles_plan_partb_speed	plan stdout byte-identical to *	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
 autotest__run_forward_decl_shadow	index exits 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
 autotest__run_forward_decl_shadow	precondition: TShadowMid owns exactly 2 class rows	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
 autotest__run_forward_decl_shadow	precondition: exactly ONE of them is a stub by the engine's own predicate	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact

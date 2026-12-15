@@ -74,8 +74,13 @@ function TargetCompilerVersion: Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion (DRagLint.Project.TargetStudio.pas)</para>
-/// <para>Calls: Copy, ExcludeTrailingPathDelimiter, ExtractFileName, InRange, Pos, Trim, TryStrToInt</para>
+/// <para>Calls: Copy, Pos, System.Math.InRange/3, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileName, System.SysUtils.Trim, System.SysUtils.TryStrToInt</para>
 /// <para>Returns: 0; Bds + BDS_COMPILER_OFFSET; Bds</para>
+/// <seealso cref="System.Math.InRange"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TryStrToInt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CompilerVersionOfStudioRoot(const ARoot: string): Integer;
@@ -96,10 +101,14 @@ function CompilerVersionOfStudioRoot(const ARoot: string): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Preprocess.Profile.BuiltinsProfile (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.CondSelect.IsEnvironmentSymbol (DRagLint.Project.CondSelect.pas), DRagLint.Project.DefineProfile.UnionWithBuiltins (DRagLint.Project.DefineProfile.pas) (+1 more)</para>
-/// <para>Calls: IntToStr, SameText, SplitString, StringReplace</para>
+/// <para>Calls: System.StrUtils.SplitString, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
 /// <para>Pure</para>
 /// <para>Returns: TArray&lt;string&gt;.Create('win32', 'cpu386', 'ver' + IntToStr(GTargetCompilerVersion) + '0'); SplitString(Spec, ',')</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 68 lines (full implementation)</para>
+/// <seealso cref="System.StrUtils.SplitString"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlatformBuiltins(const APlatform: string): TArray<string>;
@@ -123,10 +132,11 @@ function PlatformBuiltins(const APlatform: string): TArray<string>;
 /// fallback when the name is not declared.</param>
 /// <returns>The resolved define profile (Defines populated, deduped,
 /// lowercased).</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.ResolveIndexProfile (DRagLint.CLI.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojEffectiveSwitches, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Preprocess.Profile.PlatformGroupSuffix, LowerCase, TryStrToInt</para>
+/// <para>Calls: DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojEffectiveSwitches, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Preprocess.Profile.PlatformGroupSuffix, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TPair.Create, System.SysUtils.LowerCase/1, System.SysUtils.TryStrToInt</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerDefaultSwitches"/>
@@ -178,15 +188,18 @@ type
 /// else -&gt; Cfg_2.</param>
 /// <returns>The effective symbols in first-seen order, deduplicated
 /// case-insensitively; other $(...) macro references are dropped.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Pure: reads only AContent. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
-/// <para>Calls: ContainsText, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.SplitDefineToken, DRagLint.Preprocess.Profile.TryDccDefineInGroup, IndexText, LowerCase, StartsStr, Trim</para>
+/// <para>Calls: DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.SplitDefineToken, DRagLint.Preprocess.Profile.TryDccDefineInGroup, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0 (+9 more)</para>
 /// <para>Returns: Order.ToArray</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.DprojGroupChain"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.SplitDefineToken"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.TryDccDefineInGroup"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DprojEffectiveDefines(const AContent, APlatform, AConfig: string): TArray<TDprojDefine>;
@@ -199,9 +212,12 @@ function DprojEffectiveDefines(const AContent, APlatform, AConfig: string): TArr
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Profile.ReadConfigSelectors</para>
+/// <para>Calls: DRagLint.Preprocess.Profile.ReadConfigSelectors, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: Names.ToArray</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.ReadConfigSelectors"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DprojConfigNames(const AContent: string): TArray<string>;
@@ -248,9 +264,10 @@ function DprojEnabledPlatforms(const AContent: string): TArray<string>;
 /// Pure. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.Profile.DprojEffectiveDefines (DRagLint.Preprocess.Profile.pas), DRagLint.Project.DefineProfile.ReadDelphiLspDefines (DRagLint.Project.DefineProfile.pas)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.Trim</para>
 /// <para>Returns: AValue &lt;&gt; ''</para>
 /// <para>Mutates: AName (out), AValue (out)</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitDefineToken(const AToken: string; out AName, AValue: string): Boolean;
@@ -263,6 +280,8 @@ function SplitDefineToken(const AToken: string; out AName, AValue: string): Bool
 /// Reads the process-wide TargetCompilerVersion.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.Profile.BuiltinsProfile (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
+/// <para>Calls: System.Generics.Collections.TPair.Create</para>
+/// <seealso cref="System.Generics.Collections.TPair.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CompilerNumerics: TArray<TPair<string, Integer>>;
@@ -275,6 +294,8 @@ function CompilerNumerics: TArray<TPair<string, Integer>>;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.Profile.BuiltinsProfile (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
+/// <para>Calls: System.Generics.Collections.TPair.Create</para>
+/// <seealso cref="System.Generics.Collections.TPair.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CompilerDefaultSwitches: TArray<TPair<string, Boolean>>;
@@ -294,10 +315,13 @@ function CompilerDefaultSwitches: TArray<TPair<string, Boolean>>;
 /// Pure: reads only AContent. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.TryPropertyInGroup, SameText, Trim</para>
+/// <para>Calls: DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.TryPropertyInGroup, System.Generics.Collections.TPair.Create, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.DprojGroupChain"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.TryPropertyInGroup"/>
+/// <seealso cref="System.Generics.Collections.TPair.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DprojEffectiveSwitches(const AContent, APlatform, AConfig: string): TArray<TPair<string, Boolean>>;

@@ -96,6 +96,7 @@ function CollectFinalizationAfterDependency(const AStore: ISymbolStore): TArray<
 /// name has a heavy TYPE segment (TRegistry, TIniFile, THTTPClient ...) shows that category by itself.</param>
 /// <returns>One 'heavy-initialization' hint per section, anchored at the call or reference that starts
 /// the first path; the message names each category and a routine that shows it.</returns>
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
 /// <remarks>
 /// Not thread-safe. Evidence is positive only: the section's refs and the reached routines'
 /// refs against the curated names below, plus symbol_facts.touches (registry, network, transactions)
@@ -109,7 +110,7 @@ function CollectFinalizationAfterDependency(const AStore: ISymbolStore): TArray<
 /// no branch conditions. TPath alone is not a file access. Certain call edges only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: AccessorOf, ContainsText, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note (+24 more)</para>
+/// <para>Calls: AccessorOf, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note, DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteLibrary (+32 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 255 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
@@ -129,6 +130,7 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// a record has a Create too (TRegEx, TFormatSettings). Without it only project classes and a short list
 /// of common RTL classes count, and any other type is silent.</param>
 /// <returns>One 'global-set-in-initialization-never-freed' hint per variable, at the assignment.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Not thread-safe. Counts a section's assignment and one in a routine of the unit the section
 /// calls. Silent on an interface-typed variable, a type not proven a class, a factory call (only `.Create` proves a new
@@ -136,7 +138,7 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// any text that frees it: the check is lexical, so a free in a comment also silences it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesVariable (+10 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesVariable (+20 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 78 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
@@ -176,6 +178,7 @@ type
 /// positions, the .dpr and its entry to list AConsumer before), no program reaching both, or a uses entry that
 /// comes from an include or sits in a conditional region in the .dpr, either unit, or a unit on the path that
 /// carries AConsumer to ADeclaring after the cut.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Not thread-safe; reads the index once per call. Sound subset, default refuse: the order is the one of
 /// the index's configuration, so a conditional or include-borne entry on the deciding files refuses. Without the
@@ -183,7 +186,7 @@ type
 /// net once a later uses change reverses a proved order.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.FinalOrderVerdict (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.InitOrderVerdict (DRagLint.Report.CycleEdge.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.PathAfterCut, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, ExtractFileName, Format, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.PathAfterCut, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: Default(TInitOrderProof)</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 75 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -261,12 +264,13 @@ type
 /// the walk and the result is PARTIAL. nil (the default) never stops.</param>
 /// <returns>One entry per program file (a file with a program uses clause), in GetAllFileIds order; a unit no
 /// program reaches, or whose name the index holds twice, is in no entry.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// Not thread-safe; reads the index once per call. Nothing is cached between calls. check-init passes
 /// its wall-clock check and judges nothing after it returned True, so a partial result never decides.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Roots.HbCachedInitOrders (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas)</para>
-/// <para>Calls: AStop, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.ProgramBlockOf, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, DRagLint.Lint.InitSections.UnitsInOrder, ExtractFileName</para>
+/// <para>Calls: AStop, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.ProgramBlockOf, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, DRagLint.Lint.InitSections.UnitsInOrder, System.Generics.Collections.TDictionary.GetItem, System.SysUtils.ExtractFileName</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Lint.InitSections.OrderDependsOnConfig"/>
 /// <seealso cref="DRagLint.Lint.InitSections.ProgramBlockOf"/>
@@ -293,7 +297,7 @@ function ProgramInitOrders(const AStore: ISymbolStore; const AStop: TFunc<Boolea
 /// ioaConfigDependent. Without the pp_regions facts every answer is ioaConfigDependent.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.FinalOrderVerdict (DRagLint.Report.CycleEdge.pas)</para>
-/// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AnswerInProgram, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, ExtractFileName, Format, LowerCase, SameText</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AnswerInProgram, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TInitOrderVerdict); if NotBefore.Answer &lt;&gt; ioaUnplaced then NotBefore</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 51 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>

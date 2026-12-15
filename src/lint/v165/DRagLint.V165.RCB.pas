@@ -106,13 +106,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckFile"/>
     /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -173,14 +173,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V165.RCB.TRcbChecks.CheckDeadlock, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V165.RCB.TRcbChecks.CheckDeadlock, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; TRcbChecks.CheckDeadlock(ACtx.Store, ACtx.LibStore)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
     /// <seealso cref="DRagLint.V165.RCB.TRcbChecks.CheckDeadlock"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.Catalog"/>
-    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckDfm"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

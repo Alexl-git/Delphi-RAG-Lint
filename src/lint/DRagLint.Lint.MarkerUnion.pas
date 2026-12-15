@@ -68,12 +68,13 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
     /// <para>Used in (via property StaleHints): DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) [r]</para>
+    /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Reads: FStale</para>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsLive"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsUnjudged"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetStaleHints: TArray<TPeerStaleHint>;
@@ -82,13 +83,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FLive, FUnjudged, FScanCount, FStale</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsLive"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsUnjudged"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -112,13 +114,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.MarkerKey (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.PeersScanning (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.WriteAccount (DRagLint.Lint.MarkerUnion.pas)</para>
-    /// <para>Calls: ExpandFileName, LowerCase, StringReplace</para>
+    /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsLive"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NormalPath(const AFile: string): string; static;
@@ -131,14 +133,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers.MarkerKey (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, IntToStr, LowerCase</para>
+    /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: NormalPath(AFile) + '|' + IntToStr(ALine) + '|' + LowerCase(ARule)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function MarkerKey(const AFile: string; ALine: Integer; const ARule: string): string; static;
@@ -154,13 +156,13 @@ type
     /// Ends with an END line; a file without it is read as no account at all.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, IntToStr</para>
+    /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.SaveToFile/2, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
+    /// <seealso cref="System.Classes.TStringList.Add"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="System.Classes.TStrings.SaveToFile"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure WriteAccount(const APath: string; const AScanned, ALive, AUnjudged: TArray<string>;
@@ -174,16 +176,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, StrToIntDef</para>
+    /// <para>Calls: Default, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.SysUtils.StrToIntDef, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 33 lines (full implementation)</para>
     /// <para>Reads: FScanCount, FLive, FUnjudged, FStale   Writes: FPeers</para>
     /// <para>Touches: file system</para>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsLive"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsUnjudged"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.StrToIntDef"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AddPeerAccount(const APath, APeerDb: string): Boolean;
@@ -194,14 +196,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath</para>
+    /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: 0</para>
     /// <para>Reads: FScanCount</para>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PeersScanning(const AFile: string): Integer;
@@ -212,13 +214,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FLive.ContainsKey(AKey)</para>
     /// <para>Reads: FLive</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsUnjudged"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsLive(const AKey: string): Boolean;
@@ -229,13 +232,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FUnjudged.ContainsKey(AKey)</para>
     /// <para>Reads: FUnjudged</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Destroy"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints"/>
-    /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.IsLive"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsUnjudged(const AKey: string): Boolean;

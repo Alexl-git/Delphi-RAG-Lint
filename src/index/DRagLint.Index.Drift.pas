@@ -58,7 +58,7 @@ function AnalyzeLibraryDrift(const ADbPath: string; const ACurrentRoots: TArray<
 /// can ever index them. Not thread-safe; call from a single thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestDrift (DRagLint.CLI.pas), DRagLint.Index.Drift.AnalyzeLibraryDrift/2 (DRagLint.Index.Drift.pas)</para>
-/// <para>Calls: DRagLint.Core.Indexer.DirPrunedByFilter, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.Drift.DirHasSource, DRagLint.Index.Drift.NormPath, DRagLint.Index.Drift.NormRoot, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
+/// <para>Calls: DRagLint.Core.Indexer.DirPrunedByFilter, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.Drift.DirHasSource, DRagLint.Index.Drift.NormPath, DRagLint.Index.Drift.NormRoot, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: nil; Missing</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 77 lines (full implementation)</para>

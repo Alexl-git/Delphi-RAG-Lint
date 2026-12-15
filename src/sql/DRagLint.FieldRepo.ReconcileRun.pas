@@ -39,7 +39,7 @@ type
 /// thread-safe (the observer is a process global).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoReconcile.ReconcileOnRepo (DRagLint.CLI.RepoReconcile.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead, DRagLint.FieldRepo.DfmReadPlan.RegisterDfmrFactObserver, DRagLint.FieldRepo.Reconcile.RcBuildRows, DRagLint.FieldRepo.Reconcile.RcPlanHash, DRagLint.FieldRepo.ReconcileRun.RowFacts, DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Create, DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Current, DRagLint.FieldRepo.Schema.RepoSchemaVersion, Format</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead, DRagLint.FieldRepo.DfmReadPlan.RegisterDfmrFactObserver, DRagLint.FieldRepo.Reconcile.RcBuildRows, DRagLint.FieldRepo.Reconcile.RcPlanHash, DRagLint.FieldRepo.ReconcileRun.RowFacts, DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Create, DRagLint.FieldRepo.ReconcileRun.TCurrentStore.Current, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TRcReport)</para>
 /// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead"/>
@@ -68,7 +68,7 @@ function BuildReconcileReport(pRepo: TFDConnection; const pFiles: TArray<string>
 /// reconcile_last_at_utc and reconcile_last_plan.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoReconcile.ReconcileOnRepo (DRagLint.CLI.RepoReconcile.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Reconcile.TRcRow.Key, DRagLint.FieldRepo.ReconcileRun.Resolve, DRagLint.FieldRepo.ReconcileRun.WriteProvenance, DRagLint.FieldRepo.ReconcileRun.WriteValue, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.SetRepoMeta, DRagLint.FieldRepo.TextBackup.BackupRepository, Format, FormatDateTime, SameText, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.Reconcile.TRcRow.Key, DRagLint.FieldRepo.ReconcileRun.Resolve, DRagLint.FieldRepo.ReconcileRun.WriteProvenance, DRagLint.FieldRepo.ReconcileRun.WriteValue, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.SetRepoMeta, DRagLint.FieldRepo.TextBackup.BackupRepository, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue (+7 more)</para>
 /// <para>Returns: nil</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Mutates: pBackup (out)</para>

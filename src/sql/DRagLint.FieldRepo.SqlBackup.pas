@@ -29,7 +29,7 @@ uses
 /// CRLF, written beside the target and renamed over it. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RunRepoFormatBackup (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTableDdl, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.SqlBackup.AddTableRows, DRagLint.FieldRepo.SqlBackup.OneLine, IntToStr</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTableDdl, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.SqlBackup.AddTableRows, DRagLint.FieldRepo.SqlBackup.OneLine, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.SysUtils.Exception.Create/1, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
@@ -51,7 +51,7 @@ procedure BackupRepositorySql(pConnection: TFDConnection; const pFileName: strin
 /// An older script restored into a newer repository gets the data steps of `repo migrate`. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RestoreSqlInto (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.MigrateRepoRows, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.SqlBackup.AnyTableHasRows, DRagLint.FieldRepo.SqlBackup.InsertRows, DRagLint.FieldRepo.SqlBackup.SplitLines, DRagLint.FieldRepo.SqlBackup.TSqlParser.Create, DRagLint.FieldRepo.SqlBackup.TSqlParser.Parse</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.MigrateRepoRows, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.SqlBackup.AnyTableHasRows, DRagLint.FieldRepo.SqlBackup.InsertRows, DRagLint.FieldRepo.SqlBackup.SplitLines, DRagLint.FieldRepo.SqlBackup.TSqlParser.Create, DRagLint.FieldRepo.SqlBackup.TSqlParser.Parse, System.Classes.TStringList.Create/0, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
 /// <para>Transaction: starts, commits, rolls back</para>

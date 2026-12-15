@@ -369,13 +369,13 @@ type
     /// the name with a scope-unaware lookup.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeNameToClass, IntToStr, LowerCase</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeNameToClass, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FTypeCache, FStore</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeNameToClass"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeInScope(const AName: string; AScopeFileId: Int64): TSymbol;
@@ -426,13 +426,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, Trim</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, System.SysUtils.Trim</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveInheritedVisibility(const AClass: TSymbol; const APropName: string): string;
@@ -456,13 +456,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, Trim</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, System.SysUtils.Trim</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveInheritedPropAccess(const AClass: TSymbol; const APropName: string): string;
@@ -492,13 +492,13 @@ type
     /// limitation.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, Trim</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, System.SysUtils.Trim</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveConstVisibilityByProximity(const AClass: TSymbol; const AConst: TSymbol): string;
@@ -519,16 +519,17 @@ type
     /// <param name="APropName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADecl"><!-- drag-lint:auto type -->out TSymbol</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: Climb(AClass, 0).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType.Step (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: BodyOf, CrossesGuiFramework, Default, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb, LowerCase, ParseTypeToken, PropTypeOn, ResolveTypeInScope, ScopeSymbolFor</para>
+    /// <para>Calls: BodyOf, CrossesGuiFramework, Default, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb, ParseTypeToken, PropTypeOn, ResolveTypeInScope, ScopeSymbolFor, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.LowerCase/1</para>
     /// <para>Mutates: ADecl (out)</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ResolveViaBridgedAncestry.Climb"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveViaBridgedAncestry(const AClass: TSymbol; const APropName: string;
@@ -550,7 +551,7 @@ type
     /// caller).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds.AddId, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolByExactNameAnywhere, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds.AddId, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolByExactNameAnywhere, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds.AddId"/>
@@ -592,6 +593,7 @@ type
     /// <param name="AHidden"><!-- drag-lint:auto type -->TList&lt;TPropHiddenMember&gt;</param>
     /// <param name="AOrder"><!-- drag-lint:auto type -->out TArray&lt;TSymbol&gt;</param>
     /// <param name="ADeclaredBy"><!-- drag-lint:auto type -->out TArray&lt;TSymbol&gt;</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto -->ADeclaredBy hands back that class as a SYMBOL, not merely its
     /// qualified name: the caller needs its FileId to resolve the property's TYPE in the right unit
@@ -601,14 +603,14 @@ type
     /// Both come from the one symbol, so the two can never disagree about which class is meant.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.IsPrivateModifiers, DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, LowerCase</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.IsPrivateModifiers, DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FStore</para>
     /// <para>Mutates: AOrder (out), ADeclaredBy (out)</para>
     /// <seealso cref="DRagLint.Convert.PropTree.HiddenOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.IsPrivateModifiers"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectMembers(const AClass: TSymbol; AFields: Boolean; AHidden: TList<TPropHiddenMember>;
@@ -641,23 +643,19 @@ type
     /// </remarks>
     procedure CollectFields(const AClass: TSymbol; AHidden: TList<TPropHiddenMember>;
       out AOrder: TArray<TSymbol>; out ADeclaredIn: TArray<string>);
-    /// <summary><!-- drag-lint:auto sum -->True when ASym is (or descends from)
-    /// TComponent -- a REFERENCE type, not an owned sub-object. Name-based over the
-    /// ancestor closure (no RTTI), same pragmatic style as IsStopClass. Used to leave
-    /// referenced components unexpanded.</summary>
     /// <param name="ASym"><!-- drag-lint:auto type -->const TSymbol</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: SameText(ASym.Name,
     /// 'TComponent').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Core.Model.TTypeAncestor.MatchesName, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Core.Model.TTypeAncestor.MatchesName, System.SysUtils.SameText/2</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
     /// <seealso cref="DRagLint.Core.Model.TTypeAncestor.MatchesName"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsComponentType(const ASym: TSymbol): Boolean;
@@ -672,14 +670,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.Create (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropTree.FillBarePropertyTypes (DRagLint.Convert.PropTree.pas), DRagLint.Convert.PropTree.ResolvePropertyDeclaredType (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.Create</para>
+    /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.Create, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FOpts, FChainCache, FTypeCache, FDeclText</para>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore; const AOpts: TPropTreeOptions);
@@ -719,19 +717,20 @@ type
     /// <param name="ARoot">A class-kind symbol of this resolver's store.</param>
     /// <returns>ARoot, then every ancestor class the index resolves or the
     /// scope rule bridges; memoized per class id.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Public since 1.26.1 for TPropMemberCache.DescendsFrom.
     /// ToPersistent stops the climb as for a property tree.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.DescendsFrom (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: BodyOf, CrossesGuiFramework, DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom, IsIndistinguishableFromClassRef, IsStopClass, ResolveTypeInScope, ScopeSymbolFor, TryAdd</para>
+    /// <para>Calls: BodyOf, CrossesGuiFramework, DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom, IsIndistinguishableFromClassRef, IsStopClass, ResolveTypeInScope, ScopeSymbolFor, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TryAdd</para>
     /// <para>Returns: List.ToArray</para>
     /// <para>Reads: FChainCache</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain.ClimbFrom"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ClassChain(const ARoot: TSymbol): TArray<TSymbol>;
@@ -765,7 +764,7 @@ type
     /// BuildPropTree's Walk, or TPropMemberCache, which descends one path segment at a time.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds, DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields, DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers, DRagLint.Convert.PropTree.TPropMemberResolver.IsComponentType, DRagLint.Convert.PropTree.TPropMemberResolver.PropagateBareType, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveConstVisibilityByProximity, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (+10 more)</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds, DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields, DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers, DRagLint.Convert.PropTree.TPropMemberResolver.IsComponentType, DRagLint.Convert.PropTree.TPropMemberResolver.PropagateBareType, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveConstVisibilityByProximity, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (+13 more)</para>
     /// <para>Complexity: 29 (cyclomatic, outer body), 278 lines (full implementation)</para>
     /// <para>Reads: FStore, FOpts</para>
     /// <para>Mutates: AMembers (out), ATypes (out), AIsCompRef (out), AHidden (out)</para>
@@ -855,7 +854,7 @@ type
 /// concurrently.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Symbol.Describe.DescribeDeclaredType (DRagLint.Symbol.Describe.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.PropTree.DeclTypeCacheKey, DRagLint.Convert.PropTree.MemoizeChainBetween, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.MemoizePropertyType, Trim</para>
+/// <para>Calls: Default, DRagLint.Convert.PropTree.DeclTypeCacheKey, DRagLint.Convert.PropTree.MemoizeChainBetween, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.MemoizePropertyType, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Trim</para>
 /// <para>Returns: Default(TDeclaredPropType)</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.PropTree.DeclTypeCacheKey"/>
@@ -877,6 +876,8 @@ function ResolvePropertyDeclaredType(const AStore: ISymbolStore;
 /// changed rows. Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas)</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ClearPropertyDeclaredTypeCache;
@@ -911,6 +912,7 @@ type
 /// to files parsed at or after this time (and same-named rows of the
 /// properties those files declare) -- the incremental cost.</param>
 /// <returns>Candidates examined, rows written, rows left unresolved.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// A row is bare when it has no accessor (prop_access empty) and its signature
 /// is empty or a memo (': T', the one format MemoizePropertyType writes; the
@@ -928,7 +930,7 @@ type
 /// thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunLinkStages (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Convert.PropTree.FillBarePropertyTypes.CanBridge, DRagLint.Convert.PropTree.FillBarePropertyTypes.RowOn, DRagLint.Convert.PropTree.FullPropTypeOf, DRagLint.Convert.PropTree.SignatureDeclaresType, DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType, DRagLint.Core.Interfaces.ISymbolStore.FindPropertyFillCandidates, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById (+7 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Convert.PropTree.FillBarePropertyTypes.CanBridge, DRagLint.Convert.PropTree.FillBarePropertyTypes.RowOn, DRagLint.Convert.PropTree.FullPropTypeOf, DRagLint.Convert.PropTree.SignatureDeclaresType, DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType, DRagLint.Core.Interfaces.ISymbolStore.FindPropertyFillCandidates, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById (+10 more)</para>
 /// <para>Returns: Default(TPropTypeFillStats)</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 129 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.PropTree.FillBarePropertyTypes.CanBridge"/>

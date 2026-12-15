@@ -252,8 +252,9 @@ type
 /// Not thread-safe: call from unit initialization.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.SchemaHook.initialization (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHookMicronite.initialization (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RegisterSchemaHook(const pHook: IFrSchemaHook);
@@ -265,9 +266,11 @@ procedure RegisterSchemaHook(const pHook: IFrSchemaHook);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
 /// <para>Returns: VHook</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SchemaHook(const pName: string): IFrSchemaHook;
@@ -280,7 +283,7 @@ function SchemaHook(const pName: string): IFrSchemaHook;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>

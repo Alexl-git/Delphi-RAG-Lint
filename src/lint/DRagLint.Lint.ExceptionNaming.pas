@@ -51,7 +51,7 @@ const
 /// and on every type name already in scope.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.EnrichExceptionFindings (DRagLint.Lint.Linter.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.Lint.ExceptionNaming.CaseWord, DRagLint.Lint.ExceptionNaming.FirstClause, DRagLint.Lint.ExceptionNaming.InArray, DRagLint.Lint.ExceptionNaming.StripContextPrefix, DRagLint.Lint.ExceptionNaming.StripSpecifiers, DRagLint.Lint.ExceptionNaming.WordsOf, LowerCase, UpperCase</para>
+/// <para>Calls: Copy, DRagLint.Lint.ExceptionNaming.CaseWord, DRagLint.Lint.ExceptionNaming.FirstClause, DRagLint.Lint.ExceptionNaming.InArray, DRagLint.Lint.ExceptionNaming.StripContextPrefix, DRagLint.Lint.ExceptionNaming.StripSpecifiers, DRagLint.Lint.ExceptionNaming.WordsOf, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.UpperCase/1</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 49 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.CaseWord"/>
@@ -77,10 +77,11 @@ function DeriveExceptionClassName(const AMessage: string): string;
 /// makes the persisted map load-bearing, not optional.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.EnrichExceptionFindings (DRagLint.Lint.Linter.pas)</para>
-/// <para>Calls: DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName.IsTaken, IntToStr, SameText</para>
+/// <para>Calls: DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName.IsTaken, SameText, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: ''; ABase + IntToStr(N)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName.IsTaken"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UniqueExceptionClassName(const ABase: string; const ATaken: TArray<string>): string;

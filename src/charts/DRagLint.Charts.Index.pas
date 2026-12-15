@@ -213,14 +213,14 @@ type
     /// The store is owned and freed by Destroy. Errors opening it propagate.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+43 more)</para>
-    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
+    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.Classes.TStringList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FNotes, FStore, FOwnsStore</para>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CreateOn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pDbPath: string);
@@ -247,15 +247,15 @@ type
     /// stay an array) does not exist here -- a list is always a list.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.DataSourceRows (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.FieldRows (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+185 more)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>Returns: TObjectList&lt;TIndexRow&gt;.Create(True)</para>
     /// <para>Reads: FStore</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.Create"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Query(const pSql: string): TObjectList<TIndexRow>;
@@ -285,13 +285,13 @@ type
     /// Port of ConvertTo-SqlText (Emit-Common.ps1:375).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.ArchDiagram.MetaValue (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.DataSourceRows (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.ModuleDangles (DRagLint.Charts.Chain.pas) (+80 more)</para>
-    /// <para>Calls: StringReplace</para>
+    /// <para>Calls: System.SysUtils.StringReplace</para>
     /// <para>Returns: StringReplace(pS, '''', '''''', [rfReplaceAll])</para>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CreateOn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SqlText(const pS: string): string;
@@ -317,18 +317,19 @@ type
     /// <returns>A new list the caller frees; it BORROWS its rows from pRows (pRows must outlive it).
     /// One row per (qualified_name, generic_params) group, case-insensitively: the widest
     /// end_line - start_line span, then the smallest start_line, then the first seen.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Port of Select-DeclarationRows (Emit-Common.ps1:448). The groups come out
     /// SORTED BY KEY, not in first-seen order -- see the implementation note.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Index.TChartsIndex.ResolveMemberSelection (DRagLint.Charts.Index.pas), DRagLint.Charts.Q.Hierarchy.Emit (DRagLint.Charts.Q.Hierarchy.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.CompareGroupKeys, DRagLint.Charts.Index.DeclGroupKey, DRagLint.Charts.Index.TIndexRow.I</para>
+    /// <para>Calls: DRagLint.Charts.Index.CompareGroupKeys, DRagLint.Charts.Index.DeclGroupKey, DRagLint.Charts.Index.TIndexRow.I, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.Sort/1</para>
     /// <para>Returns: TList&lt;TIndexRow&gt;.Create</para>
     /// <seealso cref="DRagLint.Charts.Index.CompareGroupKeys"/>
     /// <seealso cref="DRagLint.Charts.Index.DeclGroupKey"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SelectDeclarationRows(const pRows: TObjectList<TIndexRow>): TList<TIndexRow>;
@@ -342,15 +343,15 @@ type
     /// impl_start_line yields ImplStart 0 and FocusLine = DeclLine (I returns 0).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.TouchesTables.Emit (DRagLint.Charts.Q.TouchesTables.pas), DRagLint.Charts.Q.WhoCalls.EmitTree (DRagLint.Charts.Q.WhoCalls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, Format</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, System.Classes.TStrings.Add, System.Generics.Collections.TList.GetItem, System.SysUtils.Exception.Create/1, System.SysUtils.Format/2</para>
     /// <para>Returns: Default(TSymbolLocation)</para>
     /// <para>Reads: FNotes</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SymbolLocation(const pQName: string): TSymbolLocation;
@@ -374,7 +375,7 @@ type
     /// qualified name" is case-insensitive too.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassDiagram.Emit (DRagLint.Charts.Q.ClassDiagram.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas) (+11 more)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.AmbiguityText, DRagLint.Charts.Index.HasKind, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SelectDeclarationRows, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, SameText</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.AmbiguityText, DRagLint.Charts.Index.HasKind, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SelectDeclarationRows, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+9 more)</para>
     /// <para>Returns: Default(TMemberSelection)</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 74 lines (full implementation)</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
@@ -396,12 +397,12 @@ type
     /// A heuristic, not a cause -- see Get-EdgelessDisclosure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.DrawFocus (DRagLint.Charts.Q.ExceptionPaths.pas), DRagLint.Charts.Q.TestedBy.Emit (DRagLint.Charts.Q.TestedBy.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, IntToStr</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TPair.Create, System.SysUtils.IntToStr/1</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.Generics.Collections.TPair.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function EdgelessFiles(pMinCallRefs: Integer = EDGELESS_MIN_CALL_REFS): TArray<TPair<string, Integer>>;
@@ -413,13 +414,13 @@ type
     /// not the cause. PS trap closed: `$null` / an empty list read as healthy ('').
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.DrawFocus (DRagLint.Charts.Q.ExceptionPaths.pas), DRagLint.Charts.Q.TestedBy.Emit (DRagLint.Charts.Q.TestedBy.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Text.FileNameOf, Format</para>
+    /// <para>Calls: DRagLint.Charts.Text.FileNameOf, System.SysUtils.Format/2</para>
     /// <para>Returns: ''</para>
     /// <seealso cref="DRagLint.Charts.Text.FileNameOf"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EdgelessDisclosure(const pRows: TArray<TPair<string, Integer>>): string;
@@ -432,13 +433,13 @@ type
     /// Select half is just '&lt;j&gt;.qualified_name'.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.MemberAccess.SiteSql (DRagLint.Charts.MemberAccess.pas)</para>
-    /// <para>Calls: Format</para>
+    /// <para>Calls: System.SysUtils.Format/2</para>
     /// <para>Returns: Format('LEFT JOIN symbols %s ON %s.id = %s.enclosing_symbol_id', [pJoinAlias, pJoinAlias, pRefAlias])</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
-    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CreateOn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EnclosingRoutineJoin(const pRefAlias: string; const pJoinAlias: string = 'encl'): string;
@@ -464,6 +465,7 @@ type
 /// <para>Called from: DRagLint.Charts.Chain.SortNames (DRagLint.Charts.Chain.pas), DRagLint.Charts.Index.TChartsIndex.SelectDeclarationRows (DRagLint.Charts.Index.pas), DRagLint.Charts.MemberAccess.GroupRoutines (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.GroupByKey (DRagLint.Charts.Q.Butterfly.pas) (+21 more)</para>
 /// <para>Calls: DRagLint.Charts.Index.GroupKeyWeight</para>
 /// <para>Returns: GroupKeyWeight(pA[K]) - GroupKeyWeight(pB[K]); Length(pA) - Length(pB)</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.Charts.Index.GroupKeyWeight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

@@ -29,12 +29,14 @@ const
 /// FormatSettings shadows the global: its sites are skipped. Not thread-safe; lint-all thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Lint.FormatSettingsWrites.HasAccessModeColumn, DRagLint.Lint.FormatSettingsWrites.ShadowedLocally, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format</para>
+/// <para>Calls: Default, DRagLint.Lint.FormatSettingsWrites.HasAccessModeColumn, DRagLint.Lint.FormatSettingsWrites.ShadowedLocally, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>SQL: reads FILES, REFS</para>
 /// <seealso cref="DRagLint.Lint.FormatSettingsWrites.HasAccessModeColumn"/>
 /// <seealso cref="DRagLint.Lint.FormatSettingsWrites.ShadowedLocally"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectFormatSettingsNonAssignWrites(const AStore: ISymbolStore): TArray<TLintFinding>;

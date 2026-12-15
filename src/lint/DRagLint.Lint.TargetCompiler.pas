@@ -75,14 +75,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.TargetCompiler.IsCompatOnForTarget, DRagLint.Lint.TargetCompiler.IsGatedByTarget</para>
+    /// <para>Calls: Default, DRagLint.Lint.TargetCompiler.IsCompatOnForTarget, DRagLint.Lint.TargetCompiler.IsGatedByTarget, System.SysUtils.Exception.Create/1</para>
     /// <para>Returns: Default(TTargetRuleGate)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.IsCompatOnForTarget"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.IsGatedByTarget"/>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Active"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops"/>
-    /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.ForcesOn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(pTarget: Integer; const pIds: TArray<string>;
@@ -108,9 +108,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-    /// <para>Calls: MatchText</para>
+    /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(pRuleId, Gated)</para>
     /// <para>Reads: Gated</para>
+    /// <seealso cref="System.StrUtils.MatchText"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Active"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.ForcesOn"/>
@@ -124,9 +125,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.MarkerRuleKeptByRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.IsDefaultDisabled (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: MatchText</para>
+    /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(pRuleId, CompatOn)</para>
     /// <para>Reads: CompatOn</para>
+    /// <seealso cref="System.StrUtils.MatchText"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Active"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build"/>
     /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops"/>
@@ -151,11 +153,14 @@ type
 /// 18.5) maps to 18. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
-/// <para>Calls: DRagLint.Lint.TargetCompiler.NormaliseToken, DRagLint.Lint.TargetCompiler.TryVerToken, Format, MatchStr, SplitString, TryStrToInt</para>
+/// <para>Calls: DRagLint.Lint.TargetCompiler.NormaliseToken, DRagLint.Lint.TargetCompiler.TryVerToken, System.StrUtils.MatchStr, System.StrUtils.SplitString, System.SysUtils.Format/2, System.SysUtils.TryStrToInt</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pVersion (out), pError (out)</para>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.NormaliseToken"/>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.TryVerToken"/>
+/// <seealso cref="System.StrUtils.MatchStr"/>
+/// <seealso cref="System.StrUtils.SplitString"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseCompilerToken(const pToken: string; out pVersion: Integer; out pError: string): Boolean;  // dl:ok unused-public-symbol@7528 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -172,9 +177,10 @@ function ParseCompilerToken(const pToken: string; out pVersion: Integer; out pEr
 /// tests\autotest\run_target_compiler_guard.ps1. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Calls: System.SysUtils.Trim</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pVersion (out)</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectVersionToCompiler(const pProjectVersion: string; out pVersion: Integer): Boolean;  // dl:ok unused-public-symbol@4e5d -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -186,8 +192,9 @@ function ProjectVersionToCompiler(const pProjectVersion: string; out pVersion: I
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.SysUtils.IntToStr/1</para>
 /// <para>Returns: 'CompilerVersion ' + IntToStr(pVersion)</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CompilerDisplayName(pVersion: Integer): string;
@@ -213,7 +220,7 @@ function CompilerDisplayName(pVersion: Integer): string;
 /// a person and the context file by a tool. Pure apart from reading pDprojPath.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas) (+1 more)</para>
-/// <para>Calls: ChangeFileExt, DRagLint.Lint.TargetCompiler.AutoAssumesLegacyCompiler, DRagLint.Lint.TargetCompiler.ParseCompilerToken, DRagLint.Lint.TargetCompiler.ProjectVersionToCompiler, DRagLint.Lint.TargetCompiler.ReadDprojProjectVersion, ExtractFileExt, Format, MatchText, SameText, Trim</para>
+/// <para>Calls: DRagLint.Lint.TargetCompiler.AutoAssumesLegacyCompiler, DRagLint.Lint.TargetCompiler.ParseCompilerToken, DRagLint.Lint.TargetCompiler.ProjectVersionToCompiler, DRagLint.Lint.TargetCompiler.ReadDprojProjectVersion, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: ParseCompilerToken(Tok, pVersion, pError); False; True</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 50 lines (full implementation)</para>
 /// <para>Mutates: pVersion (out), pError (out)</para>
@@ -221,6 +228,7 @@ function CompilerDisplayName(pVersion: Integer): string;
 /// <seealso cref="DRagLint.Lint.TargetCompiler.ParseCompilerToken"/>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.ProjectVersionToCompiler"/>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.ReadDprojProjectVersion"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveTargetCompiler(const pCmdLine, pConfigValue, pContextValue, pDprojPath: string;
@@ -235,9 +243,12 @@ function ResolveTargetCompiler(const pCmdLine, pConfigValue, pContextValue, pDpr
 /// Reads the file system only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.NoteLegacyCompilerAssumption (DRagLint.CLI.pas), DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
-/// <para>Calls: ChangeFileExt, ExtractFileExt, MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt</para>
 /// <para>Returns: (MatchText(ExtractFileExt(pProjectFile), ['.dpr', '.dpk']))</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AutoAssumesLegacyCompiler(const pProjectFile: string): Boolean;

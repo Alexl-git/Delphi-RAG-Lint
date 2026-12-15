@@ -297,11 +297,13 @@ function DefaultMetricsOptions: TMetricsOptions;
 /// Not thread-safe; opens its own store and closes it before returning.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) (+2 more)</para>
-/// <para>Calls: DRagLint.Query.Metrics.TMetricsLoader.Create, DRagLint.Query.Metrics.TMetricsLoader.Run, FileExists</para>
+/// <para>Calls: DRagLint.Query.Metrics.TMetricsLoader.Create, DRagLint.Query.Metrics.TMetricsLoader.Run, System.SysUtils.Exception.Create/1, System.SysUtils.FileExists</para>
 /// <para>Returns: LLoader.Run(pDbPath)</para>
 /// <para>Catches: EMetricsError (re-raise); Exception (raises EMetricsError)</para>
 /// <seealso cref="DRagLint.Query.Metrics.TMetricsLoader.Create"/>
 /// <seealso cref="DRagLint.Query.Metrics.TMetricsLoader.Run"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadMetrics(const pDbPath: string; const pOptions: TMetricsOptions): TMetricsReport;
@@ -325,9 +327,10 @@ function MetricLevelName(pLevel: TMetricLevel): string;  // dl:ok unused-public-
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Metrics.TryParseLevels (DRagLint.CLI.Metrics.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pLevel (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryParseMetricLevel(const pText: string; out pLevel: TMetricLevel): Boolean;
@@ -344,12 +347,14 @@ function TryParseMetricLevel(const pText: string; out pLevel: TMetricLevel): Boo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Metrics.SnapshotRow (DRagLint.CLI.Metrics.pas), DRagLint.Query.Metrics.MetricsToJson (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.RowsJson (DRagLint.Query.Metrics.pas)</para>
-/// <para>Calls: DRagLint.Query.Metrics.FanJson, DRagLint.Query.Metrics.MeasureJson, DRagLint.Query.Metrics.MetricLevelName</para>
+/// <para>Calls: DRagLint.Query.Metrics.FanJson, DRagLint.Query.Metrics.MeasureJson, DRagLint.Query.Metrics.MetricLevelName, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Query.Metrics.FanJson"/>
 /// <seealso cref="DRagLint.Query.Metrics.MeasureJson"/>
 /// <seealso cref="DRagLint.Query.Metrics.MetricLevelName"/>
+/// <seealso cref="System.JSON.TJSONBool.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJSONObject;
@@ -365,7 +370,7 @@ function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas)</para>
-/// <para>Calls: DRagLint.Query.Metrics.DuplicationJson, DRagLint.Query.Metrics.MetricRowToJson, DRagLint.Query.Metrics.ParamGroupsJson, DRagLint.Query.Metrics.RowsJson, DRagLint.Query.Metrics.SingleHeirsJson</para>
+/// <para>Calls: DRagLint.Query.Metrics.DuplicationJson, DRagLint.Query.Metrics.MetricRowToJson, DRagLint.Query.Metrics.ParamGroupsJson, DRagLint.Query.Metrics.RowsJson, DRagLint.Query.Metrics.SingleHeirsJson, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Query.Metrics.DuplicationJson"/>

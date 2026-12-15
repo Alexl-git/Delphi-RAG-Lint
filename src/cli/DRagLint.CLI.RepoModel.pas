@@ -12,8 +12,9 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsImplementedSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: MatchText</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(pSub, [SUB_MIGRATE, SUB_CHECK])</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoModelSub(const pSub: string): Boolean;
@@ -27,11 +28,12 @@ function IsRepoModelSub(const pSub: string): Boolean;
 /// migrate is a dry run unless `--apply` is on the command line. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoModel.RunCheck, DRagLint.CLI.RepoModel.RunMigrate, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoModel.RunCheck, DRagLint.CLI.RepoModel.RunMigrate, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: EXIT_FAIL; RunMigrate(pPath); RunCheck(pPath, pJson)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoModel.RunCheck"/>
 /// <seealso cref="DRagLint.CLI.RepoModel.RunMigrate"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoModelVerb(const pSub, pPath: string; pJson: Boolean): Integer;

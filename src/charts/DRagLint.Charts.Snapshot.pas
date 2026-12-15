@@ -28,11 +28,14 @@ const
 /// never raises. Does not create the folder. Pure apart from reading the JSON.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.SnapshotDirFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas), DRagLint.CLI.MigrateReports.ParseOptions (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: DRagLint.Charts.Snapshot.ReadReportsDirKey, DRagLint.Project.OwnRoots.AnchorDirForDb, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, StringReplace</para>
+/// <para>Calls: DRagLint.Charts.Snapshot.ReadReportsDirKey, DRagLint.Project.OwnRoots.AnchorDirForDb, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.StringReplace</para>
 /// <para>Returns: TPath.Combine(Anchor, DEFAULT_DIR)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Snapshot.ReadReportsDirKey"/>
 /// <seealso cref="DRagLint.Project.OwnRoots.AnchorDirForDb"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveSnapshotDir(const pProjectFile, pDbPath: string): string;
@@ -44,9 +47,11 @@ function ResolveSnapshotDir(const pProjectFile, pDbPath: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Snapshot.NamePrefix (DRagLint.Charts.Snapshot.pas), DRagLint.CLI.Compare.CompareHtmlPath (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareShowPage (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: CharInSet</para>
+/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.ToCharArray/0</para>
 /// <para>Returns: string.Create(Chars)</para>
 /// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToCharArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SanitiseTargetForFileName(const pTarget: string): string;
@@ -62,9 +67,10 @@ function SanitiseTargetForFileName(const pTarget: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Snapshot.SaveSnapshot (DRagLint.Charts.Snapshot.pas)</para>
-/// <para>Calls: DRagLint.Charts.Snapshot.NamePrefix, FormatDateTime</para>
+/// <para>Calls: DRagLint.Charts.Snapshot.NamePrefix, System.SysUtils.FormatDateTime/2</para>
 /// <para>Returns: NamePrefix(pQuestion, pTarget) + FormatDateTime(STAMP_FORMAT, pWhen) + pExt</para>
 /// <seealso cref="DRagLint.Charts.Snapshot.NamePrefix"/>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SnapshotFileName(const pQuestion, pTarget: string; pWhen: TDateTime;
@@ -87,13 +93,16 @@ function SnapshotFileName(const pQuestion, pTarget: string; pWhen: TDateTime;
 /// same question and target in the same minute replaces the first. Creates the folder. For pAuto, returns False (pPath '') when the 20-snapshot retention immediately removed the new file because 20 newer ones exist; the file is then gone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.ApplySideEffects (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: DRagLint.Charts.Snapshot.PruneAutoSnapshots, DRagLint.Charts.Snapshot.SnapshotFileName, ForceDirectories, StringReplace</para>
+/// <para>Calls: DRagLint.Charts.Snapshot.PruneAutoSnapshots, DRagLint.Charts.Snapshot.SnapshotFileName, System.SysUtils.ForceDirectories, System.SysUtils.StringReplace, System.SysUtils.TUTF8Encoding.Create/1</para>
 /// <para>Returns: False; True</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: pPath (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Snapshot.PruneAutoSnapshots"/>
 /// <seealso cref="DRagLint.Charts.Snapshot.SnapshotFileName"/>
+/// <seealso cref="System.SysUtils.ForceDirectories"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.TUTF8Encoding.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SaveSnapshot(const pDir: string; pAuto: Boolean; const pQuestion, pTarget, pPlainText: string;
@@ -112,8 +121,10 @@ function SaveSnapshot(const pDir: string; pAuto: Boolean; const pQuestion, pTarg
 /// A file that cannot be deleted is skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Snapshot.SaveSnapshot (DRagLint.Charts.Snapshot.pas)</para>
-/// <para>Calls: DeleteFile, DRagLint.Charts.Snapshot.StampedFiles, Max</para>
+/// <para>Calls: DRagLint.Charts.Snapshot.StampedFiles, System.Math.Max/2, System.SysUtils.DeleteFile</para>
 /// <seealso cref="DRagLint.Charts.Snapshot.StampedFiles"/>
+/// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.SysUtils.DeleteFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure PruneAutoSnapshots(const pAutoDir, pQuestion, pTarget: string; pKeep: Integer = 20;
@@ -131,9 +142,10 @@ procedure PruneAutoSnapshots(const pAutoDir, pQuestion, pTarget: string; pKeep: 
 /// (R18), so the auto lookup must see all three.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.LoadAutoSnapshotSide (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: CompareStr, DRagLint.Charts.Snapshot.StampedFiles</para>
+/// <para>Calls: DRagLint.Charts.Snapshot.StampedFiles, System.SysUtils.CompareStr/2</para>
 /// <para>Returns: ''; Files[0].Value</para>
 /// <seealso cref="DRagLint.Charts.Snapshot.StampedFiles"/>
+/// <seealso cref="System.SysUtils.CompareStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LatestAutoSnapshotAnyFormat(const pAutoDir, pQuestion, pTarget: string): string;

@@ -35,12 +35,13 @@ function LocateFieldRepository(const pProjectFile, pExplicit: string): string; o
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.FieldRepo.Locate.LocateFieldRepository/2 (DRagLint.FieldRepo.Locate.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Locate.FromManifest, DRagLint.FieldRepo.Locate.FromProjectConfig, ExpandFileName</para>
+/// <para>Calls: DRagLint.FieldRepo.Locate.FromManifest, DRagLint.FieldRepo.Locate.FromProjectConfig, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ExpandFileName(pExplicit); ''; FromProjectConfig(pProjectFile); FromManifest(pProjectFile, pManifestFile)</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.FieldRepo.Locate.FromManifest"/>
 /// <seealso cref="DRagLint.FieldRepo.Locate.FromProjectConfig"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LocateFieldRepository(const pProjectFile, pExplicit, pManifestFile: string): string; overload;

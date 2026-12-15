@@ -102,13 +102,14 @@ type
 /// UPDATE_TABLE_NAME) keeps its DS_ID, UPDATE_ONLY_MODIFIED_FIELDS and CONDITIONS and is
 /// rewritten only when its generated text changed; a new row gets MAX(DS_ID) + 1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Create, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Create, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: Run.Execute</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunSchemaSeed(pTarget: TFDConnection; const pSources: TSchemaSources;  // dl:ok unused-public-symbol@d7b0 -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
@@ -135,7 +136,8 @@ function OpenSchemaSources(pFb: TFDConnection): TSchemaSources;  // dl:ok unused
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.SchemaSeed.OpenSchemaSources (DRagLint.FieldRepo.SchemaSeed.pas)</para>
-/// <para>Calls: FreeAndNil</para>
+/// <para>Calls: System.SysUtils.FreeAndNil</para>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure FreeSchemaSources(var pSources: TSchemaSources);  // dl:ok unused-public-symbol@9833 -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
@@ -156,13 +158,14 @@ procedure FreeSchemaSources(var pSources: TSchemaSources);  // dl:ok unused-publ
 /// otherwise none of them is (NULL stays "not captured"). A DDL source never plans OWNER_NAME.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan, System.Generics.Collections.TList.ToArray, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: Run.Plan</para>
 /// <para>Mutates: pWarnings (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.RequireV2"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
@@ -203,12 +206,13 @@ type
 /// otherwise clears it (a warning names how many fact changes were left out).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: Run.Apply(pChosen, pStampUtc)</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.RequireV2"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;

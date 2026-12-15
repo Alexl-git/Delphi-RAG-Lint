@@ -124,14 +124,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName</para>
+    /// <para>Calls: Copy, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName, System.SysUtils.CharInSet/2, System.SysUtils.TEncoding.GetEncoding/1, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
     /// <para>Reads: FRaw, FRegions   Writes: FRegions, FRaw</para>
     /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
     /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
     /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish"/>
     /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BlankRegions;
@@ -158,13 +158,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
-    /// <para>Calls: Format, Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Integer, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FRegions</para>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GeneratedIn(const pNode: TTSNode; const pField: string): string;
@@ -180,14 +180,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.EventBody (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.FindMethods, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.GeneratedIn, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.FindMethods, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.GeneratedIn, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, TreeSitter.TTSTree.RootNode</para>
     /// <para>Reads: FTree, FSource</para>
     /// <para>Mutates: pNode (out)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.FindMethods"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.GeneratedIn"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindHandler(const pContext: TDfmrCodeContext; const pHandler, pField: string; out pNode: TTSNode): string;
@@ -214,14 +214,14 @@ type
     /// <param name="pFileName">Name the preprocessor sees.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse</para>
+    /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>constructor</para>
     /// <para>Writes: FRaw</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateFromText(const pText, pFileName: string);

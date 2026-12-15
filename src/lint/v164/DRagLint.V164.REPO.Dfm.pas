@@ -56,9 +56,10 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -70,7 +71,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.REPO.Dfm.RepoDfmFindings, DRagLint.V164.REPO.Dfm.TV164REPODfmRules.Catalog, DRagLint.V164.RepoFacts.LintRepoFactsOf, SameText</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.REPO.Dfm.RepoDfmFindings, DRagLint.V164.REPO.Dfm.TV164REPODfmRules.Catalog, DRagLint.V164.RepoFacts.LintRepoFactsOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; RepoDfmFindings(ACtx.Store, LintRepoFactsOf(ACtx.Store), ACtx.NarrowRule, VSkip)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
@@ -95,10 +96,12 @@ type
 /// Thread-safe over the immutable facts and forms.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas)</para>
-/// <para>Calls: Default, DRagLint.V164.REPO.Dfm.CheckForm, DRagLint.V164.RepoFacts.RepoFormsOf</para>
+/// <para>Calls: Default, DRagLint.V164.REPO.Dfm.CheckForm, DRagLint.V164.RepoFacts.RepoFormsOf, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: nil; VPass.Found.ToArray</para>
 /// <seealso cref="DRagLint.V164.REPO.Dfm.CheckForm"/>
 /// <seealso cref="DRagLint.V164.RepoFacts.RepoFormsOf"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepoDfmFindings(const pStore: ISymbolStore; const pFacts: ILintRepoFacts;

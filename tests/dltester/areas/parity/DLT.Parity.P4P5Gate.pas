@@ -25,6 +25,8 @@ type
     [Test] procedure P4InProcInExeRunFails;
     /// <summary>P4 RED: a test that spawned nothing fails.</summary>
     [Test] procedure P4NoSpawnFails;
+    /// <summary>P4: a provider test's cases share the fixture-setup spawn (booked to the first case); the spawns are summed over the test's lines, all-zero still fails once.</summary>
+    [Test] procedure P4ProviderCasesSumSpawns;
     /// <summary>P4 RED: an exe row with no exe-mode line fails; an in-process run's lines are no evidence.</summary>
     [Test] procedure P4MissingEvidenceFails;
     /// <summary>P4: mode none is exempt; an unknown mode fails.</summary>
@@ -116,6 +118,19 @@ begin
   Assert.Contains(V[0], 'engine_spawns=0');
 end;
 
+procedure TParityP4P5Tests.P4ProviderCasesSumSpawns;
+begin
+  // the setup spawn is booked to the first case: the later cases show 0, the test as a whole spawned
+  var Ok: TArray<string>:= P4([ROW_A], [StartLine(RUN_EXE, 'exe'), ResultsLine(RUN_EXE, TEST_A + '.CaseOne', '3', '0'),
+    ResultsLine(RUN_EXE, TEST_A + '.CaseTwo', '0', '0'), ResultsLine(RUN_EXE, TEST_A + '.CaseThree', '0', '0')]);
+  Assert.AreEqual(0, Integer(Length(Ok)), Joined(Ok));
+  // RED: every case 0 is still a violation, reported once for the test
+  var V: TArray<string>:= P4([ROW_A], [StartLine(RUN_EXE, 'exe'), ResultsLine(RUN_EXE, TEST_A + '.CaseOne', '0', '0'),
+    ResultsLine(RUN_EXE, TEST_A + '.CaseTwo', '0', '0')]);
+  Assert.AreEqual(1, Integer(Length(V)), Joined(V));
+  Assert.Contains(V[0], 'engine_spawns=0');
+end;
+
 procedure TParityP4P5Tests.P4MissingEvidenceFails;
 begin
   var V: TArray<string>:= P4([ROW_A], [StartLine(RUN_INPROC, 'inproc'), ResultsLine(RUN_INPROC, TEST_A, '2', '0')]);
@@ -152,6 +167,8 @@ procedure TParityP4P5Tests.P4NameMatching;
 begin
   Assert.IsTrue(TDLParityP4P5.TestMatches('DLT.X.TFix.TestA', 'TFix.TestA'), 'unit-qualified');
   Assert.IsTrue(TDLParityP4P5.TestMatches('DLT.X.TFix.TestA.Case1', 'TFix.TestA'), 'a test case');
+  Assert.IsTrue(TDLParityP4P5.TestMatches('DLT.X.TFix.TestA(case one)', 'TFix.TestA'), 'a DUnitX TestCase name: Test(arguments)');
+  Assert.IsFalse(TDLParityP4P5.TestMatches('DLT.X.TFix.TestAB(case one)', 'TFix.TestA'), 'a case of another test with the same prefix');
   Assert.IsTrue(TDLParityP4P5.TestMatches('TFix.TestA', 'TFix.TestA'), 'equal');
   Assert.IsFalse(TDLParityP4P5.TestMatches('DLT.X.TFix.TestAB', 'TFix.TestA'), 'another test with the same prefix');
   Assert.IsFalse(TDLParityP4P5.TestMatches('DLT.X.TFix.TestA', ''), 'empty');

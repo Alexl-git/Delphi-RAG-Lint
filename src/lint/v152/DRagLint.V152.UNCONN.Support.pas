@@ -37,8 +37,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.UNCONN.CheckUnconnected (DRagLint.V152.UNCONN.pas)</para>
-/// <para>Calls: LowerCase</para>
+/// <para>Calls: System.SysUtils.LowerCase/1</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UcIsDefaultEventClass(const AClass: string): Boolean;
@@ -57,10 +58,12 @@ function UcIsDefaultEventClass(const AClass: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.UNCONN.CheckUnconnected (DRagLint.V152.UNCONN.pas)</para>
-/// <para>Calls: DRagLint.V151.DFMA.Support.LastSegment, DRagLint.V152.UNCONN.Support.OwnPropsWire, SameText, Trim</para>
+/// <para>Calls: DRagLint.V151.DFMA.Support.LastSegment, DRagLint.V152.UNCONN.Support.OwnPropsWire, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.V151.DFMA.Support.LastSegment"/>
 /// <seealso cref="DRagLint.V152.UNCONN.Support.OwnPropsWire"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UcNodeWiredInDfm(const ADfm: TDfmDoc; AIndex: Integer; const ALines: TArray<string>): Boolean;
@@ -68,14 +71,19 @@ function UcNodeWiredInDfm(const ADfm: TDfmDoc; AIndex: Integer; const ALines: TA
 /// <summary>Counts the identifier tokens of AText.</summary>
 /// <param name="AText">Source text of a unit (any decoding that keeps ASCII intact).</param>
 /// <returns>A new dictionary keyed by the lower-case identifier; the caller frees it.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.UNCONN.TV152UNCONNRules.CheckDfm (DRagLint.V152.UNCONN.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.V152.UNCONN.Support.IsIdentChar, LowerCase</para>
+/// <para>Calls: Copy, DRagLint.V152.UNCONN.Support.IsIdentChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: TUcIdentCounts.Create</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.V152.UNCONN.Support.IsIdentChar"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UcCountIdents(const AText: string): TUcIdentCounts;
@@ -87,8 +95,10 @@ function UcCountIdents(const AText: string): TUcIdentCounts;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.UNCONN.CheckHanging (DRagLint.V152.UNCONN.pas), DRagLint.V152.UNCONN.CheckUnconnected (DRagLint.V152.UNCONN.pas)</para>
-/// <para>Calls: LowerCase</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: 0</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UcIdentCount(const ACounts: TUcIdentCounts; const AName: string): Integer;

@@ -40,13 +40,13 @@ type
     /// Called once at start-up; touches no file or store.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V164.REPO.Lookup.RuleRuns (DRagLint.V164.REPO.Lookup.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckFile"/>
     /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -109,7 +109,7 @@ type
     /// conflict between sources, or whose repository row is not a lookup is skipped, never guessed.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V164.REPO.Lookup.CheckDatasetMissing, DRagLint.V164.REPO.Lookup.CheckKeyDrift, DRagLint.V164.REPO.Lookup.RuleRuns, DRagLint.V164.RepoFacts.IRepoForm.Components, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, UpperCase</para>
+    /// <para>Calls: DRagLint.V164.REPO.Lookup.CheckDatasetMissing, DRagLint.V164.REPO.Lookup.CheckKeyDrift, DRagLint.V164.REPO.Lookup.RuleRuns, DRagLint.V164.RepoFacts.IRepoForm.Components, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.UpperCase/1</para>
     /// <para>Returns: nil; VFindings.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V164.REPO.Lookup.CheckDatasetMissing"/>

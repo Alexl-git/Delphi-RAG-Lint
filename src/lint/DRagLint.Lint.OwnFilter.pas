@@ -242,11 +242,14 @@ function MakeOwnFilter(const ASetup: TOwnFilterSetup): IOwnFilter;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, Default, DRagLint.Lint.OwnFilter.AddListedDir, DRagLint.Lint.OwnFilter.TryReadText, ExtractFileExt, ExtractFilePath, LowerCase, MatchText, SameText</para>
+/// <para>Calls: Default, DRagLint.Lint.OwnFilter.AddListedDir, DRagLint.Lint.OwnFilter.TryReadText, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TLibraryScope)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Lint.OwnFilter.AddListedDir"/>
 /// <seealso cref="DRagLint.Lint.OwnFilter.TryReadText"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MakeLibraryScope(const AAll, ADeclared: TArray<string>; const AProjectFile: string): TLibraryScope;

@@ -17,7 +17,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AnsiString, BoolToStr, CloseHandle, CreatePipe, CreateProcessW, Default, DRagLint.CLI.Workspace.DoWorkspace.CreatePipes, DRagLint.CLI.Workspace.DoWorkspace.SpawnSync, DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot (+16 more)</para>
+/// <para>Calls: AnsiString, CloseHandle, CreatePipe, CreateProcessW, Default, DRagLint.CLI.Workspace.DoWorkspace.CreatePipes, DRagLint.CLI.Workspace.DoWorkspace.SpawnSync, DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot, DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (+18 more)</para>
 /// <para>Returns: 2; 0; if SuccessCount = ProjectCount then 0</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 205 lines (full implementation)</para>
 /// <para>SQL: reads FILES</para>
@@ -43,13 +43,14 @@ function DoWorkspace(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.FormsMap.GenerateFormsCsv/4, Format, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.FormsMap.GenerateFormsCsv/4, System.SysUtils.Format/2, Write, Writeln</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs"/>
 /// <seealso cref="DRagLint.Core.OutputEncoding.WriteOutputFile"/>
 /// <seealso cref="DRagLint.FormsMap.GenerateFormsCsv"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoFormsCsv(const AArgs: TArgs): Integer;
@@ -63,7 +64,7 @@ function DoFormsCsv(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.Core.CliError.WriteCliError, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.MenuTree.Dfm.AddDfmRoots, DRagLint.MenuTree.TMenuTree.ToJson, DRagLint.MenuTree.TMenuTree.ToPaths, DRagLint.MenuTree.TMenuTree.ToText, DRagLint.MenuTree.TMenuWalker.Create, DRagLint.MenuTree.TMenuWalker.Walk, LowerCase, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.Core.CliError.WriteCliError, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.MenuTree.Dfm.AddDfmRoots, DRagLint.MenuTree.TMenuTree.ToJson, DRagLint.MenuTree.TMenuTree.ToPaths, DRagLint.MenuTree.TMenuTree.ToText, DRagLint.MenuTree.TMenuWalker.Create, DRagLint.MenuTree.TMenuWalker.Walk, System.SysUtils.LowerCase/1, Write, Writeln</para>
 /// <para>Returns: 2; EXIT_STALE_INDEX; 1; 0</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 66 lines (full implementation)</para>
 /// <para>Catches: EMenuTreeSetup (swallowed); EMenuTreeStale (swallowed); Exception (swallowed)</para>

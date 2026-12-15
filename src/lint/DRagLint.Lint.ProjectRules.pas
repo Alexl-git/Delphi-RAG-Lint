@@ -81,10 +81,12 @@ type
     /// run, never shared between runs, so two projects linted in one process do not leak lists.</param>
     /// <returns>Findings (file paths + lines); empty if none. With AOnlyFileId &gt; 0 the
     /// per-file rules contribute findings for that file only.</returns>
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, ChangeFileExt, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols (+99 more)</para>
+    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName (+112 more)</para>
     /// <para>Returns: TDictionary&lt;string, Boolean&gt;.Create; Flags &lt;&gt; 0; InfoIn(AStore, Found); InfoIn(ALibraryStore, Found); nil; Findings.ToArray</para>
     /// <para>Complexity: 176 (cyclomatic, outer body), 1427 lines (full implementation)</para>
     /// <para>Pure</para>
@@ -116,7 +118,7 @@ type
     /// the indexer can warm it. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ComputeRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run.WholeGraph (DRagLint.Lint.ProjectRules.pas)</para>
-    /// <para>Calls: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted, DRagLint.Lint.ProjectRules.CollectCircularUses, DRagLint.Lint.ProjectRules.CollectDfmEventHandlerMissing, DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls, DRagLint.Lint.ProjectRules.CollectEnumHelperSeparateUnits, DRagLint.Lint.ProjectRules.CollectRepeatedTypeSwitch, SameText</para>
+    /// <para>Calls: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted, DRagLint.Lint.ProjectRules.CollectCircularUses, DRagLint.Lint.ProjectRules.CollectDfmEventHandlerMissing, DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls, DRagLint.Lint.ProjectRules.CollectEnumHelperSeparateUnits, DRagLint.Lint.ProjectRules.CollectRepeatedTypeSwitch, System.SysUtils.SameText/2</para>
     /// <para>Returns: nil; CollectCircularUses(AStore); CollectDuplicateGlobalDecls(AStore, ALibraryStore); CollectEnumHelperSeparateUnits(AStore); CollectRepeatedTypeSwitch(AStore); CollectEnumOrdinalPersisted(AStore); CollectDfmEventHandlerMissing(AStore, ALibraryStore)</para>
     /// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted"/>
     /// <seealso cref="DRagLint.Lint.ProjectRules.CollectCircularUses"/>
@@ -131,6 +133,7 @@ type
     /// <param name="AStore">An open, migrated symbol store; nil yields no findings.</param>
     /// <param name="AConfigPath">Path to a layers JSON file (see remarks); missing/invalid -> no findings.</param>
     /// <returns>'layering-violation' findings; empty if none.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Config: { "layers":[{"name":"UI","match":["*.UI.*"]},...], "allow":[{"from":"UI","to":["Business"]},...] }.
     /// A unit's layer is the first whose match-globs accept its (qualified) unit name. Default-deny among
@@ -138,7 +141,7 @@ type
     /// matching no layer are ignored (e.g. RTL/third-party). Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf, Format (+6 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf, System.Classes.TStringList.Add (+22 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Complexity: 29 (cyclomatic, outer body), 140 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -183,12 +186,13 @@ type
 /// detail that says WHICH declarations couple the units.</summary>
 /// <param name="AStore">An open, migrated symbol store; nil yields no cycles.</param>
 /// <returns>One entry per strongly-connected component of 2+ units.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Runs ONE Tarjan pass over the unit graph and is the single
 /// implementation; the finding-only view is a projection of this. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectCircularUses (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleEdgeInIncludeRule (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleParticipants (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: BareUsesBinding, ChangeFileExt, Copy, CouplingLines, CycleFixPointer, CycleUsesLine, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath (+12 more)</para>
+/// <para>Calls: BareUsesBinding, ChangeFileExt, Copy, CouplingLines, CycleFixPointer, CycleUsesLine, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath (+25 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 432 lines (full implementation)</para>
 /// <para>Pure</para>
@@ -211,7 +215,10 @@ function CollectCircularUsesDetailed(const AStore: ISymbolStore): TArray<TCycleC
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed.StrongConnect (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.WithCycleFixPointer (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: CCycleFixPointerHead + Proj + ' --unit ' + pStem</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CycleFixPointer(const pProject, pStem: string): string;  // dl:ok unused-public-symbol@9543 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -227,6 +234,7 @@ function CycleFixPointer(const pProject, pStem: string): string;  // dl:ok unuse
 /// <para>Called from: DRagLint.CLI.CircularUsesForFile (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
 /// <para>Calls: Copy, DRagLint.Lint.ProjectRules.CycleFixPointer, Pos</para>
 /// <para>Returns: (if At &gt; 0 then Copy(pMessage, 1, At - 1) else pMessage) + CycleFixPointer(pProject, pStem)</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.Lint.ProjectRules.CycleFixPointer"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

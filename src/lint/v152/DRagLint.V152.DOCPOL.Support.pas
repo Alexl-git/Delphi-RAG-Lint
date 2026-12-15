@@ -21,10 +21,14 @@ interface
 /// The scan is textual (comments skipped), so it needs no index.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc (DRagLint.Lint.DocRules.pas)</para>
-/// <para>Calls: DRagLint.V152.DOCPOL.Support.BodyHasCode, FileExists</para>
+/// <para>Calls: DRagLint.V152.DOCPOL.Support.BodyHasCode, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.LoadFromFile/1, System.SysUtils.FileExists</para>
 /// <para>Returns: False</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.V152.DOCPOL.Support.BodyHasCode"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.GetTextStr"/>
+/// <seealso cref="System.Classes.TStrings.LoadFromFile"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MethodImplHasCode(const AFilePath, AMethodName: string): Boolean;

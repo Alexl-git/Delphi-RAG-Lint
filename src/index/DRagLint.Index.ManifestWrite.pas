@@ -105,7 +105,7 @@ type
 /// from one thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoRegisterProject (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Manifest.ResolveProjectDb, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.WriteTarget, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.ManifestWrite.AppendSectionToText, DRagLint.Index.ManifestWrite.BuildSectionJson, DRagLint.Index.ManifestWrite.FindManifestCopies, ExtractFileDir, GetEnvironmentVariable, SameText</para>
+/// <para>Calls: Default, DRagLint.Index.Manifest.ResolveProjectDb, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.WriteTarget, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.ManifestWrite.AppendSectionToText, DRagLint.Index.ManifestWrite.BuildSectionJson, DRagLint.Index.ManifestWrite.FindManifestCopies, System.JSON.TJSONAncestor.Format/1, System.SysUtils.ExtractFileDir, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Default(TRegisterResult)</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 116 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -127,11 +127,14 @@ function RegisterProjectSection(const AEngineDir, AProjectFile, AName: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
-/// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.ManifestWrite.FindManifestCopies.Consider, ExcludeTrailingPathDelimiter</para>
+/// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.ManifestWrite.FindManifestCopies.Consider, System.Classes.TStringList.Create/0, System.Classes.TStrings.ToStringArray, System.SysUtils.ExcludeTrailingPathDelimiter</para>
 /// <para>Returns: []; [Located.Path]; Acc.ToStringArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
 /// <seealso cref="DRagLint.Index.ManifestWrite.FindManifestCopies.Consider"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.ToStringArray"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindManifestCopies(const AEngineDir: string): TArray<string>;
@@ -186,13 +189,15 @@ type
 /// thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoManifestMigrate (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.ManifestWrite.RebasedManifestText, ExtractFileDir, FormatDateTime, GetEnvironmentVariable, IntToStr</para>
+/// <para>Calls: Default, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.ManifestWrite.RebasedManifestText, System.SysUtils.ExtractFileDir, System.SysUtils.FormatDateTime/2, System.SysUtils.GetEnvironmentVariable, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Default(TMigrateResult)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor"/>
 /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.Enabled"/>
 /// <seealso cref="DRagLint.Index.ManifestWrite.RebasedManifestText"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;

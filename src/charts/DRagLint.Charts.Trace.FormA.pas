@@ -184,7 +184,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.FormA.NewTraceStep (DRagLint.Charts.Trace.FormA.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TObjectList.Create/0</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.TTraceItem.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -223,7 +225,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.FormA.AddTraceSection (DRagLint.Charts.Trace.FormA.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TObjectList.Create/0</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.TTraceSection.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -277,7 +281,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.FormA.NewTrace (DRagLint.Charts.Trace.FormA.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TObjectList.Create/0</para>
     /// <para>constructor</para>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.TTrace.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -322,12 +328,13 @@ function NewTrace(const pName, pTitle, pFrom, pIndex, pAsOf, pRegenerate, pTiers
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.FormA.ReadFormA (DRagLint.Charts.Trace.FormA.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TTraceSection.Create</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TTraceSection.Create, System.Generics.Collections.TList.Add</para>
 /// <para>Returns: TTraceSection.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Refuse"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Rx"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.TTraceSection.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AddTraceSection(pTrace: TTrace; const pName: string): TTraceSection;
@@ -346,7 +353,7 @@ function AddTraceSection(pTrace: TTrace; const pName: string): TTraceSection;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BackStep (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkAlso (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkRead (DRagLint.Charts.Q.RoundTrip.pas) (+21 more)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.InList, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TestTraceText, DRagLint.Charts.Trace.FormA.TTraceItem.Create, SameText</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.InList, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TestTraceText, DRagLint.Charts.Trace.FormA.TTraceItem.Create, System.SysUtils.SameText/2</para>
 /// <para>Returns: TTraceItem.Create</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 20 lines (full implementation)</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -372,13 +379,14 @@ function NewTraceStep(const pKind, pText, pAnchor: string; const pGrade: string 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.NewCalcFieldItems (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.FormA.ReadFormA (DRagLint.Charts.Trace.FormA.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.AddBranchConds (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.AddExceptConds (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadGuards (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.InList, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TraceCondProblem, Trim</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.InList, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TraceCondProblem, System.SysUtils.Trim</para>
 /// <para>Returns: TTraceChild.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.InList"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Refuse"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Rx"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.TraceCondProblem"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NewTraceCond(const pKeyword, pCondition, pAnchor: string; const pNote: string = ''; const pAsk: string = '';
@@ -412,9 +420,11 @@ function NewTraceFacet(const pHead, pText: string; const pAnchor: string = ''; c
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.FormA.NewTraceCond (DRagLint.Charts.Trace.FormA.pas), DRagLint.Charts.Trace.Shim.NewShimResult (DRagLint.Charts.Trace.Shim.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.NewOmitStep (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.Rx</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.Rx, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
 /// <para>Returns: ''; 'carries '' @&lt;file&gt;:&lt;line&gt;'', which reads as its anchor'; 'carries '' -- '', which reads as its note'</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Rx"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
+/// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceCondProblem(const pCondition: string): string;
@@ -425,7 +435,8 @@ function TraceCondProblem(const pCondition: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.LegendHtml (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.FormA.WriteFormA (DRagLint.Charts.Trace.FormA.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.SysUtils.IntToStr/1</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormatTraceEndLine(const pCounts: TTraceCounts): string;
@@ -436,8 +447,12 @@ function FormatTraceEndLine(const pCounts: TTraceCounts): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ResultFields (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.LegendHtml (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.FormA.ReadFormA (DRagLint.Charts.Trace.FormA.pas), DRagLint.Charts.Trace.FormA.WriteFormA (DRagLint.Charts.Trace.FormA.pas)</para>
-/// <para>Calls: Default, SameText</para>
+/// <para>Calls: Default, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TTraceCounts)</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceCounts(pTrace: TTrace): TTraceCounts;
@@ -448,7 +463,10 @@ function TraceCounts(pTrace: TTrace): TTraceCounts;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-/// <para>Effect-free (proven)</para>
+/// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceAnchors(pTrace: TTrace): Integer;
@@ -461,9 +479,13 @@ function TraceAnchors(pTrace: TTrace): Integer;
 /// 'index:0' is not clickable either.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Trace.FormA.Rx, Pos</para>
+/// <para>Calls: Copy, DRagLint.Charts.Trace.FormA.Rx, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: Found.ToArray</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Rx"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceUnclickable(const pText: string): TArray<string>;
@@ -477,10 +499,11 @@ function TraceUnclickable(const pText: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Chart.FormatTraceChartTip (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.FormA.WriteFormA (DRagLint.Charts.Trace.FormA.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 25 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Refuse"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.Rx"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormatTraceNote(const pRoutine, pNote, pAsk: string): string;
@@ -492,7 +515,7 @@ function FormatTraceNote(const pRoutine, pNote, pAsk: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.FormatTraceEndLine, DRagLint.Charts.Trace.FormA.FormatTraceNote, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TestTraceTitle, DRagLint.Charts.Trace.FormA.TraceCounts, DRagLint.Charts.Trace.FormA.WriteFormA.HeaderValue, Format, IntToHex, IntToStr, Pos, PosEx, SameStr, SameText, Trim</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.FormatTraceEndLine, DRagLint.Charts.Trace.FormA.FormatTraceNote, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.TestTraceTitle, DRagLint.Charts.Trace.FormA.TraceCounts, DRagLint.Charts.Trace.FormA.WriteFormA.HeaderValue, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+11 more)</para>
 /// <para>Returns: Sb.ToString</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 111 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.FormatTraceEndLine"/>
@@ -511,7 +534,7 @@ function WriteFormA(pTrace: TTrace): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Trace.FormA.AddTraceSection, DRagLint.Charts.Trace.FormA.CheckCount, DRagLint.Charts.Trace.FormA.Grp, DRagLint.Charts.Trace.FormA.NewTrace, DRagLint.Charts.Trace.FormA.NewTraceCond, DRagLint.Charts.Trace.FormA.NewTraceFacet, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx, DRagLint.Charts.Trace.FormA.SplitTraceNote, DRagLint.Charts.Trace.FormA.TraceCounts, StrToInt</para>
+/// <para>Calls: Default, DRagLint.Charts.Trace.FormA.AddTraceSection, DRagLint.Charts.Trace.FormA.CheckCount, DRagLint.Charts.Trace.FormA.Grp, DRagLint.Charts.Trace.FormA.NewTrace, DRagLint.Charts.Trace.FormA.NewTraceCond, DRagLint.Charts.Trace.FormA.NewTraceFacet, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx (+6 more)</para>
 /// <para>Returns: NewTrace('x', 'x', 'x', 'x', 'x', 'x', 'x')</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 132 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.AddTraceSection"/>

@@ -55,8 +55,11 @@ type
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.AddCapabilities</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="System.JSON.TJSONBool.Create"/>
+    /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
     /// <seealso cref="DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle"/>
     /// <seealso cref="DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Methods"/>
     /// <!-- drag-lint:auto END -->
@@ -69,7 +72,7 @@ type
     /// <param name="AParams">textDocument + position; a missing field answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Lint.RefTypeRules.RefStaticTypeAt, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.ResolveSymbolAt, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.TypeDefinition.DeclaredTypeLeaf, DRagLint.LSP.Feature.TypeDefinition.IdentStartCol1, DRagLint.LSP.Feature.TypeDefinition.LocationOf, DRagLint.LSP.Feature.TypeDefinition.UniqueType, DRagLint.LSP.HierarchyUtil.HierIntField</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Lint.RefTypeRules.RefStaticTypeAt, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.ResolveSymbolAt, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.TypeDefinition.DeclaredTypeLeaf, DRagLint.LSP.Feature.TypeDefinition.IdentStartCol1, DRagLint.LSP.Feature.TypeDefinition.LocationOf, DRagLint.LSP.Feature.TypeDefinition.UniqueType, DRagLint.LSP.HierarchyUtil.HierIntField, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.GetValue</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 56 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise)</para>

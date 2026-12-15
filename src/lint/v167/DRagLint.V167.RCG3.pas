@@ -62,14 +62,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
-    /// <para>Calls: CmpFinding, CmpText, DRagLint.V167.RCG3.MethodOf, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CheckTry, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CollectTests, HasAttribute, HasTypedHandler, Integer, LastSegment, MaskCode, Squash, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V167.RCG3.MethodOf, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CheckTry, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CollectTests, HasAttribute, HasTypedHandler, Integer, LastSegment (+7 more)</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCG3.MethodOf"/>
     /// <seealso cref="DRagLint.V167.RCG3.NodesOf"/>
     /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CheckTry"/>
     /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CollectTests"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ExpectedWithoutFail(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -81,13 +81,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
-    /// <para>Calls: CapturingLine, CheckLoop, CmpFinding, CmpText, Copy, DeclaredNames, DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured.Walk, Escapes, Format, IndexStr (+8 more)</para>
+    /// <para>Calls: CapturingLine, CheckLoop, CmpFinding, CmpText, Copy, DeclaredNames, DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured.Walk, Escapes, Format, IndexStr (+10 more)</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail"/>
     /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.MonitorWait"/>
-    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function InlineCaptured(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -99,7 +100,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.Squash, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.InLoop, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.IsConditionVariable, LastSegment, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.Squash, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.InLoop, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.IsConditionVariable, LastSegment, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
@@ -118,7 +119,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
-    /// <para>Calls: CmpText, DeclArity, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG3.MethodOf, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.CollectOverrides, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.MayBeCaught, Format, LastSegment, SameNode, Squash, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: CmpText, DeclArity, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG3.MethodOf, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.CollectOverrides, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.MayBeCaught, LastSegment, SameNode, Squash (+7 more)</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
@@ -147,13 +148,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

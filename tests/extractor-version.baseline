@@ -1377,4 +1377,8 @@
 # superseded (hash-only): 1.69.0-alpha|2082efb4ac8cba4552eaa96f6f33be912f3d3529d946fa543fd9038aca8fa2e9
 # 2026-12-15 v169 INT-ROLL5 (int) re-pin #2: hash-only under the same unreleased 1.69.0 bump -- merged EXT-PARAMBYNAME 60be0e7d1 (query --text answers a constant with the ParamByName / FieldByName sites naming it; extraction). SONAR-4, TT-GRID-EVENTS, FPORM-B are not extraction. PERF-DATAFLOW3 not yet merged (its own later re-pin).
 # superseded (hash-only): 1.69.0-alpha|8cdd2b09fd606152f03751f55596d781cb587f364a19e0697d48bde7a7a66a6e
-1.69.0-alpha|436d2cab1b541e3b28d69c4acabea2d9c350ecb6460a303781a4c0e15a1570b5
+# 2026-12-15 v169 INT-ROLL5 (int) re-pin #3: hash-only under the same unreleased 1.69.0 bump -- lane/v169-ext merged again with PERF-DATAFLOW3 7e556d9e4 (deterministic data_flows row cap, monotone PARAMCHAIN-LOCAL MUST-set gate, GDataFlowSweep seam; extraction). ORM-TAIL merged in the same roll is not extraction. Resolver surface unchanged.
+# superseded (hash-only): 1.69.0-alpha|436d2cab1b541e3b28d69c4acabea2d9c350ecb6460a303781a4c0e15a1570b5
+# 2026-12-15 v169 INT-ROLL5 (int) re-pin #4: hash-only under the same unreleased 1.69.0 bump -- lane/v169-ext merged again with PERF-INDEX 0c2682843 (CallResolver.BindTypeName skips the library oracle when the qualifier names no library unit; LibraryOracle GenericMemberText cache; index output identical per the lane dump-compare). RULES-FOLLOW merged in the same roll is not extraction.
+# superseded (hash-only): 1.69.0-alpha|6205c5fdc308f5ffa5d8bea53543c5548715a1ffee4e5d55d9d5f449c1aa7dbe
+1.69.0-alpha|83014df9441ffbbf770fc227adcb5f254299312dda4b032a2c6e48b782d3de19

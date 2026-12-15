@@ -16,9 +16,14 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.MirrorPairedManifest (DRagLint.CLI.MigrateDbs.pas)</para>
-/// <para>Calls: ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, ExtractFileName, ExtractFilePath, SameText</para>
+/// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''; TPath.Combine(TPath.Combine(ParentDir, Sibling), ExtractFileName(ACfgPath))</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PairedManifestPath(const ACfgPath: string): string;
@@ -47,7 +52,7 @@ function PairedManifestPath(const ACfgPath: string): string;
 /// path.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.MigrateDbs.DbIsLocked, DRagLint.CLI.MigrateDbs.DbLooksHealthy, DRagLint.CLI.MigrateDbs.FindHgRoot, DRagLint.CLI.MigrateDbs.MirrorPairedManifest, DRagLint.CLI.MigrateDbs.MoveDbSet, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.SectionProjectFile, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.SaveEdits (+10 more)</para>
+/// <para>Calls: DRagLint.CLI.MigrateDbs.DbIsLocked, DRagLint.CLI.MigrateDbs.DbLooksHealthy, DRagLint.CLI.MigrateDbs.FindHgRoot, DRagLint.CLI.MigrateDbs.MirrorPairedManifest, DRagLint.CLI.MigrateDbs.MoveDbSet, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.SectionProjectFile, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.SaveEdits (+17 more)</para>
 /// <para>Returns: 0; 2; 1</para>
 /// <para>Complexity: 26 (cyclomatic, outer body), 241 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

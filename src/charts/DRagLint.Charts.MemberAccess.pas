@@ -147,11 +147,14 @@ type
     FBacking         : TArray<TBackingAccessor>;
     FSites           : TObjectDictionary<string, TList<TSiteAnchor>>;
   public
+    /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
     /// <para>Writes: FSites</para>
+    /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.CountLabel"/>
     /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.Destroy"/>
     /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.RoutinesLabel"/>
@@ -213,12 +216,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.MemberAccess.CrossCheckSites (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.MemberAccess.RoutineRow (DRagLint.Charts.Q.MemberAccess.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: if FSites.TryGetValue(pRoutine + '|' + pMode, List) then List.ToArray</para>
     /// <para>Reads: FSites</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.CountLabel"/>
     /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.Create"/>
     /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.Destroy"/>
-    /// <seealso cref="DRagLint.Charts.MemberAccess.TMemberAccessData.RoutinesLabel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SitesOf(const pRoutine, pMode: string): TArray<TSiteAnchor>;
@@ -264,8 +269,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.MemberAccess.ZeroNote (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.MemberAccess.FocusTable (DRagLint.Charts.Q.MemberAccess.pas)</para>
-/// <para>Calls: DRagLint.Charts.MemberAccess.UnreportedTail, Format</para>
+/// <para>Calls: DRagLint.Charts.MemberAccess.UnreportedTail, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.MemberAccess.UnreportedTail"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormatAccessCount(pN: Integer; const pU: TUnreportedAccess; const pSel: TMemberSelection): string;
@@ -302,7 +308,7 @@ function ZeroNote(const pKind: string; const pU: TUnreportedAccess; pOtherN: Int
 /// the question unit never passes it. Opens no connection of its own.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.MemberAccess.Emit (DRagLint.Charts.Q.MemberAccess.pas)</para>
-/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.ResolveMemberSelection, DRagLint.Charts.MemberAccess.BackingOf, DRagLint.Charts.MemberAccess.CanonicalMode, DRagLint.Charts.MemberAccess.CrossCheckSites, DRagLint.Charts.MemberAccess.GroupRoutines, DRagLint.Charts.MemberAccess.HitsOf, DRagLint.Charts.MemberAccess.LoadSites, DRagLint.Charts.MemberAccess.TMemberAccessData.Create, DRagLint.Charts.MemberAccess.UnreportedOf, DRagLint.Charts.Text.TRanked.TopRanked, DRagLint.Charts.Text.UnitNameOf, DRagLint.Query.Callers.ResolvedCallersForName, FreeAndNil</para>
+/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.ResolveMemberSelection, DRagLint.Charts.MemberAccess.BackingOf, DRagLint.Charts.MemberAccess.CanonicalMode, DRagLint.Charts.MemberAccess.CrossCheckSites, DRagLint.Charts.MemberAccess.GroupRoutines, DRagLint.Charts.MemberAccess.HitsOf, DRagLint.Charts.MemberAccess.LoadSites, DRagLint.Charts.MemberAccess.TMemberAccessData.Create, DRagLint.Charts.MemberAccess.UnreportedOf, DRagLint.Charts.Text.TRanked.TopRanked, DRagLint.Charts.Text.UnitNameOf, DRagLint.Query.Callers.ResolvedCallersForName, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/1, System.SysUtils.FreeAndNil</para>
 /// <para>Returns: TMemberAccessData.Create</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.ResolveMemberSelection"/>
 /// <seealso cref="DRagLint.Charts.MemberAccess.BackingOf"/>

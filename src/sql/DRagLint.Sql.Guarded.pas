@@ -105,15 +105,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Sql.Guarded.TSqlGuard.Create (DRagLint.Sql.Guarded.pas)</para>
-      /// <para>Calls: SameText, Trim</para>
+      /// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
       /// <para>Complexity: 14 (cyclomatic, outer body), 67 lines (full implementation)</para>
       /// <para>Reads: FInSelect, FDenied, FDeniedName   Writes: FInSelect, FDenied, FDeniedCode, FDeniedName</para>
       /// <para>Mutates: AResult (var)</para>
+      /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Explain"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleProgress"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleAuthorize(ADB: TSQLiteDatabase; ACode: Integer;
@@ -148,14 +148,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-      /// <para>Calls: TObject, TSQLiteDatabase</para>
+      /// <para>Calls: System.SysUtils.Exception.Create/1, TObject, TSQLiteDatabase</para>
       /// <para>constructor</para>
       /// <para>Reads: FNative   Writes: FTimeoutMs, FTimedOut, FDenied, FDeniedCode, FDeniedName, FNative, FPrevNOpers, FClock</para>
+      /// <seealso cref="System.SysUtils.Exception.Create"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Explain"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleProgress"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(AConn: TFDConnection; ATimeoutMs: Integer);
@@ -183,14 +183,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-      /// <para>Calls: DRagLint.Sql.Guarded.SqlActionName, Format</para>
+      /// <para>Calls: DRagLint.Sql.Guarded.SqlActionName, System.SysUtils.Format/2</para>
       /// <para>Reads: FTimedOut, FTimeoutMs, FDenied, FDeniedCode, FDeniedName</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Sql.Guarded.SqlActionName"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Explain: string;
@@ -236,10 +236,13 @@ type
 /// so a semicolon inside any of those does not count.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-/// <para>Calls: CharInSet, StringReplace, Trim</para>
+/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.StringReplace, System.SysUtils.Trim</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 31 (cyclomatic, outer body), 80 lines (full implementation)</para>
 /// <para>Mutates: AReason (out)</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsSingleStatement(const ASql: string; out AReason: string): Boolean;

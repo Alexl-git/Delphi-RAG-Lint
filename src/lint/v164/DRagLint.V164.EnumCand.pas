@@ -33,13 +33,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile"/>
     /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -50,7 +50,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike, DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit, DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText, DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, Format, IfThen, Integer, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike, DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit, DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText, DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, Integer, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.SameText/2, TreeSitter.TTSTree.RootNode</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>

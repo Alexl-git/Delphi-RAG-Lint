@@ -21,7 +21,7 @@ uses
 /// Not thread-safe (it may rewrite a unit for --update-doc).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Compare.RunCompare, DRagLint.Charts.Producer.Delphi.ProducerForCompare, DRagLint.CLI.Compare.CompareChooseSource, DRagLint.CLI.Compare.CompareDropTempSvg, DRagLint.CLI.Compare.CompareEmit, DRagLint.CLI.Compare.CompareIsSnapshotOnly, DRagLint.CLI.Compare.CompareProduceOptions, DRagLint.CLI.Compare.CompareRefuse, DRagLint.CLI.Compare.CompareShowPage, DRagLint.CLI.Compare.CompareTakeSnapshot, DRagLint.CLI.Compare.CompareUsageProblem, LowerCase, MatchStr, Writeln</para>
+/// <para>Calls: Default, DRagLint.Charts.Compare.RunCompare, DRagLint.Charts.Producer.Delphi.ProducerForCompare, DRagLint.CLI.Compare.CompareChooseSource, DRagLint.CLI.Compare.CompareDropTempSvg, DRagLint.CLI.Compare.CompareEmit, DRagLint.CLI.Compare.CompareIsSnapshotOnly, DRagLint.CLI.Compare.CompareProduceOptions, DRagLint.CLI.Compare.CompareRefuse, DRagLint.CLI.Compare.CompareShowPage, DRagLint.CLI.Compare.CompareTakeSnapshot, DRagLint.CLI.Compare.CompareUsageProblem, System.StrUtils.MatchStr, System.SysUtils.LowerCase/1, Writeln</para>
 /// <para>Returns: CompareRefuse(AArgs, 'text', COMPARE_EXIT_SETUP, '--format must be text, json or html', True); CompareEmit(AArgs, Req, RunCompare(Req), Fmt); COMPARE_EXIT_SETUP; CompareRefuse(ToStdout, Fmt, COMPARE_EXIT_SETUP, E.ClassName + ': ' + E.Message, False)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 66 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

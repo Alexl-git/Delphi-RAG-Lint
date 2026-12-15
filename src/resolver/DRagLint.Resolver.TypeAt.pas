@@ -104,14 +104,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Query.UsageScope.IdentifierAtFilePosition (DRagLint.Query.UsageScope.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas)</para>
-      /// <para>Calls: CharInSet, Copy</para>
+      /// <para>Calls: Copy, System.SysUtils.CharInSet/2</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 30 lines (full implementation)</para>
       /// <para>Mutates: APrecedingDot (out), ALhs (out)</para>
+      /// <seealso cref="System.SysUtils.CharInSet"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderJson"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderText"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ExtractTokenAt(const ALine: string; ACol: Integer; out APrecedingDot: Boolean; out ALhs: string): string       ;
@@ -120,13 +120,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, Format</para>
+      /// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderJson"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve"/>
+      /// <seealso cref="System.SysUtils.Format"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+      /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RenderText(const AResult: TTypeAtResult)                                                        : string       ;
@@ -135,13 +135,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Format, StringReplace</para>
+      /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.StringReplace</para>
       /// <para>Pure</para>
+      /// <seealso cref="System.SysUtils.Format"/>
+      /// <seealso cref="System.SysUtils.StringReplace"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderText"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RenderJson(const AResult: TTypeAtResult)                                                        : string       ;
@@ -170,7 +170,7 @@ type
       /// for a local, else generic-base unwrap.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Resolver.TypeAt.FindGenericBaseAnywhere, DRagLint.Resolver.TypeAt.FindTypeWithMembersAnywhere, DRagLint.Resolver.TypeAt.InferLocalVarType, DRagLint.Resolver.TypeAt.ParseGenericBase, DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, DRagLint.Resolver.TypeAt.TypeIdentOfSignature, FillChar, InRange</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Resolver.TypeAt.FindGenericBaseAnywhere, DRagLint.Resolver.TypeAt.FindTypeWithMembersAnywhere, DRagLint.Resolver.TypeAt.InferLocalVarType, DRagLint.Resolver.TypeAt.ParseGenericBase, DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, DRagLint.Resolver.TypeAt.TypeIdentOfSignature, FillChar, System.Math.InRange/3</para>
       /// <para>Returns: Res.Resolved; FindTypeWithMembersAnywhere(AStores, VT, AStore); BaseSym</para>
       /// <para>Complexity: 17 (cyclomatic, outer body), 65 lines (full implementation)</para>
       /// <para>Mutates: AStore (out)</para>

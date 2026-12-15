@@ -34,9 +34,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.STY.TV151STYRules.CheckFile (DRagLint.V151.STY.pas)</para>
-/// <para>Calls: DRagLint.V151.STY.Support.StyMaskSource.Blank, Min, PChar, SetString</para>
+/// <para>Calls: DRagLint.V151.STY.Support.StyMaskSource.Blank, PChar, SetString, System.Math.Min/2</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 59 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.STY.Support.StyMaskSource.Blank"/>
+/// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StyMaskSource(const ASrc: string): string;
@@ -48,13 +49,14 @@ function StyMaskSource(const ASrc: string): string;
 /// Overloads are paired by occurrence (k-th body of a name with the k-th declaration of that name). A type with fewer than two declared methods is skipped. Nested types (A.B.M) are skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.STY.TV151STYRules.CheckFile (DRagLint.V151.STY.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.STY.Support.CollectDecls, DRagLint.V151.STY.Support.ImplementationStart, DRagLint.V151.STY.Support.LineOf, DRagLint.V151.STY.Support.NthDecl, LowerCase, SameText</para>
+/// <para>Calls: Copy, DRagLint.V151.STY.Support.CollectDecls, DRagLint.V151.STY.Support.ImplementationStart, DRagLint.V151.STY.Support.LineOf, DRagLint.V151.STY.Support.NthDecl, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add (+6 more)</para>
 /// <para>Returns: nil; Res.ToArray</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 81 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.STY.Support.CollectDecls"/>
 /// <seealso cref="DRagLint.V151.STY.Support.ImplementationStart"/>
 /// <seealso cref="DRagLint.V151.STY.Support.LineOf"/>
 /// <seealso cref="DRagLint.V151.STY.Support.NthDecl"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StyFindMethodOrder(const AMasked: string): TArray<TStyOrderHit>;
@@ -65,9 +67,12 @@ function StyFindMethodOrder(const AMasked: string): TArray<TStyOrderHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.STY.TV151STYRules.CheckFile (DRagLint.V151.STY.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.STY.Support.LineOf</para>
+/// <para>Calls: Copy, DRagLint.V151.STY.Support.LineOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: nil; Res.ToArray</para>
 /// <seealso cref="DRagLint.V151.STY.Support.LineOf"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StyFindHandlerProcessMessages(const AMasked: string): TArray<Integer>;

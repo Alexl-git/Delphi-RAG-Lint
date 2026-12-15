@@ -279,8 +279,10 @@ function ReadSchemaModel(const pSources: TFbSchemaSources; const pSource, pDatab
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbDdl.TDdlParser.Result (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadSchemaModel (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.TakeObjects (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas)</para>
-/// <para>Calls: CompareStr, DRagLint.FieldRepo.FbSchemaRead.TByName.Sort</para>
+/// <para>Calls: DRagLint.FieldRepo.FbSchemaRead.TByName.Sort, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2</para>
 /// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.TByName.Sort"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.SysUtils.CompareStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SortSchemaModel(var pModel: TFbSchemaModel);
@@ -291,8 +293,11 @@ procedure SortSchemaModel(var pModel: TFbSchemaModel);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: Copy, Pos, SameText, Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: ''; Trim(Copy(VPair, VEq + 1, MaxInt))</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DatabaseOfConnection(const pConnection: string): string;
@@ -318,7 +323,8 @@ function OpenFbSchemaSources(pFb: TFDConnection): TFbSchemaSources;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.FbSchemaRead.OpenFbSchemaSources (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenVerifyFb.ReadSchema (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: FreeAndNil</para>
+/// <para>Calls: System.SysUtils.FreeAndNil</para>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure FreeFbSchemaSources(var pSources: TFbSchemaSources);

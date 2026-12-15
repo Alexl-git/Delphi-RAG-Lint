@@ -19,12 +19,13 @@ uses
 /// row inconsistent.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.AlterFacts.ReadColumn, DRagLint.FieldRepo.AlterFacts.ReadDomains, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFacts.SchemaInfo</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.AlterFacts.ReadColumn, DRagLint.FieldRepo.AlterFacts.ReadDomains, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFacts.SchemaInfo, System.SysUtils.Exception.Create/1, System.SysUtils.TStringHelper.ToUpper/0</para>
 /// <para>Returns: Default(TFrRepoTable)</para>
 /// <seealso cref="DRagLint.FieldRepo.AlterFacts.ReadColumn"/>
 /// <seealso cref="DRagLint.FieldRepo.AlterFacts.ReadDomains"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.SchemaInfo"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadRepoTable(pRepo: TFDConnection; const pTable: string): TFrRepoTable;

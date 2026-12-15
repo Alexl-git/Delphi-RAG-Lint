@@ -46,10 +46,11 @@ type
 /// <param name="pLib">The platform library; nil = ancestors outside the project refuse.</param>
 /// <returns>0 = plan printed, or applied and proved. 1 = the with on --line refused, nothing to apply, or the gate or the
 /// after-proof refused and rolled back. 2 = a rollback failed: the project may be PARTLY changed.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUnwith (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Unwith.RunUnwith.IsExcluded, DRagLint.CLI.Unwith.RunUnwith.JsonOf, DRagLint.CLI.Unwith.RunUnwith.PrintSite, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear, DRagLint.Refactor.Unwith.UnwithApply, DRagLint.Refactor.Unwith.UnwithPlanFile, ExpandFileName (+7 more)</para>
+/// <para>Calls: Default, DRagLint.CLI.Unwith.RunUnwith.IsExcluded, DRagLint.CLI.Unwith.RunUnwith.JsonOf, DRagLint.CLI.Unwith.RunUnwith.PrintSite, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear, DRagLint.Refactor.Unwith.UnwithApply, DRagLint.Refactor.Unwith.UnwithPlanFile, IncludeTrailingPathDelimiter (+14 more)</para>
 /// <para>Returns: 0; if Applied.RollbackFailed then 2; 1</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 168 lines (full implementation)</para>
 /// <para>Touches: file system</para>

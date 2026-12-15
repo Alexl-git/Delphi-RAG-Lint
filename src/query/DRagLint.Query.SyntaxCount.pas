@@ -127,9 +127,12 @@ function SyntaxFeatureSince(pFeature: TSyntaxFeature): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.SyntaxCountVerb.RunSyntaxCountVerb (DRagLint.Query.SyntaxCountVerb.pas)</para>
-/// <para>Calls: Include, SameText, Trim</para>
+/// <para>Calls: Include, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: True; False; pFeatures &lt;&gt; []</para>
 /// <para>Mutates: pFeatures (out), pBad (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryParseSyntaxFeatures(const pList: string; out pFeatures: TSyntaxFeatures;
@@ -169,10 +172,14 @@ function CountSyntaxFeatures(const pFiles: TArray<string>; const pFeatures: TSyn
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.SyntaxCountVerb.WriteReport (DRagLint.Query.SyntaxCountVerb.pas)</para>
-/// <para>Calls: DRagLint.Query.SyntaxCount.CountsToJson</para>
+/// <para>Calls: DRagLint.Query.SyntaxCount.CountsToJson, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Query.SyntaxCount.CountsToJson"/>
+/// <seealso cref="System.JSON.TJSONArray.Add"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SyntaxCountToJson(const pReport: TSyntaxCountReport; pWithFiles, pWithHits: Boolean): TJSONObject;

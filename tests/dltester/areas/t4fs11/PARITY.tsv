@@ -14,9 +14,9 @@ autotest__run_marker_span	the fixture really is a WRAPPED statement (anchor line
 autotest__run_marker_span	after allow --fix-line <reported line>, the finding is SUPPRESSED	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
 autotest__run_marker_span	and no review-marker-unused appeared	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
 autotest__run_marker_span	and no review-marker-stale appeared	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
-autotest__run_path_separator_guard	source files scanned	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	exe	check-for-check
-autotest__run_path_separator_guard	no platform dir literal is concatenated without its separator	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	exe	check-for-check
-autotest__run_path_separator_guard	no directory variable is concatenated without a trailing separator	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	exe	check-for-check
+autotest__run_path_separator_guard	source files scanned	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	none	check-for-check
+autotest__run_path_separator_guard	no platform dir literal is concatenated without its separator	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	none	check-for-check
+autotest__run_path_separator_guard	no directory variable is concatenated without a trailing separator	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	none	check-for-check
 autotest__run_resolver_advice_names_project_form	V both fixture indexes were built	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
 autotest__run_resolver_advice_names_project_form	V project DB: info says resolve-owed	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
 autotest__run_resolver_advice_names_project_form	T1 project DB: info remedy names `index --project`	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check

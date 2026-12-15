@@ -378,7 +378,9 @@ type
 /// i-th link).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: Default, IntToStr, StrToIntDef</para>
+/// <para>Calls: Default, System.SysUtils.IntToStr/1, System.SysUtils.StrToIntDef</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SvgLinkNodes(const pSvg: string): TArray<TViewerNode>;
@@ -412,11 +414,12 @@ function RecentreQuestion(const pKind, pQuestion, pTargetKind: string): string; 
 /// index; the caller decides.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Viewer.KindList, DRagLint.Charts.Viewer.RecentreQuestion, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format</para>
+/// <para>Calls: DRagLint.Charts.Viewer.KindList, DRagLint.Charts.Viewer.RecentreQuestion, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.Viewer.KindList"/>
 /// <seealso cref="DRagLint.Charts.Viewer.RecentreQuestion"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResolveViewerNodes(var pNodes: TArray<TViewerNode>; const pDb, pQuestion, pTarget: string);
@@ -429,9 +432,13 @@ procedure ResolveViewerNodes(var pNodes: TArray<TViewerNode>; const pDb, pQuesti
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Question.PsJsonString</para>
+/// <para>Calls: DRagLint.Charts.Question.PsJsonString, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: '[]'; SB.ToString.Replace('&lt;', '\u003c')</para>
 /// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ViewerNodesJson(const pNodes: TArray<TViewerNode>; const pIndent, pLf: string): string;

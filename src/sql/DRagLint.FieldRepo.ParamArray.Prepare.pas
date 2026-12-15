@@ -71,7 +71,7 @@ type
 /// (CRLF when the input has any). Idempotent: a prepared query holds INSERT SQL, not SELECT.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas)</para>
-/// <para>Calls: ContainsStr, Copy, Default, DRagLint.FieldRepo.ParamArray.Prepare.DecodeStringList, DRagLint.FieldRepo.ParamArray.Prepare.EditPas, DRagLint.FieldRepo.ParamArray.Prepare.FindProp, DRagLint.FieldRepo.ParamArray.Prepare.IsObjectLine, DRagLint.FieldRepo.ParamArray.Prepare.ScanObject, DRagLint.FieldRepo.ParamArray.Prepare.SplitText, DRagLint.FieldRepo.ParamArray.Prepare.TLineEdits.Init (+7 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.FieldRepo.ParamArray.Prepare.DecodeStringList, DRagLint.FieldRepo.ParamArray.Prepare.EditPas, DRagLint.FieldRepo.ParamArray.Prepare.FindProp, DRagLint.FieldRepo.ParamArray.Prepare.IsObjectLine, DRagLint.FieldRepo.ParamArray.Prepare.ScanObject, DRagLint.FieldRepo.ParamArray.Prepare.SplitText, DRagLint.FieldRepo.ParamArray.Prepare.TLineEdits.Init, DRagLint.FieldRepo.ParamArray.Prepare.TLineEdits.Render (+10 more)</para>
 /// <para>Returns: Default(TPAPrepareResult); LRun.Res</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 67 lines (full implementation)</para>
 /// <para>Catches: EPAPrepare (swallowed)</para>
@@ -92,11 +92,14 @@ function PAPrepareQueries(const pDfm, pPas, pOnlyQuery: string): TPAPrepareResul
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas)</para>
-/// <para>Calls: ContainsStr, DRagLint.FieldRepo.ParamArray.Prepare.DiffLines, DRagLint.FieldRepo.ParamArray.Prepare.EditScript, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.ParamArray.Prepare.DiffLines, DRagLint.FieldRepo.ParamArray.Prepare.EditScript, System.StrUtils.ContainsStr, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: ''; LSb.ToString</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.Prepare.DiffLines"/>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.Prepare.EditScript"/>
+/// <seealso cref="System.StrUtils.ContainsStr"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PAUnifiedDiff(const pFileName, pOld, pNew: string): string;

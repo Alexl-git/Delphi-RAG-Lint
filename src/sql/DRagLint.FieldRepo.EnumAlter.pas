@@ -223,14 +223,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.FieldRepo.EnumAlter.ParseCodes, Pos, SameText</para>
+    /// <para>Calls: Copy, Default, DRagLint.FieldRepo.EnumAlter.ParseCodes, Pos, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ParseCodes"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.Report"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.RollbackScript"/>
+    /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ParseMap(const pMap: string): TArray<TEnumAlterMapEntry>; static;
@@ -246,7 +246,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
-    /// <para>Calls: Default, DRagLint.FieldRepo.EnumAlter.AddChanges, DRagLint.FieldRepo.EnumAlter.ApplySelect, DRagLint.FieldRepo.EnumAlter.BuildColumn, DRagLint.FieldRepo.EnumAlter.FindColumn, DRagLint.FieldRepo.EnumAlter.IsAsciiName, DRagLint.FieldRepo.EnumAlter.JsonArr, DRagLint.FieldRepo.EnumAlter.JsonStr, DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, Format, TJSONObject</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.EnumAlter.AddChanges, DRagLint.FieldRepo.EnumAlter.ApplySelect, DRagLint.FieldRepo.EnumAlter.BuildColumn, DRagLint.FieldRepo.EnumAlter.FindColumn, DRagLint.FieldRepo.EnumAlter.IsAsciiName, DRagLint.FieldRepo.EnumAlter.JsonArr, DRagLint.FieldRepo.EnumAlter.JsonStr, DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, System.SysUtils.Format/2, TJSONObject</para>
     /// <para>Returns: Default(TEnumAlterPlan)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.AddChanges"/>
@@ -264,7 +264,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.CopyBlock, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.QuoteIdent, DRagLint.FieldRepo.EnumAlter.ScriptHeader, DRagLint.FieldRepo.EnumAlter.SwapBlock, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected, Format</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.CopyBlock, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.QuoteIdent, DRagLint.FieldRepo.EnumAlter.ScriptHeader, DRagLint.FieldRepo.EnumAlter.SwapBlock, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected, System.Classes.TStringList.Create/0, System.SysUtils.Format/2</para>
     /// <para>Returns: Joined(VLines)</para>
     /// <para>SQL: reads RDB$DATABASE</para>
     /// <para>Directives: static</para>
@@ -282,7 +282,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.CopyBlock, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.QuoteIdent, DRagLint.FieldRepo.EnumAlter.ScriptHeader, DRagLint.FieldRepo.EnumAlter.SwapBlock, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected, Format</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.CopyBlock, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.QuoteIdent, DRagLint.FieldRepo.EnumAlter.ScriptHeader, DRagLint.FieldRepo.EnumAlter.SwapBlock, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected, System.Classes.TStringList.Create/0, System.SysUtils.Format/2</para>
     /// <para>Returns: Joined(VLines)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Add"/>
@@ -300,7 +300,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) ?, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.CodesText, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.StateText, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked, Format, IntToStr</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.CodesText, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.StateText, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked, System.Classes.TStringList.Create/0, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: Joined(VLines)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Add"/>

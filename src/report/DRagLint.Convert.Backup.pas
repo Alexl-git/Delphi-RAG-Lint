@@ -47,8 +47,9 @@ uses
 /// acceptable for drag-lint's single-user CLI usage.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Backup.BackupFiles (DRagLint.Convert.Backup.pas), DRagLint.Refactor.CompileGate.BackUpChanged (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: IntToStr</para>
+/// <para>Calls: System.SysUtils.IntToStr/1</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NextBackupName(const APath: string): string;
@@ -67,10 +68,14 @@ function NextBackupName(const APath: string): string;
 /// any conversion write so a failed backup aborts before anything is touched.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: DRagLint.Convert.Backup.NextBackupName, Format</para>
+/// <para>Calls: DRagLint.Convert.Backup.NextBackupName, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Mutates: AMappings (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Convert.Backup.NextBackupName"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure BackupFiles(const APaths: TArray<string>; out AMappings: TArray<string>);
@@ -98,8 +103,9 @@ procedure BackupFiles(const APaths: TArray<string>; out AMappings: TArray<string
 /// recovery map pointing at the (untouched) .BCK backups.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: DRagLint.Convert.Backup.AppendRecoveryBlock, Format</para>
+/// <para>Calls: DRagLint.Convert.Backup.AppendRecoveryBlock, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Convert.Backup.AppendRecoveryBlock"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteRecoveryRecord(const AUnitFolder, ATimestamp, ARulesFile: string;
@@ -116,7 +122,13 @@ procedure WriteRecoveryRecord(const AUnitFolder, ATimestamp, ARulesFile: string;
 /// mapping indented by two spaces, ANSI, CRLF. Used by `cycles --fix --apply`.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Backup.WriteRecoveryRecord (DRagLint.Convert.Backup.pas), DRagLint.Refactor.CompileGate.BackUpChanged (DRagLint.Refactor.CompileGate.pas)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AppendRecoveryBlock(const AFolder, AHeader: string; const AMappings: TArray<string>);
@@ -143,10 +155,13 @@ procedure AppendRecoveryBlock(const AFolder, AHeader: string; const AMappings: T
 /// must run AFTER the conversion write (it stamps the already-converted file).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, ExtractFileExt, Format, SameText</para>
+/// <para>Calls: DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure PrependConvertComment(const APasPath, ATimestamp, ARulesFile: string;

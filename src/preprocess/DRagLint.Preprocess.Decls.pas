@@ -189,38 +189,39 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, LowerCase</para>
+    /// <para>Calls: Default, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FInInterface, FDecls</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddDecl(const AName: string; AIsTrueConst, AHasValue: Boolean; const AValue: TPPValue);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add</para>
     /// <para>Reads: FUsesCur, FUses   Writes: FUsesCur, FUsesAfterIn</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure FlushUses;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, FOnEvalConst, Trim</para>
+    /// <para>Calls: Default, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, FOnEvalConst, System.SysUtils.Trim</para>
     /// <para>Reads: FOnEvalConst, FExpr, FName   Writes: FState</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure FinishConst;
@@ -230,7 +231,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.Feed (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst, DRagLint.Preprocess.Decls.TPPDeclScanner.FlushUses, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleBlock, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleSectionKeyword, LowerCase</para>
+    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst, DRagLint.Preprocess.Decls.TPPDeclScanner.FlushUses, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleBlock, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleSectionKeyword, System.SysUtils.LowerCase/1</para>
     /// <para>Complexity: 39 (cyclomatic, outer body), 69 lines (full implementation)</para>
     /// <para>Reads: FState, FParen, FHintSeen, FExpr, FRoutineName, FBlocks, FSection, FUsesAfterIn (+1 more)   Writes: FParen, FPrevTok, FHintSeen, FExpr, FRoutineName, FSection, FUsesAfterIn, FUsesCur</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.InList"/>
@@ -248,13 +249,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.Last</para>
     /// <para>Complexity: 25 (cyclomatic, outer body), 33 lines (full implementation)</para>
     /// <para>Reads: FBlocks, FNestedHead, FSkipIdent, FPrevTok   Writes: FSkipIdent, FNestedHead</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Delete"/>
+    /// <seealso cref="System.Generics.Collections.TList.Last"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HandleBlock(const AText, L: string; AIsIdent: Boolean): Boolean;
@@ -265,13 +267,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.Add</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 37 lines (full implementation)</para>
     /// <para>Reads: FBlocks   Writes: FInInterface, FSawInterface, FSection, FUsesCur, FUsesAfterIn, FRoutineNext, FState</para>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HandleSectionKeyword(const L: string): Boolean;
@@ -282,15 +285,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, LowerCase</para>
+    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1</para>
     /// <para>Complexity: 59 (cyclomatic, outer body), 136 lines (full implementation)</para>
     /// <para>Reads: FState, FSection, FName, FVarNames, FDecls, FGenericDepth, FBlocks, FSkipIdent (+2 more)   Writes: FState, FExpr, FHintSeen, FVarMore, FGenericDepth, FSkipIdent, FRoutineNext, FRoutineName (+1 more)</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.InList"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleDecl(const AText, L: string; AIsIdent, AEscaped: Boolean);
@@ -299,13 +302,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FDecls, FUses, FBlocks, FVarNames</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -329,13 +333,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.PreprocessInto (DRagLint.Preprocess.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.Preprocess.Decls.TPPDeclScanner.Token, MatchStr</para>
+    /// <para>Calls: Copy, DRagLint.Preprocess.Decls.TPPDeclScanner.Token, System.StrUtils.MatchStr, System.SysUtils.CharInSet/2</para>
     /// <para>Complexity: 50 (cyclomatic, outer body), 104 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Token"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Feed(const AText: string);
@@ -346,14 +350,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
-    /// <para>Calls: LowerCase</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: FDecls.TryGetValue(LowerCase(AName), ADecl)</para>
     /// <para>Reads: FDecls</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TryGet(const AName: string; out ADecl: TPPDecl): Boolean;
@@ -362,13 +366,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: FUses.ToArray</para>
     /// <para>Reads: FUses</para>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UsedUnits: TArray<string>;
@@ -379,12 +384,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.GetValues</para>
     /// <para>Reads: FDecls, FSawInterface</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExportedDecls: TArray<TPPDecl>;

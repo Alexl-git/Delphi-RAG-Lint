@@ -71,9 +71,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas)</para>
-    /// <para>Calls: CharInSet, Copy, LowerCase</para>
+    /// <para>Calls: Copy, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.Check"/>
     /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.FormatIsInjectable"/>
     /// <!-- drag-lint:auto END -->
@@ -118,13 +120,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckFile"/>
     /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

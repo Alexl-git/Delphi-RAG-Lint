@@ -119,9 +119,10 @@ function SurfaceCanonical(const pSymbols: TArray<TSymbol>;  // dl:ok unused-publ
 /// a mismatch is refused rather than diffed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.SurfaceAdapters.FingerprintOfParse (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.Analysis.SurfaceAdapters.TryFingerprintOfIndex (DRagLint.Analysis.SurfaceAdapters.pas)</para>
-/// <para>Calls: DRagLint.Analysis.SurfaceFingerprint.SurfaceCanonical, LowerCase</para>
+/// <para>Calls: DRagLint.Analysis.SurfaceFingerprint.SurfaceCanonical, System.SysUtils.LowerCase/1</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.SurfaceFingerprint.SurfaceCanonical"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SurfaceFingerprint(const pSymbols: TArray<TSymbol>;

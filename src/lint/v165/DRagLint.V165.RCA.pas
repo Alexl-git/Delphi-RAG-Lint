@@ -68,12 +68,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.RCA.TRcaChecks.KnownSize (DRagLint.V165.RCA.pas), DRagLint.V165.RCA.TRcaRun.CheckMemOps.SizeOfVar (DRagLint.V165.RCA.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, MatchStr, StrToInt64</para>
+    /// <para>Calls: Copy, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, System.StrUtils.MatchStr, System.SysUtils.StrToInt64, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Returns: True; M.Success and KnownSize(M.Groups[3].Value, LElem); LCount &gt; 0</para>
     /// <para>Recursive</para>
     /// <para>Mutates: ASize (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V165.RCA.Squeeze"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
+    /// <seealso cref="System.SysUtils.StrToInt64"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <seealso cref="DRagLint.V165.RCA.TRcaChecks.Check"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -116,13 +119,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckFile"/>
     /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckProject"/>
-    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

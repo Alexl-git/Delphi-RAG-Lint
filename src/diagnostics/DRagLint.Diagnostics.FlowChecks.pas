@@ -64,10 +64,11 @@ type
     /// other rule is computed regardless. Skipping changes no kept finding.</param>
     /// <returns>All flow findings for the file.</returns>
     /// <exception cref="EFlowOracleMismatch"><!-- drag-lint:auto exc -->via DRagLint.Diagnostics.FlowChecks.OracleCheck: %s: cached %s but a fresh computation says %s, for key "%s". The; via DRagLint.Diagnostics.FlowChecks.OracleCheckPM: oracle param-mode: cached mode %d but a fresh computation says %d, for</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AKeep, ApplyEntryDefs, ApplyWithRecordEntity, AssignedUnderSameGuard, AssignmentBaseIndex, AssignmentTargetIndex, Cardinal, CharInSet, CheckByValueArgs, CheckOutArgLiveness (+86 more)</para>
+    /// <para>Calls: AKeep, ApplyEntryDefs, ApplyWithRecordEntity, AssignedUnderSameGuard, AssignmentBaseIndex, AssignmentTargetIndex, Cardinal, CharInSet, CheckByValueArgs, CheckOutArgLiveness (+94 more)</para>
     /// <para>Returns: nil; True; not ParamClearlyNonOwning(DP, PName, CPF.Src); False; CanBeCallTarget(MemSym.Kind); pmUnknown; if Any then Seen; StoreModes(ACalleeName, AIndex); Seen; Findings.ToArray</para>
     /// <para>Complexity: 71 (cyclomatic, outer body), 1701 lines (full implementation)</para>
     /// <para>Touches: file system</para>

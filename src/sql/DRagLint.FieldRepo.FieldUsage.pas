@@ -69,10 +69,12 @@ type
 /// named by a constant in code, and a TField whose own FieldKind is fkLookup, are not seen. Blanks in pFieldName are ignored.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FieldUsage.FieldUseKinds (DRagLint.FieldRepo.FieldUsage.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FieldUsage.AddUses, DRagLint.FieldRepo.FieldUsage.TableExists, StringReplace, UpperCase</para>
+/// <para>Calls: DRagLint.FieldRepo.FieldUsage.AddUses, DRagLint.FieldRepo.FieldUsage.TableExists, System.SysUtils.StringReplace, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.FieldUsage.AddUses"/>
 /// <seealso cref="DRagLint.FieldRepo.FieldUsage.TableExists"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindFieldUses(pProjectDb: TFDConnection; const pFieldName: string): TArray<TFieldUse>;  // dl:ok unused-public-symbol@2455 -- REVIEWED LINTFIX-B 2026-11-27: public so tests\fieldrepo\FieldUsageTests.dpr calls it directly (unit test surface)

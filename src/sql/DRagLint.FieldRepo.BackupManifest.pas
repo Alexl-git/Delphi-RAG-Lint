@@ -96,13 +96,17 @@ const
 /// <param name="pManifest">The manifest file; a missing file is an empty list.</param>
 /// <returns>The entries in file order.</returns>
 /// <exception cref="EFrBackupError">The file is not a manifest; it is never overwritten then.</exception>
+/// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.EntriesOf (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoRegen.SwapRuleHolds (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.BackupManifest.AddToBackupManifest (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PurgeBackups (DRagLint.FieldRepo.BackupManifest.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.BackupManifest.Malformed, DRagLint.FieldRepo.BackupManifest.ReadEntry, TJSONArray, TJSONObject</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.Malformed, DRagLint.FieldRepo.BackupManifest.ReadEntry, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, TJSONArray, TJSONObject</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.Malformed"/>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadEntry"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadBackupManifest(const pManifest: string): TArray<TFrBackupEntry>;
@@ -128,8 +132,10 @@ procedure AddToBackupManifest(const pManifest: string; const pEntry: TFrBackupEn
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.BackupManifest.LockManifest (DRagLint.FieldRepo.BackupManifest.pas)</para>
-/// <para>Calls: ExpandFileName</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: 'Global\drag-lint-backups-' + THashSHA2.GetHashString(ExpandFileName(pManifest).ToLower)</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.TStringHelper.ToLower"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupManifestLockName(const pManifest: string): string;  // dl:ok unused-public-symbol@8054 -- REVIEWED 2026-11-23 ALTERBK: the pure part is the test seam; BackupTests.dpr (outside the indexed project) calls it
@@ -175,7 +181,7 @@ function TotalBackupSize(const pEntries: TArray<TFrBackupEntry>; out pFiles: Int
 /// reparse point, or the file is listed more than once.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.BackupManifest.PurgeBackups (DRagLint.FieldRepo.BackupManifest.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.BackupManifest.CountFiles, DRagLint.FieldRepo.BackupManifest.DecideDatabase, DRagLint.FieldRepo.BackupManifest.FileIdentity, DRagLint.FieldRepo.BackupManifest.NewestFirst, DRagLint.FieldRepo.BackupManifest.PurgeExclusion, DRagLint.FieldRepo.BackupManifest.PurgeItem, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.CountFiles, DRagLint.FieldRepo.BackupManifest.DecideDatabase, DRagLint.FieldRepo.BackupManifest.FileIdentity, DRagLint.FieldRepo.BackupManifest.NewestFirst, DRagLint.FieldRepo.BackupManifest.PurgeExclusion, DRagLint.FieldRepo.BackupManifest.PurgeItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.CountFiles"/>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.DecideDatabase"/>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.FileIdentity"/>
@@ -199,7 +205,7 @@ function PlanBackupPurge(const pEntries: TArray<TFrBackupEntry>; pKeep: Integer)
 /// was swapped after the plan is not deleted.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RunPurge (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.BackupManifest.DeleteItem, DRagLint.FieldRepo.BackupManifest.LockManifest, DRagLint.FieldRepo.BackupManifest.PlanBackupPurge, DRagLint.FieldRepo.BackupManifest.PurgeBackups.Mine, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.BackupManifest.WritePurged, pBeforeDelete, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.DeleteItem, DRagLint.FieldRepo.BackupManifest.LockManifest, DRagLint.FieldRepo.BackupManifest.PlanBackupPurge, DRagLint.FieldRepo.BackupManifest.PurgeBackups.Mine, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.BackupManifest.WritePurged, pBeforeDelete, SameText, System.SysUtils.Exception.Create/1</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.DeleteItem"/>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.LockManifest"/>
@@ -221,7 +227,11 @@ function PurgeBackups(const pManifest, pDatabase: string; pKeep: Integer; pApply
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteBackupFile (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: ChangeFileExt, ExtractFileName, FormatDateTime, IntToStr</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.FormatDateTime/2, System.SysUtils.IntToStr/1</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.FormatDateTime"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupFileName(const pDatabase: string; pNow: TDateTime; pSuffix: Integer = 0): string;
@@ -233,9 +243,13 @@ function BackupFileName(const pDatabase: string; pNow: TDateTime; pSuffix: Integ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.BackupArgsProblem (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas)</para>
-/// <para>Calls: SameText, Trim</para>
+/// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.EndsWith/2, System.SysUtils.TStringHelper.IndexOfAny/1</para>
 /// <para>Returns: ''; 'the name is empty'; 'give a name, not a path: it has a path separator or a drive (--backup-dir picks the folder)'; 'the name has a character a file name cannot have'; 'the name ends in a dot or a space'; 'the name is only the extension'</para>
 /// <para>Mutates: pFile (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.IndexOfAny"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveBackupName(const pName: string; out pFile: string): string;

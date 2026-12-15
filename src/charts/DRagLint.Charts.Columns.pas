@@ -125,7 +125,7 @@ type
 /// Port of Get-SqlColumnState (Emit-Common.ps1:1165).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.AddTableHop (DRagLint.Charts.Q.FeedsFrom.pas) (+6 more)</para>
-/// <para>Calls: Default, DRagLint.Charts.Columns.ApplyOlder, DRagLint.Charts.Columns.ColumnLine, DRagLint.Charts.Columns.FindQuotedColumn, DRagLint.Charts.Sql.TSqlTable.HasColumn, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Text.FileNameOf, Format</para>
+/// <para>Calls: Default, DRagLint.Charts.Columns.ApplyOlder, DRagLint.Charts.Columns.ColumnLine, DRagLint.Charts.Columns.FindQuotedColumn, DRagLint.Charts.Sql.TSqlTable.HasColumn, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Text.FileNameOf, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
 /// <para>Returns: Default(TSqlColumnState)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 74 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Columns.ApplyOlder"/>
@@ -167,8 +167,10 @@ function ColumnsNotHeld(pCatalog: TSqlCatalog; pSet: TSqlTableSet; const pTable:
 /// Port of Get-ColumnHopLabel (Emit-Common.ps1:1091).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.AddTableHop (DRagLint.Charts.Q.FeedsFrom.pas)</para>
-/// <para>Calls: Format, SameText</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: if SameText(pState.State, STATE_QUOTED) then Format('column "%s"', [pState.Column])</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ColumnHopLabel(const pState: TSqlColumnState): string;
@@ -181,8 +183,9 @@ function ColumnHopLabel(const pState: TSqlColumnState): string;
 /// string is case-insensitive.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.FocusLabel (DRagLint.Charts.Q.Consumers.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: 'column'; 'older-only'; 'not-a-column'; '[stale source]'; pState</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ColumnStateName(const pState: string): string;
@@ -197,8 +200,9 @@ function ColumnStateName(const pState: string): string;
 /// Port of Format-NotAColumnNote (Emit-Common.ps1:1233).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.DrawColumn (DRagLint.Charts.Q.LandsWhere.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: Format('%s is not a column of %s -- computed or UI-only: %s; the database side is empty', [pProp, pTable, pCaption])</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FormatNotAColumnNote(const pProp, pTable, pCaption, pServerSearched: string): string;

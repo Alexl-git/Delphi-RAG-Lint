@@ -70,9 +70,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.TAskRun.Stop (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Pairs.CheckConfigured (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.LoadReportPairs (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.PairOtherIndexes (DRagLint.Charts.Pairs.pas) (+2 more)</para>
-    /// <para>Calls: Create</para>
+    /// <para>Calls: System.SysUtils.Exception.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FCode</para>
+    /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateCode(pCode: Integer; const pMessage: string);
@@ -87,8 +88,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ReindexCommand (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Pairs.CheckConfigured (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.FindReportPair (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.PairOtherIndexes (DRagLint.Charts.Pairs.pas)</para>
-/// <para>Calls: ExpandFileName, SameText</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: (pA &lt;&gt; '') and (pB &lt;&gt; '') and SameText(ExpandFileName(pA), ExpandFileName(pB))</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SameIndexPath(const pA, pB: string): Boolean;
@@ -98,14 +101,18 @@ function SameIndexPath(const pA, pB: string): Boolean;
 /// <param name="pScriptPath">Passed to ResolveReportPairsFile when pFile is ''.</param>
 /// <returns>The file name looked at, whether it exists, and its 'pairs' entries.</returns>
 /// <exception cref="EReportPairStop">Code 1 when the file exists and is not valid JSON.</exception>
+/// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.ResolveReportPairsFile, TJSONObject</para>
+/// <para>Calls: Default, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.ResolveReportPairsFile, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONObject</para>
 /// <para>Returns: Default(TReportPairs)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Pairs.EReportPairStop.CreateCode"/>
 /// <seealso cref="DRagLint.Charts.Pairs.ResolveReportPairsFile"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadReportPairs(const pFile: string; const pScriptPath: string = ''): TReportPairs;
@@ -150,7 +157,10 @@ function AskEngine(const pEngine: string; const pArgs: array of string; out pExi
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveProject (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Pairs.CheckConfigured (DRagLint.Charts.Pairs.pas)</para>
-/// <para>Calls: TJSONArray</para>
+/// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, TJSONArray</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function JsonStrings(const pValue: TJSONValue): TArray<string>;
@@ -169,11 +179,14 @@ function JsonStrings(const pValue: TJSONValue): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveProject (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.ProjectIndex (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: DRagLint.Charts.Pairs.AskEngine, ExpandFileName, Format, TJSONObject</para>
+/// <para>Calls: DRagLint.Charts.Pairs.AskEngine, System.JSON.TJSONValue.GetValue/1, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, TJSONObject</para>
 /// <para>Returns: False; pDb &lt;&gt; ''</para>
 /// <para>Mutates: pDb (out), pWhy (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Pairs.AskEngine"/>
+/// <seealso cref="System.JSON.TJSONValue.GetValue"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveProjectIndex(const pEngine, pProject: string; out pDb, pWhy: string): Boolean;
@@ -238,7 +251,7 @@ type
 /// bundler draws one side and says so). Asks the engine only when a path came from the file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: DRagLint.Charts.Pairs.CheckConfigured, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.FindReportPair, DRagLint.Charts.Pairs.RefuseUnpaired, DRagLint.Charts.Pairs.SameIndexPath, Format</para>
+/// <para>Calls: DRagLint.Charts.Pairs.CheckConfigured, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.FindReportPair, DRagLint.Charts.Pairs.RefuseUnpaired, DRagLint.Charts.Pairs.SameIndexPath, System.SysUtils.Format/2</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 35 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Pairs.CheckConfigured"/>
 /// <seealso cref="DRagLint.Charts.Pairs.EReportPairStop.CreateCode"/>

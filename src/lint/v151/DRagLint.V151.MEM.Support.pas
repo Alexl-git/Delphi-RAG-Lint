@@ -44,30 +44,32 @@ type
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: '';
     /// TEncoding.UTF8.GetString(FSrc, S, L).</returns>
+    /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CallName (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAssignment (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCreateProcess (DRagLint.V151.MEM.Support.pas) (+16 more)</para>
-    /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FSrc</para>
+    /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NodeStr(const N: TTSNode): string;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: B.ToString.</returns>
+    /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.IsReleaseCall (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode.FieldsManaged (DRagLint.V151.MEM.Support.pas) (+2 more)</para>
-    /// <para>Calls: CharInSet, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAssignment"/>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LowerText(const N: TTSNode): string;
@@ -78,13 +80,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAssignment (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCreateProcess (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas) (+2 more)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, FWants, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, FWants, Integer, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
     /// <para>Reads: FWants, FFile, FFindings</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EmitAt(const N: TTSNode; const ARule, AMsg, ASev: string);
@@ -95,12 +97,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.CollectAllocs (DRagLint.V151.MEM.Support.pas) (+5 more)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CallName(const ACall: TTSNode): string;
@@ -143,14 +145,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.AddAllocHandle (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: Delete, DRagLint.Lint.QueryRules.DeclaredTypeAt, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, StartsStr, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Calls: Delete, DRagLint.Lint.QueryRules.DeclaredTypeAt, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FRoot, FSrc</para>
     /// <para>Mutates: AType (out)</para>
     /// <seealso cref="DRagLint.Lint.QueryRules.DeclaredTypeAt"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclTypeOf(const AIdent: TTSNode; out AType: string): Boolean;
@@ -160,13 +162,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsLongString (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsValueStringParam (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: MatchStr</para>
+    /// <para>Calls: System.StrUtils.MatchStr</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAssignment"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsUtf16String(const AType: string): Boolean; static;
@@ -176,12 +178,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedType (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, MatchStr</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, System.StrUtils.MatchStr</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsUtf16String"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAssignment"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsLongString(const AType: string): Boolean;
@@ -191,14 +193,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CollectDecls (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.Run (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CollectDecls, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CollectDecls, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FTypeDecls, FConsts</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectDecls(const N: TTSNode);
@@ -213,15 +215,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedType (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode.FieldsManaged (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged.Verdict (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: Copy, Delete, DRagLint.V151.MEM.Support.TMemRun.IsLongString, DRagLint.V151.MEM.Support.TMemRun.IsManagedType, DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode, DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged, MatchStr, Pos, StartsStr</para>
+    /// <para>Calls: Copy, Delete, DRagLint.V151.MEM.Support.TMemRun.IsLongString, DRagLint.V151.MEM.Support.TMemRun.IsManagedType, DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode, DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged, Pos, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr, System.StrUtils.StartsStr, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Reads: FTypeDecls</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsLongString"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsManagedTypeNode"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsManagedType(const AType: string; ADepth: Integer): Boolean;
@@ -253,13 +255,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.IsManagedType (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged.Verdict, IsManagedType, LowerCase, StringReplace</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged.Verdict, IsManagedType, LowerCase, StringReplace, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FManagedCache, FStore, FLib</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.StoreTypeManaged.Verdict"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAssignment"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StoreTypeManaged(const AName: string; ADepth: Integer): Boolean;
@@ -270,13 +272,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.MEM.Support.TMemRun.LowerText, StartsStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: Copy, DRagLint.V151.MEM.Support.TMemRun.LowerText, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.StartsStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Reads: FTypeDecls</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.LowerText"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PointeeType(const AType: string): string;
@@ -301,13 +303,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ContainsIdent (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly.Scan (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.RoutineHasCallOn.Scan (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.ContainsIdent, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.ContainsIdent, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ContainsIdent(const N: TTSNode; const ALowerName: string): Boolean;
@@ -333,13 +335,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAssignment (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.FindTemporaryCast (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: Default, DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <para>Mutates: AArg (out)</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAssignment"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsPCharCast(const N: TTSNode; out AArg: TTSNode; AWideOnly: Boolean = False): Boolean;
@@ -352,12 +354,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAssignment (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.FindTemporaryCast (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.ContainsStringLiteral, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.ContainsStringLiteral, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.ContainsStringLiteral"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsTemporaryString(const N: TTSNode): Boolean;
@@ -396,8 +398,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsLiteralPlusOne(const N: TTSNode): Boolean; static;
-    /// <summary><!-- drag-lint:auto sum -->AIdent names a by-value or const parameter of
-    /// ARoutine declared string / UnicodeString / WideString.</summary>
     /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AIdent"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; (not ByRef) and
@@ -405,13 +405,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.LowerText, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, MatchStr, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.LowerText, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.StrUtils.MatchStr, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 29 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsUtf16String"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.LowerText"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsValueStringParam(const ARoutine, AIdent: TTSNode): Boolean;
@@ -425,13 +425,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: CallName, ContainsIdent, Default, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsLiteralPlusOne, DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly.Scan, DRagLint.V151.MEM.Support.TMemRun.NodeStr, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: CallName, ContainsIdent, Default, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsLiteralPlusOne, DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly.Scan, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FConsts</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsIdent"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsLiteralPlusOne"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly.Scan"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalAssignedReadOnly(const ARoutine, AIdent, ACall: TTSNode): Boolean;
@@ -443,7 +443,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCreateProcess (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EnclosingRoutine, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsLiteralPlusOne, DRagLint.V151.MEM.Support.TMemRun.IsPCharCast, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.IsValueStringParam, DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly, DRagLint.V151.MEM.Support.TMemRun.NodeStr, Format, LowerCase, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EnclosingRoutine, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsLiteralPlusOne, DRagLint.V151.MEM.Support.TMemRun.IsPCharCast, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.IsValueStringParam, DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 32 lines (full implementation)</para>
     /// <para>Reads: FConsts</para>
     /// <para>Mutates: AWhy (out)</para>
@@ -476,12 +476,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.Visit (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.IsPCharCast, DRagLint.V151.MEM.Support.TMemRun.IsTemporaryString, DRagLint.V151.MEM.Support.TMemRun.NodeStr, Format, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.IsPCharCast, DRagLint.V151.MEM.Support.TMemRun.IsTemporaryString, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.EmitAt"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsPCharCast"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.IsTemporaryString"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckAssignment(const N: TTSNode);
@@ -489,7 +489,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.Visit (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi, DRagLint.V151.MEM.Support.TMemRun.CheckCharCount, DRagLint.V151.MEM.Support.TMemRun.CheckCreateProcess, DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw, DRagLint.V151.MEM.Support.TMemRun.CheckPostFamily, MatchStr, StartsStr</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi, DRagLint.V151.MEM.Support.TMemRun.CheckCharCount, DRagLint.V151.MEM.Support.TMemRun.CheckCreateProcess, DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw, DRagLint.V151.MEM.Support.TMemRun.CheckPostFamily, System.StrUtils.MatchStr, System.StrUtils.StartsStr</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckCharCount"/>
@@ -516,12 +516,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.NodeStr, DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine, Format, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.NodeStr, DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine, System.StrUtils.MatchStr, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.EmitAt"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.NodeStr"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckCreateProcess(const N: TTSNode; const AName: string);
@@ -545,7 +545,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.ContainsIdent, DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.LowerText, DRagLint.V151.MEM.Support.TMemRun.NodeStr, Format, LowerCase, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.ContainsIdent, DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.LowerText, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.StrUtils.MatchStr, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 39 (cyclomatic, outer body), 86 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
@@ -559,7 +559,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: CharInSet, DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsPCharCast, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.NodeStr, Format, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.IsIdent, DRagLint.V151.MEM.Support.TMemRun.IsPCharCast, DRagLint.V151.MEM.Support.TMemRun.IsUtf16String, DRagLint.V151.MEM.Support.TMemRun.NodeStr, System.StrUtils.MatchStr, System.SysUtils.CharInSet/2, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
@@ -573,10 +573,11 @@ type
     /// receives memory or a handle and is neither released nor handed on anywhere in the
     /// routine (nested routines included).</summary>
     /// <param name="ADef"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.Visit (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: AddAlloc, AddAllocHandle, AssignTarget, CallArgs, CallName, CharInSet, ContainsStr, ContainsText, DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.CollectAllocs (+16 more)</para>
+    /// <para>Calls: AddAlloc, AddAllocHandle, AssignTarget, CallArgs, CallName, CharInSet, ContainsStr, ContainsText, DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.CollectAllocs (+23 more)</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.CollectAllocs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.CollectLocals"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckRoutineLeaks.Handled"/>
@@ -609,13 +610,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.TV151MEMRules.CheckFile (DRagLint.V151.MEM.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FFile, FSrc, FStore, FLib, FWants, FFindings, FTypeDecls, FConsts (+1 more)</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAssignment"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AFile: string; const ASrc: TBytes; const AStore, ALib: ISymbolStore;
@@ -638,14 +640,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V151.MEM.TV151MEMRules.CheckFile (DRagLint.V151.MEM.pas)</para>
-    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CollectDecls, DRagLint.V151.MEM.Support.TMemRun.Visit</para>
+    /// <para>Calls: DRagLint.V151.MEM.Support.TMemRun.CollectDecls, DRagLint.V151.MEM.Support.TMemRun.Visit, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: FFindings.ToArray</para>
     /// <para>Reads: FFindings   Writes: FRoot</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CollectDecls"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.Visit"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;

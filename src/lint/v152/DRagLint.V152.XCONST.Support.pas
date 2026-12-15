@@ -112,7 +112,7 @@ type
 /// line. Multi-line (''') strings are not recognised.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.XCONST.Support.XcPlan (DRagLint.V152.XCONST.Support.pas), DRagLint.V152.XCONST.TV152XCONSTRules.CheckFile (DRagLint.V152.XCONST.pas)</para>
-/// <para>Calls: CharInSet, Copy, Default, DRagLint.V152.XCONST.Support.IsDigitCh, DRagLint.V152.XCONST.Support.IsHexCh, DRagLint.V152.XCONST.Support.IsIdentChar, DRagLint.V152.XCONST.Support.IsIdentStart, DRagLint.V152.XCONST.Support.XcTokenize.Add, MatchStr, Min, PosEx</para>
+/// <para>Calls: Copy, Default, DRagLint.V152.XCONST.Support.IsDigitCh, DRagLint.V152.XCONST.Support.IsHexCh, DRagLint.V152.XCONST.Support.IsIdentChar, DRagLint.V152.XCONST.Support.IsIdentStart, DRagLint.V152.XCONST.Support.XcTokenize.Add, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2, System.StrUtils.MatchStr, System.StrUtils.PosEx, System.SysUtils.CharInSet/2</para>
 /// <para>Returns: Toks.ToArray</para>
 /// <para>Complexity: 71 (cyclomatic, outer body), 179 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V152.XCONST.Support.IsDigitCh"/>
@@ -133,8 +133,10 @@ function XcTokenize(ALines: TStrings): TArray<TXcToken>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.XCONST.Support.XcPlan (DRagLint.V152.XCONST.Support.pas), DRagLint.V152.XCONST.TV152XCONSTRules.CheckFile (DRagLint.V152.XCONST.pas)</para>
-/// <para>Calls: InRange</para>
+/// <para>Calls: System.Math.InRange/3</para>
 /// <para>Returns: -1</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.Math.InRange"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XcLiteralAt(const ATokens: TArray<TXcToken>; ALine, ACol: Integer): Integer;
@@ -185,7 +187,9 @@ function XcPlanEdits(const APath: string; const APlan: TXcPlan): TArray<TTextEdi
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.XCONST.FixExtractConst (DRagLint.Fix.V152.XCONST.pas)</para>
-/// <para>Calls: Format, IfThen</para>
+/// <para>Calls: System.StrUtils.IfThen, System.SysUtils.Format/2</para>
+/// <seealso cref="System.StrUtils.IfThen"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XcPlanReport(const APath: string; const APlan: TXcPlan): TArray<string>;
@@ -200,8 +204,9 @@ function XcPlanReport(const APath: string; const APlan: TXcPlan): TArray<string>
 /// `lint` already accepts.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.XCONST.FixExtractConst (DRagLint.Fix.V152.XCONST.pas), DRagLint.V152.XCONST.TV152XCONSTRules.CheckFile (DRagLint.V152.XCONST.pas)</para>
-/// <para>Calls: ParamStr, SameText</para>
+/// <para>Calls: ParamStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XcCmdLineValue(const AFlag: string): string;

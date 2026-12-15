@@ -19,8 +19,9 @@ uses
 /// So a database backup with a forgotten --connection never writes a text backup instead.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.StrayArgument, SameText</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.StrayArgument, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.StrayArgument"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoDbBackup(const pSub, pConnection: string): Boolean;
@@ -46,7 +47,7 @@ function IsRepoFormatBackup: Boolean;
 /// Exceptions are for DRagLint.CLI.Repo.RunRepoVerb to print (a format error is exit 2).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.RequiredFormat, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.SqlBackup.BackupRepositorySql, DRagLint.FieldRepo.TextBackup.BackupRepository, DRagLint.FieldRepo.ZipBackup.BackupRepositoryZip, ExpandFileName, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.RequiredFormat, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.SqlBackup.BackupRepositorySql, DRagLint.FieldRepo.TextBackup.BackupRepository, DRagLint.FieldRepo.ZipBackup.BackupRepositoryZip, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: EXIT_OK</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.RequiredFormat"/>
@@ -68,12 +69,14 @@ function RunRepoFormatBackup(const pPath, pOutFile: string): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.RequiredFormat, DRagLint.CLI.RepoBackup.RestoreSqlInto, DRagLint.FieldRepo.ZipBackup.RestoreRepositoryZip, ExpandFileName, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.RequiredFormat, DRagLint.CLI.RepoBackup.RestoreSqlInto, DRagLint.FieldRepo.ZipBackup.RestoreRepositoryZip, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: EXIT_OK</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.RequiredFormat"/>
 /// <seealso cref="DRagLint.CLI.RepoBackup.RestoreSqlInto"/>
 /// <seealso cref="DRagLint.FieldRepo.ZipBackup.RestoreRepositoryZip"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoFormatRestore(const pPath, pInFile: string; pReplace: Boolean): Integer;
@@ -90,7 +93,7 @@ function RunRepoFormatRestore(const pPath, pInFile: string; pReplace: Boolean): 
 /// the database the connection opens.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.DbBackupProblem, DRagLint.CLI.RepoBackup.RunBackup, DRagLint.CLI.RepoBackup.RunList, DRagLint.CLI.RepoBackup.RunPurge, DRagLint.CLI.RepoBackup.ScrubSecrets, ParamStr, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.DbBackupProblem, DRagLint.CLI.RepoBackup.RunBackup, DRagLint.CLI.RepoBackup.RunList, DRagLint.CLI.RepoBackup.RunPurge, DRagLint.CLI.RepoBackup.ScrubSecrets, ParamStr, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: EXIT_FAIL; RunList(pConnection, pJson); RunPurge(pConnection, pJson); RunBackup(pConnection, pJson)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.DbBackupProblem"/>
@@ -107,12 +110,13 @@ function RunRepoDbBackup(const pRepo, pConnection: string; pJson: Boolean): Inte
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoBackup.DbBackupProblem (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.CommandLineFlag, DRagLint.CLI.RepoBackup.CommandLineValue, DRagLint.FieldRepo.BackupManifest.ResolveBackupName, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, MatchText</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.CommandLineFlag, DRagLint.CLI.RepoBackup.CommandLineValue, DRagLint.FieldRepo.BackupManifest.ResolveBackupName, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, System.StrUtils.MatchText</para>
 /// <para>Returns: if CommandLineFlag('--verify') and not MatchText(CommandLineValue('--verify'), [VERIFY_FULL, VERIFY_QUICK]) then; '--backup-name: ' + VProblem; RemoteNameProblem(CommandLineValue(FLAG_CONNECTION), CommandLineValue('--backup-name'))</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.CommandLineFlag"/>
 /// <seealso cref="DRagLint.CLI.RepoBackup.CommandLineValue"/>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.ResolveBackupName"/>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteNameProblem"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupArgsProblem: string;
@@ -123,10 +127,11 @@ function BackupArgsProblem: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.CommandLineValue, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, SameText</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.CommandLineValue, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, System.SysUtils.SameText/2</para>
 /// <para>Returns: RemoteVerifyProblem(pConnection, if SameText(CommandLineValue('--verify'), VERIFY_QUICK) then fvmQuick else fvmFull)</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.CommandLineValue"/>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RemoteBackupProblem(const pConnection: string): string;
@@ -141,10 +146,11 @@ function RemoteBackupProblem(const pConnection: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.MakeBackup</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.MakeBackup, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: MakeBackup(pConnection, pTable, pIdentity)</para>
 /// <para>Catches: Exception (raises EFrBackupError)</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.MakeBackup"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupBeforeApply(const pConnection, pTable: string; pIdentity: Int64): TFrAlterBackup;
@@ -156,7 +162,11 @@ function BackupBeforeApply(const pConnection, pTable: string; pIdentity: Int64):
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoAlter.ScrubOutcome (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoBackup.RunRepoDbBackup (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: Copy, MatchText, Pos, StringReplace, Trim</para>
+/// <para>Calls: Copy, Pos, System.StrUtils.MatchText, System.SysUtils.StringReplace, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ScrubSecrets(const pText, pConnection: string): string;

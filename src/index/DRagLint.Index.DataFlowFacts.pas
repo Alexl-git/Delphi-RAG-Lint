@@ -21,7 +21,11 @@ unit DRagLint.Index.DataFlowFacts;  // dl:ok unit-too-large@5e9c -- REVIEWED 1.5
 /// walk, gen-only, iterated to a fixpoint; every row Cond = True); lambda bodies are
 /// always walked that way with the state at the lambda. `with` bodies (opaque CFG
 /// items) emit nothing. Rows are deduplicated on (destination, source) -- ViaLocal
-/// and Cond are AND-merged -- and capped at DF_ROW_CAP per routine (a stderr note).
+/// and Cond are AND-merged -- and capped at DF_ROW_CAP per routine (a stderr note): the
+/// DF_ROW_CAP rows that sort first by source position (destination, then source) stay,
+/// and a routine's rows are written in that order. 1.69 PERF-DATAFLOW3: neither the
+/// rows nor their order depend on the order the solver visits the blocks in (DLTester
+/// area v169perfdataflow D1-D4).
 /// 1.56 B3 (lane EXT-B1): values of numeric / Boolean / date-time type flow too. Every
 /// source token carries a value class (TDataFlowRow.ValClass, DF_VAL_*): '' for the
 /// pre-1.56 flows, which are emitted exactly as before, and a class for a flow the
@@ -105,15 +109,17 @@ type
       /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ACls"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ALowerType"><!-- drag-lint:auto type -->const string</param>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.SetItem</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Reads: FDeclCls, FDeclType   Writes: FDeclCls, FDeclType</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure NoteDeclared(AGroup: Char; const AScope, ALowerName, ACls, ALowerType: string);
@@ -121,15 +127,17 @@ type
       /// second type of the same bare name claims nothing.</summary>
       /// <param name="ALowerTypeName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AScope"><!-- drag-lint:auto type -->const string</param>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.SetItem</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Reads: FTypeScope   Writes: FTypeScope</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure NoteType(const ALowerTypeName, AScope: string);
@@ -137,13 +145,15 @@ type
       /// <summary>Frees the declared-class tables with the dictionary.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: System.Generics.Collections.TDictionary.Destroy</para>
+      /// <para>Overrides: System.Generics.Collections.TDictionary.Destroy</para>
       /// <para>Reads: FDeclCls, FDeclType, FTypeScope</para>
       /// <para>Directives: override</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Destroy"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -154,14 +164,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
-      /// <para>Calls: Copy, LastDelimiter, LowerCase</para>
+      /// <para>Calls: Copy, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
       /// <para>Returns: if Cut &gt; 1 then LowerCase(Copy(AQualifiedName, 1, Cut - 1))</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.LastDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ScopeOf(const AQualifiedName: string): string; static;
@@ -173,13 +183,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
-      /// <para>Calls: Copy, LastDelimiter, LowerCase, Pos, Trim</para>
+      /// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="System.SysUtils.LastDelimiter"/>
+      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.Trim"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BareTypeName(const ATypeText: string): string; static;
@@ -194,13 +204,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.GlobalCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.ScopedCls (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: ''</para>
       /// <para>Reads: FDeclCls</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DeclaredClass(AGroup: Char; const AScope, ALowerName: string): string;
@@ -212,13 +223,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.EvalDot (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
       /// <para>Returns: (FDeclCls &lt;&gt; nil) and FDeclCls.ContainsKey(AGroup + AScope + DF_SCOPE_SEP + ALowerName)</para>
       /// <para>Reads: FDeclCls</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Declares(AGroup: Char; const AScope, ALowerName: string): Boolean;
@@ -230,13 +242,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: ''</para>
       /// <para>Reads: FDeclType</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DeclaredType(AGroup: Char; const AScope, ALowerName: string): string;
@@ -247,13 +260,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Returns: ''</para>
       /// <para>Reads: FTypeScope</para>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ScopeOfType(const ALowerTypeName: string): string;
@@ -498,9 +512,10 @@ type
       /// <param name="AGlobals">This unit's unit-level variable names, as declared.</param>
       /// <param name="ACallees">This unit's routines (BuildCallees); nil = none known.
       /// Not owned.</param>
-      /// <returns>The rows, deduplicated, at most DF_ROW_CAP; nil when nothing is
-      /// proven or the body is pure asm. FileId is left 0 (PutDataFlows takes it from
-      /// the file tx).</returns>
+      /// <returns>The rows, deduplicated, at most DF_ROW_CAP per budget, ordered by source
+      /// position (destination, then source; the same order picks the rows a capped budget
+      /// keeps); nil when nothing is proven or the body is pure asm. FileId is left 0
+      /// (PutDataFlows takes it from the file tx).</returns>
       /// <remarks>
       /// Never raises: an exception inside the walk (a malformed tree) is
       /// caught, a one-line stderr note names the routine, and nil is returned --
@@ -526,15 +541,15 @@ type
       /// reads its outparam rows, so no taint the walk needs is lost.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock (DRagLint.Index.DataFlowFacts.pas)</para>
-      /// <para>Calls: DRagLint.Index.DataFlowFacts.TCollector.Create, DRagLint.Index.DataFlowFacts.TCollector.Rows, DRagLint.Index.DataFlowFacts.TCollector.Run, Format, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, Writeln</para>
+      /// <para>Calls: DRagLint.Index.DataFlowFacts.TCollector.Create, DRagLint.Index.DataFlowFacts.TCollector.Rows, DRagLint.Index.DataFlowFacts.TCollector.Run, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, Writeln</para>
       /// <para>Returns: nil; C.Rows</para>
       /// <para>Catches: EStandDownTaken (re-raise); Exception (swallowed)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Create"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Rows"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TCollector.Run"/>
+      /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
-      /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Collect(const ASym: TSymbol; const AProc, ABody: TTSNode; const ASrc: TBytes;
@@ -582,7 +597,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.ResultTypeOf, DRagLint.Index.DataFlowFacts.ScalarClass, DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType, DRagLint.Index.DataFlowFacts.TDataFlowCallees.ScopeOf, DRagLint.Index.DataFlowFacts.VarOutMask, LastDelimiter, LowerCase, Pos, Trim</para>
+      /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.ResultTypeOf, DRagLint.Index.DataFlowFacts.ScalarClass, DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType, DRagLint.Index.DataFlowFacts.TDataFlowCallees.ScopeOf, DRagLint.Index.DataFlowFacts.VarOutMask, Pos, System.Generics.Collections.TDictionary.AddOrSetValue (+6 more)</para>
       /// <para>Returns: TDataFlowCallees.Create</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 35 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
@@ -686,6 +701,7 @@ uses
   , DRagLint.Analysis.DataFlow
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Core.ControlChannel { 1.69 L-CTRLPIPE: RaiseIfBatchStandDownTaken in the solver's transfer }
+  , System.Generics.Defaults
   ;
 
 type
@@ -976,6 +992,14 @@ type
     FTokIdx     : TDictionary<string, Integer>;
     FRows       : TList<TDataFlowRow>;
     FRowIdx     : TDictionary<string, Integer>;
+    { 1.69 PERF-DATAFLOW3: the dedup key of FRows[I] (FRowKeys[I]), so a trim can rebuild FRowIdx; and per
+      budget (pre-1.56 rows / value rows) whether a trim cut it and the last row it kept (FOldLast /
+      FValLast): a later row that sorts after it can never be among the DF_ROW_CAP first. }
+    FRowKeys    : TList<string>;
+    FOldCut     : Boolean;
+    FValCut     : Boolean;
+    FOldLast    : TDataFlowRow;
+    FValLast    : TDataFlowRow;
     FRecording  : Boolean;
     FInsensitive: Boolean;
     FCapped     : Boolean;
@@ -987,6 +1011,8 @@ type
     class function CopyVal(const A: TTaintVal): TTaintVal; static;
     procedure AddRow(const AKind: string; ALine, ACol, AIndex: Integer; const AName, ARecv: string;
                      ATok: Integer; AVia, ACond: Boolean);
+    procedure TrimBudget(AValRows: Boolean);
+    procedure NoteCap(AValRows: Boolean);
     procedure RecordDst(const AKind: string; const APos: TTSNode; AIndex: Integer; const AName, ARecv: string;
                         const AV: TExprVal);
     procedure AssignSlot(var ASt: TTaintVal; ASlot: Integer; const AV: TExprVal; AKill: Boolean; const ASite: TTSNode);
@@ -1374,6 +1400,7 @@ begin
   FTokIdx   := TDictionary<string, Integer>.Create;
   FRows     := TList<TDataFlowRow>.Create;
   FRowIdx   := TDictionary<string, Integer>.Create;
+  FRowKeys  := TList<string>.Create;
   for S in AOwnerFields do FFields.AddOrSetValue(LowerCase(S), S);
   for S in AGlobals do FGlobals.AddOrSetValue(LowerCase(S), S);
   FVars:= TRoutineVarTable.Build(AProc, ASrc);
@@ -1413,6 +1440,7 @@ end;
 
 destructor TCollector.Destroy;
 begin
+  FRowKeys.Free;
   FRowIdx.Free;
   FTokDecl.Free;
   FRows.Free;
@@ -1751,6 +1779,26 @@ begin
   Result:= True;
 end;
 
+{ 1.69 PERF-DATAFLOW3: the order a routine's rows are kept under the cap and written in -- destination
+  position, then source position, then the names and the value class. Every field of the AddRow dedup
+  key (the token stands for its kind, index, line, column, name and class) is compared, names without
+  case like the key, so two distinct rows never compare equal and the order is total. Nothing here
+  depends on token numbers, i.e. on the order the solver first visited the blocks. }
+function CompareDataFlowRow(const A, B: TDataFlowRow): Integer;
+begin
+  Result:= A.DstLine - B.DstLine;
+  if Result = 0 then Result:= A.DstCol - B.DstCol;
+  if Result = 0 then Result:= CompareStr(A.DstKind, B.DstKind);
+  if Result = 0 then Result:= A.DstIndex - B.DstIndex;
+  if Result = 0 then Result:= CompareText(A.DstName, B.DstName);
+  if Result = 0 then Result:= A.SrcLine - B.SrcLine;
+  if Result = 0 then Result:= A.SrcCol - B.SrcCol;
+  if Result = 0 then Result:= CompareStr(A.SrcKind, B.SrcKind);
+  if Result = 0 then Result:= A.SrcIndex - B.SrcIndex;
+  if Result = 0 then Result:= CompareText(A.SrcName, B.SrcName);
+  if Result = 0 then Result:= CompareStr(A.ValClass, B.ValClass);
+end;
+
 procedure TCollector.AddRow(const AKind: string; ALine, ACol, AIndex: Integer; const AName, ARecv: string;  // dl:ok too-many-parameters@254c -- one argument per data_flows column; a record would only restate TDataFlowRow
                             ATok: Integer; AVia, ACond: Boolean);
 var
@@ -1773,31 +1821,6 @@ begin
   T:= FToks[ATok];
   { 1.56 B3: two budgets, so a value / hook row can never push a pre-1.56 row out }
   Added:= (T.Cls <> '') or not IsOldRowKind(AKind, T.Kind);
-  if Added then
-  begin
-    if FValRows >= DF_ROW_CAP then
-    begin
-      if not FValCapped then
-      begin
-        FValCapped:= True;
-        Writeln(ErrOutput, Format('data_flows: value-row cap %d reached in %s (line %d); later value rows dropped',
-          [DF_ROW_CAP, FSym.Name, FSym.ImplStartLine]));
-      end;
-      Exit;
-    end;
-    Inc(FValRows);
-  end
-  else if FRows.Count - FValRows >= DF_ROW_CAP then
-  begin
-    if not FCapped then
-    begin
-      FCapped:= True;
-      Inc(GCapped);
-      Writeln(ErrOutput, Format('data_flows: row cap %d reached in %s (line %d); later rows dropped',
-        [DF_ROW_CAP, FSym.Name, FSym.ImplStartLine]));
-    end;
-    Exit;
-  end;
   R:= Default(TDataFlowRow);
   R.SymbolId   := FSym.Id;
   R.OwnerId    := if FSym.ParentId > 0 then FSym.ParentId else 0;
@@ -1815,7 +1838,91 @@ begin
   R.ViaLocal   := AVia;
   R.Cond       := ACond;
   R.ValClass   := T.Cls;
+  { 1.69 PERF-DATAFLOW3: each budget keeps the DF_ROW_CAP rows that sort FIRST by CompareDataFlowRow (source
+    position), not the first DF_ROW_CAP emitted -- the emission order follows the token numbering, which is
+    the solver's first-visit order. A row past a budget's cut is dropped at once; a budget at twice the cap
+    is trimmed back to it (TrimBudget), so memory stays bounded. }
+  if Added then
+  begin
+    if FValCut and (CompareDataFlowRow(R, FValLast) > 0) then Exit;
+    Inc(FValRows);
+  end
+  else if FOldCut and (CompareDataFlowRow(R, FOldLast) > 0) then Exit;
   FRowIdx.Add(Key, FRows.Add(R));
+  FRowKeys.Add(Key);
+  if Added and (FValRows >= 2 * DF_ROW_CAP) then TrimBudget(True)
+  else if (not Added) and (FRows.Count - FValRows >= 2 * DF_ROW_CAP) then TrimBudget(False);
+end;
+
+procedure TCollector.NoteCap(AValRows: Boolean);
+begin
+  if AValRows then
+  begin
+    if FValCapped then Exit;
+    FValCapped:= True;
+    Writeln(ErrOutput, Format('data_flows: value-row cap %d reached in %s (line %d); value rows past the first %d ' +
+      'by source position dropped', [DF_ROW_CAP, FSym.Name, FSym.ImplStartLine, DF_ROW_CAP]));
+  end
+  else
+  begin
+    if FCapped then Exit;
+    FCapped:= True;
+    Inc(GCapped);
+    Writeln(ErrOutput, Format('data_flows: row cap %d reached in %s (line %d); rows past the first %d by source ' +
+      'position dropped', [DF_ROW_CAP, FSym.Name, FSym.ImplStartLine, DF_ROW_CAP]));
+  end;
+end;
+
+procedure TCollector.TrimBudget(AValRows: Boolean);
+var
+  Mine   : TList<Integer>;
+  Drop   : TArray<Boolean>;
+  KRows  : TList<TDataFlowRow>;
+  KKeys  : TList<string>;
+  I      : Integer;
+  Rows   : TList<TDataFlowRow>;
+begin
+  Rows:= FRows;
+  Mine:= TList<Integer>.Create;
+  try
+    for I:= 0 to FRows.Count - 1 do
+      if ((FRows[I].ValClass <> '') or not IsOldRowKind(FRows[I].DstKind, FRows[I].SrcKind)) = AValRows then Mine.Add(I);
+    if Mine.Count <= DF_ROW_CAP then Exit;
+    NoteCap(AValRows);
+    Mine.Sort(TComparer<Integer>.Construct(
+      function(const A, B: Integer): Integer
+      begin
+        Result:= CompareDataFlowRow(Rows[A], Rows[B]);
+      end));
+    SetLength(Drop, FRows.Count);
+    for I:= DF_ROW_CAP to Mine.Count - 1 do Drop[Mine[I]]:= True;
+    if AValRows then
+    begin
+      FValCut := True;
+      FValLast:= FRows[Mine[DF_ROW_CAP - 1]];
+      FValRows:= DF_ROW_CAP;
+    end
+    else
+    begin
+      FOldCut := True;
+      FOldLast:= FRows[Mine[DF_ROW_CAP - 1]];
+    end;
+  finally
+    Mine.Free;
+  end;
+  KRows:= TList<TDataFlowRow>.Create;
+  KKeys:= TList<string>.Create;
+  FRowIdx.Clear;
+  for I:= 0 to FRows.Count - 1 do
+    if not Drop[I] then
+    begin
+      FRowIdx.Add(FRowKeys[I], KRows.Add(FRows[I]));
+      KKeys.Add(FRowKeys[I]);
+    end;
+  FRows.Free;
+  FRowKeys.Free;
+  FRows   := KRows;
+  FRowKeys:= KKeys;
 end;
 
 procedure TCollector.RecordDst(const AKind: string; const APos: TTSNode; AIndex: Integer; const AName, ARecv: string;
@@ -1932,7 +2039,7 @@ end;
 function TCollector.EvalDot(var ASt: TTaintVal; const N: TTSNode): TExprVal;
 var
   L, R, Base: TTSNode;
-  LV        : TExprVal;
+  LV, RefV  : TExprVal;
   Member, BN: string;
   MCls      : string;
   Slot      : Integer;
@@ -1963,10 +2070,26 @@ begin
       1.69 PARAMCHAIN-LOCAL: so does a member of a LOCAL that may hold a parameter as itself
       (LReq := ARequestInfo; var R := ARequestInfo) -- the same object under a second name. A local
       that holds only a field, a global or a call result is unchanged (v167 PARAMCHAIN c8). }
-    if ((FSlotPIdx[Slot] >= 0) or SlotMayHoldParam(ASt, Slot)) and (Member <> '') and RefShapeOk(L, False) then
-      Result:= ExprUnion(Result, TypedTokVal(DF_SRC_REF, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls))
-    { lane EXT-B1F: ... and the method's result is a value source of its own. Only the classed
-      source: the pre-1.56 walk made no ref here, so no class-less row may appear }
+    if (Member <> '') and RefShapeOk(L, False) then
+    begin
+      { 1.69 PERF-DATAFLOW3: SlotMayHoldParam reads the STATE, so the gate below decides the MAY side
+        only. The ref token goes into MUST whatever the gate says: the member is read on every path
+        through this expression. Adding it to MUST only while the gate held made a larger input give a
+        larger MUST set (a non-monotone transfer): a loop then kept the intersection with a stale
+        first-visit value and the fixpoint followed the solver's visit order. A MUST token that is not
+        in MAY writes no row -- rows come from MAY, MUST only sets their cond flag. }
+      RefV:= TypedTokVal(DF_SRC_REF, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls);
+      if (FSlotPIdx[Slot] >= 0) or SlotMayHoldParam(ASt, Slot) then Result:= ExprUnion(Result, RefV)
+      else
+      begin
+        Result.Must:= SetUnion(Result.Must, RefV.Must);
+        { lane EXT-B1F: ... and the method's result is a value source of its own. Only the classed
+          source: the pre-1.56 walk made no ref here, so no class-less row may appear }
+        if MCls <> '' then
+          Result:= ExprUnion(Result, TokVal(Tok(DF_SRC_REF, -1, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls)));
+      end;
+    end
+    { lane EXT-B1F: as above, for a member the ref shape does not admit }
     else if MCls <> '' then
       Result:= ExprUnion(Result, TokVal(Tok(DF_SRC_REF, -1, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls)));
   end
@@ -2575,7 +2698,16 @@ end;
 
 function TCollector.Rows: TArray<TDataFlowRow>;
 begin
+  TrimBudget(False);
+  TrimBudget(True);
   Result:= FRows.ToArray;
+  { 1.69 PERF-DATAFLOW3: source-position order, so the rowid order of a routine's rows does not follow the
+    token numbering (first-visit order) either }
+  TArray.Sort<TDataFlowRow>(Result, TComparer<TDataFlowRow>.Construct(
+    function(const A, B: TDataFlowRow): Integer
+    begin
+      Result:= CompareDataFlowRow(A, B);
+    end));
 end;
 
 { ---- 1.56 seam: the registered hooks and what they may ask (TDataFlowSite) ---- }

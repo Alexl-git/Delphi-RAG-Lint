@@ -162,10 +162,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.ResolveAncestor (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Roots (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.Pick (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadInherit.BinaryHead, DRagLint.FieldRepo.DfmReadInherit.HeadOf, LowerCase</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadInherit.BinaryHead, DRagLint.FieldRepo.DfmReadInherit.HeadOf, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: Default(TDfmrRootHead); BinaryHead(VHead)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.BinaryHead"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.HeadOf"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadDfmRootHead(const pFile: string): TDfmrRootHead;  // dl:ok unused-public-symbol@7af7 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
@@ -178,8 +179,11 @@ function ReadDfmRootHead(const pFile: string): TDfmrRootHead;  // dl:ok unused-p
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.ResolveAncestor (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.ScanPascal, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.ScanPascal, System.SysUtils.Format/2, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1</para>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AncestorClassOf(const pUnitText, pClass: string): string;  // dl:ok unused-public-symbol@0ca5 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
@@ -207,8 +211,9 @@ function MergeInherited(const pOwn, pAncestor: TDfmrDataset): TDfmrDataset;  // 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.UsedBy (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.ScanPascal</para>
+/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.ScanPascal, System.SysUtils.TStringHelper.Split/1</para>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UsedUnitsOf(const pUnitText: string): TArray<string>;  // dl:ok unused-public-symbol@89f9 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadGcr2Tests.dpr (M1, M2), which is outside this project index

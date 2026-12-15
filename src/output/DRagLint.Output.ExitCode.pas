@@ -17,10 +17,11 @@ uses
 /// Pure function; no state; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Output.ExitCode.SeverityRank, SameText</para>
+/// <para>Calls: DRagLint.Output.ExitCode.SeverityRank, System.SysUtils.SameText/2</para>
 /// <para>Returns: 0</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Output.ExitCode.SeverityRank"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExitCodeFor(const AFindings: TArray<TLintFinding>; const AFailOn: string; ADefaultCode: Integer): Integer;

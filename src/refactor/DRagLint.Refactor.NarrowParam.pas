@@ -165,7 +165,7 @@ function PlanNarrowParams(const pStore: ISymbolStore; const pLibraries: TArray<I
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.NarrowParam.BuildGateFiles, DRagLint.Refactor.NarrowParam.PrintBoundText, DRagLint.Refactor.NarrowParam.PrintPlanText, DRagLint.Refactor.NarrowParam.RunNarrowParam.SayError, DRagLint.Refactor.NarrowParam.SiteToJson, DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (+7 more)</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.NarrowParam.BuildGateFiles, DRagLint.Refactor.NarrowParam.PrintBoundText, DRagLint.Refactor.NarrowParam.PrintPlanText, DRagLint.Refactor.NarrowParam.RunNarrowParam.SayError, DRagLint.Refactor.NarrowParam.SiteToJson, DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (+16 more)</para>
 /// <para>Returns: CExitOk; CExitError; CExitRefused; if Gate.RollbackFailed then CExitError</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 151 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed)</para>
@@ -218,7 +218,7 @@ type
 /// changed under the run. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.PTW.FixParamTooWide (DRagLint.Fix.V152.PTW.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.AddToUses, DRagLint.Refactor.CompileGate.SectionNameOf, DRagLint.Refactor.NarrowParam.PlanNarrowParams, DRagLint.Refactor.NarrowParam.ReplaceLinesEdit, DRagLint.Refactor.NarrowParam.RetypeHeaders, DRagLint.Refactor.NarrowParam.RoutineAt, DRagLint.Report.CyclePlan.DecodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, ExtractFileName, Format, Max, SameText</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.AddToUses, DRagLint.Refactor.CompileGate.SectionNameOf, DRagLint.Refactor.NarrowParam.PlanNarrowParams, DRagLint.Refactor.NarrowParam.ReplaceLinesEdit, DRagLint.Refactor.NarrowParam.RetypeHeaders, DRagLint.Refactor.NarrowParam.RoutineAt, DRagLint.Report.CyclePlan.DecodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStringList.Create/0 (+9 more)</para>
 /// <para>Returns: False; pEdits &lt;&gt; nil</para>
 /// <para>Complexity: 30 (cyclomatic, outer body), 108 lines (full implementation)</para>
 /// <para>Catches: EInOutError (swallowed)</para>

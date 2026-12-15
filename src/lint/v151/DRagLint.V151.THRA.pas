@@ -32,13 +32,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.THRA.TV151THRARules.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.THRA.TV151THRARules.CheckFile"/>
-    /// <seealso cref="DRagLint.V151.THRA.TV151THRARules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -48,7 +48,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted, DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated, DRagLint.V151.THRA.Support.ThrCheckQueueNilInPackage, DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor, DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged, DRagLint.V151.THRA.Support.ThrCheckUseAfterFreeOnTerminate, DRagLint.V151.THRA.Support.TThrScan.Create</para>
+    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted, DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated, DRagLint.V151.THRA.Support.ThrCheckQueueNilInPackage, DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor, DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged, DRagLint.V151.THRA.Support.ThrCheckUseAfterFreeOnTerminate, DRagLint.V151.THRA.Support.TThrScan.Create, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 29 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>

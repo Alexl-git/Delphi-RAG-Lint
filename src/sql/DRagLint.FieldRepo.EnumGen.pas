@@ -193,7 +193,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.FieldRepo.EnumGen.BuildMembers, DRagLint.FieldRepo.EnumGen.CaptionOf, DRagLint.FieldRepo.EnumGen.Contains, DRagLint.FieldRepo.EnumGen.DeriveTypeName, DRagLint.FieldRepo.EnumGen.JsonStr, DRagLint.FieldRepo.EnumGen.JsonStrings, DRagLint.FieldRepo.EnumGen.OrdinalOf, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan.Skip, TJSONObject</para>
+    /// <para>Calls: Copy, Default, DRagLint.FieldRepo.EnumGen.BuildMembers, DRagLint.FieldRepo.EnumGen.CaptionOf, DRagLint.FieldRepo.EnumGen.Contains, DRagLint.FieldRepo.EnumGen.DeriveTypeName, DRagLint.FieldRepo.EnumGen.JsonStr, DRagLint.FieldRepo.EnumGen.JsonStrings, DRagLint.FieldRepo.EnumGen.OrdinalOf, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan.Skip (+9 more)</para>
     /// <para>Returns: Default(TEnumGenPlan)</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 101 lines (full implementation)</para>
     /// <para>Directives: static</para>
@@ -211,13 +211,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit (DRagLint.FieldRepo.EnumGen.pas)</para>
+    /// <para>Calls: System.SysUtils.TStringHelper.Replace/2</para>
     /// <para>Returns: 'E' + pUnitName.Replace('.', '') + 'EnumRange'</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Plan"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.ScanTypeNames"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Summary"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RangeExcName(const pUnitName: string): string; static;
@@ -228,7 +229,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumGen.EmitEnumDecl, DRagLint.FieldRepo.EnumGen.EmitHelperDecl, DRagLint.FieldRepo.EnumGen.EmitHelperImpl, DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumGen.EmitEnumDecl, DRagLint.FieldRepo.EnumGen.EmitHelperDecl, DRagLint.FieldRepo.EnumGen.EmitHelperImpl, DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: LBuf.ToString</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.EmitEnumDecl"/>
@@ -246,14 +247,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumGen.EmitTestsFor, DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumGen.EmitTestsFor, DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: LBuf.ToString</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.EmitTestsFor"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.Line"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Plan"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function GenerateTests(const pUnitName: string; const pSpecs: TArray<TEnumGenSpec>): string; static;
@@ -263,14 +264,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.MaxOrdinal, IntToStr</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.MaxOrdinal, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: LBuf.ToString</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.Line"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGenSpec.MaxOrdinal"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Summary(const pPlan: TEnumGenPlan): string; static;

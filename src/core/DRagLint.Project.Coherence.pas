@@ -97,8 +97,9 @@ function IsIncoherent(const AC: TMemberCoherence): Boolean;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConfigAnchor.FindProjectFile (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.DocForgetOptions (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectFilesOfStore (DRagLint.CLI.pas) (+4 more)</para>
-/// <para>Calls: Pos, Trim</para>
+/// <para>Calls: Pos, System.SysUtils.Trim</para>
 /// <para>Returns: Trim(AName)</para>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SanitizeProjectTag(const AName: string): string;
@@ -117,9 +118,11 @@ function SanitizeProjectTag(const AName: string): string;
 /// about what "another project's index" means.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.TagMismatch (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: DRagLint.Project.Coherence.SanitizeProjectTag, SameText, Trim</para>
+/// <para>Calls: DRagLint.Project.Coherence.SanitizeProjectTag, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Project.Coherence.SanitizeProjectTag"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectTagConflicts(const AStoredTag, AProjectFile: string): Boolean;

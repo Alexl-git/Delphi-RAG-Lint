@@ -149,9 +149,11 @@ function ProbeIndexFreshness(const AStore: ISymbolStore;
 /// that wants to render it; only this convenience line stays quiet.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.MCP.Server.TMCPServer.NoteFor (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Format, SameText</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): string;

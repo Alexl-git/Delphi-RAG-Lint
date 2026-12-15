@@ -34,7 +34,8 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.CLI.LogReaderUsage (DRagLint.CLI.pas), DRagLint.Core.UsageLog.RecordUsage (DRagLint.Core.UsageLog.pas)</para>
-/// <para>Calls: GetEnvironmentVariable</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UsageLogEnabled: Boolean;
@@ -44,9 +45,10 @@ function UsageLogEnabled: Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoGain (DRagLint.CLI.pas), DRagLint.Core.UsageLog.RecordUsage (DRagLint.Core.UsageLog.pas)</para>
-/// <para>Calls: GetEnvironmentVariable</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: TPath.Combine(TPath.Combine(Base, AUDIT_DIR), AUDIT_FILE)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UsageLogPath: string;
@@ -55,14 +57,19 @@ function UsageLogPath: string;
 /// <param name="APaths">Absolute file paths; duplicates (case-insensitive) count once.</param>
 /// <param name="AUnits">Out: how many distinct existing files were counted.</param>
 /// <returns>Total bytes of those files; 0 when none exist.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Never raises; an unreadable path is skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LogReaderUsage (DRagLint.CLI.pas)</para>
-/// <para>Calls: LowerCase</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.LowerCase/1</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>Mutates: AUnits (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SumDistinctFileBytes(const APaths: TArray<string>; out AUnits: Integer): Int64;
@@ -77,13 +84,14 @@ function SumDistinctFileBytes(const APaths: TArray<string>; out AUnits: Integer)
 /// Not thread-safe across processes beyond the OS append atomicity of one short line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LogReaderUsage (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.NowUtc, DRagLint.Core.UsageLog.Clean, DRagLint.Core.UsageLog.UsageLogEnabled, DRagLint.Core.UsageLog.UsageLogPath, ExtractFilePath, ForceDirectories, Format, FormatDateTime</para>
+/// <para>Calls: DRagLint.Core.FileTime.NowUtc, DRagLint.Core.UsageLog.Clean, DRagLint.Core.UsageLog.UsageLogEnabled, DRagLint.Core.UsageLog.UsageLogPath, System.SysUtils.ExtractFilePath, System.SysUtils.ForceDirectories, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.TEncoding.GetASCII</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.FileTime.NowUtc"/>
 /// <seealso cref="DRagLint.Core.UsageLog.Clean"/>
 /// <seealso cref="DRagLint.Core.UsageLog.UsageLogEnabled"/>
 /// <seealso cref="DRagLint.Core.UsageLog.UsageLogPath"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RecordUsage(const AVerb, ADbTag: string; ATokensReturned, ASourceBytesAvoided: Int64; AUnitsAvoided: Integer);
@@ -93,10 +101,11 @@ procedure RecordUsage(const AVerb, ADbTag: string; ATokensReturned, ASourceBytes
 /// <param name="ASince">Optional date prefix (yyyy-mm-dd); lines older than it are skipped.</param>
 /// <param name="AAsJson">True for the JSON form, false for the text table.</param>
 /// <returns>The report text, without a trailing newline.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoGain (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.UsageLog.AddTo, DRagLint.Core.UsageLog.TotalsToJson, DRagLint.Core.UsageLog.TotalsToRow, Format, TrimRight</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.UsageLog.AddTo, DRagLint.Core.UsageLog.TotalsToJson, DRagLint.Core.UsageLog.TotalsToRow, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+13 more)</para>
 /// <para>Returns: JRoot.Format(2); TrimRight(SB.ToString)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 89 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -104,6 +113,8 @@ procedure RecordUsage(const AVerb, ADbTag: string; ATokensReturned, ASourceBytes
 /// <seealso cref="DRagLint.Core.UsageLog.AddTo"/>
 /// <seealso cref="DRagLint.Core.UsageLog.TotalsToJson"/>
 /// <seealso cref="DRagLint.Core.UsageLog.TotalsToRow"/>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildGainReport(const ALogPath, ASince: string; AAsJson: Boolean): string;

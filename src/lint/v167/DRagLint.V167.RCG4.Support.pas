@@ -52,7 +52,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG4.Support.TFormClassWalker.ByName (DRagLint.V167.RCG4.Support.pas), DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom (DRagLint.V167.RCG4.Support.pas)</para>
-    /// <para>Calls: DRagLint.V167.RCG4.Support.FullDeclarationOf, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, Format, IfThen, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.V167.RCG4.Support.FullDeclarationOf, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Reads: FWalked, FLib, FStore</para>
     /// <para>Recursive</para>
@@ -61,7 +61,7 @@ type
     /// <seealso cref="DRagLint.V167.RCG4.Support.LeafOfName"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.OpenQuery"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
-    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>;
@@ -79,15 +79,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG4.Support.TFormClassWalker.Descends (DRagLint.V167.RCG4.Support.pas), DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom (DRagLint.V167.RCG4.Support.pas)</para>
-    /// <para>Calls: DRagLint.V167.RCG4.Support.DeclaredInUsedUnit, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, SameText</para>
+    /// <para>Calls: DRagLint.V167.RCG4.Support.DeclaredInUsedUnit, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 53 lines (full implementation)</para>
     /// <para>Reads: FStore, FLib</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.V167.RCG4.Support.DeclaredInUsedUnit"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.OpenQuery"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom"/>
-    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
-    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Descends"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ByName(const AName, AAncestor: string; const AUses: TArray<string>; ADepth: Integer): TDescent;
@@ -98,14 +98,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
-    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.V167.RCG4.Support.IsSql</para>
+    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.V167.RCG4.Support.IsSql, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FLib, FReader, FWalked, FAnswer</para>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Create"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.IsSql"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Descends"/>
-    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore);
@@ -127,17 +127,18 @@ type
     /// <param name="AUses">Lower-case unit names of the form unit's uses clause (UsesOf); may be empty.</param>
     /// <returns>TypeDescendsFrom's answer when it is tdYes or tdNo; else the walk of the declaration a used unit
     /// declares (all candidates must agree), tdUnknown when the walk cannot finish.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.FirstProvenBase (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.NotProvenNone (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.IsControl (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.OwnedClass (DRagLint.V167.RCG4.pas)</para>
-    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, LowerCase</para>
+    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: FReader.Descends(AClass, AAncestor); ByName(LeafOfName(AClass), AAncestor, AUses, 0)</para>
     /// <para>Reads: FAnswer, FReader</para>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.LeafOfName"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
-    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
-    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Descends(const AClass, AAncestor: string; const AUses: TArray<string>): TDescent;
@@ -150,10 +151,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.LoadForm (DRagLint.V167.RCG4.pas)</para>
-/// <para>Calls: DRagLint.V167.RCG4.Support.IsSql, DRagLint.V167.RCG4.Support.OpenQuery, LowerCase</para>
+/// <para>Calls: DRagLint.V167.RCG4.Support.IsSql, DRagLint.V167.RCG4.Support.OpenQuery, System.SysUtils.LowerCase/1</para>
 /// <para>SQL: reads UNIT_USES</para>
 /// <seealso cref="DRagLint.V167.RCG4.Support.IsSql"/>
 /// <seealso cref="DRagLint.V167.RCG4.Support.OpenQuery"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UsesOf(const AStore: ISymbolStore; AFileId: Int64): TArray<string>;

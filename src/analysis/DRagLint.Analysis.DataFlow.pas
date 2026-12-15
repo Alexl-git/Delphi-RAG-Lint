@@ -139,7 +139,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine.CheckOutArgLiveness (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Index.DataFlowFacts.TCollector.RunCfg (DRagLint.Index.DataFlowFacts.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.JudgeAll (DRagLint.V154.FLOW.Support.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.BlockCount, DRagLint.Analysis.DataFlow.DataFlowRecordSolve, DRagLint.Analysis.DataFlow.DataFlowSweepOrder, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Join, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.BlockCount, DRagLint.Analysis.DataFlow.DataFlowRecordSolve, DRagLint.Analysis.DataFlow.DataFlowSweepOrder, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Join, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer, System.Generics.Collections.TList.GetItem</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 107 lines (full implementation)</para>
     /// <para>Mutates: AIn (out), AOut (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.BlockCount"/>
@@ -277,19 +277,32 @@ procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues
 /// sweep carries a change through the whole acyclic part and only back edges cost another sweep. The
 /// FIFO queue it replaces re-visited each nested join of an N-arm else-if chain once per arm (O(N^2):
 /// DRagLint.CLI.ParseArgs made 377k visits on 1123 blocks).
-/// EXTRACTOR CONTRACT: this order is part of what the index stores. For a strictly monotone analysis the
-/// fixpoint does not depend on the visit order, but TTaintReach (DRagLint.Index.DataFlowFacts, the
-/// data_flows rows) is not: it numbers source tokens in first-visit order (which rows survive the
-/// per-routine DF_ROW_CAP follows that numbering) and its MUST sets are order-sensitive (1.69 measured one
-/// row's `cond` flip in DRagLint.FieldRepo.RegenBuild.PumpTableJournaled). The FIFO answer was
-/// visit-order dependent; this one is deterministic (a pure function of the CFG: index order, Succ / Pred
-/// list order). Any change to this order -- or to how Solve sweeps it -- is an extraction change: bump
-/// DRAGLINT_EXTRACTOR_VERSION (the extractor version guard hashes this unit). Pinned by DLTester area
-/// v169perfdataflow.
+/// ORDER INDEPENDENCE (1.69 PERF-DATAFLOW3): the order decides how many visits a solve takes, never its
+/// answer. A monotone analysis has one least fixpoint whatever the visit order, and the index-time
+/// analysis TTaintReach (DRagLint.Index.DataFlowFacts, the data_flows rows) is kept monotone and
+/// order-free: its per-routine DF_ROW_CAP keeps rows by source position, not by the first-visit token
+/// numbering, and a state-dependent gate adds to MAY only. DLTester area v169perfdataflow (D1-D4) indexes
+/// the same sources under every TDataFlowSweep and asserts identical data_flows. An analysis that cannot
+/// pass that test must not be solved here. The unit stays hashed by the extractor version guard.
 /// Iterative (an explicit stack), so a deep CFG cannot overflow the call stack. Declared in the interface
 /// for the same E2506 reason as DataFlowRecordSolve.
 /// </remarks>
 function DataFlowSweepOrder(const ACfg: TCfg; AForward: Boolean): TArray<Integer>;  // dl:ok unused-public-symbol@fdbb -- REVIEWED 2026-12-13 v169 PERF-DATAFLOW: called only by the generic TDataFlowSolver.Solve, which E2506 forbids from touching an implementation-section routine; the interface is its only possible home
+
+type
+  /// <summary>Which permutation DataFlowSweepOrder hands the solver: the production reverse postorder, or
+  /// one of two test orders that prove an analysis's answer does not depend on the visit order.</summary>
+  /// <remarks>1.69 PERF-DATAFLOW3. dsIndexOrder sweeps 0 .. N - 1, dsReverseIndexOrder N - 1 .. 0 (the
+  /// adversarial order: on a forward analysis most blocks are met before their predecessors).</remarks>
+  TDataFlowSweep = (dsReversePostorder, dsIndexOrder, dsReverseIndexOrder);
+
+var
+  /// <summary>TEST SEAM: the sweep order every TDataFlowSolver.Solve uses. Production never writes it
+  /// (dsReversePostorder).</summary>
+  /// <remarks>1.69 PERF-DATAFLOW3: DLTester area v169perfdataflow indexes one fixture under all three
+  /// orders and asserts identical data_flows rows -- the visit order must not reach the index. Not
+  /// thread-safe: set it only while no solve runs.</remarks>
+  GDataFlowSweep: TDataFlowSweep = dsReversePostorder;  // dl:ok mutable-global-variable@36c8 -- REVIEWED 2026-12-15 v169 PERF-DATAFLOW3: a white-box test seam (DLTester sets it, DataFlowSweepOrder reads it); production never writes it
 
 implementation
 
@@ -401,6 +414,12 @@ var
 begin
   N:= ACfg.BlockCount;
   SetLength(Result, N);
+  if GDataFlowSweep <> dsReversePostorder then
+  begin
+    for B:= 0 to N - 1 do
+      Result[B]:= if GDataFlowSweep = dsIndexOrder then B else N - 1 - B;
+    Exit;
+  end;
   SetLength(Seen, N);
   SetLength(StackB, N);
   SetLength(StackI, N);

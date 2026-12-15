@@ -36,11 +36,12 @@ function ContrastRatio(AForeground, ABackground: TColor): Double;
 /// Hue is preserved where possible so "keyword blue" stays blue.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.CLI.Hover.DoContrastSelfTest (DRagLint.CLI.Hover.pas), [dclDragLintWizard]DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDrawItem.Run (DragLint.Plugin.CompletionForm.pas), [dclDragLintWizard]DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit (DragLint.Plugin.HoverForm.pas), [dclDragLintWizard]DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8 (DragLint.Plugin.HoverForm.pas), [dclDragLintWizard]DragLint.Plugin.PlugUiCore.UsageRowColors (DragLint.Plugin.PlugUiCore.pas), [dclDragLintWizard]DragLint.Plugin.Theme.ThemedStatusColor (DragLint.Plugin.Theme.pas)</para>
-/// <para>Calls: ColorToRGB, DRagLint.Hover.Contrast.ContrastRatio, DRagLint.Hover.Contrast.RelLuminance, EnsureRange, GetBValue, GetGValue, GetRValue, RGB, TColor</para>
+/// <para>Calls: ColorToRGB, DRagLint.Hover.Contrast.ContrastRatio, DRagLint.Hover.Contrast.RelLuminance, GetBValue, GetGValue, GetRValue, RGB, System.Math.EnsureRange/3, TColor</para>
 /// <para>Returns: AForeground; if BgLum &lt; CDarkBackgroundLum then clWhite</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Hover.Contrast.ContrastRatio"/>
 /// <seealso cref="DRagLint.Hover.Contrast.RelLuminance"/>
+/// <seealso cref="System.Math.EnsureRange"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnsureReadable(AForeground, ABackground: TColor; AMinRatio: Double = 4.5): TColor;

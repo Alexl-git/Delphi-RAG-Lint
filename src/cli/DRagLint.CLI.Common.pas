@@ -32,10 +32,11 @@ type
   /// [drag-lint]DRagLint.CLI.EmitStatusLine (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Export.DoExport (DRagLint.CLI.Export.pas) ?, [drag-lint]DRagLint.CLI.Export.DoExportEnums (DRagLint.CLI.Export.pas) ?, [drag-lint]DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas) ?, [drag-lint]DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas) ?, [drag-lint]DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas) ?, [drag-lint]DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FindCallersQNameAsName (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinishRename (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Format.DoFormat (DRagLint.CLI.Format.pas) ?, [drag-lint]DRagLint.CLI.Format.DoPurgeLocals (DRagLint.CLI.Format.pas) ?, [drag-lint]DRagLint.CLI.Graph.DoArchDiagram (DRagLint.CLI.Graph.pas) ?,
   /// [drag-lint]DRagLint.CLI.Graph.DoDiff (DRagLint.CLI.Graph.pas) ?, [drag-lint]DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas) ?, [drag-lint]DRagLint.CLI.Graph.DoTodos (DRagLint.CLI.Graph.pas) ?, [drag-lint]DRagLint.CLI.GuardRenameWrites (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas) ?, [drag-lint]DRagLint.CLI.Hover.PickHoverOverload (DRagLint.CLI.Hover.pas) ?, [drag-lint]DRagLint.CLI.IfdefProjectFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IsMachineReadableOutput (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.KeepStoredBuild (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LibraryFresh.FreshOptionsOf (DRagLint.CLI.LibraryFresh.pas) ?, [drag-lint]DRagLint.CLI.LintAllRefusesFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LintAnchorDir (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LintLibraryDb (DRagLint.CLI.pas) ?,
   /// [drag-lint]DRagLint.CLI.LintRuleArgAnswered (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LintUnjudgedMarkerRules (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeConsumerDbResolver (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeLspContextDbResolver (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeLspLintSetup (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeSiblingProjectLister (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeSiblingStoreResolver (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ManifestLibraryStores (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas) ?, [drag-lint]DRagLint.CLI.NamingFixGateProject (DRagLint.CLI.pas) ?,
-  /// [drag-lint]DRagLint.CLI.NamingReindexHint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenExtraStores (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenExtraStoresExcept (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenLibraryStores (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ParseArgs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PrimaryDbRegistered (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProjectTagFor (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.QueryOracleForFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RefactorLibraries (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RefuseCompileGateWithoutFix (DRagLint.CLI.pas) ?,
-  /// [drag-lint]DRagLint.CLI.ReindexAfterStaleAnchor (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameGateProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameLibraries (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameReach (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReportDocBatch (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReportStrip (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveIndexDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveLibraryDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RuleCacheLibraryDb (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Schema.DoSchema (DRagLint.CLI.Schema.pas) ?, [drag-lint]DRagLint.CLI.ScopeWalkEditsToClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ScopeWalkFindingsToClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas) ?, [drag-lint]DRagLint.CLI.Shutdown.DoShutdown (DRagLint.CLI.Shutdown.pas) ?, [drag-lint]DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas) ?, [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.UsagesLibraryDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.UsesReport.DoDepsReport (DRagLint.CLI.UsesReport.pas) ?, [drag-lint]DRagLint.CLI.UsesReport.DoUsesReport (DRagLint.CLI.UsesReport.pas) ?, [drag-lint]DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?,
-  /// [drag-lint]DRagLint.CLI.WalkClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Wiki.CollectWikiTopics (DRagLint.CLI.Wiki.pas) ?, [drag-lint]DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoSurface (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoWiring (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoFormsCsv (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.WriteFixerEdits (DRagLint.CLI.pas) ?</para>
+  /// [drag-lint]DRagLint.CLI.NamingReindexHint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenCounterpartStore (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenExtraStores (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenExtraStoresExcept (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OpenLibraryStores (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ParseArgs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PrimaryDbRegistered (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProjectTagFor (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.QueryOracleForFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RefactorLibraries (DRagLint.CLI.pas) ?,
+  /// [drag-lint]DRagLint.CLI.RefuseCompileGateWithoutFix (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReindexAfterStaleAnchor (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameGateProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameLibraries (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameReach (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReportDocBatch (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReportStrip (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveIndexDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveLibraryDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas) ?,
+  /// [drag-lint]DRagLint.CLI.RuleCacheLibraryDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Schema.DoSchema (DRagLint.CLI.Schema.pas) ?, [drag-lint]DRagLint.CLI.ScopeWalkEditsToClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ScopeWalkFindingsToClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas) ?, [drag-lint]DRagLint.CLI.Shutdown.DoShutdown (DRagLint.CLI.Shutdown.pas) ?, [drag-lint]DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas) ?, [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.UsagesLibraryDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.UsesReport.DoDepsReport (DRagLint.CLI.UsesReport.pas) ?, [drag-lint]DRagLint.CLI.UsesReport.DoUsesReport (DRagLint.CLI.UsesReport.pas) ?,
+  /// [drag-lint]DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?, [drag-lint]DRagLint.CLI.WalkClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Wiki.CollectWikiTopics (DRagLint.CLI.Wiki.pas) ?, [drag-lint]DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoSurface (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Wiring.DoWiring (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoFormsCsv (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas) ?,
+  /// [drag-lint]DRagLint.CLI.WriteFixerEdits (DRagLint.CLI.pas) ?</para>
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.CallGraph, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.Compare, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.Convert, [drag-lint]DRagLint.CLI.ConvertApply, [drag-lint]DRagLint.CLI.Export, [drag-lint]DRagLint.CLI.Format, [drag-lint]DRagLint.CLI.Graph, [drag-lint]DRagLint.CLI.Hover, [drag-lint]DRagLint.CLI.LibraryFresh, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.Schema, [drag-lint]DRagLint.CLI.Shutdown, [drag-lint]DRagLint.CLI.Sql, [drag-lint]DRagLint.CLI.UsesReport, [drag-lint]DRagLint.CLI.VerifyIndex, [drag-lint]DRagLint.CLI.Wiki, [drag-lint]DRagLint.CLI.Wiring, [drag-lint]DRagLint.CLI.Workspace</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -694,11 +695,13 @@ function ResolverVersionOfFingerprint(const AFingerprint: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Schema.DoSchema (DRagLint.CLI.Schema.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas) (+1 more)</para>
-/// <para>Calls: Default, DRagLint.CLI.Common.AddLibraryPendingNotes, DRagLint.Index.Freshness.ProbeIndexFreshness, DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenReadable, ExpandFileName, SameText</para>
+/// <para>Calls: Default, DRagLint.CLI.Common.AddLibraryPendingNotes, DRagLint.Index.Freshness.ProbeIndexFreshness, DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenReadable, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.AddLibraryPendingNotes"/>
 /// <seealso cref="DRagLint.Index.Freshness.ProbeIndexFreshness"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenReadable"/>
+/// <seealso cref="System.JSON.TJSONBool.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddStalenessPairs(const AObj: TJSONObject; const ADbPath: string);
@@ -711,9 +714,11 @@ procedure AddStalenessPairs(const AObj: TJSONObject; const ADbPath: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.ResolverRefusal (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, Format, SameText</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: if SameText(ScanType, SCAN_TYPE_PROJECT) then Format('index --project &lt;file.dproj&gt; --db "%s"%s', [ADbPath, Suffix])</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IndexRemedyFor(const AStore: ISymbolStore; const ADbPath: string; AResolveOnly: Boolean): string;
@@ -732,8 +737,10 @@ const
 /// a skipped unit. Read-only, one keyed schema_meta lookup.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.OversizeSkippedLines, Format</para>
+/// <para>Calls: DRagLint.CLI.Common.OversizeSkippedLines, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Split/2</para>
 /// <seealso cref="DRagLint.CLI.Common.OversizeSkippedLines"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OversizeSkippedNote(const AStore: ISymbolStore): string;
@@ -745,9 +752,13 @@ function OversizeSkippedNote(const AStore: ISymbolStore): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoOutline (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.OversizeSkippedLines, ExpandFileName, Format, SameText</para>
+/// <para>Calls: DRagLint.CLI.Common.OversizeSkippedLines, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: ''</para>
 /// <seealso cref="DRagLint.CLI.Common.OversizeSkippedLines"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): string;
@@ -759,8 +770,8 @@ function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): st
 /// <returns>The store; never nil on a successful open -- check AOk.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoAmbiguousCalls (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoDumpCallEdges (DRagLint.CLI.CallGraph.pas) (+84 more)</para>
-/// <para>Calls: DRagLint.CLI.Common.NoteIndexFreshnessOnce, DRagLint.CLI.Common.NoteIndexIncompleteOnce, DRagLint.CLI.Common.NoteIndexRunInProgressOnce, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaUnreadableReason, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, Format, Writeln</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoAmbiguousCalls (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoDumpCallEdges (DRagLint.CLI.CallGraph.pas) (+85 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.NoteIndexFreshnessOnce, DRagLint.CLI.Common.NoteIndexIncompleteOnce, DRagLint.CLI.Common.NoteIndexRunInProgressOnce, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaUnreadableReason, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: TSQLiteSymbolStore.Create(ADbPath, True)</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <para>Mutates: AOk (out)</para>
@@ -778,16 +789,20 @@ function OpenReadOnlyStore(const ADbPath: string; out AOk: Boolean; AQuiet: Bool
 /// <param name="AQuiet">True: no refusal line.</param>
 /// <param name="AVerb">The verb named in the refusal.</param>
 /// <returns>True when this process holds the lock (also when it already did).</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Held until ReleaseIndexLock or process exit; the OS releases it however the process dies.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoRefreshFindings (DRagLint.CLI.pas) (+2 more)</para>
-/// <para>Calls: CreateFile, DRagLint.CLI.Common.StopStaleWarm, DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp, Format, LowerCase, PChar, Sleep, SysErrorMessage, Writeln</para>
+/// <para>Calls: CreateFile, DRagLint.CLI.Common.StopStaleWarm, DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp, PChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.Sleep/1, System.SysUtils.SysErrorMessage, Writeln</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.StopStaleWarm"/>
 /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AcquireIndexLock(const ADbPath: string; AQuiet: Boolean = False; const AVerb: string = 'index'): Boolean;
@@ -797,8 +812,11 @@ function AcquireIndexLock(const ADbPath: string; AQuiet: Boolean = False; const 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.LibraryFresh.RunLibraryFresh (DRagLint.CLI.LibraryFresh.pas)</para>
-/// <para>Calls: CloseHandle, LowerCase</para>
+/// <para>Calls: CloseHandle, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReleaseIndexLock(const ADbPath: string);
@@ -812,7 +830,9 @@ procedure ReleaseIndexLock(const ADbPath: string);
 /// Called by DRagLint.CLI.Run after every command. Not thread-safe: one Run at a time.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
-/// <para>Calls: CloseHandle, Default</para>
+/// <para>Calls: CloseHandle, Default, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.GetValues</para>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure EndCliRunState;
@@ -859,9 +879,10 @@ function NoDbResolved(const ADbPath, AVerb: string): Boolean;
 /// rewrote a form on that basis -- each step reporting success.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas) (+33 more)</para>
-/// <para>Calls: Flush, Format, Writeln</para>
+/// <para>Calls: Flush, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: True; False</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExplicitDbsExist(const AArgs: TArgs; const AVerb: string): Boolean;
@@ -923,8 +944,9 @@ function AnyDbSchemaCurrent(const APaths: TArray<string>): Boolean;
 /// the REPAIR, not the diagnosis.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoGlyphVacuum (DRagLint.CLI.Convert.pas) (+35 more)</para>
-/// <para>Calls: Flush, Format, Writeln</para>
+/// <para>Calls: Flush, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: Length(AArgs.DbPaths) &gt; 0</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StaleDbRefusesRun(const AArgs: TArgs; const AVerb, ADbPath: string): Boolean;
@@ -951,11 +973,13 @@ function StaleDbRefusesRun(const AArgs: TArgs; const AVerb, ADbPath: string): Bo
 /// refused (every reader) is the caller's decision.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DataModule.ResolveDb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas) (+8 more)</para>
-/// <para>Calls: DRagLint.Index.Manifest.ResolveProjectDb, ExpandFileName, ExtractFilePath</para>
+/// <para>Calls: DRagLint.Index.Manifest.ResolveProjectDb, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFilePath</para>
 /// <para>Returns: ResolveProjectDb(AManifest, AProjectFile, ADb, AClaimants)</para>
 /// <para>Mutates: ADb (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Manifest.ResolveProjectDb"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveOwnProjectDb(const AManifest: TIndexManifest; const AProjectFile: string;
@@ -972,7 +996,8 @@ function ResolveOwnProjectDb(const AManifest: TIndexManifest; const AProjectFile
 /// fix instruction.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DataModule.ResolveDb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), DRagLint.CLI.ResolveProjectWriteDbIn (DRagLint.CLI.pas), DRagLint.CLI.Sbom.ResolveProjectIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.Site.ResolveDb (DRagLint.CLI.Site.pas) (+1 more)</para>
-/// <para>Calls: Flush, Format, Writeln</para>
+/// <para>Calls: Flush, System.SysUtils.Format/2, Writeln</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportAmbiguousProject(const AVerb, AProjectFile: string; const AClaimants: TArray<string>);
@@ -987,9 +1012,10 @@ procedure ReportAmbiguousProject(const AVerb, AProjectFile: string; const AClaim
 /// and a project DB may happen to start with that prefix.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoUnwith (DRagLint.CLI.pas) (+3 more)</para>
-/// <para>Calls: DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, ExpandFileName</para>
+/// <para>Calls: DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, System.SysUtils.ExpandFileName</para>
 /// <seealso cref="DRagLint.Index.Plan.ResolvePlan"/>
 /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LibrarySectionDbs(const AManifest: TIndexManifest): TArray<string>;
@@ -1002,8 +1028,10 @@ function LibrarySectionDbs(const AManifest: TIndexManifest): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), DRagLint.CLI.DoUnwith (DRagLint.CLI.pas) (+5 more)</para>
-/// <para>Calls: ExpandFileName, SameText</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsLibrarySectionDb(const ALibraryDbs: TArray<string>; const ADb: string): Boolean;
@@ -1014,9 +1042,10 @@ function IsLibrarySectionDb(const ALibraryDbs: TArray<string>; const ADb: string
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CommitAfterResolveOnly (DRagLint.CLI.pas), DRagLint.CLI.CommitIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, Format</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, System.SysUtils.Format/2</para>
 /// <para>Returns: Format('r=%s;schema=%d', [DRAGLINT_RESOLVER_VERSION, Expected])</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolverFingerprint(const AStore: ISymbolStore): string;
@@ -1026,7 +1055,7 @@ function ResolverFingerprint(const AStore: ISymbolStore): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas)</para>
-/// <para>Calls: CloseHandle, Copy, DRagLint.CLI.Common.SameFileIdentity, DRagLint.CLI.Common.WarmQueryImageName, DRagLint.Core.ControlChannel.ControlPipeNameFor, DRagLint.Core.ControlChannel.ControlRequest, ExpandFileName, IntToStr, OpenProcess, ParamStr (+7 more)</para>
+/// <para>Calls: CloseHandle, Copy, DRagLint.CLI.Common.SameFileIdentity, DRagLint.CLI.Common.WarmQueryImageName, DRagLint.Core.ControlChannel.ControlPipeNameFor, DRagLint.Core.ControlChannel.ControlRequest, OpenProcess, ParamStr, PChar, System.StrUtils.StartsText (+8 more)</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 50 lines (full implementation)</para>
 /// <para>Catches: EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -1034,6 +1063,7 @@ function ResolverFingerprint(const AStore: ISymbolStore): string;
 /// <seealso cref="DRagLint.CLI.Common.WarmQueryImageName"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.ControlPipeNameFor"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.ControlRequest"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure StopStaleWarm(const AMarker: string);
@@ -1043,7 +1073,11 @@ procedure StopStaleWarm(const AMarker: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.ReindexOwnerProject (DRagLint.CLI.Common.pas), DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: Cardinal, CloseHandle, CreateProcess, FillChar, Format, GetEnvironmentVariable, GetExitCodeProcess, ParamStr, PChar, StrToIntDef, SysErrorMessage, TerminateProcess, UniqueString, WaitForSingleObject</para>
+/// <para>Calls: Cardinal, CloseHandle, CreateProcess, FillChar, GetExitCodeProcess, ParamStr, PChar, System.SysUtils.Format/2, System.SysUtils.GetEnvironmentVariable, System.SysUtils.StrToIntDef, System.SysUtils.SysErrorMessage, TerminateProcess, UniqueString, WaitForSingleObject</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.SysErrorMessage"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RefreshProjectIndex(var ARx: TUsesReindex);
@@ -1091,12 +1125,13 @@ procedure ReportNotFoundFor(AJson: Boolean; const AMsg: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, Format, Writeln</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: TSQLiteSymbolStore.Create(ADbPath, False); nil</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AOk (out)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenWritableStore(const ADbPath: string; out AOk: Boolean): ISymbolStore;
@@ -1113,8 +1148,12 @@ function OpenWritableStore(const ADbPath: string; out AOk: Boolean): ISymbolStor
 /// The exit code is never touched here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas)</para>
-/// <para>Calls: DRagLint.Core.Model.CapOmittedNote, Max, Writeln</para>
+/// <para>Calls: DRagLint.Core.Model.CapOmittedNote, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.Math.Max/2, Writeln</para>
 /// <seealso cref="DRagLint.Core.Model.CapOmittedNote"/>
+/// <seealso cref="System.JSON.TJSONBool.Create"/>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.Math.Max"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportCap(AOmitted, ACap: Integer; AAtLeast: Boolean; const AFlag: string; ARerun: Integer; AJson: TJSONObject; AAsJsonStream: Boolean);
@@ -1126,8 +1165,10 @@ procedure ReportCap(AOmitted, ACap: Integer; AAtLeast: Boolean; const AFlag: str
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Export.EmitEnumsDelphiConst.FlushBlock (DRagLint.CLI.Export.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: Copy, LastDelimiter</para>
+/// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: if DotPos &gt; 0 then Copy(S, DotPos + 1, MaxInt)</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LastSegmentAfter(const S: string; ASep: Char): string;
@@ -1158,9 +1199,13 @@ procedure ReportNotFound(const AArgs: TArgs; const AMsg: string);
 /// these verbs have no fallback database, so they stop. --db on the command line always wins.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoRefreshFindings (DRagLint.CLI.pas), DRagLint.CLI.Format.DoPurgeLocals (DRagLint.CLI.Format.pas)</para>
-/// <para>Calls: ExtractFilePath, Format, IncludeTrailingPathDelimiter, Writeln</para>
+/// <para>Calls: System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.TStringHelper.StartsWith/2, Writeln</para>
 /// <para>Returns: False; True</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const ATarget: string): Boolean;
@@ -1180,8 +1225,11 @@ function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const A
 /// whose DB is _D-RAG\Foo.sqlite): both advised commands exited 2.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.MissingDbBuildCommand (DRagLint.CLI.pas), DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: AnsiQuotedStr</para>
+/// <para>Calls: System.SysUtils.AnsiQuotedStr, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.AnsiQuotedStr"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IndexSectionCommand(const AItem: TPlanSection; const AConfigPath: string): string;
@@ -1205,13 +1253,15 @@ function IndexSectionCommand(const AItem: TPlanSection; const AConfigPath: strin
 /// says so on stderr.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.FindCalleesLibraryDb (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Common.FirstProjectDb (DRagLint.CLI.Common.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.MakeLspContextDbResolver (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.IsLibrarySectionDb, DRagLint.CLI.Common.LibrarySectionDbs, DRagLint.Index.Manifest.TManifestIO.Load, ExtractFilePath, Format, ParamStr, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.IsLibrarySectionDb, DRagLint.CLI.Common.LibrarySectionDbs, DRagLint.Index.Manifest.TManifestIO.Load, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.GetCurrentDir, Writeln</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AProjectDb (out), ALibraryDb (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.IsLibrarySectionDb"/>
 /// <seealso cref="DRagLint.CLI.Common.LibrarySectionDbs"/>
 /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SplitConsumerDbs(const AArgs: TArgs; const ADbs: TArray<string>; out AProjectDb, ALibraryDb: string);

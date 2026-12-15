@@ -72,8 +72,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.DfmReemit.CloneNode (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ParseDfmBlock (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.PlaceAtPath (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.WalkNodeInto (DRagLint.Convert.DfmReemit.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FChildren</para>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Convert.DfmReemit.TReemitDfmNode.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -405,7 +407,7 @@ type
 /// respect to the tree-sitter runtime if called concurrently.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.HandleNested (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitComponent (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphVacuum.HarvestFile (DRagLint.Convert.GlyphVacuum.pas)</para>
-/// <para>Calls: DRagLint.Convert.DfmReemit.ChildPosOf, DRagLint.Convert.DfmReemit.NodeText, DRagLint.Convert.DfmReemit.ObjectKeyword, DRagLint.Convert.DfmReemit.TReemitDfmNode.Create, DRagLint.Convert.DfmReemit.WalkNodeInto, DRagLint.Parser.DFM.tree_sitter_dfm, Integer, Move, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull (+8 more)</para>
+/// <para>Calls: DRagLint.Convert.DfmReemit.ChildPosOf, DRagLint.Convert.DfmReemit.NodeText, DRagLint.Convert.DfmReemit.ObjectKeyword, DRagLint.Convert.DfmReemit.TReemitDfmNode.Create, DRagLint.Convert.DfmReemit.WalkNodeInto, DRagLint.Parser.DFM.tree_sitter_dfm, Integer, Move, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8 (+10 more)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <para>Mutates: ARoot (out)</para>
 /// <seealso cref="DRagLint.Convert.DfmReemit.ChildPosOf"/>
@@ -480,11 +482,12 @@ function ReemitComponent(const AFromBlock: string; const ARules: TConversionRule
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.GlyphVacuum.AddRow (DRagLint.Convert.GlyphVacuum.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Overload 1 of 2</para>
 /// <para>Mutates: AValue (out)</para>
 /// <para>Directives: overload</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LeafDefaultOf(const ATree: TPropTree; const AName: string;

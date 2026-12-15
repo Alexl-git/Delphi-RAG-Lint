@@ -56,9 +56,12 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
-/// <para>Calls: Include, SameText, Trim</para>
+/// <para>Calls: Include, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pPlaces (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParsePlaces(const pList: string; out pPlaces: TSearchPlaces): Boolean;
@@ -80,8 +83,10 @@ function PlaceUsageError: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.Query.PlaceRows.FirstProjectDb (DRagLint.Query.PlaceRows.pas) (+1 more)</para>
-/// <para>Calls: ExtractFileName, StartsText</para>
+/// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary</para>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlaceOfDb(const pDb: string): TSearchPlace;
@@ -104,7 +109,8 @@ function PlaceName(pPlace: TSearchPlace): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQuery.PlaceOrderRows (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlaceSortOrder(const pPlaces: TArray<string>): TArray<Integer>;
@@ -118,13 +124,14 @@ function PlaceSortOrder(const pPlaces: TArray<string>): TArray<Integer>;
 /// Read-only; any failure to open or read the copy answers no rows.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, Pos, Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, Pos, System.SysUtils.Trim</para>
 /// <para>Returns: nil; Rows</para>
 /// <para>SQL: reads CONCEPT_FIELDS</para>
 /// <seealso cref="DRagLint.Query.PlaceRows.FirstProjectDb"/>
 /// <seealso cref="DRagLint.Query.PlaceRows.KindListed"/>
 /// <seealso cref="DRagLint.Query.PlaceRows.RepoPathOf"/>
 /// <seealso cref="DRagLint.Query.PlaceRows.WithCopy"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepoNameRows(const pDbs: TArray<string>; const pName, pKinds: string): TArray<TRepoNameRow>;
@@ -140,7 +147,7 @@ function RepoNameRows(const pDbs: TArray<string>; const pName, pKinds: string): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.EscapeLike, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, Format, IntToStr, SameText, Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.EscapeLike, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: nil; Rows</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <para>SQL: reads CONCEPT_TEXTS</para>
@@ -159,8 +166,12 @@ function RepoTextRows(const pDbs: TArray<string>; const pPhrase, pMode, pSource,
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.PlaceRows.AppendRepoRowsJson (DRagLint.Query.PlaceRows.pas)</para>
+/// <para>Calls: System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="System.JSON.TJSONNumber.Create"/>
+/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
+/// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepoNameRowJson(const pRow: TRepoNameRow): TJSONObject; // dl:ok unused-public-symbol@1790 -- LINTFIX-A: the documented row renderer, kept public beside AppendRepoRowsJson / PrintRepoRowsText; callers outside this unit use those two
@@ -171,7 +182,8 @@ function RepoNameRowJson(const pRow: TRepoNameRow): TJSONObject; // dl:ok unused
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepoNameRowText(const pRow: TRepoNameRow): string; // dl:ok unused-public-symbol@0c31 -- LINTFIX-A: the documented row renderer, kept public beside AppendRepoRowsJson / PrintRepoRowsText; callers outside this unit use those two
@@ -182,8 +194,9 @@ function RepoNameRowText(const pRow: TRepoNameRow): string; // dl:ok unused-publ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Query.PlaceRows.RepoNameRowJson</para>
+/// <para>Calls: DRagLint.Query.PlaceRows.RepoNameRowJson, System.JSON.TJSONArray.AddElement</para>
 /// <seealso cref="DRagLint.Query.PlaceRows.RepoNameRowJson"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AppendRepoRowsJson(pArr: TJSONArray; const pRows: TArray<TRepoNameRow>);

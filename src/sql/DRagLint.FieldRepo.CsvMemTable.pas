@@ -29,10 +29,13 @@ type
 /// Pure function, no I/O, thread-safe. Same rules as the wizard: columns split on comma and trimmed; Size 0 or non-numeric means no Size line; FieldKind Calculated or Lookup else Data.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.CsvMemTable.GenMemTableFromCsvFile (DRagLint.FieldRepo.CsvMemTable.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.CsvMemTable.IsIdent, DRagLint.FieldRepo.CsvMemTable.Q, Format, GetEnumValue, IntToStr, SameText, StrToIntDef</para>
+/// <para>Calls: DRagLint.FieldRepo.CsvMemTable.IsIdent, DRagLint.FieldRepo.CsvMemTable.Q, GetEnumValue, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext (+7 more)</para>
 /// <para>Returns: OutText.Text</para>
 /// <seealso cref="DRagLint.FieldRepo.CsvMemTable.IsIdent"/>
 /// <seealso cref="DRagLint.FieldRepo.CsvMemTable.Q"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GenMemTableFromCsv(const pCsvText: string; const pName: string = 'FDMemTable'): string;

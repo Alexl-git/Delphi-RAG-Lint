@@ -74,14 +74,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile (DRagLint.V167.RCG1.pas)</para>
-    /// <para>Calls: CmpText, CollectMethod, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG1.CountOf, DRagLint.V167.RCG1.PathKey, DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge.Walk, Format, Integer, IsAccessorName, PlainClass, Trim</para>
+    /// <para>Calls: CmpText, CollectMethod, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG1.CountOf, DRagLint.V167.RCG1.PathKey, DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge.Walk, Integer, IsAccessorName, PlainClass, System.Generics.Collections.TDictionary.Create/0 (+8 more)</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
     /// <seealso cref="DRagLint.V167.RCG1.CountOf"/>
     /// <seealso cref="DRagLint.V167.RCG1.PathKey"/>
     /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge.Walk"/>
-    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ClassTooLarge(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AThreshold: Integer;
@@ -95,10 +95,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile (DRagLint.V167.RCG1.pas)</para>
-    /// <para>Calls: CmpFinding, DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting.Walk, Format</para>
+    /// <para>Calls: CmpFinding, DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting.Walk, Format, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -121,13 +123,13 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;

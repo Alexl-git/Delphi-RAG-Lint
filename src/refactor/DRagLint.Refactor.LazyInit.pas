@@ -52,6 +52,7 @@ type
 /// <param name="pOpts">The flags.</param>
 /// <returns>0: plan (a refusal included, named in it), or applied and built. 1: --apply refused or a gate refused, the project is
 /// unchanged. 2: bad flags, no such unit, or a rollback that failed.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Refusals, in this order: include-file, stale-file, outside-roots, no-section, ifdef-around-section, empty-section,
 /// include-in-section, unbalanced-ifdef, name-taken. The plan's lazy_candidate is true for a global the section writes that is
@@ -68,7 +69,7 @@ type
 /// with the work: the plan lists every statement so the reader can see them.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLazyInit (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Lint.InitSections.CollectHeavyInitialization, DRagLint.Project.OwnRoots.TOwnRoots.Load, DRagLint.Refactor.LazyInit.FindUnit, DRagLint.Refactor.LazyInit.PlanJson, DRagLint.Refactor.LazyInit.PlanSection, DRagLint.Refactor.LazyInit.PrintPlanText, DRagLint.Refactor.LazyInit.RunLazyInit.Fail, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource (+7 more)</para>
+/// <para>Calls: Default, DRagLint.Lint.InitSections.CollectHeavyInitialization, DRagLint.Project.OwnRoots.TOwnRoots.Load, DRagLint.Refactor.LazyInit.FindUnit, DRagLint.Refactor.LazyInit.PlanJson, DRagLint.Refactor.LazyInit.PlanSection, DRagLint.Refactor.LazyInit.PrintPlanText, DRagLint.Refactor.LazyInit.RunLazyInit.Fail, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource (+16 more)</para>
 /// <para>Returns: CExitOk; CExitRefused; if Gate.RollbackFailed then CExitError</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 91 lines (full implementation)</para>
 /// <para>Touches: file system</para>

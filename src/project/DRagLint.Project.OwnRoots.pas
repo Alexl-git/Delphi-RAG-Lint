@@ -66,7 +66,7 @@ type
     /// every own root, is an Error for the same reason.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas) (+8 more)</para>
-    /// <para>Calls: Default, DRagLint.Project.OwnRoots.AllUnder, DRagLint.Project.OwnRoots.NormalizeDir, DRagLint.Project.OwnRoots.ResolveEntries, ExcludeTrailingPathDelimiter, ExpandFileName, Format, TJSONArray, TJSONObject</para>
+    /// <para>Calls: Default, DRagLint.Project.OwnRoots.AllUnder, DRagLint.Project.OwnRoots.NormalizeDir, DRagLint.Project.OwnRoots.ResolveEntries, System.JSON.TJSONArray.GetCount, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, TJSONArray, TJSONObject</para>
     /// <para>Returns: Default(TOwnRoots)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 76 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -75,7 +75,8 @@ type
     /// <seealso cref="DRagLint.Project.OwnRoots.AllUnder"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.NormalizeDir"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.ResolveEntries"/>
-    /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.IsOurs"/>
+    /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Load(const AAnchorDir: string): TOwnRoots; static;
@@ -90,11 +91,14 @@ type
     /// folded to backslashes, compared case-insensitively.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas), DRagLint.CLI.ReconcileSuggestedFix (DRagLint.CLI.pas), DRagLint.CLI.SelfTestOwnRootsExclude (DRagLint.CLI.pas) (+7 more)</para>
-    /// <para>Calls: DRagLint.Project.OwnRoots.UnderAny, ExpandFileName, StartsText, StringReplace</para>
+    /// <para>Calls: DRagLint.Project.OwnRoots.UnderAny, System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.StringReplace</para>
     /// <para>Returns: True; False</para>
     /// <para>Reads: FActive, FExcludes, FRoots</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Project.OwnRoots.UnderAny"/>
+    /// <seealso cref="System.StrUtils.StartsText"/>
+    /// <seealso cref="System.SysUtils.ExpandFileName"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.Load"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -125,9 +129,14 @@ type
 /// discovery is needed to find a project's declaration.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas), DRagLint.CLI.IfdefProjectFile (DRagLint.CLI.pas) (+7 more)</para>
-/// <para>Calls: ExpandFileName, ExtractFileDir, ExtractFileName, SameText, StringReplace</para>
+/// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
 /// <para>Returns: ''; ExtractFileDir(Dir)</para>
 /// <para>Pure</para>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AnchorDirForDb(const ADbPath: string): string;

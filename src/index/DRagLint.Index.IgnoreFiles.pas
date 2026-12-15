@@ -74,16 +74,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir (DRagLint.Index.IgnoreFiles.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, Pos, Trim</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.Trim, System.SysUtils.TStringHelper.ToLower/0</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 58 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
-      /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Create"/>
-      /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Destroy"/>
-      /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored"/>
-      /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PopDir"/>
+      /// <seealso cref="System.Classes.TStringList.Create"/>
+      /// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
+      /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+      /// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseIgnoreFile(const APath: string; AIsHg: Boolean): TLayer; static;
@@ -93,12 +93,13 @@ type
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: DRagLint.CLI.DoSelfTestIgnoreFiles (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.SetWalkFilter (DRagLint.Core.Indexer.pas)</para>
         /// <para>Pure</para>
+        /// <para>Calls: System.Generics.Collections.TObjectList.Create/1</para>
         /// <para>constructor</para>
+        /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Destroy"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.ParseIgnoreFile"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PopDir"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir"/>
         /// <!-- drag-lint:auto END -->
         /// </remarks>
         constructor Create;
@@ -123,13 +124,13 @@ type
         /// merged into one layer in git-first, hg-second order.
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: DRagLint.CLI.DoSelfTestIgnoreFiles (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
-        /// <para>Calls: DRagLint.Index.IgnoreFiles.TIgnoreStack.ParseIgnoreFile</para>
+        /// <para>Calls: DRagLint.Index.IgnoreFiles.TIgnoreStack.ParseIgnoreFile, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
         /// <para>Touches: file system</para>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.ParseIgnoreFile"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Create"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Destroy"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PopDir"/>
+        /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+        /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+        /// <seealso cref="System.Generics.Collections.TList.Add"/>
+        /// <seealso cref="System.Generics.Collections.TList.Create"/>
         /// <!-- drag-lint:auto END -->
         /// </remarks>
         procedure PushDir(const ADir: string);
@@ -141,11 +142,12 @@ type
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: DRagLint.CLI.DoSelfTestIgnoreFiles (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
         /// <para>Pure</para>
+        /// <para>Calls: System.Generics.Collections.TList.Delete</para>
+        /// <seealso cref="System.Generics.Collections.TList.Delete"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Create"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Destroy"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.ParseIgnoreFile"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.PushDir"/>
         /// <!-- drag-lint:auto END -->
         /// </remarks>
         procedure PopDir;
@@ -160,14 +162,14 @@ type
         /// <remarks>
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: DRagLint.CLI.DoSelfTestIgnoreFiles (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
-        /// <para>Calls: DRagLint.Index.Glob.TGlob.Matches, DRagLint.Index.IgnoreFiles.BaseName, DRagLint.Index.IgnoreFiles.NormPath</para>
+        /// <para>Calls: DRagLint.Index.Glob.TGlob.Matches, DRagLint.Index.IgnoreFiles.BaseName, DRagLint.Index.IgnoreFiles.NormPath, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
         /// <para>Returns: False; not Rule.Negated</para>
         /// <para>Pure</para>
         /// <seealso cref="DRagLint.Index.Glob.TGlob.Matches"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.BaseName"/>
         /// <seealso cref="DRagLint.Index.IgnoreFiles.NormPath"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Create"/>
-        /// <seealso cref="DRagLint.Index.IgnoreFiles.TIgnoreStack.Destroy"/>
+        /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+        /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
         /// <!-- drag-lint:auto END -->
         /// </remarks>
         function IsIgnored(const APath: string; AIsDir: Boolean): Boolean;

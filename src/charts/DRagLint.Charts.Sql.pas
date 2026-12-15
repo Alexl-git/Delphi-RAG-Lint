@@ -148,13 +148,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Sql.BuildSqlTableSet (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlTable.CopyWithout (DRagLint.Charts.Sql.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FColumns, FOlderKeys, FOlder</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.CopyWithout"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.HasColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.IsColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.OlderKeys"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -177,13 +178,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Columns.SqlColumnState (DRagLint.Charts.Columns.pas), DRagLint.Charts.Sql.TSqlTableSet.HideExtractedColumns (DRagLint.Charts.Sql.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FColumns.ContainsKey(pCol)</para>
     /// <para>Reads: FColumns</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.CopyWithout"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.IsColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.OlderKeys"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasColumn(const pCol: string): Boolean;
@@ -194,13 +196,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Columns.ApplyOlder (DRagLint.Charts.Columns.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FOlder.TryGetValue(pColUpper, pOlder)</para>
     /// <para>Reads: FOlder</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.CopyWithout"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.HasColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.IsColumn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TryOlder(const pColUpper: string; out pOlder: TOlderColumn): Boolean;
@@ -209,13 +212,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.FocusLabel (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: FOlderKeys.ToArray</para>
     /// <para>Reads: FOlderKeys</para>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.CopyWithout"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.HasColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.IsColumn"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OlderKeys: TArray<string>;
@@ -226,13 +230,14 @@ type
     /// Port of Test-IsColumn (Emit-Common.ps1:1117).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureConvention (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureParamByName (DRagLint.Charts.Q.LandsWhere.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.TStringHelper.ToUpperInvariant</para>
     /// <para>Returns: FColumns.ContainsKey(pCol) or FOlder.ContainsKey(pCol.ToUpperInvariant)</para>
     /// <para>Reads: FColumns, FOlder</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.ToUpperInvariant"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.CopyWithout"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Destroy"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.HasColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.OlderKeys"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsColumn(const pCol: string): Boolean;
@@ -241,20 +246,21 @@ type
     /// <param name="pOlder">An older-only extraction to record for pCol.</param>
     /// <param name="pHasOlder">False: record none (the PS ).</param>
     /// <returns>A NEW table the caller owns.</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// Port of Copy-SqlTableWithout (Emit-Common.ps1:1077): the test hook that gives a
     /// column the 1.18 extractor's shape so the quoted state can be driven on a fresh script.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Sql.TSqlTableSet.HideExtractedColumns (DRagLint.Charts.Sql.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Sql.TSqlTable.Create, SameText</para>
+    /// <para>Calls: DRagLint.Charts.Sql.TSqlTable.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
     /// <para>Returns: TSqlTable.Create</para>
     /// <para>Reads: FName, FId, FPath, FLine, FDeclarations, FColumnNames, FColumns, FOlderKeys (+1 more)</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Create"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.Destroy"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.HasColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.IsColumn"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.OlderKeys"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CopyWithout(const pCol: string; const pOlder: TOlderColumn; pHasOlder: Boolean): TSqlTable;
@@ -297,12 +303,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Sql.BuildSqlTableSet (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlTableSet.HideExtractedColumns (DRagLint.Charts.Sql.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FDb, FTables, FOwned, FProcedures</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.HasProcedure"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.HideExtractedColumns"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Table"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pDb: string);
@@ -324,8 +332,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Columns.SqlColumnState (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.MeasureConvention (DRagLint.Charts.Q.LandsWhere.pas) (+12 more)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FTables</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.HasProcedure"/>
@@ -339,8 +349,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Sql.SqlVerbTables (DRagLint.Charts.Sql.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FProcedures.ContainsKey(pName)</para>
     /// <para>Reads: FProcedures</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.HideExtractedColumns"/>
@@ -354,11 +366,12 @@ type
     /// must outlive it.</returns>
     /// <exception cref="EChartsIndex">'Hide-ExtractedColumns: &lt;tc&gt; is not an extracted column of
     /// the SQL index' for a name that is not exactly TABLE.COLUMN of an extracted column.</exception>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Port of Hide-ExtractedColumns (Emit-Common.ps1:1096), a test hook for the quoted
     /// and older column states.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Default, DRagLint.Charts.Sql.TSqlTable.CopyWithout, DRagLint.Charts.Sql.TSqlTable.HasColumn, DRagLint.Charts.Sql.TSqlTableSet.Create, DRagLint.Charts.Sql.TSqlTableSet.Table</para>
+    /// <para>Calls: Default, DRagLint.Charts.Sql.TSqlTable.CopyWithout, DRagLint.Charts.Sql.TSqlTable.HasColumn, DRagLint.Charts.Sql.TSqlTableSet.Create, DRagLint.Charts.Sql.TSqlTableSet.Table, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TList.Add, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: TSqlTableSet.Create(FDb)</para>
     /// <para>Reads: FDb, FTables, FProcedures, FNames, FDeclarationCount, FCollapsedNames, FProcedureDeclCount</para>
     /// <para>Owns returned: new (caller owns)</para>
@@ -366,7 +379,7 @@ type
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTable.HasColumn"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Table"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HideExtractedColumns(const pTableColumns: TArray<string>): TSqlTableSet;
@@ -481,12 +494,12 @@ type
     /// ', Length(Result)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: CharInSet, StringOfChar</para>
+    /// <para>Calls: StringOfChar, System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.FreshLines"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.ProcedureSet"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BlankSqlMatch(const pMatch: TMatch): string;
@@ -497,13 +510,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: FIndex, FReader, FStripped</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.BlankSqlMatch"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.Destroy"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.FreshLines"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.ProcedureSet"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(pIndex: TChartsIndex; pReader: TSourceReader);
@@ -543,20 +557,21 @@ type
     /// <summary>SQL text with strings and comments blanked, line-preserving.</summary>
     /// <param name="pReadPath">The file to read.</param>
     /// <returns>The lines (shared, do not modify).</returns>
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Port of Get-StrippedSqlLines (Emit-Common.ps1:1293): one regex,
     /// '[^']*'|/\*[\s\S]*?\*/|--[^\r\n]*, a match without LF becomes spaces, one with LF keeps
     /// its CR/LF; read as Latin-1 (BOM honoured); cached per read path.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.SqlLineText (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Sql.TSqlCatalog.FreshLines (DRagLint.Charts.Sql.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines</para>
+    /// <para>Calls: DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: SplitLines(Blanked)</para>
     /// <para>Reads: FStripped</para>
     /// <seealso cref="DRagLint.Charts.Source.ReadLatin1"/>
     /// <seealso cref="DRagLint.Charts.Source.SplitLines"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.BlankSqlMatch"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.Create"/>
-    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StrippedSqlLines(const pReadPath: string): TArray<string>;
@@ -603,16 +618,16 @@ type
     /// computed by the caller from the rows.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.ReadDatabase (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.ReadDatabase (DRagLint.Charts.Q.LandsWhere.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Sql.SqlVerbTables, DRagLint.Charts.Sql.TSqlCatalog.SqlProcBodyText, DRagLint.Charts.Sql.TSqlCatalog.TableSet</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Sql.SqlVerbTables, DRagLint.Charts.Sql.TSqlCatalog.SqlProcBodyText, DRagLint.Charts.Sql.TSqlCatalog.TableSet, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: FProcs</para>
     /// <para>Reads: FProcsDone, FProcs, FIndex   Writes: FProcs, FProcsDone</para>
     /// <para>Owns returned: borrowed</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Sql.SortUniqueNames"/>
     /// <seealso cref="DRagLint.Charts.Sql.SqlVerbTables"/>
+    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.SqlProcBodyText"/>
+    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.TableSet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProcedureSet: TArray<TSqlProcedure>;
@@ -622,16 +637,16 @@ type
     /// Port of Get-SqlTriggerSet (Emit-Common.ps1:1466).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.ReadDatabase (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.ReadDatabase (DRagLint.Charts.Q.LandsWhere.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Sql.SqlVerbTables, DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText, DRagLint.Charts.Sql.TSqlCatalog.TableSet, SameText</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Sql.SqlVerbTables, DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText, DRagLint.Charts.Sql.TSqlCatalog.TableSet, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Returns: FTrigs</para>
     /// <para>Reads: FTrigsDone, FTrigs, FIndex   Writes: FTrigs, FTrigsDone</para>
     /// <para>Owns returned: borrowed</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
-    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Sql.SortUniqueNames"/>
     /// <seealso cref="DRagLint.Charts.Sql.SqlVerbTables"/>
+    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText"/>
+    /// <seealso cref="DRagLint.Charts.Sql.TSqlCatalog.TableSet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TriggerSet: TArray<TSqlTrigger>;
@@ -655,9 +670,11 @@ type
 /// characters and U+00AD after the terminator); this compares ordinally.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas), DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlCatalog.SqlProcBodyText (DRagLint.Charts.Sql.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, Format, SameText</para>
+/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TSqlBodyEnd)</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindSqlBodyEnd(const pLines: TArray<string>; pLine: Integer; const pTerm: string; pBareTerm: Boolean;
@@ -686,9 +703,10 @@ function SqlTermAt(const pLines: TArray<string>; pLine: Integer): string;
 /// verb and the name are upper case); a hit is a NAME match, rendered [inferred].
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.ReadIndexWide (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.ReadServer (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Sql.TSqlCatalog.ProcedureSet (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlCatalog.TriggerSet (DRagLint.Charts.Sql.pas)</para>
-/// <para>Calls: DRagLint.Charts.Sql.TSqlTableSet.HasProcedure, DRagLint.Charts.Sql.TSqlTableSet.Table, SameText</para>
+/// <para>Calls: DRagLint.Charts.Sql.TSqlTableSet.HasProcedure, DRagLint.Charts.Sql.TSqlTableSet.Table, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.HasProcedure"/>
 /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Table"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SqlVerbTables(const pText: string; pSet: TSqlTableSet): TArray<TSqlVerbHit>;
@@ -699,8 +717,12 @@ function SqlVerbTables(const pText: string; pSet: TSqlTableSet): TArray<TSqlVerb
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.RePointDataSet (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepControls (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepDataSet (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointPick (DRagLint.Charts.Chain.pas), DRagLint.Charts.MemberAccess.LoadSites (DRagLint.Charts.MemberAccess.pas) (+26 more)</para>
-/// <para>Calls: DRagLint.Charts.Index.CompareGroupKeys</para>
+/// <para>Calls: DRagLint.Charts.Index.CompareGroupKeys, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/1, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/0</para>
 /// <seealso cref="DRagLint.Charts.Index.CompareGroupKeys"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.AddRange"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SortUniqueNames(const pNames: TArray<string>): TArray<string>;
@@ -727,11 +749,12 @@ function WordRx(const pName: string): string;
 /// Emit-LandsWhere.ps1; both ports share this one.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.CheckRoles (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.CheckRoles (DRagLint.Charts.Q.LandsWhere.pas)</para>
-/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I</para>
+/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, System.Generics.Collections.TList.GetItem</para>
 /// <para>Returns: Rows[0].I('n')</para>
 /// <para>SQL: reads SYMBOLS</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
 /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SqlTableSymbolCount(pIndex: TChartsIndex): Integer;

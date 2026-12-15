@@ -50,13 +50,16 @@ type
       /// <exception cref="EJSONException"><!-- drag-lint:auto exc -->Invalid JSON in workspace config: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: [drag-lint]DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
-      /// <para>Calls: Default, TJSONArray, TJSONObject</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
+      /// <para>Calls: Default, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetUTF8, TJSONArray, TJSONObject</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 47 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
-      /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot"/>
-      /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.SaveToFile"/>
+      /// <seealso cref="System.JSON.TJSONAncestor.Value"/>
+      /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
+      /// <seealso cref="System.JSON.TJSONArray.GetValue"/>
+      /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
+      /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadFromFile(const APath: string): TWorkspaceConfig; static;
@@ -65,10 +68,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas)</para>
+      /// <para>Calls: System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.TEncoding.GetUTF8</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
-      /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot"/>
-      /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile"/>
+      /// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+      /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+      /// <seealso cref="System.JSON.TJSONArray.Create"/>
+      /// <seealso cref="System.JSON.TJSONBool.Create"/>
+      /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SaveToFile(const AConfig: TWorkspaceConfig; const APath: string); static;

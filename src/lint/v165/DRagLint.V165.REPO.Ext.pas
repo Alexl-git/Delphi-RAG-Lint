@@ -43,13 +43,13 @@ type
     /// Called once at start-up; touches no file or store.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckFile"/>
     /// <seealso cref="DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject"/>
-    /// <seealso cref="DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -112,7 +112,7 @@ type
     /// between sources, or whose field the repository does not know, is skipped, never guessed.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.RepoFacts.IRepoForm.Components, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, DRagLint.V165.REPO.Ext.CheckDerivedEditable, DRagLint.V165.REPO.Ext.CheckHandlers, DRagLint.V165.REPO.Ext.ReportOrphans</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.RepoFacts.IRepoForm.Components, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, DRagLint.V165.REPO.Ext.CheckDerivedEditable, DRagLint.V165.REPO.Ext.CheckHandlers, DRagLint.V165.REPO.Ext.ReportOrphans, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: nil; VFindings.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>

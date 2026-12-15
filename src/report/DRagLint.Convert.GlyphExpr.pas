@@ -137,11 +137,12 @@ function ParseGlyphExpr(const AText: string; out AExpr: TGlyphExpr): TArray<TGly
 /// has an N reader (CV-2). Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Rules.ValidateBlocks.CheckGlyphLink (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: DRagLint.Convert.GlyphExpr.IsGlyphCountExpr, DRagLint.Convert.GlyphExpr.MakeError, Format</para>
+/// <para>Calls: DRagLint.Convert.GlyphExpr.IsGlyphCountExpr, DRagLint.Convert.GlyphExpr.MakeError, System.SysUtils.Format/2</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 79 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.GlyphExpr.IsGlyphCountExpr"/>
 /// <seealso cref="DRagLint.Convert.GlyphExpr.MakeError"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ValidateGlyphExpr(const AExpr: TGlyphExpr): TArray<TGlyphExprError>;
@@ -169,8 +170,10 @@ function IsGlyphCountExpr(const AExpr: TGlyphExpr): Boolean;
 /// G-link), so the two cannot disagree about which names count. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.GlyphVacuum.AddRow (DRagLint.Convert.GlyphVacuum.pas), DRagLint.Convert.GlyphVacuum.FindCountProp (DRagLint.Convert.GlyphVacuum.pas), DRagLint.Convert.Rules.ConversionRuleWarnings (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: Copy, LastDelimiter, SameText</para>
+/// <para>Calls: Copy, System.SysUtils.LastDelimiter, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
+/// <seealso cref="System.SysUtils.LastDelimiter"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsGlyphCountPropName(const AName: string): Boolean;

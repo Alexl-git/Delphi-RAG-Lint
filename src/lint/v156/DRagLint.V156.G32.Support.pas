@@ -45,7 +45,7 @@ type
     /// An unreadable source file returns nil (nothing can be proven).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.G32.TV156G32Rules.CheckFile (DRagLint.V156.G32.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.V156.G32.Support.ClassifyArg, DRagLint.V156.G32.Support.FeedsWideVariable, DRagLint.V156.G32.Support.SplitArgs, Format, MatchText, SameText</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.V156.G32.Support.ClassifyArg, DRagLint.V156.G32.Support.FeedsWideVariable, DRagLint.V156.G32.Support.SplitArgs, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
@@ -54,6 +54,7 @@ type
     /// <seealso cref="DRagLint.V156.G32.Support.ClassifyArg"/>
     /// <seealso cref="DRagLint.V156.G32.Support.FeedsWideVariable"/>
     /// <seealso cref="DRagLint.V156.G32.Support.SplitArgs"/>
+    /// <seealso cref="System.StrUtils.MatchText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AStore: ISymbolStore; AFileId: Int64; const APath, ARuleId: string): TArray<TLintFinding>; static;

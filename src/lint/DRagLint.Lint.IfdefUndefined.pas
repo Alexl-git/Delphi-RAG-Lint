@@ -87,14 +87,14 @@ type
     /// <returns>Lowercased symbol names, in first-seen order.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.IfdefUndefined.CollectDprojDefines</para>
+    /// <para>Calls: DRagLint.Lint.IfdefUndefined.CollectDprojDefines, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: Order.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.CollectDprojDefines"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.CheckFiles"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ProjectSearchDirs"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ScanFileTests"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DprojDefineUnion(const ADprojPath: string): TArray<string>; static;
@@ -110,14 +110,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.CheckFiles (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas)</para>
-    /// <para>Calls: DRagLint.Lint.IfdefUndefined.InList, DRagLint.Lint.IfdefUndefined.IsVersionSymbol, DRagLint.Preprocess.Profile.KnownPlatforms, DRagLint.Preprocess.Profile.PlatformBuiltins, LowerCase, StartsStr</para>
+    /// <para>Calls: DRagLint.Lint.IfdefUndefined.InList, DRagLint.Lint.IfdefUndefined.IsVersionSymbol, DRagLint.Preprocess.Profile.KnownPlatforms, DRagLint.Preprocess.Profile.PlatformBuiltins, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.InList"/>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.IsVersionSymbol"/>
     /// <seealso cref="DRagLint.Preprocess.Profile.KnownPlatforms"/>
     /// <seealso cref="DRagLint.Preprocess.Profile.PlatformBuiltins"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.CheckFiles"/>
+    /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsCompilerPredefined(const ASymbol: string): Boolean; static;
@@ -145,7 +145,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.IfdefUndefined.CollectDprojDefines, DRagLint.Lint.IfdefUndefined.DprojSearchDirs, DRagLint.Lint.IfdefUndefined.NearestSymbol, DRagLint.Lint.IfdefUndefined.ScanFile, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined, ExtractFileName, Format, LowerCase, Trim</para>
+    /// <para>Calls: Default, DRagLint.Lint.IfdefUndefined.CollectDprojDefines, DRagLint.Lint.IfdefUndefined.DprojSearchDirs, DRagLint.Lint.IfdefUndefined.NearestSymbol, DRagLint.Lint.IfdefUndefined.ScanFile, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0 (+11 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
@@ -204,15 +204,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas)</para>
-    /// <para>Calls: DRagLint.Lint.IfdefUndefined.ScanFile</para>
+    /// <para>Calls: DRagLint.Lint.IfdefUndefined.ScanFile, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: ScanFile(AFilePath, ASearchDirs, Sets, Tests, AStore)</para>
     /// <para>Mutates: ATests (out), ALocalSymbols (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.ScanFile"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.CheckFiles"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.DprojDefineUnion"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined"/>
-    /// <seealso cref="DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ProjectSearchDirs"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ScanFileTests(const AFilePath: string; const ASearchDirs: TArray<string>;

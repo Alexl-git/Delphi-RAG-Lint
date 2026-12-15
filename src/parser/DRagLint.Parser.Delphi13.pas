@@ -141,10 +141,12 @@ type
 /// Pure; thread-safe. X4, exported for E14.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Index.IncludeUses.ApplyIncludeScopedEnums (DRagLint.Index.IncludeUses.pas), DRagLint.Index.IncludeUses.IncludeEffect (DRagLint.Index.IncludeUses.pas), DRagLint.Parser.Delphi13.TWalkState.Create (DRagLint.Parser.Delphi13.pas)</para>
-/// <para>Calls: DRagLint.Parser.Delphi13.ScanScopedEnumSwitches.ConsiderDirective, Trim, UpperCase</para>
+/// <para>Calls: DRagLint.Parser.Delphi13.ScanScopedEnumSwitches.ConsiderDirective, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, Trim, UpperCase</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 79 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Parser.Delphi13.ScanScopedEnumSwitches.ConsiderDirective"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ScanScopedEnumSwitches(const ASource: TBytes): TArray<TScopedEnumSwitch>;

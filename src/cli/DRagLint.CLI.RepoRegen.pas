@@ -56,8 +56,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_PLAN)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoRegenPlanSub(const pSub: string): Boolean;
@@ -68,8 +69,9 @@ function IsRepoRegenPlanSub(const pSub: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_VERIFY)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoRegenVerifySub(const pSub: string): Boolean;
@@ -80,8 +82,9 @@ function IsRepoRegenVerifySub(const pSub: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(pSub, SUB_BUILD)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsRepoRegenBuildSub(const pSub: string): Boolean;
@@ -92,10 +95,11 @@ function IsRepoRegenBuildSub(const pSub: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenVerifyVerb (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue, SameText</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TRegenArgs)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
@@ -114,7 +118,7 @@ function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
 /// Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.RepoRegen.PlanUsageError, DRagLint.CLI.RepoRegen.PrintPlan, DRagLint.CLI.RepoRegen.ReadSource, DRagLint.CLI.RepoRegen.Refuse, DRagLint.CLI.RepoRegen.SeedTables, DRagLint.FieldRepo.RegenPlan.BuildRegenPlan, DRagLint.FieldRepo.RegenPlan.WriteRegenPlan, DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel, DRagLint.FieldRepo.Schema.OpenRepository, ExpandFileName</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.PlanUsageError, DRagLint.CLI.RepoRegen.PrintPlan, DRagLint.CLI.RepoRegen.ReadSource, DRagLint.CLI.RepoRegen.Refuse, DRagLint.CLI.RepoRegen.SeedTables, DRagLint.FieldRepo.RegenPlan.BuildRegenPlan, DRagLint.FieldRepo.RegenPlan.WriteRegenPlan, DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel, DRagLint.FieldRepo.Schema.OpenRepository, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: Refuse(SUB_PLAN, VError); Refuse(SUB_PLAN, E.Message); if VPlan.BlockedCount &gt; 0 then EXIT_DIFF</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <seealso cref="DRagLint.CLI.RepoRegen.PlanUsageError"/>
@@ -192,7 +196,7 @@ function RunRepoRegenVerifyVerb: Integer;
 /// Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: BoolToStr, Default, DRagLint.CLI.RepoRegen.JsonText, DRagLint.CLI.RepoRegen.PrintNextSteps, DRagLint.CLI.RepoRegen.Refuse, DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget, DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild, Format, Writeln</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.JsonText, DRagLint.CLI.RepoRegen.PrintNextSteps, DRagLint.CLI.RepoRegen.Refuse, DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget, DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild, System.SysUtils.BoolToStr, System.SysUtils.Format/2, System.SysUtils.TStringHelper.ToLower/0, Writeln</para>
 /// <para>Returns: Refuse(SUB_BUILD, '--discard and --apply exclude each other'); Refuse(SUB_BUILD, E.Message); EXIT_OK; VResult.ExitCode</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <para>Catches: ERgBuildError (swallowed)</para>

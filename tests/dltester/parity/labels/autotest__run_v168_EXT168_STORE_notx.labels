@@ -1,0 +1,9 @@
+P1 clean run exits 0	static+runtime	1	
+P2 clean run stores all four units	static+runtime	1	
+X1 no FATAL (the run is not killed by a rollback / commit on a dead transaction)	static+runtime	1	
+X2 no "no transaction is active" / "no such savepoint" replaces the error	static+runtime	1	
+X3 the ORIGINAL error is reported for C.pas	static+runtime	1	
+X4 the files of the lost batch are named as failed (A.pas, B.pas: 2)	static+runtime	1	
+X5 the walk goes on after the loss: D.pas stored, A/B/C not	static+runtime	1	
+X6 the run fails (non-zero exit: failed files)	static+runtime	1	
+X7 a re-run without the hook re-parses the lost files: exit 0, all four stored	static+runtime	1	

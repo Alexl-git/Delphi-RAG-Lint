@@ -67,9 +67,10 @@ function ExtractIncludeUses(const ASites: TArray<TPPIncludeSite>; const AParser:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Index.IncludeUses.ExtractIncludeUses/5 (DRagLint.Index.IncludeUses.pas)</para>
-/// <para>Calls: DRagLint.Index.IncludeUses.IsIdentChar, LowerCase, Pos</para>
+/// <para>Calls: DRagLint.Index.IncludeUses.IsIdentChar, Pos, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: True; False</para>
 /// <seealso cref="DRagLint.Index.IncludeUses.IsIdentChar"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HasUsesWord(const AText: string): Boolean;
@@ -140,7 +141,7 @@ function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: 
 /// byte moves. An unresolved include has no site and stays blank. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
-/// <para>Calls: DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.CountTopLevelCommas, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, DRagLint.Index.IncludeUses.PrevSignificantByte, DRagLint.Index.IncludeUses.ScanIncludeText, MatchText</para>
+/// <para>Calls: DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.CountTopLevelCommas, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, DRagLint.Index.IncludeUses.PrevSignificantByte, DRagLint.Index.IncludeUses.ScanIncludeText, System.StrUtils.MatchText</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 51 lines (full implementation)</para>
 /// <para>Mutates: AParseBytes (var)</para>
 /// <seealso cref="DRagLint.Index.IncludeUses.ComposeIncludeText"/>
@@ -164,9 +165,13 @@ function MarkBodyExprIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: 
 /// position and its name starts with DLINC.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-/// <para>Calls: DRagLint.Index.IncludeUses.HostCharCol, StartsText</para>
+/// <para>Calls: DRagLint.Index.IncludeUses.HostCharCol, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.StartsText</para>
 /// <para>Mutates: AUses (var)</para>
 /// <seealso cref="DRagLint.Index.IncludeUses.HostCharCol"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure DropIncludePlaceholders(const ASites: TArray<TPPIncludeSite>; const AInUses: TArray<Boolean>;
@@ -180,6 +185,7 @@ procedure DropIncludePlaceholders(const ASites: TArray<TPPIncludeSite>; const AI
 /// <param name="AImplementationLine">As for the 4-arg overload.</param>
 /// <param name="AInUses">MarkUsesListIncludes' flags; nil = none marked.</param>
 /// <returns>As for the 4-arg overload.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
 /// <remarks>
 /// A marked site's text is an entry LIST, not a clause: it is parsed as
 /// `uses ` + text, with a closing `;` (after a placeholder entry when the text
@@ -188,7 +194,7 @@ procedure DropIncludePlaceholders(const ASites: TArray<TPPIncludeSite>; const AI
 /// Unmarked sites behave as in the 4-arg overload.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.IncludeUses.ExtractIncludeUses/4 (DRagLint.Index.IncludeUses.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.HasUsesWord, DRagLint.Index.IncludeUses.HostSection, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.LineCount</para>
+/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.HasUsesWord, DRagLint.Index.IncludeUses.HostSection, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.LineCount, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Rows.ToArray</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 56 lines (full implementation)</para>
@@ -241,7 +247,7 @@ function BuildFileIncludeRows(const ASites: TArray<TPPIncludeSite>; const AInUse
 /// second. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-/// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Index.IncludeUses.HostCharCol, DRagLint.Index.IncludeUses.IncludeEffect, DRagLint.Index.IncludeUses.LineColOf, DRagLint.Parser.Delphi13.ScanScopedEnumSwitches</para>
+/// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Index.IncludeUses.HostCharCol, DRagLint.Index.IncludeUses.IncludeEffect, DRagLint.Index.IncludeUses.LineColOf, DRagLint.Parser.Delphi13.ScanScopedEnumSwitches, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/1</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Encoding.Utf8ByteColToCharCol"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.HostCharCol"/>

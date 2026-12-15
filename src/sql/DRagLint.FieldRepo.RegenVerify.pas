@@ -111,7 +111,12 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: TJSONObject</para>
+/// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, TJSONObject</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONValue.GetValue"/>
+/// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseLoadMap(const pJson: string): TArray<TRgLoadEntry>;
@@ -120,12 +125,16 @@ function ParseLoadMap(const pJson: string): TArray<TRgLoadEntry>;
 /// <param name="pExpected">The plan's facts.</param>
 /// <param name="pActual">The facts of the target as read.</param>
 /// <returns>One rvkSchema item per key that is missing, extra or different; sorted by key.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenVerify.FactLines, DRagLint.FieldRepo.RegenVerify.Item</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenVerify.FactLines, DRagLint.FieldRepo.RegenVerify.Item, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenVerify.FactLines"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenVerify.Item"/>
+/// <seealso cref="System.Classes.TStringList.Add"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStringList.SetCaseSensitive"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CompareSchemaFacts(const pExpected, pActual: string): TArray<TRgVerifyItem>;
@@ -174,8 +183,9 @@ function VerifyItemText(const pItem: TRgVerifyItem): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.SwapRuleHolds (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: SameText</para>
+/// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupCoversSource(const pEntries: TArray<TFrBackupEntry>; const pDatabase: string;
@@ -189,7 +199,10 @@ function BackupCoversSource(const pEntries: TArray<TFrBackupEntry>; const pDatab
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.PrintVerify (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: ChangeFileExt, ExtractFileExt, ExtractFileName</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFileName</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SwapCard(const pSourceFile, pTargetFile, pStamp: string): TArray<string>;

@@ -163,17 +163,21 @@ type
 /// <param name="pPlatform">Echoed into the report; the plan was already filtered by it.</param>
 /// <param name="pRepair">Names the repair for a section that could not answer; may be nil.</param>
 /// <returns>One row per distinct database, in plan order.</returns>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// Opens every database read-only and writes nothing. Never raises for a
 /// database it cannot read: that is a row. Caller levels are the same name-based walk
 /// as the single-database verb, so they may include same-named other routines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: Default, DRagLint.Query.CrossImpact.AnswerSection, DRagLint.Query.CrossImpact.SectionKind, ExpandFileName, LowerCase, pRepair</para>
+/// <para>Calls: Default, DRagLint.Query.CrossImpact.AnswerSection, DRagLint.Query.CrossImpact.SectionKind, pRepair, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: Default(TCrossImpactReport)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 51 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.CrossImpact.AnswerSection"/>
 /// <seealso cref="DRagLint.Query.CrossImpact.SectionKind"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildCrossImpact(const pPlan: TIndexPlan; const pQName: string; pDepth: Integer;
@@ -187,12 +191,14 @@ function BuildCrossImpact(const pPlan: TIndexPlan; const pQName: string; pDepth:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.CrossImpact.StateText, DRagLint.Query.CrossImpact.TCrossImpactReport.Complete, DRagLint.Query.CrossImpact.TCrossImpactReport.Found</para>
+/// <para>Calls: DRagLint.Query.CrossImpact.StateText, DRagLint.Query.CrossImpact.TCrossImpactReport.Complete, DRagLint.Query.CrossImpact.TCrossImpactReport.Found, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Query.CrossImpact.StateText"/>
 /// <seealso cref="DRagLint.Query.CrossImpact.TCrossImpactReport.Complete"/>
 /// <seealso cref="DRagLint.Query.CrossImpact.TCrossImpactReport.Found"/>
+/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
+/// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CrossImpactToJson(const pReport: TCrossImpactReport): TJSONObject;
@@ -204,11 +210,13 @@ function CrossImpactToJson(const pReport: TCrossImpactReport): TJSONObject;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.CrossImpact.HasNothing, DRagLint.Query.CrossImpact.TCrossImpactReport.Complete, DRagLint.Query.CrossImpact.WriteSectionText, Format</para>
+/// <para>Calls: DRagLint.Query.CrossImpact.HasNothing, DRagLint.Query.CrossImpact.TCrossImpactReport.Complete, DRagLint.Query.CrossImpact.WriteSectionText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Query.CrossImpact.HasNothing"/>
 /// <seealso cref="DRagLint.Query.CrossImpact.TCrossImpactReport.Complete"/>
 /// <seealso cref="DRagLint.Query.CrossImpact.WriteSectionText"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CrossImpactToText(const pReport: TCrossImpactReport): string;

@@ -77,11 +77,13 @@ type
 /// Pure; the same chart gives the same text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
-/// <para>Calls: DRagLint.Site.Chart.AddSide, DRagLint.Site.Chart.NodeLine, DRagLint.Site.Chart.SideStyle</para>
+/// <para>Calls: DRagLint.Site.Chart.AddSide, DRagLint.Site.Chart.NodeLine, DRagLint.Site.Chart.SideStyle, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="DRagLint.Site.Chart.AddSide"/>
 /// <seealso cref="DRagLint.Site.Chart.NodeLine"/>
 /// <seealso cref="DRagLint.Site.Chart.SideStyle"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SiteChartDot(const pChart: TSiteChart): string;
@@ -101,10 +103,13 @@ function SiteChartDot(const pChart: TSiteChart): string;
 /// (DRagLint.Charts.Dot.UseDotFontCache, same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, IntToStr, Min</para>
+/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, System.Math.Min/2, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.Threading.TThreadPool.Create/0, System.Threading.TThreadPool.SetMaxWorkerThreads, System.Threading.TThreadPool.SetMinWorkerThreads</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.UseDotFontCache"/>
 /// <seealso cref="DRagLint.Site.Chart.RunBatch"/>
+/// <seealso cref="System.Math.Min"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderSiteCharts(const pDotExe: string; const pDots: TArray<string>; const pWorkDir: string;

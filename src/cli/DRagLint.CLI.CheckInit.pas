@@ -31,7 +31,7 @@ interface
 /// unknown / ambiguous target or a --at that names another variable (EHbUsage from the engine).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.CheckInit.DbUsable, DRagLint.CLI.CheckInit.UsageError, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HappensBefore.Render.HbAnswerJson, DRagLint.Query.HappensBefore.Render.HbExitCode, DRagLint.Query.HappensBefore.Render.WriteHbAnswer, DRagLint.Query.HappensBefore.Types.HbParseAt, Flush, Format, IntToStr, TryStrToFloat, Writeln</para>
+/// <para>Calls: Default, DRagLint.CLI.CheckInit.DbUsable, DRagLint.CLI.CheckInit.UsageError, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HappensBefore.Render.HbAnswerJson, DRagLint.Query.HappensBefore.Render.HbExitCode, DRagLint.Query.HappensBefore.Render.WriteHbAnswer, DRagLint.Query.HappensBefore.Types.HbParseAt, Flush, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TFormatSettings.Invariant, System.SysUtils.TryStrToFloat/3, Writeln</para>
 /// <para>Returns: UsageError('needs a target: &lt;QName&gt; (e.g. UnitA.GCache, UnitA.TFoo.FBar) or --at &lt;file&gt;:&lt;line&gt;[:&lt;col&gt;]'); UsageError(Format('--at must be &lt;file&gt;:&lt;line&gt;[:&lt;col&gt;] with line and col &gt;= 1, got "%s"', [pAt])); UsageError('--max-routines needs a whole number &gt;= 0 (0 = the default budget)'); 2; HbExitCode(Answer)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <para>Catches: EHbUsage (swallowed)</para>
