@@ -1,0 +1,3 @@
+namespaced `uses Vcl.Forms` fires	static+runtime	1	
+a form unit with {$R *.dfm} fires	static+runtime	1	
+headless DUnitX unit fires 0 times	static+runtime	1	

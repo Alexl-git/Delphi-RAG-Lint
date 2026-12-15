@@ -270,3 +270,9 @@ autotest__run_rename_nested_local	dd45cdb1a	PASS	PASS	exe
 autotest__run_rename_same_name_handlers	dd45cdb1a	PASS	PASS	exe
 autotest__run_rename_unresolved_by_name	dd45cdb1a	PASS	PASS	exe
 autotest__run_repo_cli_schema	dd45cdb1a	PASS	PASS	exe
+autotest__run_resolution_kind	fb4bfb2ef	PASS	PASS	exe
+autotest__run_resolver_version_guard	fb4bfb2ef	PASS	PASS	exe
+autotest__run_sleep_in_vcl_scope	fb4bfb2ef	PASS	PASS	exe
+autotest__run_v151_CMP_store_rules	fb4bfb2ef	PASS	PASS	exe
+autotest__run_v151_DFMA_form_rules	fb4bfb2ef	PASS	PASS	exe
+autotest__run_v151_LIBFX_lib_effects	fb4bfb2ef	PASS	PASS	exe

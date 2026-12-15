@@ -125,3 +125,76 @@ autotest__run_repo_cli_schema	C8d <*> refuses <*> (exit 1, names the key, no pas
 autotest__run_repo_cli_schema	C8e fb-snapshot refuses DropDatabase (non-zero exit, names the key, no password, file survives)	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
 autotest__run_repo_cli_schema	C9a resolve-dbs --project --json carries the manifest repository	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
 autotest__run_repo_cli_schema	C9b resolve-dbs --project without a repository says `repo: none`	TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck	exe	check-for-check
+autotest__run_resolution_kind	resolved Solo: one row, resolution=exact	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	resolved Solo: resolution is the LAST key of the row	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	resolved Pick: literal-argument overload calls are exact, an unreadable-shape call stays ambiguous	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	resolved A_Predicate: a callback reach is name-only	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	resolved text: totals line names the kinds	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	name path Solo: json rows carry resolution	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	CONTROL name path Solo: an exact row AND a name-only row in one answer	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	name path Missing: an undeclared callee is name-only	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	name path text: totals line names the kinds	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	find-callees: resolved edges carry exact and ambiguous	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	usages: calls rows carry exact and name-only	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	context json: caller_resolution counts exact >= 1 and name-only >= 1	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	context markdown: a name-only caller is suffixed [name-only]	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	external: a library-bound call is resolution=external	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	CONTROL external: same site without a library DB is name-only	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolution_kind	find-callees external rows are resolution=external	TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck	exe	check-for-check
+autotest__run_resolver_version_guard	DRAGLINT_RESOLVER_VERSION is declared	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	resolver surface manifest exists	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	manifest is non-empty	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	every manifest entry resolves to real source	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	no resolve-vocabulary routine is unclassified	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	baseline exists	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	baseline carries exactly ONE active line	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	resolve surface unchanged	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	resolve changed AND the version was bumped	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_resolver_version_guard	resolve changed but DRAGLINT_RESOLVER_VERSION did NOT	TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	exe	check-for-check
+autotest__run_sleep_in_vcl_scope	namespaced `uses Vcl.Forms` fires	TDLT4cs5SleepInVclScopeTest.T1SleepInVclCheck	exe	check-for-check
+autotest__run_sleep_in_vcl_scope	a form unit with {$R *.dfm} fires	TDLT4cs5SleepInVclScopeTest.T1SleepInVclCheck	exe	check-for-check
+autotest__run_sleep_in_vcl_scope	headless DUnitX unit fires 0 times	TDLT4cs5SleepInVclScopeTest.T1SleepInVclCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	fixture folder indexed into a temp DB (exit 0)	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	USupports.pas: interface-holder-of-non-refcounted fires at line 19 (got: 19)	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	USupports.pas: interface-holder-of-non-refcounted silent at line 21	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	USupports.pas: interface-holder-of-non-refcounted silent at line 23	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	USupports.pas: positive control -- with --disable interface-holder-of-non-refcounted line 19 is gone	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UCtor.pas: hides-ancestor-virtual fires at line 15 (got: 15)	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UCtor.pas: hides-ancestor-virtual silent at line 20	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UCtor.pas: positive control -- with --disable hides-ancestor-virtual line 15 is gone	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UFreeNotify.pas: component-missing-free-notification fires at line 28 (got: 28)	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UFreeNotify.pas: component-missing-free-notification silent at line 33	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UFreeNotify.pas: positive control -- with --disable component-missing-free-notification line 28 is gone	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UPalette.pas: component-palette-icon fires at line 26 (got: 26)	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UPalette.pas: component-palette-icon silent at line 25	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_CMP_store_rules	UPalette.pas: positive control -- with --disable component-palette-icon line 26 is gone	TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: inherited-form-handler-without-inherited at UChildForm.pas:21	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: only that handler fires (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes it	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: form-access-before-create at UMain.pas:30	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: one form-access-before-create (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: form-autocreate-and-manual at UMain.pas:37	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: one form-autocreate-and-manual (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: foreign-form-control-access at UMain.pas:52	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: one foreign-form-control-access (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: UMain.dfm reference to dmMain is covered by uses UDm	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes form-access-before-create	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes form-autocreate-and-manual	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	default: foreign-form-control-access is ON by default (1.52 DEFAULTS)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes foreign-form-control-access	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: unit-missing-from-uses at UOrphan.dfm:7	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	index inherit exit 0	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	index proj exit 0	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: inherited-form-handler-without-inherited at UChildForm.pas:21	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: only that handler fires (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: form-access-before-create at UMain.pas:30	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: form-autocreate-and-manual at UMain.pas:37	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: foreign-form-control-access at UMain.pas:52	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: unit-missing-from-uses at UOrphan.dfm:7	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: counts 1/1/1 (got 1/1/1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_LIBFX_lib_effects	c1 OFF: Wrap is '?' (got '?') and side-effect-in-short-circuit is silent (got 0)	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
+autotest__run_v151_LIBFX_lib_effects	c2 ON: Wrap carries g (got 'g,?'), side-effect-in-short-circuit fires once at line 28 (got 1: )	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
+autotest__run_v151_LIBFX_lib_effects	c3 ON: SumWrap keeps '?' (got '?'), CheckPure silent	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
+autotest__run_v151_LIBFX_lib_effects	c4 ON: VirtWrap stays '?' without g (got '?')	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
+autotest__run_v151_LIBFX_lib_effects	c5 ON: FreeWrap takes no h (got '?')	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check
+autotest__run_v151_LIBFX_lib_effects	c6 ON: the stage reports the library call refs it took	TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck	exe	check-for-check

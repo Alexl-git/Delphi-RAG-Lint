@@ -1,0 +1,14 @@
+fixture folder indexed into a temp DB (exit 0)	runtime	1	
+USupports.pas: interface-holder-of-non-refcounted fires at line 19 (got: 19)	runtime	1	
+USupports.pas: interface-holder-of-non-refcounted silent at line 21	runtime	1	
+USupports.pas: interface-holder-of-non-refcounted silent at line 23	runtime	1	
+USupports.pas: positive control -- with --disable interface-holder-of-non-refcounted line 19 is gone	runtime	1	
+UCtor.pas: hides-ancestor-virtual fires at line 15 (got: 15)	runtime	1	
+UCtor.pas: hides-ancestor-virtual silent at line 20	runtime	1	
+UCtor.pas: positive control -- with --disable hides-ancestor-virtual line 15 is gone	runtime	1	
+UFreeNotify.pas: component-missing-free-notification fires at line 28 (got: 28)	runtime	1	
+UFreeNotify.pas: component-missing-free-notification silent at line 33	runtime	1	
+UFreeNotify.pas: positive control -- with --disable component-missing-free-notification line 28 is gone	runtime	1	
+UPalette.pas: component-palette-icon fires at line 26 (got: 26)	runtime	1	
+UPalette.pas: component-palette-icon silent at line 25	runtime	1	
+UPalette.pas: positive control -- with --disable component-palette-icon line 26 is gone	runtime	1	

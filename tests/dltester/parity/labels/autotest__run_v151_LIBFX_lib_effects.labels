@@ -1,0 +1,6 @@
+c1 OFF: Wrap is '?' (got '?') and side-effect-in-short-circuit is silent (got 0)	runtime	1	
+c2 ON: Wrap carries g (got 'g,?'), side-effect-in-short-circuit fires once at line 28 (got 1: )	runtime	1	
+c3 ON: SumWrap keeps '?' (got '?'), CheckPure silent	runtime	1	
+c4 ON: VirtWrap stays '?' without g (got '?')	runtime	1	
+c5 ON: FreeWrap takes no h (got '?')	runtime	1	
+c6 ON: the stage reports the library call refs it took	runtime	1	
