@@ -1,0 +1,3 @@
+array[0..2] of string is NOT reported	static+runtime	1	
+array[0..2] of Integer IS still reported	static+runtime	1	
+a bare string local is not reported (pre-existing)	static+runtime	1	

@@ -1,0 +1,8 @@
+M1 control: plain managed local silent	static+runtime	1	
+M2: outer string after inner inferred var not reported	static+runtime	1	
+M3: outer never-assigned Integer is reported	static+runtime	1	
+M3: ... as IS used (error), not MAY	static+runtime	1	
+M4 control: inner varDef with no assignment is an error	static+runtime	1	
+M4: sibling-block declaration with initialiser silent	static+runtime	1	
+M5 control: genuine may-path still says MAY	static+runtime	1	
+run_used_before_assignment_shadow_slots	runtime	1	

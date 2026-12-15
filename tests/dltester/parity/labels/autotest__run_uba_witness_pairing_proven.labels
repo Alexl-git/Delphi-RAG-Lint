@@ -1,0 +1,16 @@
+all five clauses hold -> SILENT	static+runtime	1	
+a may-unassigned read with NO witness flag is still reported	static+runtime	1	
+and it does NOT say POSSIBLE (no pairing was recognised)	static+runtime	1	
+a DEFINITE unassigned read is still an error	static+runtime	1	
+clause 2 flag never initialised (stack garbage reads True) -> still reported rows=1	runtime	1	
+clause 2 flag never initialised (stack garbage reads True) -> and says POSSIBLE sev=warning	runtime	1	
+clause 3 non-literal write (HaveX := HaveX or Retry) -> still reported rows=1	runtime	1	
+clause 3 non-literal write (HaveX := HaveX or Retry) -> and says POSSIBLE sev=warning	runtime	1	
+clause 3 flag passed to a call (var-param define) -> still reported rows=1	runtime	1	
+clause 3 flag passed to a call (var-param define) -> and says POSSIBLE sev=warning	runtime	1	
+clause 4 flag set from a NESTED routine -> still reported rows=1	runtime	1	
+clause 4 flag set from a NESTED routine -> and says POSSIBLE sev=warning	runtime	1	
+clause 5 a stray ":= True" site that does not assign X -> still reported rows=1	runtime	1	
+clause 5 a stray ":= True" site that does not assign X -> and says POSSIBLE sev=warning	runtime	1	
+clause 1 the flag is a var PARAMETER -> still reported rows=1	runtime	1	
+clause 1 the flag is a var PARAMETER -> and says POSSIBLE sev=warning	runtime	1	

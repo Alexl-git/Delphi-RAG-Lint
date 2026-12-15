@@ -1,0 +1,7 @@
+SANITY: fixture indexed with no errors	static+runtime	1	
+VACUITY: the run produced used-before-assignment findings at all	static+runtime	1	
+S4 SizeOf(X) is NOT a read -- the never-assigned local stays silent	static+runtime	1	
+S4c CONTROL: the same local in a genuine read position IS reported	static+runtime	1	
+S5 a METHOD may not answer a bare-name call	static+runtime	1	
+S5c CONTROL a: a FREE routine with a var param IS consulted (def, silent)	static+runtime	1	
+S5d CONTROL b: a FREE routine with a const param IS consulted (read, reported)	static+runtime	1	

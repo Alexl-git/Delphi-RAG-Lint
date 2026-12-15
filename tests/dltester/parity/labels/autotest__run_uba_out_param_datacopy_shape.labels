@@ -1,0 +1,6 @@
+fixture indexed	static+runtime	1	
+by-value VChanged is reported	static+runtime	1	
+by-value VErrCode is reported	static+runtime	1	
+LChanged passed to `out` is NOT reported	static+runtime	1	
+LErrCode passed to `out` is NOT reported	static+runtime	1	
+uba-out-param-datacopy-shape	runtime	1	

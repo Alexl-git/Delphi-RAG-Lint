@@ -1,0 +1,11 @@
+all fixture statements located	static+runtime	1	
+index built	static+runtime	1	
+positive control: rhs read N := ObjR.K fires (line <*>)	static+runtime	1	
+Obj.K := 1 on an unassigned class local fires as error (line <*>)	static+runtime	1	
+ObjM.K := 8 assigned on one branch fires as warning (line <*>)	static+runtime	1	
+record local R.K := 2 is silent (line <*>)	static+runtime	1	
+assigned-first ObjA.K := 3 is silent (line <*>)	static+runtime	1	
+field K := 4 is silent (line <*>)	static+runtime	1	
+Self.K := 5 is silent (line <*>)	static+runtime	1	
+field FObj.K := 6 is silent (line <*>)	static+runtime	1	
+unresolvable type U.K := 7 is silent -- decision (line <*>)	static+runtime	1	
