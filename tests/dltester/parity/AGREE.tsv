@@ -113,3 +113,13 @@ autotest__run_v156_FB2	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_FIXRB	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_FUSAGE	5e81d68c6	PASS	PASS	exe
 autotest__run_with_and_external_refs	5e81d68c6	PASS	PASS	exe
+autotest__run_is_type_use_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_large_magic_number_date_args	5e81d68c6	PASS	PASS	exe
+autotest__run_markdown_text_nodes	5e81d68c6	PASS	PASS	exe
+autotest__run_object_leak_self_linked	5e81d68c6	PASS	PASS	exe
+autotest__run_proptree	5e81d68c6	PASS	PASS	exe
+autotest__run_proptree_visibility	5e81d68c6	PASS	PASS	exe
+autotest__run_reverse_calltree	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_BK-OWNGATED	5e81d68c6	PASS	PASS	exe
+autotest__run_v152_UNCONN	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_CHB2	5e81d68c6	PASS	PASS	exe
