@@ -10,11 +10,11 @@ run_v163_X67a_connection.ps1 -> DLT.T3s3.X67aConnection   (4 tests) DELETED 1.69
 run_v163_X71_usages_modes.ps1 -> DLT.T3s3.X71UsagesModes   (10 tests; part A needs DRAGLINT_OLD_EXE -- SKIP-ONLY below)
 run_v163_X9_two_tfoo.ps1 -> DLT.T3s3.X9TwoTfoo   (5 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 5)
 run_v164_budget_scale.ps1 -> DLT.T3s3.BudgetScale   (4 tests; the 800 KB pad is built in the scratch folder, DRAGLINT_TEST_RULE_SLEEP_MS is set for one spawned call at a time) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 4)
-run_v164_D2_di_ast.ps1 -> DLT.T3s3.D2DiAst   (24 tests; per-FIRE-line checks are registered from the fixture as it stands, the "firing controls" test also fails on FIRE drift) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 22 of 28)
-run_v164_di_project.ps1 -> DLT.T3s3.DiProject   (35 tests; per-FIRE-line checks registered as D2DiAst, the "silent elsewhere" tests also fail on FIRE drift) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 35)
-run_v164_enumcand.ps1 -> DLT.T3s3.Enumcand   (32 tests; the Firebird section copies an installed Firebird 4 into the scratch folder -- SKIP-ONLY without one; isql reads the count script with -i instead of stdin) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 25 of 32)
+run_v164_D2_di_ast.ps1 -> DLT.T3s3.D2DiAst   (24 tests; per-FIRE-line checks are registered from the fixture as it stands, the "firing controls" test also fails on FIRE drift)
+run_v164_di_project.ps1 -> DLT.T3s3.DiProject   (35 tests; per-FIRE-line checks registered as D2DiAst, the "silent elsewhere" tests also fail on FIRE drift)
+run_v164_enumcand.ps1 -> DLT.T3s3.Enumcand   (32 tests; the Firebird section copies an installed Firebird 4 into the scratch folder -- SKIP-ONLY without one; isql reads the count script with -i instead of stdin)
 run_v164_enumgen.ps1 -> DLT.T3s3.Enumgen   PARTIAL (3 of 13: V-1, V-2, V-4 of the `repo enum-gen` verb; the other ten build with dcc64: H-0, H-1, R-0, R-1, R-1b, R-2, T-0, T-1, T-2, and V-3 needs the harness-written GenEnums.pas)
-run_v164_NOUI.ps1 -> DLT.T3s3.Noui   (15 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 15)
+run_v164_NOUI.ps1 -> DLT.T3s3.Noui   (15 tests)
 
 SKIPPED (tests\dltester\areas\t3s3\skipped.lst): run_v163_X6_readers, run_v164_FDGPEVENTS, run_v164_R0_repofacts (each needs dcc / a compiled helper exe; runners not run).
 

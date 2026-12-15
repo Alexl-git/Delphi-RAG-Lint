@@ -1354,3 +1354,33 @@ tests/autotest/run_v1523_hermetic_selfheal.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v156_B14.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_v156_FB1.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
+tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
+tests/autotest/run_lint_dfm_property_not_declared.ps1	release	default: fast (6.5 s)	6.5
+tests/autotest/run_lintall_no_library_warning.ps1	release	default: fast (5.8 s)	5.8
+tests/autotest/run_shared_unit_staleness.ps1	weekly	rule slow: 74.8 s >= 20 s	74.8
+tests/autotest/run_unit_missing_from_uses.ps1	release	default: fast (10.2 s)	10.2
+tests/autotest/run_unused_public_shared_siblings.ps1	release	default: fast (6.1 s)	6.1
+tests/autotest/run_unused_unit_inline_methods.ps1	release	default: fast (4.4 s)	4.4
+tests/autotest/run_uses_fix_include_skip.ps1	release	default: fast (7.8 s)	7.8
+tests/autotest/run_v1511_RES_function_result_receiver.ps1	release	default: fast (8.7 s)	8.7
+tests/autotest/run_v1511_RES_library_reads.ps1	release	default: fast (7.6 s)	7.6
+tests/autotest/run_v1511_RES_parenless_library_call.ps1	release	default: fast (7.8 s)	7.8
+tests/autotest/run_v152_BUDGET.ps1	weekly	rule slow: 154.1 s >= 20 s	154.1
+tests/autotest/run_v152_DOCPOL.ps1	release	default: fast (9.6 s)	9.6
+tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0
+tests/autotest/run_v163_q2rules2.ps1	weekly	rule lintall: lint-all with extra rules, 18.0 s >= 15 s	18.0
+tests/autotest/run_v164_D2_di_ast.ps1	release	default: fast (14.8 s)	14.8
+tests/autotest/run_v164_NOUI.ps1	weekly	rule slow: 27.4 s >= 20 s	27.4
+tests/autotest/run_v164_S1_sonar.ps1	release	default: fast (8.9 s)	8.9
+tests/autotest/run_v164_di_project.ps1	weekly	rule slow: 23.7 s >= 20 s	23.7
+tests/autotest/run_v164_enumcand.ps1	release	default: fast (13.3 s)	13.3
+tests/autotest/run_v165_D3b_di_ext.ps1	weekly	rule slow: 33.5 s >= 20 s	33.5
+tests/autotest/run_v165_RCA.ps1	release	default: fast (9.9 s)	9.9
+tests/autotest/run_v165_RCB.ps1	weekly	rule lintall: lint-all with extra rules, 19.2 s >= 15 s	19.2
+tests/autotest/run_v165_RCC.ps1	release	default: fast (6.1 s)	6.1
+tests/autotest/run_v165_RCD.ps1	weekly	rule slow: 29.6 s >= 20 s	29.6
+tests/autotest/run_v165_S2a_sonar2.ps1	release	default: fast (6.5 s)	6.5
+tests/autotest/run_v165_S2b_divzflow.ps1	release	default: fast (5.5 s)	5.5
+tests/autotest/run_v165_di_captive.ps1	release	default: fast (8.7 s)	8.7
+tests/autotest/run_v165_enumrules.ps1	release	default: fast (13.6 s)	13.6
+tests/autotest/run_vm_polish_guard.ps1	release	default: fast (4.6 s)	4.6
