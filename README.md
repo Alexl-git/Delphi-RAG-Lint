@@ -307,10 +307,13 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 * `query --text` searches **string literals, DFM, SQL and COMMENT PROSE** -- `//`,
   `{ }`, `(* *)` and `///`. It still does NOT search source text (identifiers,
   declarations); use `query find --decl-contains` for a declaring line.
-  Narrow with `--kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined`;
+  Narrow with `--kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref`;
   `--kind literal` reproduces the behaviour from before comments were indexed.
   SQL built over several `SQL.Add` lines or a `SQL.Text` / `CommandText` concatenation is also
   stored JOINED, so a phrase spanning the lines matches (`--kind sql-joined`, also under `--source sql`).
+  A parameter or field named through a constant (`ParamByName(FLD_X)`, `FieldByName`, `FindParam`,
+  `FindField`) answers the constant's VALUE: each `const` hit is followed by those call sites
+  (`--kind name-ref`, text `FLD_X = value`; matched by the constant's name).
 * `lint <file>` is a strict **subset** of `lint-all`: project-wide rules
   (unused-public-symbol, unused-unit-in-uses, the uses-edge and duplicate-global
   rules) can only fire in `lint-all`. Never report "clean" from a per-file run.
