@@ -3821,6 +3821,11 @@ begin
   if not Body.IsNull then WalkBodyForInlineDecls(Body, 0);
 end; // procedure
 
+function IsResolveVerb(const AName: string): Boolean;
+begin
+  Result:= SameText(AName, 'Resolve') or SameText(AName, 'TryResolve');
+end;
+
 // v8: walk a Spring4D fluent method-access chain (descend the lhs/entity spine of
 // exprDot / exprTpl / exprCall nodes), collect (method, type-arg) links, classify
 // via SpringDI, and emit DI facts. Type-arg text is the verbatim typeref source,
@@ -3828,21 +3833,45 @@ end; // procedure
 // not matter to ClassifyDiChain. Registrations are added to AState.DiBindings
 // (persisted to di_bindings); resolutions/unresolved emit di-resolve/di-unresolved
 // refs.
+// 1.69 EXT-TWORESOLVE: one chain can hold several Resolve<I> / TryResolve<I> links
+// (`A.Resolve<I>.B.Resolve<J>`). The classified one keeps the whole chain as its span;
+// each other one is a di-resolve ref spanning its own call. Pinned by DLTester area
+// v169tworesolve.
 procedure TryEmitSpringDI(const AExpr: TTSNode; const AState: TWalkState);
 var
   Links: TArray<TDiChainLink>;
+  Sites: TArray<TTSNode>     ; // the call node of each link, parallel to Links
 
-  procedure AddLink(const AMethod, ATypeArg: string);
+  procedure AddLink(const AMethod, ATypeArg: string; const ASite: TTSNode);
   var
     Lnk: TDiChainLink;
   begin
     Lnk.MethodName:= AMethod;
     Lnk.TypeArg:= Trim(ATypeArg);
     Links:= Links + [Lnk];
+    Sites:= Sites + [ASite];
+  end;
+
+  // The link ClassifyDiChain took for dioResolve: the first Resolve, else the first TryResolve.
+  function ClassifiedResolve: Integer;
+  begin
+    for var i: Integer:= 0 to High(Links) do
+      if SameText(Links[i].MethodName, 'Resolve') then Exit(i);
+    for var i: Integer:= 0 to High(Links) do
+      if SameText(Links[i].MethodName, 'TryResolve') then Exit(i);
+    Result:= -1;
+  end;
+
+  procedure EmitOtherResolves(ARecorded: Integer);
+  begin
+    for var i: Integer:= High(Links) downto 0 do
+      if (i <> ARecorded) and (Links[i].TypeArg <> '') and IsResolveVerb(Links[i].MethodName) then
+        AState.EmitRef('di-resolve', Links[i].TypeArg, Sites[i]);
   end;
 
 var
   Cur        : TTSNode      ;
+  Site       : TTSNode      ;
   Entity     : TTSNode      ;
   ArgsNode   : TTSNode      ;
   RhsNode    : TTSNode      ;
@@ -3854,25 +3883,32 @@ var
   Guard      : Integer      ;
 begin
   Links:= nil;
+  Sites:= nil;
   Cur  := AExpr;
   Guard:= 0;
   while (not Cur.IsNull) and (Guard < 64) do
   begin
     Inc(Guard);
-    if Cur.NodeType      = 'exprCall' then Cur:= Cur.ChildByField('entity')
-    else if Cur.NodeType = 'exprTpl' then
+    if Cur.NodeType = 'exprCall' then
+    begin
+      Site:= Cur; // the argument list belongs to the link below it
+      Cur := Cur.ChildByField('entity');
+      if Cur.IsNull or ((Cur.NodeType <> 'exprTpl') and (Cur.NodeType <> 'exprDot')) then Continue;
+    end
+    else Site:= Cur;
+    if Cur.NodeType = 'exprTpl' then
     begin
       Entity  := Cur.ChildByField('entity');
       ArgsNode:= Cur.ChildByField('args'  );
       if (not Entity.IsNull) and (Entity.NodeType = 'exprDot') then
       begin
         RhsNode:= Entity.ChildByField('rhs');
-        AddLink(NodeText(RhsNode, AState.Source), NodeText(ArgsNode, AState.Source));
+        AddLink(NodeText(RhsNode, AState.Source), NodeText(ArgsNode, AState.Source), Site);
         Cur:= Entity.ChildByField('lhs');
       end
       else if (not Entity.IsNull) and (Entity.NodeType = 'identifier') then
       begin
-        AddLink(NodeText(Entity, AState.Source), NodeText(ArgsNode, AState.Source));
+        AddLink(NodeText(Entity, AState.Source), NodeText(ArgsNode, AState.Source), Site);
         Break;
       end
       else Cur:= Entity;
@@ -3880,7 +3916,7 @@ begin
     else if Cur.NodeType = 'exprDot' then
     begin
       RhsNode:= Cur.ChildByField('rhs');
-      AddLink(NodeText(RhsNode, AState.Source), '');
+      AddLink(NodeText(RhsNode, AState.Source), '', Site);
       Cur:= Cur.ChildByField('lhs');
     end
     else Break;
@@ -3907,6 +3943,7 @@ begin
     dioResolve   : AState.EmitRef('di-resolve', ResIntf, AExpr)       ;
     dioUnresolved: AState.EmitRef('di-unresolved', UnresMethod, AExpr);
   end; // case
+  EmitOtherResolves(if Outcome = dioResolve then ClassifiedResolve else -1);
 end; // begin
 
 { 1.69 EXT-RESOLVE-EXPR: a container Resolve<I> / TryResolve<I> in EXPRESSION position -- an if /
@@ -3914,9 +3951,11 @@ end; // begin
   target. Walk's statement and assignment-rhs arms classify only the chain that IS the statement
   or the rhs, so every other site went unrecorded and the di-* rules, container-map and thread-map
   never saw it. ATpl is an exprTpl; when it is a Resolve / TryResolve, the call itself
-  (`X.Resolve<I>`, or `X.TryResolve<I>(V)` with its argument list) goes to TryEmitSpringDI, which
-  writes the same di-resolve ref as the assigned form. A chain that IS a statement or an
-  assignment rhs stays with those arms: one ref per site. Pinned by DLTester area v169extresolve. }
+  (`X.Resolve<I>`, or `X.TryResolve<I>(V)` with its argument list) gets the same di-resolve ref as
+  the assigned form, named by ATpl's OWN type argument -- each Resolve of a longer chain arrives
+  here as its own exprTpl (1.69 EXT-TWORESOLVE). A chain that IS a statement or an assignment rhs
+  stays with those arms, which record every Resolve in it: one ref per site. Pinned by DLTester
+  areas v169extresolve and v169tworesolve. }
 procedure TryEmitResolveInExpression(const ATpl: TTSNode; const AState: TWalkState);
 
   function SameSpan(const A, B: TTSNode): Boolean;
@@ -3945,9 +3984,9 @@ begin
   if Entity.NodeType = 'exprDot' then Method:= Entity.ChildByField('rhs')
   else if Entity.NodeType = 'identifier' then Method:= Entity
   else Exit;
-  if Method.IsNull then Exit;
-  var Name: string:= NodeText(Method, AState.Source);
-  if not (SameText(Name, 'Resolve') or SameText(Name, 'TryResolve')) then Exit;
+  if Method.IsNull or (not IsResolveVerb(NodeText(Method, AState.Source))) then Exit;
+  var Intf: string:= Trim(NodeText(ATpl.ChildByField('args'), AState.Source));
+  if Intf = '' then Exit;
   Site:= ATpl;
   Up  := Site.Parent;
   if (not Up.IsNull) and (Up.NodeType = 'exprCall') and SameSpan(Up.ChildByField('entity'), Site) then Site:= Up;
@@ -3960,7 +3999,7 @@ begin
   end;
   if (not Up.IsNull) and (((Up.NodeType = 'statement') and SameSpan(Up.NamedChild(0), Chain)) or
      ((Up.NodeType = 'assignment') and SameSpan(Up.ChildByField('rhs'), Chain))) then Exit;
-  TryEmitSpringDI(Site, AState);
+  AState.EmitRef('di-resolve', Intf, Site);
 end;
 
 { 1.56 EXT-A1 (B2): the number of variant BRANCHES (declVariantClause) under ANode that start at
