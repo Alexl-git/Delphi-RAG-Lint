@@ -1,0 +1,11 @@
+rules total = 625 (got 625)	runtime	1	
+rules fixable = 161 (got 161)	runtime	1	
+rules default-on = 486 (got 486)	runtime	1	
+no duplicate rule id in the catalog	runtime	1	
+all 33 scaffold units exist and are in dpr + dproj ()	runtime	1	
+BuiltinRegistry appends the provider rows	runtime	1	
+OFF list is one function over core + provider rows	runtime	1	
+CLI calls TV151Dispatch.CheckFile twice (lint, lint-all loop)	runtime	1	
+CLI calls TV151Dispatch.CheckProject once (lint-all)	runtime	1	
+every v151 call is gated by TV151Dispatch.Wants or V151Wanted (ungated lines: )	runtime	1	
+V151Wanted is derived from TV151Dispatch.RuleIds	runtime	1	

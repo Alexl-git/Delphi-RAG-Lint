@@ -1000,7 +1000,6 @@ tests/autotest/run_uses_fix_include_skip.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_uses_padded_name.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_uses_recover_guard.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v151_DFMREN_form_rename.ps1	release	default: fast (12.2 s)	12.2
-tests/autotest/run_v151_frame_guard.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_v151_GATE_compile_gate.ps1	weekly	rule slow: 25.3 s >= 20 s	25.3
 tests/autotest/run_v151_GR11_grammar_shapes.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_v151_NARROW_narrow_param.ps1	release	default: fast (2.7 s)	2.7

@@ -407,3 +407,4 @@ autotest__run_unused_unit_helpers	e6302487e	PASS	PASS	exe
 autotest__run_unused_unit_in_uses	e6302487e	PASS	PASS	exe
 autotest__run_unused_unit_inline_methods	e6302487e	PASS	PASS	exe
 autotest__run_v166_TAILS166I_fix_seam_user_temp	be51de67e	PASS	PASS	exe
+autotest__run_v151_frame_guard	c0cd619fa	PASS	PASS	exe
