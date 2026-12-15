@@ -1,0 +1,10 @@
+SANITY: both fixture units indexed with no errors	static+runtime	1	
+SANITY: find-callers --name Child --resolved --json parsed	static+runtime	1	
+SANITY: the METHOD Child has NO resolved caller (the dangerous shape)	static+runtime	1	
+SANITY: every Child row is a WRITE of one of the five locals (D31), nothing else	static+runtime	1	
+SANITY: and there are exactly five such rows (not vacuous on an empty answer)	static+runtime	1	
+SANITY: Anchor HAS a resolved caller (DriveAnchor)	static+runtime	1	
+SANITY: the generator actually produced an edit for each (not a no-op)	static+runtime	1	
+Child gets NO "Called from:" list (5 local vars make the name ambiguous)	static+runtime	1	
+POSITIVE CONTROL: Anchor STILL gets its "Called from:" list	static+runtime	1	
+POSITIVE CONTROL: and it names the real caller	static+runtime	1	

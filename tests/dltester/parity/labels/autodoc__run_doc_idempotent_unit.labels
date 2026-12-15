@@ -1,0 +1,4 @@
+passA: produced edits	static+runtime	1	
+passB parsed	static+runtime	1	
+GATE passB: edits = 0 (reproducible)	static+runtime	1	
+IDEMPOTENT: bytes identical after pass B vs pass A	static+runtime	1	

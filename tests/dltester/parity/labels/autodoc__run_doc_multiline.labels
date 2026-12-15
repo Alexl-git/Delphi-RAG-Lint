@@ -1,0 +1,6 @@
+apply #1: exit 0	static+runtime	1	
+no orphan (non-///) doc continuation lines	static+runtime	1	
+frag present and ///-prefixed: '<*>'	static+runtime	3	
+exactly one <summary> tag	static+runtime	1	
+exactly one AUTO_BEGIN block	static+runtime	1	
+IDEMPOTENT: file bytes identical after run 2 vs run 1	static+runtime	1	

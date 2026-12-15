@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+RESOLVED: TMaker.Create has a real call edge (type-name receiver)	static+runtime	1	
+TMaker.Create lists MakerHost, its one real caller	static+runtime	1	
+NOT fabricated: OtherHost (constructs a different class) is absent	static+runtime	1	
+if ThirdHost appears at all it is MARKED uncertain, never plain	static+runtime	1	
+UNANCHORED + ambiguous name: claims NO callers at all	static+runtime	1	
+CONTROL: ambiguous Poke does not claim the OTHER Poke's call site	static+runtime	1	

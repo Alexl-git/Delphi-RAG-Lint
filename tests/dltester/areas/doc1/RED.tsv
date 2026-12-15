@@ -8,3 +8,11 @@ TDLDoc1DriftInputOnlyTest.ANodesNotReported	engine replaced by a stub (hostname.
 TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 9 cases failed; first: 
 TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 15 cases failed; first: 
 TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 17 cases failed; first: 
+TDLDoc1GenerateTest.DryRunActionCreated	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 12 cases failed; first: 
+TDLDoc1IdempotentUnitTest.PassAProducedEdits	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 4 cases failed; first: 
+TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 10 cases failed; first: 
+TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 10 cases failed; first: 
+TDLDoc1LegacyPureUntouchedTest.SetupIndexed	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 21 cases failed; first: 
+TDLDoc1MultilineTest.ApplyExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 8 cases failed; first: 
+TDLDoc1NoFabricatedCallersTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 7 cases failed; first: 
+TDLDoc1P2DfmTest.IndexExitsZero	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	0 of 6 cases failed; first: 

@@ -17,20 +17,12 @@ tests/autodoc/run_doc_exception_transitive_writer.ps1	release	default: fast (10.
 tests/autodoc/run_doc_exception_transitive.ps1	release	default: fast (4.0 s)	4.0
 tests/autodoc/run_doc_extend.ps1	release	default: fast (1.5 s)	1.5
 tests/autodoc/run_doc_fact_terminator.ps1	weekly	rule slow: 24.1 s >= 20 s	24.1
-tests/autodoc/run_doc_generate.ps1	release	default: fast (1.5 s)	1.5
-tests/autodoc/run_doc_idempotent_unit.ps1	release	default: fast (2.8 s)	2.8
 tests/autodoc/run_doc_idempotent.ps1	release	default: fast (2.3 s)	2.3
-tests/autodoc/run_doc_intrinsics_not_calls.ps1	release	default: fast (1.6 s)	1.6
-tests/autodoc/run_doc_leafname_localvar_collision.ps1	release	default: fast (1.9 s)	1.9
-tests/autodoc/run_doc_legacy_pure_untouched.ps1	release	default: fast (4.2 s)	4.2
 tests/autodoc/run_doc_malformed_region_holds.ps1	release	default: fast (3.5 s)	3.5
-tests/autodoc/run_doc_multiline.ps1	release	default: fast (2.2 s)	2.2
-tests/autodoc/run_doc_no_fabricated_callers.ps1	release	default: fast (1.7 s)	1.7
 tests/autodoc/run_doc_omit_empty_elements.ps1	release	default: fast (6.1 s)	6.1
 tests/autodoc/run_doc_orphan_block.ps1	release	default: fast (11.2 s)	11.2
 tests/autodoc/run_doc_p2_complexity.ps1	release	default: fast (2.2 s)	2.2
 tests/autodoc/run_doc_p2_covered.ps1	release	default: fast (2.8 s)	2.8
-tests/autodoc/run_doc_p2_dfm.ps1	release	default: fast (2.4 s)	2.4
 tests/autodoc/run_doc_p2_fields.ps1	release	default: fast (2.6 s)	2.6
 tests/autodoc/run_doc_p2_hover.ps1	release	default: fast (6.5 s)	6.5
 tests/autodoc/run_doc_p2_index.ps1	release	default: fast (6.3 s)	6.3

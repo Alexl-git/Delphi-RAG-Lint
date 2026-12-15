@@ -731,3 +731,11 @@ autodoc__run_doc_drift_input_only	0939a4fd8	PASS	PASS	exe
 autodoc__run_doc_drift_private_member	0939a4fd8	PASS	PASS	exe
 autodoc__run_doc_exception_raise_shapes	0939a4fd8	PASS	PASS	exe
 autodoc__run_doc_exception_transitive_caught	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_generate	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_idempotent_unit	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_intrinsics_not_calls	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_leafname_localvar_collision	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_legacy_pure_untouched	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_multiline	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_no_fabricated_callers	cfd8987f9	PASS	PASS	exe
+autodoc__run_doc_p2_dfm	cfd8987f9	PASS	PASS	exe
