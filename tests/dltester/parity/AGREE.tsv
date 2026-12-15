@@ -449,3 +449,6 @@ autotest__run_lsp_uri_encoding_guard	c7f3392db	PASS	PASS	exe
 autotest__run_mcp_protocol_guard	c7f3392db	PASS	PASS	exe
 autotest__run_query_callers_shared_guard	c7f3392db	PASS	PASS	exe
 autotest__run_outline_resolves_from_file	c7f3392db	PASS	PASS	exe
+autotest__run_refs_142_shapes	ea18400e2	PASS	PASS	exe
+autotest__run_unit_missing_bound_refs	ea18400e2	PASS	PASS	exe
+autotest__run_resolve_dbs_membership_guard	ea18400e2	PASS	PASS	exe

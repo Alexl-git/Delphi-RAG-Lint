@@ -1,0 +1,16 @@
+index exits 0	static+runtime	1	
+refs were read for the fixture (premise)	static+runtime	1	
+CONTROL: the cast ref is still kind call, bound to the enum	static+runtime	1	
+usages TPrKind answered JSON (premise)	static+runtime	1	
+usages TPrKind: the cast at uPrB:17 is NOT under calls	static+runtime	1	
+usages TPrKind: the cast at uPrB:17 IS under types	static+runtime	1	
+usages TPrKind: the local var type at uPrB:13 stays under types	static+runtime	1	
+CONTROL: PrTwin(Ord(K)) (a real one-arg call) stays under calls	static+runtime	1	
+(pShape as TPrShape).Name has ONE member-access ref	static+runtime	1	
+... with receiver text (pShape as TPrShape)	static+runtime	1	
+usages FeedHarvest: uPrB:20 is a write	static+runtime	1	
+IPrStore has a type_use ref at uPrRefFn:8	static+runtime	1	
+PR_VERSION has a read ref at uPrConst:8	static+runtime	1	
+CONTROL: uPrMove (uPrA used only in implementation) IS a MOVE candidate	static+runtime	1	
+uPrConst (VERSION = PR_VERSION) is NOT a MOVE candidate	static+runtime	1	
+uPrRefFn (reference to function: IPrStore) is NOT a MOVE candidate	static+runtime	1	

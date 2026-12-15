@@ -10,9 +10,9 @@ run_mcp_protocol_guard.ps1 -> DLT.T4fs5.McpProtocolGuard   (20 tests) DELETED 1.
 run_query_callers_shared_guard.ps1 -> DLT.T4fs5.QueryCallersSharedGuard   (20 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 20)
 run_no_default_db.ps1 -> DLT.T4fs5.NoDefaultDb   (9 tests)
 run_outline_resolves_from_file.ps1 -> DLT.T4fs5.OutlineResolvesFromFile   (5 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 5)
-run_refs_142_shapes.ps1 -> DLT.T4fs5.Refs142Shapes   (16 tests)
-run_unit_missing_bound_refs.ps1 -> DLT.T4fs5.UnitMissingBoundRefs   (21 tests)
-run_resolve_dbs_membership_guard.ps1 -> DLT.T4fs5.ResolveDbsMembershipGuard   (10 tests)
+run_refs_142_shapes.ps1 -> DLT.T4fs5.Refs142Shapes   (16 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 13 of 16)
+run_unit_missing_bound_refs.ps1 -> DLT.T4fs5.UnitMissingBoundRefs   (21 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 21)
+run_resolve_dbs_membership_guard.ps1 -> DLT.T4fs5.ResolveDbsMembershipGuard   (10 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 10 of 10)
 UNTWINNED (not reached, budget): run_output_encoding.ps1 (needs raw stdout/stderr BYTES: TDLProcess decodes UTF-8; a CreateProcess byte-capture helper is needed), run_project_db_resolve.ps1 (python + manifest fixtures, 25 KB), run_sql_verb_guard.ps1 (19 KB), run_type_ref_gap_e.ps1 (python), run_rename_other_paths.ps1 (partial: missing arms), run_v152_COLS.ps1 (library DB: TT3s5bLib scratch copy).
 run_output_encoding.ps1	DLT.T4fs5.OutputEncoding	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)
 run_project_db_resolve.ps1	DLT.T4fs5.ProjectDbResolve	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)

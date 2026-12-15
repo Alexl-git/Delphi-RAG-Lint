@@ -855,7 +855,6 @@ tests/autotest/run_refact_extract_interface.ps1	weekly	rule slow: 52.1 s >= 20 s
 tests/autotest/run_refact_lazy_init.ps1	weekly	rule slow: 55.0 s >= 20 s	55.0
 tests/autotest/run_refact_narrow_param.ps1	release	default: fast (19.7 s)	19.7
 tests/autotest/run_refact_redundant_cast.ps1	weekly	rule slow: 36.5 s >= 20 s	36.5
-tests/autotest/run_refs_142_shapes.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_reftype_refs.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_register_project_guard.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_rename_delegation.ps1	release	default: fast (13.0 s)	13.0
@@ -878,7 +877,6 @@ tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_repo_ownroots_tracked.ps1	release	default: fast (12.3 s)	12.3
 tests/autotest/run_resolve_dbs_in_uncovered.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_resolve_dbs_library_contract.ps1	release	default: fast (7.6 s)	7.6
-tests/autotest/run_resolve_dbs_membership_guard.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_resolve_dbs_missing_path.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_resolver_advice_names_project_form.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_resolver_note_names_versions.ps1	release	default: fast (3.6 s)	3.6
@@ -944,7 +942,6 @@ tests/autotest/run_typeat_index_first.ps1	weekly	rule realdb: needs a real proje
 tests/autotest/run_uba_typed_method_modes.ps1	release	default: fast (12.2 s)	12.2
 tests/autotest/run_uba_with_record.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_unit_level_call_resolution.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_unit_missing_bound_refs.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_unit_qualified_routine_refs.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_unit_uses_targets.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_unused_unit_init_section.ps1	release	default: fast (10.0 s)	10.0

@@ -96,3 +96,39 @@ autotest__run_outline_resolves_from_file	T3 DISCRIMINATION a file in no index is
 autotest__run_outline_resolves_from_file	T4 an explicit --db is honoured unchanged	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
 autotest__run_outline_resolves_from_file	T1/T2 outline-vs-resolve-dbs agreement	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
 autotest__run_outline_resolves_from_file	T4 explicit --db	TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck	exe	check-for-check
+autotest__run_refs_142_shapes	index exits 0	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	refs were read for the fixture (premise)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	CONTROL: the cast ref is still kind call, bound to the enum	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind answered JSON (premise)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind: the cast at uPrB:17 is NOT under calls	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind: the cast at uPrB:17 IS under types	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages TPrKind: the local var type at uPrB:13 stays under types	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	CONTROL: PrTwin(Ord(K)) (a real one-arg call) stays under calls	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	(pShape as TPrShape).Name has ONE member-access ref	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	... with receiver text (pShape as TPrShape)	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	usages FeedHarvest: uPrB:20 is a write	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	IPrStore has a type_use ref at uPrRefFn:8	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	PR_VERSION has a read ref at uPrConst:8	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	CONTROL: uPrMove (uPrA used only in implementation) IS a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	uPrConst (VERSION = PR_VERSION) is NOT a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_refs_142_shapes	uPrRefFn (reference to function: IPrStore) is NOT a MOVE candidate	TDLT4fs5Refs142ShapesTest.T1Refs142Check	exe	check-for-check
+autotest__run_unit_missing_bound_refs	<*> <*> is bound	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: fresh index, every unit in uses -> lint-all silent	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	bound <*>, unit gone from uses -> finding names uDecl	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: bound ref, unit still in uses -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: another used unit declares the name -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: scoped unit listed by its short name -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: the text declares the name itself -> nothing	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	NEG: bound member without a receiver is never a candidate	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	the same file fires for the base type	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_unit_missing_bound_refs	--fix puts the unit back in the implementation clause	TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	fixture: all three indexes were built	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	fixture: the sibling-folder unit is indexed in BOTH project DBs	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	it resolves to something at all	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	B2.1 the project index that CONTAINS it is named	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	B2.3 both holding indexes are listed	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	a holder leads the list	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	the non-holding folder index is kept as a trailing fallback, not dropped	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	the active project breaks the tie and leads	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	B2.2 the folder-matched index still answers	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_resolve_dbs_membership_guard	a unit in the project file's own folder resolves to its index	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check

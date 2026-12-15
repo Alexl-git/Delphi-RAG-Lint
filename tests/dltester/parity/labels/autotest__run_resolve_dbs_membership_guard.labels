@@ -1,0 +1,10 @@
+fixture: all three indexes were built	static+runtime	1	
+fixture: the sibling-folder unit is indexed in BOTH project DBs	static+runtime	1	
+it resolves to something at all	static+runtime	1	
+B2.1 the project index that CONTAINS it is named	static+runtime	1	
+B2.3 both holding indexes are listed	static+runtime	1	
+a holder leads the list	static+runtime	1	
+the non-holding folder index is kept as a trailing fallback, not dropped	static+runtime	1	
+the active project breaks the tie and leads	static+runtime	1	
+B2.2 the folder-matched index still answers	static+runtime	1	
+a unit in the project file's own folder resolves to its index	static+runtime	1	
