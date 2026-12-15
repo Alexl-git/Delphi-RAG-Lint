@@ -929,7 +929,6 @@ tests/autotest/run_output_encoding_written_files.ps1	weekly	rule slow: 20.3 s >=
 tests/autotest/run_output_encoding.ps1	release	default: fast (15.6 s)	15.6
 tests/autotest/run_output_file_encoding.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_output_locations.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_overload_impl_shape.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_overview.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_overwrite_before_read_interface_release.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_overwrite_before_read_pretry.ps1	release	default: fast (2.6 s)	2.6
@@ -1426,7 +1425,6 @@ tests/autotest/run_v156_CHB1.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v156_CHB2.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_CONQ_e2e.ps1	release	default: fast (14.5 s)	14.5
-tests/autotest/run_v156_CONQ.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v156_DFMR.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_v156_EXTA1_facts.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_v156_EXTATTR.ps1	release	default: fast (3.1 s)	3.1
@@ -1705,7 +1703,6 @@ tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
 tests/autotest/run_v167_RCG1_rules.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCG2_rules.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCG3_rules.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v167_RCG4_rules.ps1	weekly	rule realdb: needs a real project or library DB	49.0
 tests/autotest/run_v167_RCG5.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCP.ps1	weekly	rule lintall: lint-all with extra rules, 20.2 s >= 15 s	20.2
 tests/autotest/run_v167_REAL167_case_rename.ps1	release	default: fast (4.9 s)	4.9

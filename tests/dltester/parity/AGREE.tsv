@@ -90,3 +90,6 @@ autotest__run_index_prune	5e81d68c6	PASS	PASS	exe
 autotest__run_index_resume_per_file	5e81d68c6	PASS	PASS	exe
 autotest__run_index_stale_library_guard	5e81d68c6	PASS	PASS	exe
 autotest__run_nested_routine_refs	5e81d68c6	PASS	PASS	exe
+autotest__run_overload_impl_shape	5e81d68c6	PASS	PASS	exe
+autotest__run_v156_CONQ	5e81d68c6	PASS	PASS	exe
+autotest__run_v167_RCG4_rules	5e81d68c6	PASS	PASS	exe
