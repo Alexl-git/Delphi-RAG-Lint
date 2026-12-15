@@ -388,3 +388,13 @@ autotest__run_v164_di_project	e134885ea	PASS	PASS	exe
 autotest__run_v164_enumcand	e134885ea	PASS	PASS	exe
 autotest__run_v164_NOUI	e134885ea	PASS	PASS	exe
 autotest__run_v1511_RES_parenless_library_call	1022d8a68	PASS	PASS	exe
+autotest__run_thirdparty_head_guard	fbe5b778b	PASS	PASS	exe
+autotest__run_typeat_generic_member	fbe5b778b	PASS	PASS	exe
+autotest__run_typeat_scope	fbe5b778b	PASS	PASS	exe
+autotest__run_unit_missing_from_uses	fbe5b778b	PASS	PASS	exe
+autotest__run_unit_missing_long_receiver	fbe5b778b	PASS	PASS	exe
+autotest__run_unit_usage_degrades	fbe5b778b	PASS	PASS	exe
+autotest__run_unit_usage_project_wide	fbe5b778b	PASS	PASS	exe
+autotest__run_unit_usage_reads_only_matches	fbe5b778b	PASS	PASS	exe
+autotest__run_unit_uses_origin_columns	fbe5b778b	PASS	PASS	exe
+autotest__run_unused_param_addr_taken	fbe5b778b	PASS	PASS	exe

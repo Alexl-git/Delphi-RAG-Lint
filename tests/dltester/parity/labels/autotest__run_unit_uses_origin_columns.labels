@@ -1,0 +1,10 @@
+fresh index exits 0	static+runtime	1	
+fresh unit_uses has origin_path + include_line	static+runtime	1	
+positive control: IncA.pas has its IncB row	static+runtime	1	
+IncA.pas inline rows: origin_path NULL	static+runtime	1	
+IncA.pas inline rows: include_line NULL	static+runtime	1	
+control: the OLD engine DB lacks the columns	static	1	SKIP-ARM not printed in the seed run
+new engine reads the OLD DB read-only (unit-usage exits 0, names IncA)	static	1	SKIP-ARM not printed in the seed run
+new engine reindexes the old DB (exit 0)	static	1	SKIP-ARM not printed in the seed run
+migration added origin_path + include_line	static	1	SKIP-ARM not printed in the seed run
+migration added idx_unit_uses_origin	static	1	SKIP-ARM not printed in the seed run

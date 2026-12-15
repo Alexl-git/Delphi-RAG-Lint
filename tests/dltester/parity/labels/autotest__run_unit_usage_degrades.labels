@@ -1,0 +1,19 @@
+the absent unit HAS a uses row	static+runtime	1	
+and NO symbol of its own in this index	static+runtime	1	
+it exits 0 instead of 2	static+runtime	1	
+and names the importing file	static+runtime	1	
+with the uses line number	static+runtime	1	
+and says the exports are not in this DB	static+runtime	1	
+and says reference counts were NOT computed	static+runtime	1	
+CONTROL: it never says DEAD IMPORT (that would be an artefact, not a fact)	static+runtime	1	
+the JSON form parses	static+runtime	1	
+JSON: exports_known is false	static+runtime	1	
+CONTROL: JSON carries NO ref_count key -- an unmeasured 0 must not be readable as measured	static+runtime	1	
+exits 0	static+runtime	1	
+reports the export count (the normal shape)	static+runtime	1	
+and REAL reference counts, not the degraded note	static+runtime	1	
+still exits 2 -- "degrade" must not become "never fail"	static+runtime	1	
+and still says so	static+runtime	1	
+the banner mentions unit-usage at all (scan is not vacuous)	static+runtime	1	
+it does not still say the project DB alone exits 2	static+runtime	1	
+and it says which form DOES exit 2	static+runtime	1	

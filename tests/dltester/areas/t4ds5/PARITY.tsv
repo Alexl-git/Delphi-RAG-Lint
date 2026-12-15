@@ -1,0 +1,104 @@
+autotest__run_thirdparty_head_guard	clean tree exits 0	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_thirdparty_head_guard	drifted BPL is ignored	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_thirdparty_head_guard	POSITIVE CONTROL: drifted DLL exits 1	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_thirdparty_head_guard	drift names the file and both sizes	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_thirdparty_head_guard	override exits 0 with WARNING	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_thirdparty_head_guard	deleted DLL exits 1	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_thirdparty_head_guard	not a work tree exits 2	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_typeat_generic_member	index lib exits 0	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	index prj exits 0	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	located ATokens line	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	local resolves with dbLib passed last (primary-store selection)	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	located Count line	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	ATokens.Count resolves to the generic base Count property	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	and shows the real signature (NativeInt)	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	absent member -> honest owner-type floor (not a wrong symbol)	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	reindex prj (with Inh) exits 0	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	located D.BaseOp line	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_generic_member	inherited member resolves to the ancestor method	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
+autotest__run_typeat_scope	index fixture exits 0	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	db created	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	located Shadow signature line in fixture	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	located Shadow body line in fixture	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	signature N resolves to Shadow.N (not TFoo.N)	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	signature N does NOT resolve to TFoo.N	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	body N resolves to Shadow.N (not TFoo.N)	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	body N does NOT resolve to TFoo.N	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_typeat_scope	TFoo.N (the field) is still indexed	TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	impl-only use -> one finding, implementation clause	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	interface type use -> interface clause	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: unit already in uses (and a member after a dot) -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: a local of that name -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: an unindexed used unit could declare it -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	cycle: interface would close uCycA -> uCycB -> uCycA, implementation offered	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: dotted uses entry padded before the dot (uHelper .Pad) -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	padded entry does not hide a truly missing unit -> one finding for uCsLog	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	lint-all reports the same rule (impl + intf + cycle + wsMiss = 4)	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	rules --json lists the rule as fixable	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	--fix creates the implementation clause	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	--fix extends the interface clause in its own layout	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	--fix output stays 7-bit ASCII + CRLF	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	precondition: the two chained CsPad call refs carry their >512-char receiver	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	NEG: .CsPad after a > 512-char receiver -> nothing	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	NEG: CsPad after a dot that ends the previous line -> nothing	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	NEG: no chained .Replace link is reported (receiver past the cap)	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	range 0..CsMax -> one finding naming uCsLog	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	PC: bare CsPad under a // comment ending in a period -> one finding	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	PC: bare CsPad under { don't } // done. -> one finding	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_missing_long_receiver	bare CsPad in the same unit -> one finding naming uCsLog (4 findings in all)	TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	the absent unit HAS a uses row	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and NO symbol of its own in this index	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	it exits 0 instead of 2	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and names the importing file	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	with the uses line number	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and says the exports are not in this DB	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and says reference counts were NOT computed	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	CONTROL: it never says DEAD IMPORT (that would be an artefact, not a fact)	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	the JSON form parses	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	JSON: exports_known is false	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	CONTROL: JSON carries NO ref_count key -- an unmeasured 0 must not be readable as measured	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	exits 0	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	reports the export count (the normal shape)	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and REAL reference counts, not the degraded note	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	still exits 2 -- "degrade" must not become "never fail"	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and still says so	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	the banner mentions unit-usage at all (scan is not vacuous)	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	it does not still say the project DB alone exits 2	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_degrades	and it says which form DOES exit 2	TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	fixture indexed	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	the query returned rows at all	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	exactly the two A.Lib importers are listed	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	the real consumer is reported as referencing	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	the importer that references nothing is a DEAD IMPORT	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	a file that imports nothing is absent	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	an A.Lib query does not list the B.Lib importer	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	a B.Lib query lists exactly its own importer	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	<*>: per-file and project-wide agree	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	it exits non-zero	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	it says the unit is not indexed	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	and it does NOT claim zero importers	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	--json emits a parseable array	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	--json lists the same file count	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_project_wide	--json marks the dead import referenced:false	TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck	exe	check-for-check
+autotest__run_unit_usage_reads_only_matches	SANITY: fixture indexed	TDLT4ds5UnitUsageReadsOnlyMatchesTest.T1UnitUsageReadsOnlyMatchesCheck	exe	check-for-check
+autotest__run_unit_usage_reads_only_matches	U1 the refs read are only those naming an export (not the 60 unrelated calls)	TDLT4ds5UnitUsageReadsOnlyMatchesTest.T1UnitUsageReadsOnlyMatchesCheck	exe	check-for-check
+autotest__run_unit_usage_reads_only_matches	U2 the answer: uUser references uLib through 2 exports	TDLT4ds5UnitUsageReadsOnlyMatchesTest.T1UnitUsageReadsOnlyMatchesCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	fresh index exits 0	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	fresh unit_uses has origin_path + include_line	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	positive control: IncA.pas has its IncB row	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	IncA.pas inline rows: origin_path NULL	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	IncA.pas inline rows: include_line NULL	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	control: the OLD engine DB lacks the columns	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	new engine reads the OLD DB read-only (unit-usage exits 0, names IncA)	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	new engine reindexes the old DB (exit 0)	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	migration added origin_path + include_line	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unit_uses_origin_columns	migration added idx_unit_uses_origin	TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	A1: Plain(A, B) reports exactly B	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	A2: passed by bare name	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	A3: registered via @Handler1	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	A4: registered only in an inactive IFDEF	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	A5: method sharing a name with an addr-taken free routine	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	free Shared uses its parameter	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	Register1 uses P	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	Register2 uses H	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check
+autotest__run_unused_param_addr_taken	Driver has no parameters	TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck	exe	check-for-check

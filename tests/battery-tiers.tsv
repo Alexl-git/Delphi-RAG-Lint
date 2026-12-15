@@ -972,27 +972,17 @@ tests/autotest/run_test_project_rule_scoping.ps1	release	default: fast (9.7 s)	9
 tests/autotest/run_text_query_adhoc_db.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_textedit_encoding.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_textedit_sameline.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_thirdparty_head_guard.ps1	release	default: fast (14.0 s)	14.0
 tests/autotest/run_type_decl_shapes.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_type_prefix_exception_ancestor.ps1	release	default: fast (18.6 s)	18.6
 tests/autotest/run_type_prefix_exception_no_db.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_type_ref_gap_e.ps1	release	default: fast (5.2 s)	5.2
-tests/autotest/run_typeat_generic_member.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_typeat_index_first.ps1	weekly	rule realdb: needs a real project or library DB	5.9
-tests/autotest/run_typeat_scope.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_uba_typed_method_modes.ps1	release	default: fast (12.2 s)	12.2
 tests/autotest/run_uba_with_record.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_unit_level_call_resolution.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_unit_missing_bound_refs.ps1	release	default: fast (6.7 s)	6.7
-tests/autotest/run_unit_missing_from_uses.ps1	release	default: fast (10.2 s)	10.2
-tests/autotest/run_unit_missing_long_receiver.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_unit_qualified_routine_refs.ps1	release	default: fast (2.9 s)	2.9
-tests/autotest/run_unit_usage_degrades.ps1	release	default: fast (4.7 s)	4.7
-tests/autotest/run_unit_usage_project_wide.ps1	release	default: fast (3.8 s)	3.8
-tests/autotest/run_unit_usage_reads_only_matches.ps1	release	default: fast (6.7 s)	6.7
-tests/autotest/run_unit_uses_origin_columns.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_unit_uses_targets.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_unused_param_addr_taken.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_unused_public_own_unit_perf.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_unused_public_shared_siblings.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_unused_public_symbol_own_unit_tier.ps1	release	default: fast (5.2 s)	5.2

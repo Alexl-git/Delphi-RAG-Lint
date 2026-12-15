@@ -1,0 +1,8 @@
+precondition: the two chained CsPad call refs carry their >512-char receiver	static+runtime	1	
+NEG: .CsPad after a > 512-char receiver -> nothing	static+runtime	1	
+NEG: CsPad after a dot that ends the previous line -> nothing	static+runtime	1	
+NEG: no chained .Replace link is reported (receiver past the cap)	static+runtime	1	
+range 0..CsMax -> one finding naming uCsLog	static+runtime	1	
+PC: bare CsPad under a // comment ending in a period -> one finding	static+runtime	1	
+PC: bare CsPad under { don't } // done. -> one finding	static+runtime	1	
+bare CsPad in the same unit -> one finding naming uCsLog (4 findings in all)	static+runtime	1	

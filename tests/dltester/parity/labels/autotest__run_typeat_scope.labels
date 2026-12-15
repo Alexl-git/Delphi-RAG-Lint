@@ -1,0 +1,9 @@
+index fixture exits 0	static+runtime	1	
+db created	static+runtime	1	
+located Shadow signature line in fixture	static+runtime	1	
+located Shadow body line in fixture	static+runtime	1	
+signature N resolves to Shadow.N (not TFoo.N)	static+runtime	1	
+signature N does NOT resolve to TFoo.N	static+runtime	1	
+body N resolves to Shadow.N (not TFoo.N)	static+runtime	1	
+body N does NOT resolve to TFoo.N	static+runtime	1	
+TFoo.N (the field) is still indexed	static+runtime	1	
