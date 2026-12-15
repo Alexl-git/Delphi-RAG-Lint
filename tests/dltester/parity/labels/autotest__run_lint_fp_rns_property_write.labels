@@ -1,0 +1,4 @@
+FMenus behind `write FMenus` is not reported	static+runtime	1	
+FSet behind `write SetSet` (setter assigns) is not reported	static+runtime	1	
+FRoOnly behind a read-only property is still reported	static+runtime	1	
+FLazy behind `write SetLazy` (setter never assigns) is still reported	static+runtime	1	

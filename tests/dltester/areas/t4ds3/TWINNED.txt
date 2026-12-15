@@ -1,14 +1,14 @@
 DTEST4D slice 3 (1.69) -- DLTester twins, area t4ds3, 221 tests (221/221 GREEN on the lane engine after -Rebuild; 19 twins, 0 PARTIAL)
-run_lint_fp_active_field.ps1 -> DLT.T4ds3.FpActiveField   (2 tests; twin (2 tests, 1:1))   AGREE
-run_lint_fp_loopvar_forin.ps1 -> DLT.T4ds3.FpLoopvarForin   (3 tests; twin (3 tests, 1:1))   AGREE
-run_lint_fp_magic_defaults_table.ps1 -> DLT.T4ds3.FpMagicDefaultsTable   (3 tests; twin (3 tests, 1:1))   AGREE
-run_lint_fp_obr_self_read.ps1 -> DLT.T4ds3.FpObrSelfRead   (2 tests; twin (2 tests, 1:1))   AGREE
-run_lint_fp_parens_generic_call.ps1 -> DLT.T4ds3.FpParensGenericCall   (3 tests; twin (3 tests, 1:1))   AGREE
-run_lint_fp_rns_other_instance.ps1 -> DLT.T4ds3.FpRnsOtherInstance   (4 tests; twin (4 tests, 1:1))   AGREE
-run_lint_fp_rns_property_write.ps1 -> DLT.T4ds3.FpRnsPropertyWrite   (4 tests; twin (4 tests, 1:1))   AGREE
-run_lint_fp_sized_plus_one.ps1 -> DLT.T4ds3.FpSizedPlusOne   (3 tests; twin (3 tests, 1:1))   AGREE
-run_lint_file_scoped_loop_parity.ps1 -> DLT.T4ds3.LintFileScopedLoopParity   (13 tests; twin (13 tests, 1:1))   AGREE
-run_lint_global_only_uses_edge.ps1 -> DLT.T4ds3.LintGlobalOnlyUsesEdge   (38 tests; twin (38 tests, 1:1))   AGREE
+run_lint_fp_active_field.ps1 -> DLT.T4ds3.FpActiveField   (2 tests; twin (2 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 1 of 2)
+run_lint_fp_loopvar_forin.ps1 -> DLT.T4ds3.FpLoopvarForin   (3 tests; twin (3 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)
+run_lint_fp_magic_defaults_table.ps1 -> DLT.T4ds3.FpMagicDefaultsTable   (3 tests; twin (3 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)
+run_lint_fp_obr_self_read.ps1 -> DLT.T4ds3.FpObrSelfRead   (2 tests; twin (2 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 1 of 2)
+run_lint_fp_parens_generic_call.ps1 -> DLT.T4ds3.FpParensGenericCall   (3 tests; twin (3 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)
+run_lint_fp_rns_other_instance.ps1 -> DLT.T4ds3.FpRnsOtherInstance   (4 tests; twin (4 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 4)
+run_lint_fp_rns_property_write.ps1 -> DLT.T4ds3.FpRnsPropertyWrite   (4 tests; twin (4 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 4)
+run_lint_fp_sized_plus_one.ps1 -> DLT.T4ds3.FpSizedPlusOne   (3 tests; twin (3 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)
+run_lint_file_scoped_loop_parity.ps1 -> DLT.T4ds3.LintFileScopedLoopParity   (13 tests; twin (13 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 13)
+run_lint_global_only_uses_edge.ps1 -> DLT.T4ds3.LintGlobalOnlyUsesEdge   (38 tests; twin (38 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 38 of 38)
 run_lint_note_not_interleaved.ps1 -> DLT.T4ds3.LintNoteNotInterleaved   (5 tests; twin (5 tests, 1:1))   AGREE
 run_lint_project_note.ps1 -> DLT.T4ds3.LintProjectNote   (3 tests; twin (3 tests, 1:1))   AGREE
 run_lint_rule_cache_store_rules.ps1 -> DLT.T4ds3.LintRuleCacheStoreRules   (11 tests; twin (11 tests, 1:1))   AGREE

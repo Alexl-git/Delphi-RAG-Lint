@@ -1,0 +1,3 @@
+a literal that is the whole rhs of a named-field assignment (defaults table)	static+runtime	1	
+the same literal assigned to a plain local is still reported	static+runtime	1	
+a literal that is only PART of a field assignment rhs is still reported	static+runtime	1	

@@ -1,0 +1,2 @@
+a plain Active field on a class declared in the file is not a dataset	static+runtime	1	
+a TFDQuery local set Active := True without Close is still reported	static+runtime	1	

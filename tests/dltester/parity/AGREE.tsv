@@ -329,3 +329,13 @@ autotest__run_flow_typeref_not_a_read	2752d9054	PASS	PASS	exe
 autotest__run_forward_stub_is_not_a_class	2752d9054	PASS	PASS	exe
 autotest__run_hover_bundle_guard	2752d9054	PASS	PASS	exe
 autotest__run_hover_callsite	2752d9054	PASS	PASS	exe
+autotest__run_lint_fp_active_field	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_loopvar_forin	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_magic_defaults_table	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_obr_self_read	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_parens_generic_call	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_rns_other_instance	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_rns_property_write	9595f05da	PASS	PASS	exe
+autotest__run_lint_fp_sized_plus_one	9595f05da	PASS	PASS	exe
+autotest__run_lint_file_scoped_loop_parity	9595f05da	PASS	PASS	exe
+autotest__run_lint_global_only_uses_edge	9595f05da	PASS	PASS	exe

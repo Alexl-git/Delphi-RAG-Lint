@@ -1,0 +1,68 @@
+autotest__run_lint_fp_active_field	a plain Active field on a class declared in the file is not a dataset	TDLT4ds3FpActiveFieldTest.T1FpActiveFieldCheck	exe	check-for-check
+autotest__run_lint_fp_active_field	a TFDQuery local set Active := True without Close is still reported	TDLT4ds3FpActiveFieldTest.T1FpActiveFieldCheck	exe	check-for-check
+autotest__run_lint_fp_loopvar_forin	a for-in that re-binds the counter: no finding in its body or nested header	TDLT4ds3FpLoopvarForinTest.T1FpLoopvarForinCheck	exe	check-for-check
+autotest__run_lint_fp_loopvar_forin	the counter read after the counted loop with no re-binding is still reported	TDLT4ds3FpLoopvarForinTest.T1FpLoopvarForinCheck	exe	check-for-check
+autotest__run_lint_fp_loopvar_forin	the counter read after the re-binding for-in has ENDED is still reported	TDLT4ds3FpLoopvarForinTest.T1FpLoopvarForinCheck	exe	check-for-check
+autotest__run_lint_fp_magic_defaults_table	a literal that is the whole rhs of a named-field assignment (defaults table)	TDLT4ds3FpMagicDefaultsTableTest.T1FpMagicDefaultsTableCheck	exe	check-for-check
+autotest__run_lint_fp_magic_defaults_table	the same literal assigned to a plain local is still reported	TDLT4ds3FpMagicDefaultsTableTest.T1FpMagicDefaultsTableCheck	exe	check-for-check
+autotest__run_lint_fp_magic_defaults_table	a literal that is only PART of a field assignment rhs is still reported	TDLT4ds3FpMagicDefaultsTableTest.T1FpMagicDefaultsTableCheck	exe	check-for-check
+autotest__run_lint_fp_obr_self_read	a store whose value the next store reads on its rhs is not a dead store	TDLT4ds3FpObrSelfReadTest.T1FpObrSelfReadCheck	exe	check-for-check
+autotest__run_lint_fp_obr_self_read	a store overwritten without being read is still reported	TDLT4ds3FpObrSelfReadTest.T1FpObrSelfReadCheck	exe	check-for-check
+autotest__run_lint_fp_parens_generic_call	the argument list of a generic call inside an expression is not reported	TDLT4ds3FpParensGenericCallTest.T1FpParensGenericCallCheck	exe	check-for-check
+autotest__run_lint_fp_parens_generic_call	(pL) = '' is still reported	TDLT4ds3FpParensGenericCallTest.T1FpParensGenericCallCheck	exe	check-for-check
+autotest__run_lint_fp_parens_generic_call	lA > (lB), a real comparison, is still reported	TDLT4ds3FpParensGenericCallTest.T1FpParensGenericCallCheck	exe	check-for-check
+autotest__run_lint_fp_rns_other_instance	TNode.FParent written via a parameter of the same class is not reported	TDLT4ds3FpRnsOtherInstanceTest.T1FpRnsOtherInstanceCheck	exe	check-for-check
+autotest__run_lint_fp_rns_other_instance	TNode.FSibling written via a local of the same class is not reported	TDLT4ds3FpRnsOtherInstanceTest.T1FpRnsOtherInstanceCheck	exe	check-for-check
+autotest__run_lint_fp_rns_other_instance	TNode.FNever, read and never written, is still reported	TDLT4ds3FpRnsOtherInstanceTest.T1FpRnsOtherInstanceCheck	exe	check-for-check
+autotest__run_lint_fp_rns_other_instance	TOther.FParent, written only through a TNode receiver, is still reported	TDLT4ds3FpRnsOtherInstanceTest.T1FpRnsOtherInstanceCheck	exe	check-for-check
+autotest__run_lint_fp_rns_property_write	FMenus behind `write FMenus` is not reported	TDLT4ds3FpRnsPropertyWriteTest.T1FpRnsPropertyWriteCheck	exe	check-for-check
+autotest__run_lint_fp_rns_property_write	FSet behind `write SetSet` (setter assigns) is not reported	TDLT4ds3FpRnsPropertyWriteTest.T1FpRnsPropertyWriteCheck	exe	check-for-check
+autotest__run_lint_fp_rns_property_write	FRoOnly behind a read-only property is still reported	TDLT4ds3FpRnsPropertyWriteTest.T1FpRnsPropertyWriteCheck	exe	check-for-check
+autotest__run_lint_fp_rns_property_write	FLazy behind `write SetLazy` (setter never assigns) is still reported	TDLT4ds3FpRnsPropertyWriteTest.T1FpRnsPropertyWriteCheck	exe	check-for-check
+autotest__run_lint_fp_sized_plus_one	a loop to Length(pA) over a table sized Length(pA) + 1 is in bounds	TDLT4ds3FpSizedPlusOneTest.T1FpSizedPlusOneCheck	exe	check-for-check
+autotest__run_lint_fp_sized_plus_one	a loop to Length(pA) with no +1 sizing is still reported	TDLT4ds3FpSizedPlusOneTest.T1FpSizedPlusOneCheck	exe	check-for-check
+autotest__run_lint_fp_sized_plus_one	a +1 sizing of a DIFFERENT array does not excuse the loop	TDLT4ds3FpSizedPlusOneTest.T1FpSizedPlusOneCheck	exe	check-for-check
+autotest__run_lint_file_scoped_loop_parity	SANITY: fixture indexed with no errors	TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck	exe	check-for-check
+autotest__run_lint_file_scoped_loop_parity	P2 CONTROL: lint-all reports <*> on the fixture	TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck	exe	check-for-check
+autotest__run_lint_file_scoped_loop_parity	P1 <*> -- per-file loop findings == lint-all's, full tuples (<*>)	TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck	exe	check-for-check
+autotest__run_lint_file_scoped_loop_parity	P3 single-file lint visits exactly 1 file in the per-file loop	TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck	exe	check-for-check
+autotest__run_lint_file_scoped_loop_parity	P3b CONTROL: lint-all still visits every file	TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck	exe	check-for-check
+autotest__run_lint_file_scoped_loop_parity	P4 --rule unused-unit-in-uses composes with the scoping (uGod only, not uLib)	TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	POSITIVE: uReaderA -> uGlobalsB is reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	the finding names the declaring unit	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	the finding names the carrying global	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	the advice offers RELOCATING, not only injecting	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	a Boolean-carried edge NEVER says inject	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	INTERFACE ARM: the interface-carried edge is reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	and it names the type as the reason injection applies	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	and it does offer injecting	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	MIXED: one interface + one Boolean is reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	and MIXED does NOT say inject	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	SECOND LINK: a type reference too -> SILENT	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	SHADOW: the reader declares the name itself -> SILENT	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	AMBIGUITY: the name is declared in a third unit -> SILENT	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	CODE LINK: a form MEMBER touched in code -> SILENT	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	E-KILL: a real importable second link on an ambiguous name -> SILENT	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	CTOR: the used unit's constructor is not an import -> reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	FIELD: a class field of the used unit -> reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	MEMBER METHOD: a method of the used unit's class -> reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	PARAM: a parameter of a routine in the used unit -> reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	WRONG RECEIVER: FGrid.RefreshView is TLocalGrid's -> reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	SELF-DECLARED: the reader declares ResetAll itself -> reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	the .dfm-linked reader is still reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	and it is annotated as re-created at design time	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	the twin WITHOUT a .dfm link is reported	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	and carries NO design-time annotation	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	the behavioural note names the cure (a container), not deletion	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	QUESTION 4 PIN: a datamodule that merely HAS a method still demotes	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	an explicit "disabled" entry reports nothing	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	POSITIVE CONTROL: the off run still produced other findings	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	ON BY DEFAULT: an EMPTY config still reports the rule	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	DATA (member is a TDataSet descendant) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	DATA (member is a TDataSet descendant) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	MIXED (module also holds a dataset) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	MIXED (module also holds a dataset) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	METHOD (event binding, not a resource) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	METHOD (event binding, not a resource) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	UNRESOLVED (type declared nowhere) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	UNRESOLVED (type declared nowhere) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check

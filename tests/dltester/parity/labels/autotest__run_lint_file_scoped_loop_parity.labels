@@ -1,0 +1,6 @@
+SANITY: fixture indexed with no errors	static+runtime	1	
+P2 CONTROL: lint-all reports <*> on the fixture	static+runtime	4	
+P1 <*> -- per-file loop findings == lint-all's, full tuples (<*>)	static+runtime	5	
+P3 single-file lint visits exactly 1 file in the per-file loop	static+runtime	1	
+P3b CONTROL: lint-all still visits every file	static+runtime	1	
+P4 --rule unused-unit-in-uses composes with the scoping (uGod only, not uLib)	static+runtime	1	

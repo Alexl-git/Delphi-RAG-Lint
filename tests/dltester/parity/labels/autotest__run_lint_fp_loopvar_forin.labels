@@ -1,0 +1,3 @@
+a for-in that re-binds the counter: no finding in its body or nested header	static+runtime	1	
+the counter read after the counted loop with no re-binding is still reported	static+runtime	1	
+the counter read after the re-binding for-in has ENDED is still reported	static+runtime	1	
