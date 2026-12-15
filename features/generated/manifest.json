@@ -9623,14 +9623,14 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "missing-doc covers DFM-bound handlers with code; doc-placeholder (ON, hint) flags template summaries; doc-malformed-summary (OFF) flags declaration-like ones",
-      "intro": "Read this to see which declarations missing-doc expects a doc comment on after 1.52 (a bound Button1Click with code now needs one, an empty one does not), and how doc-placeholder and doc-malformed-summary catch summaries that are not descriptions.",
+      "summary": "missing-doc skips published form handlers (1.69, optional handler notes); doc-placeholder flags template summaries, doc-malformed-summary declaration-like ones",
+      "intro": "Read this to see which declarations missing-doc expects a doc comment on (since 1.69 a published event handler such as Button1Click never needs one; a public method still does), how to keep a one-line handler note above the private section, and how doc-placeholder and doc-malformed-summary catch summaries that are not descriptions.",
       "wikiPage": "v152-docpol",
       "surfaces": [
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all --db <db> [--rule missing-doc|doc-placeholder|doc-malformed-summary] (documentation rules: missing-doc OFF by default, document all real code, an empty DFM-bound handler is exempt; doc-placeholder ON hint; doc-malformed-summary OFF hint)",
+          "usage": "drag-lint lint-all --db <db> [--rule missing-doc|doc-placeholder|doc-malformed-summary] (documentation rules: missing-doc OFF by default, document all real code, an empty DFM-bound handler and every published event handler are exempt; doc-placeholder ON hint; doc-malformed-summary OFF hint)",
           "flags": [
             {
               "name": "--db",
@@ -9645,10 +9645,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-14",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "b47eb66bf0cb814b73ab6883a63435ae8219a7ec857a578350c86dfa85120e65"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "a16e1b6029df8a5e2f438bae5c576364b70a71f29d240cf42aea59b5b7eecf0d"
       }
     },
     {

@@ -1,6 +1,7 @@
 # run_v152_DOCPOL.ps1 -- lane v152 DOCPOL (ruling B2): missing-doc documents ALL real code.
 #
-#   m1  a DFM-bound handler WITH code (Button1Click) is a missing-doc finding   (RED on 1.51.1: R2c skipped it)
+#   m1  a DFM-bound handler WITH code (Button1Click) in a PUBLISHED section is NOT a finding
+#       (1.69 FPORM-B, owner ruling 2026-12-14: published event handlers are exempt; was a finding 1.52-1.68)
 #   m2  an EMPTY DFM-bound handler (Button2Click) is NOT a finding
 #   m3  control: an unbound undocumented method (Plain) IS a finding (the rule is live)
 #   p1  doc-placeholder fires on the "Summary here ..." summary                  (RED: rule does not exist)
@@ -60,7 +61,7 @@ Write-Host ("  rules seen (on): " + ((@($on | ForEach-Object { $_.rule }) | Sort
 $b1 = LineOf 'missing-doc-bound-handler.pas' 'procedure Button1Click'
 $b2 = LineOf 'missing-doc-bound-handler.pas' 'procedure Button2Click'
 $pl = LineOf 'missing-doc-bound-handler.pas' 'procedure Plain;'
-Check 'm1 bound handler with code: missing-doc fires' (Has $on 'missing-doc' 'missing-doc-bound-handler.pas' $b1)
+Check 'm1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)' (-not (Has $on 'missing-doc' 'missing-doc-bound-handler.pas' $b1))
 Check 'm2 empty bound handler: silent' (-not (Has $on 'missing-doc' 'missing-doc-bound-handler.pas' $b2))
 Check 'm3 control: unbound undocumented method fires' (Has $on 'missing-doc' 'missing-doc-bound-handler.pas' $pl)
 

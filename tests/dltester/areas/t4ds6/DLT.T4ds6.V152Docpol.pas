@@ -1,6 +1,6 @@
 unit DLT.T4ds6.V152Docpol;
 
-/// <summary>Twin of run_v152_DOCPOL.ps1: missing-doc documents ALL real code (a DFM-bound handler WITH code is a finding, an empty bound handler is not), doc-placeholder fires on a "Summary here" summary, doc-malformed-summary is OFF by default and fires on a declaration-shaped summary once enabled.</summary>
+/// <summary>Twin of run_v152_DOCPOL.ps1: missing-doc documents ALL real code (a DFM-bound handler WITH code was a finding until 1.69; the owner ruling of 2026-12-14 exempts every published event handler, so m1 now asserts silence; an empty bound handler is not a finding), doc-placeholder fires on a "Summary here" summary, doc-malformed-summary is OFF by default and fires on a declaration-shaped summary once enabled.</summary>
 /// <remarks>All 8 checks (1:1). Fixtures tests\lint\missing-doc-bound-handler.pas/.dfm and tests\lint\doc-placeholder.pas copied to a scratch folder, indexed into a scratch DB; `lint-all --db --json` with and without an enabling config, stdout only. Spawned engine. Category t4ds6.</remarks>
 
 interface
@@ -67,7 +67,7 @@ begin
     var B1: Integer:= TT3.LineOfText(Hnd, 'procedure Button1Click');
     var B2: Integer:= TT3.LineOfText(Hnd, 'procedure Button2Click');
     var Pl: Integer:= TT3.LineOfText(Hnd, 'procedure Plain;');
-    FRec.Add('m1 bound handler with code: missing-doc fires', HasAt(On, 'missing-doc', CHandler, B1), 'on=' + IntToStr(Length(On)));
+    FRec.Add('m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)', not HasAt(On, 'missing-doc', CHandler, B1), 'fired');
     FRec.Add('m2 empty bound handler: silent', not HasAt(On, 'missing-doc', CHandler, B2), 'fired');
     FRec.Add('m3 control: unbound undocumented method fires', HasAt(On, 'missing-doc', CHandler, Pl), 'silent');
     var Ph: Integer:= TT3.LineOfText(Plc, 'procedure Placeholder;');
@@ -94,7 +94,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1V152DocpolCheck', ['m1 bound handler with code: missing-doc fires',
+  TC4Registry.Add('T1V152DocpolCheck', ['m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)',
     'm2 empty bound handler: silent',
     'm3 control: unbound undocumented method fires',
     'p1 doc-placeholder fires on "Summary here ..."',

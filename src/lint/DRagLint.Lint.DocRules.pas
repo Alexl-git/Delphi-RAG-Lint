@@ -81,13 +81,19 @@ type
     /// record/enum), routines (procedure/function/method/constructor/
     /// destructor), and properties. A symbol declared in the IMPLEMENTATION
     /// section (unit-level helper routines and types no other unit can use)
-    /// is not public surface and is skipped. Never raises.
+    /// is not public surface and is skipped. Also skipped: accessors of a property,
+    /// overrides, an EMPTY .dfm-bound handler, and (1.69 FPORM-B, owner ruling
+    /// 2026-12-14) every event handler of a PUBLISHED section -- explicit `published`,
+    /// or the unlabelled first section of a component class -- whose first parameter
+    /// is `Sender: TObject` or that the .dfm binds, with or without code. Its note
+    /// belongs in the optional handler-notes block (DRagLint.Query.HandlerNotes).
+    /// A public / protected handler-shaped method still fires. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.DocRules.DeclIsOverride, DRagLint.Lint.DocRules.DfmBoundHandlers, DRagLint.Lint.DocRules.IsAccessorOfDocumentedProperty, DRagLint.Lint.DocRules.IsAccessorOfUndocumentedProperty, DRagLint.Lint.DocRules.IsDocumentableKind, DRagLint.Lint.DocRules.IsRoutineKind, DRagLint.V152.DOCPOL.Support.MethodImplHasCode, Format, LowerCase, SameText, Trim</para>
+    /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.DocRules.DeclIsOverride, DRagLint.Lint.DocRules.DfmBoundHandlers, DRagLint.Lint.DocRules.IsAccessorOfDocumentedProperty, DRagLint.Lint.DocRules.IsAccessorOfUndocumentedProperty, DRagLint.Lint.DocRules.IsDocumentableKind, DRagLint.Lint.DocRules.IsPublishedEventHandler (+6 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Pure</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 51 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Lint.DocRules.DeclIsOverride"/>
@@ -285,6 +291,19 @@ uses
   DRagLint.Index.Freshness, { ChangedFilePaths -- see StaleCalleeReads }
   DRagLint.V152.DOCPOL.Support; { MethodImplHasCode -- v1.52 B2 bound-handler policy }
 
+const
+  { 1.69 FPORM-B: ancestor names that make a class a TComponent descendant for
+    IsPublishedEventHandler (a project index usually holds them as unresolved
+    name-only leaves, so the check is by name). }
+  COMPONENT_ANCESTORS: array[0..11] of string = (
+    'TComponent', 'TControl', 'TWinControl', 'TCustomControl', 'TGraphicControl',
+    'TScrollingWinControl', 'TCustomForm', 'TForm', 'TCustomFrame', 'TFrame',
+    'TDataModule', 'TCustomDataModule'
+  );
+  { ... and these name endings cover third-party and project bases (TdxRibbonForm,
+    TfrmBase, TBaseFrame, TMyDataModule) whose own chain the index cannot climb. }
+  COMPONENT_NAME_ENDINGS: array[0..2] of string = ('Form', 'Frame', 'DataModule');
+
 { Kinds CDD/DocInsight applies to: public/published types + routines +
   properties. Excludes containers (unit/program/package), fields (CDD scopes
   doc-comments to the public API surface -- a field is usually documented via
@@ -355,7 +374,11 @@ end;
   (3) a method the .dfm binds to an event AND whose body is empty (v1.52 B2: a bound
       handler WITH code is real code and needs a doc comment -- this REVERSES the
       1.51.1 R2c skip for the non-empty case; an empty handler is still skipped).
-  Guard: tests\autodoc\run_v1511_DOCLINT_missingdoc.ps1. }
+  (4) 1.69 FPORM-B (owner ruling 2026-12-14, row FP151-2, REVERSES (3)'s "with code
+      fires" for the published case): an event handler in a PUBLISHED section, with
+      or without code -- see IsPublishedEventHandler. A handler's 1-2 line note lives
+      in the optional handler-notes block instead (DRagLint.Query.HandlerNotes).
+  Guard: tests\autodoc\run_v1511_DOCLINT_missingdoc.ps1; DLTester area v169fpormb. }
 function IsRoutineKind(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
@@ -479,6 +502,79 @@ begin
     end;
   end;
 end;
+
+/// <summary>1.69 FPORM-B: True when a routine signature's FIRST parameter is the event
+/// sender -- `Sender: TObject` or `ASender: TObject` (blanks and case ignored).</summary>
+/// <param name="ASignature">TSymbol.Signature, e.g. '(Sender: TObject; var Key: Word)'.</param>
+/// <returns>False for no parameter list or any other first parameter.</returns>
+function FirstParamIsSender(const ASignature: string): Boolean;
+var
+  S   : string ;
+  P   : Integer;
+  Name: string ;
+begin
+  Result:= False;
+  S:= Trim(ASignature);
+  if (S = '') or (S[1] <> '(') then Exit;
+  S:= Copy(S, 2, MaxInt);
+  P:= S.IndexOfAny([';', ')']);
+  if P >= 0 then S:= Copy(S, 1, P);
+  P:= Pos(':', S);
+  if P = 0 then Exit;
+  Name  := Trim(Copy(S, 1, P - 1));
+  Result:= (SameText(Name, 'Sender') or SameText(Name, 'ASender')) and SameText(Trim(Copy(S, P + 1, MaxInt)), 'TObject');
+end;
+
+/// <summary>1.69 FPORM-B: True when a class symbol is a TComponent descendant as far as
+/// the index can tell: its unit has a sibling .dfm/.fmx, or an ancestor in its closure
+/// is a known component root (COMPONENT_ANCESTORS) or ends in Form/Frame/DataModule.</summary>
+/// <param name="AStore">The store that holds AClass.</param>
+/// <param name="AClass">The class symbol.</param>
+/// <returns>True when one of the three signs holds.</returns>
+function ClassLooksLikeComponent(const AStore: ISymbolStore; const AClass: TSymbol): Boolean;
+var
+  Path: string       ;
+  A   : TTypeAncestor;
+  N   : string       ;
+  K   : string       ;
+begin
+  Path:= AStore.GetFilePath(AClass.FileId);
+  if (Path <> '') and (FileExists(ChangeFileExt(Path, '.dfm')) or FileExists(ChangeFileExt(Path, '.fmx'))) then Exit(True);
+  for A in AStore.GetTransitiveAncestors(AClass.Id) do
+  begin
+    N:= A.Name;
+    if LastDelimiter('.', N) > 0 then N:= Copy(N, LastDelimiter('.', N) + 1, MaxInt);
+    for K in COMPONENT_ANCESTORS do
+      if SameText(N, K) then Exit(True);
+    for K in COMPONENT_NAME_ENDINGS do
+      if N.EndsWith(K, True) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+/// <summary>1.69 FPORM-B (owner ruling 2026-12-14, FP151-2): True when ASym is a form event
+/// handler in a PUBLISHED section, which missing-doc no longer asks to document.</summary>
+/// <param name="AStore">The store that holds ASym.</param>
+/// <param name="ASym">An undocumented routine.</param>
+/// <param name="ADfmBound">True when the sibling .dfm assigns ASym to an event.</param>
+/// <returns>True when (a) ASym sits in an explicit `published` section, or in the
+/// unlabelled first section (VisExplicit False) of a class ClassLooksLikeComponent
+/// accepts -- under $M+ that section IS published -- and (b) the .dfm binds it or its
+/// first parameter is `Sender: TObject`.</returns>
+/// <remarks>An explicit `published` needs no ancestor check (it compiles only into an
+/// RTTI class). public / protected / private handler-shaped methods still fire: they are
+/// API or plumbing the reader is told about, not designer wiring.</remarks>
+function IsPublishedEventHandler(const AStore: ISymbolStore; const ASym: TSymbol; ADfmBound: Boolean): Boolean;
+var
+  Vis: string;
+begin
+  Result:= False;
+  if not (ADfmBound or FirstParamIsSender(ASym.Signature)) then Exit;
+  Vis:= LowerCase(Trim(ASym.Modifiers));
+  if Vis.StartsWith('published') then Exit(True);
+  if ASym.VisExplicit or not Vis.StartsWith('public') or (ASym.ParentId <= 0) then Exit;
+  Result:= ClassLooksLikeComponent(AStore, AStore.GetSymbolById(ASym.ParentId));
+end;
 class function TDocLintRules.RunMissingDoc(const AStore: ISymbolStore; AFileId: Int64 = 0): TArray<TLintFinding>;
 var
   Findings: TList<TLintFinding>;
@@ -486,6 +582,7 @@ var
   Sym     : TSymbol            ;
   F       : TLintFinding        ;
   Handlers: TDictionary<string, Boolean>;
+  Bound   : Boolean            ;
 begin
   Result:= nil;
   if AStore = nil then Exit;
@@ -508,8 +605,9 @@ begin
         if IsAccessorOfUndocumentedProperty(AStore, Sym) then Continue;
         if DeclIsOverride(AStore.GetFilePath(Sym.FileId), Sym.StartLine) then Continue;
         if Handlers = nil then Handlers:= DfmBoundHandlers(AStore);
-        if Handlers.ContainsKey(LowerCase(ChangeFileExt(AStore.GetFilePath(Sym.FileId), '.dfm')) + '|' + LowerCase(Sym.Name))
-          and not MethodImplHasCode(AStore.GetFilePath(Sym.FileId), Sym.Name) then Continue;
+        Bound:= Handlers.ContainsKey(LowerCase(ChangeFileExt(AStore.GetFilePath(Sym.FileId), '.dfm')) + '|' + LowerCase(Sym.Name));
+        if IsPublishedEventHandler(AStore, Sym, Bound) then Continue;
+        if Bound and not MethodImplHasCode(AStore.GetFilePath(Sym.FileId), Sym.Name) then Continue;
       end;
       F:= Default(TLintFinding);
       F.RuleId  := 'missing-doc';

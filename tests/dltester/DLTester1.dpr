@@ -252,7 +252,8 @@ uses
   DLT.Area.V169budget2 in 'areas\v169budget2\DLT.Area.V169budget2.pas',
   LspvSpike.Diag in '..\..\tools\lspv-spike\LspvSpike.Diag.pas',
   DLT.Area.V169lspvgdk in 'areas\v169lspvgdk\DLT.Area.V169lspvgdk.pas',
-  DLT.Area.V169parambyname in 'areas\v169parambyname\DLT.Area.V169parambyname.pas';
+  DLT.Area.V169parambyname in 'areas\v169parambyname\DLT.Area.V169parambyname.pas',
+  DLT.Area.V169fpormb in 'areas\v169fpormb\DLT.Area.V169fpormb.pas';
 
 const
   EXIT_FAILED = 1;

@@ -16,6 +16,8 @@ interface
 /// (no code can be proven).</returns>
 /// <remarks>
 /// Ruling B2: a DFM-bound handler WITH code needs a doc comment, an EMPTY one does not.
+/// Since 1.69 FPORM-B (owner ruling 2026-12-14) that holds only OUTSIDE a published
+/// section: missing-doc skips a published handler before it asks this routine.
 /// The scan is textual (comments skipped), so it needs no index.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc (DRagLint.Lint.DocRules.pas)</para>
