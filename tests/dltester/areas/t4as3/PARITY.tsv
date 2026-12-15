@@ -118,3 +118,55 @@ autotest__run_review_marker_reason_unreviewed	after stamping, the finding is STI
 autotest__run_review_marker_reason_unreviewed	...still no stale hint	TDLT4as3ReviewMarkerReasonUnreviewedTest.T1ReasonUnreviewedCheck	exe	check-for-check
 autotest__run_review_marker_reason_unreviewed	...and the stamped marker is not reported unreviewed	TDLT4as3ReviewMarkerReasonUnreviewedTest.T1ReasonUnreviewedCheck	exe	check-for-check
 autotest__run_review_marker_reason_unreviewed	review-marker-reason-unreviewed	TDLT4as3ReviewMarkerReasonUnreviewedTest.T1ReasonUnreviewedCheck	exe	check-for-check
+autotest__run_review_marker_stale_all_rules	P1 POSITIVE CONTROL both metric findings fire on line 9	TDLT4as3ReviewMarkerStaleAllRulesTest.T1StaleAllRulesCheck	exe	check-for-check
+autotest__run_review_marker_stale_all_rules	P2 POSITIVE CONTROL at least one stale hint is reported	TDLT4as3ReviewMarkerStaleAllRulesTest.T1StaleAllRulesCheck	exe	check-for-check
+autotest__run_review_marker_stale_all_rules	T1 the deep-nesting marker is reported stale	TDLT4as3ReviewMarkerStaleAllRulesTest.T1StaleAllRulesCheck	exe	check-for-check
+autotest__run_review_marker_stale_all_rules	T2 the cyclomatic-complexity marker is reported stale in the SAME pass	TDLT4as3ReviewMarkerStaleAllRulesTest.T1StaleAllRulesCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	P1 POSITIVE CONTROL unmarked line 12 reports both rules	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	P2 POSITIVE CONTROL one comment naming both rules suppresses both (line 11)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	T1 first comment suppresses magic-literal on line 10	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	T2 SECOND // dl:ok comment suppresses large-magic-number on line 10	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	T3 the second marker is checked too (hashless -> review-marker-stale for large-magic-number)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	N1 NEGATIVE CONTROL a dl:ok without its own // stays prose (line 13 still reports large-magic-number)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_schema	--format json: output parses as JSON	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	schema_version present and > 0	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	core table present: <*>	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	files: row_count is present	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	files: row_count > 0 (2 fixture units indexed)	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	files: columns array present and non-empty	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	files: columns carry a type field	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	files: table entry found in dump	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	text mode: exit code 0	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	text mode: prints schema_version line	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_schema	text mode: table line for <*> with row count	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
+autotest__run_self_member_receiver	index exits 0	TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck	exe	check-for-check
+autotest__run_self_member_receiver	control: bare InBuf in the with body has NULL receiver	TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck	exe	check-for-check
+autotest__run_self_member_receiver	control: member-access P.Log has receiver 'P'	TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck	exe	check-for-check
+autotest__run_self_member_receiver	Self.InBuf read (with body) has receiver 'Self'	TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck	exe	check-for-check
+autotest__run_self_member_receiver	Self.InBuf := (write) has receiver 'Self'	TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck	exe	check-for-check
+autotest__run_self_member_receiver	the Self token itself stays a plain read, receiver NULL	TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck	exe	check-for-check
+autotest__run_stage_beat_survives_guard	B1 the seam fired: a failure note is printed	TDLT4as3StageBeatSurvivesGuardTest.T1BeatSurvivesCheck	exe	check-for-check
+autotest__run_stage_beat_survives_guard	B2 beats continue after the failed one	TDLT4as3StageBeatSurvivesGuardTest.T1BeatSurvivesCheck	exe	check-for-check
+autotest__run_stage_beat_survives_guard	B3 the run still exits 0	TDLT4as3StageBeatSurvivesGuardTest.T1BeatSurvivesCheck	exe	check-for-check
+autotest__run_stage_beat_survives_guard	B4 CONTROL: no seam -> beats, no failure note	TDLT4as3StageBeatSurvivesGuardTest.T1BeatSurvivesCheck	exe	check-for-check
+autotest__run_stage_progress_guard	P1 a moving counter is on the beat line, with a rate	TDLT4as3StageProgressGuardTest.T1StageProgressCheck	exe	check-for-check
+autotest__run_stage_progress_guard	P2 control: a held stage whose counter stands still never reports a rate above 0	TDLT4as3StageProgressGuardTest.T1StageProgressCheck	exe	check-for-check
+autotest__run_stage_progress_guard	P3 shutdown --dry-run shows the step from outside, and the engine carries on to exit 0	TDLT4as3StageProgressGuardTest.T1StageProgressCheck	exe	check-for-check
+autotest__run_stage_progress_guard	P4 the calls stream reports N of an exact M	TDLT4as3StageProgressGuardTest.T1StageProgressCheck	exe	check-for-check
+autotest__run_stage_progress_guard	P5 setup: BULK_MIN_ROWS read from the store source	TDLT4as3StageProgressGuardTest.T1StageProgressCheck	exe	check-for-check
+autotest__run_stage_progress_guard	P5 purity and search name their step on the beat line (search held open by its seam)	TDLT4as3StageProgressGuardTest.T1StageProgressCheck	exe	check-for-check
+autotest__run_stage_stream_count_step_guard	C1 a NO PROGRESS line during a count names the counting step	TDLT4as3StageStreamCountStepGuardTest.T1StreamCountCheck	exe	check-for-check
+autotest__run_stage_stream_count_step_guard	C2 the run exits 0	TDLT4as3StageStreamCountStepGuardTest.T1StreamCountCheck	exe	check-for-check
+autotest__run_stage_stream_count_step_guard	C4 the beat line names the counting step too	TDLT4as3StageStreamCountStepGuardTest.T1StreamCountCheck	exe	check-for-check
+autotest__run_stage_stream_count_step_guard	C3 CONTROL: no count hold -> no NO PROGRESS line	TDLT4as3StageStreamCountStepGuardTest.T1StreamCountCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	K1 three `Exit(V)` is BELOW the threshold and is NOT reported	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	K2 six `Exit(V)` counts 6, not 12	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	K3 CONTROL six bare `exit;` still counts 6	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	K4 CONTROL mixed 3 bare + 3 valued counts 6	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	K5 CONTROL a nested routine`s exits are NOT counted into its parent	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	K5 CONTROL the nested routine IS reported on its own, with 6	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_too_many_exit_points_exit_value	VACUITY the rule ran at all	TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck	exe	check-for-check
+autotest__run_typemap_inline_vars	1. for var JP in (B): no redundant-cast	TDLT4as3TypemapInlineVarsTest.T1TypemapCheck	exe	check-for-check
+autotest__run_typemap_inline_vars	2. var JP := (C): no redundant-cast	TDLT4as3TypemapInlineVarsTest.T1TypemapCheck	exe	check-for-check
+autotest__run_typemap_inline_vars	3. var JP: TJSONValue := (E): no redundant-cast	TDLT4as3TypemapInlineVarsTest.T1TypemapCheck	exe	check-for-check
+autotest__run_typemap_inline_vars	4. CONTROL: TJSONObject(O) on a TJSONObject parameter is still reported	TDLT4as3TypemapInlineVarsTest.T1TypemapCheck	exe	check-for-check

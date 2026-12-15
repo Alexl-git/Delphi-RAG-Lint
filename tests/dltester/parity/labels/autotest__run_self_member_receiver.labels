@@ -1,0 +1,6 @@
+index exits 0	static+runtime	1	
+control: bare InBuf in the with body has NULL receiver	static+runtime	1	
+control: member-access P.Log has receiver 'P'	static+runtime	1	
+Self.InBuf read (with body) has receiver 'Self'	static+runtime	1	
+Self.InBuf := (write) has receiver 'Self'	static+runtime	1	
+the Self token itself stays a plain read, receiver NULL	static+runtime	1	

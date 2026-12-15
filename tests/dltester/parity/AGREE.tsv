@@ -25,3 +25,12 @@ autotest__run_returns_owner_order	a0146ab02	PASS	PASS	exe
 autotest__run_review_marker_comment_silenced_handler	a0146ab02	PASS	PASS	exe
 autotest__run_review_marker_placeholder_hash	a0146ab02	PASS	PASS	exe
 autotest__run_review_marker_reason_unreviewed	a0146ab02	PASS	PASS	exe
+autotest__run_review_marker_stale_all_rules	7ff1a8bf7	PASS	PASS	exe
+autotest__run_review_marker_two_comments	7ff1a8bf7	PASS	PASS	exe
+autotest__run_schema	7ff1a8bf7	PASS	PASS	exe
+autotest__run_self_member_receiver	7ff1a8bf7	PASS	PASS	exe
+autotest__run_stage_beat_survives_guard	7ff1a8bf7	PASS	PASS	exe
+autotest__run_stage_progress_guard	7ff1a8bf7	PASS	PASS	exe
+autotest__run_stage_stream_count_step_guard	7ff1a8bf7	PASS	PASS	exe
+autotest__run_too_many_exit_points_exit_value	7ff1a8bf7	PASS	PASS	exe
+autotest__run_typemap_inline_vars	7ff1a8bf7	PASS	PASS	exe

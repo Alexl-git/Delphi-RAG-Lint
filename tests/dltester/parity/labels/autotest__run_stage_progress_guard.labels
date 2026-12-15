@@ -1,0 +1,6 @@
+P1 a moving counter is on the beat line, with a rate	static+runtime	1	
+P2 control: a held stage whose counter stands still never reports a rate above 0	static+runtime	1	
+P3 shutdown --dry-run shows the step from outside, and the engine carries on to exit 0	static+runtime	1	
+P4 the calls stream reports N of an exact M	static+runtime	1	
+P5 setup: BULK_MIN_ROWS read from the store source	static+runtime	1	
+P5 purity and search name their step on the beat line (search held open by its seam)	static+runtime	1	

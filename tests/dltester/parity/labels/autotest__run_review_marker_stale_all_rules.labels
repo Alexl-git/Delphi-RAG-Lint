@@ -1,0 +1,4 @@
+P1 POSITIVE CONTROL both metric findings fire on line 9	static+runtime	1	
+P2 POSITIVE CONTROL at least one stale hint is reported	static+runtime	1	
+T1 the deep-nesting marker is reported stale	static+runtime	1	
+T2 the cyclomatic-complexity marker is reported stale in the SAME pass	static+runtime	1	

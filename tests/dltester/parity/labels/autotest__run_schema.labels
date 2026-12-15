@@ -1,0 +1,11 @@
+--format json: output parses as JSON	static+runtime	1	
+schema_version present and > 0	static+runtime	1	
+core table present: <*>	static+runtime	7	
+files: row_count is present	static+runtime	1	
+files: row_count > 0 (2 fixture units indexed)	static+runtime	1	
+files: columns array present and non-empty	static+runtime	1	
+files: columns carry a type field	static+runtime	1	
+files: table entry found in dump	static	1	SKIP-ARM not printed in the seed run
+text mode: exit code 0	static+runtime	1	
+text mode: prints schema_version line	static+runtime	1	
+text mode: table line for <*> with row count	static+runtime	5	

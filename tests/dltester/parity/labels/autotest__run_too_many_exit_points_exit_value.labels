@@ -1,0 +1,7 @@
+K1 three `Exit(V)` is BELOW the threshold and is NOT reported	static+runtime	1	
+K2 six `Exit(V)` counts 6, not 12	static+runtime	1	
+K3 CONTROL six bare `exit;` still counts 6	static+runtime	1	
+K4 CONTROL mixed 3 bare + 3 valued counts 6	static+runtime	1	
+K5 CONTROL a nested routine`s exits are NOT counted into its parent	static+runtime	1	
+K5 CONTROL the nested routine IS reported on its own, with 6	static+runtime	1	
+VACUITY the rule ran at all	static+runtime	1	
