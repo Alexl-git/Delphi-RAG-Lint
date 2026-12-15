@@ -150,3 +150,13 @@ autotest__run_v152_N3WIDE	5e81d68c6	PASS	PASS	exe
 autotest__run_v152_VSFIX_codeaction	5e81d68c6	PASS	PASS	exe
 autotest__run_v1523_PROXY_child_killed	5e81d68c6	PASS	PASS	exe
 autotest__run_proptree_prop_type_scope	5e81d68c6	PASS	PASS	exe
+autotest__run_index_never_downgrades	5e81d68c6	PASS	PASS	exe
+autotest__run_index_never_downgrades_resolver	5e81d68c6	PASS	PASS	exe
+autotest__run_info_index_newer_than_engine	5e81d68c6	PASS	PASS	exe
+autotest__run_lint_config_file_anchor	5e81d68c6	PASS	PASS	exe
+autotest__run_lint_file_flow_matches_lintall	5e81d68c6	PASS	PASS	exe
+autotest__run_lint_walk_scope_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_lintall_json_stdout_clean	5e81d68c6	PASS	PASS	exe
+autotest__run_lintall_project_rules_honour_exclude_paths	5e81d68c6	PASS	PASS	exe
+autotest__run_lintall_report_in_cwd_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_lintall_unanchored_note	5e81d68c6	PASS	PASS	exe
