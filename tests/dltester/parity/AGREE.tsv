@@ -103,3 +103,12 @@ autotest__run_object_leak_owner_arg_no_store	4c6b12673	PASS	PASS	exe
 autotest__run_object_leak_padded_free	4c6b12673	PASS	PASS	exe
 autotest__run_object_leak_split_chain	4c6b12673	PASS	PASS	exe
 autotest__run_param_prefix_intf_bound	4c6b12673	PASS	PASS	exe
+autotest__run_param_prefix_list_autofix	51b8969de	PASS	PASS	exe
+autotest__run_param_prefix_optin	51b8969de	PASS	PASS	exe
+autotest__run_plugin_savenotifier_queued	51b8969de	PASS	PASS	exe
+autotest__run_public_field_records	51b8969de	PASS	PASS	exe
+autotest__run_purity_byvalue_param	51b8969de	PASS	PASS	exe
+autotest__run_purity_proc_type_call	51b8969de	PASS	PASS	exe
+autotest__run_purity_symbol_lookup_cost	51b8969de	PASS	PASS	exe
+autotest__run_purity_unit_qualified_write	51b8969de	PASS	PASS	exe
+autotest__run_qcli_142_guard	51b8969de	PASS	PASS	exe

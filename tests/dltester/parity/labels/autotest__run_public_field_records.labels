@@ -1,0 +1,5 @@
+R1 a public field on a RECORD is not flagged	static+runtime	1	
+R2 a public field on a PACKED RECORD is not flagged	static+runtime	1	
+R3 CONTROL: a public field on a CLASS is flagged	static+runtime	1	
+R4 CONTROL: a public field on an OBJECT is flagged	static+runtime	1	
+R5 exactly two findings	static+runtime	1	

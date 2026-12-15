@@ -1,0 +1,7 @@
+V the fixture index was built	static+runtime	1	
+V all four routines carry a purity verdict	static+runtime	1	
+T1 uVars.GFlag := True scores a GLOBAL write (summary '<*>')	static+runtime	1	
+T1b and names the unit-level write in its witness	static+runtime	1	
+C1 CONTROL the bare spelling scores the same 'g' (summary '<*>')	static+runtime	1	
+C2 CONTROL a unit-qualified READ is no effect (effect_free <*>)	static+runtime	1	
+C3 CONTROL a member write on a LOCAL object is not scored global (summary '<*>')	static+runtime	1	

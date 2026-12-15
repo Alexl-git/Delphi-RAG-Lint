@@ -942,8 +942,6 @@ tests/autotest/run_ownroots_default_note.ps1	release	default: fast (13.9 s)	13.9
 tests/autotest/run_ownroots_exclude.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_pack_release_www_dependency.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_param_prefix_list_autofix.ps1	release	default: fast (11.6 s)	11.6
-tests/autotest/run_param_prefix_optin.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_parenless_chain_bind.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_parse_implementation_line.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_parsecache_profile_resolver_guard.ps1	release	default: fast (9.0 s)	9.0
@@ -961,7 +959,6 @@ tests/autotest/run_plugin_dbresolver_shared.ps1	release	default: fast (2.0 s)	2.
 tests/autotest/run_plugin_help_line.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_plugin_library_timeout_guard.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_plugin_refresh_findings_queued.ps1	release	default: fast (1.0 s)	1.0
-tests/autotest/run_plugin_savenotifier_queued.ps1	release	default: fast (1.1 s)	1.1
 tests/autotest/run_post_edit_hook_guard.ps1	weekly	rule node: runs node	13.1
 tests/autotest/run_pp_declared_no_library.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_pp_directives.ps1	release	default: fast (7.2 s)	7.2
@@ -991,19 +988,13 @@ tests/autotest/run_proptree_scope_rule.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_proptree_visibility.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_proptree.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
-tests/autotest/run_public_field_records.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_publish_release_guard.ps1	weekly	rule slow: 60.3 s >= 20 s	60.3
-tests/autotest/run_purity_byvalue_param.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_purity_emit.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_purity_model.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_purity_proc_type_call.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_purity_shallow_library.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_purity_stage.ps1	release	default: fast (15.0 s)	15.0
 tests/autotest/run_purity_storage.ps1	release	default: fast (8.0 s)	8.0
-tests/autotest/run_purity_symbol_lookup_cost.ps1	weekly	rule slow: 23.8 s >= 20 s	23.8
-tests/autotest/run_purity_unit_qualified_write.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_q2rules.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
-tests/autotest/run_qcli_142_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_qname_row_order.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_query_callers_shared_guard.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_query_case_insensitive.ps1	release	default: fast (13.2 s)	13.2

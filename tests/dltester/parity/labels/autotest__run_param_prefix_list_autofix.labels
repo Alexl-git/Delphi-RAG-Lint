@@ -1,0 +1,26 @@
+CHECK1: Count reported (no allowed prefix)	static+runtime	1	
+CHECK1: FName reported (field prefix F)	static+runtime	1	
+CHECK1: AValue accepted (A in default list)	static+runtime	1	
+CHECK1: pName accepted (p in default list)	static+runtime	1	
+CHECK1: strName accepted (Hungarian allowed)	static+runtime	1	
+CHECK1: Sender exempt (event signature)	static+runtime	1	
+CHECK1: single-letter N exempt (owner card C)	static+runtime	1	
+CHECK1: both header sites reported for Count	static+runtime	1	
+CHECK2: strName reported when Hungarian is off	static+runtime	1	
+CHECK2: AValue still accepted	static+runtime	1	
+CHECK3: AValue reported (A not in user list)	static+runtime	1	
+CHECK3: pName accepted	static+runtime	1	
+CHECK4: FName reported even when F is listed	static+runtime	1	
+CHECK5: nothing reported	static+runtime	1	
+FIX: Plain decl renamed to pCount	static+runtime	1	
+FIX: Plain impl renamed to pCount	static+runtime	1	
+FIX: Plain body renamed	static+runtime	1	
+FIX: FName param renamed to pName (decl)	static+runtime	1	
+FIX: FName param renamed to pName (impl+body)	static+runtime	1	
+FIX: virtual Hook declined (decl)	static+runtime	1	
+FIX: override Hook declined (decl)	static+runtime	1	
+FIX: Hook impls + bodies unchanged	static+runtime	1	
+FIX: interface method declined	static+runtime	1	
+FIX: interface-implementing method declined	static+runtime	1	
+FIX: single-letter N not renamed (owner card C)	static+runtime	1	
+FIX: output names the declined override rename	static+runtime	1	

@@ -1,0 +1,4 @@
+V the fixture index was built	static+runtime	1	
+V the routines carry a verdict (<*>)	static+runtime	1	
+<*> <*>: a by-value write is no effect (free=<*> summary='<*>')	static+runtime	6	
+<*> CONTROL <*>: stays reported as <*> (free=<*> summary='<*>')	static+runtime	6	

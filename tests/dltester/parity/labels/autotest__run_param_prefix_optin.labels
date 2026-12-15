@@ -1,0 +1,5 @@
+DETECT: param-name-prefix reports Count	static+runtime	1	
+BLANKET: Count NOT renamed	static+runtime	1	
+RULE: Count renamed to pCount	static+runtime	1	
+ENABLE: Count renamed to pCount	static+runtime	1	
+FIXRULE: Count renamed to pCount	static+runtime	1	
