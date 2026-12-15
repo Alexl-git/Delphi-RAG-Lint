@@ -2100,7 +2100,7 @@ const
   /// <summary>src_kind: a local or param passed as a plain variable argument at position src_index of an EARLIER
   /// call (src_line/src_col = that call ref's position; src_name = the callee name as written).</summary>
   DF_SRC_ARGOUT   = 'argout';
-  /// <summary>Per-routine row cap (a generated huge routine emits the first DF_ROW_CAP rows and a Writeln note).</summary>
+  /// <summary>Per-routine row cap (a generated huge routine keeps the DF_ROW_CAP rows first by source position and writes a Writeln note).</summary>
   DF_ROW_CAP      = 4000;
 
 type
