@@ -122,6 +122,11 @@ begin
     FRec.Add('n2 a two-line note keeps its continuation line', NCr.Contains('loads the saved layout') and NCr.Contains('falls back to the default layout'), NCr);
     var NEd: string:= McpText(Fx.Work, Db, 'get_symbol_doc', '{"qname":"fpormb_form.TfrmNotes.edtNameChange"}');
     FRec.Add('n3 control: a handler without a note gets no doc', NEd.Contains('no doc comment'), NEd);
+    // n4/n5: owner ruling 2026-12-15 -- the block may also sit right above the class's `end;`
+    var NTl: string:= McpText(Fx.Work, Db, 'get_symbol_doc', '{"qname":"fpormb_form.TfrmTail.btnTailClick"}');
+    FRec.Add('n4 a notes block right above the class end; is read', NTl.Contains('tail note kept above the end of the class') and NTl.Contains('handler-notes'), NTl);
+    var NMd: string:= McpText(Fx.Work, Db, 'get_symbol_doc', '{"qname":"fpormb_form.TfrmTail.btnMidClick"}');
+    FRec.Add('n5 control: a note line above a declaration (misplaced) is not read', NMd.Contains('no doc comment'), NMd);
     // l: the note reaches the LSP hover too (0-based position inside the name `btnOKClick`)
     var FUri: string:= 'file:///' + Fx.P(CForm).Replace('\', '/');
     var LR: TT4fRpcResult:= TT4fRpc.LspSession(TT3.Exe, Fx.Work, Db, [TT4fLspReq.Note('textDocument/didOpen',
@@ -168,6 +173,8 @@ initialization
     'n1 get_symbol_doc btnOKClick returns its handler note',
     'n2 a two-line note keeps its continuation line',
     'n3 control: a handler without a note gets no doc',
+    'n4 a notes block right above the class end; is read',
+    'n5 control: a note line above a declaration (misplaced) is not read',
     'l1 LSP hover on btnOKClick shows its handler note',
     't1 ParamStr -> FileExists guard -> CreateProcess still fires taint-command-injection',
     't2 control: StrToInt-sanitised argument is silent']);

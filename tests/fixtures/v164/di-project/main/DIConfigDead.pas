@@ -20,12 +20,12 @@ begin
   GlobalContainer.RegisterType<TAlphaImpl>.Implements<IAlpha>;
 end;
 
-procedure RegisterDeadInner; // FIRE di-registration-unreachable
+procedure RegisterDeadInner; // reached only from RegisterDeadOuter: the root reports (owner 2026-12-15)
 begin
   GlobalContainer.RegisterType<TGammaImpl>.Implements<IGamma>('deep');
 end;
 
-procedure RegisterDeadOuter;
+procedure RegisterDeadOuter; // FIRE di-registration-unreachable
 begin
   RegisterDeadInner;
 end;

@@ -44,7 +44,7 @@ const
   /// <summary>The FIRE keys of each case and rule as registered (the runner's per-line checks).</summary>
   Registered: array[0..2, 0..3] of string = (
     ('DIUse.pas:34 di-resolve-unregistered|DIUse.pas:35 di-resolve-unregistered', 'DIConfig.pas:44 di-duplicate-registration|DIConfig.pas:53 di-duplicate-registration',
-     'DIConfigDead.pas:17 di-registration-unreachable|DIConfigDead.pas:23 di-registration-unreachable', 'DIConfig.pas:58 di-impl-not-implementing|DIConfig.pas:59 di-impl-not-implementing'),
+     'DIConfigDead.pas:17 di-registration-unreachable|DIConfigDead.pas:28 di-registration-unreachable', 'DIConfig.pas:58 di-impl-not-implementing|DIConfig.pas:59 di-impl-not-implementing'),
     ('', '', '', ''),
     ('', 'NoDprCfg.pas:30 di-duplicate-registration', '', ''));
 
@@ -127,7 +127,7 @@ initialization
   TC4Registry.Add('T1DiProjectCheck', ['main indexed', 'fires DIUse.pas:34 di-resolve-unregistered', 'fires DIUse.pas:35 di-resolve-unregistered',
     'main di-resolve-unregistered silent elsewhere (2 FIRE line(s))', 'fires DIConfig.pas:44 di-duplicate-registration',
     'fires DIConfig.pas:53 di-duplicate-registration', 'main di-duplicate-registration silent elsewhere (2 FIRE line(s))',
-    'fires DIConfigDead.pas:17 di-registration-unreachable', 'fires DIConfigDead.pas:23 di-registration-unreachable',
+    'fires DIConfigDead.pas:17 di-registration-unreachable', 'fires DIConfigDead.pas:28 di-registration-unreachable',
     'main di-registration-unreachable silent elsewhere (2 FIRE line(s))', 'fires DIConfig.pas:58 di-impl-not-implementing',
     'fires DIConfig.pas:59 di-impl-not-implementing', 'main di-impl-not-implementing silent elsewhere (2 FIRE line(s))',
     'main plain lint-all (ON by default) reports exactly the FIRE lines', 'noreg indexed',
