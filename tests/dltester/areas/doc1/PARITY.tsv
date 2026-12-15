@@ -1,0 +1,100 @@
+autodoc__run_called_from_type_filter	index built	TDLDoc1CalledFromTypeFilterTest.IndexBuilt	exe	check-for-check
+autodoc__run_called_from_type_filter	a Called from: line naming RealMine exists	TDLDoc1CalledFromTypeFilterTest.IndexBuilt	exe	check-for-check
+autodoc__run_called_from_type_filter	REAL: RealMine listed	TDLDoc1CalledFromTypeFilterTest.IndexBuilt	exe	check-for-check
+autodoc__run_called_from_type_filter	REAL: RealKid (descendant receiver) listed	TDLDoc1CalledFromTypeFilterTest.IndexBuilt	exe	check-for-check
+autodoc__run_called_from_type_filter	CONTROL: LibTyped (library type) KEPT, marked ?	TDLDoc1CalledFromTypeFilterTest.IndexBuilt	exe	check-for-check
+autodoc__run_called_from_type_filter	FABRICATED: ForeignTyped (foreign project type) DROPPED	TDLDoc1CalledFromTypeFilterTest.IndexBuilt	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	Alpha_with recorded an EMPTY receiver	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	Unknown_with recorded an EMPTY receiver	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	CONTROL: Beta_direct recorded receiver B (so "empty" is not universal)	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	CONTROL: the nested-in-arguments call DID capture its receiver M	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	TBeta has a Covered by: line at all	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	the cross-attributed test IS listed (kept, per the ruling -- not dropped)	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	and it is MARKED unverified	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	X2: Alpha_with (a with over a typed TAlpha) is NOT on TBeta	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	CONTROL: the genuine caller Beta_direct is listed	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	CONTROL: and is NOT marked -- "mark everything" fails here	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	TAlpha lists Unknown_with	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	and marks it unverified -- nothing PROVED it	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	X2: TAlpha lists Alpha_with	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	X2: and does NOT mark it -- the resolver proved the with call	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	PlainHelper is covered by Helper_bare	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	and is NOT marked unverified	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	the Covered by: lines are non-empty (the check is not vacuous)	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_covered_by_dispatch	and identical after reindex + a second apply	TDLDoc1CoveredByDispatchTest.AlphaWithEmptyReceiver	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	index exits 0	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	FIX 1: constructor draws NO "no <returns> tag" finding	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	FIX 2: interface method draws NO "body never raises it" finding	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	CONTROL: a real function with no <returns> is STILL reported	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	CONTROL: a routine WITH a body that never raises its documented cref is STILL reported	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	document --apply exits 0	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	SETUP: found the constructor declaration	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	the constructor has a doc block	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	and that block identifies it as a constructor	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	CONTROL: a plain function gets NO constructor marker	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	the interface method keeps its hand-written <exception cref> verbatim	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	IDEMPOTENT: reindex + a second --apply is byte-identical	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	constructor is still clean after a second apply	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_ctor_bodyless	every emitted /// line is 7-bit ASCII	TDLDoc1CtorBodylessTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_dedupe	apply: .bak written	TDLDoc1DocDedupeTest.BakWritten	exe	check-for-check
+autodoc__run_doc_dedupe	Called from: line present	TDLDoc1DocDedupeTest.BakWritten	exe	check-for-check
+autodoc__run_doc_dedupe	Called from: names CallsTwice exactly once (got {0})	TDLDoc1DocDedupeTest.BakWritten	exe	check-for-check
+autodoc__run_doc_dedupe	Called from: names CallsTwice exactly once (got 1)	TDLDoc1DocDedupeTest.BakWritten	exe	check-for-check
+autodoc__run_doc_drift_engine	F: emits at least one finding	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	F: ddParamRenamedOrRemoved present, NOT fixable	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	v(ADP3 T3): F: ddParamMissing present, report-only (no longer FIXABLE)	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	F: no ddReturnsButNoValue (function has a real <returns>)	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	F: no ddValueButNoReturns (function HAS a <returns>)	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	P: ddReturnsButNoValue present, NOT fixable	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	P: no ddValueButNoReturns	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	Lookup: ddExceptionNotRaised present, NOT fixable	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	Lookup: ddValueButNoReturns present, FIXABLE (fn, no <returns>)	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	Lookup: no ddParamMissing (Key IS documented)	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_engine	Lookup: no ddParamRenamedOrRemoved (Key matches)	TDLDoc1DriftEngineTest.FEmitsFinding	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	A: two Query declarations after document	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	A: overload 1 has its own managed block	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	A: overload 2 has its own managed block	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	B: doc-engine-refresh reports stale blocks	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	C: --fix left every non-/// line intact and in order	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	C: both overload declarations survive	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	D: block 1 says Overload 1 of 2 and calls Gamma	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	D: block 2 says Overload 2 of 2 and calls Delta	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	D: hand prose kept -- overload 2 still documents ACode	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	D: exactly one managed block above each declaration	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_fix_overloads	E: a second lint-all reports no doc-drift / doc-engine-refresh	TDLDoc1DriftFixOverloadsTest.TwoDeclsAfterDocument	exe	check-for-check
+autodoc__run_doc_drift_input_only	ANodes NOT reported (IN: ... OUT: ... is two-way -- the INBOX case)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	ABuf NOT reported (returned is an output marker)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	AValue reported (positive control: var + input-only)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	ACount reported (out + input-only)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	AMode reported (layout/without are not markers -- whole words only)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	AText NOT reported (by-value param is never graded)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	AResult NOT reported (leads with Out)	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_input_only	non-vacuity: at least 3 input-only findings	TDLDoc1DriftInputOnlyTest.ANodesNotReported	exe	check-for-check
+autodoc__run_doc_drift_private_member	A: document --unit wrote a managed block on the PRIVATE RefreshList	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	A: ...whose Calls: line names its callee Helper	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	B: doc-engine-refresh reports the stale block on the private method	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	B: ...and on private Helper, whose Called from: changed	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	C: CONTROL: the implementation-only routine is not graded	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	C: non-vacuity: lint-all produced findings at all	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	D: --fix rewrote the Calls: line to name Other	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	D: ...and it no longer names Helper	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_drift_private_member	D: a second lint-all reports no drift on RefreshList	TDLDoc1DriftPrivateMemberTest.DocumentWritesPrivateBlock	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	index exits 0	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	document --apply exits 0	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	1. `raise Self.FErr` does not emit cref="Self"	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	2. BoomSelf: `raise Self.FErr` emits NO <exception> at all	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	3. BoomField: `raise GHolder.FErr` emits NO <exception> (not cref="GHolder")	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	4. BoomFactory: `raise MakeError(42)` emits NO <exception> (not cref="MakeError")	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	...and cref="MakeError" appears nowhere in the file	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	5. CONTROL: `raise Exception(AcquireExceptionObject)` (name unknown to this index) KEEPS cref="Exception"	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	6. CONTROL: `raise EMine(AcquireExceptionObject)` (a TYPE this index knows) KEEPS cref="EMine"	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	7. BoomWrappedHandler: `on E:` wrapped onto the next line -> cref="Exception"	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	...and never cref="E"	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	8. CONTROL: PlainCtor keeps cref="EPlainThing" WITH its mined message	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	9. IDEMPOTENT: reindex + a second --apply is byte-identical	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	10. every emitted /// line is 7-bit ASCII	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_raise_shapes	11. INVERSE: strip(apply(original)) is byte-identical to the original	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	Raiser keeps its own-body EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check

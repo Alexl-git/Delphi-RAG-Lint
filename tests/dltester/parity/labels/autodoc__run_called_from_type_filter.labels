@@ -1,0 +1,6 @@
+index built	static+runtime	1	
+a Called from: line naming RealMine exists	static+runtime	1	
+REAL: RealMine listed	static+runtime	1	
+REAL: RealKid (descendant receiver) listed	static+runtime	1	
+CONTROL: LibTyped (library type) KEPT, marked ?	static+runtime	1	
+FABRICATED: ForeignTyped (foreign project type) DROPPED	static+runtime	1	

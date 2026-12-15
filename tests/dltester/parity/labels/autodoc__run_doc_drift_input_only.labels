@@ -1,0 +1,8 @@
+ANodes NOT reported (IN: ... OUT: ... is two-way -- the INBOX case)	static+runtime	1	
+ABuf NOT reported (returned is an output marker)	static+runtime	1	
+AValue reported (positive control: var + input-only)	static+runtime	1	
+ACount reported (out + input-only)	static+runtime	1	
+AMode reported (layout/without are not markers -- whole words only)	static+runtime	1	
+AText NOT reported (by-value param is never graded)	static+runtime	1	
+AResult NOT reported (leads with Out)	static+runtime	1	
+non-vacuity: at least 3 input-only findings	static+runtime	1	

@@ -721,3 +721,13 @@ autotest__run_flag_verb_map	040b4e4c2	PASS	PASS	exe
 autotest__run_v165_CH1a_container_map	7f48ed0dc	PASS	PASS	exe
 autotest__run_v165_CH1b_field_journey	33fefdd71	PASS	PASS	exe
 autotest__run_wal_batch_threshold_guard	efc2cffbf	PASS	PASS	exe
+autodoc__run_called_from_type_filter	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_covered_by_dispatch	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_ctor_bodyless	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_dedupe	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_drift_engine	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_drift_fix_overloads	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_drift_input_only	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_drift_private_member	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_exception_raise_shapes	0939a4fd8	PASS	PASS	exe
+autodoc__run_doc_exception_transitive_caught	0939a4fd8	PASS	PASS	exe

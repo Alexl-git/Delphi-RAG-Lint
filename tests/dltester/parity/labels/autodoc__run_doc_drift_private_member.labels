@@ -1,0 +1,9 @@
+A: document --unit wrote a managed block on the PRIVATE RefreshList	static+runtime	1	
+A: ...whose Calls: line names its callee Helper	static+runtime	1	
+B: doc-engine-refresh reports the stale block on the private method	static+runtime	1	
+B: ...and on private Helper, whose Called from: changed	static+runtime	1	
+C: CONTROL: the implementation-only routine is not graded	static+runtime	1	
+C: non-vacuity: lint-all produced findings at all	static+runtime	1	
+D: --fix rewrote the Calls: line to name Other	static+runtime	1	
+D: ...and it no longer names Helper	static+runtime	1	
+D: a second lint-all reports no drift on RefreshList	static+runtime	1	

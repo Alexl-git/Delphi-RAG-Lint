@@ -4,25 +4,15 @@
 # slow threshold 30 s, lint-all-with-extra-rules threshold 15 s; seconds = measured wall-clock in the battery named
 # by -Timings at generation (-1 = none on record).
 runner	tier	reason	seconds
-tests/autodoc/run_called_from_type_filter.ps1	release	default: fast (2.4 s)	2.4
 tests/autodoc/run_doc_adjacent_decls.ps1	release	default: fast (2.7 s)	2.7
 tests/autodoc/run_doc_cap.ps1	release	default: fast (1.6 s)	1.6
-tests/autodoc/run_doc_covered_by_dispatch.ps1	release	default: fast (2.7 s)	2.7
-tests/autodoc/run_doc_ctor_bodyless.ps1	release	default: fast (3.3 s)	3.3
-tests/autodoc/run_doc_dedupe.ps1	release	default: fast (1.6 s)	1.6
 tests/autodoc/run_doc_deprecated.ps1	release	default: fast (2.5 s)	2.5
-tests/autodoc/run_doc_drift_engine.ps1	release	default: fast (1.6 s)	1.6
-tests/autodoc/run_doc_drift_fix_overloads.ps1	release	default: fast (12.5 s)	12.5
-tests/autodoc/run_doc_drift_input_only.ps1	release	default: fast (4.1 s)	4.1
-tests/autodoc/run_doc_drift_private_member.ps1	release	default: fast (9.1 s)	9.1
 tests/autodoc/run_doc_drift_rule.ps1	release	default: fast (11.5 s)	11.5
 tests/autodoc/run_doc_drift_window_marker.ps1	release	default: fast (7.5 s)	7.5
 tests/autodoc/run_doc_exception_cref.ps1	release	default: fast (4.1 s)	4.1
 tests/autodoc/run_doc_exception_handles.ps1	release	default: fast (6.3 s)	6.3
 tests/autodoc/run_doc_exception_message.ps1	release	default: fast (2.7 s)	2.7
-tests/autodoc/run_doc_exception_raise_shapes.ps1	release	default: fast (2.7 s)	2.7
 tests/autodoc/run_doc_exception_reraise_var.ps1	release	default: fast (2.9 s)	2.9
-tests/autodoc/run_doc_exception_transitive_caught.ps1	release	default: fast (2.9 s)	2.9
 tests/autodoc/run_doc_exception_transitive_writer.ps1	release	default: fast (10.4 s)	10.4
 tests/autodoc/run_doc_exception_transitive.ps1	release	default: fast (4.0 s)	4.0
 tests/autodoc/run_doc_extend.ps1	release	default: fast (1.5 s)	1.5

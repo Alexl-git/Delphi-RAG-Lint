@@ -1,0 +1,18 @@
+Alpha_with recorded an EMPTY receiver	static+runtime	1	
+Unknown_with recorded an EMPTY receiver	static+runtime	1	
+CONTROL: Beta_direct recorded receiver B (so "empty" is not universal)	static+runtime	1	
+CONTROL: the nested-in-arguments call DID capture its receiver M	static+runtime	1	
+TBeta has a Covered by: line at all	static+runtime	1	
+the cross-attributed test IS listed (kept, per the ruling -- not dropped)	static+runtime	1	
+and it is MARKED unverified	static+runtime	1	
+X2: Alpha_with (a with over a typed TAlpha) is NOT on TBeta	static+runtime	1	
+CONTROL: the genuine caller Beta_direct is listed	static+runtime	1	
+CONTROL: and is NOT marked -- "mark everything" fails here	static+runtime	1	
+TAlpha lists Unknown_with	static+runtime	1	
+and marks it unverified -- nothing PROVED it	static+runtime	1	
+X2: TAlpha lists Alpha_with	static+runtime	1	
+X2: and does NOT mark it -- the resolver proved the with call	static+runtime	1	
+PlainHelper is covered by Helper_bare	static+runtime	1	
+and is NOT marked unverified	static+runtime	1	
+the Covered by: lines are non-empty (the check is not vacuous)	static+runtime	1	
+and identical after reindex + a second apply	static+runtime	1	
