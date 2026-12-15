@@ -68,3 +68,5 @@ autotest__run_lintall_corrupt_library	5e81d68c6	PASS	PASS	exe
 autotest__run_manifest	5e81d68c6	PASS	PASS	exe
 autotest__run_pas_uses_with_members	5e81d68c6	PASS	PASS	exe
 autotest__run_proptree_duplicate_copy_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_proptree_framework_anchor	5e81d68c6	PASS	PASS	exe
+autotest__run_proptree_output_speed	5e81d68c6	PASS	PASS	exe
