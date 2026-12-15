@@ -102,9 +102,9 @@ begin
     Assert.AreEqual(SYSTEM_BYTES, First.GetValue<Integer>('bytes'));
     Assert.AreEqual(SYSTEM_SEGMENTS, First.GetValue<Integer>('segments'));
     var Sum: Int64:= 0;
-    for var I:= 0 to Units.Count - 1 do
+    for var Item: TJSONValue in Units do
     begin
-      var One:= Units.Items[I] as TJSONObject;
+      var One:= Item as TJSONObject;
       Inc(Sum, One.GetValue<Integer>('bytes'));
       if One.GetValue<string>('unit') = 'SbomApp' then
       begin

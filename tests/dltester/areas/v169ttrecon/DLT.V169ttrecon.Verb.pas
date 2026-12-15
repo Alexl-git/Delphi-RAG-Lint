@@ -28,7 +28,7 @@ type
     FReport: TJSONObject;
     function Run(const pArgs: array of string): TDLRunResult;
     function CopyRepo(const pName: string): string;
-    function RowOf(pReport: TJSONObject; const pKey: string): TJSONObject;
+    class function RowOf(pReport: TJSONObject; const pKey: string): TJSONObject; static;
     function Status(pReport: TJSONObject; const pKey: string): string;
     function Preselect(pReport: TJSONObject; const pKey: string): string;
     function ReportJson(const pRepo: string; const pMore: array of string): TJSONObject;
@@ -119,12 +119,12 @@ end;
 function TDLV169TtReconVerbTest.ReportJson(const pRepo: string; const pMore: array of string): TJSONObject;
 var
   VArgs: TArray<string>;
-  VI: Integer;
+  VOne: string;
   VR: TDLRunResult;
 begin
   VArgs := ['repo', 'reconcile', '--repo', pRepo, '--dfm', FDfms, '--json'];
-  for VI := 0 to High(pMore) do
-    VArgs := VArgs + [pMore[VI]];
+  for VOne in pMore do
+    VArgs := VArgs + [VOne];
   VR := Run(VArgs);
   Assert.AreEqual<Integer>(0, VR.ExitCode, 'reconcile --json: ' + VR.StdErr);
   Result := TJSONObject.ParseJSONValue(VR.StdOut) as TJSONObject;
@@ -156,7 +156,7 @@ begin
   TDLWorkDir.Drop(FDir);
 end;
 
-function TDLV169TtReconVerbTest.RowOf(pReport: TJSONObject; const pKey: string): TJSONObject;
+class function TDLV169TtReconVerbTest.RowOf(pReport: TJSONObject; const pKey: string): TJSONObject;
 var
   VField, VRow: TJSONValue;
 begin

@@ -578,7 +578,7 @@ begin
   S.TypeText:= ATypeText;
   S.Line:= ALine;
   S.Col:= ACol;
-  Result:= FSlots.Add(S);
+  Result:= Integer(FSlots.Add(S)); // below ALIAS_SLOT_CAP, checked above
   FParent.Add(Result);
   FKeys.Add(AKey, Result);
 end;

@@ -23,8 +23,7 @@ unit DRagLint.V169.Sonar4;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.V151.Api
@@ -86,7 +85,8 @@ type
 implementation
 
 uses
-  System.IOUtils
+  System.SysUtils
+  , System.IOUtils
   , System.StrUtils
   , System.Generics.Defaults
   , FireDAC.Comp.Client

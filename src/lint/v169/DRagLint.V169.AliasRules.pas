@@ -17,8 +17,7 @@ unit DRagLint.V169.AliasRules;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -52,7 +51,8 @@ type
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , FireDAC.Stan.Param // dl:unit FireDAC.Stan.Param accepted -- TFDParam.AsLargeInt is inline: dcc expands it only with the declaring unit in uses (H2443)
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite

@@ -417,7 +417,7 @@ var
           Continue;
         end;
         var LRead: TTSNode;
-        if WholeRead(LSib, LName, LUses.Count, LRead) then
+        if WholeRead(LSib, LName, Integer(LUses.Count), LRead) then
           LOut.Add(CmpFinding(AFile, RULE_SETLENGTH_READ, SEV_WARNING,
             Format('%s is read here right after SetLength(%s, %s) gave it uninitialised characters (CWE-908): the RTL does ' +
               'not clear the characters SetLength adds to a string, so the value is whatever was on the heap; fill it first ' +

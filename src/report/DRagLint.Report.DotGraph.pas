@@ -13,7 +13,6 @@ unit DRagLint.Report.DotGraph;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Report.RCallTree;
 
@@ -155,6 +154,9 @@ function DotShortLabel(const pId, pUnit: string): string;  // dl:ok unused-publi
 
 implementation
 
+uses
+  System.SysUtils;
+
 const
   /// <summary>Fill of a node without a unit.</summary>
   NEUTRAL_FILL = '#eeeeff';
@@ -260,7 +262,7 @@ begin
   if FNodeIndex.TryGetValue(pId, Result) then Exit;
   N:= Default(TDotNode);
   N.Id:= pId;
-  Result:= FNodes.Add(N);
+  Result:= Integer(FNodes.Add(N)); // an in-memory list index, far below 2^31
   FNodeIndex.Add(pId, Result);
 end;
 
@@ -301,7 +303,7 @@ begin
   E:= Default(TDotEdge);
   E.FromId:= pFrom;
   E.ToId:= pTo;
-  Result:= FEdges.Add(E);
+  Result:= Integer(FEdges.Add(E)); // an in-memory list index, far below 2^31
   FEdgeIndex.Add(Key, Result);
 end;
 
@@ -379,13 +381,13 @@ function TDotGraph.UnitColour(const pUnit: string): string;
 var
   Ix: Integer;
 begin
-  Ix:= FUnits.IndexOf(pUnit);
+  Ix:= Integer(FUnits.IndexOf(pUnit)); // an in-memory list index, far below 2^31
   Result:= if Ix < 0 then NEUTRAL_FILL else UNIT_PALETTE[Ix mod Length(UNIT_PALETTE)];
 end;
 
 function TDotGraph.EdgeCount: Integer;
 begin
-  Result:= FEdges.Count;
+  Result:= Integer(FEdges.Count); // an in-memory list, far below 2^31
 end;
 
 function TDotGraph.Render: string;

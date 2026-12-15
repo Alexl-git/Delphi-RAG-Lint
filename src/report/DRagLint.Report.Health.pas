@@ -16,7 +16,6 @@ unit DRagLint.Report.Health;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections;
 
 const
@@ -276,6 +275,7 @@ function HealthToDot(const pReport: THealthReport): string;
 implementation
 
 uses
+  System.SysUtils,
   System.Math,
   System.JSON,
   System.Generics.Defaults,
@@ -540,7 +540,7 @@ begin
         PairCalls.AddOrSetValue(Key, ValueOf(PairCalls, Key) + 1);
       end;
     end;
-    Rep.Edges:= Edges.Count;
+    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31
 
     { god nodes }
     for I:= 0 to High(pInput.Nodes) do
@@ -632,7 +632,7 @@ begin
       R.Path, R.Line]).AppendLine;
     Inc(Shown);
   end;
-  AppendCap(pSb, Shown, pRows.Count, pCap);
+  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);
 end;
 
 function HealthToText(const pReport: THealthReport; pTop: Integer): string;
@@ -672,7 +672,7 @@ begin
           S.PairCalls, S.ReverseCalls, S.Caller, S.Callee, S.Path, S.Line]).AppendLine;
         Inc(Shown);
       end;
-      AppendCap(Sb, Shown, pReport.Surprises.Count, Cap);
+      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count), Cap);
     end;
     Result:= Sb.ToString;
   finally

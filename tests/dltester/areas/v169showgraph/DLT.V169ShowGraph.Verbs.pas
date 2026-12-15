@@ -211,7 +211,8 @@ begin
 
       end.
       ''');
-  FDb:= TPath.Combine(FWork, 'g.sqlite');  TDLEngine.Run(['index', Src, '--db', FDb, '--library-db', LIB_NONE, '--quiet'], FWork);
+  FDb:= TPath.Combine(FWork, 'g.sqlite');
+  TDLEngine.Run(['index', Src, '--db', FDb, '--library-db', LIB_NONE, '--quiet'], FWork);
 end;
 
 procedure TDLV169ShowGraphVerbsTest.TearDownFixture;

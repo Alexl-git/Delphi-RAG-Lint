@@ -118,7 +118,7 @@ begin
     end;
   except
     { a failed round leaves FSets short; the test's Sets assertion reports it }
-    TInterlocked.Exchange(FFlag^, -1);
+    on E: Exception do TInterlocked.Exchange(FFlag^, -1);
   end;
 end;
 

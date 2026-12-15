@@ -588,7 +588,7 @@ begin
         Inc(Result.DuplicatedLines);
         LFiles.AddOrSetValue(LKey shr CLONE_FILE_SHIFT, True);
       end;
-    Result.DuplicatedFiles:= LFiles.Count;
+    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)
   finally
     LFiles.Free;
     LLines.Free;

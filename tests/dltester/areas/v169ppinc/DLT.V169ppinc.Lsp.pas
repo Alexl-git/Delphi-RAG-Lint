@@ -79,7 +79,7 @@ end;
 function ReplyText(pR: TT4fRpcResult; pId: Integer): string;
 begin
   var V: TJSONValue:= pR.ResultOf(pId);
-  if not (V is TJSONObject) then
+  if V is not TJSONObject then
   begin
     var Err: TJSONObject:= pR.ErrorOf(pId);
     Exit('<no result' + (if Err <> nil then ': ' + Err.ToJSON else '') + '; messages=' + IntToStr(Length(pR.Messages)) +

@@ -1296,7 +1296,11 @@ begin
     else if (A = '--fail-on') and (i < ParamCount) then begin Inc(i); Result.FailOn:= ParamStr(i); end
     else if (A = '--baseline') and (i < ParamCount) then begin Inc(i); Result.Baseline:= ParamStr(i); end
     else if (A = '--write-baseline') and (i < ParamCount) then begin Inc(i); Result.WriteBaseline:= ParamStr(i); end
-    else if (A = '--counterpart-db') and (i < ParamCount) then begin Inc(i); Result.CounterpartDb:= ParamStr(i); end  { 1.69 SONAR-4: lint-all sent-not-handled }
+    else if (A = '--counterpart-db') and (i < ParamCount) then  { 1.69 SONAR-4: lint-all sent-not-handled }
+    begin
+      Inc(i);
+      Result.CounterpartDb:= ParamStr(i);
+    end
     { v156 W2FRAME: lint-all --changed-since <rev>; read by DRagLint.CLI.ChangedSince (lane VCS-1) }
     else if (A = '--changed-since') and (i < ParamCount) then
     begin
@@ -4949,7 +4953,7 @@ end;
 /// <remarks>Clears the resolver stamp (the next run re-derives every edge), CloseForStandDown (the open file
 /// batch commits, the deferred text indexes are finished, the WAL is checkpointed), answers `exiting` and
 /// Halts with CONTROL_EXIT_STOOD_DOWN. Never returns.</remarks>
-procedure StandDownIndexStore(AStore: TObject; const ALine: string);
+procedure StandDownIndexStore(AStore: TObject; const ALine: string); noreturn;
 begin
   Writeln(ErrOutput, ALine);
   if AStore is TSQLiteSymbolStore then

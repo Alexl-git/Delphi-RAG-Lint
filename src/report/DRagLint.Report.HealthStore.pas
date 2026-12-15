@@ -171,7 +171,7 @@ begin
         Inc(Result.Excluded.LibraryFiles);
     end;
     OwnPaths.Sort;
-    Result.OwnFiles:= Own.Count;
+    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index
     Result.Root:= CommonFolder(OwnPaths);
 
     Q.Open(NODES_SQL);

@@ -289,7 +289,7 @@ begin
     E.FromPort:= pFrom;
     E.ToPort:= pTo;
     E.Ink:= pInk;
-    Ix:= pEdges.Add(E);
+    Ix:= Integer(pEdges.Add(E)); // an in-memory list index, far below 2^31
     pIndex.Add(pFrom + '>' + pTo, Ix);
   end;
   E:= pEdges[Ix];

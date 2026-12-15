@@ -24,7 +24,7 @@ type
     procedure Add(const pField, pProp, pValue, pDfm: string; pGrid: Boolean = False);
     procedure Present(const pField, pDfm: string);
     function Rows(pAbsent: Boolean = False): TArray<TRcRow>;
-    function RowOf(const pRows: TArray<TRcRow>; const pField, pProp: string): TRcRow;
+    class function RowOf(const pRows: TArray<TRcRow>; const pField, pProp: string): TRcRow; static;
   public
     /// <summary>Starts every test with no facts and an empty repository.</summary>
     [Setup] procedure Setup;
@@ -126,7 +126,7 @@ begin
     end);
 end;
 
-function TDLV169TtReconRuleTest.RowOf(const pRows: TArray<TRcRow>; const pField, pProp: string): TRcRow;
+class function TDLV169TtReconRuleTest.RowOf(const pRows: TArray<TRcRow>; const pField, pProp: string): TRcRow;
 var
   VRow: TRcRow;
 begin
