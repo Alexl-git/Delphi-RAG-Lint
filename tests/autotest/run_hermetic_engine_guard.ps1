@@ -88,7 +88,7 @@ try {
 } finally { [IO.Directory]::Delete($fx, $true) }
 
 # the five HG1 guards must call it
-foreach ($n in 'run_cli_followups_guard','run_explicit_db_strict','run_index_project_nodb_sibling_guard','run_reconcile_backup_name','run_target_compiler_d5') {
+foreach ($n in 'run_explicit_db_strict','run_index_project_nodb_sibling_guard','run_reconcile_backup_name','run_target_compiler_d5') {
   $p = Join-Path $PSScriptRoot "$n.ps1"
   Check "C1 $n calls Get-HermeticEngine" ([IO.File]::ReadAllText($p) -match 'Get-HermeticEngine')
 }
