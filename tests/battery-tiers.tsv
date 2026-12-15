@@ -959,7 +959,6 @@ tests/autotest/run_proptree_cache_equivalence.ps1	release	default: fast (5.5 s)	
 tests/autotest/run_proptree_fields.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_proptree_polymorphic.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_proptree_progress.ps1	release	default: fast (5.0 s)	5.0
-tests/autotest/run_proptree_prop_type_scope.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_proptree_scope_rule.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_public_field_records.ps1	release	default: fast (4.2 s)	4.2
