@@ -35,8 +35,12 @@ unit DragLint.Plugin.LintOptionsFrame;
     naming bool param (TEdit "true"/"false"):
       short_identifier_check -> Naming.ShortIdentifierCheck
     any other int param -> thresholds block via SetThreshold (e.g. complexity rules)
-    top-level list param (TEdit, joined/split on comma):
-      ifdef_allow          -> IfdefAllow (ifdef-undefined-symbol; top-level key)
+    routed by TLintConfigWriter.TryParamText / SetParamText (TEdit, lists joined/split on comma):
+      ifdef_allow              -> IfdefAllow (ifdef-undefined-symbol; top-level key)
+      platform_divergent_allow -> PlatformDivergentAllow (platform-divergent-define; top-level key)
+      param_exempt             -> Naming.ParamExempt
+      param_hungarian          -> Naming.ParamHungarian
+    NOT routed (the edit box shows the default and is not saved): param_prefixes, exception_class
 
   Naming preset combo (Task 7): a "Naming preset" TComboBox sits at the top
   of the "naming" category group box (Embarcadero (A...) / House (p...) /
@@ -1645,6 +1649,7 @@ end;
 
 function LoadParamInitText(const ACfg: TLintConfig; const AParam: TRuleParam): string;
 begin
+  if TLintConfigWriter.TryParamText(ACfg, AParam.Name, Result) then Exit;
   { Naming int (min_identifier_len): handled by pkInt branch in RenderCatalog }
   if IsNamingStringParam(AParam.Name) then
     Result:= GetNamingString(ACfg, AParam.Name)
@@ -1652,8 +1657,7 @@ begin
     Result:= JoinStrArr(ACfg.Naming.ConstCase)
   else if SameText(AParam.Name, 'hungarian_prefixes') then
     Result:= JoinStrArr(ACfg.Naming.HungarianPrefixes)
-  else if SameText(AParam.Name, 'ifdef_allow') then
-    Result:= JoinStrArr(ACfg.IfdefAllow)   { top-level key, not a naming field }
+
   else if SameText(AParam.Name, 'short_identifier_check') then
   begin
     if ACfg.Naming.ShortIdentifierCheck then Result:= 'true'
@@ -2240,10 +2244,10 @@ begin
             Cfg.Naming.ConstCase:= SplitCommaTrimmed(StrEdt.Text)
           else if SameText(PE.ParamName, 'hungarian_prefixes') then
             Cfg.Naming.HungarianPrefixes:= SplitCommaTrimmed(StrEdt.Text)
-          else if SameText(PE.ParamName, 'ifdef_allow') then
-            Cfg.IfdefAllow:= SplitCommaTrimmed(StrEdt.Text)   { ConfigWriter owns this key }
           else if SameText(PE.ParamName, 'short_identifier_check') then
-            Cfg.Naming.ShortIdentifierCheck:= SameText(Trim(StrEdt.Text), 'true');
+            Cfg.Naming.ShortIdentifierCheck:= SameText(Trim(StrEdt.Text), 'true')
+          else
+            TLintConfigWriter.SetParamText(Cfg, PE.ParamName, StrEdt.Text);
           { unrecognised params are silently skipped; Task 5 human gate validates }
         end;
       end;

@@ -11,6 +11,7 @@ interface
 implementation
 
 uses
-  DLT.V169rulestail.BuildBats;
+  DLT.V169rulestail.BuildBats,
+  DLT.V169rulestail.RuleParams;
 
 end.

@@ -221,6 +221,22 @@ type
     /// </remarks>
     class function LoadOrDefault(const APath: string): TLintConfig; static;
 
+    /// <summary>The text an editor shows for a rule parameter held outside the thresholds: a list is joined
+    /// with ', '.</summary>
+    /// <param name="ACfg">The loaded configuration.</param>
+    /// <param name="AName">The catalogue parameter name, e.g. platform_divergent_allow; case-insensitive.</param>
+    /// <param name="AText">The value as text when the result is True; '' otherwise.</param>
+    /// <returns>False when this unit does not route the parameter: SetParamText would not store it either.</returns>
+    class function TryParamText(const ACfg: TLintConfig; const AName: string; out AText: string): Boolean; static;
+
+    /// <summary>Stores an editor's text into the configuration field its parameter lives in; the inverse of
+    /// TryParamText.</summary>
+    /// <param name="ACfg">The configuration to change; SaveToFile / SaveToProfile write it.</param>
+    /// <param name="AName">The catalogue parameter name; case-insensitive.</param>
+    /// <param name="AText">The new value; a list is split on commas, parts trimmed, empty parts dropped.</param>
+    /// <returns>False when the parameter is not routed here; ACfg is then unchanged.</returns>
+    class function SetParamText(var ACfg: TLintConfig; const AName, AText: string): Boolean; static;
+
     /// <summary>Writes ToJson to APath as strict 7-bit ASCII bytes, CRLF, no BOM.
     /// A non-ASCII character in any value is written as a JSON \uXXXX escape
     /// (one per UTF-16 unit), so it round-trips exactly instead of being
@@ -229,10 +245,10 @@ type
     /// <param name="ACfg">The configuration whose writer-owned keys are written.</param>
     /// <remarks>
     /// Writer-owned top-level keys -- disabled, enabled, autofix (dropped: retired), autofix_off, severity,
-    /// thresholds, naming, ifdef_allow -- come from ACfg and REPLACE what the
-    /// file held; every other key (profiles, exclude_paths, ...) is preserved
-    /// verbatim. ifdef_allow is written only when ACfg.IfdefAllow is non-empty,
-    /// so an empty list removes it. Pinned by LintConfigTests TestIfdefAllow.
+    /// thresholds, naming, ifdef_allow, platform_divergent_allow -- come from ACfg and
+    /// REPLACE what the file held; every other key (profiles, exclude_paths, ...) is
+    /// preserved verbatim. The two allow lists are written only when non-empty, so an
+    /// empty list removes the key. Pinned by DLTester area v169rulestail.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas)</para>
     /// <para>Calls: DRagLint.Lint.ConfigWriter.TLintConfigWriter.ToJson, DRagLint.Lint.ConfigWriter.TLintConfigWriter.WriteAnsiCrlf, SameText, TJSONPair</para>
@@ -312,6 +328,22 @@ type
   end;
 
 implementation
+
+const
+  { The rule parameters SetParamText routes. Both allow lists are top-level keys, the other two sit in "naming". }
+  PARAM_IFDEF_ALLOW = 'ifdef_allow';
+  PARAM_PLATFORM_DIVERGENT_ALLOW = 'platform_divergent_allow';
+  PARAM_EXEMPT_NAMES = 'param_exempt';
+  PARAM_HUNGARIAN = 'param_hungarian';
+  LIST_JOINER = ', ';
+
+/// <summary>A comma-separated text as a list: parts trimmed, empty parts dropped.</summary>
+function SplitList(const AText: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Part: string in AText.Split([',']) do
+    if Trim(Part) <> '' then Result:= Result + [Trim(Part)];
+end;
 
 class function TLintConfigWriter.ArrayToJsonArr(
   const AArr: TArray<string>): TJSONArray;
@@ -408,6 +440,9 @@ begin
     of the preserved on-disk value resurrecting. }
   if Length(ACfg.IfdefAllow) > 0 then
     Result.AddPair('ifdef_allow', ArrayToJsonArr(ACfg.IfdefAllow));
+  { platform_divergent_allow (platform-divergent-define): the same contract }
+  if Length(ACfg.PlatformDivergentAllow) > 0 then
+    Result.AddPair(PARAM_PLATFORM_DIVERGENT_ALLOW, ArrayToJsonArr(ACfg.PlatformDivergentAllow));
 end;
 
 class procedure TLintConfigWriter.WriteAnsiCrlf(const APath, AJson: string);
@@ -520,12 +555,37 @@ begin
   Result:= TLintConfig.Load(APath, '');
 end;
 
+class function TLintConfigWriter.TryParamText(const ACfg: TLintConfig; const AName: string; out AText: string): Boolean;
+begin
+  Result:= True;
+  if SameText(AName, PARAM_IFDEF_ALLOW) then AText:= string.Join(LIST_JOINER, ACfg.IfdefAllow)
+  else if SameText(AName, PARAM_PLATFORM_DIVERGENT_ALLOW) then AText:= string.Join(LIST_JOINER, ACfg.PlatformDivergentAllow)
+  else if SameText(AName, PARAM_EXEMPT_NAMES) then AText:= string.Join(LIST_JOINER, ACfg.Naming.ParamExempt)
+  else if SameText(AName, PARAM_HUNGARIAN) then AText:= ACfg.Naming.ParamHungarian
+  else
+  begin
+    AText:= '';
+    Result:= False;
+  end;
+end;
+
+class function TLintConfigWriter.SetParamText(var ACfg: TLintConfig; const AName, AText: string): Boolean;
+begin
+  Result:= True;
+  if SameText(AName, PARAM_IFDEF_ALLOW) then ACfg.IfdefAllow:= SplitList(AText)
+  else if SameText(AName, PARAM_PLATFORM_DIVERGENT_ALLOW) then ACfg.PlatformDivergentAllow:= SplitList(AText)
+  else if SameText(AName, PARAM_EXEMPT_NAMES) then ACfg.Naming.ParamExempt:= SplitList(AText)
+  else if SameText(AName, PARAM_HUNGARIAN) then ACfg.Naming.ParamHungarian:= LowerCase(Trim(AText))
+  else Result:= False;
+end;
+
 class procedure TLintConfigWriter.SaveToFile(const APath: string;
   const ACfg: TLintConfig);
 { Writer-owned top-level keys; all others are preserved from an existing file. }
 const
-  OwnedKeys: array[0..7] of string = (
-    'disabled', 'enabled', 'autofix', 'autofix_off', 'severity', 'thresholds', 'naming', 'ifdef_allow');
+  OwnedKeys: array[0..8] of string = (
+    'disabled', 'enabled', 'autofix', 'autofix_off', 'severity', 'thresholds', 'naming', PARAM_IFDEF_ALLOW,
+    PARAM_PLATFORM_DIVERGENT_ALLOW);
 var
   Json   : string;
   k   : Integer;
