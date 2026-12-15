@@ -599,7 +599,6 @@ tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_bundle_guard.ps1	release	default: fast (7.1 s)	7.1
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_hover_callsite.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_hover_contrast.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_hover_crossdb_uses_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_hover_doc_directives.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_hover_implementors.ps1	release	default: fast (2.6 s)	2.6
@@ -607,24 +606,17 @@ tests/autotest/run_hover_inherited_prop_type.ps1	release	default: fast (12.9 s)	
 tests/autotest/run_hover_interface_implementors.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_hover_member_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_hover_member_overload_guard.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_hover_multidb.ps1	release	default: fast (14.3 s)	14.3
 tests/autotest/run_hover_qname_row_order.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_hover_returns.ps1	release	default: fast (17.1 s)	17.1
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_ide_mainthread_cli_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_impact_all_projects.ps1	weekly	rule slow: 59.6 s >= 20 s	59.6
 tests/autotest/run_impl_header_type_refs.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_impl_only_signature_type_uses.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
-tests/autotest/run_include_host_invalidation.ps1	release	default: fast (13.5 s)	13.5
-tests/autotest/run_include_uses_lint.ps1	release	default: fast (12.5 s)	12.5
-tests/autotest/run_include_uses.ps1	release	default: fast (16.7 s)	16.7
 tests/autotest/run_index_active_config_guard.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_index_all_failed_section_summary.ps1	release	default: fast (15.2 s)	15.2
 tests/autotest/run_index_all_jobs_spawns_workers.ps1	weekly	rule slow: 106.0 s >= 20 s	106.0
 tests/autotest/run_index_all_library_first.ps1	release	default: fast (14.7 s)	14.7
 tests/autotest/run_index_all_no_prune.ps1	release	default: fast (9.2 s)	9.2
-tests/autotest/run_index_all_project_tag_stamp.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_index_calls_resolve_announce.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_index_concurrent_lock.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_index_content_hash_skip.ps1	release	default: fast (4.6 s)	4.6
@@ -645,9 +637,7 @@ tests/autotest/run_index_halfread_guard.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_index_honours_gitignore.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_index_inc_branch.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
 tests/autotest/run_index_inc_value_defines.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_index_kill_resolve_guard.ps1	weekly	rule slow: 53.0 s >= 20 s	53.0
 tests/autotest/run_index_library_platform_from_dproj.ps1	release	default: fast (12.4 s)	12.4
-tests/autotest/run_index_lock_all_writers.ps1	release	default: fast (12.7 s)	12.7
 tests/autotest/run_index_lock_dryrun_pending.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_index_lock_released_before_warm.ps1	weekly	rule slow: 23.2 s >= 20 s	23.2
 tests/autotest/run_index_names_new_db.ps1	release	default: fast (6.8 s)	6.8

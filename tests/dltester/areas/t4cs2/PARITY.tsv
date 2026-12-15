@@ -1,0 +1,100 @@
+autotest__run_hover_contrast	black-on-white = 21.00	TDLT4cs2HoverContrastTest.T1HoverContrastCheck	exe	check-for-check
+autotest__run_hover_contrast	same color = 1.00	TDLT4cs2HoverContrastTest.T1HoverContrastCheck	exe	check-for-check
+autotest__run_hover_contrast	keyword-blue on dark FAILS 4.5	TDLT4cs2HoverContrastTest.T1HoverContrastCheck	exe	check-for-check
+autotest__run_hover_contrast	EnsureReadable clears 4.5	TDLT4cs2HoverContrastTest.T1HoverContrastCheck	exe	check-for-check
+autotest__run_hover_multidb	target db built	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	decoy dbs built	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	target FIRST resolves	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	target MIDDLE resolves	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	target LAST resolves	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	returns mined (False)	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	returns mined (rlines <> 0)	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	return_type boolean	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	params carry name+type	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_multidb	absent symbol -> No symbol matched	TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck	exe	check-for-check
+autotest__run_hover_returns	db created	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	bool: mined Result := S2.Length > 0	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	bool: return_type boolean	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	bool: returns_lines carries the Result:= source line (12)	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	int: ERROR_OK present	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	int: ERROR_NO_USER present	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	int: ERROR_BAD present	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	int: ERROR_OK dedup (1 occurrence)	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	int: returns_lines are the first-seen source lines [16,17,18]	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	proc: empty returns	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	params carry name+type	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	ExitLoop(AVal) call not mined as a return	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	Looper: Result := ERROR_OK is mined (not AVal)	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	md: Returns (observed) line shows the mined case	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_hover_returns	md: procedure has NO Returns (observed) line	TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	fixture type_use refs are exactly the expected set	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	nested routine signature at line <*> emits ONE type_use TImportedType	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	no symbol is emitted twice	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	fixture param symbols unchanged (6: Param1-3, Callback, P, Q)	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	POSITIVE CONTROL: the genuinely unused import IS reported	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	a unit used only in impl-only / nested signatures is NOT reported	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_impl_only_signature_type_uses	the rule reported exactly the control finding and nothing else	TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck	exe	check-for-check
+autotest__run_include_host_invalidation	setup: IncB.pas has the include row IncA	TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck	exe	check-for-check
+autotest__run_include_host_invalidation	a: positive control: a no-change reindex keeps the IncA include row	TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck	exe	check-for-check
+autotest__run_include_host_invalidation	a: positive control: the no-change reindex re-parses nothing (every file up to date)	TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck	exe	check-for-check
+autotest__run_include_host_invalidation	b: after editing only the .inc, IncB.pas has the include row DefA	TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck	exe	check-for-check
+autotest__run_include_host_invalidation	b: and no stale IncA include row	TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck	exe	check-for-check
+autotest__run_include_host_invalidation	b: exactly two files re-parsed (the .inc and its host IncB.pas)	TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck	exe	check-for-check
+autotest__run_include_uses_lint	a: one used-unit-not-resolvable for NoSuchIncUnit	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	a: on HostL.pas at the {$I} line 16	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	a: message suffix names the include and its line	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	b: positive control: NoSuchInlineUnit on its own line 9	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	b: positive control: an inline row carries no suffix	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	c: unused-unit-in-uses Leaf on HostL.pas line 16	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	c: suffix names the include line 2	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses_lint	d: lint IncB.pas circular-uses at the {$I} line 12	TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck	exe	check-for-check
+autotest__run_include_uses	incuses indexes (exit 0)	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	a: IncB.pas has exactly one IncA row	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	a: section implementation	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	a: origin_path = the .inc	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	a: start_line 2 (inside the .inc)	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	a: include_line 12 (the {$I} in IncB.pas)	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	b: positive control: IncA.pas has its own IncB row	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	b: IncA.pas rows are inline (origin NULL, include_line NULL)	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	c: cycles prints a group naming IncA and IncB	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	c: lint-all circular-uses names IncA and IncB	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	d: --no-preprocess -> no include row	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	includeuses indexes (exit 0)	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	e: interface {$I} -> one Leaf row	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	e: section interface	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	e: include_line 8, start_line 2	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_include_uses	f: inactive {$I} -> no Dead row	TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	V the one-root section indexed (exit 0)	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	V the database the manifest names exists	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	T1 a one-root closure section stamps the project file's name (got '<*>')	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	V the two-root section indexed (exit 0)	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	T2 after the section grows a second root, the old project's stamp is gone (got '<*>')	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	T3 a one-root section stamps again after being cleared (got '<*>')	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	V the folder section indexed (exit 0)	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_all_project_tag_stamp	P1 a folder (library) section over a stamped DB clears the stamp (got '<*>')	TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K1a the process was alive when killed in the calls pass	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K1b the next plain run runs the calls pass, it does not skip it	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K1c ... and ends row-identical to a clean index	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K2a the resolve-incomplete mark was restamped	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K2b positive control: one more plain run skips the calls pass	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K3 positive control: a completed run leaves no mark behind	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K4a the process was alive when killed in the calls pass	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K4b the DB-level indexer fingerprint stays end-of-run (still the old one)	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K4c every parsed file carries the current per-file stamp	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K4d the next plain run re-parses NOTHING	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K4e ... runs the calls pass and stamps the new fingerprint	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K4f ... and ends row-identical to a clean index	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K5a the process was alive when killed in the walk	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K5b positive control: a run killed in the walk does parse on the next run	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K5c ... and ends row-identical to a clean index	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K6a the process was alive when killed in the walk	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K6b the next plain run ends row-identical to a clean index	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K7a the process was alive when killed in the calls pass	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_kill_resolve_guard	K7b the next plain run re-derives and ends row-identical to a clean index	TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	seed: index built	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	<*> held: exit 2 + 'another index run'	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	<*> free: CONTROL not refused by the lock	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	<*> free: CONTROL no lock file left	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	<*>: config db outside its tree refused (exit 2, names the key)	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	the victim DB was not written	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check
+autotest__run_index_lock_all_writers	CONTROL: the same verb with an explicit --db runs	TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck	exe	check-for-check

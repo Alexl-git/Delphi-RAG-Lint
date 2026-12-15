@@ -1,0 +1,16 @@
+incuses indexes (exit 0)	static+runtime	1	
+a: IncB.pas has exactly one IncA row	static+runtime	1	
+a: section implementation	static+runtime	1	
+a: origin_path = the .inc	static+runtime	1	
+a: start_line 2 (inside the .inc)	static+runtime	1	
+a: include_line 12 (the {$I} in IncB.pas)	static+runtime	1	
+b: positive control: IncA.pas has its own IncB row	static+runtime	1	
+b: IncA.pas rows are inline (origin NULL, include_line NULL)	static+runtime	1	
+c: cycles prints a group naming IncA and IncB	static+runtime	1	
+c: lint-all circular-uses names IncA and IncB	static+runtime	1	
+d: --no-preprocess -> no include row	static+runtime	1	
+includeuses indexes (exit 0)	static+runtime	1	
+e: interface {$I} -> one Leaf row	static+runtime	1	
+e: section interface	static+runtime	1	
+e: include_line 8, start_line 2	static+runtime	1	
+f: inactive {$I} -> no Dead row	static+runtime	1	

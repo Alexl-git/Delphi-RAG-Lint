@@ -1,0 +1,7 @@
+seed: index built	static+runtime	1	
+<*> held: exit 2 + 'another index run'	static+runtime	4	
+<*> free: CONTROL not refused by the lock	static+runtime	4	
+<*> free: CONTROL no lock file left	static+runtime	4	
+<*>: config db outside its tree refused (exit 2, names the key)	static+runtime	3	
+the victim DB was not written	static+runtime	1	
+CONTROL: the same verb with an explicit --db runs	static+runtime	1	

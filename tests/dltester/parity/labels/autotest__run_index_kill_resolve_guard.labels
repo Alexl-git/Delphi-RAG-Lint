@@ -1,0 +1,19 @@
+K1a the process was alive when killed in the calls pass	static+runtime	1	
+K1b the next plain run runs the calls pass, it does not skip it	static+runtime	1	
+K1c ... and ends row-identical to a clean index	static+runtime	1	
+K2a the resolve-incomplete mark was restamped	static+runtime	1	
+K2b positive control: one more plain run skips the calls pass	static+runtime	1	
+K3 positive control: a completed run leaves no mark behind	static+runtime	1	
+K4a the process was alive when killed in the calls pass	static+runtime	1	
+K4b the DB-level indexer fingerprint stays end-of-run (still the old one)	static+runtime	1	
+K4c every parsed file carries the current per-file stamp	static+runtime	1	
+K4d the next plain run re-parses NOTHING	static+runtime	1	
+K4e ... runs the calls pass and stamps the new fingerprint	static+runtime	1	
+K4f ... and ends row-identical to a clean index	static+runtime	1	
+K5a the process was alive when killed in the walk	static+runtime	1	
+K5b positive control: a run killed in the walk does parse on the next run	static+runtime	1	
+K5c ... and ends row-identical to a clean index	static+runtime	1	
+K6a the process was alive when killed in the walk	static+runtime	1	
+K6b the next plain run ends row-identical to a clean index	static+runtime	1	
+K7a the process was alive when killed in the calls pass	static+runtime	1	
+K7b the next plain run re-derives and ends row-identical to a clean index	static+runtime	1	

@@ -1,0 +1,8 @@
+a: one used-unit-not-resolvable for NoSuchIncUnit	static+runtime	1	
+a: on HostL.pas at the {$I} line 16	static+runtime	1	
+a: message suffix names the include and its line	static+runtime	1	
+b: positive control: NoSuchInlineUnit on its own line 9	static+runtime	1	
+b: positive control: an inline row carries no suffix	static+runtime	1	
+c: unused-unit-in-uses Leaf on HostL.pas line 16	static+runtime	1	
+c: suffix names the include line 2	static+runtime	1	
+d: lint IncB.pas circular-uses at the {$I} line 12	static+runtime	1	

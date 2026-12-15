@@ -221,3 +221,13 @@ autotest__run_copy_treesitter_dlls_locked	13b5b7fb3	PASS	PASS	exe
 autotest__run_dotted_lhs_uses_scope_guard	13b5b7fb3	PASS	PASS	exe
 autotest__run_fixutf8_uses	13b5b7fb3	PASS	PASS	exe
 autotest__run_follow_cycle_plan_selftest	13b5b7fb3	PASS	PASS	exe
+autotest__run_hover_contrast	638003ca5	PASS	PASS	exe
+autotest__run_hover_multidb	638003ca5	PASS	PASS	exe
+autotest__run_hover_returns	638003ca5	PASS	PASS	exe
+autotest__run_impl_only_signature_type_uses	638003ca5	PASS	PASS	exe
+autotest__run_include_host_invalidation	638003ca5	PASS	PASS	exe
+autotest__run_include_uses_lint	638003ca5	PASS	PASS	exe
+autotest__run_include_uses	638003ca5	PASS	PASS	exe
+autotest__run_index_all_project_tag_stamp	638003ca5	PASS	PASS	exe
+autotest__run_index_kill_resolve_guard	638003ca5	PASS	PASS	exe
+autotest__run_index_lock_all_writers	638003ca5	PASS	PASS	exe

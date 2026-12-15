@@ -1,0 +1,7 @@
+fixture type_use refs are exactly the expected set	static+runtime	1	
+nested routine signature at line <*> emits ONE type_use TImportedType	static+runtime	3	
+no symbol is emitted twice	static+runtime	1	
+fixture param symbols unchanged (6: Param1-3, Callback, P, Q)	static+runtime	1	
+POSITIVE CONTROL: the genuinely unused import IS reported	static+runtime	1	
+a unit used only in impl-only / nested signatures is NOT reported	static+runtime	1	
+the rule reported exactly the control finding and nothing else	static+runtime	1	
