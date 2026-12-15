@@ -1,0 +1,7 @@
+S0 the fixture indexes	static	1	SKIP-ARM not printed in the seed run
+W1 no library named anywhere: one warning line	static	1	SKIP-ARM not printed in the seed run
+W2 the line says what is lost and what to do	static	1	SKIP-ARM not printed in the seed run
+C1 control: --library-db none says nothing	static	1	SKIP-ARM not printed in the seed run
+C2 control: a named library says nothing	static	1	SKIP-ARM not printed in the seed run
+C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)	static	1	SKIP-ARM not printed in the seed run
+C4 --json still warns on stderr (1.65 FIX165 item 3; stderr never carries the JSON)	static	1	SKIP-ARM not printed in the seed run

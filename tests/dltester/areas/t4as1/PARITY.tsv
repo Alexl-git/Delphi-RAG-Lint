@@ -145,3 +145,10 @@ autotest__run_impact_all_projects	P3 text: no INCOMPLETE and no NOT INDEXED	TDLT
 autotest__run_impact_all_projects	U1 two sections sharing a DB are one row naming both	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
 autotest__run_impact_all_projects	W1 <*> documents --all-projects	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
 autotest__run_impact_all_projects	W2 <*> does not claim it is automatic	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	S0 the fixture indexes	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	W1 no library named anywhere: one warning line	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	W2 the line says what is lost and what to do	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	C1 control: --library-db none says nothing	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	C2 control: a named library says nothing	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_no_library_warning	C4 --json still warns on stderr (1.65 FIX165 item 3; stderr never carries the JSON)	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check

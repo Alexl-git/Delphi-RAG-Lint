@@ -664,7 +664,6 @@ tests/autotest/run_lint_walk_scope_guard.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_lintall_corrupt_library.ps1	release	default: fast (13.7 s)	13.7
 tests/autotest/run_lintall_infers_project_for_unit_not_in_dpr.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_lintall_json_stdout_clean.ps1	release	default: fast (15.0 s)	15.0
-tests/autotest/run_lintall_no_library_warning.ps1	release	default: fast (5.8 s)	5.8
 tests/autotest/run_lintall_nolibrary_warning.ps1	release	default: fast (14.0 s)	14.0
 tests/autotest/run_lintall_project_rules_honour_exclude_paths.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_lintall_report_in_cwd_guard.ps1	release	default: fast (7.1 s)	7.1

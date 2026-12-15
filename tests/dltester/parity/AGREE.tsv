@@ -435,3 +435,4 @@ autotest__run_lsp_impl_decl_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_inlay_hint_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_library_fallback_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_library_flow_timeout_guard	94c98295b	PASS	PASS	exe
+autotest__run_lintall_no_library_warning	bb65388d2	PASS	PASS	exe
