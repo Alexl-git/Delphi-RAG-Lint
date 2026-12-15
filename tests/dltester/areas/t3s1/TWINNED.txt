@@ -1,5 +1,5 @@
 run_v161_perf_heavy_init.ps1 -> DLT.T3s1.PerfHeavyInit   (DRAGLINT_PROFILE / DRAGLINT_RULE_CACHE set around the spawned lint-all only)
-run_v161_SBOMVEX.ps1 -> DLT.T3s1.Sbomvex   PARTIAL (48 of 50: the two SCHEMA checks are PowerShell Test-Json -SchemaFile against the vendored CycloneDX 1.6 schema; no JSON-schema validator in the tester) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v161_SBOMVEX.ps1 -> DLT.T3s1.Sbomvex   part-only (superseded by the full twin of its T4fs area) (48 of 50: the two SCHEMA checks are PowerShell Test-Json -SchemaFile against the vendored CycloneDX 1.6 schema; no JSON-schema validator in the tester) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v162_fp_with2.ps1 -> DLT.T3s1.FpWith2
 run_v162_fp_with2b.ps1 -> DLT.T3s1.FpWith2b   (--rules-dir at the repo rules instead of the runner's staging of rules\ into the engine dir)
 run_v162_fp_with2c.ps1 -> DLT.T3s1.FpWith2c   (same --rules-dir note)

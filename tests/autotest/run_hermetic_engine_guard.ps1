@@ -38,7 +38,6 @@ $Reported = @(
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   'run_v152_BK-GATE.ps1'       # 'no manifest/DB knows' is about PROJECT membership, not the exe-side drag-lint.json
   'run_v152_BK-TAILS-LSP.ps1'  # runs from its scratch dir so no CWD .drag-lint.json is walked; never reads the exe-side manifest
-  'run_v152_BK-TOOLING2B.ps1'  # New-Engine copies exe + rules and writes each copy's OWN drag-lint.json (already hermetic)
   'run_ref_type_rules.ps1'     # v162 INT3: TESTINFRA3 -RequireConfig FAILS loudly when the engine folder has no drag-lint.json; the phrase is the failure message, the guard needs the real manifest by design
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
@@ -56,7 +55,6 @@ $Reported = @(
   'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
   'run_lint_disable_prunes_guard.ps1'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
   'run_reconcile_project_or_library.ps1'  # 1.68.3 TAILS review: 'no-include manifest' is its own --config fixture; every call passes --config and an explicit project (_manifest_common.ps1 prologue)
-  'run_lintall_json_stdout_clean.ps1'  # 1.67 COLLECTOR: 'hermetic, no manifest' describes its --library-db none flag (L2-TESTFIX T-07); it reads no exe-side manifest
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'

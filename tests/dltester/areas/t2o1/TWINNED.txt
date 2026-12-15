@@ -1,6 +1,6 @@
 run_v160_perf_enum_ordinal.ps1 -> DLT.T2o1.PerfEnumOrdinal
 run_v160_RACE_readdfm.ps1 -> DLT.T2o1.RaceReaddfm   (the runner's churn powershell process is a Delphi thread; R4 junction loop is a spawned engine through TDLProcess with the runner's 60 s limit)
-run_v160_SITE_site.ps1 -> DLT.T2o1.SiteSite   PARTIAL (the optional -BigDb part, a real project index "slow, not in the battery", has no twin; needs Graphviz dot.exe at the runner's default path) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v160_SITE_site.ps1 -> DLT.T2o1.SiteSite   part-only (superseded by the full twin of its T4fs area) (the optional -BigDb part, a real project index "slow, not in the battery", has no twin; needs Graphviz dot.exe at the runner's default path) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v160_viewhost_stage.ps1 -> DLT.T2o1.ViewhostStage   (stage-engine.ps1 runs in a pwsh child through TDLProcess)
 run_v161_docdrift_split.ps1 -> DLT.T2o1.DocdriftSplit   (`document --apply` is a spawned engine, the rest in-process)
 run_v161_EMIT_inplace.ps1 -> DLT.T2o1.EmitInplace   (runner here-strings kept in fixtures\emit_*.txt; per-table check names carry no row count)

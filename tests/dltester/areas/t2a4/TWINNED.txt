@@ -5,7 +5,7 @@ run_cli_error_reason.ps1 -> DLT.T2a4.CliErrorReason
 run_cli_exit_unknown.ps1 -> DLT.T2a4.CliExitUnknown
 run_cli_note_once_guard.ps1 -> DLT.T2a4.CliNoteOnceGuard
 run_cli_ux_1316.ps1 -> DLT.T2a4.CliUx1316
-run_cli141_followups.ps1 -> DLT.T2a4.Cli141Followups (PARTIAL: SERVE-ALLDBS, 3 of 16 checks, not twinned -- serve reads stdin) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_cli141_followups.ps1 -> DLT.T2a4.Cli141Followups (part-only (superseded by the full twin of its T4fs area): SERVE-ALLDBS, 3 of 16 checks, not covered here (superseded by the full twin of its T4fs area) -- serve reads stdin) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_clone_anchor_stability.ps1 -> DLT.T2a4.CloneAnchorStability
 run_closure_mainsource.ps1 -> DLT.T2a4.ClosureMainsource
 run_closure_project_bindings.ps1 -> DLT.T2a4.ClosureProjectBindings

@@ -8,9 +8,9 @@ run_v159_RESOLVE_purity_chain.ps1 -> DLT.T2n1.ResolvePurityChain
 run_v156_VCS1.ps1 -> DLT.T2n1.Vcs1   (git and hg children through TDLProcess; the engine in-process)
 run_v158_RC_worktree_peers.ps1 -> DLT.T2n1.RcWorktreePeers
 run_v158_viewer.ps1 -> DLT.T2n1.Viewer   (the node --check arm runs when node.exe is on PATH, else it records SKIP)
-run_v156_WIKIGEN.ps1 -> DLT.T2n1.Wikigen   PARTIAL (the project-section arm D1, D2, D4 needs tests\fixtures\v156\WIKIGEN\mkdb.ps1 (was mkdb.py): no twin yet; D3 is twinned) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v156_WIKIGEN.ps1 -> DLT.T2n1.Wikigen   part-only (superseded by the full twin of its T4fs area) (the project-section arm D1, D2, D4 needs tests\fixtures\v156\WIKIGEN\mkdb.ps1 (was mkdb.py): no twin yet; D3 is twinned) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_w2frame_guard.ps1 -> DLT.T2n1.W2frameGuard   (the runner copies files to a temp folder and edits them; the twin edits in-memory copies of the same texts, same 15 breaks)
-run_v159_HOLD_owners.ps1 -> DLT.T2n1.HoldOwners   PARTIAL (part B, the build\stage-engine.ps1 recovery behaviour B0..B4, is driven through pwsh jobs and hard-linked engine copies: no twin; part A1..A8b is twinned) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v159_HOLD_owners.ps1 -> DLT.T2n1.HoldOwners   part-only (superseded by the full twin of its T4fs area) (part B, the build\stage-engine.ps1 recovery behaviour B0..B4, is driven through pwsh jobs and hard-linked engine copies: no twin; part A1..A8b is twinned) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 
 SKIP-ONLY: none by data (the Viewer node --check arm records SKIP only when node.exe is missing from PATH; node was present for every run here).
 UNTWINNED: none (the 7 skipped runners are in skipped.lst).

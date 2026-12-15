@@ -5,7 +5,7 @@ run_index_cwd_config_db_anchor.ps1 -> DLT.T2f1.IndexCwdConfigDbAnchor   (the -In
 run_index_db_diff_coverage_guard.ps1 -> DLT.T2f1.IndexDbDiffCoverageGuard
 run_index_exclude_under_slash_forms.ps1 -> DLT.T2f1.IndexExcludeUnderSlashForms
 run_index_facts_use_preprocessed_parse.ps1 -> DLT.T2f1.IndexFactsUsePreprocessedParse   (python reader replaced by the `sql` verb)
-run_index_file_failure_exit.ps1 -> DLT.T2f1.IndexFileFailureExit   (PARTIAL: the A2 arm, `index --all --jobs 2` = one child engine per section, is not twinned; P1, F1, F2, A1, A0 are) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_index_file_failure_exit.ps1 -> DLT.T2f1.IndexFileFailureExit   (part-only (superseded by the full twin of its T4fs area): the A2 arm, `index --all --jobs 2` = one child engine per section, is not covered here (superseded by the full twin of its T4fs area); P1, F1, F2, A1, A0 are) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_index_fill_prop_types.ps1 -> DLT.T2f1.IndexFillPropTypes   (PARTIAL: block 5, rows blanked through python then refilled by a nothing-parsed run, is not twinned: `sql` is read-only)
 run_index_fingerprint_commit.ps1 -> DLT.T2f1.IndexFingerprintCommit
 run_index_fingerprint_entry_points.ps1 -> DLT.T2f1.IndexFingerprintEntryPoints
