@@ -39,3 +39,4 @@ autotest__run_v156_NITSP	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_SBOM1	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_WIKIGEN	5e81d68c6	PASS	PASS	exe
 autotest__run_v159_HOLD_owners	5e81d68c6	PASS	PASS	exe
+autotest__run_v160_SITE_site	5e81d68c6	PASS	PASS	exe
