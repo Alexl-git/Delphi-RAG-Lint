@@ -1,0 +1,15 @@
+library index built	static+runtime	1	
+app index built (no library)	static+runtime	1	
+appx index built (--library-db)	static+runtime	1	
+appx: <*> listed via edge	static+runtime	3	
+appx: P4 xt_app.TAppStream.Own is a normal resolved callee	static+runtime	1	
+appx CONTROL: TOtherLib.Add never listed	static+runtime	1	
+appx: text marks the library callee "(library"	static+runtime	1	
+oracle [<*>]: <*> via oracle	static+runtime	6	
+oracle [<*>]: P4 still a normal resolved callee	static+runtime	2	
+oracle [<*>] CONTROL: TOtherLib.Add never listed	static+runtime	2	
+oracle: text marks "(library, resolved now)"	static+runtime	1	
+no library: no external rows	static+runtime	1	
+no library: P4 still a normal resolved callee	static+runtime	1	
+no library: text says "M external (library not open)" with M > 0	static+runtime	1	
+no library: text has no "(library," marker	static+runtime	1	

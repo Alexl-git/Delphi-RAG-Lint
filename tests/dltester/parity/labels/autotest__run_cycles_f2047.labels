@@ -1,0 +1,13 @@
+fixture indexed	static+runtime	1	
+plain cycles reports both groups (FA/FB and IC/ID)	static+runtime	1	
+--causes text still names the forcing symbol	static+runtime	1	
+--f2047 json exits 0	static+runtime	1	
+--f2047 json parses	static	1	SKIP-ARM not printed in the seed run
+exactly the interface-only group	static+runtime	1	
+both interface edges listed	static+runtime	1	
+fa->fb carries symbol TB	static+runtime	1	
+plan and fix commands present	static+runtime	1	
+--unit FB (dcc spelling) text lists the group and its fix	static+runtime	1	
+text names the edge symbol	static+runtime	1	
+--unit of an implementation-broken cycle: exit 0 + note	static+runtime	1	
+--f2047 with --plan is refused (exit 2)	static+runtime	1	

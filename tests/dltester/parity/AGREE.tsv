@@ -276,3 +276,13 @@ autotest__run_sleep_in_vcl_scope	fb4bfb2ef	PASS	PASS	exe
 autotest__run_v151_CMP_store_rules	fb4bfb2ef	PASS	PASS	exe
 autotest__run_v151_DFMA_form_rules	fb4bfb2ef	PASS	PASS	exe
 autotest__run_v151_LIBFX_lib_effects	fb4bfb2ef	PASS	PASS	exe
+autotest__run_cond_ext	c557b1cf1	PASS	PASS	exe
+autotest__run_cond_oracle	c557b1cf1	PASS	PASS	exe
+autotest__run_cycles_f2047	c557b1cf1	PASS	PASS	exe
+autotest__run_cycles_hub	c557b1cf1	PASS	PASS	exe
+autotest__run_cycles_local_var_scope	c557b1cf1	PASS	PASS	exe
+autotest__run_enum_bare_read_scoped	c557b1cf1	PASS	PASS	exe
+autotest__run_find_callees_external	c557b1cf1	PASS	PASS	exe
+autotest__run_find_callers_callback_reach	c557b1cf1	PASS	PASS	exe
+autotest__run_find_unit_multidb	c557b1cf1	PASS	PASS	exe
+autotest__run_flow_correlated_else_arms	c557b1cf1	PASS	PASS	exe

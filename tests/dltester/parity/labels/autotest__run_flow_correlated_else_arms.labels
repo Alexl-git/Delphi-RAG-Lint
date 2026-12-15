@@ -1,0 +1,6 @@
+control: the fixture parsed with no errors	static+runtime	1	
+control: the rule ran and still reports something	static+runtime	1	
+ELSE/ELSE correlation is suppressed (the defect)	static+runtime	1	
+CONTROL: THEN/THEN stays suppressed	static+runtime	1	
+POSITIVE CONTROL: then-assign / else-read IS still reported	static+runtime	1	
+POSITIVE CONTROL: a rewritten predicate IS still reported	static+runtime	1	

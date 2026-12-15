@@ -1,0 +1,5 @@
+SANITY: both fixture units indexed with no errors	static+runtime	1	
+SANITY: the cycle is detected and is implementation-only	static+runtime	1	
+SANITY: the "Why it cycles" section was produced	static+runtime	1	
+POSITIVE CONTROL: RealThing IS still reported as real coupling	static+runtime	1	
+SharedName (a routine LOCAL) is NOT reported as coupling to ucycb	static+runtime	1	

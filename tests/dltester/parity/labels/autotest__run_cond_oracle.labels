@@ -1,0 +1,21 @@
+I1 private library (cond_index\lib + cond_oracle\lib2) built	static+runtime	1	
+I2 ProjO (PROJ_X;PROJ_Q) indexed against the private library	static+runtime	1	
+I3 LibUnit.pas is in BOTH DBs under one path; LibDerived / LibMaker only in the library	static+runtime	1	
+I4 the eleven markers O1..O11 are found in ProjMain.pas	static+runtime	1	
+P1 --resolve-only without a row reproduces the first resolve (the row is the only variable)	static+runtime	1	
+P2 control: the oracle path is live -- D.Foo answers the LIBRARY name, D.Bar (LibDerived, not shadowed) too	static+runtime	1	
+P3 control: D.XOnly declines (the library build of LibUnit has no XOnly); T.Foo (typed in the project) is local	static+runtime	1	
+P4 control: a bare Foo in TMine.Run answers the library name, a bare XOnly declines	static+runtime	1	
+I5 project_copies row for LibUnit.pas written by hand	static+runtime	1	
+I6 --resolve-only with the row ran	static+runtime	1	
+X1 D.Foo (library class, copied parent) binds to the PROJECT copy symbol: one call edge, no external name	static+runtime	1	
+X2 D.XOnly -- declared only by the project build of LibUnit -- binds to the copy (was no-member)	static+runtime	1	
+X3 GThing.Foo (library global typed by the copied class) binds to the copy	static+runtime	1	
+X3b MakeThing.Foo / MakeThing.XOnly (a library ROUTINE typed by the copied class) bind to the copy (COPYBIND-167: was none -- the copy type stopped the oracle)	static+runtime	1	
+X4 M.Foo / M.XOnly (project class, library parent, copied grand-parent) bind to the copy	static+runtime	1	
+X5 D.Bar (member of the NON-copied library class) still answers the library name	static+runtime	1	
+X6 T.Foo (typed in the project) unchanged: one local edge	static+runtime	1	
+X10 bare XOnly / Foo inside TMine.Run (inherited from the copy through the library parent) bind to the copy	static+runtime	1	
+X7 no ref of the project DB names the shadowed library file (external_target LibUnit.*)	static+runtime	1	
+X8 LibUnit.TLibThing.Foo (the copy) has 6 call edges: O1, O3, O5, O6, O11 through the library + O9 local	static+runtime	1	
+X9 row removed -> the control again, marker for marker (the row is the switch, not luck)	static+runtime	1	
