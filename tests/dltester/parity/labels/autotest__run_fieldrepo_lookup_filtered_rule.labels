@@ -1,0 +1,12 @@
+current filtered holder: exactly one finding	runtime	1	
+anchored at the field declaration line (start_line)	runtime	1	
+message names dataset.field, holder and table	runtime	1	
+severity warning	runtime	1	
+OFF by default (no --rule, no --enable): no finding	runtime	1	
+repo lookup-source prints the marker text with a hash	runtime	1	
+no marker: exactly one finding (control for the suppression check)	runtime	1	
+marker on the declaration: finding suppressed	runtime	1	
+holder no longer filtered: the marker is reported unused or stale	runtime	1	
+deleted-DFM control: the finding is there while the DFM exists	runtime	1	
+DFM deleted after indexing: no exception, a JSON array comes back	runtime	1	
+DFM locked by another process: no exception, a JSON array comes back	runtime	1	

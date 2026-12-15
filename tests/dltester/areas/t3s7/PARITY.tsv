@@ -33,3 +33,15 @@ autotest__run_shared_unit_staleness	--fix gains this project's caller	TDLT3s7Sha
 autotest__run_shared_unit_staleness	--fix converges under B	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
 autotest__run_shared_unit_staleness	--fix converges under A too	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
 autotest__run_shared_unit_staleness	--fix: A's adoption does not provoke B	TDLT3s7SharedUnitStalenessTest.T1StalenessCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	current filtered holder: exactly one finding	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	anchored at the field declaration line (start_line)	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	message names dataset.field, holder and table	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	severity warning	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	OFF by default (no --rule, no --enable): no finding	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	repo lookup-source prints the marker text with a hash	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	no marker: exactly one finding (control for the suppression check)	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	marker on the declaration: finding suppressed	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	holder no longer filtered: the marker is reported unused or stale	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	deleted-DFM control: the finding is there while the DFM exists	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	DFM deleted after indexing: no exception, a JSON array comes back	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_filtered_rule	DFM locked by another process: no exception, a JSON array comes back	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check

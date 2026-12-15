@@ -469,7 +469,6 @@ tests/autotest/run_fieldrepo_editor.ps1	release	default: fast (8.5 s)	8.5
 tests/autotest/run_fieldrepo_fbconn.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_fieldrepo_fbimport.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_fieldrepo_handlers.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_fieldrepo_lookup_filtered_rule.ps1	weekly	rule slow: 78.9 s >= 20 s	78.9
 tests/autotest/run_fieldrepo_lookup_layer.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_fieldrepo_lookup_local.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_fieldrepo_lookup_orm3_cache.ps1	release	default: fast (13.6 s)	13.6
