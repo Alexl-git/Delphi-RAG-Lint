@@ -1,7 +1,7 @@
 @echo off
 REM Usage: %~nx0 [grammar-checkout] [output-dll]
 REM   grammar-checkout  default C:\Projects\tree-sitter-delphi13 (a worktree path works)
-REM   output-dll        default C:\Projects\Delphi-RAG-lint\third_party\dll-win32\tree-sitter-delphi13.dll
+REM   output-dll        default <this checkout>\third_party\dll-win32\tree-sitter-delphi13.dll
 REM THREE-DIRECTORY RULE (third_party\; see build\README.md):
 REM   dll-win64\  x64 tree-sitter*.dll + the Win64 engine   <- every 64-bit build writes here
 REM   dll-win32\  x86 tree-sitter*.dll + IDE BPL/DCP        <- every 32-bit build writes here
@@ -12,8 +12,10 @@ if "%GRAM%"=="" set "GRAM=C:\Projects\tree-sitter-delphi13"
 REM a fresh worktree has no node_modules: borrow the main checkout's (tree-sitter-cli, headers)
 set "GNM=%GRAM%\node_modules"
 if not exist "%GNM%" set "GNM=C:\Projects\tree-sitter-delphi13\node_modules"
+REM the checkout this bat lives in, never the main tree by name: a lane worktree writes its own third_party
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "OUT=%~2"
-if "%OUT%"=="" set "OUT=C:\Projects\Delphi-RAG-lint\third_party\dll-win32\tree-sitter-delphi13.dll"
+if "%OUT%"=="" set "OUT=%ROOT%\third_party\dll-win32\tree-sitter-delphi13.dll"
 call "%~dp0_vsenv.bat" 32 >NUL
 "%GNM%\tree-sitter-cli\tree-sitter.exe" build "%GRAM%" -o "%OUT%"
 echo EXIT:%errorlevel%

@@ -29,6 +29,11 @@ parameters everywhere; the default output is `dll-win32\` for the 32 bats and `d
 for the 64 bats. A worktree path works as the first parameter. Pass an explicit second
 parameter to build to a scratch path without touching `third_party\`.
 
+`_builddfm.bat`, `_builddfm32.bat`, `_builddfm32_manual.bat` and `_builddfm64_manual.bat` take the same two
+parameters (default grammar checkout `C:\Projects\tree-sitter-dfm`); `_buildruntime*.bat [output-dll]` takes
+one. Every default output is the `third_party\` of the checkout the bat lives in, so a bat run from a lane
+worktree never writes the main tree (DLTester area `v169rulestail`).
+
 ## Grammar gate tools
 
 `tools\grammar\` holds the grammar lanes' instruments: `tsdiff` (tree-by-tree comparison of

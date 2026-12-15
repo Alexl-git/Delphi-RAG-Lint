@@ -255,6 +255,7 @@ uses
   DLT.Area.V169parambyname in 'areas\v169parambyname\DLT.Area.V169parambyname.pas',
   DLT.Area.V169fpormb in 'areas\v169fpormb\DLT.Area.V169fpormb.pas',
   DLT.Area.V169rulesfollow in 'areas\v169rulesfollow\DLT.Area.V169rulesfollow.pas',
+  DLT.Area.V169rulestail in 'areas\v169rulestail\DLT.Area.V169rulestail.pas',
   DLT.Area.V169extresolve in 'areas\v169extresolve\DLT.Area.V169extresolve.pas';
 
 const

@@ -172,7 +172,7 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if (-not $Ok) { $script:Failed = $true }
 }
 
-$Repo = (Resolve-Path $Repo).Path
+$Repo = (Resolve-Path $Repo).Path.TrimEnd('\')  # a trailing backslash shifts every relative path below (control: ..._barecr_control.ps1 E)
 Write-Host '== source byte guard (H1) ==' -ForegroundColor Cyan
 
 # --- fixtures that violate the rule ON PURPOSE ------------------------------
