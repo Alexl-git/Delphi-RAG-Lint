@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+plain run warns (baseline)	static+runtime	1	
+--quiet warns	static+runtime	1	
+--json warns	static+runtime	1	
+--json --quiet warns	static+runtime	1	
+control: --library-db none stays silent (--json --quiet)	static+runtime	1	
+the warning names what still fires (dataset-open-without-close), not that every finding is dropped	static+runtime	1	
+unknown receiver type: dataset-open-without-close still fires without a library	static+runtime	1	

@@ -152,3 +152,11 @@ autotest__run_lintall_no_library_warning	C1 control: --library-db none says noth
 autotest__run_lintall_no_library_warning	C2 control: a named library says nothing	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
 autotest__run_lintall_no_library_warning	C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
 autotest__run_lintall_no_library_warning	C4 --json still warns on stderr (1.65 FIX165 item 3; stderr never carries the JSON)	TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	index exits 0	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	plain run warns (baseline)	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	--quiet warns	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	--json warns	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	--json --quiet warns	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	control: --library-db none stays silent (--json --quiet)	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	the warning names what still fires (dataset-open-without-close), not that every finding is dropped	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_lintall_nolibrary_warning	unknown receiver type: dataset-open-without-close still fires without a library	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
