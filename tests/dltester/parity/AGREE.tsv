@@ -80,3 +80,13 @@ autotest__run_rules_fix_default_on	5e81d68c6	PASS	PASS	exe
 autotest__run_unit_uses_targets	5e81d68c6	PASS	PASS	exe
 autotest__run_uses_padded_name	5e81d68c6	PASS	PASS	exe
 autotest__run_v1523_cli_retest	5e81d68c6	PASS	PASS	exe
+autotest__run_flow_out_arg_rules	5e81d68c6	PASS	PASS	exe
+autotest__run_fts_targeted_patch	5e81d68c6	PASS	PASS	exe
+autotest__run_generic_typeref_refs	5e81d68c6	PASS	PASS	exe
+autotest__run_helper_edges	5e81d68c6	PASS	PASS	exe
+autotest__run_helper_method_edges	5e81d68c6	PASS	PASS	exe
+autotest__run_impl_header_type_refs	5e81d68c6	PASS	PASS	exe
+autotest__run_index_prune	5e81d68c6	PASS	PASS	exe
+autotest__run_index_resume_per_file	5e81d68c6	PASS	PASS	exe
+autotest__run_index_stale_library_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_nested_routine_refs	5e81d68c6	PASS	PASS	exe

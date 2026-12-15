@@ -1,17 +1,17 @@
 DTEST4F slice S14 helper h1 (2026-12-09): twins of realdb / python / library runners. Area t4fs14.
-run_flow_out_arg_rules.ps1	TWINNED	DLT.T4fs14.FlowOutArgRules
+run_flow_out_arg_rules.ps1	TWINNED	DLT.T4fs14.FlowOutArgRules DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v167_RCG4_rules.ps1	TWINNED	DLT.T4fs14.V167Rcg4Rules
-run_index_resume_per_file.ps1	TWINNED	DLT.T4fs14.IndexResumePerFile
-run_helper_method_edges.ps1	TWINNED	DLT.T4fs14.HelperMethodEdges
-run_fts_targeted_patch.ps1	TWINNED	DLT.T4fs14.FtsTargetedPatch
+run_index_resume_per_file.ps1	TWINNED	DLT.T4fs14.IndexResumePerFile DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_helper_method_edges.ps1	TWINNED	DLT.T4fs14.HelperMethodEdges DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_fts_targeted_patch.ps1	TWINNED	DLT.T4fs14.FtsTargetedPatch DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_overload_impl_shape.ps1	TWINNED	DLT.T4fs14.OverloadImplShape
-run_index_stale_library_guard.ps1	TWINNED	DLT.T4fs14.IndexStaleLibraryGuard
+run_index_stale_library_guard.ps1	TWINNED	DLT.T4fs14.IndexStaleLibraryGuard DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 DTEST4F slice s14 (1.68/1.69, helper h2): twins of index-database runners (type_helpers migration, impl-header / generic / nested type refs, index --prune, query --concept). Area t4fs14.
-run_helper_edges.ps1	TWINNED
-run_impl_header_type_refs.ps1	TWINNED
-run_nested_routine_refs.ps1	TWINNED
-run_index_prune.ps1	TWINNED
-run_generic_typeref_refs.ps1	TWINNED
+run_helper_edges.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_impl_header_type_refs.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_nested_routine_refs.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_index_prune.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_generic_typeref_refs.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_CONQ.ps1	TWINNED
 run_init_dependency_facts	TWINNED
 run_index_stamp_fast_path	TWINNED
