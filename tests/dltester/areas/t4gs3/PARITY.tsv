@@ -119,3 +119,43 @@ autotest__run_docs_sync_guard	{0} present	TDLT4gs3DocsSyncGuardTest.T1DocsSyncGu
 autotest__run_docs_sync_guard	{0} is 7-bit ASCII	TDLT4gs3DocsSyncGuardTest.T1DocsSyncGuardCheck	exe	check-for-check
 autotest__run_docs_sync_guard	docs\INSTALL.md present C:\TEMP\claude\lanes\v169\TEST-CONV4\wt\docs\INSTALL.md	TDLT4gs3DocsSyncGuardTest.T1DocsSyncGuardCheck	exe	check-for-check
 autotest__run_docs_sync_guard	docs\INSTALL.md is 7-bit ASCII (0 byte(s) > 0x7F on 0 line(s))	TDLT4gs3DocsSyncGuardTest.T1DocsSyncGuardCheck	exe	check-for-check
+autotest__run_flag_verb_map	engine exe present	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CLI source present	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL a plain AArgs read IS found (else every absence below is vacuous)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL the lexer preserves length, so offsets stay true	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a read inside a { brace comment } is not a read	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a read inside a // line comment is not a read	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a read inside an (* old comment *) is not a read	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a read inside a string literal is not a read	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a read in an INACTIVE {$IFDEF WIN32} branch is dropped	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a read in the ACTIVE {$ELSE} branch survives	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT an UNRULED {$IFDEF} keeps its branch (superset, not a silent drop)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT the unruled directive is NAMED, not swallowed	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT a {$IFDEF} inside a STRING LITERAL opens no conditional	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL an undocumented NON-alias flag is still counted after the fold	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT an alias of a flag the line names is one option, not a second cell	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL without the alias table the same alias IS a missing cell (the fold is what removes it)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL an alias on a verb line IS reported by the leak scan	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL the alias token regex does not match a longer flag	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL the helper sees a plain Args.Rule read (else the absences below are vacuous)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT an `if Args.Rule... then begin .. Exit(2); end` block is refusal-only: no Args.Rule left	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL an UNDOCUMENTED consumer of Args.Rule (no Exit(2)) still counts as a read	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	CONTROL a block that reads Args.Rule but does not refuse (no Exit(2)) still counts	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	PLANT the helper leaves RuleConflict alone (it has its own refusal-only entry)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	map: verbs derived from the dispatch chain	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	map: flags bound to a TArgs field	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	map: routines with a body	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	no qualified call is read as a call to the dispatcher Run	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	multi-line dispatch arm resolves: <*>	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	a branch GUARD read is not a field binding	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	flags that bind no TArgs field are named, not dropped	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	help: verb blocks parsed	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	help: flag set parsed	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	alias table present	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	alias groups read from the parser (else the two-way check below is vacuous)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	alias table == the parser's alias groups (two-way)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	no --help line outside the alias section names an alias (canonical only)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	every alias is listed once in the --help "Flag aliases:" section, under its canonical flag	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	gap has not grown past the recorded baseline (cells)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	gap has not grown past the recorded baseline (verbs)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check

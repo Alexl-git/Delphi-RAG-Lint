@@ -1,0 +1,40 @@
+engine exe present	static+runtime	1	
+CLI source present	static+runtime	1	
+CONTROL a plain AArgs read IS found (else every absence below is vacuous)	static+runtime	1	
+CONTROL the lexer preserves length, so offsets stay true	static+runtime	1	
+PLANT a read inside a { brace comment } is not a read	static+runtime	1	
+PLANT a read inside a // line comment is not a read	static+runtime	1	
+PLANT a read inside an (* old comment *) is not a read	static+runtime	1	
+PLANT a read inside a string literal is not a read	static+runtime	1	
+PLANT a read in an INACTIVE {$IFDEF WIN32} branch is dropped	static+runtime	1	
+PLANT a read in the ACTIVE {$ELSE} branch survives	static+runtime	1	
+PLANT an UNRULED {$IFDEF} keeps its branch (superset, not a silent drop)	static+runtime	1	
+PLANT the unruled directive is NAMED, not swallowed	static+runtime	1	
+PLANT a {$IFDEF} inside a STRING LITERAL opens no conditional	static+runtime	1	
+CONTROL an undocumented NON-alias flag is still counted after the fold	static+runtime	1	
+PLANT an alias of a flag the line names is one option, not a second cell	static+runtime	1	
+CONTROL without the alias table the same alias IS a missing cell (the fold is what removes it)	static+runtime	1	
+CONTROL an alias on a verb line IS reported by the leak scan	static+runtime	1	
+CONTROL the alias token regex does not match a longer flag	static+runtime	1	
+CONTROL the helper sees a plain Args.Rule read (else the absences below are vacuous)	static+runtime	1	
+PLANT an `if Args.Rule... then begin .. Exit(2); end` block is refusal-only: no Args.Rule left	static+runtime	1	
+CONTROL an UNDOCUMENTED consumer of Args.Rule (no Exit(2)) still counts as a read	static+runtime	1	
+CONTROL a block that reads Args.Rule but does not refuse (no Exit(2)) still counts	static+runtime	1	
+PLANT the helper leaves RuleConflict alone (it has its own refusal-only entry)	static+runtime	1	
+map: verbs derived from the dispatch chain	static+runtime	1	
+map: flags bound to a TArgs field	static+runtime	1	
+map: routines with a body	static+runtime	1	
+no qualified call is read as a call to the dispatcher Run	static+runtime	1	
+multi-line dispatch arm resolves: <*>	static+runtime	4	
+a branch GUARD read is not a field binding	static+runtime	1	
+flags that bind no TArgs field are named, not dropped	static+runtime	1	
+help: verb blocks parsed	static+runtime	1	
+help: flag set parsed	static+runtime	1	
+alias table present	static+runtime	1	
+alias groups read from the parser (else the two-way check below is vacuous)	static+runtime	1	
+alias table == the parser's alias groups (two-way)	static+runtime	1	
+no --help line outside the alias section names an alias (canonical only)	static+runtime	1	
+every alias is listed once in the --help "Flag aliases:" section, under its canonical flag	static+runtime	1	
+cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)	static+runtime	1	
+gap has not grown past the recorded baseline (cells)	static+runtime	1	
+gap has not grown past the recorded baseline (verbs)	static+runtime	1	
