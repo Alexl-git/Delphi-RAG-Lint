@@ -1,0 +1,3 @@
+a unit reachable only via the .dproj search path is NOT called EXTRA	static+runtime	1	
+a listed-but-unreachable unit IS still reported EXTRA	static+runtime	1	
+reconcile exits cleanly	static+runtime	1	

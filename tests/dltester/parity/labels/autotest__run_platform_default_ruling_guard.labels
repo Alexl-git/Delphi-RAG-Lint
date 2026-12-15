@@ -1,0 +1,4 @@
+<*> index Preprocess platform = <*>	static+runtime	6	
+<*> fingerprint plat = <*>	static+runtime	6	
+<*> index --all section fingerprint plat = <*>	static+runtime	3	
+<*> cycles --fix JSON platform = <*>	static+runtime	2	

@@ -1,0 +1,10 @@
+<*> a0 planned (exit 0)	static+runtime	2	
+<*> a1 no base-class refusal	static+runtime	2	
+<*> a2 TOrder gets the base class TOrderBase	static+runtime	2	
+<*> a3 the field switches to TArray<TOrderBase>	static+runtime	2	
+<*> a4 the stored parameter switches to TOrderBase	static+runtime	2	
+<*> ctl the {BAD} marker is in <*>	static+runtime	6	
+<*> r0 planned (exit 0)	static+runtime	6	
+<*> r1 TOrder is refused with base-class	static+runtime	6	
+<*> r2 the refusal names <*>:<*>	static+runtime	6	
+<*> r3 the refusal says '<*>'	static+runtime	2	

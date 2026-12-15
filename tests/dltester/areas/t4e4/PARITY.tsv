@@ -65,3 +65,94 @@ autotest__run_pp_trace_env	trace file has an IF line and a pp-directives line	TD
 autotest__run_pp_trace_env	no TEMP log, no NOTE	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
 autotest__run_pp_trace_env	no TEMP log, no trace file in cwd	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
 autotest__run_pp_trace_env	run_pp_trace_env	TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	<*> indexed	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	<*> lint json parses	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	<*> cycles json parses	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	a1 control: lint-all reports circular-uses	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	a2 cycles reports the group proj.app + proj.storage.sqlite	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	n1 lint-all reports no circular-uses	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	n2 cycles reports no group	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	c1 control: Other.Lib.SQLite is indexed	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	b1 lint-all reports no circular-uses	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	b2 cycles reports no group	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	o1 lint-all reports circular-uses	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_cycles_suffix_mapping	o2 cycles reports the group proj.app + proj.storage.sqlite	TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck	exe	check-for-check
+autotest__run_platform_default_ruling_guard	<*> index Preprocess platform = <*>	TDLT4e4PlatformDefaultRulingGuardTest.T1PlatformDefaultRulingGuardCheck	exe	check-for-check
+autotest__run_platform_default_ruling_guard	<*> fingerprint plat = <*>	TDLT4e4PlatformDefaultRulingGuardTest.T1PlatformDefaultRulingGuardCheck	exe	check-for-check
+autotest__run_platform_default_ruling_guard	<*> index --all section fingerprint plat = <*>	TDLT4e4PlatformDefaultRulingGuardTest.T1PlatformDefaultRulingGuardCheck	exe	check-for-check
+autotest__run_platform_default_ruling_guard	<*> cycles --fix JSON platform = <*>	TDLT4e4PlatformDefaultRulingGuardTest.T1PlatformDefaultRulingGuardCheck	exe	check-for-check
+autotest__run_reconcile_dpr_search_paths	a unit reachable only via the .dproj search path is NOT called EXTRA	TDLT4e4ReconcileDprSearchPathsTest.T1ReconcileDprSearchPathsCheck	exe	check-for-check
+autotest__run_reconcile_dpr_search_paths	a listed-but-unreachable unit IS still reported EXTRA	TDLT4e4ReconcileDprSearchPathsTest.T1ReconcileDprSearchPathsCheck	exe	check-for-check
+autotest__run_reconcile_dpr_search_paths	reconcile exits cleanly	TDLT4e4ReconcileDprSearchPathsTest.T1ReconcileDprSearchPathsCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	a Debug: uDebugOnly in scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	a Debug: uReleaseOnly out of scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	b Debug: uCommon in scope (control)	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	c Release: uReleaseOnly in scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	c Release: uDebugOnly out of scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	c Release: uCommon in scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	d marker Release + --build-config Debug: uDebugOnly in scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	d marker Release + --build-config Debug: uReleaseOnly out of scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	e marker Debug + --build-config Release: uReleaseOnly in scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_lint_project_scope_active_config_guard	e marker Debug + --build-config Release: uDebugOnly out of scope	TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> a0 planned (exit 0)	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> a1 no base-class refusal	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> a2 TOrder gets the base class TOrderBase	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> a3 the field switches to TArray<TOrderBase>	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> a4 the stored parameter switches to TOrderBase	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> ctl the {BAD} marker is in <*>	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> r0 planned (exit 0)	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> r1 TOrder is refused with base-class	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> r2 the refusal names <*>:<*>	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field	<*> r3 the refusal says '<*>'	TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	SANITY: the ten demo units indexed with no errors	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	POSITIVE CONTROL: plain report finds the 4-unit group with interface coupling	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	TDemoLogLevel: kind enum + exact declaration lines (doc comment included)	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	TDemoAuditKind: kind enum + exact declaration lines	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	TDemoSession: kind class-with-methods + declaration lines	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	TDemoSession: the method-body line ranges are listed	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	TDemoSession: base-class extraction chosen, class kept in place	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	TDemoSession: the choice is justified by what the bodies use	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	consumers of TDemoLogLevel: DemoConfig interface, first use line 23	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	consumers of TDemoLogLevel: the .dpr, first use line 56	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	consumers of TDemoSessionBase: DemoLogger lines 40 and 53 switch to the base	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	DemoConfig: DemoLogger moves from interface to implementation uses	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	DemoSession: DemoAudit moves from interface to implementation uses	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	new unit <*>: full content given	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	new units: the uses rule names the cycle units it must never use	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	.dpr registration line for a new unit	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	.dproj DCCReference line for a new unit	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	edits: bottom-up ordering is stated	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	edits: the class header replacement is spelled out	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	DONE is defined	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	Part B is present and marked optional	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	Part B names the global that keeps the implementation cycle alive	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	checklist is present	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	checklist has a compile step	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	checklist says to save new units as ASCII + CRLF	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	checklist gives the re-index command for this project	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	checklist predicts the implementation-only result: three groups, the 4-unit one implementation-only	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_cycles_plan_followable	the old "cycle N should be gone" promise is gone	TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck	exe	check-for-check
+autotest__run_uses_clause_aligned_dots	App.Aligned.Used is NOT reported as EXTRA	TDLT4e4UsesClauseAlignedDotsTest.T1UsesClauseAlignedDotsCheck	exe	check-for-check
+autotest__run_uses_clause_aligned_dots	App.Truly.Orphan IS reported as EXTRA	TDLT4e4UsesClauseAlignedDotsTest.T1UsesClauseAlignedDotsCheck	exe	check-for-check
+autotest__run_uses_clause_aligned_dots	closure contains App.Aligned.Used	TDLT4e4UsesClauseAlignedDotsTest.T1UsesClauseAlignedDotsCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	<*> matches at least one file	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	<*> exists	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	convrules-catalog.index is NOT shipped	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	build\pack-lint-release.ps1 does not name featuregen.exe	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	build\pack-lint-release.ps1 does not copy src\tools\featuregen	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the pack script runs the gate, which is where featuregen is called	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	WWW\help\dl\index.json is copied	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	... into <stage>\help\dl\index.json	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	setup ships <*>	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	setup names convrules\vendor\<*>	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	every book has KeepEditedBook (upgrade keeps an edited copy)	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	every book has a ReleaseBook (uninstall keeps an edited copy)	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	uninstall calls ReleaseBooks before the files go	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	control: without its line the castlib check fails	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the editor exe is copied	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the editor is built by the pack	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the editor build is gated	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the editor manual is copied	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the DSL reference is copied	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	the starter rule books are copied	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check
+autotest__run_release_pack_payload_guard	casts.castlib is copied	TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck	exe	check-for-check

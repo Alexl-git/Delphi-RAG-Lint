@@ -1,0 +1,12 @@
+<*> indexed	static+runtime	4	
+<*> lint json parses	static	1	SKIP-ARM not printed in the seed run
+<*> cycles json parses	static	1	SKIP-ARM not printed in the seed run
+a1 control: lint-all reports circular-uses	static+runtime	1	
+a2 cycles reports the group proj.app + proj.storage.sqlite	static+runtime	1	
+n1 lint-all reports no circular-uses	static+runtime	1	
+n2 cycles reports no group	static+runtime	1	
+c1 control: Other.Lib.SQLite is indexed	static+runtime	1	
+b1 lint-all reports no circular-uses	static+runtime	1	
+b2 cycles reports no group	static+runtime	1	
+o1 lint-all reports circular-uses	static+runtime	1	
+o2 cycles reports the group proj.app + proj.storage.sqlite	static+runtime	1	

@@ -175,3 +175,11 @@ autotest__run_v166_TAILS_reconcile_stale_reason	9d8115d50	PASS	PASS	exe
 autotest__run_cyclefix_refusal_line	9d8115d50	PASS	PASS	exe
 autotest__run_unused_public_shared_unit	9d8115d50	PASS	PASS	exe
 autotest__run_pp_trace_env	9d8115d50	PASS	PASS	exe
+autotest__run_cycles_suffix_mapping	a5ccef5d1	PASS	PASS	exe
+autotest__run_platform_default_ruling_guard	a5ccef5d1	PASS	PASS	exe
+autotest__run_reconcile_dpr_search_paths	a5ccef5d1	PASS	PASS	exe
+autotest__run_lint_project_scope_active_config_guard	a5ccef5d1	PASS	PASS	exe
+autotest__run_cyclefix_f5_field	a5ccef5d1	PASS	PASS	exe
+autotest__run_cycles_plan_followable	a5ccef5d1	PASS	PASS	exe
+autotest__run_uses_clause_aligned_dots	a5ccef5d1	PASS	PASS	exe
+autotest__run_release_pack_payload_guard	a5ccef5d1	PASS	PASS	exe
