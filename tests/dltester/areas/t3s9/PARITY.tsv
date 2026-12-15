@@ -201,3 +201,19 @@ autotest__run_v165_CH1a_container_map	PC-4 --cap 2 draws ISvcA and ISvcB only, H
 autotest__run_v165_CH1a_container_map	PC-1 variant registering ISvcC: ISvcC ok, Unregistered=0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
 autotest__run_v165_CH1a_container_map	PC-2 variant TSvcB2 transient: ISvcB ok, MixedLifetimes=0	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
 autotest__run_v165_CH1a_container_map	PC-5 an index without container code is refused (NO DI registrations)	TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	RED field-journey refused as unknown question	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	field-journey exits 0	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	stage table equals the pinned journey	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	meta counts pinned	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: CUSTOMERS rows stay off the page (edtCustStatus, tblCust, TouchCustomer)	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: the unresolved binding is drawn dashed from the column	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: 2 write edges (orange), 1 read edge (blue)	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: control rows name the round-trip question for that control	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	dot: the column node says no schema snapshot	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	every drawn row is clickable	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-3 the stage comparer rejects the table with ShowStatus moved to writer	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-4 --cap 1: Hidden=4, the csv keeps all 13 rows	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-1 variant edtCustStatus via dsOrders: Controls=3, OtherBindings=0	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-2 variant tblCust on ORDERS: Datasets=2, Writers=3, OtherAccesses=0, SaveSteps=3, SaveAll row names tblCust.Post	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-5 a column nothing reaches is refused	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_CH1b_field_journey	PC-6 a target without a table is refused	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check

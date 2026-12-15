@@ -1,0 +1,16 @@
+RED field-journey refused as unknown question	static	1	SKIP-ARM not printed in the seed run
+field-journey exits 0	static+runtime	1	
+stage table equals the pinned journey	static+runtime	1	
+meta counts pinned	static+runtime	1	
+dot: CUSTOMERS rows stay off the page (edtCustStatus, tblCust, TouchCustomer)	static+runtime	1	
+dot: the unresolved binding is drawn dashed from the column	static+runtime	1	
+dot: 2 write edges (orange), 1 read edge (blue)	static+runtime	1	
+dot: control rows name the round-trip question for that control	static+runtime	1	
+dot: the column node says no schema snapshot	static+runtime	1	
+every drawn row is clickable	static+runtime	1	
+PC-3 the stage comparer rejects the table with ShowStatus moved to writer	static+runtime	1	
+PC-4 --cap 1: Hidden=4, the csv keeps all 13 rows	static+runtime	1	
+PC-1 variant edtCustStatus via dsOrders: Controls=3, OtherBindings=0	static+runtime	1	
+PC-2 variant tblCust on ORDERS: Datasets=2, Writers=3, OtherAccesses=0, SaveSteps=3, SaveAll row names tblCust.Post	static+runtime	1	
+PC-5 a column nothing reaches is refused	static+runtime	1	
+PC-6 a target without a table is refused	static+runtime	1	
