@@ -310,3 +310,4 @@ autotest__run_lint_dpr_parity	4022db1e6	PASS	PASS	exe
 autotest__run_lint_duplicate_global_decl	4022db1e6	PASS	PASS	exe
 autotest__run_lint_file_class_metrics_parity	4022db1e6	PASS	PASS	exe
 autotest__run_lint_file_discarded_effect_free	4022db1e6	PASS	PASS	exe
+autotest__run_impact_all_projects	6180d5b81	PASS	PASS	exe

@@ -106,3 +106,42 @@ autotest__run_closed_pipe_keeps_exit3	4. CONTROL: a missing --db still exits 2	T
 autotest__run_dpr_messagebox_gate_guard	dpr.has.messagebox (1)	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
 autotest__run_dpr_messagebox_gate_guard	dpr.messagebox.gated	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
 autotest__run_dpr_messagebox_gate_guard	control.old.code.fails	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
+autotest__run_impact_all_projects	J1 --all-projects answers JSON with sections[]	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	J2 exit 0: the target was found	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	A1 project A counts callers	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	A2 project B counts callers (a second DB was really asked)	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	A3 A lists its implementor	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	A4 B lists its implementor	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	A5 B does not list A's implementor (each DB answers for itself)	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	C1 C, never built, is a not-indexed row	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	C2 ... naming its database and the command that indexes it	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	C3 BAD, a junk file, is an unreadable row with a reason	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	C4 complete=false while a section did not answer	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	D1 D cannot see the target: declared=false, no levels	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	D2 ... and its own Ping is counted as by-name, not added	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	L1 the library row carries no caller keys at all (authority rule)	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	L2 declarations come from the DBs that hold the unit	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	T1 an interface TYPE lists the implementing classes per DB	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	M1 the library answers the declaration	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	M2 the library's own LibCaller is not counted	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	M3 project A, which sees it through the library, counts its caller	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	M4 ... and finds its implementor by the interface name, tagged by-name	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	M5 B, which never names ILibThing, has no implementor	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	N1 a symbol nowhere: exit 1, found=false	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	X1 text names the unindexed project on its own line	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	X2 text ends in a coverage line saying INCOMPLETE	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	X3 text says what it cannot see	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	X4 the unreadable row is on a line too	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	X5 a section with nothing to say shares one line, and is still named	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	X6 ... while a section with an answer keeps its block	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	R1 --all-projects with --db is refused, exit 2	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	R2 without the flag: one DB, no sections key	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	R3 depth 0 returns nothing, exit 1, as the plain verb does	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	S1 B, edited after indexing, answers but says stale_files	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	S2 ... which alone makes complete=false, and names the repair	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	P1 every section current: complete=true	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	P2 ... and C, now built, answers with its implementor	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	P3 text: no INCOMPLETE and no NOT INDEXED	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	U1 two sections sharing a DB are one row naming both	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	W1 <*> documents --all-projects	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
+autotest__run_impact_all_projects	W2 <*> does not claim it is automatic	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check

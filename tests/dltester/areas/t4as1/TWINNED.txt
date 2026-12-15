@@ -15,7 +15,7 @@ run_lintall_progress_phases.ps1 -> DLT.T4as1.LintallProgressPhases   (7 tests) D
 run_implicit_self_inherited_cross_unit.ps1 -> DLT.T4as1.ImplicitSelfInheritedCrossUnit   (16 tests; index through a manifest as the runner) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 15 of 16)
 run_closed_pipe_keeps_exit3.ps1 -> DLT.T4as1.ClosedPipeKeepsExit3   (4 tests; raw CreateProcess reader that closes stdout early) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
 run_dpr_messagebox_gate_guard.ps1 -> DLT.T4as1.DprMessageboxGateGuard   (3 tests; source scan, no engine) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 3)
-run_impact_all_projects.ps1 -> DLT.T4as1.ImpactAllProjects   (41 tests; private engine copy under scratch with its own drag-lint.json)
+run_impact_all_projects.ps1 -> DLT.T4as1.ImpactAllProjects   (41 tests; private engine copy under scratch with its own drag-lint.json) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 41 of 41)
 
 RUNNER-RED: none (run_library_drift_excluded_root exits 1 on a tree without src\cli\Win64\Debug because it drops -Exe; with an engine there it passes 8/8 -- runner defect, twin agrees with the passing run).
 SKIP-ONLY: none.

@@ -586,7 +586,6 @@ tests/autotest/run_hover_member_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_hover_member_overload_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_hover_qname_row_order.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
-tests/autotest/run_impact_all_projects.ps1	weekly	rule slow: 59.6 s >= 20 s	59.6
 tests/autotest/run_impl_header_type_refs.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
 tests/autotest/run_index_active_config_guard.ps1	release	default: fast (10.8 s)	10.8
