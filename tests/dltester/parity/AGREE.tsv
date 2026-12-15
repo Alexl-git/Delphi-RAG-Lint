@@ -124,3 +124,8 @@ autotest__run_v152_BK-OWNGATED	5e81d68c6	PASS	PASS	exe
 autotest__run_v152_UNCONN	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_CHB2	5e81d68c6	PASS	PASS	exe
 autotest__run_v156_FIX2B	5e81d68c6	PASS	PASS	exe
+autotest__run_format_verb_guard	5e81d68c6	PASS	PASS	exe
+autotest__run_index_all_failed_section_summary	5e81d68c6	PASS	PASS	exe
+autotest__run_lint_file_project_rule_parity	5e81d68c6	PASS	PASS	exe
+autotest__run_marker_unused_inactive_line	5e81d68c6	PASS	PASS	exe
+autotest__run_v166_CH2b_thread_map	5e81d68c6	PASS	PASS	exe
