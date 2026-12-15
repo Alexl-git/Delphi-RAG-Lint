@@ -1,0 +1,6 @@
+index exits 0 (good)	static+runtime	1	
+index exits 0 (bad)	static+runtime	1	
+CONTROL broken twin raises parser-error/syntax-error	static+runtime	1	
+ASSERT zero parser-error/syntax-error over the directive-word set	static+runtime	1	
+CONTROL <*>: first name <*>	static+runtime	10	
+ASSERT <*>: every directive-word name is a symbol	static+runtime	10	

@@ -1,0 +1,7 @@
+index built	static+runtime	1	
+profile printed the flow breakdown (default run)	static+runtime	1	
+profile printed the flow breakdown (--enable run)	static+runtime	1	
+GATE default run skips the out-aware liveness solve	static+runtime	1	
+CONTROL --enable runs the out-aware liveness solve	static+runtime	1	
+CONTROL --enable still reports local-only-out-arg	static+runtime	1	
+CONTROL default reports neither OFF rule	static+runtime	1	

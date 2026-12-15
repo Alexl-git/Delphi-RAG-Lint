@@ -532,7 +532,6 @@ tests/autotest/run_find_callers_kind_blind.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_flag_verb_map.ps1	weekly	rule slow: 32.8 s >= 20 s	32.8
 tests/autotest/run_flow_inline_vardef_not_a_read.ps1	release	default: fast (11.2 s)	11.2
-tests/autotest/run_flow_out_arg_gate_profile.ps1	release	default: fast (12.7 s)	12.7
 tests/autotest/run_flow_out_arg_rules.ps1	weekly	rule lintall: lint-all with extra rules, 17.1 s >= 15 s	17.1
 tests/autotest/run_flow_same_predicate_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_flow_store_precision.ps1	release	default: fast (5.0 s)	5.0
@@ -554,20 +553,14 @@ tests/autotest/run_fresh_findings.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_fts_targeted_patch.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_function_result_own_name_method.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_function_result_while_true_exit.ps1	release	default: fast (1.7 s)	1.7
-tests/autotest/run_gain_verb.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_gate_adoption.ps1	weekly	rule slow: 38.5 s >= 20 s	38.5
 tests/autotest/run_generate_test_stub_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_generic_symbol_names.ps1	release	default: fast (9.9 s)	9.9
 tests/autotest/run_generic_typeref_refs.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_ghost_dfm_overlay.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_ghost_no_inplace_write.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_ghost_ownership.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_ghost_text_endpoint_guard.ps1	release	default: fast (14.3 s)	14.3
-tests/autotest/run_glyph_vacuum.ps1	release	default: fast (9.9 s)	9.9
-tests/autotest/run_grammar_dirword_remainder.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_grammar_dlls_stamp_guard.ps1	weekly	rule slow: 23.0 s >= 20 s	23.0
-tests/autotest/run_grammar_external_no_semi.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_grammar_gaps_jedi.ps1	weekly	rule slow: 110.9 s >= 20 s	110.9
 tests/autotest/run_grammar_last_field_array.ps1	weekly	rule slow: 128.6 s >= 20 s	128.6
 tests/autotest/run_grammar_shape_audit_148.ps1	weekly	rule slow: 129.0 s >= 20 s	129.0
@@ -593,7 +586,6 @@ tests/autotest/run_hover_member_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_hover_member_overload_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_hover_qname_row_order.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
-tests/autotest/run_ide_mainthread_cli_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_impact_all_projects.ps1	weekly	rule slow: 59.6 s >= 20 s	59.6
 tests/autotest/run_impl_header_type_refs.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
@@ -647,14 +639,12 @@ tests/autotest/run_index_two_writers_fk.ps1	weekly	rule slow: 83.4 s >= 20 s	83.
 tests/autotest/run_index_utc_stamps.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_index_wal_checkpointed.ps1	release	default: fast (6.2 s)	6.2
 tests/autotest/run_index_walk_progress.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_indexed_receiver_member_refs.ps1	release	default: fast (7.1 s)	7.1
 tests/autotest/run_indexjob_tests.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_info_index_newer_than_engine.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_info_verb.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_init_dependency_facts.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_init_verb.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_install_vsix_missing_code_guard.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_installed_layout_sqlite.ps1	weekly	rule slow: 35.7 s >= 20 s	35.7
 tests/autotest/run_installed_layout_v2_guard.ps1	weekly	rule slow: 26.9 s >= 20 s	26.9
 tests/autotest/run_installed_layout_v2_phase2_guard.ps1	weekly	rule slow: 53.4 s >= 20 s	53.4
 tests/autotest/run_is_type_use_guard.ps1	release	default: fast (2.1 s)	2.1

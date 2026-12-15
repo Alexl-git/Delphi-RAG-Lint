@@ -1,0 +1,6 @@
+index exits 0 (good)	static+runtime	1	
+index exits 0 (bad)	static+runtime	1	
+CONTROL `external lib name` without an identifier or ; raises a finding	static+runtime	1	
+ASSERT zero parser-error/syntax-error over the set	static+runtime	1	
+CONTROL symbols query returned rows	static+runtime	1	
+ASSERT <*>: every routine is a symbol	static+runtime	4	

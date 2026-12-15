@@ -1,0 +1,22 @@
+V fixture index was built	static+runtime	1	
+T1 context appended exactly one usage line	static+runtime	1	
+T1a the line has 6 tab-separated fields: iso, verb, db, tokens, units, bytes	static+runtime	1	
+T1b verb = context, db tag = gain	static+runtime	1	
+T1c tokens_returned > 0	static+runtime	1	
+T1d bytes_avoided >= the target unit's size (<*>)	static+runtime	1	
+T1e units_avoided counts the target unit AND the caller unit (2)	static+runtime	1	
+T1f '	static	1	SKIP-ARM not printed in the seed run
+T2 gain --json total: calls 3, tokens_returned 300, tokens_avoided 3000	static+runtime	1	
+T2b ratio = tokens_avoided / tokens_returned = 10	static+runtime	1	
+T2c by_verb context: 2 calls, 250 returned, 2500 avoided	static+runtime	1	
+T2d by_day has 2 days: 2026-10-01 (2 calls) and 2026-10-02 (1 call)	static+runtime	1	
+T2e --since 2026-10-02 keeps only the last line (1 call, 150 returned)	static+runtime	1	
+T2f the text form has a TOTAL row with 3 calls, 300 returned, 3000 avoided	static+runtime	1	
+T3 DRAGLINT_USAGE_LOG=0 writes no log line	static+runtime	1	
+T3b POSITIVE CONTROL: the verb still answers with the log off	static+runtime	1	
+T4 an unwritable log location leaves the exit code unchanged	static+runtime	1	
+T4b POSITIVE CONTROL: and the verb still prints its bundle	static+runtime	1	
+T5 missing log: gain --json total.calls = 0, exit 0	static+runtime	1	
+T1f 'query --text zzgainphrase' appends one 'query' line	runtime	1	
+T1f 'query --name Save' appends one 'query' line	runtime	1	
+T1f 'query find-callers --name' appends one 'find-callers' line	runtime	1	

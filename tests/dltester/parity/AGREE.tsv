@@ -291,3 +291,13 @@ autotest__run_flow_nil_guard_predicate	fd5f98733	PASS	PASS	exe
 autotest__run_flow_oracle_memo	fd5f98733	PASS	PASS	exe
 autotest__run_engine_heartbeat_guard	b61b114eb	PASS	PASS	exe
 autotest__run_convert_glyph_strip	b61b114eb	PASS	PASS	exe
+autotest__run_flow_out_arg_gate_profile	533784b11	PASS	PASS	exe
+autotest__run_gain_verb	533784b11	PASS	PASS	exe
+autotest__run_generic_symbol_names	533784b11	PASS	PASS	exe
+autotest__run_glyph_vacuum	533784b11	PASS	PASS	exe
+autotest__run_grammar_dirword_remainder	533784b11	PASS	PASS	exe
+autotest__run_grammar_dlls_stamp_guard	533784b11	PASS	PASS	exe
+autotest__run_grammar_external_no_semi	533784b11	PASS	PASS	exe
+autotest__run_ide_mainthread_cli_guard	533784b11	PASS	PASS	exe
+autotest__run_indexed_receiver_member_refs	533784b11	PASS	PASS	exe
+autotest__run_installed_layout_sqlite	533784b11	PASS	PASS	exe

@@ -1,0 +1,227 @@
+autotest__run_flow_out_arg_gate_profile	index built	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_flow_out_arg_gate_profile	profile printed the flow breakdown (default run)	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_flow_out_arg_gate_profile	profile printed the flow breakdown (--enable run)	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_flow_out_arg_gate_profile	GATE default run skips the out-aware liveness solve	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_flow_out_arg_gate_profile	CONTROL --enable runs the out-aware liveness solve	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_flow_out_arg_gate_profile	CONTROL --enable still reports local-only-out-arg	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_flow_out_arg_gate_profile	CONTROL default reports neither OFF rule	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
+autotest__run_gain_verb	V fixture index was built	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1 context appended exactly one usage line	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1a the line has 6 tab-separated fields: iso, verb, db, tokens, units, bytes	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1b verb = context, db tag = gain	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1c tokens_returned > 0	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1d bytes_avoided >= the target unit's size (<*>)	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1e units_avoided counts the target unit AND the caller unit (2)	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1f '	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T2 gain --json total: calls 3, tokens_returned 300, tokens_avoided 3000	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T2b ratio = tokens_avoided / tokens_returned = 10	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T2c by_verb context: 2 calls, 250 returned, 2500 avoided	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T2d by_day has 2 days: 2026-10-01 (2 calls) and 2026-10-02 (1 call)	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T2e --since 2026-10-02 keeps only the last line (1 call, 150 returned)	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T2f the text form has a TOTAL row with 3 calls, 300 returned, 3000 avoided	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T3 DRAGLINT_USAGE_LOG=0 writes no log line	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T3b POSITIVE CONTROL: the verb still answers with the log off	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T4 an unwritable log location leaves the exit code unchanged	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T4b POSITIVE CONTROL: and the verb still prints its bundle	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T5 missing log: gain --json total.calls = 0, exit 0	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1f 'query --text zzgainphrase' appends one 'query' line	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1f 'query --name Save' appends one 'query' line	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_gain_verb	T1f 'query find-callers --name' appends one 'find-callers' line	TDLT4ds2GainVerbTest.T1GainCheck	exe	check-for-check
+autotest__run_generic_symbol_names	index exits 0	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 query --name TList --exact returns BOTH TList rows (bare name)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 gnB.TList qualified_name is bare	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 gnB.TList generic_params = T	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 record TPair bare, generic_params = "K, V"	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 interface IRepo bare, generic_params = I	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 proc type TMapFn bare, generic_params = T	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 constraint kept as written: TObjectList generic_params = "T: class"	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 generic METHOD BindAs bare, generic_params = "T: TObject"	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G1 no symbol name still carries <	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G2 TPlain generic_params is null/empty	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G2 SendList overload pair still TWO rows with distinct signatures	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G3 gnB.TObjectList edge: ancestor_name=TList, ancestor_type_args=T	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G3 gnA.TObjectList edge has NULL type args	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G6 gnB.TObjectList -> gnB.TList (not gnA.TList)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G4 gnC.TWithArgs (TObjectList<TPlain>) -> gnB.TObjectList by arity	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G5/G9 gnC.TNoArgs (TObjectList, no args, two uses-named candidates) stays unresolved	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G7 query --name "TList<T>" finds gnB.TList (arity-preferred)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G8 text table shows TPair<K, V>	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	G8 ancestors climbs TWithArgs -> TObjectList<T: class> -> TList<T>	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	B2 ancestors --json first hop carries type_args = TPlain	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	A1 gnB.TRepo generic_params = "T: class, constructor" (as written)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	A1 gnB.TImport generic_params = "S: IUnknown; I: IUnknown" (as written)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	A2 gnC.TRepoOfPlain (TRepo<TPlain>, 1 arg) -> gnB.TRepo (arity 1, constraint comma ignored)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	A3 gnC.TImportOfTwo (TImport<IUnknown, IUnknown>, 2 args) -> gnB.TImport (arity 2, ; separates groups)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	A4 control: gnC.TWrongArity (TImport<IUnknown>, 1 arg vs arity 2) stays UNRESOLVED	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	Q1 query --name "gnB.TBinder.BindAs<T>" returns the METHOD row (gnB.TBinder.BindAs), not the class	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	Q1 query --name "gnB.TList<T>.Add" returns the METHOD gnB.TList.Add (per-segment strip), not the class	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	R2 query --name "TList<T>.Add" (no unit) returns the METHOD gnB.TList.Add via the by-name path, not the class	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	Q2 query --name "gnB.TList<T>" still returns the class gnB.TList	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	I1 gnB.TList.Add (procedure TList<T>.Add impl) has a non-null impl_start_line	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	D1 query unit-usage --unit "gn.Dotted" resolves the UNIT by its verbatim dotted name: gnD.pas listed with exports_known:true and referenced:true	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	D1 query --name "gn.Dotted.TDotted" returns the CLASS gn.Dotted.TDotted (per-segment fallback still reaches it)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_generic_symbol_names	control: TPair exists exactly once (delete it from the fixture and G1 goes red)	TDLT4ds2GenericSymbolNamesTest.T1GenericCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 exit 0 on a completed walk	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 summary line names the counts	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 instances.tsv written	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 dfm_path is the fixture	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 pas_unit is the sibling	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 surface=dfm	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 form_class	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 object_path is dotted	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 component_name	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 component_class bare	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 property is the leaf path	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 wrapper TBitmap	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 format bmp	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 bytes = payload length	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 width 128	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 height 32	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 bpp 24	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 palette_entries 0	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 payload_sha is SHA-256 of the payload	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 image_file names images\<sha>.bmp	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 image file exists	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 image file is the BARE image (BM first), not the wrapped payload	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2c Png1 wrapper TPngImage, format png	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2c Png1 image file is exactly the PNG (image starts right after the class name)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2c BtnIco image file is exactly the ICO (no 4-byte size assumed)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 twelve rows	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 count_prop NumGlyphs	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 count_value 4	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 count_effective 4 (no db: from the value)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 inferred_n 4 (128/32)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 agree Y	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 kind strip	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn1 inherited empty	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn2 inherited Y	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn2 form_class TFrmB	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 Btn2 count_value 3 vs inferred 2 -> agree N	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 icon wrapper TIcon format ico	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 icon has no count -> count_prop, agree, inferred_n empty	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 icon kind single	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 icon width/height 0 (not a BMP)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 TImageList.Bitmap kind container, wrapper empty	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 TImageList image_file uses .bin	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 cxImageList item row property ImageInfo[0].Image.Data	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 cxImageList item kind container, format bmp	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 cxImageList item shares Btn1 sha	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 BitBtn1 wrapper empty (no class-name preamble)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 BitBtn1 format bmp	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 BitBtn1 width 64 height 32	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 BitBtn1 count_value 2, inferred_n 2, agree Y, kind strip	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 BitBtn1 image_file .bmp	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 BitBtn1 image file is the bare BMP (BM first), length = image length	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Svg1 format svg, wrapper empty	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Svg1 width/height 0 (not inferred for SVG)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Svg1 kind single	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Svg1 image_file .svg	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Svg1 image file text starts with <?xml	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Fake1 format empty (NOT emf)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 Fake1 image_file .bin	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T8 EmfCtl format emf	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Bare1 wrapper empty (bare, no preamble)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Bare1 format bmp	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Bare1 width 96 height 32	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Bare1 bpp 24	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Bare1 inferred_n 3 (96/32)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Bare1 image file is the exact bare BMP, same length as the source strip	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Coll1 format empty (falls through, not length-prefixed)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Coll1 wrapper empty (preamble also rejects it)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T9 Coll1 image_file .bin	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 positive control: no count property -> count_value, count_effective, agree EMPTY; inferred_n still 4	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 positive control: kind strip from inferred_n alone	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 dotted count_prop keeps full dotted name OptionsImage.NumGlyphs	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 dotted count_value 2	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T2 dotted count_effective 2, inferred_n 2, agree Y	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T3 db run exit 0	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T3 class_unit Abcbtn for TabcToggleBtn	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T3 count_default 1 (declared on the ancestor)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T3 count_effective stays 4 when the value is present	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T3 TSpeedButton not in this index -> class_unit empty, count_default empty	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T3 no value + declared default 1 -> count_effective 1, inferred 4, agree N, kind strip	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 classes.tsv written	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 eight classes	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 TabcToggleBtn instances 2	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 graphic_props Picture.Data	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 count_props NumGlyphs	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 count_default 1	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 n_distribution 4:1;3:1	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 inferred_distribution 4:1;2:1	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 disagreements 1	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 formats bmp:2	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 distinct_payloads 2	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 runtime_refs 2 (UsesBtn.pas touches Picture twice)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T4 unresolved class -> runtime_refs empty	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T5 gallery.html written	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T5 gallery references every image file and nothing else	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T5 one h2 per class	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T5 Btn1 strip has 3 separators at 32/64/96 px	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T5 caption carries N/inferred/agree	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T5 no script tag	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T6 append of the same root is idempotent	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T6 append of a second root adds its rows	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T6 merged classes.tsv counts both roots	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T6 images dir holds one file per distinct sha (11)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T6 without --append the file is REPLACED	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T7 binary .dfm decoded: one row, object_path BtnBin, count 4, 128x32	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T7 binary row keeps the ORIGINAL dfm_path	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T7 unparseable file listed in skipped.tsv with a reason	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T7 summary counts skipped=1 dfm=2	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T7 skipped.tsv exists even when empty (db run)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T13 finding3: exactly one row from the cxImageList1 collection	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T13 finding3: the row is ImageInfo[0].Image.Data	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T13 finding3: no row property mentions Caption (no phantom blob)	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T14 finding1: append+db runtime_refs stays 2 when the LAST append walks none of this class	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T14 finding1: append+db instances 3 across the merge	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T15 finding2: dotted tree fallback count_prop/default/effective/inferred/agree	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T15 finding2: dotted tree fallback run wrote instances.tsv	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T16 finding4: gallery.html is byte-identical across repeated runs	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	E1 utf16 dfm: walk completes, skipped=0	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	E1 utf16 dfm: the file is parsed, its object row present	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 empty tree -> exit 0 and says 0 graphics	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 missing root -> exit 2	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_glyph_vacuum	T1 no --root -> exit 2 with usage	TDLT4ds2GlyphVacuumTest.T1GlyphCheck	exe	check-for-check
+autotest__run_grammar_dirword_remainder	index exits 0 (good)	TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck	exe	check-for-check
+autotest__run_grammar_dirword_remainder	index exits 0 (bad)	TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck	exe	check-for-check
+autotest__run_grammar_dirword_remainder	CONTROL broken twin raises parser-error/syntax-error	TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck	exe	check-for-check
+autotest__run_grammar_dirword_remainder	ASSERT zero parser-error/syntax-error over the directive-word set	TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck	exe	check-for-check
+autotest__run_grammar_dirword_remainder	CONTROL <*>: first name <*>	TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck	exe	check-for-check
+autotest__run_grammar_dirword_remainder	ASSERT <*>: every directive-word name is a symbol	TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G1 stamp recorded and equals the loaded DLLs	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G1 stamp names all three DLLs	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G2 POSITIVE CONTROL: other dfm DLL -> differ true	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G2 text names DIFFERS + rebuild remedy	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G5 verdict not changed by the difference	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G3 incremental run with B notes the difference	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G3 incremental run does not relabel (stamp still A's)	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_dlls_stamp_guard	G4 --rebuild with B stamps B	TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck	exe	check-for-check
+autotest__run_grammar_external_no_semi	index exits 0 (good)	TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck	exe	check-for-check
+autotest__run_grammar_external_no_semi	index exits 0 (bad)	TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck	exe	check-for-check
+autotest__run_grammar_external_no_semi	CONTROL `external lib name` without an identifier or ; raises a finding	TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck	exe	check-for-check
+autotest__run_grammar_external_no_semi	ASSERT zero parser-error/syntax-error over the set	TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck	exe	check-for-check
+autotest__run_grammar_external_no_semi	CONTROL symbols query returned rows	TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck	exe	check-for-check
+autotest__run_grammar_external_no_semi	ASSERT <*>: every routine is a symbol	TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck	exe	check-for-check
+
+autotest__run_indexed_receiver_member_refs	index exits 0	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	refs were read for the fixture (premise)	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	local Char var C.IdxBlank has a member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	A[I].IdxMethod; is exactly one call	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	A[I].IdxMethod(); is exactly one call	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	R.IdxField keeps its member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	S[First].IdxBlank has ONE member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	... with receiver text S[First]	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	S[First].IsWhiteSpace (the exact INBOX shape) has ONE member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	A[I].IdxField:= 1 has ONE member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	N:= A[0].IdxFn has ONE member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	A[I].IdxSub.IdxLeaf: IdxSub has ONE member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	A[I].IdxSub.IdxLeaf: IdxLeaf has ONE member-access ref	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	CONTROL: uIdxDead (imports uIdxHelp, names nothing) IS flagged	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	CONTROL: uIdxLocal (helper on a local Char) is NOT flagged	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	uIdxIndexed (helper on S[First]) is NOT flagged	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_indexed_receiver_member_refs	uIdxLib: System.Character via S[First].IsWhiteSpace is NOT flagged	TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck	exe	check-for-check
+autotest__run_installed_layout_sqlite	with sqlite3.dll: info reports FTS5=True	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
+autotest__run_installed_layout_sqlite	with sqlite3.dll: index exits 0	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
+autotest__run_installed_layout_sqlite	with sqlite3.dll: query finds the indexed symbol	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
+autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: info reports FTS5=False	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
+autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: index fails	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
