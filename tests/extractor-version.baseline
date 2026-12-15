@@ -1381,4 +1381,5 @@
 # superseded (hash-only): 1.69.0-alpha|436d2cab1b541e3b28d69c4acabea2d9c350ecb6460a303781a4c0e15a1570b5
 # 2026-12-15 v169 INT-ROLL5 (int) re-pin #4: hash-only under the same unreleased 1.69.0 bump -- lane/v169-ext merged again with PERF-INDEX 0c2682843 (CallResolver.BindTypeName skips the library oracle when the qualifier names no library unit; LibraryOracle GenericMemberText cache; index output identical per the lane dump-compare). RULES-FOLLOW merged in the same roll is not extraction.
 # superseded (hash-only): 1.69.0-alpha|6205c5fdc308f5ffa5d8bea53543c5548715a1ffee4e5d55d9d5f449c1aa7dbe
+# 2026-12-15 v169 EXT-RESOLVE-EXPR: hash-only re-pin under the same unreleased 1.69.0 bump -- a container Resolve<I> / TryResolve<I> in expression position (condition, argument, member-access receiver, assignment target) is now a di-resolve ref like the assigned form (Parser.Delphi13 TryEmitResolveInExpression). Folds into the 1.69 re-parse.
 1.69.0-alpha|83014df9441ffbbf770fc227adcb5f254299312dda4b032a2c6e48b782d3de19

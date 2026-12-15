@@ -1,5 +1,5 @@
 run_manifest_parity.ps1 -> DLT.T4bs2.ManifestParity   (7 tests, 1:1; reads the two repo manifests, no engine) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 7)
-run_menu_tree_guard.ps1 -> DLT.T4bs2.MenuTreeGuard   (10 tests, 1:1; spawned engine on a scratch copy of tests\fixtures\menutree) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 10)
+run_menu_tree_guard.ps1 -> DLT.T4bs2.MenuTreeGuard   (10 tests, 1:1; spawned engine on a scratch copy of tests\fixtures\menutree)
 run_menu_verb_help.ps1 -> DLT.T4bs2.MenuVerbHelp   (44 tests, 1:1 with the entry as shipped: 1 help line + 6 flags per verb) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 36 of 44)
 run_nested_routine_symbols.ps1 -> DLT.T4bs2.NestedRoutineSymbols   (22 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 21 of 22)
 run_object_leak_dynarray_create.ps1 -> DLT.T4bs2.ObjectLeakDynarrayCreate   (7 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 7)

@@ -8,13 +8,13 @@ run_lint_fp_rns_other_instance.ps1 -> DLT.T4ds3.FpRnsOtherInstance   (4 tests; t
 run_lint_fp_rns_property_write.ps1 -> DLT.T4ds3.FpRnsPropertyWrite   (4 tests; twin (4 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 4)
 run_lint_fp_sized_plus_one.ps1 -> DLT.T4ds3.FpSizedPlusOne   (3 tests; twin (3 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)
 run_lint_file_scoped_loop_parity.ps1 -> DLT.T4ds3.LintFileScopedLoopParity   (13 tests; twin (13 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 13)
-run_lint_global_only_uses_edge.ps1 -> DLT.T4ds3.LintGlobalOnlyUsesEdge   (38 tests; twin (38 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 38 of 38)
+run_lint_global_only_uses_edge.ps1 -> DLT.T4ds3.LintGlobalOnlyUsesEdge   (38 tests; twin (38 tests, 1:1))   AGREE
 run_lint_note_not_interleaved.ps1 -> DLT.T4ds3.LintNoteNotInterleaved   (5 tests; twin (5 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 5)
 run_lint_project_note.ps1 -> DLT.T4ds3.LintProjectNote   (3 tests; twin (3 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3)
 run_lint_rule_cache_store_rules.ps1 -> DLT.T4ds3.LintRuleCacheStoreRules   (11 tests; twin (11 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 11)
 run_lint_rule_help.ps1 -> DLT.T4ds3.LintRuleHelp   (10 tests; twin (10 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 10 of 10)
 run_lint_rule_list_guard.ps1 -> DLT.T4ds3.LintRuleListGuard   (8 tests; twin (8 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 8)
-run_lint_rule_narrows_checkers.ps1 -> DLT.T4ds3.LintRuleNarrowsCheckers   (76 tests; twin (76 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 76 of 76)
+run_lint_rule_narrows_checkers.ps1 -> DLT.T4ds3.LintRuleNarrowsCheckers   (76 tests; twin (76 tests, 1:1))   AGREE
 run_lint_stage1_store_parity.ps1 -> DLT.T4ds3.LintStage1StoreParity   (7 tests; twin (7 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 7)
 run_lint_stale_note.ps1 -> DLT.T4ds3.LintStaleNote   (12 tests; twin (12 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 12)
 run_lint_stand_in_for.ps1 -> DLT.T4ds3.LintStandInFor   (14 tests; twin (14 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 14)

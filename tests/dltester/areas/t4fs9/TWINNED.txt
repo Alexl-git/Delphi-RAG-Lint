@@ -12,7 +12,7 @@ run_shared_via_property_guard.ps1	TWINNED	DLT.T4fs9.SharedViaPropertyGuard	13 la
 run_v151_OO_dupguid_crossunit.ps1	TWINNED	DLT.T4fs9.V151OODupguidCrossunit	3 labels DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_repo_cli_backup.ps1 -> DLT.T4fs9.RepoCliBackup  TWINNED (51 tests, check-for-check; the 20 live checks Assert.Pass SKIP only when no Firebird 4 is installed, as the runner prints SKIP C3-C6) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_repo_cli_roundtrip.ps1 -> DLT.T4fs9.RepoCliRoundtrip  TWINNED (22 tests, check-for-check) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_repo_ownroots_tracked.ps1 -> DLT.T4fs9.RepoOwnrootsTracked  TWINNED (10 tests, check-for-check; git ls-files / git show HEAD: spawned read only against the worktree) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_repo_ownroots_tracked.ps1 -> DLT.T4fs9.RepoOwnrootsTracked  TWINNED (10 tests, check-for-check; git ls-files / git show HEAD: spawned read only against the worktree)
 run_resolve_dbs_in_uncovered.ps1 -> DLT.T4fs9.ResolveDbsInUncovered  TWINNED (12 tests, check-for-check) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_uba_with_record.ps1 -> DLT.T4fs9.UbaWithRecord  TWINNED (5 tests, check-for-check) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_usages_project_context.ps1 -> DLT.T4fs9.UsagesProjectContext  TWINNED (21 tests, check-for-check) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

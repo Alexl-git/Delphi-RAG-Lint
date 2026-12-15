@@ -1,6 +1,6 @@
 DTEST4D slice 6 (1.69) -- DLTester twins, area t4ds6, 217 tests (19 runners: 17 twinned, 1 PARTIAL, 1 skipped, 0 RUNNER-RED, 0 untwinned)
 run_usages_access_tag.ps1 -> DLT.T4ds6.UsagesAccessTag   (4 tests; twin (4 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
-run_usages_field_access.ps1 -> DLT.T4ds6.UsagesFieldAccess   (12 tests; twin (12 tests, 1:1; the runner check 1 loops over two sites))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 12 of 12)
+run_usages_field_access.ps1 -> DLT.T4ds6.UsagesFieldAccess   (12 tests; twin (12 tests, 1:1; the runner check 1 loops over two sites))   AGREE
 run_usages_no_db_guard.ps1 -> DLT.T4ds6.UsagesNoDbGuard   (8 tests; twin (8 tests, 1:1; hermetic engine, private bare copy with and without drag-lint.json))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 8)
 run_usages_rw.ps1 -> DLT.T4ds6.UsagesRw   (41 tests; twin (41 tests, 1:1; fixtures uProps / uUser / uArgs extracted verbatim from the runner here-strings))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 41 of 41)
 run_v151_THR-A_queue_nil_dpk.ps1 -> DLT.T4ds6.V151ThrAQueueNilDpk   (3 tests; twin (3 tests, 1:1; runner prints one PASS line for its 3 checks))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 1 of 3)
