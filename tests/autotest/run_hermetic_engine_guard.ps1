@@ -26,6 +26,7 @@ function Check($n, $ok, $d = '') {
   if (-not $ok) { $script:Failed = $true }
 }
 $Reported = @(
+  'run_lintall_json_stdout_clean.ps1'  # 1.67 COLLECTOR: 'hermetic, no manifest' describes its --library-db none flag (L2-TESTFIX T-07); it reads no exe-side manifest; runner restored by INT-ROLL6 (run_exe_start_hint_guard runs it)
   # 152 HG3: empty -- all 29 guards HG1 pinned here now call Get-HermeticEngine. A guard that truly cannot
   # convert is listed here with a one-line reason: 'run_x.ps1'  # reason
   # 152 INT: the two layout-v2 guards copy exe + dlls + rules into their own WorkDir engine and write their
