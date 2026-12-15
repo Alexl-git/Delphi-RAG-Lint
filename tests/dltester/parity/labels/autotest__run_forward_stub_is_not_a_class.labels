@@ -1,0 +1,47 @@
+fixture anchors located	static+runtime	1	
+both indexes built	static+runtime	1	
+S1: exactly ONE fwstub.TFoo row	static+runtime	1	
+S1: the row is the REAL declaration	static+runtime	1	
+S1: forward_line = the stub's line	static+runtime	1	
+S1: heritage survives (it is the real row)	static+runtime	1	
+S7: exactly ONE fwstub.IFoo row	static+runtime	1	
+S7: kind interface, the real row	static+runtime	1	
+S7: forward_line = the interface stub's line	static+runtime	1	
+S2 POSITIVE CONTROL: lone TOnlyStub returned once, as a class	static+runtime	1	
+S2: no forward_line on a lone stub	static+runtime	1	
+S3 POSITIVE CONTROL: TEmpty returned once, as a class	static+runtime	1	
+S3: no forward_line on an empty class	static+runtime	1	
+S1 via --qname: one row, the real one, forward_line set	static+runtime	1	
+text: one fwstub.TFoo row	static+runtime	1	
+text: row ends with 'forward at line <*> place=project'	static+runtime	1	
+text: no forward marker on TEmpty	static+runtime	1	
+red: one fwstub.TFoo row (the stub itself)	static+runtime	1	
+red: it is the stub line	static+runtime	1	
+red: forward_line ABSENT (nothing to fold into)	static+runtime	1	
+S4: hover --qname fwstub.TFoo answered JSON	static+runtime	1	
+S4: def_line is the REAL declaration, not the stub	static+runtime	1	
+S4: kind class	static+runtime	1	
+S7: hover --qname fwstub.IFoo def_line is the real interface	static+runtime	1	
+S4: positional hover on the stub line answers	static+runtime	1	
+S4: lead line 'forward declaration -> line <*>'	static+runtime	1	
+S4: it describes the real TFoo (its line appears)	static+runtime	1	
+S4 control: hover on the real declaration has NO forward lead line	static+runtime	1	
+S4: a use of TFoo before its real declaration hovers the real one	static+runtime	1	
+S2 control: lone TOnlyStub hovers as a class on its own line, no lead line	static+runtime	1	
+S5 POSITIVE CONTROL: too-many-children fires (11 kids > threshold 10)	static+runtime	1	
+S5: it fires exactly ONCE (the target measured once)	static+runtime	1	
+S5: anchored on the REAL TFoo (line <*>), not the stub (line <*>)	static+runtime	1	
+S6: outline keeps BOTH fwstub.TFoo rows	static+runtime	1	
+S6: stub row (line <*>) carries forward_target_line = <*>	static+runtime	1	
+S6: real row has NO forward_target_line	static+runtime	1	
+S6/S7: interface stub row tagged too	static+runtime	1	
+S2 control: lone stub listed once, untagged	static+runtime	1	
+S3 control: empty class listed once, untagged	static+runtime	1	
+S6 text: two TFoo rows	static+runtime	1	
+S6 text: the stub row ends with '[forward -> line <*>]'	static+runtime	1	
+S6 text: the real row is untagged	static+runtime	1	
+probe index built (owns the probe)	static+runtime	1	
+probe anchors located	static+runtime	1	
+completion answered	static+runtime	1	
+S1 completion: exactly ONE TFoo item for prefix TFo (stub folded)	static+runtime	1	
+S2 control: exactly ONE TOnlyStub item for prefix TOnly	static+runtime	1	

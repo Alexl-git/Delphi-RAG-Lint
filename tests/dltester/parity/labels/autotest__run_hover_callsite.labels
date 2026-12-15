@@ -1,0 +1,6 @@
+fixture db built	static+runtime	1	
+lsp frames generated	static+runtime	1	
+resolves TZzzGroup.Create	static+runtime	1	
+shows the AValue param	static+runtime	1	
+does NOT show the wrong Create	static+runtime	1	
+does NOT resolve TAaaThing	static+runtime	1	

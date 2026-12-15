@@ -518,14 +518,12 @@ tests/autotest/run_file_includes_no_reader.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_file_lookup_8dot3.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_finally_leading_comment.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_find_callers_json_one_document.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_find_callers_kind_blind.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_flag_verb_map.ps1	weekly	rule slow: 32.8 s >= 20 s	32.8
 tests/autotest/run_flow_inline_vardef_not_a_read.ps1	release	default: fast (11.2 s)	11.2
 tests/autotest/run_flow_out_arg_rules.ps1	weekly	rule lintall: lint-all with extra rules, 17.1 s >= 15 s	17.1
 tests/autotest/run_flow_same_predicate_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_flow_store_precision.ps1	release	default: fast (5.0 s)	5.0
-tests/autotest/run_flow_typeref_not_a_read.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_format_verb_guard.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_forms_csv_v10.ps1	release	default: fast (3.4 s)	3.4
@@ -536,7 +534,6 @@ tests/autotest/run_formsmap_dfm_nav_facts.ps1	weekly	rule slow: 60.9 s >= 20 s	6
 tests/autotest/run_formsmap.ps1	weekly	rule slow: 205.2 s >= 20 s	205.2
 tests/autotest/run_forward_calltree.ps1	weekly	rule slow: 96.2 s >= 20 s	96.2
 tests/autotest/run_forward_decl_shadow.ps1	release	default: fast (3.6 s)	3.6
-tests/autotest/run_forward_stub_is_not_a_class.ps1	release	default: fast (17.3 s)	17.3
 tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
 tests/autotest/run_fresh_db_notes.ps1	release	default: fast (7.7 s)	7.7
 tests/autotest/run_fresh_findings.ps1	release	default: fast (11.0 s)	11.0
@@ -564,9 +561,7 @@ tests/autotest/run_help_env_table.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_helper_edges.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_helper_method_edges.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_hover_bundle_guard.ps1	release	default: fast (7.1 s)	7.1
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_hover_callsite.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_hover_crossdb_uses_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_hover_doc_directives.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_hover_implementors.ps1	release	default: fast (2.6 s)	2.6

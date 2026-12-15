@@ -1,0 +1,7 @@
+all five fixture lines located	static+runtime	1	
+CONTROL: the real call (line <*>) is still listed	static+runtime	1	
+CONTROL: the paren-less call (line <*>) is still listed	static+runtime	1	
+NOT FIXED HERE (asserted as such): the procedural VALUE (line <*>) is still listed	static+runtime	1	
+the WRITE to a same-named local (line <*>) is NOT listed	static+runtime	1	
+the READ of that same-named local (line <*>) is NOT listed	static+runtime	1	
+CONTROL: `usages` still sees the write (the shared query stayed kind-blind)	static+runtime	1	

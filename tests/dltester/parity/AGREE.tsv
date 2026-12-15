@@ -324,3 +324,8 @@ autotest__run_const_and_type_detail_guard	70303620d	PASS	PASS	exe
 autotest__run_dbselect_all_library_sections	70303620d	PASS	PASS	exe
 autotest__run_exception_unit_writer	70303620d	PASS	PASS	exe
 autotest__run_explicit_db_strict	70303620d	PASS	PASS	exe
+autotest__run_find_callers_kind_blind	2752d9054	PASS	PASS	exe
+autotest__run_flow_typeref_not_a_read	2752d9054	PASS	PASS	exe
+autotest__run_forward_stub_is_not_a_class	2752d9054	PASS	PASS	exe
+autotest__run_hover_bundle_guard	2752d9054	PASS	PASS	exe
+autotest__run_hover_callsite	2752d9054	PASS	PASS	exe

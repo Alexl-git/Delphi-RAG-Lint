@@ -270,3 +270,103 @@ autotest__run_explicit_db_strict	P5 POSITIVE CONTROL the stale matrix verbs stil
 autotest__run_explicit_db_strict	V8 CONTROL the T8 engine resolves the local manifest's list ONLY (v12.sqlite)	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
 autotest__run_explicit_db_strict	T8 a manifest list whose every store is stale exits 2, not an empty-answer 1	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
 autotest__run_explicit_db_strict	P8 POSITIVE CONTROL the same manifest shape over a CURRENT db still answers	TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	all five fixture lines located	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	CONTROL: the real call (line <*>) is still listed	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	CONTROL: the paren-less call (line <*>) is still listed	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	NOT FIXED HERE (asserted as such): the procedural VALUE (line <*>) is still listed	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	the WRITE to a same-named local (line <*>) is NOT listed	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	the READ of that same-named local (line <*>) is NOT listed	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_find_callers_kind_blind	CONTROL: `usages` still sees the write (the shared query stayed kind-blind)	TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	located the probe lines	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	K1 unassigned read at line <*>	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	K2 real read at line <*>	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	K4 read inside an initialiser at line <*>	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	no finding on the type annotation at line <*>	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	the rule produced findings on this file	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_flow_typeref_not_a_read	and exactly the three genuine ones	TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	fixture anchors located	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	both indexes built	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S1: exactly ONE fwstub.TFoo row	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S1: the row is the REAL declaration	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S1: forward_line = the stub's line	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S1: heritage survives (it is the real row)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S7: exactly ONE fwstub.IFoo row	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S7: kind interface, the real row	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S7: forward_line = the interface stub's line	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S2 POSITIVE CONTROL: lone TOnlyStub returned once, as a class	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S2: no forward_line on a lone stub	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S3 POSITIVE CONTROL: TEmpty returned once, as a class	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S3: no forward_line on an empty class	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S1 via --qname: one row, the real one, forward_line set	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	text: one fwstub.TFoo row	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	text: row ends with 'forward at line <*> place=project'	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	text: no forward marker on TEmpty	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	red: one fwstub.TFoo row (the stub itself)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	red: it is the stub line	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	red: forward_line ABSENT (nothing to fold into)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: hover --qname fwstub.TFoo answered JSON	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: def_line is the REAL declaration, not the stub	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: kind class	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S7: hover --qname fwstub.IFoo def_line is the real interface	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: positional hover on the stub line answers	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: lead line 'forward declaration -> line <*>'	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: it describes the real TFoo (its line appears)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4 control: hover on the real declaration has NO forward lead line	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S4: a use of TFoo before its real declaration hovers the real one	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S2 control: lone TOnlyStub hovers as a class on its own line, no lead line	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S5 POSITIVE CONTROL: too-many-children fires (11 kids > threshold 10)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S5: it fires exactly ONCE (the target measured once)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S5: anchored on the REAL TFoo (line <*>), not the stub (line <*>)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6: outline keeps BOTH fwstub.TFoo rows	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6: stub row (line <*>) carries forward_target_line = <*>	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6: real row has NO forward_target_line	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6/S7: interface stub row tagged too	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S2 control: lone stub listed once, untagged	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S3 control: empty class listed once, untagged	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6 text: two TFoo rows	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6 text: the stub row ends with '[forward -> line <*>]'	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S6 text: the real row is untagged	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	probe index built (owns the probe)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	probe anchors located	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	completion answered	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S1 completion: exactly ONE TFoo item for prefix TFo (stub folded)	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_forward_stub_is_not_a_class	S2 control: exactly ONE TOnlyStub item for prefix TOnly	TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	built the fixture index	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	located the "W.ApplyDelta(" probe	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	textDocument/hover still answers	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	draglint/hoverBundle answers at all	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	bundle.markdown is byte-identical to textDocument/hover	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	bundle.qname resolved to the method	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CLI hover --format json parsed	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	model.<*> matches the CLI	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	model.params count matches the CLI	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	resolvedCallers count matches find-callers --resolved	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	resolvedCallers rows match the CLI row-for-row	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	every resolvedCallers row carries the text at its OWN file:line	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: there WERE resolved rows to check	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	a resolved row points at the CALL, not the caller routine header	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	a resolved row names a full, openable path	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	nameCallers is non-empty for a called method	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	a nameCallers row carries its own source line	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: the orphan still produces a bundle	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: the orphan has ZERO resolved callers	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: the orphan still resolved a qname	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: the callback-reached routine produces a bundle	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: the callback reach survives into the bundle	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: hovering an intrinsic produces a bundle	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	INTRINSIC: the model is NOT null	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	INTRINSIC: kind is reported	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	INTRINSIC: qname names the System unit	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	INTRINSIC: the parameter list is carried	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	INTRINSIC: the return type is carried	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	INTRINSIC: markdown is still returned	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	located the parameter probe	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	CONTROL: hovering a parameter produces a bundle	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	PARAM: the parameter itself resolved	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_bundle_guard	PARAM: no usage row comes from the OTHER routine	TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck	exe	check-for-check
+autotest__run_hover_callsite	fixture db built	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
+autotest__run_hover_callsite	lsp frames generated	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
+autotest__run_hover_callsite	resolves TZzzGroup.Create	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
+autotest__run_hover_callsite	shows the AValue param	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
+autotest__run_hover_callsite	does NOT show the wrong Create	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
+autotest__run_hover_callsite	does NOT resolve TAaaThing	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check

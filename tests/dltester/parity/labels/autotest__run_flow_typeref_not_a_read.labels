@@ -1,0 +1,7 @@
+located the probe lines	static+runtime	1	
+K1 unassigned read at line <*>	static+runtime	1	
+K2 real read at line <*>	static+runtime	1	
+K4 read inside an initialiser at line <*>	static+runtime	1	
+no finding on the type annotation at line <*>	static+runtime	2	
+the rule produced findings on this file	static+runtime	1	
+and exactly the three genuine ones	static+runtime	1	
