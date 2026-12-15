@@ -1,0 +1,15 @@
+positive <*> (<*> line <*>)	static+runtime	13	
+severity warning <*>	static+runtime	13	
+message names <*> <*>	static+runtime	13	
+negative <*> (line <*>)	static+runtime	9	
+overlap: taint-html-output owns the tainted Content write	static+runtime	1	
+overlap: taint-open-redirect silent on the Content write	static+runtime	1	
+overlap: taint-html-output silent on <*>	static+runtime	4	
+exactly the thirteen positives of the three ids	static+runtime	1	
+step-0: no near rule fires on a BAD line	static+runtime	1	
+step-0 positive control: format-argument-count fires on its literal line	static+runtime	1	
+near-control line: no taint finding	static+runtime	1	
+positive control: the three ids disabled -> 0 findings	static+runtime	1	
+rule listed: <*>	static+runtime	3	
+--rule <*> narrows to <*>	static+runtime	3	
+default run: the three ids are OFF	static+runtime	1	

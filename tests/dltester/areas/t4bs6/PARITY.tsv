@@ -1,0 +1,210 @@
+autotest__run_v166_ORMN	S0 gen-orm wrote the unit	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	N2a update-orm rewrote the unit (stale region gone)	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	N2b the write went through a temp file + replace: the hard link still holds the old bytes	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	N2c no temp file stays beside the unit	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	F1 gen-orm --overwrite-edited: exit 3 and the message names the flag	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	F2 gen-orm --backup-dir (a repo backup flag): exit 3 and the message names the flag	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	F3 gen-orm --bogus (known before this change): exit 3	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	F4 control: update-orm still takes --overwrite-edited	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	F5 control: gen-orm still takes its own flags (--no-backup --no-manifest --save-form), dry run exit 0	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v166_ORMN	no exception	TDLT4bs6OrmnTest.T1OrmnCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	I1 private library index over lib\ built	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	I2 the markers G1..G4, C1, R1, R2, T1, T2, A1, A2 are found in GMain.pas	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	I3 control: ProjG indexed with copies off -- no project_copies row, the container unit not in the project index	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P1 control: through the LIBRARY unit every marker binds its member, and the element fact names the element type	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P2 control: the list subscript fact (ref_subscript_types) names the element type for G1..G3	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P3 control: C1 ADirect.GOnly has no edge (the library build of the container unit has no GOnly)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P6 control: through the library R1 GText(..) and R2 GYear bind to the project's own GUtil routines	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P9 control: through the library A1 AToks.Count (alias of TList<TTok>) answers the library name	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P10 control: through the library the chained B.Add(K).Add(K) and the [] of G2 answer the library names	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P11 control: through the library T2 TList<TTok>.Create answers the library constructor by name	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P8 control: through the library TArray<TTok> / TList<TTok>.Create are typed by text only (use unbound, TArray@-, TList@-)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	I4 copies auto: System.Classes.pas and System.Generics.Collections.pas copied, attributed to proj_g	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	I5 the copy is live: C1 ADirect.GOnly (project build only) binds into the project copy	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X<*>) <*> <*> through the COPY: member bound, element + subscript facts as through the library	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X5 the copy run answers every marker exactly like the library run	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X6 R1 bare call GText(..): the project's own GUtil.GText still wins beside the COPY's System.Classes.GText	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X7 R2 parenless GYear: the project's own GUtil.GYear still wins beside the COPY's System.Classes.GYear	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P7 control: GClassesOnly, declared only by the copy, still binds into it (a copy routine alone is not dropped)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X8 T1 TArray<TTok> through the COPY: the type use and the AArr read are NOT the copy's non-generic class TArray (as the library: unbound, text TArray)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X10 A1 AToks.Count through the COPY: the alias of a copied generic still answers -- bound to the copy's TList.Count	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X11 the [] of G2 (ADirect: TList<TTok>) through the COPY still answers -- the copy's TList.Items, the member the library run names	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X12 A2 the chained .Add(K) on a COPY class whose first Add is an overload tie still answers (an edge into the copy or the library name)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X13 T2 TList<TTok>.Create through the COPY binds the copy's generic TList.Create (the class-ref receiver keeps its type arguments)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X9 T2 TList<TTok>.Create through the COPY: typed by the generic TList, never the non-generic System.Classes TList	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P4 ProjH: the container units are indexed as project units, no project_copies row	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	P5 control: a TList the project declares ITSELF still makes the library recognizer decline (G1, G2 unbound)	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X1 G1 alias TTokList = TList<TTok> (YADF shape) through the COPY: member bound, element + subscript facts as through the library	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X2 G2 TList<TTok> through the COPY: member bound, element + subscript facts as through the library	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X3 G3 TObjectList<TItem> through the COPY: member bound, element + subscript facts as through the library	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_COPYBIND	X4 G4 TDictionary<string, TTok> (value type) through the COPY: member bound, element + subscript facts as through the library	TDLT4bs6CopybindTest.T1CopybindCheck	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	library index built	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	project index built with --library-db	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	instrument: type_use refs read back (>= 11)	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	P1 a project type binds by symbol_id, no library target (TOwn l14)	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	C1 an undeclared name stays without a target (TNotDeclared l18)	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	C2 a generic parameter is not the library type of its name (TBox<TValue>.FItem l21)	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	C3 a unit that uses neither library unit gets no target (TyuNone TMemo l7)	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X1 TMemo in a unit that uses LibVcl only -> LibVcl.TMemo	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X2 TLabel (one library declaration) -> LibVcl.TLabel	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X3 a library record -> LibRtti.TValue	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X4 TList<Integer> names the GENERIC declaration -> LibVcl.TList	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X5 a bare TList names the non-generic declaration -> LibRtti.TList	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X6 TMemo in a unit that uses LibFmx only -> LibFmx.TMemo	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_TYU1	X7 both units used: the one used LAST wins -> LibVcl.TMemo	TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check	exe	check-for-check
+autotest__run_v167_RCG1_rules	fires <*> L<*>	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	<*> silent elsewhere in <*> (<*> FIRE line(s))	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	near-miss <*> L<*> silent	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	<*> has firing controls (<*> >= <*> { <*>.Min } else { 1 }))	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	<*> ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	<*> plain lint at the shipped threshold reports 0 (the fixture is below it)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	<*> OFF by default: a plain lint reports 0	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap <*> L<*>: near rules silent (others: <*> { <*> -join ',' } else { 'none' }))	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	library root exporting a routine: dpr-declares-routine silent	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists <*> (<*>, <*>, enabled=<*>.ToLower()))	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	class-too-large has firing controls (4 >= 2)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap class-too-large L6: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap class-too-large L26: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap class-too-large L84: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap class-too-large L98: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	routine-nesting-depth has firing controls (2 >= 2)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap routine-nesting-depth L19: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap routine-nesting-depth L32: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	ctor-dtor-name has firing controls (4 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L8: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L9: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L16: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L17: near rules silent (others: destructor-without-override)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	grouped-declaration has firing controls (4 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap grouped-declaration L8: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap grouped-declaration L12: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap grouped-declaration L17: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap grouped-declaration L19: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	legacy-object-type has firing controls (1 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap legacy-object-type L6: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	type-alias-not-distinct has firing controls (2 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap type-alias-not-distinct L12: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap type-alias-not-distinct L13: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	dpr-declares-routine has firing controls (1 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	overlap dpr-declares-routine L8: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists class-too-large (complexity, info, enabled=true)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists routine-nesting-depth (complexity, info, enabled=true)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists ctor-dtor-name (naming, info, enabled=true)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists grouped-declaration (structure, hint, enabled=false)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists legacy-object-type (modernize, hint, enabled=false)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists type-alias-not-distinct (structure, hint, enabled=false)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	rules lists dpr-declares-routine (structure, hint, enabled=true)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	(88 checks)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	fires <*> L<*>	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	<*> silent elsewhere in <*> (<*> FIRE line(s))	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	near-miss <*> L<*> silent	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	<*> has firing controls (<*> >= <*>)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	<*> OFF by default: a plain lint reports 0	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap <*> L<*>: near rules silent (others: <*> { <*> -join ',' } else { 'none' }))	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	checks-disabled-directive fires on the {<*>-} line L<*>	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	warnings-off-not-restored fires on the {<*> OFF} line L<*>	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	directive-not-restored silent on both of those lines	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	rules lists <*> (<*>, <*>, enabled=False)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap directive-not-restored L20: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap directive-not-restored L25: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap directive-not-restored L39: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap report-memory-leaks-in-release L9: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap report-memory-leaks-in-release L11: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap report-memory-leaks-in-release L22: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap case-without-else L25: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap case-without-else L35: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap case-without-else L43: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap case-without-else L73: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap manual-rounding L20: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap manual-rounding L25: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L33: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L34: near rules silent (others: large-magic-number)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L38: near rules silent (others: large-magic-number)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	(77 checks)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	fires <*> L<*>	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	<*> silent elsewhere in <*> (<*> FIRE line(s))	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	near-miss <*> L<*> silent	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	<*> has firing controls (<*> >= <*> { <*>.Min } else { 1 }))	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	<*> ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	<*> OFF by default: a plain lint reports 0	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap <*> L<*>: near rules silent (others: <*> { <*> -join ',' } else { 'none' }))	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	rules lists <*> (<*>, <*>, enabled=<*>.ToLower()))	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	dunitx-expected-exception-without-fail has firing controls (1 >= 1)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap dunitx-expected-exception-without-fail L36: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	inline-declaration-captured-by-anonymous has firing controls (6 >= 1)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap inline-declaration-captured-by-anonymous L27: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap inline-declaration-captured-by-anonymous L101: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap inline-declaration-captured-by-anonymous L106: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap inline-declaration-captured-by-anonymous L111: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap inline-declaration-captured-by-anonymous L116: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap inline-declaration-captured-by-anonymous L121: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	monitor-wait-not-in-loop has firing controls (2 >= 2)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap monitor-wait-not-in-loop L28: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap monitor-wait-not-in-loop L40: near rules silent (others: used-before-assignment)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	raise-in-hash-or-tostring has firing controls (2 >= 2)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap raise-in-hash-or-tostring L26: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap raise-in-hash-or-tostring L35: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	file-exists-toctou has firing controls (2 >= 2)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap file-exists-toctou L17: near rules silent (others: default-encoding-io)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	overlap file-exists-toctou L22: near rules silent (others: none)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	rules lists dunitx-expected-exception-without-fail (other, warning, enabled=false)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	rules lists inline-declaration-captured-by-anonymous (bug-patterns, warning, enabled=false)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	rules lists monitor-wait-not-in-loop (concurrency, warning, enabled=false)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	rules lists raise-in-hash-or-tostring (bug-patterns, warning, enabled=false)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	rules lists file-exists-toctou (security, hint, enabled=true)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG3_rules	(49 checks)	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
+autotest__run_v167_RCG5	positive <*> (<*> line <*>)	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	severity warning <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	message names <*> <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	negative <*> (line <*>)	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	overlap: taint-html-output owns the tainted Content write	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	overlap: taint-open-redirect silent on the Content write	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	overlap: taint-html-output silent on <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	exactly the thirteen positives of the three ids	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	step-0: no near rule fires on a BAD line	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	step-0 positive control: format-argument-count fires on its literal line	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	near-control line: no taint finding	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	positive control: the three ids disabled -> 0 findings	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	rule listed: <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	--rule <*> narrows to <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	default run: the three ids are OFF	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RG_D	live section stopped: <*>	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P1 --help lists repo regen-plan (1 line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P2 --help line of repo regen-plan does not say internal / experimental (0 such line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P1 --help lists repo regen-verify (1 line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P2 --help line of repo regen-verify does not say internal / experimental (0 such line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P1 --help lists repo regen-build (1 line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P2 --help line of repo regen-build does not say internal / experimental (0 such line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P3 --help regen-build: never replaces a database, the swap stays an owner step	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P4 registry repo-regen-db: status shipped (status shipped)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P5 registry repo-regen-db: questions and access present	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P6 README.md names the regen verbs without (internal) / experimental (0 stale line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P7 README.md lists regen-build among the repo subs	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P6 docs\AI-USAGE.md names the regen verbs without (internal) / experimental (0 stale line(s))	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P7 docs\AI-USAGE.md lists regen-build among the repo subs	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	P8 wiki repo-regen-db: not marked internal, says drag-lint never replaces a live database	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L0 repo init + seed-fb --ddl + regen-plan (no source)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L1 POSITIVE CONTROL: --apply builds a NEW file (exit 0) (exit 0)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L2 seed a repository from A + regen-plan --source A	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L3 dry run: exit 0 and says DRY RUN (exit 0)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L3 dry run: the target was NOT created	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 --apply onto a NEW file: exit 0, created (exit 0)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 --apply: verified with 0 findings	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 --apply: prints the owner's next steps (never replaces; the swap is the owner's)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 --apply: next step 1 = a verified repo backup of the source	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 --apply: next step 2 = regen-verify --for-swap on this plan directory	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 --apply: no password echoed in the next steps	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L4 the new file holds the source rows (isql, not drag-lint: 2 customers, 2 orders) CONCATENATION	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L5 refusal: --target = the source -> exit 2 (exit 2)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L5 the source A is byte-identical	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L6 refusal: --target = an EXISTING database -> exit 2, "exists" (exit 2)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L6 the existing database B is byte-identical	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L7 refusal: --discard of a built and verified target -> exit 2 (exit 2)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L7 the built target C is still there, byte-identical	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L8 refusal: --for-swap without a verified backup -> exit 2, names the backup (exit 2)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L8 no SWAP CARD without a backup	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L9 POSITIVE CONTROL: --for-swap with a verified backup -> exit 0, SWAP CARD (exit 0)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L9 the card says drag-lint runs none of its steps	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L10 --apply --json: exit 0 and stdout is ONE JSON object (exit 0)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	L11 no verb renamed or replaced a database: A, B, C, D at their names, B byte-identical, nothing *pre-regen*	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check
+autotest__run_v167_RG_D	count: 38 checks expected (ran 38)	TDLT4bs6RgDTest.T1RgDCheck	exe	check-for-check

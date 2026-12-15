@@ -183,3 +183,11 @@ autotest__run_cyclefix_f5_field	a5ccef5d1	PASS	PASS	exe
 autotest__run_cycles_plan_followable	a5ccef5d1	PASS	PASS	exe
 autotest__run_uses_clause_aligned_dots	a5ccef5d1	PASS	PASS	exe
 autotest__run_release_pack_payload_guard	a5ccef5d1	PASS	PASS	exe
+autotest__run_v166_ORMN	fd67bec69	PASS	PASS	exe
+autotest__run_v167_COPYBIND	fd67bec69	PASS	PASS	exe
+autotest__run_v167_EXTCATCH_TYU1	fd67bec69	PASS	PASS	exe
+autotest__run_v167_RCG1_rules	fd67bec69	PASS	PASS	exe
+autotest__run_v167_RCG2_rules	fd67bec69	PASS	PASS	exe
+autotest__run_v167_RCG3_rules	fd67bec69	PASS	PASS	exe
+autotest__run_v167_RCG5	fd67bec69	PASS	PASS	exe
+autotest__run_v167_RG_D	fd67bec69	PASS	PASS	exe

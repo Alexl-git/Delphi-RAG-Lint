@@ -1,0 +1,30 @@
+I1 private library index over lib\ built	static+runtime	1	
+I2 the markers G1..G4, C1, R1, R2, T1, T2, A1, A2 are found in GMain.pas	static+runtime	1	
+I3 control: ProjG indexed with copies off -- no project_copies row, the container unit not in the project index	static+runtime	1	
+P1 control: through the LIBRARY unit every marker binds its member, and the element fact names the element type	static+runtime	1	
+P2 control: the list subscript fact (ref_subscript_types) names the element type for G1..G3	static+runtime	1	
+P3 control: C1 ADirect.GOnly has no edge (the library build of the container unit has no GOnly)	static+runtime	1	
+P6 control: through the library R1 GText(..) and R2 GYear bind to the project's own GUtil routines	static+runtime	1	
+P9 control: through the library A1 AToks.Count (alias of TList<TTok>) answers the library name	static+runtime	1	
+P10 control: through the library the chained B.Add(K).Add(K) and the [] of G2 answer the library names	static+runtime	1	
+P11 control: through the library T2 TList<TTok>.Create answers the library constructor by name	static+runtime	1	
+P8 control: through the library TArray<TTok> / TList<TTok>.Create are typed by text only (use unbound, TArray@-, TList@-)	static+runtime	1	
+I4 copies auto: System.Classes.pas and System.Generics.Collections.pas copied, attributed to proj_g	static+runtime	1	
+I5 the copy is live: C1 ADirect.GOnly (project build only) binds into the project copy	static+runtime	1	
+X<*>) <*> <*> through the COPY: member bound, element + subscript facts as through the library	static	1	SKIP-ARM not printed in the seed run
+X5 the copy run answers every marker exactly like the library run	static+runtime	1	
+X6 R1 bare call GText(..): the project's own GUtil.GText still wins beside the COPY's System.Classes.GText	static+runtime	1	
+X7 R2 parenless GYear: the project's own GUtil.GYear still wins beside the COPY's System.Classes.GYear	static+runtime	1	
+P7 control: GClassesOnly, declared only by the copy, still binds into it (a copy routine alone is not dropped)	static+runtime	1	
+X8 T1 TArray<TTok> through the COPY: the type use and the AArr read are NOT the copy's non-generic class TArray (as the library: unbound, text TArray)	static+runtime	1	
+X10 A1 AToks.Count through the COPY: the alias of a copied generic still answers -- bound to the copy's TList.Count	static+runtime	1	
+X11 the [] of G2 (ADirect: TList<TTok>) through the COPY still answers -- the copy's TList.Items, the member the library run names	static+runtime	1	
+X12 A2 the chained .Add(K) on a COPY class whose first Add is an overload tie still answers (an edge into the copy or the library name)	static+runtime	1	
+X13 T2 TList<TTok>.Create through the COPY binds the copy's generic TList.Create (the class-ref receiver keeps its type arguments)	static+runtime	1	
+X9 T2 TList<TTok>.Create through the COPY: typed by the generic TList, never the non-generic System.Classes TList	static+runtime	1	
+P4 ProjH: the container units are indexed as project units, no project_copies row	static+runtime	1	
+P5 control: a TList the project declares ITSELF still makes the library recognizer decline (G1, G2 unbound)	static+runtime	1	
+X1 G1 alias TTokList = TList<TTok> (YADF shape) through the COPY: member bound, element + subscript facts as through the library	runtime	1	
+X2 G2 TList<TTok> through the COPY: member bound, element + subscript facts as through the library	runtime	1	
+X3 G3 TObjectList<TItem> through the COPY: member bound, element + subscript facts as through the library	runtime	1	
+X4 G4 TDictionary<string, TTok> (value type) through the COPY: member bound, element + subscript facts as through the library	runtime	1	

@@ -1,0 +1,14 @@
+library index built	static+runtime	1	
+project index built with --library-db	static+runtime	1	
+instrument: type_use refs read back (>= 11)	static+runtime	1	
+P1 a project type binds by symbol_id, no library target (TOwn l14)	static+runtime	1	
+C1 an undeclared name stays without a target (TNotDeclared l18)	runtime	1	
+C2 a generic parameter is not the library type of its name (TBox<TValue>.FItem l21)	runtime	1	
+C3 a unit that uses neither library unit gets no target (TyuNone TMemo l7)	runtime	1	
+X1 TMemo in a unit that uses LibVcl only -> LibVcl.TMemo	runtime	1	
+X2 TLabel (one library declaration) -> LibVcl.TLabel	runtime	1	
+X3 a library record -> LibRtti.TValue	runtime	1	
+X4 TList<Integer> names the GENERIC declaration -> LibVcl.TList	runtime	1	
+X5 a bare TList names the non-generic declaration -> LibRtti.TList	runtime	1	
+X6 TMemo in a unit that uses LibFmx only -> LibFmx.TMemo	runtime	1	
+X7 both units used: the one used LAST wins -> LibVcl.TMemo	runtime	1	
