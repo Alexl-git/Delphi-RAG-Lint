@@ -1,0 +1,227 @@
+unit DRagLint.Console.History;
+
+/// <summary>What the DL Console remembers between runs: the last commands per project (most recent first, 20 each),
+/// the last project, and a saved copy of an output.</summary>
+/// <remarks>Pure functions over JSON text and files: no VCL. The state is one small document, {"last":"<project>",
+/// "projects":{"<project>":["<command>", ...]}}; an unreadable document counts as empty, so a damaged file never
+/// stops the window. Slice S2-E: the project bar and the run panel call these; the window wiring is not done yet.</remarks>
+
+interface
+
+const
+  /// <summary>Commands kept per project.</summary>
+  MAX_HISTORY = 20;
+
+/// <summary>Where the console keeps its state.</summary>
+/// <returns>%LOCALAPPDATA%\DragLint\console-history.json.</returns>
+function HistoryFile: string;
+
+/// <summary>Reads the state file.</summary>
+/// <param name="pFile">The file.</param>
+/// <returns>Its text; '' when it is missing or unreadable.</returns>
+function LoadHistory(const pFile: string): string;
+
+/// <summary>Writes the state file, creating its folder.</summary>
+/// <param name="pFile">The file.</param>
+/// <param name="pJson">The document from AddCommand or SetLastProject.</param>
+procedure SaveHistory(const pFile, pJson: string);
+
+/// <summary>Puts a command first in a project's history.</summary>
+/// <param name="pJson">The state so far; '' or damaged = empty.</param>
+/// <param name="pProject">The project file the command ran for.</param>
+/// <param name="pCommand">The command line.</param>
+/// <returns>The new state: the command first, an earlier copy of it gone, at most MAX_HISTORY kept.</returns>
+function AddCommand(const pJson, pProject, pCommand: string): string;
+
+/// <summary>The commands of one project.</summary>
+/// <param name="pJson">The state.</param>
+/// <param name="pProject">The project file (case ignored).</param>
+/// <returns>Most recent first; nil when there are none.</returns>
+function CommandsOf(const pJson, pProject: string): TArray<string>;
+
+/// <summary>Remembers the project the user chose last.</summary>
+/// <param name="pJson">The state so far.</param>
+/// <param name="pProject">The project file.</param>
+/// <returns>The new state.</returns>
+function SetLastProject(const pJson, pProject: string): string;
+
+/// <summary>The project to open the window with.</summary>
+/// <param name="pJson">The state.</param>
+/// <returns>The last project; '' when none.</returns>
+function LastProject(const pJson: string): string;
+
+/// <summary>Saves an output as text.</summary>
+/// <param name="pFile">The target file; an existing file is replaced.</param>
+/// <param name="pText">The output as the window shows it.</param>
+procedure SaveOutput(const pFile, pText: string);
+
+implementation
+
+uses
+  System.IOUtils,
+  System.JSON,
+  System.SysUtils;
+
+const
+  KEY_LAST = 'last';
+  KEY_PROJECTS = 'projects';
+
+function HistoryFile: string;
+begin
+  Result := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'DragLint'), 'console-history.json');
+end;
+
+function LoadHistory(const pFile: string): string;
+begin
+  Result := '';
+  if not TFile.Exists(pFile) then
+    Exit;
+  try
+    Result := TFile.ReadAllText(pFile, TEncoding.UTF8);
+  except
+    on EInOutError do
+      Result := '';  // locked or unreadable: start empty
+  end;
+end;
+
+procedure SaveHistory(const pFile, pJson: string);
+begin
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(pFile));
+  TFile.WriteAllText(pFile, pJson, TEncoding.UTF8);
+end;
+
+{ The state as an object the caller owns; a missing or damaged document gives an empty one. }
+function StateOf(const pJson: string): TJSONObject;
+var
+  Value: TJSONValue;
+begin
+  Value := nil;
+  if Trim(pJson) <> '' then
+    try
+      Value := TJSONObject.ParseJSONValue(pJson);
+    except
+      Value := nil;  // a parser that raises is a bad file, not a crash of the window
+    end;
+  if Value is TJSONObject then
+    Exit(TJSONObject(Value));
+  Value.Free;
+  Result := TJSONObject.Create;
+end;
+
+{ A member by its exact name. TryGetValue reads a name as a path (dots, brackets), so a file name needs this. }
+function MemberOf(pObj: TJSONObject; const pName: string): TJSONValue;
+var
+  I: Integer;
+begin
+  for I := 0 to pObj.Count - 1 do
+    if pObj.Pairs[I].JsonString.Value = pName then
+      Exit(pObj.Pairs[I].JsonValue);
+  Result := nil;
+end;
+
+{ The project's list inside the state, created when missing. }
+function ListOf(pState: TJSONObject; const pProject: string): TJSONArray;
+var
+  Projects: TJSONObject;
+  Key: string;
+  Found: TJSONValue;
+begin
+  Key := LowerCase(pProject);
+  Found := MemberOf(pState, KEY_PROJECTS);
+  if Found is TJSONObject then
+    Projects := TJSONObject(Found)
+  else
+  begin
+    pState.RemovePair(KEY_PROJECTS).Free;
+    Projects := TJSONObject.Create;
+    pState.AddPair(KEY_PROJECTS, Projects);
+  end;
+  Found := MemberOf(Projects, Key);
+  if Found is TJSONArray then
+    Exit(TJSONArray(Found));
+  Projects.RemovePair(Key).Free;
+  Result := TJSONArray.Create;
+  Projects.AddPair(Key, Result);
+end;
+
+function AddCommand(const pJson, pProject, pCommand: string): string;
+var
+  State: TJSONObject;
+  List: TJSONArray;
+  Old: TArray<string>;
+  Line: string;
+  I: Integer;
+begin
+  State := StateOf(pJson);
+  try
+    List := ListOf(State, pProject);
+    for I := 0 to List.Count - 1 do
+      Old := Old + [List.Items[I].Value];
+    while List.Count > 0 do
+      List.Remove(0).Free;
+    List.Add(pCommand);
+    for Line in Old do
+      if (Line <> pCommand) and (List.Count < MAX_HISTORY) then
+        List.Add(Line);
+    Result := State.ToJSON;
+  finally
+    State.Free;
+  end;
+end;
+
+function CommandsOf(const pJson, pProject: string): TArray<string>;
+var
+  State: TJSONObject;
+  Found: TJSONValue;
+  I: Integer;
+begin
+  Result := nil;
+  State := StateOf(pJson);
+  try
+    Found := MemberOf(State, KEY_PROJECTS);
+    if Found is TJSONObject then
+      Found := MemberOf(TJSONObject(Found), LowerCase(pProject))
+    else
+      Found := nil;
+    if Found is TJSONArray then
+      for I := 0 to TJSONArray(Found).Count - 1 do
+        Result := Result + [TJSONArray(Found).Items[I].Value];
+  finally
+    State.Free;
+  end;
+end;
+
+function SetLastProject(const pJson, pProject: string): string;
+var
+  State: TJSONObject;
+begin
+  State := StateOf(pJson);
+  try
+    State.RemovePair(KEY_LAST).Free;
+    State.AddPair(KEY_LAST, pProject);
+    Result := State.ToJSON;
+  finally
+    State.Free;
+  end;
+end;
+
+function LastProject(const pJson: string): string;
+var
+  State: TJSONObject;
+begin
+  State := StateOf(pJson);
+  try
+    if not State.TryGetValue<string>(KEY_LAST, Result) then
+      Result := '';
+  finally
+    State.Free;
+  end;
+end;
+
+procedure SaveOutput(const pFile, pText: string);
+begin
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(pFile));
+  TFile.WriteAllText(pFile, pText, TEncoding.UTF8);
+end;
+
+end.

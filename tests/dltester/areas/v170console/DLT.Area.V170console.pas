@@ -14,6 +14,7 @@ uses
   DLT.V170console.Runner,
   DLT.V170console.Catalog,
   DLT.V170console.Gui,
-  DLT.V170console.Join;
+  DLT.V170console.Join,
+  DLT.V170console.History;
 
 end.
