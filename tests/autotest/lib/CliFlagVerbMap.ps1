@@ -679,7 +679,9 @@ function Get-CliVerbFlagMap {
   # .drag-lint.json could not be read (INBOX 2026-09-29 item 5). Same shape as
   # RuleConflict: a refusal, not a cross-verb binding. Before this they joined
   # the pinned set (+--apply +--fix) and were exempted from every verb's count.
-  foreach ($p in @('RuleConflict', 'Apply', 'Fix')) {
+  # LibraryDbs (1.69.1): LibraryDbArgRefused refuses a --library-db that names no
+  # file before dispatch; the flag stays on the lines of the verbs that use it.
+  foreach ($p in @('RuleConflict', 'Apply', 'Fix', 'LibraryDbs')) {
     if (-not $global.Remove($p)) {
       throw "refusal-only field '$p' is no longer read before dispatch -- renamed or moved? update CliFlagVerbMap.ps1"
     }
