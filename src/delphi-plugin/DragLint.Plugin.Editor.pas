@@ -1111,7 +1111,7 @@ begin
     { The note is what stops a mute IDE being a mystery. Set here rather than on
       a timer means it appears exactly when the user next asks for something --
       which is precisely when they would otherwise wonder why nothing happened. }
-    SetDragLintNote(Format('drag-lint: engine released for a rebuild (%ds left)', [HoldLeft]));
+    SetDragLintNote(EngineHoldNote(HoldLeft));
     Exit(nil);
   end;
 

@@ -456,7 +456,7 @@ begin
   try
     if EngineIsHeld(Secs) then
     begin
-      Txt:= Format('drag-lint: engine held for a rebuild (%ds)', [Secs]);
+      Txt:= EngineHoldNote(Secs);
       SetDragLintNote(Txt);
       FHoldText:= Txt;
     end
