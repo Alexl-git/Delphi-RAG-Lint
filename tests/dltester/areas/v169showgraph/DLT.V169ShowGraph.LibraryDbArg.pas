@@ -46,8 +46,13 @@ type
     [TestCase('find-callees', 'find-callees,--qname|uapp.AppRun')]
     [TestCase('context', 'context,--task|modify uapp.AppRun')]
     procedure OtherVerbsRefuseAFolder(const pVerb, pArgs: string);
-    /// <summary>find-callees and context name a missing library file instead of ending in a SQLite error.</summary>
+    /// <summary>The verbs that read a library name a missing library file: lint, cycles, implementors and warm-rule-cache
+    /// ignored it, find-callees and context ended in a SQLite error.</summary>
     [Test]
+    [TestCase('lint', 'lint,$')]
+    [TestCase('cycles', 'cycles,')]
+    [TestCase('implementors', 'implementors,--target|IFoo')]
+    [TestCase('warm-rule-cache', 'warm-rule-cache,')]
     [TestCase('find-callees', 'find-callees,--qname|uapp.AppRun')]
     [TestCase('context', 'context,--task|modify uapp.AppRun')]
     procedure ReadersNameAMissingFile(const pVerb, pArgs: string);

@@ -1,7 +1,7 @@
 unit DLT.T4ds3.LintRuleNarrowsCheckers;
 
 /// <summary>Twin of run_lint_rule_narrows_checkers.ps1 (D3 / D17): `lint &lt;file&gt; --rule X` and `lint-all --rule X` run only the checkers that can emit X. Observed through DRAGLINT_PROFILE (the project pass prints its PROJECT-RULES BREAKDOWN, lint-all its PER-RULE .scm BREAKDOWN) and DRAGLINT_DEBUG (one `[lint-checker] name` line per heavy checker entered); every "did not run" check is paired with a positive control. A review-marker rule is never narrowed (R), ids the inline gates were short of reach their checker (G), and every LINT_GATE_* list of CLI.pas equals, both ways, the ids its checker's source emits (D).</summary>
-/// <remarks>All 76 checks (1:1 by name). Fixtures rule_narrows_checkers\uNarrow.pas.txt and uMarked.pas.txt; the manifest-driven `index --all --config --only` and a live dl:ok marker written by the engine's `allow` verb. --library-db names a file that does not exist, and lint-all gets a copy of the index as its second --db, so no run touches a real library DB. D reads the tree's sources (DRagLint.CLI.pas and the checker units). Spawned engine; DRAGLINT_PROFILE / DRAGLINT_DEBUG set per call only. Category t4ds3.</remarks>
+/// <remarks>All 76 checks (1:1 by name). Fixtures rule_narrows_checkers\uNarrow.pas.txt and uMarked.pas.txt; the manifest-driven `index --all --config --only` and a live dl:ok marker written by the engine's `allow` verb. --library-db is none (1.69.1: a missing file is refused), and lint-all gets a copy of the index as its second --db, so no run touches a real library DB. D reads the tree's sources (DRagLint.CLI.pas and the checker units). Spawned engine; DRAGLINT_PROFILE / DRAGLINT_DEBUG set per call only. Category t4ds3.</remarks>
 
 interface
 
@@ -181,7 +181,7 @@ begin
       '  "indexes": { "outDir": "out", "sections": [ { "name": "SecNarrow", "db": "narrow.sqlite", "include": ["src"] } ] }'#10 + '}');
     var Db: string:= Fx.P('out\narrow.sqlite');
     var Pas: string:= Fx.P('src\uNarrow.pas');
-    var NoLib: string:= Fx.P('no-library.sqlite');
+    var NoLib: string:= 'none';
     var Reindex: TProc:=
       procedure
       begin

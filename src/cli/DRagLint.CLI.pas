@@ -15762,7 +15762,8 @@ begin
     Exit;
   end;
   var CmdArgs: string:= 'warm-rule-cache --detached --db "' + AProjectDb + '"';
-  if ALibraryDb <> '' then CmdArgs:= CmdArgs + ' --library-db "' + ALibraryDb + '"';
+  { the manifest may name a library that is not built yet; the child refuses a missing --library-db }
+  if SameText(ALibraryDb, 'none') or TFile.Exists(ALibraryDb) then CmdArgs:= CmdArgs + ' --library-db "' + ALibraryDb + '"';
   var Pid: Cardinal;
   if StartDetachedSelf(CmdArgs, Pid) then
     Writeln(Format('rule-cache: warming in the background (pid %d); until it finishes the next lint fills it', [Pid]))
@@ -22093,9 +22094,9 @@ end;
 { 1.69.1: a --library-db that names no library file. A folder can never be one: refused for every verb (index and
   lint skipped it and answered without a library, find-callees and context died in SQLite). `index` refuses a missing
   file too -- it STORES what the library answers, so a skipped library is a wrong index with exit 0 -- and so do
-  find-callees and context, which died in SQLite on one. The other verbs keep their own answer to a missing file
-  (lint-all, cycles --plan and sbom refuse; lint reads without one, pinned by LintRuleNarrowsCheckers). 'none'
-  = no library. True = refused (the message is on stderr); the caller exits 2. }
+  find-callees and context, which died in SQLite on one, and lint, cycles, implementors and warm-rule-cache, which
+  answered without the library they were given. The other verbs keep their own refusal of a missing file (lint-all,
+  sbom, cycles --plan and --fix: --fix --format json answers with its own document). 'none' = no library. True = refused (the message is on stderr); the caller exits 2. }
 function LibraryDbArgRefused(const AArgs: TArgs): Boolean;
 begin
   Result:= False;
@@ -22103,7 +22104,8 @@ begin
   begin
     if SameText(Lib, 'none') or TFile.Exists(Lib) then Continue;
     var IsFolder:= TDirectory.Exists(Lib);
-    if not IsFolder and not MatchText(AArgs.Command, ['index', 'find-callees', 'context']) then Continue;
+    if not IsFolder and (not MatchText(AArgs.Command, ['index', 'find-callees', 'context', 'lint', 'cycles', 'implementors', 'warm-rule-cache']) or
+      (SameText(AArgs.Command, 'cycles') and (AArgs.Plan or AArgs.Fix))) then Continue;
     Writeln(ErrOutput, Format('ERROR: %s: --library-db %s: %s. Nothing was done. Pass a library index file (<lib.sqlite>; ' +
       'resolve-dbs --platform win32|win64 prints the configured one), or --library-db none for no library.',
       [AArgs.Command, (if IsFolder then 'is a folder, not a file' else 'does not exist'), Lib]));
