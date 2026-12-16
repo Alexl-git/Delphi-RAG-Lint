@@ -3203,7 +3203,7 @@ var
   VLine: string;
 begin
   try
-    VGrid := ReadGridForm(TFile.ReadAllBytes(pForm.FileName), pForm.FileName, '');  // dl:ok taint-path-traversal@1111 -- REVIEWED 2026-12-16 v1691 INT: the DFM the user named on the command line; reading it is the job of the verb
+    VGrid := ReadGridForm(TFile.ReadAllBytes(pForm.FileName), pForm.FileName, '');  // dl:ok taint-path-traversal@a097 -- REVIEWED 2026-12-16 v1691 INT: the DFM the user named on the command line; reading it is the job of the verb
   except
     on E: EDfmWriteError do
     begin
