@@ -300,9 +300,10 @@ begin
   Writeln('                               --stdio and --clientProcessId are accepted and IGNORED -- editor clients pass them;');
   Writeln('                               stdio is the only transport, and --parent-pid is the shutdown watch that DOES act.');
   Writeln('                               in lsp mode the engine also listens on a per-user maintenance pipe -- see `drag-lint shutdown`.');
-  Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
+  Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
   Writeln('                               so registering drag-lint as the Code Insight server keeps the compiler front end.');
   Writeln('                               --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.');
+  Writeln('                               the proxy gives DelphiLSP the settings of the open file''s project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.');
   Writeln('                               --merge-diagnostics: append drag-lint''s lint findings to DelphiLSP''s publishDiagnostics (one notification, source-tagged); OFF by default.');
   Writeln('                               --merge-completion: union drag-lint''s completion items into DelphiLSP''s reply, keyed on (label, kind); DelphiLSP''s items first; OFF by default.');
   Writeln('                               --merge-hover: append drag-lint''s hover facts to DelphiLSP''s hover after a --- rule, or answer with them alone when DelphiLSP has none; OFF by default.');
@@ -888,7 +889,7 @@ begin
   Writeln('       see wiki page: editor-exception-facts');
   Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');
   Writeln('       see wiki page: lsp-proxy-merge');
-  Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]');
+  Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]');
   Writeln('       see wiki page: lsp-proxy-merge');
   Writeln('  drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)');
   Writeln('       see wiki page: conditional-index');
@@ -1309,9 +1310,10 @@ begin
     Writeln('                               --stdio and --clientProcessId are accepted and IGNORED -- editor clients pass them;');
     Writeln('                               stdio is the only transport, and --parent-pid is the shutdown watch that DOES act.');
     Writeln('                               in lsp mode the engine also listens on a per-user maintenance pipe -- see `drag-lint shutdown`.');
-    Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
+    Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
     Writeln('                               so registering drag-lint as the Code Insight server keeps the compiler front end.');
     Writeln('                               --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.');
+    Writeln('                               the proxy gives DelphiLSP the settings of the open file''s project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.');
     Writeln('                               --merge-diagnostics: append drag-lint''s lint findings to DelphiLSP''s publishDiagnostics (one notification, source-tagged); OFF by default.');
     Writeln('                               --merge-completion: union drag-lint''s completion items into DelphiLSP''s reply, keyed on (label, kind); DelphiLSP''s items first; OFF by default.');
     Writeln('                               --merge-hover: append drag-lint''s hover facts to DelphiLSP''s hover after a --- rule, or answer with them alone when DelphiLSP has none; OFF by default.');

@@ -20,6 +20,7 @@ flags tune the proxy itself:
 | `--merge-definition` | drag-lint locations when DelphiLSP answers null or empty; also references and workspace symbols |
 | `--merge-navigation` | type and call hierarchy, type definition, document highlight and folding answered from the index, for each provider DelphiLSP does not advertise |
 | `--merge-budget-ms` | per-frame time budget, default 300 |
+| `--no-project-settings` | do not give DelphiLSP the project settings (see [Project settings for DelphiLSP](#project-settings-for-delphilsp-170)) |
 | `--delphi-lsp-bits` | `32` forwards to the 32-bit DelphiLSP, `64` (default) to bin64 |
 
 With every merge flag off the proxy relays DelphiLSP's bytes unchanged. Merging
@@ -130,21 +131,38 @@ Two registry places decide this, both under `HKCU\Software\Embarcadero\BDS\37.0`
 * Close RAD Studio first (exit 2 otherwise): it reads these values when it starts and writes them when it
   ends. A profile RAD Studio never saved has no editor options; switching on then fails (exit 3) and writes nothing.
 
-**Known limit: completion loses DelphiLSP's items for used units.** RAD Studio sends no
-`workspace/didChangeConfiguration` to a server registered this way, so the DelphiLSP behind the proxy never learns the
-project and its search path. Measured 2026-12-16 on one unit, completion after `Ta`, with both the 32-bit and the 64-bit
-DelphiLSP:
-
-| | no project settings | with project settings |
-|---|---|---|
-| DelphiLSP alone | 2 items (`nil`, `not`) | 1183 items |
-| `lsp --proxy`, no merge flag | 2 items | 1183 items |
-| `lsp --proxy --merge-completion` | the same 2 plus drag-lint's | 1183 plus drag-lint's |
-
-The merge removes nothing; DelphiLSP itself answers short without the settings. VS Code is not affected:
-the extension sends them (see above).
+RAD Studio sends a server registered this way no project settings; the proxy supplies them (next section).
 
 Guard: `tests\dltester\areas\v1691mergeproxy`.
+
+## Project settings for DelphiLSP (1.70)
+
+DelphiLSP learns a project only from a `workspace/didChangeConfiguration` message with the project file, the compiler
+options and the unit list. RAD Studio sends it to its own DelphiLSP right after `initialize`. The command line and the
+initialize options name no project, and a server registered with `drag-lint-switch` gets empty options and no such message.
+Without it, completion after `Ta` gave 2 items; with it, 1183 (measured 2026-12-16).
+
+`lsp --proxy` therefore sends the message itself, with the `settings` of the project's `<Project>.delphilsp.json`:
+
+* **When:** before the first Pascal file the client opens, when the file in use belongs to another project, and when
+  the `.delphilsp.json` changed on disk.
+* **Which project:** the one whose `.delphilsp.json` lists the file. A file that no project lists keeps the current
+  project; if there is none yet, the nearest folder upwards that holds a `.delphilsp.json` decides. A `.dpr` or `.dpk` is
+  used only with its own file.
+* **The client wins:** once the client sends settings with `dccOptions` or `settingsFile` (as the VS Code extension does),
+  the proxy sends none for the rest of the session.
+* **No usable file:** nothing is sent and the proxy is a plain relay. One line on stderr, and in the trace as `NOTE`, says why:
+  no file found, not readable, no compiler options, or stale (its project is gone or is in another folder, or another RAD
+  Studio version wrote it).
+* **A file older than the `.dproj`** is still used, and the line says that it is older: recent project options may be missing.
+
+RAD Studio writes the file when **Generate LSP Config** is on in its Code Insight options. Keep that option on when you use
+the proxy in the IDE, and check the `NOTE` lines of `--trace <file>` when completion looks too short. A message the proxy
+sent is in the trace as `P>S`. `--no-project-settings` switches all of this off. DelphiLSP's answers are relayed unchanged
+either way.
+
+Guard: `tests\dltester\areas\v170proxyset`.
+
 ## VS Code switch
 
 `drag-lint-switch.exe` switches VS Code's Delphi MCP entry off and on

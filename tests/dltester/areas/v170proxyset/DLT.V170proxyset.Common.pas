@@ -144,7 +144,7 @@ const
 
 constructor TPsDemo.Create;
 begin
-  inherited;
+  inherited Create;
   FFx:= TC4Fx.Create('v170-proxyset');
   for var Name in ['Alpha', 'Beta'] do
   begin
@@ -321,7 +321,7 @@ begin
   repeat
     var Answer: TJSONValue:= Ask(pMethod, TT4fRpc.PosParams(TT4fRpc.FileUri(pDemo.MainUnit(pName)), CALL_LINE, CALL_COL), REPLY_MS);
     try
-      if (Answer = nil) or (Answer is TJSONNull) then Result:= '' else Result:= Answer.ToJSON;
+      Result:= if (Answer = nil) or (Answer is TJSONNull) then '' else Answer.ToJSON;
     finally
       Answer.Free;
     end;

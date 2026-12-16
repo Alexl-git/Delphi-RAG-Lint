@@ -1582,6 +1582,7 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 | `--proxy` |  |  |  |
 | `--delphi-lsp` | `<path>` |  |  |
 | `--trace` | `<file>` |  |  |
+| `--no-project-settings` |  |  |  |
 | `--merge-diagnostics` |  |  |  |
 | `--merge-completion` |  |  |  |
 | `--merge-hover` |  |  |  |

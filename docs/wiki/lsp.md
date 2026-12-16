@@ -17,7 +17,7 @@ drag-lint lsp --db <file.sqlite>
 ### Proxy mode: merging drag-lint into DelphiLSP
 
 ```
-drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits <32|64>] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]
+drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits <32|64>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]
 ```
 
 `--delphi-lsp-bits 32` forwards to `bin\DelphiLSP.exe` (the 32-bit server the IDE launches
@@ -25,7 +25,10 @@ itself) instead of the default `bin64` one; capabilities are identical, only the
 width differs. Any value other than 32 or 64 exits 3.
 
 `--proxy` relays every LSP message between the IDE and RAD Studio's own
-DelphiLSP, so the compiler front end keeps answering. The merge flags let
+DelphiLSP, so the compiler front end keeps answering. It also gives DelphiLSP the
+settings of the open file's project (`<Project>.delphilsp.json`) when the client sends
+none; `--no-project-settings` switches that off. Details:
+[lsp-proxy-merge](lsp-proxy-merge.md#project-settings-for-delphilsp-170). The merge flags let
 drag-lint add to those answers:
 
 - `--merge-diagnostics` -- append drag-lint's lint findings to DelphiLSP's

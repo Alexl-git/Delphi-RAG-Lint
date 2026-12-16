@@ -1008,7 +1008,7 @@ begin
     Exit(EXIT_SPAWN_FAILED);
   end;
 
-  if AOptions.ProjectSettings then GSettingsFeed:= TProxySettingsFeed.Create;  // dl:ok object-leak -- REVIEWED 2026-12-16 PROXYSET: deliberate, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
+  if AOptions.ProjectSettings then GSettingsFeed:= TProxySettingsFeed.Create;  // never freed, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
 
   { Merge plan P0, criterion 19: with every merge flag off NOTHING is
     constructed and GInterceptor stays nil. The engine is deliberately never

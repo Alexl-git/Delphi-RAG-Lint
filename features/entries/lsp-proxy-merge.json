@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "lsp",
       "example": "drag-lint lsp --proxy --delphi-lsp-bits 32 --merge-diagnostics --merge-budget-ms 300 --merge-completion --merge-hover --merge-definition",
-      "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]",
+      "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]",
       "flags": [
         {
           "name": "--proxy"
@@ -29,6 +29,9 @@
         {
           "name": "--trace",
           "arg": "<file>"
+        },
+        {
+          "name": "--no-project-settings"
         },
         {
           "name": "--merge-diagnostics"
@@ -67,6 +70,10 @@
       "command": "drag-lint lsp --proxy --merge-navigation"
     },
     {
+      "ask": "Why does completion through the proxy miss the units of my project?",
+      "command": "drag-lint lsp --proxy --trace <file>"
+    },
+    {
       "ask": "How do I see what the proxy relays?",
       "command": "drag-lint lsp --proxy --trace <file>"
     }
@@ -82,9 +89,9 @@
     "build": "1.33.0-alpha"
   },
   "verified": {
-    "date": "2026-11-21",
+    "date": "2026-12-16",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
-    "surfaceHash": "10022e84258187bc2c007e3f25e7d555f66920a2b2d6cbbdc39b8d081e7164a3"
+    "build": "1.69.0-alpha",
+    "surfaceHash": "150849ffeab2fb47ae0e66a30fe8b671eb85205ce54472921a2a04ea6c613ad3"
   }
 }

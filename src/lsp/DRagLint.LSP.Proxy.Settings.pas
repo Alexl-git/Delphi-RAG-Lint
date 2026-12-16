@@ -27,19 +27,19 @@ type
   TProxyProjectConfig = class
   public
     /// <summary>Full path of the file.</summary>
-    Path: string;
+    Path: string;  // dl:ok public-field@4449 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>Its write time when it was read.</summary>
-    Stamp: TDateTime;
+    Stamp: TDateTime;  // dl:ok public-field@c7dc -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's main source (.dpr / .dpk) the settings name.</summary>
-    ProjectFile: string;
+    ProjectFile: string;  // dl:ok public-field@642e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The `settings` object as JSON text; '' when the file is not usable.</summary>
-    Settings: string;
+    Settings: string;  // dl:ok public-field@6468 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>Why the file is not usable; '' when it is.</summary>
-    Problem: string;
+    Problem: string;  // dl:ok public-field@cc02 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>True when the project's .dproj was written after the file. Such a file is still used.</summary>
-    OlderThanProject: Boolean;
+    OlderThanProject: Boolean;  // dl:ok public-field@e37b -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's units, lower-case full paths, the main source included.</summary>
-    Files: THashSet<string>;
+    Files: THashSet<string>;  // dl:ok public-field@100e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>Creates an empty config.</summary>
     constructor Create;
     /// <summary>Frees the unit list.</summary>
@@ -86,7 +86,8 @@ type
 implementation
 
 uses
-    System.IOUtils
+    System.DateUtils
+  , System.IOUtils
   , System.JSON
   , System.NetEncoding
   , System.StrUtils
@@ -117,11 +118,11 @@ var
   I, J: Integer;
 begin
   Key:= TEncoding.ASCII.GetBytes('"' + AKey + '"');
-  for I:= 0 to ALen - Length(Key) - 1 do
+  for I:= 0 to ALen - Length(Key) - 1 do  // dl:ok for-bound-modified-in-body@011e -- REVIEWED 2026-12-16 PROXYSET: false positive: the body writes J only; I, ALen and Key are not changed
   begin
     if (AFrame[I] <> ORD_QUOTE) or not CompareMem(@AFrame[I], @Key[0], Length(Key)) then Continue;
-    J:= I + Length(Key);
-    while (J < ALen) and (AFrame[J] <= Ord(' ')) do Inc(J);
+    J:= I + Length(Key);  // dl:ok index-possibly-out-of-range@27ab -- REVIEWED 2026-12-16 PROXYSET: ALen <= Length(AFrame) is the pump's contract, J < ALen is tested before each read
+    while (J < ALen) and (AFrame[J] <= Ord(' ')) do Inc(J);  // dl:ok index-possibly-out-of-range@febd -- REVIEWED 2026-12-16 PROXYSET: ALen <= Length(AFrame) is the pump's contract and the index is tested against ALen before each read
     if (J < ALen) and (AFrame[J] = ORD_COLON) then Exit(J + 1);
   end;
   Result:= -1;
@@ -135,11 +136,11 @@ var
   Json       : TJSONValue;
 begin
   Result:= '';
-  First:= ValueStart(AFrame, ALen, AKey);
+  First:= ValueStart(AFrame, ALen, AKey);  // dl:ok index-possibly-out-of-range@7d33 -- REVIEWED 2026-12-16 PROXYSET: ALen <= Length(AFrame) is the pump's contract and the index is tested against ALen before each read
   if First < 0 then Exit;
-  while (First < ALen) and (AFrame[First] <= Ord(' ')) do Inc(First);
+  while (First < ALen) and (AFrame[First] <= Ord(' ')) do Inc(First);  // dl:ok index-possibly-out-of-range@6ca1 -- REVIEWED 2026-12-16 PROXYSET: ALen <= Length(AFrame) is the pump's contract and the index is tested against ALen before each read
   if (First >= ALen) or (AFrame[First] <> ORD_QUOTE) then Exit;
-  Last:= First + 1;
+  Last:= First + 1;  // dl:ok index-possibly-out-of-range@a841 -- REVIEWED 2026-12-16 PROXYSET: ALen <= Length(AFrame) is the pump's contract and the index is tested against ALen before each read
   while (Last < ALen) and (AFrame[Last] <> ORD_QUOTE) do
     if AFrame[Last] = ORD_ESCAPE then Inc(Last, 2) else Inc(Last);
   if Last >= ALen then Exit;
@@ -168,7 +169,7 @@ end;
 
 constructor TProxyProjectConfig.Create;
 begin
-  inherited;
+  inherited Create;
   Files:= THashSet<string>.Create;
 end;
 
@@ -235,7 +236,7 @@ end;
 
 constructor TProxySettingsFeed.Create;
 begin
-  inherited;
+  inherited Create;
   FConfigs:= TObjectDictionary<string, TProxyProjectConfig>.Create([doOwnsValues]);
 end;
 
@@ -253,7 +254,7 @@ var
 begin
   if not FileAge(APath, Stamp) then Exit(nil);
   Key:= LowerCase(APath);
-  if FConfigs.TryGetValue(Key, Result) and (Result.Stamp = Stamp) then Exit;
+  if FConfigs.TryGetValue(Key, Result) and SameDateTime(Result.Stamp, Stamp) then Exit;
   Result:= TProxyProjectConfig.Create;
   FConfigs.AddOrSetValue(Key, Result);
   Result.Path := APath;
@@ -321,7 +322,7 @@ begin
   ANote := '';
   Result:= nil;
   { the file the user is already in, its settings unchanged on disk: every keystroke ends here }
-  if not AOpened and (FSentPath <> '') and SameText(AFile, FLastFile) and FileAge(FSentPath, Stamp) and (Stamp = FSentStamp) then Exit;
+  if not AOpened and (FSentPath <> '') and SameText(AFile, FLastFile) and FileAge(FSentPath, Stamp) and SameDateTime(Stamp, FSentStamp) then Exit;
   FLastFile:= AFile;
   Config:= Pick(AFile, WhyNot);
   if (Config <> nil) and (Config.Problem <> '') then
@@ -337,7 +338,7 @@ begin
             '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on.';
     Exit;
   end;
-  if SameText(Config.Path, FSentPath) and (Config.Stamp = FSentStamp) then Exit;
+  if SameText(Config.Path, FSentPath) and SameDateTime(Config.Stamp, FSentStamp) then Exit;
   FSentPath := Config.Path;
   FSentStamp:= Config.Stamp;
   ANote:= PREFIX + 'project settings sent to DelphiLSP: ' + Config.Path + ' (for ' + AFile + ')' +
