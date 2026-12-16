@@ -54,6 +54,10 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   during the test) and `engine_inproc` (in-process `TDLEngine.Run` calls); RUN-START ends `engine=inproc|exe`.
   Lines of the PowerShell battery keep 8 columns: readers accept both. Parity rule P4 reads these columns;
   P5 (no twin spawns PowerShell) reads `tests\dltester\parity\PWSH-ALLOW.tsv` (area `parity`).
+* Skips: DUnitX has no `Assert.Ignore`, so a test that did not check anything ends with `Assert.Pass('SKIP: <why>')` (or records its check as
+  `FRec.Add(Id, True, 'SKIP: <why>')`). `DLT.RunLogger` books every pass WITH a text as SKIP (results line, RUN-END `skip=`) and names it on stderr
+  (`DLT.Skip: <Fixture>.<Test><TAB><why>`); `run_dltester.ps1` and DLBattery print `[SKIP]` instead of `[PASS]` and end the summary line with
+  `skip=<n>`. A skip does not fail the run. Guard: `hyg` THygSkipVisibleTests.
 * Progress: `<root>\progress.json` after every test; `DLTester1.exe --status [--pid N]` asks `\\.\pipe\dltester-<pid>`
   (exit 1 = nothing running); the pipe request `stop` ends the run after the test in flight (exit 4).
 

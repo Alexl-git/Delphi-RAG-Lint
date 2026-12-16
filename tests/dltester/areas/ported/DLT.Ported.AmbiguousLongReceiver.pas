@@ -92,7 +92,7 @@ procedure TDLAmbiguousLongReceiverTest.ChainedTwinNotReported;
 begin
   for var H: string in FHits do
     Assert.DoesNotContain(H, 'uChain.pas', 'finding on the chained call: ' + string.Join(' | ', FHits));
-  Assert.Pass('no finding on uChain.pas');
+  Assert.Pass;
 end;
 
 procedure TDLAmbiguousLongReceiverTest.BareTwinReportedOnce;

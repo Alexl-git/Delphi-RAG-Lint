@@ -54,9 +54,26 @@ type
     function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
   end;
 
+  /// <summary>A test that checked nothing is reported as SKIP, not PASS (1.69.1: V152Hovercap read PASS with its index absent).</summary>
+  [TestFixture]
+  [Category('hyg')]
+  THygSkipVisibleTests = class
+  public
+    /// <summary>run_dltester.ps1 over the hygplant shard (its PlantedLeak skips while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
+    /// reason, no [PASS] line for it, `pass=4 fail=0` and `skip=1` in the summary, exit 0. Control: Slow1 (a pass without a text) is a [PASS].</summary>
+    [Test] procedure SkippedTestIsNotAPass;
+    /// <summary>TDLRunLogger.SkipLine: the prefix, the name with the fixture once, a tab and the one-line reason.</summary>
+    [Test] procedure SkipLineFormat;
+    /// <summary>Source guard over areas\**\*.pas: a literal Assert.Pass text starts with SKIP, so the line says what it is.
+    /// Control: the scanner flags a planted pass whose text does not say SKIP, and not the SKIP form.</summary>
+    [Test] procedure EveryPassTextSaysSkip;
+  end;
+
 implementation
 
 uses
+  System.RegularExpressions,
+  DLT.RunLogger,
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
@@ -206,7 +223,54 @@ begin
   Assert.IsTrue(R.Both.Contains('same=True there=True'), 'the entry holds its exe again; ' + R.Both);
 end;
 
+procedure THygSkipVisibleTests.SkippedTestIsNotAPass;
+const
+  LEAK_VAR = 'DLTESTER_PLANT_LEAK';
+  PLANT = 'THygPlantTests.PlantedLeak';
+begin
+  var Saved: string:= GetEnvironmentVariable(LEAK_VAR);
+  SetEnvironmentVariable(LEAK_VAR, nil);
+  var R: TDLProcResult;
+  try
+    R:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\run_dltester.ps1'), '-NoBuild', '-Tester',
+      TPath.GetFileNameWithoutExtension(ParamStr(0)), '-Include', 'hygplant', '-Exe', TDLPaths.EngineExe], '', RUNNER_TIMEOUT_MS);
+  finally
+    SetEnvironmentVariable(LEAK_VAR, if Saved = '' then nil else PChar(Saved));
+  end;
+  Assert.AreEqual(0, R.ExitCode, 'a skip does not fail the run; ' + R.Both);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, '\[SKIP\] \S*' + PLANT + '  SKIP: plant off'), 'a [SKIP] line with the reason; ' + R.Both);
+  Assert.IsFalse(TRegEx.IsMatch(R.Both, '\[PASS\] \S*' + PLANT), 'no [PASS] line for it; ' + R.Both);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, '\[PASS\] \S*THygPlantTests\.Slow1'), 'control: a real pass stays a pass; ' + R.Both);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, 'tests=5 pass=4 fail=0 seconds=\S+ skip=1'), 'the summary counts it apart; ' + R.Both);
+end;
+
+procedure THygSkipVisibleTests.SkipLineFormat;
+begin
+  Assert.AreEqual('DLT.Skip: TFoo.Bar'#9'SKIP: a b', TDLRunLogger.SkipLine('TFoo', 'Bar', 'SKIP: a'#13#10'b'));
+  Assert.AreEqual('DLT.Skip: TFoo.Bar'#9'SKIP', TDLRunLogger.SkipLine('TFoo', 'TFoo.Bar', 'SKIP'), 'the fixture is named once');
+end;
+
+procedure THygSkipVisibleTests.EveryPassTextSaysSkip;
+
+  function Unnamed(const pText: string): TArray<string>;
+  begin
+    Result:= nil;
+    for var M: TMatch in TRegEx.Matches(pText, 'Assert\.Pass\((?:Format\()?''(?!\[?SKIP)[^'']*''') do
+      Result:= Result + [M.Value];
+  end;
+
+begin
+  var Plant: string:= 'Assert.' + 'Pass(''nothing to do'');  Assert.' + 'Pass(''SKIP: no index'');';
+  Assert.AreEqual<Integer>(1, Length(Unnamed(Plant)), 'control: the planted text without SKIP is flagged, the SKIP form is not');
+  var Bad: string:= '';
+  for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\dltester\areas'), '*.pas', TSearchOption.soAllDirectories) do
+    for var Hit: string in Unnamed(TFile.ReadAllText(F, TEncoding.ANSI)) do
+      Bad:= Bad + sLineBreak + ExtractFileName(F) + ': ' + Hit;
+  Assert.AreEqual('', Bad, 'a pass with a text is a skip: start the text with SKIP, or use Assert.Pass without one');
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(THygShardDeathTests);
+  TDUnitX.RegisterTestFixture(THygSkipVisibleTests);
 
 end.

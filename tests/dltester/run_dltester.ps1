@@ -4,7 +4,8 @@
   Runs a DLTesterN.exe, reads its NUnit XML and prints one line per test in the battery's own shape:
       [PASS] <Fixture>.<Test>
       [FAIL] <Fixture>.<Test>  <message>
-  then `DLTESTER <Tester> shard=<filter> tests=<n> pass=<p> fail=<f> seconds=<s>` and PASS / FAIL.
+      [SKIP] <Fixture>.<Test>  <reason>      (the test passed without checking anything: Assert.Pass with a text)
+  then `DLTESTER <Tester> shard=<filter> tests=<n> pass=<p> fail=<f> seconds=<s> skip=<k>` and PASS / FAIL (a skip does not fail the run).
   Exit: 0 all passed, 1 a test failed or errored, 2 the exe is missing / crashed / wrote no XML.
 
   TWO MODES.
@@ -99,23 +100,36 @@ function New-Shard([string]$pName, [string[]]$pArgv) {
 # other result = FAIL. Every other ignored test stays a failure: an [Ignore] must never turn a twin silently green.
 $plantedIgnored = 'TDLParityPlantedTest.PlantedIgnored'
 
-# Prints one line per test-case of a DUnitX NUnit XML, returns the pass / fail counts.
-function Write-TestCases($pDoc) {
-  $pass = 0; $fail = 0
+# The tests a tester skipped, name -> reason. DUnitX has no Assert.Ignore: a skip is Assert.Pass(<reason>), which the NUnit XML shows as a
+# plain Success. DLT.RunLogger therefore names each one on stderr: `DLT.Skip: <Fixture>.<Test><TAB><reason>`.
+function Get-SkippedTests([string]$pErrLog) {
+  $skips = @{}
+  if (Test-Path -LiteralPath $pErrLog) {
+    foreach ($line in [IO.File]::ReadAllLines($pErrLog)) {
+      if ($line -cmatch '^DLT\.Skip: ([^\t]+)\t(.*)$') { $skips[$Matches[1]] = $Matches[2] }
+    }
+  }
+  return $skips
+}
+
+# Prints one line per test-case of a DUnitX NUnit XML, returns the pass / fail / skip counts (a skip is neither a pass nor a failure).
+function Write-TestCases($pDoc, $pSkips) {
+  $pass = 0; $fail = 0; $skip = 0
   foreach ($tc in @($pDoc.SelectNodes('//test-case'))) {
     $suite = $tc.SelectSingleNode('ancestor::test-suite[1]')
     $name = if ($suite -and ([string]$tc.name -notlike "$($suite.name).*")) { "$($suite.name).$($tc.name)" } else { [string]$tc.name }
     $res = [string]$tc.result
     $ok = ($res -eq 'Success') -or ($tc.success -eq 'True')
     if (($name -eq $plantedIgnored) -or $name.EndsWith(".$plantedIgnored")) { $ok = ($res -eq 'Ignored') }
-    if ($ok) { $pass++; Write-Host "[PASS] $name" -ForegroundColor Green }
+    if ($ok -and $pSkips.ContainsKey($name)) { $skip++; Write-Host "[SKIP] $name  $($pSkips[$name])" -ForegroundColor Yellow }
+    elseif ($ok) { $pass++; Write-Host "[PASS] $name" -ForegroundColor Green }
     else {
       $fail++
       $msg = [string]$tc.SelectSingleNode('.//message').InnerText
       Write-Host ("[FAIL] {0}  {1}: {2}" -f $name, $res, ($msg -replace '\s+', ' ')) -ForegroundColor Red
     }
   }
-  return [pscustomobject]@{ Pass = $pass; Fail = $fail }
+  return [pscustomobject]@{ Pass = $pass; Fail = $fail; Skip = $skip }
 }
 
 # --- the shard plan ---
@@ -204,7 +218,7 @@ if ($sharded) {
       $queue.Enqueue($s)
     }
     $wall = [Diagnostics.Stopwatch]::StartNew()
-    $tTests = 0; $tPass = 0; $tFail = 0; $worst = 0
+    $tTests = 0; $tPass = 0; $tFail = 0; $tSkip = 0; $worst = 0
     # INTFIX-167: a shard that ends without XML (died at start, killed at the cap) is ONE failed test in the totals --
     # how many tests it would have run is unknown -- never silently missing from shard=all tests= fail=.
     function Add-DeadShard([string]$pName, [string]$pWhy) {
@@ -244,17 +258,17 @@ if ($sharded) {
           $worst = 2; continue
         }
         [xml]$doc = [IO.File]::ReadAllText($s.Xml)
-        $r = Write-TestCases $doc
-        $st = $r.Pass + $r.Fail
-        Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1}" -f $Tester, $s.Name, $st, $r.Pass, $r.Fail, $s.Sw.Elapsed.TotalSeconds)
-        $tTests += $st; $tPass += $r.Pass; $tFail += $r.Fail
+        $r = Write-TestCases $doc (Get-SkippedTests "$($s.Log).err")
+        $st = $r.Pass + $r.Fail + $r.Skip
+        Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1} skip={6}" -f $Tester, $s.Name, $st, $r.Pass, $r.Fail, $s.Sw.Elapsed.TotalSeconds, $r.Skip)
+        $tTests += $st; $tPass += $r.Pass; $tFail += $r.Fail; $tSkip += $r.Skip
         if (($r.Fail -gt 0) -or ($code -ne 0)) {
           Write-Host "FAIL: shard '$($s.Name)' (exit=$code fail=$($r.Fail))" -ForegroundColor Red
           if ($worst -lt 1) { $worst = 1 }
         }
       }
     }
-    Write-Host ("DLTESTER {0} shard=all tests={1} pass={2} fail={3} seconds={4:N1}" -f $Tester, $tTests, $tPass, $tFail, $wall.Elapsed.TotalSeconds)
+    Write-Host ("DLTESTER {0} shard=all tests={1} pass={2} fail={3} seconds={4:N1} skip={5}" -f $Tester, $tTests, $tPass, $tFail, $wall.Elapsed.TotalSeconds, $tSkip)
     # Positive control: a run that executed nothing is a broken filter, not a pass.
     if ($tTests -eq 0) { Write-Host "FAIL: shard 'all' selected no test" -ForegroundColor Red; if ($worst -lt 1) { $worst = 1 } }
     if ($worst -eq 0) { Write-Host 'PASS' -ForegroundColor Green } else { Write-Host 'FAIL' -ForegroundColor Red }
@@ -294,10 +308,10 @@ try {
     exit 2
   }
   [xml]$doc = [IO.File]::ReadAllText($xml)
-  $r = Write-TestCases $doc
+  $r = Write-TestCases $doc (Get-SkippedTests "$log.err")
   $pass = $r.Pass; $fail = $r.Fail
-  $total = $pass + $fail
-  Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1}" -f $Tester, $shard, $total, $pass, $fail, $sw.Elapsed.TotalSeconds)
+  $total = $pass + $fail + $r.Skip
+  Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1} skip={6}" -f $Tester, $shard, $total, $pass, $fail, $sw.Elapsed.TotalSeconds, $r.Skip)
   # Positive control: a shard that ran nothing is a broken filter, not a pass.
   if ($total -eq 0) { Write-Host "FAIL: shard '$shard' selected no test" -ForegroundColor Red; exit 1 }
   if (($fail -gt 0) -or ($code -ne 0)) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }

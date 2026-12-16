@@ -66,7 +66,7 @@ begin
   if (ShortDir = '') or SameText(ShortDir, LongDir) or not ShortDir.Contains('~') then
     begin
       for var Id: string in ['SeedIndexThroughShortSpelling', 'DatabaseHoldsShortSpelling', 'LongPathRunsStoreBacked', 'ShortPathRunsStoreBacked', 'UnindexedFileNotCovered'] do
-        FO.Rec(Id, True, 'skipped: this volume has no 8.3 short names');
+        FO.Rec(Id, True, 'SKIP: this volume has no 8.3 short names');
       Exit;
     end;
   TT2e.Put(TPath.Combine(LongDir, 'L.dpr'), '''

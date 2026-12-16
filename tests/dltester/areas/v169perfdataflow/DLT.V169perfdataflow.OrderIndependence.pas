@@ -188,7 +188,7 @@ procedure TDLV169OrderIndependenceTest.D1_SameOrderTwiceIdentical;
 begin
   if not FInProc then
   begin
-    Assert.Pass('exe engine mode: the sweep-order seam lives in the child process');
+    Assert.Pass('SKIP: exe engine mode: the sweep-order seam lives in the child process');
     Exit;
   end;
   Assert.AreEqual(FDump[0], FDump[3], 'reverse postorder, run 1 vs run 2');
@@ -210,7 +210,7 @@ procedure TDLV169OrderIndependenceTest.D2_IndexOrderIdentical;
 begin
   if not FInProc then
   begin
-    Assert.Pass('exe engine mode: the sweep-order seam lives in the child process');
+    Assert.Pass('SKIP: exe engine mode: the sweep-order seam lives in the child process');
     Exit;
   end;
   Assert.IsTrue(FDump[0] = FDump[1], 'reverse postorder vs index order: ' + FirstDiff(FDump[0], FDump[1]));
@@ -220,7 +220,7 @@ procedure TDLV169OrderIndependenceTest.D3_ReverseIndexOrderIdentical;
 begin
   if not FInProc then
   begin
-    Assert.Pass('exe engine mode: the sweep-order seam lives in the child process');
+    Assert.Pass('SKIP: exe engine mode: the sweep-order seam lives in the child process');
     Exit;
   end;
   Assert.IsTrue(FDump[0] = FDump[2], 'reverse postorder vs reverse index order: ' + FirstDiff(FDump[0], FDump[2]));
@@ -230,7 +230,7 @@ procedure TDLV169OrderIndependenceTest.D4_FixturesExerciseCapAndGate;
 begin
   if not FInProc then
   begin
-    Assert.Pass('exe engine mode: the sweep-order seam lives in the child process');
+    Assert.Pass('SKIP: exe engine mode: the sweep-order seam lives in the child process');
     Exit;
   end;
   Assert.IsTrue(Length(FDump[0]) > 0, 'no data_flows rows; engine said: ' + FErr);

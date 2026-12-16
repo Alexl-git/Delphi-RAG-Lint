@@ -57,6 +57,12 @@ type
     /// <returns>pMessage unchanged when pUndeleted is empty; else pMessage, ` | ` when it is not
     /// empty, then `undeleted: ` and the notes joined by `; `.</returns>
     class function WithUndeleted(const pMessage: string; const pUndeleted: TArray<string>): string;
+    /// <summary>The stderr line that announces a skipped test: DLT_SKIP_PREFIX, the name as the NUnit XML readers build it, a tab, the reason.</summary>
+    /// <param name="pFixture">Fixture name.</param>
+    /// <param name="pTest">Test (case) name, with or without the fixture in front.</param>
+    /// <param name="pMessage">The Assert.Pass text.</param>
+    /// <returns>One line.</returns>
+    class function SkipLine(const pFixture, pTest, pMessage: string): string;
     /// <summary>RUN-START, progress.json and the status pipe.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTestCount">Tests registered.</param>
@@ -72,7 +78,9 @@ type
     /// <param name="pTest">The test.</param>
     procedure OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo); override;
     /// <summary>Results line (its message carries the folders the test could not delete, see
-    /// WithUndeleted); then (finally) closes the test temp scope, rewrites progress.json and honours `stop`.</summary>
+    /// WithUndeleted); then (finally) closes the test temp scope, rewrites progress.json and honours `stop`.
+    /// A pass WITH a message is a SKIP: DUnitX has no Assert.Ignore, so Assert.Pass(text) is how a test says it did not
+    /// check anything. It is booked as SKIP and announced on stderr (SkipLine), because the NUnit XML drops the text.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTest">The test.</param>
     procedure OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult); override;
@@ -86,6 +94,8 @@ type
   end;
 
 const
+  /// <summary>Start of the stderr line that names a skipped test (read by run_dltester.ps1 and DLB.Battery).</summary>
+  DLT_SKIP_PREFIX = 'DLT.Skip: ';
   /// <summary>Exit code of a run ended by a `stop` request.</summary>
   DLT_EXIT_STOPPED = 4;
 
@@ -136,6 +146,12 @@ begin
   if Length(pUndeleted) = 0 then Exit;
   if Result <> '' then Result:= Result + ' | ';
   Result:= Result + 'undeleted: ' + string.Join('; ', pUndeleted);
+end;
+
+class function TDLRunLogger.SkipLine(const pFixture, pTest, pMessage: string): string;
+begin
+  var Name: string:= if pTest.StartsWith(pFixture + '.') then pTest else pFixture + '.' + pTest;
+  Result:= DLT_SKIP_PREFIX + Name + #9 + TDLResultsWriter.OneLine(pMessage);
 end;
 
 procedure TDLRunLogger.WriteProgress;
@@ -199,7 +215,8 @@ begin
   var Ms: Int64:= FTestWatch.ElapsedMilliseconds;
   var Outcome: TDLOutcome;
   case pTest.ResultType of
-    TTestResultType.Pass, TTestResultType.Warning: Outcome:= doPass;
+    TTestResultType.Pass: Outcome:= if pTest.Message.Trim = '' then doPass else doSkip;
+    TTestResultType.Warning: Outcome:= doPass;
     TTestResultType.Ignored: Outcome:= doSkip;
   else
     Outcome:= doFail;
@@ -210,6 +227,8 @@ begin
       doFail: Inc(FFail);
       doSkip: Inc(FSkip);
     end;
+    if (Outcome = doSkip) and (pTest.ResultType = TTestResultType.Pass) then
+      System.Writeln(ErrOutput, SkipLine(pTest.Test.Fixture.Name, pTest.Test.Name, pTest.Message));
     FResults.TestLine(AreaOf(pTest.Test), pTest.Test.FullName, Outcome, Ms,
       WithUndeleted(pTest.Message, TDLTemp.Run.TakeUndeleted),
       TDLProcess.SpawnCount - FTestSpawns0, TDLEngine.InProcCount - FTestInProc0);

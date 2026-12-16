@@ -329,6 +329,8 @@ begin
   var Detail: string;
   FDetail.TryGetValue(pId, Detail);
   Assert.IsTrue(Ok, pId + ' failed: ' + Detail);
+  if Detail.StartsWith('SKIP') then
+    Assert.Pass(Detail);  // a check the script did not run: DLT.RunLogger books a pass with a message as SKIP
 end;
 
 function TC4Rec.Count: Integer;
