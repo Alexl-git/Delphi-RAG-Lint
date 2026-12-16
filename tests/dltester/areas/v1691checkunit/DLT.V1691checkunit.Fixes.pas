@@ -66,8 +66,8 @@ const
   INC_TEXT = 'var Broken: TNoSuchInc;'#13#10;
   DCC_CUT = 128;
   CUT_TAIL = 40; { what the name, the line number and the start of the message take of the cut }
-  INC_PATH = 'C:\p\broken.inc';  // dl:ok hardcoded-absolute-path@1111 -- REVIEWED 2026-12-16 v1691 INT: text of a fixture compiler message; no file is opened
-  DRIVE = 'C:\';  // dl:ok hardcoded-absolute-path@1111 -- REVIEWED 2026-12-16 v1691 INT: text of a fixture compiler message; no file is opened
+  INC_PATH = 'C:\p\broken.inc';  // dl:ok hardcoded-absolute-path@de2d -- REVIEWED 2026-12-16 v1691 INT: text of a fixture compiler message; no file is opened
+  DRIVE = 'C:\';  // dl:ok hardcoded-absolute-path@69a9 -- REVIEWED 2026-12-16 v1691 INT: text of a fixture compiler message; no file is opened
   INC_LINE = 7;
   CUT_LINE = 27;
   DEAD_PID = 2_147_483_644; { far above any process id Windows hands out }
@@ -103,7 +103,7 @@ procedure TCheckUnitRun.Execute;
 begin
   try
     Result:= TDLProcess.Run(TDLPaths.EngineExe, FArgs, FWork);
-  except  // dl:ok try-except-swallowed@1111 -- REVIEWED 2026-12-16 v1691 INT: not swallowed: Failure carries it to the test, which prints it
+  except  // dl:ok try-except-swallowed@e0e6 -- REVIEWED 2026-12-16 v1691 INT: not swallowed: Failure carries it to the test, which prints it
     on E: Exception do Failure:= E.ClassName + ': ' + E.Message;
   end;
 end;

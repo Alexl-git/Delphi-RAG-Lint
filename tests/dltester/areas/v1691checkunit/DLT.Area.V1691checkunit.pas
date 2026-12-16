@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V1691checkunit.Fixes;  // dl:ok unused-unit-in-uses@1111 -- REVIEWED 2026-12-16 v1691 INT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V1691checkunit.Fixes;  // dl:ok unused-unit-in-uses@4e28 -- REVIEWED 2026-12-16 v1691 INT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

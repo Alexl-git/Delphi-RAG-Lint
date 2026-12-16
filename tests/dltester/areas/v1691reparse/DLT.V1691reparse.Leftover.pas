@@ -57,8 +57,8 @@ const
 
 procedure TDLTV1691ReparseLeftoverTest.SetupFixture;
 var
-  lStub, lHelper, lScript: string;
-  lRes: TDLProcResult;
+  Stub, Helper, Script: string;
+  Res: TDLProcResult;
 begin
   FWork:= TDLWorkDir.New('v1691reparse');
   FDb:= TPath.Combine(FWork, 'library-win32.sqlite');
@@ -66,17 +66,17 @@ begin
   TDirectory.CreateDirectory(FOut);
   TFile.WriteAllText(FDb, LIVE_TEXT, TEncoding.ASCII);
   TFile.WriteAllText(FDb + '.before-fresh', ASIDE_TEXT, TEncoding.ASCII);
-  lStub:= TPath.Combine(FWork, 'stub.bat');
-  TFile.WriteAllText(lStub, '@echo off'#13#10'if "%1"=="resolve-dbs" goto r'#13#10'echo {"rows":[[1]]}'#13#10'exit /b 0'#13#10
+  Stub:= TPath.Combine(FWork, 'stub.bat');
+  TFile.WriteAllText(Stub, '@echo off'#13#10'if "%1"=="resolve-dbs" goto r'#13#10'echo {"rows":[[1]]}'#13#10'exit /b 0'#13#10
     + ':r'#13#10'echo ["' + FDb.Replace('\', '\\') + '"]'#13#10'exit /b 0'#13#10, TEncoding.ASCII);
-  lScript:= TDLPaths.Repo('tools\reparse-libraries.ps1');
-  lRes:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', lScript, '-Engine', lStub,
+  Script:= TDLPaths.Repo('tools\reparse-libraries.ps1');
+  Res:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', Script, '-Engine', Stub,
     '-OutDir', FOut, '-WorkDir', FWork, '-Platforms', 'win32', '-ProjectsCsv', 'P1', '-Fresh', '-AllowBusy'], FWork, RUN_TIMEOUT_MS);
-  FRunExit:= lRes.ExitCode;
-  FRunText:= lRes.Both;
+  FRunExit:= Res.ExitCode;
+  FRunText:= Res.Both;
   // The state function, in a scratch folder of its own: none, leftover, resume, leftover (aside touched after the marker).
-  lHelper:= TPath.Combine(FWork, 'states.ps1');
-  TFile.WriteAllText(lHelper,
+  Helper:= TPath.Combine(FWork, 'states.ps1');
+  TFile.WriteAllText(Helper,
     '. ''' + TDLPaths.Repo('tools\reparse-fresh-move.ps1') + ''''#13#10 +
     '$d = ''' + TPath.Combine(FWork, 'sdb.sqlite') + ''''#13#10 +
     '$o = ''' + TPath.Combine(FWork, 'out-states') + ''''#13#10 +
@@ -89,8 +89,8 @@ begin
     '(Get-Item "$d.before-fresh").LastWriteTimeUtc = (Get-Date).AddDays(-3).ToUniversalTime()'#13#10 +
     '$s += Get-FreshAsideState $d $o'#13#10 +
     'Write-Output ("STATES " + ($s -join '' ''))'#13#10, TEncoding.ASCII);
-  lRes:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', lHelper], FWork, STATE_TIMEOUT_MS);
-  FStates:= lRes.Both;
+  Res:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', Helper], FWork, STATE_TIMEOUT_MS);
+  FStates:= Res.Both;
 end;
 
 procedure TDLTV1691ReparseLeftoverTest.TearDownFixture;
@@ -105,12 +105,12 @@ end;
 
 procedure TDLTV1691ReparseLeftoverTest.RefusalNamesTheFile;
 var
-  lSummary: string;
+  Summary: string;
 begin
   Assert.IsTrue(FRunText.Contains(FDb + '.before-fresh'), 'the message must name the leftover file: ' + FRunText);
-  lSummary:= TFile.ReadAllText(TPath.Combine(FOut, 'SUMMARY.txt'));
-  Assert.IsTrue(lSummary.StartsWith('REPARSE REFUSED'), 'SUMMARY.txt first line: ' + lSummary);
-  Assert.IsTrue(lSummary.Contains(FDb + '.before-fresh'), 'SUMMARY.txt must name the file');
+  Summary:= TFile.ReadAllText(TPath.Combine(FOut, 'SUMMARY.txt'));
+  Assert.IsTrue(Summary.StartsWith('REPARSE REFUSED'), 'SUMMARY.txt first line: ' + Summary);
+  Assert.IsTrue(Summary.Contains(FDb + '.before-fresh'), 'SUMMARY.txt must name the file');
 end;
 
 procedure TDLTV1691ReparseLeftoverTest.RefusalTouchesNothing;
