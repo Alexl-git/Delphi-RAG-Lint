@@ -1,0 +1,330 @@
+unit DLT.GuiDriver;
+
+/// <summary>Drives a launched VCL program through window messages: finds controls by name, types, clicks, reads.</summary>
+/// <remarks>The program under test must mark each control with the window property 'dl:&lt;Name&gt;' and its main form with
+/// 'dl:MainForm' (dl-console.exe does it under <c>--test-names</c>). It is started minimized and without activation.
+/// Every wait is bounded; freeing the driver ends the program and its whole process tree through a Job Object.
+/// Not thread-safe.</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  Winapi.Windows;
+
+type
+  /// <summary>The program under test lacks a window or control, or the control cannot be used.</summary>
+  EDLGuiDriver = class(Exception);
+
+  /// <summary>One launched program.</summary>
+  TDLGuiApp = class
+  strict private
+    FProcess: THandle;
+    FPid: DWORD;
+    FJob: THandle;
+    FForm: HWND;
+    function Control(const pName: string): HWND;
+    class procedure Notify(pControl: HWND; pCode: Word); static;
+  public
+    /// <summary>Starts the program and waits for its main window.</summary>
+    /// <param name="pExe">Full path.</param>
+    /// <param name="pArgs">Arguments, quoted here.</param>
+    /// <exception cref="EOSError">The process could not be started.</exception>
+    /// <exception cref="EDLGuiDriver">No marked window appeared in time.</exception>
+    constructor Create(const pExe: string; const pArgs: array of string);
+    /// <summary>Kills the program and everything it started.</summary>
+    destructor Destroy; override;
+    /// <summary>The window text of a control.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>WM_GETTEXT of the control.</returns>
+    function Text(const pName: string): string;
+    /// <summary>Replaces the text of an edit, memo or combo box; its change event fires.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pText">The new text.</param>
+    procedure SetText(const pName, pText: string);
+    /// <summary>Clicks a button or check box.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <exception cref="EDLGuiDriver">The control is disabled: a user could not click it either.</exception>
+    procedure Click(const pName: string);
+    /// <summary>Selects the first list box line that starts with a text; the click event fires.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pPrefix">Start of the line, case ignored.</param>
+    /// <exception cref="EDLGuiDriver">No such line.</exception>
+    procedure SelectItem(const pName, pPrefix: string);
+    /// <summary>Number of lines of a list box.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>LB_GETCOUNT.</returns>
+    function ListCount(const pName: string): Integer;
+    /// <summary>Whether a control is enabled.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>IsWindowEnabled.</returns>
+    function Enabled(const pName: string): Boolean;
+    /// <summary>Waits until a control's text contains a text.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pPart">The text looked for.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitText(const pName, pPart: string): Boolean;
+    /// <summary>Waits until a list box has at least so many lines.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pCount">Minimum.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitListCount(const pName: string; pCount: Integer): Boolean;
+    /// <summary>Live direct child processes of the program.</summary>
+    /// <returns>The count.</returns>
+    function ChildCount: Integer;
+    /// <summary>Waits until the program has at least so many children.</summary>
+    /// <param name="pCount">Minimum.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitChildren(pCount: Integer): Boolean;
+    /// <summary>Whether the main window answers a message within a second.</summary>
+    /// <returns>False when its message loop is blocked.</returns>
+    function Responds: Boolean;
+    /// <summary>Closes the main window as the user would and waits for the process.</summary>
+    /// <param name="pTimeoutMs">How long to wait.</param>
+    /// <returns>The exit code, or -1 when it did not end in time.</returns>
+    function Close(pTimeoutMs: Cardinal): Integer;
+  end;
+
+implementation
+
+uses
+  System.Diagnostics,
+  Winapi.Messages,
+  Winapi.TlHelp32,
+  DLT.Process;
+
+const
+  PROP_PREFIX = 'dl:';
+  MAIN_FORM = 'MainForm';
+  WAIT_MS = 30000;
+  POLL_MS = 50;
+  ANSWER_MS = 1000;
+  WORD_BITS = 16;  // WM_COMMAND wParam: the notification code is the high word
+
+type
+  TSearch = record
+    Pid: DWORD;
+    Prop: string;
+    Found: HWND;
+  end;
+  PWindowSearch = ^TSearch;
+
+function MatchWindow(pWnd: HWND; pSearch: LPARAM): BOOL; stdcall;
+var
+  Pid: DWORD;
+begin
+  GetWindowThreadProcessId(pWnd, Pid);
+  if (Pid = PWindowSearch(pSearch).Pid) and (GetProp(pWnd, PChar(PWindowSearch(pSearch).Prop)) <> 0) then
+    PWindowSearch(pSearch).Found := pWnd;
+  Result := PWindowSearch(pSearch).Found = 0;
+end;
+
+{ The window of process pPid marked 'dl:<pName>': a top-level one when pParent is 0, else a descendant; 0 = none. }
+function FindMarked(pParent: HWND; pPid: DWORD; const pName: string): HWND;
+var
+  Search: TSearch;
+begin
+  Search.Pid := pPid;
+  Search.Prop := PROP_PREFIX + pName;
+  Search.Found := 0;
+  if pParent = 0 then
+    EnumWindows(@MatchWindow, LPARAM(@Search))
+  else
+    EnumChildWindows(pParent, @MatchWindow, LPARAM(@Search));
+  Result := Search.Found;
+end;
+
+function Poll(const pCond: TFunc<Boolean>): Boolean;
+var
+  Watch: TStopwatch;
+begin
+  Watch := TStopwatch.StartNew;
+  repeat
+    Result := pCond();
+    if Result then
+      Exit;
+    Sleep(POLL_MS);
+  until Watch.ElapsedMilliseconds > WAIT_MS;
+end;
+
+constructor TDLGuiApp.Create(const pExe: string; const pArgs: array of string);
+var
+  Cmd: string;
+  Si: TStartupInfo;
+  Pi: TProcessInformation;
+begin
+  inherited Create;
+  Cmd := TDLProcess.QuoteArg(pExe);
+  for var Arg: string in pArgs do
+    Cmd := Cmd + ' ' + TDLProcess.QuoteArg(Arg);
+  UniqueString(Cmd);
+  Si := Default(TStartupInfo);
+  Si.cb := SizeOf(Si);
+  Si.dwFlags := STARTF_USESHOWWINDOW;
+  Si.wShowWindow := SW_SHOWMINNOACTIVE;
+  FJob := CreateJobObject(nil, nil);
+  if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_SUSPENDED, nil, nil, Si, Pi) then
+    RaiseLastOSError;
+  TDLProcess.NoteSpawn;
+  FProcess := Pi.hProcess;
+  FPid := Pi.dwProcessId;
+  AssignProcessToJobObject(FJob, FProcess);
+  ResumeThread(Pi.hThread);
+  CloseHandle(Pi.hThread);
+  if not Poll(
+    function: Boolean
+    begin
+      FForm := FindMarked(0, FPid, MAIN_FORM);
+      Result := FForm <> 0;
+    end) then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no main window of %s', [pExe]);
+end;
+
+destructor TDLGuiApp.Destroy;
+begin
+  if FJob <> 0 then
+  begin
+    TerminateJobObject(FJob, 1);
+    CloseHandle(FJob);
+  end;
+  if FProcess <> 0 then
+  begin
+    WaitForSingleObject(FProcess, WAIT_MS);
+    CloseHandle(FProcess);
+  end;
+  inherited;
+end;
+
+function TDLGuiApp.Control(const pName: string): HWND;
+begin
+  Result := FindMarked(FForm, FPid, pName);
+  if Result = 0 then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no control %s', [pName]);
+end;
+
+class procedure TDLGuiApp.Notify(pControl: HWND; pCode: Word);
+begin
+  SendMessage(GetParent(pControl), WM_COMMAND, WPARAM(pCode) shl WORD_BITS, LPARAM(pControl));
+end;
+
+function TDLGuiApp.Text(const pName: string): string;
+var
+  H: HWND;
+  Len: Integer;
+begin
+  H := Control(pName);
+  Len := SendMessage(H, WM_GETTEXTLENGTH, 0, 0);
+  SetLength(Result, Len);
+  if Len > 0 then
+    SetLength(Result, SendMessage(H, WM_GETTEXT, Len + 1, LPARAM(PChar(Result))));
+end;
+
+procedure TDLGuiApp.SetText(const pName, pText: string);
+var
+  H: HWND;
+begin
+  H := Control(pName);
+  SendMessage(H, WM_SETTEXT, 0, LPARAM(PChar(pText)));
+  { a multi-line edit sends no EN_CHANGE for WM_SETTEXT; a second notification is harmless for the others }
+  Notify(H, EN_CHANGE);
+end;
+
+procedure TDLGuiApp.Click(const pName: string);
+var
+  H: HWND;
+begin
+  H := Control(pName);
+  if not IsWindowEnabled(H) then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: %s is disabled', [pName]);
+  { not BM_CLICK: it needs an active window, and this one is minimized on purpose }
+  Notify(H, BN_CLICKED);
+end;
+
+procedure TDLGuiApp.SelectItem(const pName, pPrefix: string);
+var
+  H: HWND;
+  Index: Integer;
+begin
+  H := Control(pName);
+  Index := SendMessage(H, LB_FINDSTRING, WPARAM(-1), LPARAM(PChar(pPrefix)));
+  if Index < 0 then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: %s has no line "%s"', [pName, pPrefix]);
+  SendMessage(H, LB_SETCURSEL, Index, 0);
+  Notify(H, LBN_SELCHANGE);
+end;
+
+function TDLGuiApp.ListCount(const pName: string): Integer;
+begin
+  Result := SendMessage(Control(pName), LB_GETCOUNT, 0, 0);
+end;
+
+function TDLGuiApp.Enabled(const pName: string): Boolean;
+begin
+  Result := IsWindowEnabled(Control(pName));
+end;
+
+function TDLGuiApp.WaitText(const pName, pPart: string): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := Text(pName).Contains(pPart);
+    end);
+end;
+
+function TDLGuiApp.WaitListCount(const pName: string; pCount: Integer): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := ListCount(pName) >= pCount;
+    end);
+end;
+
+function TDLGuiApp.ChildCount: Integer;
+var
+  Snap: THandle;
+  E: TProcessEntry32;
+begin
+  Result := 0;
+  Snap := CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  try
+    E.dwSize := SizeOf(E);
+    if Process32First(Snap, E) then
+      repeat
+        if E.th32ParentProcessID = FPid then
+          Inc(Result);
+      until not Process32Next(Snap, E);
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
+function TDLGuiApp.WaitChildren(pCount: Integer): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := ChildCount >= pCount;
+    end);
+end;
+
+function TDLGuiApp.Responds: Boolean;
+var
+  Answer: DWORD_PTR;
+begin
+  Result := SendMessageTimeout(FForm, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, ANSWER_MS, @Answer) <> 0;
+end;
+
+function TDLGuiApp.Close(pTimeoutMs: Cardinal): Integer;
+var
+  Code: DWORD;
+begin
+  PostMessage(FForm, WM_CLOSE, 0, 0);
+  if WaitForSingleObject(FProcess, pTimeoutMs) <> WAIT_OBJECT_0 then
+    Exit(-1);
+  GetExitCodeProcess(FProcess, Code);
+  Result := Integer(Code);
+end;
+
+end.

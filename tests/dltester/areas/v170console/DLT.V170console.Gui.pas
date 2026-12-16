@@ -1,0 +1,190 @@
+unit DLT.V170console.Gui;
+
+/// <summary>GUI acceptance of dl-console.exe: the program is built, LAUNCHED and driven through window messages, and
+/// the answers are read from its controls.</summary>
+/// <remarks>The console is started minimized without activation, so a run does not take the owner's focus. Controls
+/// are found by the window property 'dl:&lt;name&gt;' that <c>--test-names</c> sets. Engine: TDLPaths.EngineExe.
+/// Category v170console.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>The launched console.</summary>
+  [TestFixture]
+  [Category('v170console')]
+  TDLTV170ConsoleGuiTest = class
+  strict private
+    FWork: string;
+    FProject: string;
+    FExe: string;
+    function Scratch(const pFile: string): string;
+  public
+    /// <summary>Builds the console and a small indexed project in a folder with a blank.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>The exe carries its manifest: themed controls, hint texts in empty boxes, sharp text on every screen.</summary>
+    [Test] procedure Exe_HasManifest;
+    /// <summary>Opening a project fills the database box, and the command list comes from the engine.</summary>
+    [Test] procedure Gui_ProjectFillsDbAndList;
+    /// <summary>Picking a command shows its fields; the command line follows them; Run shows answer and exit code.</summary>
+    [Test] procedure Gui_FormRunShowsAnswer;
+    /// <summary>The window answers while a long run works; Cancel ends the engine.</summary>
+    [Test] procedure Gui_CancelEndsEngine;
+    /// <summary>Closing the window during a run leaves no engine behind.</summary>
+    [Test] procedure Gui_CloseEndsEngine;
+    /// <summary>Without an engine the window names the path tried and Run stays off.</summary>
+    [Test] procedure Gui_EngineMissing;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  Winapi.Windows,
+  DLT.Paths,
+  DLT.Process,
+  DLT.Temp,
+  DLT.GuiDriver;
+
+const
+  BUILD_MS = 300000;
+  STOP_MS = 15000;
+  RT_MANIFEST = MakeIntResource(24);
+  MIN_COMMANDS = 200;
+  MAX_FILTERED = 20;
+  DB_FILE = 'Small.sqlite';
+  { --watch never ends by itself: only a cancel stops it }
+  LONG_COMMAND = 'index --project "%s" --db "%s" --watch';
+
+function TDLTV170ConsoleGuiTest.Scratch(const pFile: string): string;
+begin
+  Result := TPath.Combine(FWork, pFile);
+end;
+
+procedure TDLTV170ConsoleGuiTest.SetupFixture;
+var
+  R: TDLProcResult;
+begin
+  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
+  R := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+  FWork := TPath.Combine(TDLTemp.NewTestDir('V170ConsoleGui', 'fixture'), 'a b');
+  TDirectory.CreateDirectory(FWork);
+  FProject := Scratch('Small.dpr');
+  TFile.WriteAllText(FProject, 'program Small;'#13#10'uses uSmall in ''uSmall.pas'';'#13#10'begin'#13#10'  SmallHello;'#13#10'end.'#13#10);
+  TFile.WriteAllText(Scratch('uSmall.pas'), 'unit uSmall;'#13#10'interface'#13#10'procedure SmallHello;'#13#10
+    + 'implementation'#13#10'procedure SmallHello;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10);
+  R := TDLProcess.Run(TDLPaths.EngineExe, ['index', '--project', FProject, '--db', Scratch('_D-RAG\' + DB_FILE)], FWork);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+end;
+
+procedure TDLTV170ConsoleGuiTest.Exe_HasManifest;
+var
+  Image: HMODULE;
+begin
+  Image := LoadLibraryEx(PChar(FExe), 0, LOAD_LIBRARY_AS_DATAFILE);
+  Assert.IsTrue(Image <> 0, SysErrorMessage(GetLastError));
+  try
+    Assert.IsTrue(FindResource(Image, MAKEINTRESOURCE(1), RT_MANIFEST) <> 0, 'manifest');
+  finally
+    FreeLibrary(Image);
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_ProjectFillsDbAndList;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+  try
+    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('edtDb') + ' / ' + App.Text('lblStatus'));
+    Assert.Contains(App.Text('edtDb'), '\a b\');
+    Assert.IsTrue(App.WaitText('lblEngine', 'drag-lint 1.'), App.Text('lblEngine'));
+    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), App.ListCount('lstCommands').ToString);
+    App.SetText('edtFilter', 'find-callers');
+    Assert.IsTrue(App.ListCount('lstCommands') in [1..MAX_FILTERED], App.ListCount('lstCommands').ToString);
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_FormRunShowsAnswer;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+  try
+    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), 'list');
+    App.SelectItem('lstCommands', 'query --name');
+    App.SetText('prm--name', 'SmallHello');
+    App.Click('prm--json');
+    Assert.Contains(App.Text('edtCommand'), 'query --name SmallHello --db "' + App.Text('edtDb') + '" --json');
+    App.Click('btnRun');
+    Assert.IsTrue(App.WaitText('lblStatus', 'exit 0'), App.Text('lblStatus') + #13#10 + App.Text('memOutput'));
+    Assert.Contains(App.Text('memOutput'), 'uSmall.pas');
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_CancelEndsEngine;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+  try
+    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), 'list');
+    Assert.IsFalse(App.Enabled('btnCancel'), 'Cancel is off before a run');
+    App.SetText('edtCommand', Format(LONG_COMMAND, [FProject, Scratch('watch.sqlite')]));
+    App.Click('btnRun');
+    Assert.IsTrue(App.WaitChildren(1), 'positive control: an engine child runs');
+    Assert.IsTrue(App.Responds, 'the window answers during the run');
+    Assert.IsFalse(App.Enabled('btnRun'), 'Run is off during a run');
+    App.Click('btnCancel');
+    Assert.IsTrue(App.WaitText('lblStatus', 'cancelled'), App.Text('lblStatus'));
+    Assert.AreEqual(0, App.ChildCount, 'engine children left');
+    Assert.IsTrue(App.Enabled('btnRun'), 'Run is on again');
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_CloseEndsEngine;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+  try
+    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), 'list');
+    App.SetText('edtCommand', Format(LONG_COMMAND, [FProject, Scratch('watch2.sqlite')]));
+    App.Click('btnRun');
+    Assert.IsTrue(App.WaitChildren(1), 'positive control: an engine child runs');
+    Assert.AreEqual(0, App.Close(STOP_MS), 'exit code of the console');
+    Assert.AreEqual(0, App.ChildCount, 'engine children left');
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_EngineMissing;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', Scratch('nope.exe')]);
+  try
+    Assert.IsTrue(App.WaitText('lblEngine', 'engine not found'), App.Text('lblEngine'));
+    Assert.Contains(App.Text('lblEngine'), 'nope.exe');
+    Assert.IsFalse(App.Enabled('btnRun'), 'Run');
+  finally
+    App.Free;
+  end;
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV170ConsoleGuiTest);
+
+end.

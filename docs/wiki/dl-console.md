@@ -1,0 +1,65 @@
+# dl-console
+
+`dl-console.exe` (the DL Console) is a window for every `drag-lint` command. It needs no IDE, no
+plugin and no AI: it starts `drag-lint.exe`, shows what it prints and can stop it. It is meant for
+users of IDE versions that cannot load the plugin, and as a worked example of how to call the engine
+from your own program.
+
+**State: 1.70, first slice.** The console is built from the source tree; it is not in the installer
+or the release zip yet. The settings pages, the MCP tools and the "?" buttons come in later slices.
+
+## Start it
+
+```
+build\build_dl_console.bat
+src\tools\dl-console\Win64\Debug\dl-console.exe --engine <folder>\drag-lint.exe --project C:\Work\App.dproj
+```
+
+| switch | meaning |
+|---|---|
+| `--project <file>` | open this `.dproj`, `.dpr` or `.dpk` at once |
+| `--engine <drag-lint.exe>` | use this engine; a path that does not exist is an error, never replaced by another engine |
+| `--test-names` | mark every control with a window property for GUI tests |
+
+Without `--engine` the console looks for `drag-lint.exe` in its own folder, then in the sibling
+folder `dll-win64`. It never searches `PATH`: an old engine found there would answer, and wrongly.
+When none is found, the window lists the paths it tried and **Run** stays off.
+
+## Use it
+
+1. **Project**: type a path and press Enter, or **Browse...**. The console asks the engine for the
+   project's index database (`resolve-dbs --project <file> --json`) and fills **Database**. You can pick
+   another index file there. A project that no `drag-lint.json` names gets `<project folder>\_D-RAG\<name>.sqlite`,
+   the place where `index --project` writes. The status line says when that index does not exist yet.
+2. **Find** narrows the command list: a verb, a flag, or a word of the help text.
+3. Pick a command. Its help and one field per parameter appear; `*` marks what the command needs. The
+   database, and the project where the command needs it, are filled in.
+4. **Command line** shows the exact command. You can edit it, or ignore the list and type any command;
+   a question goes as `ask "<question>"`.
+5. **Run**. The answer appears while the engine works; the status line shows the time and, at the end,
+   the exit code. **Cancel** ends the engine and every process it started, and so does closing the window.
+
+A command that changes files (`--apply`, `--fix --apply`, ...) changes them from here too: the
+console runs the line as it is shown and asks nothing.
+
+## Where the commands come from
+
+The list and the fields are read from the `--help` of the engine in use, so a newer engine brings its
+new commands along. `a|b|c` becomes a pick list, `<file>` and `<dir>` get a "..." button, a flag without
+a value becomes a check box. A parameter that may repeat takes several values separated by `;`.
+
+`index <path>` gets no database filled in, on purpose: indexing a folder into a project's database
+widens that database, and only a rebuild undoes it.
+
+## Limits
+
+- One command at a time.
+- The answer box shows the first 4 million characters; use the command's `--output` for more.
+- Non-ASCII characters appear as `\uXXXX`, the engine's default output encoding.
+- During a maintenance hold ([[ide-release]]) nothing is started; the status line names the holder.
+
+## Read the code
+
+`src\tools\dl-console\DRagLint.Console.Runner.pas` starts and cancels the engine without blocking the window,
+`DRagLint.Console.Model.pas` turns usage lines into fields and fields into a command line, and
+`DRagLint.Console.Engine.pas` finds the engine and reads `resolve-dbs`. Only the window needs the VCL.
