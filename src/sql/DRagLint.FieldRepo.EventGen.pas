@@ -150,7 +150,8 @@ type
     /// overwritten and how many lines go, a hashed region converted).</summary>
     Notes: TArray<string>;
     /// <summary>Remarks about the whole plan: every event assigned already (not replaced), why there is no change, and
-    /// (an inherited view) each field with stored code whose column only the ancestor DFM declares.</summary>
+    /// (an inherited view) each field with stored code whose column only the ancestor DFM declares, and (1.69.1) each inherited
+    /// column with an event here whose field no DFM read names.</summary>
     Remarks: TArray<string>;
     /// <summary>One step per change that is not blocked, in id order.</summary>
     Steps: TArray<TEventGenStep>;
@@ -243,14 +244,16 @@ function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TAr
 /// <summary>Plans a run; nothing is written.</summary>
 /// <param name="pForm">The form: DFM bytes, and the unit's bytes when there is a unit.</param>
 /// <param name="pRequest">The view and the stored bodies.</param>
-/// <returns>The plan. For every column of the view (DFM order) whose DataBinding.FieldName is the field of a row, and
+/// <returns>The plan. For every column of the view (DFM order) whose DataBinding.FieldName (1.69.1: of an inherited column that
+/// does not state it, the one in pForm.AncestorDfms; so too the dataset of the view) is the field of a row, and
 /// per row of that field (row order): an event the column states already is a remark (`COLUMN.EVENT is assigned to
 /// HANDLER already: not replaced`) when HANDLER holds no region COLUMN.EVENT, a remark `... already: its region is current`
 /// when the region holds the stored code, else (1.69) an update of the region, BLOCKED when the region cannot be rewritten
 /// (a hashed region edited by hand, as repo gen-calc refuses it); an event not assigned is an insert of handler COLUMN + event
 /// without `On`. BLOCKED: no unit that
 /// declares the form class; an event without a known signature; a second body for the same field and event (both
-/// changes); (1.69) a view event whose code uses a component, member or declaration of its own form that this form and unit do
+/// changes); (1.69.1) an event not assigned of a column the DFM inherits: the ancestor form may assign it, and a handler here
+/// would replace that one; (1.69) a view event whose code uses a component, member or declaration of its own form that this form and unit do
 /// not have (each is named; names no form declares are listed in the note of the change when the code comes from another form or
 /// view: DL cannot check them); a handler name the unit already has; a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell; cxEdit for OnGetProperties; System.Types / Winapi.Windows
@@ -428,6 +431,7 @@ const
   SYSTEM_NAMES: array[0..19] of string = ('Self', 'True', 'False', 'nil', 'Exit', 'Break', 'Continue', 'Result', 'Integer',
     'string', 'Boolean', 'Double', 'Variant', 'Inc', 'Dec', 'Length', 'Copy', 'Pos', 'Assigned', 'Round');
   WHY_NO_UNIT = 'no unit: a new handler needs its declaration in the form class';
+  WHY_INHERITED = '%s is inherited and the ancestor form may assign %s itself: generate in the ancestor''s DFM and unit';
   WHY_TWO_BODIES = 'the repository holds two bodies for %s %s: one body per field and event (there are no variants)';
   SQL_FIELD_BODIES = 'SELECT "FIELD_NAME", "GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" ' +
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY rowid';
@@ -490,11 +494,23 @@ begin
   Result := -1;
 end;
 
+{ The objects directly inside an object of a DFM. }
+function Children(pDoc: TDfmDocument; pObject: Integer): TArray<Integer>;
+var
+  VI: Integer;
+begin
+  Result := nil;
+  for VI := pObject + 1 to High(pDoc.Objects) do
+    if pDoc.Objects[VI].Parent = pObject then
+      Result := Result + [VI];
+end;
+
 type
   TEventGenPlanner = class  // dl:ok high-response@1935 -- REVIEWED 2026-11-30 FR2-EVENTS: one planner per run; DFM reader, unit check, dataset facts and the plan share its state (as TGridWritePlanner)
   strict private
     FForm: TGridCopyForm;
     FDoc: TDfmDocument;
+    FChain: TArray<TDfmDocument>; // FDoc, then the DFMs of the ancestor forms, nearest first
     FUnit: TDfmUnitDocument;
     FUnitProblem: string;
     FFormClass: string;
@@ -505,8 +521,10 @@ type
     FFields: TArray<TFrhField>;
     FTaken: TArray<string>;
     FDeclared: TArray<string>; // the names the form and its unit declare (ReadDeclared)
-    function PropText(pObject: Integer; const pName: string): string;
-    function Children(pObject: Integer): TArray<Integer>;
+    function ChainText(const pObject, pName: string): string;
+    function ChainName(const pObject: string): string;
+    function IsInherited(pObject: Integer): Boolean;
+    function FieldOf(pColumn: Integer): string;
     procedure FindDataset;
     procedure CheckUnit;
     function MissingUnit(const pUnits: string): string;
@@ -533,10 +551,13 @@ type
   end;
 
 constructor TEventGenPlanner.Create(const pForm: TGridCopyForm);
+var
+  VBytes: TBytes;
 begin
   inherited Create;
   FForm := pForm;
   FDoc := TDfmDocument.Create(pForm.DfmBytes, pForm.DfmFile);
+  FChain := [FDoc];
   FFileName := ExtractFileName(pForm.DfmFile);
   if Length(FDoc.Objects) > 0 then
   begin
@@ -544,29 +565,91 @@ begin
     FPlan.FormName := FDoc.Objects[0].Name;
   end;
   FView := -1;
+  try
+    for VBytes in pForm.AncestorDfms do
+      FChain := FChain + [TDfmDocument.Create(VBytes, 'an ancestor of ' + pForm.DfmFile)];
+  except  // dl:ok try-except-swallowed@f171 -- REVIEWED 2026-12-16 TTDFM-INHERIT: not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
+    on EDfmWriteError do
+      Exit;
+  end;
 end;
 
 destructor TEventGenPlanner.Destroy;
+var
+  VI: Integer;
 begin
   FUnit.Free;
+  for VI := 1 to High(FChain) do
+    FChain[VI].Free;
   FDoc.Free;
   inherited;
 end;
 
-function TEventGenPlanner.PropText(pObject: Integer; const pName: string): string;
+{ 1.69.1: a property as the form has it at run time: the nearest DFM of the chain that states it, up to the one that declares
+  the object (an `inherited` object states only what it changes). '' = stated nowhere. }
+function TEventGenPlanner.ChainText(const pObject, pName: string): string;
+var
+  VDoc: TDfmDocument;
+  VObject: Integer;
 begin
-  if (pObject < 0) or not FDoc.TryProp(pObject, pName, Result) then
-    Result := '';
+  if pObject <> '' then
+    for VDoc in FChain do
+    begin
+      VObject := VDoc.FindObject(pObject, '');
+      if VObject < 0 then
+        Continue;
+      if VDoc.TryProp(VObject, pName, Result) then
+        Exit;
+      if not SameText(VDoc.Objects[VObject].Kind, KIND_INHERITED) then
+        Break;
+    end;
+  Result := '';
 end;
 
-function TEventGenPlanner.Children(pObject: Integer): TArray<Integer>;
+{ The component's name as the nearest DFM of the chain spells it; '' = no DFM has it. }
+function TEventGenPlanner.ChainName(const pObject: string): string;
 var
-  VI: Integer;
+  VDoc: TDfmDocument;
+  VObject: Integer;
 begin
-  Result := nil;
-  for VI := pObject + 1 to High(FDoc.Objects) do
-    if FDoc.Objects[VI].Parent = pObject then
-      Result := Result + [VI];
+  for VDoc in FChain do
+  begin
+    VObject := VDoc.FindObject(pObject, '');
+    if VObject >= 0 then
+      Exit(VDoc.Objects[VObject].Name);
+  end;
+  Result := '';
+end;
+
+function TEventGenPlanner.IsInherited(pObject: Integer): Boolean;
+begin
+  Result := SameText(FDoc.Objects[pObject].Kind, KIND_INHERITED);
+end;
+
+{ The field of a column. An inherited one that no DFM read gives a field and that has an event here gets a remark. }
+function TEventGenPlanner.FieldOf(pColumn: Integer): string;
+var
+  VSignature: TEventSignature;
+  VDoc: TDfmDocument;
+  VObject: Integer;
+  VHandler: string;
+begin
+  Result := ChainText(FDoc.Objects[pColumn].Name, PROP_FIELD_NAME);
+  if (Result <> '') or not IsInherited(pColumn) then
+    Exit;
+  for VDoc in FChain do
+  begin
+    VObject := VDoc.FindObject(FDoc.Objects[pColumn].Name, '');
+    if (VObject >= 0) and not SameText(VDoc.Objects[VObject].Kind, KIND_INHERITED) then
+      Exit; // declared there without a field
+  end;
+  for VSignature in SIGNATURES do
+    if FDoc.TryProp(pColumn, VSignature.Event, VHandler) then
+    begin
+      FPlan.Remarks := FPlan.Remarks + [FDoc.Objects[pColumn].Name + ' is inherited and no DFM of an ancestor that names its '
+        + 'field was read: its events are not checked'];
+      Exit;
+    end;
 end;
 
 function TEventGenPlanner.FormName: string;
@@ -607,48 +690,63 @@ begin
   FindDataset;
 end;
 
-{ The dataset behind the view's data source, and its persistent fields as handler macros see them. }
+function HasComponent(const pFields: TArray<TFrhField>; const pName: string): Boolean;
+var
+  VField: TFrhField;
+begin
+  for VField in pFields do
+    if SameText(VField.CompName, pName) then
+      Exit(True);
+  Result := False;
+end;
+
+{ The dataset behind the view's data source, and its persistent fields as handler macros see them; in an inherited form also
+  those only an ancestor's DFM has. }
 procedure TEventGenPlanner.FindDataset;
 var
-  VSource, VDataset, VChild: Integer;
+  VDoc: TDfmDocument;
+  VDataset, VChild: Integer;
   VField: TFrhField;
   VName: string;
 begin
   FDatasetName := '';
   FFields := nil;
-  VName := PropText(FView, PROP_SOURCE);
-  VSource := if IsValidIdent(VName) then FDoc.FindObject(VName, '') else -1;
-  VName := PropText(VSource, PROP_DATASET);
-  VDataset := if IsValidIdent(VName) then FDoc.FindObject(VName, '') else -1;
-  if VDataset < 0 then
+  VName := ChainText(FDoc.Objects[FView].Name, PROP_SOURCE);
+  VName := if IsValidIdent(VName) then ChainText(VName, PROP_DATASET) else '';
+  if IsValidIdent(VName) then
+    FDatasetName := ChainName(VName);
+  if FDatasetName = '' then
     Exit;
-  FDatasetName := FDoc.Objects[VDataset].Name;
-  for VChild in Children(VDataset) do
-    if PropText(VChild, PROP_FIELD) <> '' then
-    begin
-      VField := Default(TFrhField);
-      VField.CompName := FDoc.Objects[VChild].Name;
-      VField.Column := UpperCase(PropText(VChild, PROP_FIELD));
-      FFields := FFields + [VField];
-    end;
+  for VDoc in FChain do
+  begin
+    VDataset := VDoc.FindObject(FDatasetName, '');
+    if VDataset < 0 then
+      Continue;
+    for VChild in Children(VDoc, VDataset) do
+      if VDoc.TryProp(VChild, PROP_FIELD, VName) and (VName <> '') and not HasComponent(FFields, VDoc.Objects[VChild].Name) then
+      begin
+        VField := Default(TFrhField);
+        VField.CompName := VDoc.Objects[VChild].Name;
+        VField.Column := UpperCase(VName);
+        FFields := FFields + [VField];
+      end;
+  end;
 end;
 
 function TEventGenPlanner.TableName: string;
 var
-  VDataset: Integer;
   VProp: string;
 begin
   Result := '';
-  VDataset := if FDatasetName = '' then -1 else FDoc.FindObject(FDatasetName, '');
   for VProp in TABLE_PROPS do
   begin
-    Result := UpperCase(Trim(PropText(VDataset, VProp))).Replace('"', '').Replace('[', '').Replace(']', '');
+    Result := UpperCase(Trim(ChainText(FDatasetName, VProp))).Replace('"', '').Replace('[', '').Replace(']', '');
     if Result <> '' then
       Exit;
   end;
   { 1.64: an FDGP view has no design-time dataset; its DescribeKey names the table (TABLE=X|...), as write-grid reads it }
   if FPlan.Provider then
-    for VProp in PropText(FView, PROP_DESCRIBE_KEY).Split([DESCRIBE_SEPARATOR]) do
+    for VProp in ChainText(FDoc.Objects[FView].Name, PROP_DESCRIBE_KEY).Split([DESCRIBE_SEPARATOR]) do
       if VProp.Trim.StartsWith(DESCRIBE_TABLE, True) then
         Exit(UpperCase(VProp.Trim.Substring(Length(DESCRIBE_TABLE)).Trim));
 end;
@@ -816,6 +914,9 @@ begin
       + 'OnGetDataText, OnGetProperties, OnGetCellHint)';
   if (VBlocked = '') and (BodyCount(pRow.FieldName, pRow.Event) > 1) then
     VBlocked := Format(WHY_TWO_BODIES, [pRow.FieldName, pRow.Event]);
+  { the ancestor's handler does not show in this DFM; a new one here would replace it at run time }
+  if (VBlocked = '') and IsInherited(pColumn) then
+    VBlocked := Format(WHY_INHERITED, [VName, pRow.Event]);
   if (VBlocked = '') and (MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0)) then
     VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler;
   if VBlocked = '' then
@@ -846,7 +947,7 @@ var
   VRow: TEventGenRow;
   VDone: TArray<string>;
 begin
-  if not SameText(FDoc.Objects[FView].Kind, KIND_INHERITED) then
+  if not IsInherited(FView) then
     Exit;
   VDone := nil;
   for VRow in FPlan.Request.Rows do
@@ -970,9 +1071,8 @@ begin
   begin
     VWhy := MissingUnit(VType.Units);
     { an event the ancestor form assigns does not show in this DFM: a handler here would replace it at run time }
-    if SameText(FDoc.Objects[FView].Kind, KIND_INHERITED) then
-      VBlocked := VStep.Column + ' is inherited and the ancestor form may assign ' + pEvent.Event
-        + ' itself: generate in the ancestor''s DFM and unit'
+    if IsInherited(FView) then
+      VBlocked := Format(WHY_INHERITED, [VStep.Column, pEvent.Event])
     else if MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0) then
       VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler
     else if VWhy <> '' then
@@ -1005,10 +1105,13 @@ end;
 procedure TEventGenPlanner.Seal;
 var
   VText: string;
+  VBytes: TBytes;
 begin
   VText := THashSHA2.GetHashString(BytesText(FForm.DfmBytes, 0, Length(FForm.DfmBytes))) + #10
     + THashSHA2.GetHashString(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes))) + #10
     + FPlan.Request.View + #10 + FPlan.Request.TableName + #10;
+  for VBytes in FForm.AncestorDfms do
+    VText := VText + THashSHA2.GetHashString(BytesText(VBytes, 0, Length(VBytes))) + #10;
   FPlan.PlanId := '';
   FPlan.PlanId := THashSHA2.GetHashString(VText + RenderEventGenJson(FPlan)).Substring(0, PLAN_ID_LENGTH);
 end;
@@ -1026,9 +1129,9 @@ begin
   OpenView(pRequest.View);
   CheckUnit;
   VSeen := nil;
-  for VColumn in Children(FView) do
+  for VColumn in Children(FDoc, FView) do
   begin
-    VField := PropText(VColumn, PROP_FIELD_NAME);
+    VField := FieldOf(VColumn);
     if VField = '' then
       Continue;
     VSeen := VSeen + [VField];

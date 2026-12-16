@@ -12,7 +12,8 @@ uses
   System.SysUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
-  DRagLint.FieldRepo.GridRead;
+  DRagLint.FieldRepo.GridRead,
+  DRagLint.FieldRepo.GridViewEvents;
 
 type
   /// <summary>Which repository table a dataset of the form maps to (from the read-dfm resolver).</summary>
@@ -48,9 +49,10 @@ type
     IsEntry: Boolean;
     /// <summary>True for a DL_GRID_CONTAINERS change (a band or layout group, schema 7).</summary>
     IsContainer: Boolean;
-    /// <summary>1.69: True for a DL_GRID_VIEW_EVENTS change: ColumnIndex is the index into Form.ViewEvents (-1 for a delete),
-    /// ColumnName the event.</summary>
+    /// <summary>1.69: True for a DL_GRID_VIEW_EVENTS change: ViewEvent holds it, ColumnIndex is -1, ColumnName the event.</summary>
     IsViewEvent: Boolean;
+    /// <summary>The view event change when IsViewEvent.</summary>
+    ViewEvent: TFrViewEventChange;
   end;
 
   /// <summary>The plan of one grid read.</summary>
@@ -92,6 +94,20 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
+
+/// <summary>1.69.1: sets TableName of every view: the table of its dataset, else the one its DescribeKey names.</summary>
+/// <param name="pForm">What ReadGridForm found.</param>
+/// <param name="pTables">The table of each dataset; a view whose dataset is not listed gets '' or the DescribeKey table.</param>
+procedure SetGridViewTables(var pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>);
+
+/// <summary>1.69.1: the DL_GRID_VIEW_EVENTS changes of one view; `repo read-grid` and `repo read-dfm` both plan with it.</summary>
+/// <param name="pConn">An open repository connection (read only is enough).</param>
+/// <param name="pForm">A form after ReadViewEventCode and SetGridViewTables; the events of the view get its TableName.</param>
+/// <param name="pView">Index into pForm.Views.</param>
+/// <param name="pWarning">Receives why nothing is planned in a repository below schema 11; '' else.</param>
+/// <returns>The changes (DiffViewEvents); a delete must be unchecked.</returns>
+function PlanGridViewEvents(pConn: TFDConnection; var pForm: TFrGridReadForm; pView: Integer;
+  out pWarning: string): TArray<TFrViewEventChange>;
 
 /// <summary>Plans a grid read against the repository.</summary>
 /// <param name="pConn">An open repository connection (read-only is enough).</param>
@@ -186,7 +202,6 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.FieldRepo.GridModel,
-  DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- the DL_GRID_COLUMNS cell names and the schema-6 gate travel together
 
@@ -403,6 +418,7 @@ begin
   Result.IsEntry := pEntry;
   Result.IsContainer := False;
   Result.IsViewEvent := False;
+  Result.ViewEvent := Default(TFrViewEventChange);
 end;
 
 function MakeContainerItem(pView, pContainer: Integer; const pName: string): TFrGridReadItem;
@@ -453,78 +469,66 @@ begin
   end;
 end;
 
-function ViewEventCells(const pEvent: TFrViewEvent): TArray<TCell>;
-begin
-  Result := [Cell(COL_TABLE, pEvent.TableName), Cell(REPO_COL_EVENT_CODE, pEvent.Code), Cell(REPO_COL_FORM_NAMES, pEvent.Names)];
-end;
-
-{ 1.69: the code of the view's events against the stored rows. A stored event the DFM still assigns and whose code could not be
-  read (Warnings says why) is neither changed nor deleted. }
-procedure TPlanner.PlanViewEvents(pView: Integer);
+function PlanGridViewEvents(pConn: TFDConnection; var pForm: TFrGridReadForm; pView: Integer;
+  out pWarning: string): TArray<TFrViewEventChange>;
 var
   VView: TFrGridReadView;
-  VStored: TArray<TFrViewEvent>;
-  VRow: TFrViewEvent;
+  VRead: TArray<TFrViewEvent>;
+  VAssigned: TArray<string>;
   VEvent: TFrColumnEvent;
-  VI, VJ, VFound, VCount: Integer;
-  VNew, VOld: TArray<TCell>;
-  VPrefix: string;
-  VAssigned: Boolean;
-
-  function Item(pIndex: Integer; const pEvent: string): TFrGridReadItem;
-  begin
-    Result := MakeItem(pView, pIndex, pEvent, False);
-    Result.IsViewEvent := True;
-  end;
-
+  VI: Integer;
 begin
-  VView := FPlan.Form.Views[pView];
-  VCount := 0;
-  for VI := 0 to High(FPlan.Form.ViewEvents) do
-    if SameText(FPlan.Form.ViewEvents[VI].ViewName, VView.ViewName) then
+  Result := nil;
+  pWarning := '';
+  VView := pForm.Views[pView];
+  VRead := nil;
+  for VI := 0 to High(pForm.ViewEvents) do
+    if SameText(pForm.ViewEvents[VI].ViewName, VView.ViewName) then
     begin
-      Inc(VCount);
-      FPlan.Form.ViewEvents[VI].TableName := VView.TableName;
+      pForm.ViewEvents[VI].TableName := VView.TableName;
+      VRead := VRead + [pForm.ViewEvents[VI]];
     end;
-  if not HasViewEvents(FConn) then
+  if not HasViewEvents(pConn) then
   begin
-    if VCount > 0 then
-      FPlan.Warnings := FPlan.Warnings + [Format('%s: the code of %d view events is not stored: the repository is schema %d, ' +
-        'view events need schema %d (run repo migrate --apply)', [VView.ViewName, VCount, RepoSchemaVersion(FConn),
-        REPO_SCHEMA_VERSION_VIEW_EVENTS])];
+    if Length(VRead) > 0 then
+      pWarning := Format('%s: the code of %d view events is not stored: the repository is schema %d, view events need ' +
+        'schema %d (run repo migrate --apply)', [VView.ViewName, Length(VRead), RepoSchemaVersion(pConn),
+        REPO_SCHEMA_VERSION_VIEW_EVENTS]);
     Exit;
   end;
-  VStored := LoadViewEvents(FConn, FPlan.Form.FormName, VView.ViewName);
-  VPrefix := REPO_TABLE_GRID_VIEW_EVENTS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP;
-  for VI := 0 to High(FPlan.Form.ViewEvents) do
+  VAssigned := nil;
+  for VEvent in VView.Events do
+    VAssigned := VAssigned + [VEvent.Event];
+  Result := DiffViewEvents(VRead, VAssigned, LoadViewEvents(pConn, pForm.FormName, VView.ViewName));
+end;
+
+procedure SetGridViewTables(var pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>);
+var
+  VI: Integer;
+begin
+  for VI := 0 to High(pForm.Views) do
   begin
-    if not SameText(FPlan.Form.ViewEvents[VI].ViewName, VView.ViewName) then
-      Continue;
-    VNew := ViewEventCells(FPlan.Form.ViewEvents[VI]);
-    VFound := -1;
-    for VJ := 0 to High(VStored) do
-      if SameText(VStored[VJ].Event, FPlan.Form.ViewEvents[VI].Event) then
-        VFound := VJ;
-    if VFound < 0 then
-    begin
-      Add(fcoInsert, VPrefix + FPlan.Form.ViewEvents[VI].Event, '', '', CellsText(VNew),
-        Item(VI, FPlan.Form.ViewEvents[VI].Event));
-      Continue;
-    end;
-    VOld := ViewEventCells(VStored[VFound]);
-    for VJ := 0 to Min(High(VNew), High(VOld)) do
-      if VNew[VJ].Value <> VOld[VJ].Value then
-        Add(fcoUpdate, VPrefix + FPlan.Form.ViewEvents[VI].Event, VNew[VJ].Name, VOld[VJ].Value, VNew[VJ].Value,
-          Item(VI, FPlan.Form.ViewEvents[VI].Event));
+    pForm.Views[VI].TableName := GridTableOfDataset(pTables, pForm.Views[VI].Dataset);
+    if pForm.Views[VI].TableName = '' then // 1.64: an FDGP view has no dataset; its DescribeKey names the table
+      pForm.Views[VI].TableName := pForm.Views[VI].DescribeTable;
   end;
-  for VRow in VStored do
+end;
+
+procedure TPlanner.PlanViewEvents(pView: Integer);
+var
+  VChange: TFrViewEventChange;
+  VItem: TFrGridReadItem;
+  VWarning: string;
+begin
+  for VChange in PlanGridViewEvents(FConn, FPlan.Form, pView, VWarning) do
   begin
-    VAssigned := False;
-    for VEvent in VView.Events do
-      VAssigned := VAssigned or SameText(VEvent.Event, VRow.Event);
-    if not VAssigned then
-      Add(fcoDelete, VPrefix + VRow.Event, '', CellsText(ViewEventCells(VRow)), '', Item(-1, VRow.Event));
+    VItem := MakeItem(pView, -1, VChange.Row.Event, False);
+    VItem.IsViewEvent := True;
+    VItem.ViewEvent := VChange;
+    Add(VChange.Op, REPO_TABLE_GRID_VIEW_EVENTS + ' ' + VChange.Key, VChange.Prop, VChange.OldValue, VChange.NewValue, VItem);
   end;
+  if VWarning <> '' then
+    FPlan.Warnings := FPlan.Warnings + [VWarning];
 end;
 
 procedure TPlanner.PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
@@ -630,11 +634,9 @@ begin
   FPlan.Form := pForm;
   FPlan.ChangeSet.Direction := fdDfmToRepo;
   FPlan.Warnings := pForm.Warnings;
+  SetGridViewTables(FPlan.Form, pTables);
   for VI := 0 to High(FPlan.Form.Views) do
   begin
-    FPlan.Form.Views[VI].TableName := GridTableOfDataset(pTables, FPlan.Form.Views[VI].Dataset);
-    if FPlan.Form.Views[VI].TableName = '' then // 1.64: an FDGP view has no dataset; its DescribeKey names the table
-      FPlan.Form.Views[VI].TableName := FPlan.Form.Views[VI].DescribeTable;
     VFields := if FPlan.Form.Views[VI].TableName = '' then Default(TTableFields)
       else TableFieldsOf(FConn, FPlan.Form.Views[VI].TableName);
     for VJ := 0 to High(FPlan.Form.Views[VI].Columns) do
@@ -807,41 +809,6 @@ begin
   end;
 end;
 
-{ One chosen DL_GRID_VIEW_EVENTS change: the stored row (an update replaces one cell of it), the read one, or none. }
-procedure ApplyViewEvent(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const pChange: TFrChange);
-var
-  VItem: TFrGridReadItem;
-  VRow, VRead: TFrViewEvent;
-  VStored: TFrViewEvent;
-begin
-  VItem := pPlan.Items[pChange.Id - 1];
-  VRow := Default(TFrViewEvent);
-  VRow.FormName := pPlan.Form.FormName;
-  VRow.ViewName := pPlan.Form.Views[VItem.ViewIndex].ViewName;
-  VRow.Event := VItem.ColumnName;
-  if pChange.Op = fcoDelete then
-  begin
-    DeleteViewEvent(pConn, VRow);
-    Exit;
-  end;
-  VRead := pPlan.Form.ViewEvents[VItem.ColumnIndex];
-  if pChange.Op = fcoInsert then
-    VRow := VRead
-  else
-  begin
-    for VStored in LoadViewEvents(pConn, VRow.FormName, VRow.ViewName) do
-      if SameText(VStored.Event, VItem.ColumnName) then
-        VRow := VStored;
-    if pChange.Prop = COL_TABLE then
-      VRow.TableName := VRead.TableName
-    else if pChange.Prop = REPO_COL_EVENT_CODE then
-      VRow.Code := VRead.Code
-    else
-      VRow.Names := VRead.Names;
-  end;
-  SaveViewEvent(pConn, VRow);
-end;
-
 function HasView(const pViews: TArray<Integer>; pView: Integer): Boolean;
 var
   VView: Integer;
@@ -870,7 +837,7 @@ begin
     begin
       VItem := pPlan.Items[VChange.Id - 1];
       if VItem.IsViewEvent then
-        ApplyViewEvent(pConn, pPlan, VChange)
+        ApplyViewEventChange(pConn, VItem.ViewEvent)
       else if VItem.IsEntry then
         SaveUnboundEntry(pConn, EntryOf(pPlan.Form.Views[VItem.ViewIndex],
           pPlan.Form.Views[VItem.ViewIndex].Columns[VItem.ColumnIndex]))

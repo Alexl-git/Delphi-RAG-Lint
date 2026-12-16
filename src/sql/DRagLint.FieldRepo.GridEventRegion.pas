@@ -35,11 +35,6 @@ type
 function GridEventJob(const pFormClass, pHandler, pComponent, pEvent, pParams: string;
   const pFields: TArray<TFrhField>): TFrhJob;
 
-/// <summary>The parameter names of an event's parameter list.</summary>
-/// <param name="pParams">The list without parentheses, e.g. `Sender: TObject; var AText: string`.</param>
-/// <returns>The names in order.</returns>
-function EventParamNames(const pParams: string): TArray<string>;
-
 /// <summary>Compares the region of a job with the stored code; nothing is changed.</summary>
 /// <param name="pUnitBytes">The form unit.</param>
 /// <param name="pUnitFile">Its path (what the preprocessor sees).</param>
@@ -61,10 +56,9 @@ function ApplyGridEventJobs(const pUnitBytes: TBytes; const pUnitFile: string; c
 implementation
 
 uses
-  System.RegularExpressions;
+  DRagLint.FieldRepo.GridViewEvents;
 
 const
-  PAT_PARAM_MODE = '^\s*(?:const|var|out)\s+';
   NOTE_SEPARATOR = '; ';
 
 { One character per byte: the region editor refuses a unit with a byte above 127, so nothing is ever recoded. }
@@ -75,16 +69,6 @@ begin
   SetLength(Result, Length(pBytes));
   for VI := 0 to High(pBytes) do
     Result[VI + 1] := Char(pBytes[VI]);
-end;
-
-function EventParamNames(const pParams: string): TArray<string>;
-var
-  VGroup, VName: string;
-begin
-  Result := nil;
-  for VGroup in pParams.Split([';']) do
-    for VName in TRegEx.Replace(VGroup.Split([':'])[0], PAT_PARAM_MODE, '', [roIgnoreCase]).Split([',']) do
-      Result := Result + [Trim(VName)];
 end;
 
 function GridEventJob(const pFormClass, pHandler, pComponent, pEvent, pParams: string;

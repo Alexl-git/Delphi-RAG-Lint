@@ -38,14 +38,18 @@
       "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file> --json"
     },
     {
+      "ask": "Does reading a form also store the OnCustomDrawCell of a whole grid view?",
+      "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file>   (the DL_GRID_VIEW_EVENTS lines)"
+    },
+    {
       "ask": "Is the OnGetDisplayText code of a grid column on a memory table with no table stored?",
       "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file>"
     }
   ],
   "verified": {
-    "date": "2026-12-14",
+    "date": "2026-12-16",
     "by": "ENGINE",
     "build": "1.68.3-alpha",
-    "surfaceHash": "17b80adf7beee5a952681189e110166ee842b18475289109de45044bdfc22cc0"
+    "surfaceHash": "5cf04314631f093a6235f20aab6410f3d356e5811108eb77898297de592a0f5f"
   }
 }

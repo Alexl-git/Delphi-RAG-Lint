@@ -20,6 +20,7 @@ never written. The direction is required, there is no default. The repository mu
 | OnGetText, OnSetText, OnValidate, OnChange | `ONGETTEXT_BODY`, `ONSETTEXT_BODY`, `ONVALIDATE_BODY`, `ONCHANGE_BODY` of the field row |
 | column events of a TcxGridDBTableView: OnGetDisplayText, OnCustomDrawCell | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of the row of the column's field, also when the view shows a dataset home (`@Form.Dataset`, 1.69); of an unbound column, a banded view or a field without a row: listed, not stored |
 | columns of every TcxGridDBTableView and TcxGridDBBandedTableView | `DL_GRID_COLUMNS`, see below |
+| events of a grid view itself: `OnCustomDrawCell`, `OnMouseDown`, ... (1.69.1) | `DL_GRID_VIEW_EVENTS`, see below |
 | PropertiesClassName and the `Properties.*` lines of such a column (1.56) | `PROPERTIES_CLASS_NAME`, `PROPERTIES` of its `DL_GRID_COLUMNS` row, see below |
 
 **The table of a dataset** is `UpdateOptions.UpdateTableName`, else `TableName` (`Tools.DB` is `TOOLS`), else the one
@@ -103,6 +104,17 @@ DataBinding.FieldName without a table. Card, layout and other views, inherited v
 not stored. A stored column that is gone from a form that was read completely is an UNCHECKED delete; `--dataset` limits the read to
 the views of that dataset and proposes no delete. The key is the form NAME: two projects that share a repository and have
 two forms of one name share its rows.
+
+**The events of a grid view (1.69.1).** The code of the events of a VIEW (one `OnCustomDrawCell` that draws every column) is stored whole, one
+`DL_GRID_VIEW_EVENTS` row per form, view and event. Both verbs read it with the same routines, so `read-dfm` and
+[`repo read-grid`](repo-read-grid.md) store the same rows; the events read, the names kept and what is only a warning are described there.
+
+* Every view `read-grid` reads counts: table, banded and layout views and an FDGridProvider view, each in its own form (a view in a frame
+  instance: read the DFM of the frame).
+* An **inherited** view counts too. The events its DFM states are the descendant's own code. Its columns are still not stored, and its
+  `TABLE_NAME` is empty, because the data source is in the ancestor's DFM.
+* A stored event the view no longer assigns is an UNCHECKED delete. `--dataset` limits the read to the views of that dataset and proposes no delete.
+* Below repository schema 11 a warning says so and everything else is read. Two DFMs with one form name: the events of the first are stored.
 
 **Column editors (1.56).** The row also holds the column's in-place editor: `PROPERTIES_CLASS_NAME` is its
 `PropertiesClassName`, `PROPERTIES` its `Properties.*` lines as the form has them (a collection, a string list and a

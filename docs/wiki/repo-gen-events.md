@@ -80,6 +80,21 @@ writes them back.
 * A view the DFM inherits gets no new view handler (blocked): the ancestor form may assign the event itself, and a handler here would
   replace it at run time.
 
+**An inherited form (1.69.1).** The DFM of a descendant form states only what it changes: an `inherited` column has no
+`DataBinding.FieldName` and an `inherited` view no data source. gen-events reads what is missing from the DFMs of the ancestor forms, found as
+[`repo read-dfm`](repo-read-dfm-ancestor.md) finds them. The ancestor files are never written.
+
+| Column in the descendant's DFM | What a run does |
+|---|---|
+| `object` (added by the descendant) | as in any other form |
+| `inherited`, the event is assigned here, the handler holds the region | `update`, as above |
+| `inherited`, the event is assigned here, the handler has no region | `NOTE: ... already: not replaced` |
+| `inherited`, the event is not assigned here | BLOCKED: `... is inherited and the ancestor form may assign OnGetDisplayText itself` |
+
+The last case is blocked because the ancestor's handler does not show in this DFM, and a handler of the descendant replaces it at run time. Up to 1.69.0 gen-events
+wrote one when the descendant stated the `FieldName` of the column. Generate in the ancestor's DFM and unit instead.
+When no ancestor DFM with the field is found, a `NOTE` says that the events of the column are not checked.
+
 **Writing.** The default is a dry run. `--apply` writes every checked change that is not blocked; `--select <file>` exactly
 the ids its file names (one per line, or `all`, with the `# plan <id>` line of the dry run); `--dry-run` wins over
 both. The new DFM is converted to binary by the Delphi reader before anything is written; the DFM and the unit each

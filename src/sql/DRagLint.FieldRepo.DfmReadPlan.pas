@@ -15,6 +15,10 @@ unit DRagLint.FieldRepo.DfmReadPlan;  // dl:ok unit-too-large@0940 -- REVIEWED 2
   field row (R2); the columns of every table / banded view become DL_GRID_COLUMNS rows (R6), where a column that is gone
   from the form is an unchecked delete.
 
+  1.69.1: the events of the grid views themselves (one OnCustomDrawCell that draws every column) become DL_GRID_VIEW_EVENTS
+  rows, read and compared by the routines of repo read-grid (GridRead, GridViewEventRead, GridReadPlan.PlanGridViewEvents), so
+  both verbs store the same rows.
+
   1.56 GC-R (GRIDCOL2): a DL_GRID_COLUMNS row also holds the column's in-place editor, PROPERTIES_CLASS_NAME and
   PROPERTIES (TDfmrGridColumn.PropertiesClassName / Properties), in a repository of schema 5; an older repository is
   read as before, with one warning that counts the columns whose editor was left out.
@@ -39,6 +43,7 @@ uses
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.RelationGraph,
+  DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.DfmRead;
 
 type
@@ -157,8 +162,10 @@ type
     /// <summary>Columns to write.</summary>
     Columns: TArray<TDfmrPair>;
     /// <summary>DL_RELATIONS or DL_FIELD_INPUTS for a cross-table change (schema 4), DL_DATASET_HOMES for a dataset home
-    /// (schema 9); '' = a field or grid change.</summary>
+    /// (schema 9), DL_GRID_VIEW_EVENTS for a view event (schema 11, 1.69.1); '' = a field or grid change.</summary>
     RowTable: string;
+    /// <summary>DL_GRID_VIEW_EVENTS only: the change.</summary>
+    ViewEvent: TFrViewEventChange;
     /// <summary>DL_RELATIONS only: the DL_RELATION_COLUMNS rows, Name = CHILD_COLUMN, Value = PARENT_COLUMN, in
     /// position order.</summary>
     SubColumns: TArray<TDfmrPair>;
@@ -681,6 +688,10 @@ uses
   DRagLint.FieldRepo.RelationRepo,
   DRagLint.FieldRepo.CrossTable,
   DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.FieldRepo.GridRead,
+  DRagLint.FieldRepo.GridReadPlan,
+  DRagLint.FieldRepo.GridViewEventRead,
   DRagLint.FieldRepo.CaptionRule,
   DRagLint.FieldRepo.DatasetHome;
 
@@ -830,6 +841,7 @@ type
     FOrder: TList<TFieldFacts>;
     FGridRows: TList<TGridRow>;
     FGridSeen: TDictionary<string, Boolean>; // key of every row of FGridRows
+    FGridForms: TArray<TFrGridReadForm>; // the forms with view events, in file order (ReadViewEvents)
     FEditors: Boolean;        // the repository has the editor columns of DL_GRID_COLUMNS (schema 5)
     FEditorsLeftOut: Integer; // read columns with an editor that an older repository cannot hold
     FSlice2: Boolean;         // the repository has LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (schema 7)
@@ -928,6 +940,8 @@ type
     procedure PlanCaption(pFacts: TFieldFacts; const pColumn: TFactColumn; const pOld: string);
     function NewRowBlock(pFacts: TFieldFacts): string;
     procedure PlanAll(const pFiles: TArray<string>; pDeletes: Boolean);
+    procedure ReadViewEvents(const pForm: TDfmrForm; pFirstReport: Integer; const pDataset: string);
+    procedure PlanViewEvents(pDeletes: Boolean);
   public
     constructor Create(pRepo: TFDConnection);
     destructor Destroy; override;
@@ -3176,6 +3190,82 @@ begin
   PlanInputs;
 end;
 
+{ 1.69.1: the code of the events of the grid views themselves, read as repo read-grid reads it. pFirstReport = the first
+  dataset report of this file. An inherited view counts too: the events its DFM states have their code in this unit. }
+procedure TDfmRead.ReadViewEvents(const pForm: TDfmrForm; pFirstReport: Integer; const pDataset: string);
+var
+  VGrid: TFrGridReadForm;
+  VView: TFrGridReadView;
+  VViews: TArray<TFrGridReadView>;
+  VTables: TArray<TFrDatasetTable>;
+  VTable: TFrDatasetTable;
+  VI: Integer;
+  VLine: string;
+begin
+  try
+    VGrid := ReadGridForm(TFile.ReadAllBytes(pForm.FileName), pForm.FileName, '');
+  except
+    on E: EDfmWriteError do
+    begin
+      if Length(pForm.Views) > 0 then
+        FWarnings.Add(ExtractFileName(pForm.FileName) + ': the events of its grid views are not read: ' + E.Message);
+      Exit;
+    end;
+  end;
+  VViews := nil;
+  for VView in VGrid.Views do
+    if (pDataset = '') or SameText(VView.Dataset, pDataset) then
+      VViews := VViews + [VView];
+  if Length(VViews) = 0 then
+    Exit;
+  VGrid.Views := VViews;
+  VGrid.Warnings := nil; // about views read-grid leaves out; ReadView names those of read-dfm
+  ReadViewEventCode(VGrid, ChangeFileExt(pForm.FileName, '.pas'));
+  for VLine in VGrid.Warnings do
+    FWarnings.Add(ExtractFileName(pForm.FileName) + ' ' + VLine);
+  VTables := nil;
+  for VI := pFirstReport to High(FPlan.Datasets) do
+  begin
+    VTable.Dataset := FPlan.Datasets[VI].Dataset;
+    VTable.TableName := FPlan.Datasets[VI].TableName;
+    VTables := VTables + [VTable];
+  end;
+  SetGridViewTables(VGrid, VTables);
+  FGridForms := FGridForms + [VGrid];
+end;
+
+{ The change set of the view events; without pDeletes (a read of one dataset) no stored event is proposed for deletion. }
+procedure TDfmRead.PlanViewEvents(pDeletes: Boolean);
+var
+  VForm, VView, VChange: Integer;
+  VSeen: TArray<string>;
+  VKey, VWarning: string;
+  VEvent: TFrViewEventChange;
+begin
+  VSeen := nil;
+  for VForm := 0 to High(FGridForms) do  // dl:ok index-loop-to-for-in@31a2 -- REVIEWED 2026-12-16 TTDFM-INHERIT: PlanGridViewEvents takes the element as var
+    for VView := 0 to High(FGridForms[VForm].Views) do
+    begin
+      VKey := FGridForms[VForm].FormName + '|' + FGridForms[VForm].Views[VView].ViewName;
+      if MatchText(VKey, VSeen) then
+      begin
+        FWarnings.Add(Format('%s %s: another DFM with the form name %s has this view: its events are not stored',
+          [ExtractFileName(FGridForms[VForm].DfmFile), FGridForms[VForm].Views[VView].ViewName, FGridForms[VForm].FormName]));
+        Continue;
+      end;
+      VSeen := VSeen + [VKey];
+      for VEvent in PlanGridViewEvents(FRepo, FGridForms[VForm], VView, VWarning) do
+        if pDeletes or (VEvent.Op <> fcoDelete) then
+        begin
+          VChange := AddRowChange(VEvent.Op, REPO_TABLE_GRID_VIEW_EVENTS, VEvent.Key, VEvent.Prop, VEvent.OldValue,
+            VEvent.NewValue, nil, VEvent.Op <> fcoDelete);
+          FItems.List[VChange].ViewEvent := VEvent;
+        end;
+      if VWarning <> '' then
+        FWarnings.Add(ExtractFileName(FGridForms[VForm].DfmFile) + ' ' + VWarning);
+    end;
+end;
+
 function TDfmRead.AddRowChange(pOp: TFrChangeOp; const pRowTable, pKey, pProp, pOld, pNew: string;  // dl:ok too-many-parameters@d7a5 -- REVIEWED 2026-11-26 XTABLE X3 (2026-11-27 GCR-2: now the override of TDfmrPlanHost.AddRowChange, same parameters): one change = op, table, key, prop, old, new, columns, checked, as TFrChange and TDfmrChangeItem hold them
   const pColumns: TArray<TDfmrPair>; pChecked: Boolean): Integer;
 var
@@ -3451,6 +3541,7 @@ var
   VForm: TDfmrForm;
   VDataset: TDfmrDataset;
   VView: TDfmrGridView;
+  VFirstReport: Integer;
 begin
   FPlan := Default(TDfmrPlan);
   FPlan.ChangeSet.Direction := fdDfmToRepo;
@@ -3462,11 +3553,13 @@ begin
   for VFile in FFiles do
   begin
     VForm := Form(VFile);
+    VFirstReport := Length(FPlan.Datasets);
     for VDataset in VForm.Datasets do
       if (pDataset = '') or SameText(pDataset, VDataset.Name) then
         ReadDataset(VForm, VDataset);
     for VView in VForm.Views do
       ReadView(VForm, VView, pDataset);
+    ReadViewEvents(VForm, VFirstReport, pDataset);
     FUnits.Clear;
   end;
   if FEditorsLeftOut > 0 then
@@ -3485,6 +3578,7 @@ begin
     GPlanExtension(Self); { v156 GCR-2: the LIN-2 call line (DRagLint.FieldRepo.DfmReadDerived registers) }
   UncheckOffered;
   UncheckOrphanInputs;
+  PlanViewEvents(pDataset = '');
   FWarnings.AddStrings(FAncestry.Notes);
   FWarnings.AddStrings(FModules.Notes);
   FPlan.ChangeSet.Changes := FChanges.ToArray;
@@ -3749,6 +3843,8 @@ begin
           ApplyRelation(VQuery, VChange, pPlan.Items[VChange.Id - 1])
         else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_FIELD_INPUTS then
           ApplyInput(VQuery, VChange, pPlan.Items[VChange.Id - 1])
+        else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_GRID_VIEW_EVENTS then
+          ApplyViewEventChange(pRepo, pPlan.Items[VChange.Id - 1].ViewEvent)
         else if pPlan.Items[VChange.Id - 1].FormName = '' then
           ApplyField(VQuery, VChange, pPlan.Items[VChange.Id - 1])
         else
