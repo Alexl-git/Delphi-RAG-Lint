@@ -144,6 +144,7 @@ uses
   DLT.Area.T5as5 in 'areas\t5as5\DLT.Area.T5as5.pas',
   DLT.Area.T5cs1 in 'areas\t5cs1\DLT.Area.T5cs1.pas',
   DLT.Area.V1683Cycle in 'areas\v1683cycle\DLT.Area.V1683Cycle.pas',
+  DLT.Area.V169pluginlibdb in 'areas\v169pluginlibdb\DLT.Area.V169pluginlibdb.pas',
   DLT.Area.V169RcH1 in 'areas\v169rch1\DLT.Area.V169RcH1.pas',
   DLT.Area.V169RcH2 in 'areas\v169rch2\DLT.Area.V169RcH2.pas',
   DLT.Area.V169Int in 'areas\v169int\DLT.Area.V169Int.pas',

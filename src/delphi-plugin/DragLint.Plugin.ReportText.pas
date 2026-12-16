@@ -229,6 +229,41 @@ function FormatReportAsDocInsight(const pQuestionId, pTarget: string; pDate: TDa
 /// </remarks>
 function ParseTypeAtResolved(const pOutput: string): string;
 
+/// <summary>The --db arguments of a plugin command that reads symbols by name: the project index, then the platform library.</summary>
+/// <param name="pProjDb">The project index; '' leaves it out.</param>
+/// <param name="pLibraryDb">The platform library index; '' (no library resolved) or the same file as pProjDb leaves it out.</param>
+/// <returns>' --db "proj" --db "lib"' with a leading blank, or fewer parts; '' when both are empty.</returns>
+/// <remarks>Only for questions about a NAME (which unit declares X, what X descends from, what is under the caret).
+/// A "who calls X" question stays on the project index alone: a library DB holds no caller of project code.
+/// Pure; the caller checks that the library file exists.</remarks>
+function DbArgsWithLibrary(const pProjDb, pLibraryDb: string): string;
+
+/// <summary>The typeat command (without the exe) the Type at Cursor report, the Reports caret lookup and Rename send.</summary>
+/// <param name="pFile">The source file.</param>
+/// <param name="pRow">1-based line.</param>
+/// <param name="pCol">1-based column.</param>
+/// <param name="pProjDb">The project index.</param>
+/// <param name="pLibraryDb">The platform library index ('' = none).</param>
+/// <param name="pFormat">'text' or 'json'.</param>
+/// <returns>`typeat "file:row:col"` plus the --db arguments of DbArgsWithLibrary and `--format`.</returns>
+function TypeAtCmdTail(const pFile: string; pRow, pCol: Integer; const pProjDb, pLibraryDb, pFormat: string): string;
+
+/// <summary>The find-unit command (without the exe) of Find Unit for Symbol.</summary>
+/// <param name="pSym">The symbol to find the declaring unit of.</param>
+/// <param name="pPas">The unit whose uses clause is edited when pApplyArg is --apply.</param>
+/// <param name="pApplyArg">'' (preview) or ' --apply'.</param>
+/// <param name="pProjDb">The project index.</param>
+/// <param name="pLibraryDb">The platform library index ('' = none); an RTL / VCL symbol is declared there.</param>
+/// <returns>`find-unit --name .. --in ..` plus the --db arguments of DbArgsWithLibrary.</returns>
+function FindUnitCmdTail(const pSym, pPas, pApplyArg, pProjDb, pLibraryDb: string): string;
+
+/// <summary>The `query ancestors` command (without the exe) of Ancestors of Type.</summary>
+/// <param name="pType">The type name.</param>
+/// <param name="pProjDb">The project index.</param>
+/// <param name="pLibraryDb">The platform library index ('' = none); the chain of a project class ends in the library.</param>
+/// <returns>`query ancestors --name ..` plus the --db arguments of DbArgsWithLibrary.</returns>
+function AncestorsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
+
 /// <summary>Parses the first line of a text DFM ('object frmX: TfrmX').</summary>
 /// <param name="pFirstLine">The line; 'object', 'inherited' and 'inline' are
 /// accepted.</param>
@@ -495,6 +530,28 @@ begin
   finally
     V.Free;
   end;
+end;
+
+function DbArgsWithLibrary(const pProjDb, pLibraryDb: string): string;
+begin
+  Result:= '';
+  if pProjDb <> '' then Result:= Format(' --db "%s"', [pProjDb]);
+  if (pLibraryDb <> '') and not SameText(pLibraryDb, pProjDb) then Result:= Result + Format(' --db "%s"', [pLibraryDb]);
+end;
+
+function TypeAtCmdTail(const pFile: string; pRow, pCol: Integer; const pProjDb, pLibraryDb, pFormat: string): string;
+begin
+  Result:= Format('typeat "%s:%d:%d"%s --format %s', [pFile, pRow, pCol, DbArgsWithLibrary(pProjDb, pLibraryDb), pFormat]);
+end;
+
+function FindUnitCmdTail(const pSym, pPas, pApplyArg, pProjDb, pLibraryDb: string): string;
+begin
+  Result:= Format('find-unit --name "%s" --in "%s"%s%s', [pSym, pPas, pApplyArg, DbArgsWithLibrary(pProjDb, pLibraryDb)]);
+end;
+
+function AncestorsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
+begin
+  Result:= Format('query ancestors --name "%s"%s', [pType, DbArgsWithLibrary(pProjDb, pLibraryDb)]);
 end;
 
 function ParseDfmRootObject(const pFirstLine: string; out pName, pClass: string): Boolean;
