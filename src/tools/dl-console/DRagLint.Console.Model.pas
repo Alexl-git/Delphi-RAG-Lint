@@ -297,7 +297,7 @@ begin
   { A bare word still belongs to the verb while no parameter was read. }
   if (FForm.Params <> nil) or not CharInSet(Peek, ['a'..'z']) then
     Exit(True);
-  { Behind a wide gap: a sentence, unless flags follow (epo backup         list [--json]). }
+  { Behind a wide gap: a sentence, unless flags follow (`repo backup         list [--json]). }
   Rest := Copy(FText, FPos, MaxInt).Trim;
   Result := (pGap >= PROSE_GAP) and (FForm.Words <> '') and Rest.Contains(' ') and not Rest.Contains('--');
 end;
