@@ -293,6 +293,76 @@ function FormatChartNumbers(const pNums: TArray<Integer>): string;
 /// </remarks>
 function TraceChart(pTrace: TTrace; pAnchorPaths: TDictionary<string, string>; const pCaps: TChartCaps): TTraceChart;
 
+/// <summary>The lane of one step, from the text (section and actor word).</summary>
+/// <param name="pSection">The section name.</param>
+/// <param name="pItem">The step.</param>
+/// <param name="pLanes">The upper-case tier words of the TIERS header.</param>
+/// <returns>CLIENT, PIPE, SERVER or DATABASE.</returns>
+/// <exception cref="EChartsTrace">The section has no lane rule, or the lane is not in the TIERS header (R19).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.WalkSteps (DRagLint.Charts.Trace.Chart.pas)</para>
+/// <para>Calls: DRagLint.Charts.Trace.Chart.ChartSqlAnchor, DRagLint.Charts.Trace.Chart.Two</para>
+/// <para>Returns: if X then LANE_PIPE; LANE_CLIENT</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 27 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Charts.Trace.Chart.ChartSqlAnchor"/>
+/// <seealso cref="DRagLint.Charts.Trace.Chart.Two"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function TraceChartLane(const pSection: string; pItem: TTraceItem; const pLanes: TArray<string>): string;
+
+/// <summary>What a step text names as its target: `CALLS X`, `... VIA X`, `FIRES d.E -> X`.</summary>
+/// <param name="pText">The step text.</param>
+/// <returns>X, or '' when none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.AlsoTarget (DRagLint.Charts.Trace.Chart.pas)</para>
+/// <para>Returns: if M.Success then M.Groups[1].Value</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function TraceChartTarget(const pText: string): string;
+
+/// <summary>One Form A line of an item, for a tooltip (the text's own words, never re-phrased).</summary>
+/// <param name="pItem">The step.</param>
+/// <param name="pNums">The number text, e.g. '[09]'.</param>
+/// <returns>'[09] SERVER CALLS X @file:1 -- note'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas)</para>
+/// <para>Calls: DRagLint.Charts.Trace.Chart.TraceChartItemHead, DRagLint.Charts.Trace.FormA.FormatTraceNote</para>
+/// <para>Returns: pNums + ' ' + (if pItem.Actor &lt;&gt; '' then pItem.Actor + ' ' else '') + TraceChartItemHead(pItem) + ' @' + pItem.Anchor</para>
+/// <seealso cref="DRagLint.Charts.Trace.Chart.TraceChartItemHead"/>
+/// <seealso cref="DRagLint.Charts.Trace.FormA.FormatTraceNote"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function FormatTraceChartTip(pItem: TTraceItem; const pNums: string): string;
+
+/// <summary>The lanes of a trace, left to right: its TIERS header, upper case.</summary>
+/// <param name="pTrace">The trace.</param>
+/// <returns>At least one lane, each with an ink (TraceChartLaneInk).</returns>
+/// <exception cref="EChartsTrace">No TIERS header, or a tier without a lane style.</exception>
+function TraceChartLanes(pTrace: TTrace): TArray<string>;
+
+/// <summary>The inks of a lane.</summary>
+/// <param name="pLane">CLIENT, PIPE, SERVER or DATABASE.</param>
+/// <returns>Border, fill and header colour; empty for another word.</returns>
+function TraceChartLaneInk(const pLane: string): TArray<string>;
+
+/// <summary>Whether a step is anchored in a SQL script, which makes it a database column.</summary>
+/// <param name="pAnchor">The step's anchor, file:line.</param>
+/// <returns>True for a .sql file.</returns>
+function ChartSqlAnchor(const pAnchor: string): Boolean;
+
+/// <summary>What a step is about: the word after its verb.</summary>
+/// <param name="pText">The step text, e.g. READS OPERAT.NAME.</param>
+/// <returns>OPERAT.NAME; the whole text when it is one word.</returns>
+function TraceChartSubject(const pText: string): string;
+
+/// <summary>A step's words as the charts print them: CROSSES / STOPS spelled out, the grade in brackets.</summary>
+/// <param name="pItem">The step.</param>
+/// <returns>The text without number, actor, anchor and note.</returns>
+function TraceChartItemHead(pItem: TTraceItem): string;
+
 implementation
 
 uses
@@ -445,7 +515,6 @@ type
     FUnlinked : Integer;
     FShortened: Integer;
     FSb       : TStringBuilder;
-    procedure ReadLanes;
     function NewNode(const pKey, pKind, pLane, pTitle: string): TChartNode;
     procedure AddEdge(pFrom, pDest: TChartNode; const pKind: string; pNum: Integer; const pExtra: string);
     function OwnCard(const pRoutine, pLane: string): TChartNode;
@@ -476,7 +545,7 @@ type
     function Build: TTraceChart;
   end;
 
-function LaneInk(const pLane: string): TArray<string>;
+function TraceChartLaneInk(const pLane: string): TArray<string>;
 begin
   if pLane = LANE_CLIENT then
     Result:= [LANE_INK_CLIENT[0], LANE_INK_CLIENT[1], LANE_INK_CLIENT[2]]
@@ -645,22 +714,6 @@ begin
   end;
 end;
 
-/// <summary>The lane of one step, from the text (section and actor word).</summary>
-/// <param name="pSection">The section name.</param>
-/// <param name="pItem">The step.</param>
-/// <param name="pLanes">The upper-case tier words of the TIERS header.</param>
-/// <returns>CLIENT, PIPE, SERVER or DATABASE.</returns>
-/// <exception cref="EChartsTrace">The section has no lane rule, or the lane is not in the TIERS header (R19).</exception>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.WalkSteps (DRagLint.Charts.Trace.Chart.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Chart.ChartSqlAnchor, DRagLint.Charts.Trace.Chart.Two</para>
-/// <para>Returns: if X then LANE_PIPE; LANE_CLIENT</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 27 lines (full implementation)</para>
-/// <seealso cref="DRagLint.Charts.Trace.Chart.ChartSqlAnchor"/>
-/// <seealso cref="DRagLint.Charts.Trace.Chart.Two"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function TraceChartLane(const pSection: string; pItem: TTraceItem; const pLanes: TArray<string>): string;
 begin
   var X:= pItem.Kind = KIND_CROSSES;
@@ -705,15 +758,6 @@ begin
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
-/// <summary>What a step text names as its target: `CALLS X`, `... VIA X`, `FIRES d.E -> X`.</summary>
-/// <param name="pText">The step text.</param>
-/// <returns>X, or '' when none.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.AlsoTarget (DRagLint.Charts.Trace.Chart.pas)</para>
-/// <para>Returns: if M.Success then M.Groups[1].Value</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function TraceChartTarget(const pText: string): string;
 begin
   var M:= TRegEx.Match(pText, RE_CALLEE);
@@ -741,7 +785,13 @@ begin
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
-function ItemHead(pItem: TTraceItem): string;
+function TraceChartSubject(const pText: string): string;
+begin
+  var M:= TRegEx.Match(pText, RE_SUBJECT);
+  Result:= if M.Success then M.Groups[1].Value else pText;
+end;
+
+function TraceChartItemHead(pItem: TTraceItem): string;
 begin
   if pItem.Kind = 'crosses' then
     Result:= 'CROSSES ' + pItem.Text
@@ -751,23 +801,10 @@ begin
     Result:= pItem.Text + (if pItem.Grade <> '' then ' [' + pItem.Grade + ']' else '');
 end;
 
-/// <summary>One Form A line of an item, for a tooltip (the text's own words, never re-phrased).</summary>
-/// <param name="pItem">The step.</param>
-/// <param name="pNums">The number text, e.g. '[09]'.</param>
-/// <returns>'[09] SERVER CALLS X @file:1 -- note'.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Chart.ItemHead, DRagLint.Charts.Trace.FormA.FormatTraceNote</para>
-/// <para>Returns: pNums + ' ' + (if pItem.Actor &lt;&gt; '' then pItem.Actor + ' ' else '') + ItemHead(pItem) + ' @' + pItem.Anchor</para>
-/// <seealso cref="DRagLint.Charts.Trace.Chart.ItemHead"/>
-/// <seealso cref="DRagLint.Charts.Trace.FormA.FormatTraceNote"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function FormatTraceChartTip(pItem: TTraceItem; const pNums: string): string;
 begin
   var Note:= FormatTraceNote(pItem.Routine, pItem.Note, pItem.Ask);
-  Result:= pNums + ' ' + (if pItem.Actor <> '' then pItem.Actor + ' ' else '') + ItemHead(pItem) + ' @' + pItem.Anchor
+  Result:= pNums + ' ' + (if pItem.Actor <> '' then pItem.Actor + ' ' else '') + TraceChartItemHead(pItem) + ' @' + pItem.Anchor
     + (if Note <> '' then ' -- ' + Note else '');
 end;
 
@@ -906,21 +943,16 @@ begin
   FSb.Append(pS).Append(CRLF);
 end;
 
-procedure TChartBuilder.ReadLanes;
+function TraceChartLanes(pTrace: TTrace): TArray<string>;
 begin
-  var Lanes:= TList<string>.Create;
-  try
-    for var Part in TRegEx.Split(FTrace.Tiers, RE_TIER_SPLIT) do
-      if Part <> '' then
-        Lanes.Add(UpperCase(Trim(Part)));
-    FLanes:= Lanes.ToArray;
-  finally
-    Lanes.Free;
-  end;
-  if Length(FLanes) = 0 then
+  Result:= [];
+  for var Part in TRegEx.Split(pTrace.Tiers, RE_TIER_SPLIT) do
+    if Part <> '' then
+      Result:= Result + [UpperCase(Trim(Part))];
+  if Length(Result) = 0 then
     raise EChartsTrace.Create(PS_TRACE_ERR + 'the trace has no TIERS header');
-  for var Lane in FLanes do
-    if LaneInk(Lane) = nil then
+  for var Lane in Result do
+    if TraceChartLaneInk(Lane) = nil then
       raise EChartsTrace.Create(PS_TRACE_ERR + 'TIERS names ''' + Lane + ''', which has no lane style (R19)');
 end;
 
@@ -1003,8 +1035,7 @@ begin
   end
   else if (pLane = LANE_DATABASE) and ChartSqlAnchor(pItem.Anchor) then
   begin
-    var M:= TRegEx.Match(pItem.Text, RE_SUBJECT);
-    var Subj:= if M.Success then M.Groups[1].Value else pItem.Text;
+    var Subj:= TraceChartSubject(pItem.Text);
     Result.Key:= 'col|' + pItem.Anchor + '|' + Subj;
     Result.Kind:= KIND_COLUMN;
     Result.Title:= Subj;
@@ -1506,7 +1537,7 @@ end;
 
 function TChartBuilder.NodeHtml(pNode: TChartNode): string;
 begin
-  var Ink:= LaneInk(pNode.Lane);
+  var Ink:= TraceChartLaneInk(pNode.Lane);
   var Tb:= TStringBuilder.Create;
   try
     var Bg:= if pNode.Kind = KIND_STOPS then '#FFF1F1' else if pNode.Kind = KIND_ALSO then '#FAFAFB' else '#FFFFFF';
@@ -1535,7 +1566,7 @@ end;
 
 class function TChartBuilder.NodeAttr(pNode: TChartNode): string;
 begin
-  var Ink:= LaneInk(pNode.Lane);
+  var Ink:= TraceChartLaneInk(pNode.Lane);
   if pNode.Kind = KIND_COLUMN then
     Result:= 'shape=cylinder, style=filled, fillcolor="' + Ink[1] + '", color="' + Ink[0] + '", margin=0.12'
   else if pNode.Kind = KIND_STOPS then
@@ -1606,7 +1637,7 @@ begin
           Fl.Add(F);
       if (InLane.Count = 0) and (Fl.Count = 0) then
         Continue;
-      var Ink:= LaneInk(Lane);
+      var Ink:= TraceChartLaneInk(Lane);
       L('  subgraph cluster_lane_' + LowerCase(Lane) + ' {');
       L('    label=<<B>' + Lane + '</B>>; labeljust=l; fontcolor="' + Ink[2] + '"; style="rounded,filled"; color="'
         + Ink[0] + '"; fillcolor="' + Ink[1] + '"; penwidth=1.5; margin=12;');
@@ -1705,7 +1736,7 @@ end;
 
 function TChartBuilder.Build: TTraceChart;
 begin
-  ReadLanes;
+  FLanes:= TraceChartLanes(FTrace);
   WalkSteps;
   ApplySizeRules;
   L('digraph roundtrip {');

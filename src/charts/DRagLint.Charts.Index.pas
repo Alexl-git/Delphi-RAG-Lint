@@ -448,6 +448,9 @@ type
     /// <param name="pAlias">The call_edges alias in the chart's SQL.</param>
     /// <returns>A parenthesised predicate, safe after AND / WHERE.</returns>
     function CallsOnlySql(const pAlias: string): string;
+    /// <summary>The store behind the queries, for a reader shared with another consumer (the lint rules).</summary>
+    /// <remarks>Owned by the index when it opened it, else by the caller of CreateOn: never free it through this property.</remarks>
+    property Store: TSQLiteSymbolStore read FStore;
     /// <summary>The NOTE lines the PS wrote to the host, oldest first.</summary>
     property Notes: TStrings read FNotes;
   end;

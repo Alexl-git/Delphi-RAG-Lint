@@ -934,6 +934,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `ask` | [ask](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ask) | Ask one report question and print the answer as text | index, graphviz |
 | `ask` | [Chart questions](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Diagrams-and-Charts) | Every chart question of the Reports submenu and drag-lint ask, imported from REPORT_QUESTIONS | index, graphviz |
 | `ask` | [datamodule report](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/datamodule-report) | What a data module (or form, or dataset ViewModel) holds and who uses it, from code and .dfm files; list = sizes per module; chart datamodule-map |  |
+| `ask` | [Round-trip data-flow diagram](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/round-trip-data-flow) | Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow | index, graphviz |
 | `bench-context` | [bench-context](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/bench-context) | Benchmarks the context command by building context bundles for a sample of symbols against a database |  |
 | `bookmarks-restore` | [bookmarks](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/bookmarks) | Lists or finds the dl:bk comment-anchor bookmarks in a unit or a folder, and strips / restores them on request |  |
 | `bookmarks-strip` | [bookmarks](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/bookmarks) | Lists or finds the dl:bk comment-anchor bookmarks in a unit or a folder, and strips / restores them on request |  |
@@ -1913,6 +1914,9 @@ stops it, exit 3, with the reindex command on stderr). A human in RAD Studio ask
 from drag-lint > Reports (caret -> typeat -> `drag-lint ask`); an agent uses the command line:
 
     drag-lint ask round-trip --target frmBlueprint4.dxDBGrid1FtrsVNum --project C:\Projects\MyApp\CLIENT\MyApp.dproj
+
+Add `--mode data-flow` (1.69) when a person will look at the picture: the bundle's graph then shows only
+where the value goes; the text answer does not change.
 
 A path or set across units, forms or processes -> the verb first. One member in one file -> `query` /
 `find-callers` or Grep. Question ids, target forms, output and exit codes: `charts\README.md`

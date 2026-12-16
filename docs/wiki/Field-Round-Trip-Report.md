@@ -156,9 +156,15 @@ IDE plugin. To produce this report you need:
 Then add the two Tools entries, with your `drag-lint.exe` path in the Program field, and follow the steps above with your own form
 and column.
 
+## The pictures of the trace
+
+`round-trip` also draws its trace (`graph.svg` / `.png` / `.pdf`, and on the
+bundle's `index.html`): by default every step, condition and contract in cards
+per routine; with `--mode data-flow` only where the value goes -- see
+[Round-trip data-flow diagram](round-trip-data-flow).
+
 ## Not yet
 
 * The *drag-lint > Reports* menu runs `drag-lint ask`;
   the Tools entries above remain the fallback without the plugin.
-* `round-trip` as a picture; today it is text.
 * A Graphviz location setting for the chart scripts.

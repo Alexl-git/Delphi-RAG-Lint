@@ -43,9 +43,9 @@ out, or accept the finding with `--baseline`.
 The lint form of `ask sent-not-handled`, same definitions:
 
 * command = an enum value;
-* sent = named in a routine (outside the transport units) that calls a routine of a transport unit
+* sent = named on a line (outside the transport units) that calls a routine of a transport unit
   (unit name `Pipes.*`, `uPipe*`, `uBroadcast*`);
-* handled = the counterpart index names it in any routine outside its transport units.
+* handled = the counterpart index names it anywhere, its transport units included.
 
 ```
 drag-lint lint-all --db CLIENT.sqlite --counterpart-db SERVER.sqlite --rule sent-not-handled

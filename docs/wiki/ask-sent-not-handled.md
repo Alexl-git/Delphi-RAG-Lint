@@ -1,6 +1,6 @@
 # ask: sent-not-handled
 
-**Protocol commands this project sends that the other side never handles.** A question over two indexes (client and server), not a lint rule. One of the questions of the `ask` verb -- see [Diagrams and Charts](Diagrams-and-Charts) for the model, the bundle and click-to-source.
+**Protocol commands this project sends that the other side never handles.** A question over two indexes (client and server); the lint rule [`sent-not-handled`](v169-sonar-4) (`lint-all --counterpart-db`) reports the same commands as findings. One of the questions of the `ask` verb -- see [Diagrams and Charts](Diagrams-and-Charts) for the model, the bundle and click-to-source.
 
 ## Asking it
 
@@ -22,12 +22,14 @@ One box per sent command: red when the counterpart never handles it, green when 
 
 ## It stands on
 
-* **Sent**: a command (an enum constant) named in a routine that also calls a routine of a transport unit (unit name `Pipes.*`, `uPipe*` or `uBroadcast*`, the same convention [`crosses-boundary`](ask-crosses-boundary) uses). Routines inside the transport units themselves do not count.
-* **Handled**: the counterpart index names the same command (by name, case-blind) in a routine outside the transport units.
+The chart and the lint rule run one shared implementation (since 1.69), so they always name the same commands.
+
+* **Sent**: a command (an enum constant) named on a line that also calls a routine of a transport unit (unit name `Pipes.*`, `uPipe*` or `uBroadcast*`, the same convention [`crosses-boundary`](ask-crosses-boundary) uses), as in `SendCmd(cmdSave)`. Lines inside the transport units themselves do not count.
+* **Handled**: the counterpart index names the same command (by name, case-blind) anywhere, its transport units included: a dispatcher often lives there.
 
 ## Read it carefully
 
 * "Handled" means named, not proven dispatched: a counterpart routine that only sends the command back counts as handling it, so the list can miss a command whose only far-side use is another send. It never reports a command the far side does name.
 * A command is matched by its constant name; two enums with the same constant name in the two indexes are one command.
-* A sender that passes the command through a variable (not as a named constant) is not seen.
+* A sender that passes the command through a variable (not as a named constant), or names it on another line than the call, is not seen.
 * Zero never-handled commands is an answer ("every command sent here is handled"), not an error; zero sent commands is refused, because the transport convention probably does not match this project.

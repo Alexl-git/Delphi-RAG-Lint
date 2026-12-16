@@ -47,7 +47,7 @@ uses
   DRagLint.Charts.Sql, DRagLint.Charts.Chain, DRagLint.Charts.Tools, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Shim,
   DRagLint.Charts.Trace.Anchor, // dl:unit DRagLint.Charts.Trace.Anchor accepted -- RT_EVENTS, the write events, travel with the wiring reader and the anchor result this unit already uses
   DRagLint.Charts.Trace.Calc, // dl:unit DRagLint.Charts.Trace.Calc accepted -- CALC_KIND_CALCULATED travels with the calc decision (TCalcInfo) this unit reads
-  DRagLint.Charts.Trace.Walk, DRagLint.Charts.Trace.Chart;
+  DRagLint.Charts.Trace.Walk, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow;
 
 const
   { Emit-RoundTrip.ps1:53 -BoundaryPattern, split on '|' into one LIKE per part (RT7) }
@@ -96,6 +96,9 @@ const
   MODE_WRITE = 'write';
   MODE_READ = 'read';
   DIR_WRITE = 'write';
+  { --mode: which picture of the trace is drawn (the text is the same) }
+  VIEW_FULL = 'full';
+  VIEW_DATA_FLOW = 'data-flow';
   NO_ANCHOR = 'index:0';
   UNKNOWN_ANCHOR = 'unknown:0';
   CLIENT_PREFIX_RX = '^CLIENT-';
@@ -186,6 +189,7 @@ type
       pAllClickable: Boolean): TArray<TMetaField>;
     function DerivedRows: TArray<string>;
     function DerivedCommands: TArray<string>;
+    function DrawnDot(const pText: string; pPaths: TDictionary<string, string>; out pNodes: Integer; out pFields: TArray<TMetaField>): string;
   public
     constructor Create(const pArgs: TQuestionArgs; const pOutDir: string);
     destructor Destroy; override;
@@ -832,6 +836,34 @@ begin
     TMetaField.Bool('AllClickable', pAllClickable)];
 end;
 
+{ the picture --mode asks for, drawn from the written bytes pText; pFields: the data-flow view's own counts, none for the full chart }
+function TRoundTripRun.DrawnDot(const pText: string; pPaths: TDictionary<string, string>; out pNodes: Integer;
+  out pFields: TArray<TMetaField>): string;
+begin
+  pFields:= [];
+  var Reread:= ReadFormA(pText);
+  try
+    if SameText(FArgs.Command.Get('Mode'), VIEW_DATA_FLOW) then
+    begin
+      var Flow:= TDataFlow.Create(Reread);
+      try
+        pNodes:= Flow.Nodes.Count;
+        pFields:= [TMetaField.Str('View', VIEW_DATA_FLOW), TMetaField.Int('FlowEdges', Flow.Edges.Count),
+          TMetaField.Int('RowsOnEdges', Flow.RowsOnEdges)];
+        Exit(Flow.Dot(pPaths));
+      finally
+        Flow.Free;
+      end;
+    end;
+    var Chart:= TraceChart(Reread, pPaths, TChartCaps.Default);
+    pNodes:= Chart.Manifest.Nodes;
+    Chart.Manifest.Free;
+    Result:= Chart.Dot;
+  finally
+    Reread.Free;
+  end;
+end;
+
 { ---- the question ---- }
 
 function TRoundTripRun.Emit: TChartResult;
@@ -864,19 +896,13 @@ begin
   var Paths:= AnchorPathsOf(Text);
   try
     { the chart is drawn from the BYTES just written, never from a second walk (R5); a renderer throw is loud }
-    var Reread:= ReadFormA(Text);
-    var Chart: TTraceChart;
-    try
-      Chart:= TraceChart(Reread, Paths, TChartCaps.Default);
-    finally
-      Reread.Free;
-    end;
+    var ChartNodes: Integer;
+    var ViewFields: TArray<TMetaField>;
+    var ChartDot:= DrawnDot(Text, Paths, ChartNodes, ViewFields);
     var ChartError:= '';
-    var ChartNodes:= Chart.Manifest.Nodes;
-    Chart.Manifest.Free;
     try
       var Msgs: TArray<string>;
-      Result.Layout:= DotLayout(FArgs.Dot, Chart.Dot, FOutDir, FBase, Msgs);
+      Result.Layout:= DotLayout(FArgs.Dot, ChartDot, FOutDir, FBase, Msgs);
     except
       on E: Exception do
       begin
@@ -909,7 +935,7 @@ begin
     Result.RightCount:= C.Unresolved;
     Result.ClickTargets:= Anchors;
     Result.AllClickable:= Clickable;
-    Result.Fields:= ResultFields(ChartError, ChartNodes, Anchors, Clickable);
+    Result.Fields:= ResultFields(ChartError, ChartNodes, Anchors, Clickable) + ViewFields;
   finally
     Paths.Free;
   end;
@@ -917,6 +943,9 @@ end;
 
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  var Mode:= pArgs.Command.Get('Mode');
+  if (Mode <> '') and not SameText(Mode, VIEW_FULL) and not SameText(Mode, VIEW_DATA_FLOW) then
+    raise EChartsQuestion.CreateFmt('round-trip: --mode "%s" is not one of %s, %s', [Mode, VIEW_FULL, VIEW_DATA_FLOW]);
   { New-DiagramArtifact refuses before the PS emitter is reached }
   if (pArgs.ServerDbPath = '') or (pArgs.SqlDbPath = '') then
     raise EChartsQuestion.Create('round-trip needs -ServerDbPath (the SERVER clone) and -SqlDbPath (the SQL-script clone); ' +

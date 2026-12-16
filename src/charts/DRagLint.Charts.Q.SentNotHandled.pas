@@ -3,16 +3,12 @@ unit DRagLint.Charts.Q.SentNotHandled;
 { drag-lint 1.56 -- lane CHB-2: the chart question `sent-not-handled` (`ask sent-not-handled`).
   G-71: protocol commands that are sent but never handled, over --counterpart-db.
   The id, its menu caption and its two count labels are a row of V156_QUESTIONS in DRagLint.Charts.Question
-  (written by W2FRAME; another wording is a request to INT). A question, not a lint rule (owner ruling).
+  (written by W2FRAME; another wording is a request to INT). The picture of the lint rule of the same name.
 
-  Definitions (the same evidence crosses-boundary uses; the chart prints them):
-    command  = an enum_value symbol (a protocol command constant);
-    sent     = the project index has a routine that names the command AND calls a routine of a transport unit
-               (unit name Pipes.% | uPipe% | uBroadcast%); the transport units' own routines do not count;
-    handled  = the counterpart index names the same command (by name, case-blind) in a routine outside the
-               transport units.
-  A command the counterpart merely sends is therefore counted handled: the question leaves no real handler
-  unreported, and may miss a command whose only counterpart use is another send. It says so in the graph.
+  "Sent" and "handled" are DRagLint.Storage.ProtocolCommands.SentCommands, the one implementation the lint rule
+  sent-not-handled (lint-all --counterpart-db) reads too, so the two name the same commands (1.69); the chart
+  prints both definitions. A command the counterpart merely sends is counted handled: the question accuses no
+  command the far side names, and may miss one whose only counterpart use is another send.
   Target is `project` (every sent command) or one command name. With no --counterpart-db the question is
   refused: without the far side "never handled" cannot be told from "handled elsewhere". }
 
@@ -25,106 +21,35 @@ const
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, System.Generics.Defaults,
-  DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.Tools;
+  System.SysUtils, System.Classes,
+  DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.Tools,
+  DRagLint.Storage.ProtocolCommands;
 
 const
   DEFAULT_CAP = 40;
-  BOUNDARY_PATTERN = 'Pipes.%|uPipe%|uBroadcast%';
   PROJECT_TARGET = 'project';
   OK_FILL = '#E2F1EF';
   BAD_FILL = '#FDE8E8';
   NOTE_INK = '#8A94A6';
 
-type
-  /// <summary>One sent command.</summary>
-  TSentCommand = record
-    Name: string;
-    QName: string;
-    Senders: Integer;
-    Line: Integer;
-    Path: string;
-    Handled: Boolean;
-  end;
-
-// the SQL predicate "file pFileCol belongs to a transport unit"
-function BoundaryFileSql(const pFileCol: string): string;
-begin
-  var Likes: TArray<string>:= [];
-  for var P in BOUNDARY_PATTERN.Split(['|']) do
-    Likes:= Likes + ['u.qualified_name LIKE ''' + TChartsIndex.SqlText(P) + ''''];
-  Result:= pFileCol + ' IN (SELECT u.file_id FROM symbols u WHERE u.kind = ''unit'' AND (' + string.Join(' OR ', Likes) + '))';
-end;
-
-// the commands the project index sends: named in a routine that calls into a transport unit
-function SentCommands(const pIndex: TChartsIndex; const pOnly: string): TList<TSentCommand>;
-begin
-  Result:= TList<TSentCommand>.Create;
-  var Rows:= pIndex.Query(
-    'SELECT tgt.name AS nm, tgt.qualified_name AS q, COUNT(DISTINCT r.enclosing_symbol_id) AS senders,' + sLineBreak +
-    '       MIN(r.start_line) AS line, MIN(f.path) AS path' + sLineBreak +
-    '  FROM refs r' + sLineBreak +
-    '  JOIN symbols tgt ON tgt.id = r.symbol_id AND tgt.kind = ''enum_value''' + sLineBreak +
-    '  JOIN files f ON f.id = r.file_id' + sLineBreak +
-    ' WHERE NOT (' + BoundaryFileSql('r.file_id') + ')' + sLineBreak +
-    '   AND r.enclosing_symbol_id IN (' + sLineBreak +
-    '       SELECT r2.enclosing_symbol_id FROM call_edges ce' + sLineBreak +
-    '         JOIN refs r2 ON r2.id = ce.ref_id' + sLineBreak +
-    '         JOIN symbols s ON s.id = ce.target_symbol_id' + sLineBreak +
-    '        WHERE ' + BoundaryFileSql('s.file_id') + ' AND ' + pIndex.CallsOnlySql('ce') + ')' + sLineBreak +
-    '   AND (''' + TChartsIndex.SqlText(pOnly) + ''' = '''' OR LOWER(tgt.name) = LOWER(''' + TChartsIndex.SqlText(pOnly) + '''))' + sLineBreak +
-    ' GROUP BY tgt.qualified_name, tgt.name' + sLineBreak +
-    ' ORDER BY LOWER(tgt.name), tgt.qualified_name');
-  try
-    for var R in Rows do
-    begin
-      var C: TSentCommand;
-      C.Name:= R.S('nm');
-      C.QName:= R.S('q');
-      C.Senders:= R.I('senders');
-      C.Line:= R.I('line');
-      C.Path:= R.S('path');
-      C.Handled:= False;
-      Result.Add(C);
-    end;
-  finally
-    Rows.Free;
-  end;
-end;
-
-// marks every command the counterpart index names outside a transport unit as handled
-procedure MarkHandled(const pArgs: TQuestionArgs; const pCmds: TList<TSentCommand>);
+// the commands the project index sends and whether the counterpart handles them; pOnly '' = every command
+function CommandsOf(const pArgs: TQuestionArgs; const pOnly: string): TArray<TSentCommand>;
 var
   Note: string;
 begin
-  var Names: TArray<string>:= [];
-  for var C in pCmds do
-    Names:= Names + [C.Name];
-  if Length(Names) = 0 then
-    Exit;
-  var Far:= TChartsIndex.Create(CloneDb(pArgs.CounterpartDb, pArgs.CloneRoot, Note));
-  var Known:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  Result:= nil;
+  var Near:= TChartsIndex.Create(pArgs.GuardedDb);
   try
-    var Rows:= Far.Query(
-      'SELECT DISTINCT tgt.name AS nm FROM refs r' + sLineBreak +  // dl:ok sql-injection-concat@2e06 -- read-only index query; names go through SqlInList (quoted), the boundary predicate is built from a constant
-      '  JOIN symbols tgt ON tgt.id = r.symbol_id AND tgt.kind = ''enum_value''' + sLineBreak +
-      ' WHERE NOT (' + BoundaryFileSql('r.file_id') + ')' + sLineBreak +
-      '   AND tgt.name IN (' + TChartsIndex.SqlInList(Names) + ')');
+    var Far:= TChartsIndex.Create(CloneDb(pArgs.CounterpartDb, pArgs.CloneRoot, Note));
     try
-      for var R in Rows do
-        Known.AddOrSetValue(R.S('nm'), True);
+      for var C in SentCommands(Near.Store, Far.Store) do
+        if (pOnly = '') or SameText(C.Name, pOnly) then
+          Result:= Result + [C];
     finally
-      Rows.Free;
-    end;
-    for var K:= 0 to pCmds.Count - 1 do
-    begin
-      var C:= pCmds[K];
-      C.Handled:= Known.ContainsKey(C.Name);
-      pCmds[K]:= C;
+      Far.Free;
     end;
   finally
-    Known.Free;
-    Far.Free;
+    Near.Free;
   end;
 end;
 
@@ -146,13 +71,11 @@ begin
   if pArgs.CounterpartDb = '' then
     raise EChartsQuestion.Create('sent-not-handled needs the other side: give --counterpart-db <index>');
   var Only:= if SameText(Trim(pArgs.Target), PROJECT_TARGET) then '' else Trim(pArgs.Target);
-  var Index:= TChartsIndex.Create(pArgs.GuardedDb);
-  var Cmds:= SentCommands(Index, Only);
+  var Cmds:= CommandsOf(pArgs, Only);
   var Sb:= TStringBuilder.Create;
   try
-    if Cmds.Count = 0 then
-      raise EChartsQuestion.Create('no command is sent in this index (a command is an enum constant named in a routine that calls a transport unit: ' + BOUNDARY_PATTERN + ')');
-    MarkHandled(pArgs, Cmds);
+    if Length(Cmds) = 0 then
+      raise EChartsQuestion.Create('no command is sent in this index (a command is an enum constant named on a line that calls a transport unit: ' + TRANSPORT_UNIT_PATTERNS + ')');
     var Never:= 0;
     for var C in Cmds do
       if not C.Handled then
@@ -160,10 +83,10 @@ begin
     var CapCmds:= if pArgs.Cap > 0 then pArgs.Cap else DEFAULT_CAP;
     // never-handled first: the cap must not cut the finding
     var Order: TArray<Integer>:= [];
-    for var K:= 0 to Cmds.Count - 1 do
+    for var K:= 0 to High(Cmds) do
       if not Cmds[K].Handled then
         Order:= Order + [K];
-    for var K:= 0 to Cmds.Count - 1 do
+    for var K:= 0 to High(Cmds) do
       if Cmds[K].Handled then
         Order:= Order + [K];
     var Shown:= Length(Order);
@@ -172,8 +95,8 @@ begin
     Sb.AppendLine('digraph sentnothandled {');
     Sb.AppendLine('  rankdir=LR; bgcolor="transparent"; nodesep=0.3;');
     Sb.AppendLine('  node [fontname="Consolas", fontsize=12, shape=box, style="rounded,filled"];');
-    Sb.AppendLine(Format('  graph [label="%d sent, %d never handled; sent = names a command and calls a transport unit, handled = the counterpart names it outside the transport units%s", labelloc=b];',
-      [Cmds.Count, Never, if Shown < Length(Order) then Format('; %d command(s) not shown (cap %d)', [Length(Order) - Shown, CapCmds]) else '']));
+    Sb.AppendLine(Format('  graph [label="%d sent, %d never handled; sent = named on a line that calls a transport unit, handled = the counterpart names it%s", labelloc=b];',
+      [Length(Cmds), Never, if Shown < Length(Order) then Format('; %d command(s) not shown (cap %d)', [Length(Order) - Shown, CapCmds]) else '']));
     var Anchored:= 0;
     for var K:= 0 to Shown - 1 do
     begin
@@ -186,18 +109,16 @@ begin
     Sb.AppendLine('}');
     var Msgs: TArray<string>;
     Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, 'sent_not_handled', Msgs);
-    Result.LeftCount:= Cmds.Count;
+    Result.LeftCount:= Length(Cmds);
     Result.RightCount:= Never;
     Result.ClickTargets:= Result.Layout.Anchors;
     Result.AllClickable:= Result.Layout.Anchors >= Anchored;
-    Result.Fields:= [TMetaField.Int('Sent', Cmds.Count), TMetaField.Int('Handled', Cmds.Count - Never),
+    Result.Fields:= [TMetaField.Int('Sent', Length(Cmds)), TMetaField.Int('Handled', Length(Cmds) - Never),
       TMetaField.Int('NeverHandled', Never), TMetaField.Int('Shown', Shown),
       TMetaField.Int('Hidden', Length(Order) - Shown), TMetaField.Int('ClickTargets', Result.Layout.Anchors),
       TMetaField.Int('Expected', Anchored), TMetaField.Bool('AllClickable', Result.AllClickable)];
   finally
     Sb.Free;
-    Cmds.Free;
-    Index.Free;
   end;
 end;
 

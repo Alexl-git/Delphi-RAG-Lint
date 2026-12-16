@@ -261,7 +261,8 @@ begin
   Result:= [
     'Usage: drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <index>]',
     '         [--to <routine B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>]',
-    '         [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both] [--max-rows N]',
+    '         [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--max-rows N]',
+    '         [--mode write|read|both|density|severity|full|data-flow]   (who-writes / who-reads; findings-map; round-trip: which picture)',
     '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
     '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]',
     '  <question>: ' + string.Join(', ', QuestionIds),
