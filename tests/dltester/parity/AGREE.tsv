@@ -738,3 +738,12 @@ autotest__run_scratch_dirs_are_per_run	f1920b99e	PASS	PASS	exe
 autotest__run_v156_frame_guard	f1920b99e	PASS	PASS	exe
 autotest__run_plugin_refresh_findings_queued	f1920b99e	PASS	PASS	exe
 autotest__run_v163_P1_guard_drift	f1920b99e	PASS	PASS	exe
+autotest__run_battery_stderr_guard	0e3016c24	PASS	PASS	exe
+autotest__run_battery_timeout_budget_guard	0e3016c24	PASS	PASS	exe
+autotest__run_manual_freshness_guard	0e3016c24	PASS	PASS	exe
+autotest__run_uses_deps_tab_contract	0e3016c24	PASS	PASS	exe
+autotest__run_pack_release_www_dependency	0e3016c24	PASS	PASS	exe
+autotest__run_copy_treesitter_dlls_locked	0e3016c24	PASS	PASS	exe
+autotest__run_thirdparty_head_guard	0e3016c24	PASS	PASS	exe
+autotest__run_naming_presets_roundtrip	0e3016c24	PASS	PASS	exe
+autotest__run_v166_DTEST_HYG_no_bare_temp	0e3016c24	PASS	PASS	exe

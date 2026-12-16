@@ -1414,16 +1414,7 @@ tests/autotest/run_wiki_blocks.ps1	release	default: fast (6.9 s)	6.9
 tests/autotest/run_with_hiding_rule.ps1	release	default: fast (11.4 s)	11.4
 tests/autotest/run_v165_X16_comment_edit_guard.ps1	weekly	rule slow: 256.9 s >= 20 s	256.9
 tests/autotest/run_v152_BK-TOOLING2B.ps1	weekly	rule slow: 38.5 s >= 20 s	38.5
-tests/autotest/run_v166_DTEST_HYG_no_bare_temp.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_battery_stderr_guard.ps1	release	default: fast (10.9 s)	10.9
-tests/autotest/run_battery_timeout_budget_guard.ps1	release	default: fast (13.7 s)	13.7
-tests/autotest/run_copy_treesitter_dlls_locked.ps1	release	default: fast (0.9 s)	0.9
-tests/autotest/run_pack_release_www_dependency.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_manual_freshness_guard.ps1	release	default: fast (1.2 s)	1.2
-tests/autotest/run_naming_presets_roundtrip.ps1	release	default: fast (0.9 s)	0.9
-tests/autotest/run_thirdparty_head_guard.ps1	release	default: fast (14.0 s)	14.0
 tests/autotest/run_v160_SITE_site.ps1	weekly	rule node: runs node	7.3
-tests/autotest/run_uses_deps_tab_contract.ps1	release	default: fast (1.4 s)	1.4
 tests/autodoc/run_doc_exception_transitive_caught.ps1	release	default: fast (2.9 s)	2.9
 tests/autodoc/run_doc_intrinsics_not_calls.ps1	release	default: fast (1.6 s)	1.6
 tests/autodoc/run_doc_legacy_pure_untouched.ps1	release	default: fast (4.2 s)	4.2

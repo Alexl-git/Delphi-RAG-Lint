@@ -178,3 +178,8 @@ autotest__run_release_ships_wiki_guide_guard	pack copies the guide into the zip	
 autotest__run_release_ships_wiki_guide_guard	control: pack copies the guide into the zip fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
 autotest__run_release_ships_wiki_guide_guard	installer ships the guide	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
 autotest__run_release_ships_wiki_guide_guard	control: installer ships the guide fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
+autotest__run_pack_release_www_dependency	A1 missing index.json: exit 1	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	A2 refuses and names the full path	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	A3 refuses before the featuregen gate	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	B1 control: with index.json the WWW check passes	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
+autotest__run_pack_release_www_dependency	B2 control: the run reaches the next step (featuregen gate)	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check

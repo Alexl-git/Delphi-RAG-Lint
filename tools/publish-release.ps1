@@ -13,7 +13,7 @@
     2  tools\featuregen-gate.ps1             (gate: featuregen build --all --check; generated pages are committed)
     3  tools\build-manual.ps1                 (exactly once, after the last doc change,
                                                BEFORE the battery so
-                                               run_manual_freshness_guard.ps1 sees it)
+                                               DLT.T4ds4.ManualFreshnessGuard sees it)
     4  tests\run_battery.ps1 -Tier release    [-SkipBattery]
        (1.68: the RELEASE tier of tests\battery-tiers.tsv; the weekly tier runs on its own schedule)
     5  tools\publish-wiki.ps1                 (itself re-runs the featuregen gate)
@@ -31,7 +31,7 @@
   Exit codes: 0 = every step passed; 1 = stopped at the step named in red.
 
   ORDER vs spec section 12: section 12 lists the battery before the manual. The
-  manual runs first here because the battery's run_manual_freshness_guard.ps1
+  manual runs first here because the battery's DLT.T4ds4.ManualFreshnessGuard
   FAILS on a manual older than the wiki, and the manual reads no battery output;
   both orders rebuild it exactly once, after the last doc change (15.6).
 #>

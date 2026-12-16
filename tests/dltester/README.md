@@ -44,7 +44,7 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   Crashed runs (dead pid, older than 1 h) are swept at the next start.
 * Scratch folders: `TDLTemp.NewTestDir(Fixture, Test)` (deleted when the test ends, PASS or FAIL; a folder made in
   `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end).
-  Never a bare TEMP path: `tests\autotest\run_v166_DTEST_HYG_no_bare_temp.ps1` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
+  Never a bare TEMP path: `DLT.T4as5.V166DtestHygNoBareTemp` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
 * `DLTESTER_KEEP_TEMP=1` keeps the folders of FAILED tests only (`DL_KEEP_WORKDIR` is gone).
 * A folder `TDLWorkDir.Drop` cannot delete is REPORTED: `DLT.Temp: undeleted <dir> -- left: <what>` on stderr and
   `undeleted: ...` in that test's results-line message (a cwd inside it or another process's handle holds it).

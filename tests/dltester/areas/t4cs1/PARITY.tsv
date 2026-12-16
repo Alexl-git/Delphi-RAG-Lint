@@ -123,3 +123,18 @@ autotest__run_battery_heartbeat_guard	the control run timed out too (so the two 
 autotest__run_battery_heartbeat_guard	the runner name and its result appear on one line	TDLT4cs1BatteryHeartbeatGuardTest.T1HeartbeatCheck	exe	check-for-check
 autotest__run_battery_heartbeat_guard	malformed line rejected: <*>	TDLT4cs1BatteryHeartbeatGuardTest.T1HeartbeatCheck	exe	check-for-check
 autotest__run_battery_heartbeat_guard	a well-formed TIMEOUT line is accepted	TDLT4cs1BatteryHeartbeatGuardTest.T1HeartbeatCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	the battery runner exists	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	the -List probe exits 0	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	the -List probe writes NOTHING to stderr	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	...and in particular executes no unrecognized command	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	the probe actually EXECUTED the region that was corrupt	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	the corrupt probe DOES dirty stderr	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	...while still EXITING 0 and running the lines after it	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_stderr_guard	a PARSE check would NOT have caught it	TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	exe	check-for-check
+autotest__run_battery_timeout_budget_guard	parallel run timed out the sleeper	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
+autotest__run_battery_timeout_budget_guard	parallel TIMEOUT report names the effective budget 4s	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
+autotest__run_battery_timeout_budget_guard	parallel TIMEOUT report does NOT print the base 2s	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
+autotest__run_battery_timeout_budget_guard	POSITIVE CONTROL: serial run reports the base 2s	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	A1 no throw	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	B1 throws (a stale DLL is not kept silently)	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	C1 copied	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check

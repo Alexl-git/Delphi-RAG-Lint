@@ -27,7 +27,7 @@
   in the right part without editing this script.
 
   STALENESS. This output goes out of date the moment a wiki page changes, and
-  nobody will remember to regenerate it. tests\autotest\run_manual_freshness_guard.ps1
+  nobody will remember to regenerate it. DLTester DLT.T4ds4.ManualFreshnessGuard
   fails the battery when the .docx is older than the newest docs\wiki\*.md.
 
 .PARAMETER Repo
