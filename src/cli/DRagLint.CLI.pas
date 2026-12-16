@@ -22018,8 +22018,9 @@ end;
 
 { 1.69.1: a --library-db that names no library file. A folder can never be one: refused for every verb (index and
   lint skipped it and answered without a library, find-callees and context died in SQLite). `index` refuses a missing
-  file too -- it STORES what the library answers, so a skipped library is a wrong index with exit 0. The other verbs
-  keep their own answer to a missing file (lint-all, cycles --plan and sbom refuse; lint reads without one). 'none'
+  file too -- it STORES what the library answers, so a skipped library is a wrong index with exit 0 -- and so do
+  find-callees and context, which died in SQLite on one. The other verbs keep their own answer to a missing file
+  (lint-all, cycles --plan and sbom refuse; lint reads without one, pinned by LintRuleNarrowsCheckers). 'none'
   = no library. True = refused (the message is on stderr); the caller exits 2. }
 function LibraryDbArgRefused(const AArgs: TArgs): Boolean;
 begin
@@ -22028,7 +22029,7 @@ begin
   begin
     if SameText(Lib, 'none') or TFile.Exists(Lib) then Continue;
     var IsFolder:= TDirectory.Exists(Lib);
-    if not IsFolder and (AArgs.Command <> 'index') then Continue;
+    if not IsFolder and not MatchText(AArgs.Command, ['index', 'find-callees', 'context']) then Continue;
     Writeln(ErrOutput, Format('ERROR: %s: --library-db %s: %s. Nothing was done. Pass a library index file (<lib.sqlite>; ' +
       'resolve-dbs --platform win32|win64 prints the configured one), or --library-db none for no library.',
       [AArgs.Command, (if IsFolder then 'is a folder, not a file' else 'does not exist'), Lib]));

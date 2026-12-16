@@ -48,9 +48,9 @@
   "requires": ["index", "graphviz"],
   "related": ["butterfly", "call-graph-butterfly", "circular-uses-report-cycles-fix-plan", "export-graph-dot", "interface-implementors"],
   "verified": {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
-    "surfaceHash": "8283dcc587bd3e0dfc8c665b7bc89c43457a628474055c9704b7d3923ccf18ec"
+    "build": "1.69.0-alpha",
+    "surfaceHash": "e763c6fc6b727a435e4fac8de19a92ab8ab701702644f37edcdd19846163468b"
   }
 }

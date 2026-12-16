@@ -21,6 +21,7 @@ type
     FDb: string;
     FLib: string;
     procedure CheckIndexRefuses(const pLib, pTag: string);
+    procedure CheckVerbRefuses(const pVerb, pLib: string);
   public
     /// <summary>Writes the sources, builds the library index and the project index.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -45,6 +46,11 @@ type
     [TestCase('find-callees', 'find-callees')]
     [TestCase('context', 'context')]
     procedure OtherVerbsRefuseAFolder(const pVerb: string);
+    /// <summary>find-callees and context name a missing library file instead of ending in a SQLite error.</summary>
+    [Test]
+    [TestCase('find-callees', 'find-callees')]
+    [TestCase('context', 'context')]
+    procedure ReadersNameAMissingFile(const pVerb: string);
   end;
 
 implementation
@@ -157,7 +163,7 @@ begin
   end;
 end;
 
-procedure TDLV169LibraryDbArgTest.OtherVerbsRefuseAFolder(const pVerb: string);
+procedure TDLV169LibraryDbArgTest.CheckVerbRefuses(const pVerb, pLib: string);
 var
   Args: TArray<string>;
 begin
@@ -166,9 +172,19 @@ begin
   else if pVerb = 'find-callees' then Args:= [pVerb, '--qname', 'uapp.AppRun']
   else if pVerb = 'context' then Args:= [pVerb, '--task', 'modify uapp.AppRun']
   else Args:= [pVerb];
-  var R:= TDLEngine.Run(Args + ['--db', FDb, LIB_FLAG, FWork], FWork);
+  var R:= TDLEngine.Run(Args + ['--db', FDb, LIB_FLAG, pLib], FWork);
   Assert.AreEqual(EXIT_USAGE, R.ExitCode, R.Both);
-  Assert.IsTrue(R.StdErr.Contains('ERROR: ' + pVerb + ': --library-db') and R.StdErr.Contains(FWork), R.Both);
+  Assert.IsTrue(R.StdErr.Contains('ERROR: ' + pVerb + ': --library-db') and R.StdErr.Contains(pLib), R.Both);
+end;
+
+procedure TDLV169LibraryDbArgTest.OtherVerbsRefuseAFolder(const pVerb: string);
+begin
+  CheckVerbRefuses(pVerb, FApp);
+end;
+
+procedure TDLV169LibraryDbArgTest.ReadersNameAMissingFile(const pVerb: string);
+begin
+  CheckVerbRefuses(pVerb, TPath.Combine(FWork, 'no-such-library.sqlite'));
 end;
 
 initialization

@@ -516,8 +516,8 @@
     "version": "1.68.3-alpha"
   },
   "features/format-whole-project-with-yadf.md": {
-    "hash": "1d7bbd3645c1f0057b451b7d24930c172a839b39520dd14a85d1700cba1e4ae5",
-    "version": "1.64.0-alpha"
+    "hash": "b96d8487be97c651f0d0ac862ab93bd243296e6d44783a49ff9dbac7bd4a8c30",
+    "version": "1.69.0-alpha"
   },
   "features/format-with-yadf.md": {
     "hash": "7fdc63887d469645d737e8eb9f42314018f01482006b2c831753314abd403ee6",
@@ -1076,8 +1076,8 @@
     "version": "1.67.0-alpha"
   },
   "features/show-as-graph.md": {
-    "hash": "03d5fc218931f4ee1ecb66ac53e91acfc6fbe6ec084b2c2325b1e11217a273d9",
-    "version": "1.68.3-alpha"
+    "hash": "ae905654ac817c4d9022cae8c65227fe6890bf2577b8b27774e0019f92ee95f9",
+    "version": "1.69.0-alpha"
   },
   "features/show-completion.md": {
     "hash": "2ac0e4577f2741660d89f07431932d1bc4600935fc458a969eaa133d73efd6c8",
