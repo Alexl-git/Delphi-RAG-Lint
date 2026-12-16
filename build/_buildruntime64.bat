@@ -1,12 +1,19 @@
 @echo off
 REM Build tree-sitter.dll for Win64 -> dll-win64/.
+REM Usage: %~nx0 [output-dll]
+REM   output-dll  default <this checkout>\third_party\dll-win64\tree-sitter.dll
+REM the checkout this bat lives in, never the main tree by name: a lane worktree writes its own third_party
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+set "OUT=%~1"
+if "%OUT%"=="" set "OUT=%ROOT%\third_party\dll-win64\tree-sitter.dll"
+set "TSLIB=C:\Projects\tree-sitter-delphi13\node_modules\tree-sitter\vendor\tree-sitter\lib"
 call "%~dp0_vsenv.bat" 64 >NUL 2>NUL
-cd /D "C:\Projects\Delphi-RAG-lint\build"
+cd /D "%~dp0"
 cl /nologo /O2 /LD /MD /D_CRT_SECURE_NO_WARNINGS /wd4146 /wd4244 /wd4267 /wd4090 ^
-   /I "C:\Projects\tree-sitter-delphi13\node_modules\tree-sitter\vendor\tree-sitter\lib\include" ^
-   /I "C:\Projects\tree-sitter-delphi13\node_modules\tree-sitter\vendor\tree-sitter\lib\src" ^
-   "C:\Projects\tree-sitter-delphi13\node_modules\tree-sitter\vendor\tree-sitter\lib\src\lib.c" ^
-   /Fe:"C:\Projects\Delphi-RAG-lint\third_party\dll-win64\tree-sitter.dll" ^
-   /link /DEF:"C:\Projects\Delphi-RAG-lint\build\tree-sitter-runtime.def" ^
+   /I "%TSLIB%\include" ^
+   /I "%TSLIB%\src" ^
+   "%TSLIB%\src\lib.c" ^
+   /Fe:"%OUT%" ^
+   /link /DEF:"%ROOT%\build\tree-sitter-runtime.def" ^
          /MACHINE:X64
 echo EXIT:%errorlevel%

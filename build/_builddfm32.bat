@@ -4,14 +4,27 @@ REM 149 DF: "tree-sitter build" ignores the vcvars32 environment and links an x6
 REM _vsenv.bat 32 (PE machine 0x8664 verified), so the Win32 route compiles src\parser.c with cl
 REM /MACHINE:X86 the way _builddfm32_manual.bat does. parser.c includes tree_sitter/parser.h
 REM relative to its own folder, so no extra include path is needed.
+REM Usage: %~nx0 [grammar-checkout] [output-dll]
+REM   grammar-checkout  default C:\Projects\tree-sitter-dfm (a worktree path works)
+REM   output-dll        default <this checkout>\third_party\dll-win32\tree-sitter-dfm.dll
+set "GRAM=%~1"
+if "%GRAM%"=="" set "GRAM=C:\Projects\tree-sitter-dfm"
+REM the checkout this bat lives in, never the main tree by name: a lane worktree writes its own third_party
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+set "OUT=%~2"
+if "%OUT%"=="" set "OUT=%ROOT%\third_party\dll-win32\tree-sitter-dfm.dll"
+REM The copy into the legacy dll\ folder happens for the default output only: a given output-dll is the one file written.
+set "LEGACY="
+if "%~2"=="" set "LEGACY=%ROOT%\third_party\dll\tree-sitter-dfm.dll"
+for %%I in ("%OUT%") do set "OUTBASE=%%~dpnI"
 call "%~dp0_vsenv.bat" 32 >NUL 2>NUL
-cd /D "C:\Projects\Delphi-RAG-lint\build"
+cd /D "%~dp0"
 cl /nologo /O2 /LD /MD /D_CRT_SECURE_NO_WARNINGS /wd4146 /wd4244 /wd4267 /wd4090 ^
-   "C:\Projects\tree-sitter-DFM\src\parser.c" ^
-   /Fe:"C:\Projects\Delphi-RAG-lint\third_party\dll-win32\tree-sitter-dfm.dll" ^
+   "%GRAM%\src\parser.c" ^
+   /Fe:"%OUT%" ^
    /link /EXPORT:tree_sitter_dfm /MACHINE:X86
 if errorlevel 1 goto :done
-copy /Y "C:\Projects\Delphi-RAG-lint\third_party\dll-win32\tree-sitter-dfm.dll" "C:\Projects\Delphi-RAG-lint\third_party\dll\tree-sitter-dfm.dll" >NUL
-del /Q "C:\Projects\Delphi-RAG-lint\build\parser.obj" "C:\Projects\Delphi-RAG-lint\third_party\dll-win32\tree-sitter-dfm.exp" "C:\Projects\Delphi-RAG-lint\third_party\dll-win32\tree-sitter-dfm.lib" >NUL 2>NUL
+if defined LEGACY copy /Y "%OUT%" "%LEGACY%" >NUL
+del /Q "%~dp0parser.obj" "%OUTBASE%.exp" "%OUTBASE%.lib" >NUL 2>NUL
 :done
 echo EXIT:%errorlevel%

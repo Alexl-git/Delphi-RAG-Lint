@@ -144,7 +144,7 @@ var
   GChartDockable: INTACustomDockableForm = nil;
   GChartForm: TCustomForm = nil;
   GChartRegistered: Boolean = False;
-  GChartWatch: TChartFormWatch = nil;  // dl:ok global-form-variable@185a -- a TComponent free-notification sink, created once, freed in UnregisterDragLintChart
+  GChartWatch: TChartFormWatch = nil;
   GChartFrame: TDragLintChartFrame = nil;  // dl:ok global-form-variable@764f -- a weak pointer to the IDE-owned frame, set and cleared by the frame itself
   GRecentre: TChartRecentreProc = nil;
 

@@ -1346,7 +1346,7 @@ begin
       P.Members:= Ms;
     end;
     if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
-      Writeln(ErrOutput, Format('site: callers %d lookup(s) %.2fs, impact %d walk(s) %.2fs, %d distinct symbol(s) read', [CallerCalls,  // dl:ok locale-sensitive-conversion@8fb0 -- REVIEWED 2026-12-01 v163 REV-MISC, SITE-PERF re-hashed (one more %d arg): diagnostic stderr text, not data
+      Writeln(ErrOutput, Format('site: callers %d lookup(s) %.2fs, impact %d walk(s) %.2fs, %d distinct symbol(s) read', [CallerCalls,
         CallerTicks / TStopwatch.Frequency, ImpactWalks, ImpactTicks / TStopwatch.Frequency, Cache.Count]));
   finally
     Cache.Free;

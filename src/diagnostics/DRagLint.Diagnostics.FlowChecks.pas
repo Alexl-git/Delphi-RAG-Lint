@@ -6059,7 +6059,7 @@ begin
   { Interprocedural object-leak: with a store, the escape analysis asks this oracle
     whether a callee OWNS its argument. True (owns/unknown) keeps the conservative
     escape; False (clearly non-owning unit proc) lets a real leak surface. }
-  if AStore <> nil then  // dl:ok ifthen-to-if-expression@38d8 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if AStore <> nil then
     OwnsOracle :=
       function(const ACalleeName: string; AArgIdx: Integer): Boolean
       var
@@ -6222,7 +6222,7 @@ begin
 
     Cached per (name, index): a routine body calls the same handful of routines
     repeatedly, and each miss is a store query. }
-  if AStore <> nil then  // dl:ok ifthen-to-if-expression@38d8 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if AStore <> nil then
     ParamMode :=
       function(const ACalleeName: string; AIndex: Integer): TParamMode
       var

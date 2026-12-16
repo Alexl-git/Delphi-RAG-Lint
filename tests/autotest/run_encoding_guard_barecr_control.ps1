@@ -39,8 +39,8 @@ try {
   $good  = Join-Path $tmp 'tests\Good.pas'
   [IO.File]::WriteAllBytes($good, $ascii.GetBytes("unit Good;`r`ninterface`r`nimplementation`r`nend.`r`n"))
 
-  function Invoke-Guard {
-    $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $Guard -Repo $tmp 2>&1 } | ForEach-Object { "$_" }
+  function Invoke-Guard([string]$Root = $tmp) {
+    $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $Guard -Repo $Root 2>&1 } | ForEach-Object { "$_" }
     return [pscustomobject]@{ Out = $out; Rc = $LASTEXITCODE }
   }
   $needle = '\[(PASS|FAIL)\] no bare CR'
@@ -63,6 +63,18 @@ try {
   $c = Invoke-Guard
   $lc = @($c.Out | Where-Object { $_ -match $needle })
   Check 'C: trailing bare CR (last byte) -> the check FAILS' ($lc.Count -eq 1 -and $lc[0] -match '\[FAIL\]')
+
+  # 1.69 RULES-TAIL: a -Repo with a trailing backslash cut one character too many off every relative path, so no
+  # file matched git's list, every violation became an "untracked" WARN and the guard passed on a bad tree.
+  & git -C $tmp init -q 2>&1 | Out-Null
+  & git -C $tmp -c core.autocrlf=false -c core.safecrlf=false add -A 2>&1 | Out-Null
+  $d = Invoke-Guard
+  $ld = @($d.Out | Where-Object { $_ -match $needle })
+  Check 'D: tracked offender, -Repo without a trailing backslash -> FAILS' ($ld.Count -eq 1 -and $ld[0] -match '\[FAIL\]')
+  $e = Invoke-Guard ($tmp + '\')
+  $le = @($e.Out | Where-Object { $_ -match $needle })
+  Check 'E: the same tree given WITH a trailing backslash -> FAILS too' ($le.Count -eq 1 -and $le[0] -match '\[FAIL\]')
+  foreach ($gf in [IO.Directory]::GetFiles((Join-Path $tmp '.git'), '*', 'AllDirectories')) { [IO.File]::SetAttributes($gf, 'Normal') }
 } finally {
   [IO.Directory]::Delete($tmp, $true)
 }

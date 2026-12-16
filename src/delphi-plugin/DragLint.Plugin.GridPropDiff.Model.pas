@@ -196,7 +196,7 @@ begin
       Result := Result + [pBefore[VAt]];
       Inc(VAt);
     end;
-    Result := Result + VHunk.Lines; // dl:ok concat-in-loop@1d2b -- REVIEWED v162 GRIDPROP: TArray<string> + TArray<string>, an array append, not a string build (rule reads the element type as the result type)
+    Result := Result + VHunk.Lines;
     if VHunk.LineTo + 1 > VAt then
       VAt := VHunk.LineTo + 1;
   end;

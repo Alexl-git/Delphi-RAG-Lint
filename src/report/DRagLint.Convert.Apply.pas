@@ -5015,7 +5015,29 @@ begin
     else
       Warn(aikUsesUnitUnresolved, U.Line, 0, Format('line %d: warning: could not resolve a unit declaring "%s" to add to uses', [U.Line, U.Name]));
   end;
-end;// Prefixes every line of AReemittedBlock (EmitBlock's CRLF-joined, column-1
+end;
+// The lines of one .dfm object block as text with AIndent, the block's own indent, taken off each line; a line
+// that does not start with it is kept. ReindentBlock puts the indent back, so the continuation lines of a
+// multi-line value, which the re-emit carries verbatim, return to their column instead of moving right by AIndent
+// on every conversion (P1026-E16).
+function OutdentedBlockText(const ALines: TArray<string>; AFirst, ALast: Integer; const AIndent: string): string;
+var
+  SB: TStringBuilder;
+begin
+  SB:= TStringBuilder.Create;
+  try
+    for var I: Integer:= AFirst to ALast do
+    begin
+      if I > AFirst then SB.Append(#13#10);
+      SB.Append(if ALines[I].StartsWith(AIndent) then ALines[I].Substring(AIndent.Length) else ALines[I]);
+    end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+// Prefixes every line of AReemittedBlock (EmitBlock's CRLF-joined, column-1
 // output, trailing CRLF trimmed) with AIndent, so the replacement block lands
 // at the same indentation depth as the original.
 function ReindentBlock(const AReemittedBlock, AIndent: string): string;
@@ -5431,17 +5453,12 @@ begin
   end;
 end;
 
+// ABlocks is InstanceConvertBlocks of the same book and instances: computed once per unit by the caller, not once
+// per link (P1026-E16: instances x rules x links).
 function LinkScopeNames(const ARules: TConversionRuleSet; AConverted: TList<string>;
-  AFromTypes: TDictionary<string, string>; const ALink: TConversionRule): TArray<string>;
+  ABlocks: TDictionary<string, Integer>; const ALink: TConversionRule): TArray<string>;
 begin
-  var RuleBlock: Integer:= LinkRuleBlock(ARules, ALink);
-  if RuleBlock = 0 then Exit(AConverted.ToArray);
-  var Blocks: TDictionary<string, Integer>:= InstanceConvertBlocks(ARules, AConverted, AFromTypes);
-  try
-    Result:= ScopeFromBlocks(AConverted, Blocks, RuleBlock);
-  finally
-    Blocks.Free;
-  end;
+  Result:= ScopeFromBlocks(AConverted, ABlocks, LinkRuleBlock(ARules, ALink));
 end;
 
 // 1.27.0 (pas_uses[]): the pas_uses kind of a symbol. AMember: it is a member
@@ -7683,7 +7700,7 @@ var
   // path) are also skipped here: they describe the .dfm property tree, not a
   // single .pas 'obj.Member' token, so they are out of surface #4's scope (no
   // crash, just no rewrite -- the .dfm-side #link still applies via surface #3).
-  procedure PlanAccessSites;
+  procedure PlanAccessSites(ABlocks: TDictionary<string, Integer>);
   var
     E  : TTextEdit;
     It : TApplyItem;
@@ -7746,7 +7763,7 @@ var
       if (LinkRule.GlyphExpr <> '') and (LinkRule.Cast = '') and not LinkRule.FromPath.Contains('.') then
       begin
         for var GSite: TAccessSite in FindMemberAccessSites(PasStore, PasFileId, PasLines, LinkRule.FromPath,
-          LinkScopeNames(ABook.Rules, ConvertedInstNames, InstFromType, LinkRule)) do
+          LinkScopeNames(ABook.Rules, ConvertedInstNames, ABlocks, LinkRule)) do
         begin
           It:= PlainItem(aikCastNotApplied, afWarnings,
             Format('line %d: #link %s <- %s %s -- glyph link: access site %s:%d %s.%s not rewritten; convert it by hand',
@@ -7783,7 +7800,7 @@ var
       begin
         var VEdits: TArray<TTextEdit>;
         var VItems: TArray<TApplyItem>;
-        var VScope: TArray<string>:= LinkScopeNames(ABook.Rules, ConvertedInstNames, InstFromType, LinkRule);
+        var VScope: TArray<string>:= LinkScopeNames(ABook.Rules, ConvertedInstNames, ABlocks, LinkRule);
         var VSites: TArray<TAccessSite>:= BoundAccessSites(PasStore, PasFileId, ADfmPath,
           FindMemberAccessSites(PasStore, PasFileId, PasLines, LinkRule.FromPath, VScope), Unv);
         PlanValueCastSites(VSites, LinkRule, VDef, AUnitPas, PasLines, VEdits, VItems);
@@ -7880,7 +7897,7 @@ var
            inside a brace comment ENDS THE COMMENT, so the placeholders are not
            spelled with their braces here. *)
         var CastSites: TArray<TAccessSite>:= BoundAccessSites(PasStore, PasFileId, ADfmPath, FindMemberAccessSites(PasStore, PasFileId, PasLines,
-          LinkRule.FromPath, LinkScopeNames(ABook.Rules, ConvertedInstNames, InstFromType, LinkRule)), Unv);
+          LinkRule.FromPath, LinkScopeNames(ABook.Rules, ConvertedInstNames, ABlocks, LinkRule)), Unv);
         ReportUnverified(LinkRule.FromPath);
         for var CSite in CastSites do
         begin
@@ -7903,7 +7920,7 @@ var
       if (LinkRule.ToPath.Contains('.')) or (LinkRule.FromPath.Contains('.')) then Continue; { nested .dfm path, not a .pas access site }
 
       var Sites: TArray<TAccessSite>:= BoundAccessSites(PasStore, PasFileId, ADfmPath, FindMemberAccessSites(PasStore, PasFileId, PasLines,
-        LinkRule.FromPath, LinkScopeNames(ABook.Rules, ConvertedInstNames, InstFromType, LinkRule)), Unv);
+        LinkRule.FromPath, LinkScopeNames(ABook.Rules, ConvertedInstNames, ABlocks, LinkRule)), Unv);
       ReportUnverified(LinkRule.FromPath);
       for var Site in Sites do
       begin
@@ -8435,7 +8452,8 @@ begin
       end;
 
 
-      var BlockText: string:= String.Join(#13#10, DfmLines, BlockStart - 1, BlockEnd - BlockStart + 1);
+      var Indent: string:= LeadingIndent(DfmLines[BlockStart - 1]);
+      var BlockText: string:= OutdentedBlockText(DfmLines, BlockStart - 1, BlockEnd - 1, Indent);
       { the From class is the BLOCK's -- the book's #convert spelling, as the
         rule validation resolved it -- not the .dfm header's bare class name }
       var BookFrom, BookTo: string;
@@ -8467,7 +8485,6 @@ begin
       InstFromType.AddOrSetValue(Inst.InstanceName, Inst.FromType);
       InstToType.AddOrSetValue(Inst.InstanceName, Inst.ToType);
 
-      var Indent: string:= LeadingIndent(DfmLines[BlockStart - 1]);
       E:= Default(TTextEdit);
       E.FilePath:= ADfmPath;
       E.Kind    := tekDeleteLines;
@@ -8496,7 +8513,12 @@ begin
 
     AddCodeEntries; { C8 N2a }
 
-    PlanAccessSites;
+    var ConvertBlocks: TDictionary<string, Integer>:= InstanceConvertBlocks(ABook.Rules, ConvertedInstNames, InstFromType);
+    try
+      PlanAccessSites(ConvertBlocks);
+    finally
+      ConvertBlocks.Free;
+    end;
     var PU: TPasUsesInput:= Default(TPasUsesInput);
     PU.Trees    := ATrees;
     PU.Store    := PasStore;

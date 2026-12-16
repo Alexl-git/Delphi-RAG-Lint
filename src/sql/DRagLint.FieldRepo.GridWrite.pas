@@ -1965,7 +1965,7 @@ begin
     VMutual := (VRow.Group <> '') and (Length(VRow.Requires) > 0);
     if (VRow.Blocked <> '') or (VMutual and (VRow.Id > VRow.Requires[0])) then
       Continue;
-    if VMutual then // dl:ok ifthen-to-if-expression@94b4 -- REVIEWED v162 GRIDPROP: if .. then F else [VRow] reads [VRow] as a set constructor (E2001)
+    if VMutual then
       VRows := ChosenWith(VI)
     else
       VRows := [VRow];

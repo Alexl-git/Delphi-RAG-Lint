@@ -1226,16 +1226,16 @@ begin
   Findings    := TList<TLintFinding>.Create;
   FanInSrcFiles:= nil;
   try
-    TNOC:= ACfg.ThresholdFor('too-many-children', 10);  // dl:ok magic-literal@a245 -- REVIEWED 2026-11-21 SLZ-S05: literal 10; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TDIT:= ACfg.ThresholdFor('deep-inheritance', 6);  // dl:ok magic-literal@098b -- REVIEWED 2026-11-21 SLZ-S05: literal 6; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TRFC:= ACfg.ThresholdFor('high-response', 50);  // dl:ok magic-literal@3f85 -- REVIEWED 2026-11-21 SLZ-S05: literal 50; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TCBO:= ACfg.ThresholdFor('high-coupling', 20);  // dl:ok magic-literal@6eb3 -- REVIEWED 2026-11-21 SLZ-S05: literal 20; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    TNOC:= ACfg.ThresholdFor('too-many-children', 10);
+    TDIT:= ACfg.ThresholdFor('deep-inheritance', 6);
+    TRFC:= ACfg.ThresholdFor('high-response', 50);
+    TCBO:= ACfg.ThresholdFor('high-coupling', 20);
     TLCOM:= ACfg.ThresholdFor('low-cohesion', 26);  // dl:ok large-magic-number@2258, magic-literal@2258 -- REVIEWED 2026-11-21 SLZ-S05: literal 26,2258,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TFanOut:= ACfg.ThresholdFor('fan-out', 20); { aliases CBO; field-tune }  // dl:ok magic-literal@e1f0 -- REVIEWED 2026-11-21 SLZ-S05: literal 20; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TFanIn := ACfg.ThresholdFor('fan-in', 20);  { field-tune }  // dl:ok magic-literal@89eb -- REVIEWED 2026-11-21 SLZ-S05: literal 20; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TFEnvy := ACfg.ThresholdFor('feature-envy', 3); { min foreign accesses to flag }  // dl:ok magic-literal@1379 -- REVIEWED 2026-11-21 SLZ-S05: literal 3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    TFanOut:= ACfg.ThresholdFor('fan-out', 20); { aliases CBO; field-tune }
+    TFanIn := ACfg.ThresholdFor('fan-in', 20);  { field-tune }
+    TFEnvy := ACfg.ThresholdFor('feature-envy', 3); { min foreign accesses to flag }
     TInstPct  := ACfg.ThresholdFor('instability', 80);       { percent form of I threshold (default 0.8) }  // dl:ok large-magic-number@2386, magic-literal@2386 -- REVIEWED 2026-11-21 SLZ-S05: literal 80,0.8,2386,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    TInstFloor:= ACfg.ThresholdFor('instability-floor', 5);  { noise floor on Ca+Ce; keeps Total > 0 }  // dl:ok magic-literal@5bd9 -- REVIEWED 2026-11-21 SLZ-S05: literal 5,0; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    TInstFloor:= ACfg.ThresholdFor('instability-floor', 5);  { noise floor on Ca+Ce; keeps Total > 0 }
 
     NeedAllMembers:= (AOnlyFileId <= 0) or WantRule('fan-in') or WantRule('instability')
                      or WantRule('feature-envy');
@@ -1380,16 +1380,16 @@ begin
     if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
     begin
       Writeln(ErrOutput, Format('  CLASS-METRICS BREAKDOWN (%d class(es))', [Inv.Count]));
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (members loaded: %s)', ['BuildInventory', TInv / TStopwatch.Frequency,  // dl:ok locale-sensitive-conversion@28bf -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (members loaded: %s)', ['BuildInventory', TInv / TStopwatch.Frequency,
         if NeedAllMembers then 'every class' else 'this file''s classes']));
-      Writeln(ErrOutput, Format('    %-26s %8.2f s', ['ResolveParents', TPar / TStopwatch.Frequency]));  // dl:ok locale-sensitive-conversion@e8ab -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s), %d distinct (name,file) key(s))',  // dl:ok locale-sensitive-conversion@9543 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      Writeln(ErrOutput, Format('    %-26s %8.2f s', ['ResolveParents', TPar / TStopwatch.Frequency]));
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s), %d distinct (name,file) key(s))',
         ['ResolveTypeCategory', GBRtc / TStopwatch.Frequency, GCRtc, GRtcSeen.Count]));
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['GetTransitiveAncestors', GBAnc  / TStopwatch.Frequency, GCAnc ]));  // dl:ok locale-sensitive-conversion@f60b -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeCBO'            , GBCbo  / TStopwatch.Frequency, GCCbo ]));  // dl:ok locale-sensitive-conversion@193d -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeRFC'            , GBRfc  / TStopwatch.Frequency, GCRfc ]));  // dl:ok locale-sensitive-conversion@0c3a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeLCOM4'          , GBLcom / TStopwatch.Frequency, GCLcom]));  // dl:ok locale-sensitive-conversion@b022 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeMiddleMan'      , GBMm   / TStopwatch.Frequency, GCMm  ]));  // dl:ok locale-sensitive-conversion@375d -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['GetTransitiveAncestors', GBAnc  / TStopwatch.Frequency, GCAnc ]));
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeCBO'            , GBCbo  / TStopwatch.Frequency, GCCbo ]));
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeRFC'            , GBRfc  / TStopwatch.Frequency, GCRfc ]));
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeLCOM4'          , GBLcom / TStopwatch.Frequency, GCLcom]));
+      Writeln(ErrOutput, Format('    %-26s %8.2f s (%d call(s))', ['ComputeMiddleMan'      , GBMm   / TStopwatch.Frequency, GCMm  ]));
       Writeln(ErrOutput, Format('    %-26s %s', ['ComputeAllFanIn',
         if FanInWanted then Format('%8.2f s', [GBFanInAll / TStopwatch.Frequency])  // dl:ok locale-sensitive-conversion@b29a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         else 'skipped (fan-in, instability not kept)']));

@@ -323,7 +323,7 @@ begin
     VForm.ClientWidth := PICK_WIDTH;
     VForm.ClientHeight := PICK_HEIGHT;
     VList := TListView.Create(VForm);
-    VList.Parent := VForm; // dl:ok object-leak@d99f -- REVIEWED v162 GRIDPROP: created with Owner = VForm, freed with it
+    VList.Parent := VForm;
     VList.SetBounds(PICK_MARGIN, PICK_MARGIN, PICK_LIST_WIDTH, PICK_LIST_HEIGHT);
     VList.ViewStyle := vsList;
     VList.Checkboxes := True;
@@ -336,13 +336,13 @@ begin
       VList.Items.EndUpdate;
     end;
     VOk := TButton.Create(VForm);
-    VOk.Parent := VForm; // dl:ok object-leak@88f1 -- REVIEWED v162 GRIDPROP: created with Owner = VForm, freed with it
+    VOk.Parent := VForm;
     VOk.Caption := 'OK';
     VOk.ModalResult := mrOk;
     VOk.Default := True;
     VOk.SetBounds(PICK_OK_LEFT, PICK_BUTTON_TOP, PICK_BUTTON_WIDTH, PICK_BUTTON_HEIGHT);
     VCancel := TButton.Create(VForm);
-    VCancel.Parent := VForm; // dl:ok object-leak@7176 -- REVIEWED v162 GRIDPROP: created with Owner = VForm, freed with it
+    VCancel.Parent := VForm;
     VCancel.Caption := 'Cancel';
     VCancel.ModalResult := mrCancel;
     VCancel.Cancel := True;

@@ -166,7 +166,7 @@ begin
   GActions:= TActionList.Create(nil);
 
   { The submenu parent comes first; the IDE drops a child listed before it. }
-  var Submenu: TAction:= TAction.Create(GActions);  // dl:ok object-leak@c543 -- owned by GActions (Create(GActions)); freed with it in UnregisterDragLintEditorLocalMenu
+  var Submenu: TAction:= TAction.Create(GActions);
   Submenu.ActionList:= GActions;
   Submenu.Category:= MENU_CATEGORY;
   Submenu.Caption:= EDITOR_SUBMENU_CAPTION;
@@ -202,7 +202,7 @@ begin
       Category:= SubCategories.ValueFromIndex[SubIndex] + '.Items';
       if Rows[i].Visible then TAction(SubCategories.Objects[SubIndex]).Visible:= True;
     end;
-    var Item: TAction:= TAction.Create(GActions);  // dl:ok object-leak@cef6 -- owned by GActions (Create(GActions)); freed with it in UnregisterDragLintEditorLocalMenu
+    var Item: TAction:= TAction.Create(GActions);
     Item.ActionList:= GActions;
     Item.Category:= Category;
     Item.Caption:= Rows[i].Caption;

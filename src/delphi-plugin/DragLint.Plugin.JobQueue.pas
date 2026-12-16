@@ -981,7 +981,7 @@ begin
     Exit 2 with the lock refusal is not a failure: another run owns the database. }
   else if (AJob.Kind = jkReindex) and (ExitCode <> 0) then
     Res:= ReindexResultText(ExitCode, Output)
-  else if ExitCode = 2 then  // dl:ok ifthen-to-if-expression@7e59 -- the other branches of this chain call different routines; one expression would hide the chain
+  else if ExitCode = 2 then
     Res:= Res + ': failed'
   else
     Res:= Res + ': done';

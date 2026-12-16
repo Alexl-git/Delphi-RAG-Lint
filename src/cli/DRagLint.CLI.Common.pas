@@ -1982,8 +1982,8 @@ begin
   Result:= Format('r=%s;schema=%d', [DRAGLINT_RESOLVER_VERSION, Expected]);
 end;
 
-function WarmQueryImageName(hProcess: THandle; dwFlags: DWORD; lpExeName: PWideChar;  // dl:ok param-name-prefix@4a6c -- REVIEWED 2026-11-22 SLZ-S02: param-name-prefix external Win32 import; parameter names mirror the SDK prototype
-  var lpdwSize: DWORD): BOOL; stdcall; external kernel32 name 'QueryFullProcessImageNameW';  // dl:ok param-name-prefix@2a60 -- REVIEWED 2026-11-22 SLZ-S02: param-name-prefix external Win32 import; parameter names mirror the SDK prototype
+function WarmQueryImageName(hProcess: THandle; dwFlags: DWORD; lpExeName: PWideChar;
+  var lpdwSize: DWORD): BOOL; stdcall; external kernel32 name 'QueryFullProcessImageNameW';
 
 { True when A and B name the SAME FILE on disk, compared by volume serial and
   file index rather than by spelling: QueryFullProcessImageName gives the long

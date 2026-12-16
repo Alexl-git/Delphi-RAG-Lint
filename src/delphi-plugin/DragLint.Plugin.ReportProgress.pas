@@ -485,7 +485,7 @@ begin
   FBar.Style:= pbstMarquee;
   FBar.MarqueeInterval:= MARQUEE_MS;
 
-  Btn:= TButton.Create(Self);  // dl:ok object-leak@0f01 -- owned by the form (Create(Self)); the form frees it
+  Btn:= TButton.Create(Self);
   Btn.Parent:= Self;
   Btn.Caption:= 'Cancel';
   Btn.Cancel:= True;

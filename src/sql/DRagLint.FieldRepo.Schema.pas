@@ -737,7 +737,7 @@ function MetaTable: TRepoTable;
 begin
   Result := MakeTable(REPO_META_TABLE, '', [
     Str('META_KEY', 63, True, 1),  // dl:ok large-magic-number@d89d, magic-literal@d89d
-    Str('META_VALUE', 1000)]);  // dl:ok magic-literal@cc89
+    Str('META_VALUE', 1000)]);
 end;
 
 function FieldsInfoTable(pVersion: Integer): TRepoTable;
@@ -747,16 +747,16 @@ begin
     Str('FIELD_NAME', 68, True, 2),  // dl:ok large-magic-number@b55c, magic-literal@b55c
     Str('DISPLAY_LABEL', 40),  // dl:ok large-magic-number@50b4, magic-literal@50b4
     Bool('VISIBLE', '1'),
-    Str('DISPLAY_FORMAT', 20),  // dl:ok magic-literal@abb9
-    Str('EDIT_FORMAT', 20),  // dl:ok magic-literal@3610
+    Str('DISPLAY_FORMAT', 20),
+    Str('EDIT_FORMAT', 20),
     Bool('TRIGGERED', '0'),
     Col('DISPLAY_WIDTH', rckInteger, 0, False, '0', 0),
-    Str('FIELD_AS_TYPE', 20),  // dl:ok magic-literal@543f
-    Str('VAR_TYPE', 20),  // dl:ok magic-literal@42e6
+    Str('FIELD_AS_TYPE', 20),
+    Str('VAR_TYPE', 20),
     Bool('BG_COLOR', '0'),
     Bool('FG_COLOR', '0'),
     Small('ALIGNMENT'),
-    Str('DEFAULTVAL', 50),  // dl:ok magic-literal@617e
+    Str('DEFAULTVAL', 50),
     Small('FIELD_SIZE'),
     Small('STRING_SIZE'),
     Small('NULL_FLAG'),
@@ -776,8 +776,8 @@ begin
     Txt('DOC_REMARKS', '''Remarks here'''),
     Str('ENUMTYPE', 25),  // dl:ok large-magic-number@b633, magic-literal@b633
     Str('DOCUMENTATION', 220),  // dl:ok large-magic-number@7465, magic-literal@7465
-    Str('LOADFIELD', 50),  // dl:ok magic-literal@55c4
-    Str('SAVEFIELD', 50),  // dl:ok magic-literal@b931
+    Str('LOADFIELD', 50),
+    Str('SAVEFIELD', 50),
     Small('FIELD_TYPE'),
     Small('FIELD_SUBTYPE'),
     Small('FIELD_LENGTH'),
@@ -808,7 +808,7 @@ begin
   Result := MakeTable(REPO_TABLE_GRID_COLUMNS, '', [
     Str('FORM_NAME', COMPONENT_NAME_LEN, True, 1),
     Str('VIEW_NAME', COMPONENT_NAME_LEN, True, 2),
-    Str('COLUMN_NAME', COMPONENT_NAME_LEN, True, 3),  // dl:ok magic-literal@1732 -- REVIEWED 2026-11-23 EVCOLS: position in the primary key, named by its neighbours
+    Str('COLUMN_NAME', COMPONENT_NAME_LEN, True, 3),
     Str('TABLE_NAME', 68),  // dl:ok large-magic-number@1b56, magic-literal@1b56 -- REVIEWED 2026-11-23 EVCOLS: column width of a schema table definition, named by the column beside it
     Str('FIELD_NAME', 68),  // dl:ok large-magic-number@0f83, magic-literal@0f83 -- REVIEWED 2026-11-23 EVCOLS: column width of a schema table definition, named by the column beside it
     Col('COLUMN_INDEX', rckInteger, 0, True, '', 0)]);
@@ -829,7 +829,7 @@ begin
   Result := MakeTable(REPO_TABLE_GRID_CONTAINERS, '', [
     Str('FORM_NAME', COMPONENT_NAME_LEN, True, 1),
     Str('VIEW_NAME', COMPONENT_NAME_LEN, True, 2),
-    Str('CONTAINER_NAME', COMPONENT_NAME_LEN, True, 3),  // dl:ok magic-literal@5624 -- REVIEWED 2026-11-30 v161 FRAME2: position in the primary key, named by its neighbours
+    Str('CONTAINER_NAME', COMPONENT_NAME_LEN, True, 3),
     Str('CONTAINER_KIND', CONTAINER_KIND_LEN, True),
     Col('CONTAINER_INDEX', rckInteger, 0, True, '', 0),
     Str('PARENT_NAME', COMPONENT_NAME_LEN),
@@ -855,11 +855,11 @@ begin
   Result := MakeTable(REPO_TABLE_CONSTRAINTS, '', [
     Str('CONSTRAINT_NAME', 68, True, 1),  // dl:ok large-magic-number@3079, magic-literal@3079
     Str('TABLE_NAME', 68, True),  // dl:ok large-magic-number@8300, magic-literal@8300
-    Str('KIND', 10, True),  // dl:ok magic-literal@d647
+    Str('KIND', 10, True),
     Str('REF_TABLE', 68),  // dl:ok large-magic-number@0f40, magic-literal@0f40
     Str('REF_CONSTRAINT', 68),  // dl:ok large-magic-number@9139, magic-literal@9139
-    Str('UPDATE_RULE', 11),  // dl:ok magic-literal@941e
-    Str('DELETE_RULE', 11)]);  // dl:ok magic-literal@cbf5
+    Str('UPDATE_RULE', 11),
+    Str('DELETE_RULE', 11)]);
   if pVersion >= REPO_SCHEMA_VERSION_REGEN then
     Result.Columns := Result.Columns + [Txt(REPO_COL_CHECK_SOURCE), Str(REPO_COL_INDEX_NAME, TABLE_NAME_LEN),
       Small(REPO_COL_INDEX_DESCENDING)];
@@ -976,7 +976,7 @@ function ExceptionsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_EXCEPTIONS, '', [
     Col('RULE_ID', rckString, 63, True, '', 1),  // dl:ok large-magic-number@a7be, magic-literal@a7be -- REVIEWED 2026-11-22 FR-SCHEMA: column width of a schema table definition, named by the column beside it
-    Col('DATASET_KEY', rckString, 255, True, '''''', 2),  // dl:ok magic-literal@d044 -- REVIEWED 2026-11-22 FR-SCHEMA: column width / type code of a schema table definition, named by the column beside it
+    Col('DATASET_KEY', rckString, 255, True, '''''', 2),
     Col('TABLE_NAME', rckString, 68, True, '''''', 3),  // dl:ok large-magic-number@c1a7, magic-literal@c1a7 -- REVIEWED 2026-11-22 FR-SCHEMA: column width of a schema table definition, named by the column beside it
     Col('FIELD_NAME', rckString, 68, True, '''''', 4),  // dl:ok large-magic-number@c92f, magic-literal@c92f -- REVIEWED 2026-11-22 FR-SCHEMA: column width of a schema table definition, named by the column beside it
     Col('PROP', rckString, 63, True, '''''', 5),  // dl:ok large-magic-number@6727, magic-literal@6727 -- REVIEWED 2026-11-22 FR-SCHEMA: column width of a schema table definition, named by the column beside it
@@ -1010,8 +1010,8 @@ begin
   Result := MakeTable(REPO_TABLE_FIELD_INPUTS, '', [
     Str('TABLE_NAME', TABLE_NAME_LEN, True, 1),
     Str('FIELD_NAME', TABLE_NAME_LEN, True, 2),
-    Col('BINDING', rckString, BINDING_LEN, True, '''''', 3),  // dl:ok magic-literal@f8cb -- REVIEWED 2026-11-26 XTABLE: position in the primary key, named by its neighbours
-    Str('ALIAS', IDENT_LEN, True, 4),  // dl:ok magic-literal@4794 -- REVIEWED 2026-11-26 XTABLE: position in the primary key, named by its neighbours
+    Col('BINDING', rckString, BINDING_LEN, True, '''''', 3),
+    Str('ALIAS', IDENT_LEN, True, 4),
     Col('PATH', rckString, PATH_LEN, True, '''''', 0),
     Str('TARGET_TABLE', TABLE_NAME_LEN, True)]);
 end;
@@ -1038,10 +1038,10 @@ end;
 function EnumValuesTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable('DL_ENUMVALUES', 'FIB$ENUMVALUES', [
-    Str('ENUMTYPE', 15, True, 1),  // dl:ok magic-literal@9df7
+    Str('ENUMTYPE', 15, True, 1),
     Col('EORDER', rckInteger, 0, True, '', 2),
-    Str('NAME', 20, True),  // dl:ok magic-literal@e074
-    Str('ESTRING', 50, True),  // dl:ok magic-literal@3eb3
+    Str('NAME', 20, True),
+    Str('ESTRING', 50, True),
     Str('DOCUMENTATION', 220),  // dl:ok large-magic-number@7465, magic-literal@7465
     Col('EVALUE', rckByte, 0, False, '0', 0)]);
   if pVersion >= REPO_SCHEMA_VERSION_REGEN then
@@ -1054,7 +1054,7 @@ begin
   Result := MakeTable('DL_ERROR_MESSAGES', 'FIB$ERROR_MESSAGES', [
     Str('CONSTRAINT_NAME', 68, True, 1),  // dl:ok large-magic-number@3079, magic-literal@3079
     Str('MESSAGE_STRING', 220),  // dl:ok large-magic-number@cb9e, magic-literal@cb9e
-    Col('CONSTR_TYPE', rckString, 15, True, '''UNIQUE''', 0)]);  // dl:ok magic-literal@2a00
+    Col('CONSTR_TYPE', rckString, 15, True, '''UNIQUE''', 0)]);
   if pVersion >= REPO_SCHEMA_VERSION_REGEN then
     Result.Columns := Result.Columns + [Int(REPO_COL_FIB_VERSION)];
 end;

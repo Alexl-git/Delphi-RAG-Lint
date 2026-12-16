@@ -807,7 +807,7 @@ begin
       It is a different feature on the same tick and must not inherit the
       tooltip's on/off switch or its mouse-over-the-editor requirement. See
       DriveCaretPanelSelection's header. }
-    try DriveCaretPanelSelection; except // dl:ok try-except-swallowed@6b30 -- a timer tick must not raise into the IDE message loop
+    try DriveCaretPanelSelection; except // dl:ok try-except-swallowed@4839 -- REVIEWED 2026-12-15 a timer tick must not raise into the IDE message loop
       on E: Exception do
         { Isolated from the tooltip path deliberately: a fault in the panel
           link must not take the tooltip down with it, and vice versa. }
