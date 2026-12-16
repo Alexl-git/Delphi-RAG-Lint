@@ -95,6 +95,10 @@ function New-Shard([string]$pName, [string[]]$pArgv) {
   return [pscustomobject]@{ Name = $pName; Argv = $pArgv; Dir = ''; Xml = ''; Log = ''; Sw = $null; P = $null }
 }
 
+# The one test whose correct outcome IS Ignored: the planted [Ignore] the parity gate (P2) must be able to see. Ignored = PASS, any
+# other result = FAIL. Every other ignored test stays a failure: an [Ignore] must never turn a twin silently green.
+$plantedIgnored = 'TDLParityPlantedTest.PlantedIgnored'
+
 # Prints one line per test-case of a DUnitX NUnit XML, returns the pass / fail counts.
 function Write-TestCases($pDoc) {
   $pass = 0; $fail = 0
@@ -103,6 +107,7 @@ function Write-TestCases($pDoc) {
     $name = if ($suite -and ([string]$tc.name -notlike "$($suite.name).*")) { "$($suite.name).$($tc.name)" } else { [string]$tc.name }
     $res = [string]$tc.result
     $ok = ($res -eq 'Success') -or ($tc.success -eq 'True')
+    if (($name -eq $plantedIgnored) -or $name.EndsWith(".$plantedIgnored")) { $ok = ($res -eq 'Ignored') }
     if ($ok) { $pass++; Write-Host "[PASS] $name" -ForegroundColor Green }
     else {
       $fail++
