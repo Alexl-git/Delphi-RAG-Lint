@@ -8,13 +8,17 @@ unit FeatureGen.ConsoleModel;
   console and here. This unit adds what a usage line cannot say by itself: where the syntax ends and the prose starts,
   one command per `a|b` sub-verb, finer field kinds, which alternatives exclude each other, and what writes.
 
-  JSON, schema 1 (a false or empty member is left out):
+  JSON: the contract is the header of DRagLint.Console.Catalog, the console's loader.
+    verbs[]     verb (all its words), group (the title shown in the tree), usage (syntax only), summary (all the prose)
+    params[]    name (the flag; '' for a positional), arg, kind (value|switch|enum|int|path-file|path-dir|db), values[],
+                required, alternative, repeatable
+  Keys beyond that contract, which the loader ignores today:
     groups[]    id, title, order
-    commands[]  words, group, entry, title, summary, wikiPage, usage, help, writes, params[], exclusive[]
-    params[]    flag, arg, kind (file|folder|database|choice|flag|number|text), choices[], optional, alternative,
-                repeatable, writes
+    verbs[]     groupId, entry, title, about (the entry's one-line summary), wikiPage, writes, exclusive[]
+    params[]    writes
     exclusive[] required, alternatives[][] -- parameter names (the flag, or the arg of a positional); the FIRST name of
-                each alternative excludes the first names of the others, the rest are fields of that alternative. }
+                each alternative excludes the first names of the others, the rest are fields of that alternative.
+  A false or empty member is left out, except name. }
 
 interface
 
@@ -106,7 +110,7 @@ const
   USAGE_HEAD = 'Usage:';
   DOTS = '...';
   PROSE_GAP = 3;  // as in the console's parser: this many blanks end the syntax
-  KIND_NAMES: array[TDLParamKind] of string = ('flag', 'text', 'choice', 'number', 'file', 'folder', 'database');
+  KIND_NAMES: array[TDLParamKind] of string = ('switch', 'value', 'enum', 'int', 'path-file', 'path-dir', 'db');
 
   FLAG_APPLY = '--apply';
   FLAG_SELECT = '--select';
@@ -649,12 +653,12 @@ end;
 function ParamJson(const pParam: TDLParam; pWrites: Boolean): TJSONObject;
 begin
   Result := TJSONObject.Create;
-  PutText(Result, 'flag', pParam.Flag);
+  Result.AddPair('name', pParam.Flag);
   PutText(Result, 'arg', pParam.Arg);
   Result.AddPair('kind', KIND_NAMES[pParam.Kind]);
   if pParam.Choices <> nil then
-    Result.AddPair('choices', StringArray(pParam.Choices));
-  PutTrue(Result, 'optional', pParam.Optional);
+    Result.AddPair('values', StringArray(pParam.Choices));
+  PutTrue(Result, 'required', not pParam.Optional);
   PutTrue(Result, 'alternative', pParam.Alternative);
   PutTrue(Result, 'repeatable', pParam.Repeatable);
   PutTrue(Result, 'writes', pWrites);
@@ -686,14 +690,16 @@ var
 begin
   lEntry := pReg.Entries[pCmd.EntryIndex];
   Result := TJSONObject.Create;
-  Result.AddPair('words', pCmd.Form.Words);
-  PutText(Result, 'group', lEntry.Group);
+  Result.AddPair('verb', pCmd.Form.Words);
+  PutText(Result, 'group', lEntry.GroupTitle);
+  PutText(Result, 'groupId', lEntry.Group);
   PutText(Result, 'entry', lEntry.Id);
   PutText(Result, 'title', lEntry.Title);
-  PutText(Result, 'summary', lEntry.Summary);
+  PutText(Result, 'about', lEntry.Summary);
   PutText(Result, 'wikiPage', lEntry.WikiPage);
   Result.AddPair('usage', pCmd.Form.Usage);
-  PutText(Result, 'help', pCmd.Form.Help);
+  { The loader shows 'summary' as the command's help: the prose, else the entry's one line. }
+  PutText(Result, 'summary', (if pCmd.Form.Help <> '' then pCmd.Form.Help else lEntry.Summary));
   PutTrue(Result, 'writes', pCmd.Writes);
   lParams := TJSONArray.Create;
   Result.AddPair('params', lParams);
@@ -723,7 +729,7 @@ begin
       lRow.AddPair('order', TJSONNumber.Create(lGroup.Order));
     end;
     lCommands := TJSONArray.Create;
-    lRoot.AddPair('commands', lCommands);
+    lRoot.AddPair('verbs', lCommands);
     for var lCmd: TConsoleCommand in ConsoleCommands(pReg) do
       lCommands.AddElement(CommandJson(pReg, lCmd));
     Result := CanonicalJson(lRoot, nil);
@@ -782,12 +788,12 @@ var
 begin
   lRoot := TJSONObject.ParseJSONValue(pJson);
   try
-    lList := (if lRoot is TJSONObject then TJSONObject(lRoot).GetValue('commands') else nil);
+    lList := (if lRoot is TJSONObject then TJSONObject(lRoot).GetValue('verbs') else nil);
     if lList is not TJSONArray then
-      raise EFeatureJson.Create(CONSOLE_COMMANDS_PATH + ': no commands array');
+      raise EFeatureJson.Create(CONSOLE_COMMANDS_PATH + ': no verbs array');
     Result := '|';
     for var lCmd: TJSONValue in TJSONArray(lList) do
-      Result := Result + Prop(lCmd, 'words') + '|';
+      Result := Result + Prop(lCmd, 'verb') + '|';
   finally
     lRoot.Free;
   end;

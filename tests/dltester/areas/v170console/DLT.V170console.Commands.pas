@@ -41,7 +41,7 @@ uses
 
 const
   COMMANDS_FILE = 'features\generated\console-commands.json';
-  KIND_NAMES: array[TDLParamKind] of string = ('flag', 'text', 'choice', 'number', 'file', 'folder', 'database');
+  KIND_NAMES: array[TDLParamKind] of string = ('switch', 'value', 'enum', 'int', 'path-file', 'path-dir', 'db');
   MIN_FORMS = 250;  // 264 with 1.69.0
   { The console's help parser reads `settings list|get|set|unset` as one command; the file holds one per sub-verb. }
   MERGED: array[0..1] of string = ('settings list get set unset', 'rules disable enable');
@@ -66,15 +66,15 @@ var
   Kind: Integer;
 begin
   Result := Default(TDLParam);
-  Result.Flag := Text(pObj, 'flag');
+  Result.Flag := Text(pObj, 'name');
   Result.Arg := Text(pObj, 'arg');
   Kind := IndexStr(Text(pObj, 'kind'), KIND_NAMES);
   Assert.IsTrue(Kind >= 0, 'unknown kind: ' + pObj.ToString);
   Result.Kind := TDLParamKind(Kind);
-  if pObj.TryGetValue<TJSONArray>('choices', Choices) then
+  if pObj.TryGetValue<TJSONArray>('values', Choices) then
     for var Choice: TJSONValue in Choices do
       Result.Choices := Result.Choices + [Choice.Value];
-  Result.Optional := Flag(pObj, 'optional');
+  Result.Optional := not Flag(pObj, 'required');
   Result.Alternative := Flag(pObj, 'alternative');
   Result.Repeatable := Flag(pObj, 'repeatable');
 end;
@@ -82,9 +82,9 @@ end;
 function LoadForm(pObj: TJSONValue): TDLCommandForm;
 begin
   Result := Default(TDLCommandForm);
-  Result.Words := Text(pObj, 'words');
+  Result.Words := Text(pObj, 'verb');
   Result.Usage := Text(pObj, 'usage');
-  Result.Help := Text(pObj, 'help');
+  Result.Help := Text(pObj, 'summary');
   for var Param: TJSONValue in pObj.GetValue<TJSONArray>('params') do
     Result.Params := Result.Params + [LoadParam(Param)];
 end;
@@ -96,7 +96,7 @@ begin
   FForms := nil;
   Root := TJSONObject.ParseJSONValue(TFile.ReadAllText(TDLPaths.Repo(COMMANDS_FILE), TEncoding.ASCII));
   try
-    for var Command: TJSONValue in Root.GetValue<TJSONArray>('commands') do
+    for var Command: TJSONValue in Root.GetValue<TJSONArray>('verbs') do
       FForms := FForms + [LoadForm(Command)];
   finally
     Root.Free;

@@ -2189,12 +2189,16 @@ const
   // name a unit the frozen tree lacks, 7 G-3 wiki anchors, 1 G-1, 7 G-2), plus 2 G-6 at the full level.
   GOLDEN_PROSE_A = 26;
   GOLDEN_PROSE_FULL = 28;
+  // 1.70: the console guard on the frozen repo, whose --help is newer than its registry: two protocol sub-verbs without an
+  // entry, and the --json of todos that the help text of that time hid in its prose.
+  GOLDEN_CONSOLE = 3;
 
-{ True for a "D: " finding whose output is one of the three Task 11 additions. }
+{ True for a "D: " finding on an output the PowerShell generator did not own: the Task 11 additions and the console data. }
 function IsNewDOutput(const pItem: string): Boolean;
 begin
   Result := pItem.StartsWith('D: ') and (pItem.StartsWith('D: features\generated\cli-reference.md ')
-    or pItem.StartsWith('D: features\generated\site-pages.json ') or pItem.StartsWith('D: src\cli\DRagLint.CLI.HelpText.pas ') or pItem.StartsWith('D: WWW\help\dl\'));
+    or pItem.StartsWith('D: features\generated\site-pages.json ') or pItem.StartsWith('D: src\cli\DRagLint.CLI.HelpText.pas ') or pItem.StartsWith('D: WWW\help\dl\')
+    or pItem.StartsWith('D: console data: ') or pItem.Contains(CONSOLE_COMMANDS_PATH));
 end;
 
 { Splits off the Delphi-only classes; returns the rest. }
@@ -2405,7 +2409,7 @@ begin
   for lFinding in lF do
     if lFinding.Check = 'D' then
       Inc(lClean);
-  Check('Check.DCleanOnRefreshedCopy', lClean = 0, IntToStr(lClean) + ' D finding(s) on a freshly rendered copy');
+  Check('Check.DCleanOnRefreshedCopy', lClean = GOLDEN_CONSOLE, IntToStr(lClean) + ' D finding(s) on a freshly rendered copy');
   for lJ := 0 to 2 do
     case lJ of
       0: TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\cli-reference.md'), 'x', TEncoding.ASCII);  // dl:ok case-magic-numbers@f15e -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
@@ -2414,6 +2418,7 @@ begin
       TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\site-pages.json'), ' ', TEncoding.ASCII);
     end;
   TFile.WriteAllText(TPath.Combine(lDst, 'WWW\help\dl\zz-stale.md'), 'stale'#13#10, TEncoding.ASCII);
+  TFile.AppendAllText(TPath.Combine(lDst, CONSOLE_COMMANDS_PATH), ' ', TEncoding.ASCII);
   lText := ReadBytesText(TPath.Combine(lDst, 'features\entries\ask.json'));
   TFile.WriteAllText(TPath.Combine(lDst, 'features\entries\ask.json'), lText.Replace(#13#10, #10), TEncoding.ASCII);
   lF := RunCheckCommand(lDst, GoldenEngine(pRepo), clFull, lNotes);
@@ -2421,6 +2426,7 @@ begin
   for lFinding in lF do
     lAll := lAll + FindingText(lFinding) + #10;
   Check('Check.DFailsOnStaleCliReference', HasFinding(lF, 'D', 'features\generated\cli-reference.md differs'), lAll);
+  Check('Check.DFailsOnStaleConsoleCommands', HasFinding(lF, 'D', CONSOLE_COMMANDS_PATH + ' differs'), lAll);
   Check('Check.DFailsOnStaleSiteFile', HasFinding(lF, 'D', 'WWW\help\dl\cli.md differs'), lAll);
   Check('Check.DFailsOnStaleSitePagesJson', HasFinding(lF, 'D', 'features\generated\site-pages.json differs'), lAll);
   Check('Check.DFailsOnStrayFileInSiteRoot', HasFinding(lF, 'D', 'WWW\help\dl\zz-stale.md differs'), lAll);
@@ -2734,7 +2740,7 @@ begin
   try
     lList := nil;
     if lRoot is TJSONObject then
-      lRoot.TryGetValue<TJSONArray>('commands', lList);
+      lRoot.TryGetValue<TJSONArray>('verbs', lList);
     Check('Console.JsonHasEveryCommand', (lList <> nil) and (lCmds <> nil) and (lList.Count = Length(lCmds)));
     lBad := 0;
     lNoGroup := 0;
@@ -2744,11 +2750,11 @@ begin
         if Prop(lList.Items[lI], 'group') = '' then
           Inc(lNoGroup);
         lParams := lList.Items[lI].GetValue<TJSONArray>('params');
-        if (Prop(lList.Items[lI], 'words') <> lCmds[lI].Form.Words) or (lParams.Count <> Length(lCmds[lI].Form.Params)) then
+        if (Prop(lList.Items[lI], 'verb') <> lCmds[lI].Form.Words) or (lParams.Count <> Length(lCmds[lI].Form.Params)) then
           Inc(lBad)
         else
           for lJ := 0 to lParams.Count - 1 do
-            if (Prop(lParams.Items[lJ], 'flag') <> lCmds[lI].Form.Params[lJ].Flag) or (Prop(lParams.Items[lJ], 'arg') <> lCmds[lI].Form.Params[lJ].Arg) then
+            if (Prop(lParams.Items[lJ], 'name') <> lCmds[lI].Form.Params[lJ].Flag) or (Prop(lParams.Items[lJ], 'arg') <> lCmds[lI].Form.Params[lJ].Arg) then
               Inc(lBad);
       end;
     Check('Console.JsonEqualsTheRecords', (lCmds <> nil) and (lBad = 0), IntToStr(lBad));
@@ -2761,7 +2767,7 @@ begin
   Check('Console.GuardPassesOnOwnHelp', VerbsWithoutCommand(lHelp, lText) = nil, string.Join(', ', VerbsWithoutCommand(lHelp, lText)));
   CheckText('Console.GuardNamesANewVerb', 'zz-new sub', string.Join(', ', VerbsWithoutCommand(lHelp + #10'  drag-lint zz-new sub --x <y>'#10'Other:'#10, lText)));
   CheckText('Console.GuardNamesADroppedVerb', 'repo backup purge',
-    string.Join(', ', VerbsWithoutCommand(lHelp, lText.Replace('"words": "repo backup purge"', '"words": "gone"'))));
+    string.Join(', ', VerbsWithoutCommand(lHelp, lText.Replace('"verb": "repo backup purge"', '"verb": "gone"'))));
 end;
 
 { check D: a verb of the live --help without a command is a finding. }
@@ -4197,7 +4203,7 @@ begin
       TestLiveHarvestParity(lRepo);
       lGold := GoldenRepo(lRepo);
       TestCheckParity(lRepo, lGold, 'WellFormed', clWellFormed, 'WellFormed', 0, 0, 0, 0, GOLDEN_PROSE_A, 0);
-      TestCheckParity(lRepo, lGold, 'Full', clFull, 'Full', 0, ExpectedMcpExclusions(lGold, GoldenLive(lRepo).McpTools), 0, 0, GOLDEN_PROSE_FULL, -1);
+      TestCheckParity(lRepo, lGold, 'Full', clFull, 'Full', 0, ExpectedMcpExclusions(lGold, GoldenLive(lRepo).McpTools), 0, GOLDEN_CONSOLE, GOLDEN_PROSE_FULL, -1);
       lSeeded := SeededRepo(lGold);
       // the seeded copy carries the same MCP server source, so the live tool list is the same
       TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);  // dl:ok magic-literal@d0f0 -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_A argument added): test expectation: the literal is the asserted value
