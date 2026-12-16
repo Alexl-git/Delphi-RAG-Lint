@@ -431,11 +431,6 @@ var
   MinVis: string          ;
   ProgMs: Integer         ;
 
-  function KindLabel(const ANode: TPropNode): string;
-  begin
-    Result:= ANode.Kind;
-  end;
-
   // proptree/2 (Task 2, R2): does ANode's effective visibility pass the
   // --min-visibility threshold? AMinVis is already lower-cased/trimmed/
   // validated by the caller ('' | 'published' | 'public').
@@ -447,7 +442,7 @@ var
   // Object Inspector / DFM-streamed property surface", which fields (even
   // published ones) are not part of. This is a member_kind-based FILTER
   // exclusion only -- the node's own Visibility value is NEVER altered
-  // (KindLabel/JSON emit still reports the field's real, e.g. 'published',
+  // (the JSON emit still reports the field's real, e.g. 'published',
   // visibility); only whether it PASSES the 'published' bar changes.
   function PassesMinVisibility(const ANode: TPropNode; const AMinVis: string): Boolean;
   var
@@ -545,6 +540,19 @@ begin
     Exit(1);
   end;
 
+  var Nodes: TArray<TPropNode>:= Tree.Nodes;
+  var Shown: TArray<Integer>:= nil; // the nodes --min-visibility lets through, as indexes into Nodes
+  SetLength(Shown, Length(Nodes));
+  var ShownCount: Integer:= 0;
+  for var i: Integer:= 0 to High(Nodes) do
+    if PassesMinVisibility(Nodes[i], MinVis) then
+    begin
+      Shown[ShownCount]:= i;
+      Inc(ShownCount);
+    end;
+
+  // Both answers are written property by property (TTextSource), after every stderr byte: a deep tree does not fit
+  // one string (cxGrid.TcxGrid at the default depth ended with EIntOverflow; Vcl.Forms.TForm --depth 12 is 320 MB).
   if (Fmt = 'json') or ((Fmt = '') and AArgs.AsJson) then
   begin
     var JRoot: TJSONObject:= TJSONObject.Create;
@@ -554,61 +562,52 @@ begin
       JRoot.AddPair('root_type', Tree.RootType    );
       JRoot.AddPair('truncated', TJSONBool.Create(Tree.Truncated));
       var JProps: TJSONArray:= TJSONArray.Create;
-      for var N in Tree.Nodes do
-      begin
-        if not PassesMinVisibility(N, MinVis) then Continue;
-        var JN: TJSONObject:= TJSONObject.Create;
-        JN.AddPair('path'          , N.Path      );
-        JN.AddPair('type'          , N.TypeName  );
-        JN.AddPair('declared_in'   , N.DeclaredIn);
-        JN.AddPair('kind'          , KindLabel(N));
-        JN.AddPair('is_class_typed', TJSONBool.Create(N.IsClassTyped));
-        JN.AddPair('visibility'    , N.Visibility);
-        JN.AddPair('is_writable'   , TJSONBool.Create(N.IsWritable));
-        JN.AddPair('member_kind'   , N.MemberKind);
-        { The `default` clause. ADDITIVE to proptree/2. has_default=false covers
-          `nodefault`, a bare `default;` (the default-ARRAY-PROPERTY directive,
-          which carries no value) and no clause at all -- in every one of those
-          the property is always streamed, so its absence from a .dfm is
-          genuinely unknown rather than "at its default". }
-        JN.AddPair('has_default'   , TJSONBool.Create(N.HasDefault));
-        JN.AddPair('default_value' , N.DefaultValue);
-        JProps.AddElement(JN);
-      end;
       JRoot.AddPair('properties', JProps);
-      // One document, one write, after every stderr byte (WriteStdoutDocument):
-      // the bytes Writeln(JRoot.Format(2)) wrote before T2i.
-      WriteStdoutDocument(JRoot.Format(2) + sLineBreak);
+      WriteStdoutDocument(WithLineEnd(JsonRowsSource(JRoot, JProps, 2, ShownCount,
+        function(ARow: Integer): TJSONValue
+        begin
+          var N: TPropNode:= Nodes[Shown[ARow]];
+          var JN: TJSONObject:= TJSONObject.Create;
+          JN.AddPair('path'          , N.Path      );
+          JN.AddPair('type'          , N.TypeName  );
+          JN.AddPair('declared_in'   , N.DeclaredIn);
+          JN.AddPair('kind'          , N.Kind      );
+          JN.AddPair('is_class_typed', TJSONBool.Create(N.IsClassTyped));
+          JN.AddPair('visibility'    , N.Visibility);
+          JN.AddPair('is_writable'   , TJSONBool.Create(N.IsWritable));
+          JN.AddPair('member_kind'   , N.MemberKind);
+          { The `default` clause. ADDITIVE to proptree/2. has_default=false covers
+            `nodefault`, a bare `default;` (the default-ARRAY-PROPERTY directive,
+            which carries no value) and no clause at all -- in every one of those
+            the property is always streamed, so its absence from a .dfm is
+            genuinely unknown rather than "at its default". }
+          JN.AddPair('has_default'   , TJSONBool.Create(N.HasDefault));
+          JN.AddPair('default_value' , N.DefaultValue);
+          Result:= JN;
+        end)));
     finally
       JRoot.Free;
     end;
   end
   else // text (default, or explicit --format text)
   begin
-    var ShownCount: Integer:= 0;
-    for var N in Tree.Nodes do
-      if PassesMinVisibility(N, MinVis) then Inc(ShownCount);
-    // One document, one write (WriteStdoutDocument): the same lines Writeln
-    // wrote one by one before T2i, each ended by sLineBreak as Writeln ends it.
-    var Doc: TStringBuilder:= TStringBuilder.Create;
-    try
-      Doc.Append(Format('%s  (%d properties%s)', [Tree.RootType, ShownCount,
-        IfThen(Tree.Truncated, ', truncated', '')])).Append(sLineBreak);
-      for var N in Tree.Nodes do
+    var Header: string:= Format('%s  (%d properties%s)', [Tree.RootType, ShownCount, IfThen(Tree.Truncated, ', truncated', '')]);
+    WriteStdoutDocument(
+      procedure(const pEmit: TTextEmit)
       begin
-        if not PassesMinVisibility(N, MinVis) then Continue;
-        // Indent by the path's dot-depth (top-level = 0).
-        var DotDepth: Integer:= 0;
-        for var Ch in N.Path do if Ch = '.' then Inc(DotDepth);
-        var Leaf: string:= N.Path;
-        var LastDot: Integer:= LastDelimiter('.', N.Path);
-        if LastDot > 0 then Leaf:= Copy(N.Path, LastDot + 1, MaxInt);
-        Doc.Append(Format('%s%s: %s [%s]', [StringOfChar(' ', DotDepth * 2), Leaf, N.TypeName, KindLabel(N)])).Append(sLineBreak);
-      end;
-      WriteStdoutDocument(Doc.ToString);
-    finally
-      Doc.Free;
-    end;
+        pEmit(Header + sLineBreak);
+        for var i: Integer:= 0 to ShownCount - 1 do
+        begin
+          var N: TPropNode:= Nodes[Shown[i]];
+          // Indent by the path's dot-depth (top-level = 0).
+          var DotDepth: Integer:= 0;
+          for var Ch in N.Path do if Ch = '.' then Inc(DotDepth);
+          var Leaf: string:= N.Path;
+          var LastDot: Integer:= LastDelimiter('.', N.Path);
+          if LastDot > 0 then Leaf:= Copy(N.Path, LastDot + 1, MaxInt);
+          pEmit(Format('%s%s: %s [%s]', [StringOfChar(' ', DotDepth * 2), Leaf, N.TypeName, N.Kind]) + sLineBreak);
+        end;
+      end);
   end;
   Result:= 0;
 end; // function
@@ -1155,8 +1154,8 @@ var
   HaveStore: Boolean         ;
   Opts     : TPropTreeOptions;
   Depth    : Integer         ;
-  Sb       : TStringBuilder  ;
-  OutText  : string          ;
+  Lines    : TStringList     ; // the rules text, written line by line
+  Source   : TTextSource     ;
   Surface  : string          ;
   ProgMs   : Integer         ;
 
@@ -1400,7 +1399,7 @@ begin
     Exit(1);
   end;
 
-  Sb:= TStringBuilder.Create;
+  Lines:= TStringList.Create;
   try
     // (1) #convert header + best-guess uses-add (the qname unit prefixes).
     UFrom:= UnitOf(AArgs.CallFrom);
@@ -1410,8 +1409,8 @@ begin
       Header:= Header + ', ' + UTo
     else if (UTo = '') and (UFrom <> '') then
       Header:= Header + ', ' + UFrom;
-    Sb.AppendLine(Header);
-    Sb.AppendLine('#note scaffold: review every ??? -- concrete #link lines are inferred by leaf-name+type');
+    Lines.Add(Header);
+    Lines.Add('#note scaffold: review every ??? -- concrete #link lines are inferred by leaf-name+type');
 
     // (2) One rule per VALID-TARGET To path (sorted). A To path that fails
     // IsValidTarget (read-only on either surface; wrong member_kind/visibility
@@ -1424,14 +1423,14 @@ begin
       TType:= TypeOfPath(ToTree, TPath);
       Cands:= FromCandidates(LeafLower(TPath), TType);
       if Length(Cands) = 1 then
-        Sb.AppendLine(Format('#link %s <- %s', [TPath, Cands[0]]))
+        Lines.Add(Format('#link %s <- %s', [TPath, Cands[0]]))
       else if Length(Cands) > 1 then
       begin
-        Sb.AppendLine(Format('#link %s <- ???', [TPath]));
-        Sb.AppendLine('#note candidates: ' + String.Join(', ', Cands));
+        Lines.Add(Format('#link %s <- ???', [TPath]));
+        Lines.Add('#note candidates: ' + String.Join(', ', Cands));
       end
       else
-        Sb.AppendLine(Format('#default %s = ???', [TPath]));
+        Lines.Add(Format('#default %s = ???', [TPath]));
     end;
 
     // (3) DROPPED note per From path with no compatible To target (sorted).
@@ -1439,23 +1438,26 @@ begin
     begin
       SrcType:= TypeOfPath(FromTree, SrcPath);
       if not ToHasCounterpart(LeafLower(SrcPath), SrcType) then
-        Sb.AppendLine(Format('#note DROPPED %s (no T target)', [SrcPath]));
+        Lines.Add(Format('#note DROPPED %s (no T target)', [SrcPath]));
     end;
 
-    OutText:= Sb.ToString;
+    // Line by line, never one string: a "#note candidates" line repeats every same-named source path, so the text
+    // grows with the square of the trees.
+    Source:= procedure(const pEmit: TTextEmit)
+      begin
+        for var Line: string in Lines do pEmit(Line + sLineBreak);
+      end;
+    if AArgs.Output <> '' then
+    begin
+      // ASCII / CRLF file (rules DSL is strict 7-bit ASCII).
+      WriteOutputFile(AArgs.Output, Source);
+      Writeln('Wrote ', AArgs.Output);
+    end
+    else
+      WriteStdoutDocument(Source); // CRLF-terminated per line; after every stderr byte (T2i)
   finally
-    Sb.Free;
+    Lines.Free;
   end;
-
-  if AArgs.Output <> '' then
-  begin
-    // ASCII / CRLF file (rules DSL is strict 7-bit ASCII). AppendLine already
-    // emitted platform CRLFs on Windows; ANSI keeps the bytes 1:1.
-    WriteOutputFile(AArgs.Output, OutText);
-    Writeln('Wrote ', AArgs.Output);
-  end
-  else
-    WriteStdoutDocument(OutText); // already CRLF-terminated per line; after every stderr byte (T2i)
 
   Result:= 0;
 end; // function

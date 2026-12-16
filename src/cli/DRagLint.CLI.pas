@@ -7770,6 +7770,113 @@ begin
   if ASym.ImplStartLine > 0 then
     Result:= Result + System.SysUtils.Format('  [impl %d-%d]', [ASym.ImplStartLine, ASym.ImplEndLine]);
 end;
+
+{ One symbol as its --json object; the caller owns it. AFile and APlace are left out when empty. }
+function SymbolToJson(const Sym: TSymbol; AFuzzy: Boolean; const AMatchKind, AFile, APlace: string): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('id', TJSONNumber.Create(Sym.Id));
+  { 'exact' | 'fuzzy' -- see the AFuzzy param. A consumer that wants only
+    real hits must reject 'fuzzy'; the row is a SUGGESTION, and the name
+    it carries is NOT the name that was asked for. }
+  { AMatchKind exists because `exact` is a CLAIM ABOUT THE NAME, not a
+    statement that the lookup succeeded: it tells a consumer "this symbol
+    IS what you asked for". A --name-like row is neither exact nor fuzzy
+    -- `qlitesymbol` matched TSQLiteSymbolStore as a SUBSTRING, and
+    labelling that `exact` asserts something false in precisely the way
+    this field was added to prevent. Callers with a third kind of match
+    pass its name; every existing caller is unchanged. }
+  if AMatchKind <> '' then Result.AddPair('match_kind', AMatchKind)
+  else Result.AddPair('match_kind', (if AFuzzy then 'fuzzy' else 'exact'));
+  Result.AddPair('kind', Sym.Kind.ToText);
+  Result.AddPair('name'          , Sym.Name         );
+  Result.AddPair('qualified_name', Sym.QualifiedName);
+  Result.AddPair('signature'     , Sym.Signature    );
+  Result.AddPair('modifiers'     , Sym.Modifiers    );
+  Result.AddPair('section'       , Sym.Section      );
+  { v22: emitted UNCONDITIONALLY, unlike heritage just below, and that is
+    the point rather than an inconsistency. An omitted-when-empty field
+    cannot express "this routine has no directives" -- it is
+    indistinguishable from an engine that does not know the column at all,
+    so the negative control could not be written. '' means none; the field
+    being absent means the engine predates v22. }
+  Result.AddPair('directives'    , Sym.Directives   );
+  Result.AddPair('vis_explicit'  , TJSONBool.Create(Sym.VisExplicit));
+  { v23 (spec G1/G8): the generic parameter list as written ('T: class',
+    'K, V'); '' for a non-generic symbol. `name` stays BARE -- the
+    display form is name<generic_params>, see TSymbol.DisplayName. }
+  Result.AddPair('generic_params', Sym.GenericParams);
+  { v22: is_virtual was never in this JSON. It is added here because a
+    guard asserting the v12 bit is UNCHANGED by the directives work had no
+    way to observe it -- and an assertion whose subject is absent from the
+    output reads an absent field as False and passes for the wrong reason.
+    Measured exactly that way while writing run_directives_in_index.ps1. }
+  Result.AddPair('is_virtual'    , TJSONBool.Create(Sym.IsVirtual));
+  { 1.40 (CLASSCTOR-KIND): declared with `class`. Always present, so a
+    consumer can tell False from an engine that predates the column. }
+  Result.AddPair('is_class_method', TJSONBool.Create(Sym.IsClassMethod));
+  { v11 (M1): class/interface ancestor list; omitted when empty. }
+  if Sym.Heritage <> '' then Result.AddPair('heritage', Sym.Heritage);
+  { interface-section symbols (and members of interface-section types) are
+    callable from another unit; implementation-only ones are not. }
+  Result.AddPair('usable_from_other_units', TJSONBool.Create(Sym.Section <> 'implementation'));
+  Result.AddPair('file_id', TJSONNumber.Create(Sym.FileId));
+  { v8: resolved absolute path (the index has it in files.path; the JSON
+    used to drop it, leaving only the internal file_id). Per-symbol so a
+    multi-db query reports each symbol's own store path. }
+  if AFile <> '' then Result.AddPair('file', AFile);
+  Result.AddPair('start_line', TJSONNumber.Create(Sym.StartLine));
+  Result.AddPair('start_col' , TJSONNumber.Create(Sym.StartCol ));
+  Result.AddPair('end_line'  , TJSONNumber.Create(Sym.EndLine  ));
+  Result.AddPair('end_col'   , TJSONNumber.Create(Sym.EndCol   ));
+  { v9: the routine's implementation BODY span (header..final 'end');
+    0 when the symbol has no body. start_line/end_line stay the decl. }
+  Result.AddPair('impl_start_line', TJSONNumber.Create(Sym.ImplStartLine));
+  Result.AddPair('impl_end_line'  , TJSONNumber.Create(Sym.ImplEndLine  ));
+  { C2.5: the line of the forward declaration this row was folded from
+    (`TFoo = class;` earlier in the same unit). OMITTED when there is none,
+    like heritage: the field's presence IS the statement "a stub was folded". }
+  if Sym.ForwardLine > 0 then Result.AddPair('forward_line', TJSONNumber.Create(Sym.ForwardLine));
+  if APlace <> '' then Result.AddPair('place', APlace); { v156 TS-N: where the entity lives }
+end;
+
+{ The --json array of PrintSymbols, row by row (JsonRowsSource): the array of a whole library index does not fit one
+  string. The repository rows go in front of symbol ARepoAt, at the end when it is past the last one; -1 = none. }
+function SymbolsJsonSource(const ASymbols: TArray<TSymbol>; const AFilePaths: TArray<string>; AFuzzy: Boolean;
+  const AMatchKind: string; const APlaces: TArray<string>; const ARepoRows: TArray<TRepoNameRow>; ARepoAt: Integer): TTextSource;
+var
+  Symbols: TArray<TSymbol>;
+  Files, Places: TArray<string>;
+  RepoRows: TArray<TRepoNameRow>;
+  MatchKind: string;
+  RepoFrom, RepoCount: Integer;
+  Envelope: TJSONArray;
+begin
+  Symbols:= ASymbols;
+  Files:= AFilePaths;
+  Places:= APlaces;
+  RepoRows:= ARepoRows;
+  MatchKind:= AMatchKind;
+  RepoCount:= if ARepoAt < 0 then 0 else Integer(Length(RepoRows));
+  RepoFrom:= Min(ARepoAt, Integer(Length(Symbols)));
+  Envelope:= TJSONArray.Create;
+  try
+    Result:= JsonRowsSource(Envelope, Envelope, 1, Integer(Length(Symbols)) + RepoCount,
+      function(ARow: Integer): TJSONValue
+      var
+        i: Integer;
+      begin
+        { v156 TS-N: the repository rows sit between project and library rows }
+        if (RepoCount > 0) and (ARow >= RepoFrom) and (ARow < RepoFrom + RepoCount) then Exit(RepoNameRowJson(RepoRows[ARow - RepoFrom]));
+        i:= if (RepoCount > 0) and (ARow >= RepoFrom) then ARow - RepoCount else ARow;
+        Result:= SymbolToJson(Symbols[i], AFuzzy, MatchKind, (if i <= High(Files) then Files[i] else ''),
+          (if i <= High(Places) then Places[i] else ''));
+      end);
+  finally
+    Envelope.Free;
+  end;
+end;
+
 /// <param name="AFuzzy">True when these rows came from the FUZZY FALLBACK (the
 ///  trigram + Levenshtein path taken only after an exact lookup returned zero
 ///  rows), not from an exact match. Emits <c>"match_kind"</c> in the JSON.</param>
@@ -7789,91 +7896,13 @@ procedure PrintSymbols(const ASymbols: TArray<TSymbol>; AsJson: Boolean; const A
   AFuzzy: Boolean = False; const AMatchKind: string = ''; const APlaces: TArray<string> = nil;
   const ARepoRows: TArray<TRepoNameRow> = nil; ARepoAt: Integer = -1);
 var
-  JArr: TJSONArray ;
-  JObj: TJSONObject;
   Sym : TSymbol    ;
   Line: string     ;
   i   : Integer    ;
 begin
   if AsJson then
   begin
-    JArr:= TJSONArray.Create;
-    try
-      for i:= 0 to High(ASymbols) do
-      begin
-        if i = ARepoAt then AppendRepoRowsJson(JArr, ARepoRows); { v156 TS-N: the repository rows sit between project and library rows }
-        Sym:= ASymbols[i];
-        JObj:= TJSONObject.Create;
-        JObj.AddPair('id', TJSONNumber.Create(Sym.Id));
-        { 'exact' | 'fuzzy' -- see the AFuzzy param. A consumer that wants only
-          real hits must reject 'fuzzy'; the row is a SUGGESTION, and the name
-          it carries is NOT the name that was asked for. }
-        { AMatchKind exists because `exact` is a CLAIM ABOUT THE NAME, not a
-          statement that the lookup succeeded: it tells a consumer "this symbol
-          IS what you asked for". A --name-like row is neither exact nor fuzzy
-          -- `qlitesymbol` matched TSQLiteSymbolStore as a SUBSTRING, and
-          labelling that `exact` asserts something false in precisely the way
-          this field was added to prevent. Callers with a third kind of match
-          pass its name; every existing caller is unchanged. }
-        if AMatchKind <> '' then JObj.AddPair('match_kind', AMatchKind)
-        else JObj.AddPair('match_kind', (if AFuzzy then 'fuzzy' else 'exact'));
-        JObj.AddPair('kind', Sym.Kind.ToText);
-        JObj.AddPair('name'          , Sym.Name         );
-        JObj.AddPair('qualified_name', Sym.QualifiedName);
-        JObj.AddPair('signature'     , Sym.Signature    );
-        JObj.AddPair('modifiers'     , Sym.Modifiers    );
-        JObj.AddPair('section'       , Sym.Section      );
-        { v22: emitted UNCONDITIONALLY, unlike heritage just below, and that is
-          the point rather than an inconsistency. An omitted-when-empty field
-          cannot express "this routine has no directives" -- it is
-          indistinguishable from an engine that does not know the column at all,
-          so the negative control could not be written. '' means none; the field
-          being absent means the engine predates v22. }
-        JObj.AddPair('directives'    , Sym.Directives   );
-        JObj.AddPair('vis_explicit'  , TJSONBool.Create(Sym.VisExplicit));
-        { v23 (spec G1/G8): the generic parameter list as written ('T: class',
-          'K, V'); '' for a non-generic symbol. `name` stays BARE -- the
-          display form is name<generic_params>, see TSymbol.DisplayName. }
-        JObj.AddPair('generic_params', Sym.GenericParams);
-        { v22: is_virtual was never in this JSON. It is added here because a
-          guard asserting the v12 bit is UNCHANGED by the directives work had no
-          way to observe it -- and an assertion whose subject is absent from the
-          output reads an absent field as False and passes for the wrong reason.
-          Measured exactly that way while writing run_directives_in_index.ps1. }
-        JObj.AddPair('is_virtual'    , TJSONBool.Create(Sym.IsVirtual));
-        { 1.40 (CLASSCTOR-KIND): declared with `class`. Always present, so a
-          consumer can tell False from an engine that predates the column. }
-        JObj.AddPair('is_class_method', TJSONBool.Create(Sym.IsClassMethod));
-        { v11 (M1): class/interface ancestor list; omitted when empty. }
-        if Sym.Heritage <> '' then JObj.AddPair('heritage', Sym.Heritage);
-        { interface-section symbols (and members of interface-section types) are
-          callable from another unit; implementation-only ones are not. }
-        JObj.AddPair('usable_from_other_units', TJSONBool.Create(Sym.Section <> 'implementation'));
-        JObj.AddPair('file_id', TJSONNumber.Create(Sym.FileId));
-        { v8: resolved absolute path (the index has it in files.path; the JSON
-          used to drop it, leaving only the internal file_id). Per-symbol so a
-          multi-db query reports each symbol's own store path. }
-        if (i <= High(AFilePaths)) and (AFilePaths[i] <> '') then JObj.AddPair('file', AFilePaths[i]);
-        JObj.AddPair('start_line', TJSONNumber.Create(Sym.StartLine));
-        JObj.AddPair('start_col' , TJSONNumber.Create(Sym.StartCol ));
-        JObj.AddPair('end_line'  , TJSONNumber.Create(Sym.EndLine  ));
-        JObj.AddPair('end_col'   , TJSONNumber.Create(Sym.EndCol   ));
-        { v9: the routine's implementation BODY span (header..final 'end');
-          0 when the symbol has no body. start_line/end_line stay the decl. }
-        JObj.AddPair('impl_start_line', TJSONNumber.Create(Sym.ImplStartLine));
-        JObj.AddPair('impl_end_line'  , TJSONNumber.Create(Sym.ImplEndLine  ));
-        { C2.5: the line of the forward declaration this row was folded from
-          (`TFoo = class;` earlier in the same unit). OMITTED when there is none,
-          like heritage: the field's presence IS the statement "a stub was folded". }
-        if Sym.ForwardLine > 0 then JObj.AddPair('forward_line', TJSONNumber.Create(Sym.ForwardLine));
-        if (i <= High(APlaces)) and (APlaces[i] <> '') then JObj.AddPair('place', APlaces[i]); { v156 TS-N: where the entity lives }
-        JArr.AddElement(JObj);
-      end; // for
-      if ARepoAt >= Length(ASymbols) then AppendRepoRowsJson(JArr, ARepoRows);
-      WriteStdoutDocument(JArr.Format(2) + sLineBreak); // after every stderr byte (T2i R18)
-    finally
-      JArr.Free;
-    end; // try
+    WriteStdoutDocument(WithLineEnd(SymbolsJsonSource(ASymbols, AFilePaths, AFuzzy, AMatchKind, APlaces, ARepoRows, ARepoAt))); // after every stderr byte (T2i R18)
   end // if
   else
   begin
