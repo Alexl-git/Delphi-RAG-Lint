@@ -264,6 +264,14 @@ function FindUnitCmdTail(const pSym, pPas, pApplyArg, pProjDb, pLibraryDb: strin
 /// <returns>`query ancestors --name ..` plus the --db arguments of DbArgsWithLibrary.</returns>
 function AncestorsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
 
+/// <summary>The `query descendants` command (without the exe) of Descendants of Type.</summary>
+/// <param name="pType">The ancestor type name.</param>
+/// <param name="pProjDb">The project index.</param>
+/// <param name="pLibraryDb">The platform library index ('' = none); an RTL / VCL class has library descendants.</param>
+/// <returns>`query descendants --of ..` plus the --db arguments of DbArgsWithLibrary.</returns>
+/// <remarks>The engine merges the names of every --db and drops repeats, so a project type lists the same rows with or without the library.</remarks>
+function DescendantsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
+
 /// <summary>Parses the first line of a text DFM ('object frmX: TfrmX').</summary>
 /// <param name="pFirstLine">The line; 'object', 'inherited' and 'inline' are
 /// accepted.</param>
@@ -552,6 +560,11 @@ end;
 function AncestorsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
 begin
   Result:= Format('query ancestors --name "%s"%s', [pType, DbArgsWithLibrary(pProjDb, pLibraryDb)]);
+end;
+
+function DescendantsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
+begin
+  Result:= Format('query descendants --of "%s"%s', [pType, DbArgsWithLibrary(pProjDb, pLibraryDb)]);
 end;
 
 function ParseDfmRootObject(const pFirstLine: string; out pName, pClass: string): Boolean;

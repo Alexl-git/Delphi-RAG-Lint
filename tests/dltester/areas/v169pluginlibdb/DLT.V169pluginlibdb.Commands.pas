@@ -38,6 +38,10 @@ type
     [Test] procedure T1_TypeAtSeesTheLibrary;
     /// <summary>typeat --format json parses when `signature` holds a double quote, and gives it back whole.</summary>
     [Test] procedure J1_QuoteInSignatureIsEscaped;
+    /// <summary>Descendants of Type lists a library class derived from TStringList with the library, and not without it.</summary>
+    [Test] procedure E1_DescendantsSeesTheLibrary;
+    /// <summary>For a project type the descendants rows with the library are the rows without it: none lost, none doubled.</summary>
+    [Test] procedure E2_DescendantsOfProjectTypeUnchanged;
     /// <summary>The plugin sources build those commands through the shared builders and the existing library resolver.</summary>
     [Test] procedure S1_PluginUsesTheBuilders;
   end;
@@ -67,6 +71,10 @@ const
     '  public'#13#10 +
     '  procedure Quote(const A: string = ''say "hi"'');'#13#10 +
     '  end;'#13#10 +
+    '  TPlList = class(TStringList)'#13#10 +
+    '  end;'#13#10 +
+    '  TPlKid = class(TPlThing)'#13#10 +
+    '  end;'#13#10 +
     'implementation'#13#10 +
     'procedure TPlThing.Quote(const A: string);'#13#10 +
     'begin'#13#10 +
@@ -80,6 +88,8 @@ const
     '  TStrings = class(TPersistent)'#13#10 +
     '  end;'#13#10 +
     '  TStringList = class(TStrings)'#13#10 +
+    '  end;'#13#10 +
+    '  TLibKid = class(TStringList)'#13#10 +
     '  end;'#13#10 +
     'implementation'#13#10 +
     'end.'#13#10;
@@ -162,6 +172,23 @@ begin
   end;
 end;
 
+procedure TDLV169PluginLibDbTest.E1_DescendantsSeesTheLibrary;
+begin
+  var Without: string:= RunTail(DescendantsCmdTail('TStringList', FFx.Db, ''));
+  Assert.DoesNotContain(Without, 'TLibKid', 'control: the project index alone does not hold the library descendants');
+  var Lib: string:= RunTail(DescendantsCmdTail('TStringList', FFx.Db, FFx.P('lib.sqlite')));
+  Assert.Contains(Lib, 'TLibKid', 'the library descendant');
+  Assert.Contains(Lib, 'TPlList', 'the project descendant stays');
+end;
+
+procedure TDLV169PluginLibDbTest.E2_DescendantsOfProjectTypeUnchanged;
+begin
+  var Without: string:= RunTail(DescendantsCmdTail('TPlThing', FFx.Db, '')).Trim;
+  var Lib: string:= RunTail(DescendantsCmdTail('TPlThing', FFx.Db, FFx.P('lib.sqlite'))).Trim;
+  Assert.Contains(Without, 'TPlKid', 'control: the project row is there');
+  Assert.AreEqual(Without, Lib, 'same rows with the library: none lost, none doubled');
+end;
+
 procedure TDLV169PluginLibDbTest.S1_PluginUsesTheBuilders;
 begin
   var Plugin: string:= TDLPaths.Repo('src\delphi-plugin');
@@ -169,6 +196,7 @@ begin
   var Reports: string:= TFile.ReadAllText(TPath.Combine(Plugin, 'DragLint.Plugin.Reports.pas'));
   Assert.IsTrue(TRegEx.IsMatch(Editor, 'FindUnitCmdTail\(Sym, Pas, DLApplyArg\(Apply\), Db, DLExistingLibraryDb\)'), 'Find Unit for Symbol');
   Assert.IsTrue(TRegEx.IsMatch(Editor, 'AncestorsCmdTail\(T, Db, DLExistingLibraryDb\)'), 'Ancestors of Type');
+  Assert.IsTrue(TRegEx.IsMatch(Editor, 'DescendantsCmdTail\(T, Db, DLExistingLibraryDb\)'), 'Descendants of Type');
   Assert.IsTrue(TRegEx.IsMatch(Editor, 'TypeAtCmdTail\(Pas, Row, ColN, Db, DLExistingLibraryDb, ''text''\)'), 'Type at Cursor');
   Assert.IsTrue(TRegEx.IsMatch(Editor, 'TypeAtCmdTail\(FileName, Line \+ 1, Col \+ 1, ProjDb, LibraryDb, ''json''\)'), 'Rename caret lookup');
   Assert.IsTrue(TRegEx.IsMatch(Reports, 'TypeAtCmdTail\(pInFile, pView.Position.Row, pView.Position.Column, Db, DLExistingLibraryDb, ''json''\)'), 'Reports caret lookup');

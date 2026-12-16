@@ -7270,7 +7270,7 @@ var
 begin
   if not DLNeedDb(Db) then Exit;
   if not DLAskText('Ancestor class (list every class derived from it):', IdentifierAtCursor, T) then Exit;
-  DLRunReport(Format('query descendants --of "%s" --db "%s"', [T, Db]), 'drag-lint-descendants.txt');
+  DLRunReport(DescendantsCmdTail(T, Db, DLExistingLibraryDb), 'drag-lint-descendants.txt');
 end;
 
 /// <summary>Runs the project-scoped structural rules (god-class, unused public
