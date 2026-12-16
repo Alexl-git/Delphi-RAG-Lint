@@ -766,6 +766,7 @@ uses
   System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.UsesInsert          { TUsesSection: the unit-missing-from-uses quick-fix }
+  , DragLint.Plugin.CheckUnitAnswer   { which OTHER file stopped a check-unit compile }
   , DragLint.Plugin.MissingUses       { Ctrl+Alt+U for unit-missing-from-uses }
   , System.IOUtils
   , System.StrUtils
@@ -5953,6 +5954,7 @@ begin
       U       : string     ;
       Combined: string     ;
       MsgList : string     ;
+      Stopped : string     ;
       Units   : TStringList;
     begin
 
@@ -5963,6 +5965,7 @@ begin
         V:= nil;
         try V:= TJSONObject.ParseJSONValue(Output); except on E: Exception do DLT('uses', 'check-unit answer unreadable: ' + E.Message); end;
         try
+          Stopped:= CompileStoppedElsewhere(V, Pas);
           if V is TJSONArray then
           begin
             Arr:= V as TJSONArray;
@@ -5979,6 +5982,11 @@ begin
         end; // try
 
         DLT('uses', Format('suggest-missing: %d unit(s) [%s]', [Units.Count, Units.CommaText]));
+        if (Units.Count = 0) and (Stopped <> '') then
+        begin
+          ShowMessage('drag-lint: missing units not searched to the end.'#13#10#13#10 + Stopped);
+          Exit;
+        end;
         if Units.Count = 0 then
         begin
           ShowMessage('drag-lint: no missing units to add.'#13#10 + '(No undeclared-identifier errors, or the symbols could not be resolved '#13#10 +
@@ -6079,11 +6087,13 @@ begin
       AnsLine: Integer    ;
       Found  : string     ;
       AddUnit: string     ;
+      Stopped: string     ;
     begin
       Found:= '';
       V:= nil;
       try V:= TJSONObject.ParseJSONValue(AOutput); except on E: Exception do DLT('uses', 'check-unit answer unreadable: ' + E.Message); end;
       try
+        Stopped:= CompileStoppedElsewhere(V, FileName);
         if V is TJSONArray then
         begin
           Arr:= V as TJSONArray;
@@ -6113,7 +6123,9 @@ begin
       finally
         V.Free;
       end; // try
-      Next(Found);
+      { "put the caret on the line" would mislead: the compile never got to this unit's lines }
+      if (Found = '') and (Stopped <> '') then ShowMessage('drag-lint: no suggestion for the line at the cursor.'#13#10#13#10 + Stopped)
+      else Next(Found);
     end);
 end; // procedure
 

@@ -56,7 +56,8 @@ uses
 const
   DCC_CUT = 128;
   LONG_TEMP_LEN = 110;
-  LONG_DIR_LEN = 90;
+  DEEP_DIR_TOTAL = 175; { past the 128-character cut, and short enough for Shop.sqlite + its journal under MAX_PATH when TEMP is long }
+  MIN_DEEP_NAME = 12;
   MIN_LONG_TEMP = 100;
   MIN_SHORT_TEMP = 8;
   DRIVE_CUT = 3;
@@ -65,6 +66,12 @@ const
   TAIL_LINES = 12;
   EXIT_FAIL = 3;
   BROKEN_STOCK = 'unit Stock;'#13#10'interface'#13#10'var Broken: TNoSuchType;'#13#10'implementation'#13#10'end.'#13#10;
+
+/// <summary>A deep project folder below pWork: its full path is about DEEP_DIR_TOTAL characters whatever the length of TEMP.</summary>
+function DeepSub(const pWork: string): string;
+begin
+  Result:= StringOfChar('d', Max(MIN_DEEP_NAME, DEEP_DIR_TOTAL - Length(pWork) - Length('\\S'))) + '\S';
+end;
 
 function DriveRoot: string;
 begin
@@ -88,7 +95,7 @@ begin
   var OldTemp: string:= GetEnvironmentVariable('TEMP');
   var OldTmp: string:= GetEnvironmentVariable('TMP');
   try
-    var Sub: string:= StringOfChar('d', LONG_DIR_LEN) + '\S'; { a deep project folder: the compiler's own messages about the project units are cut too }
+    var Sub: string:= DeepSub(Fx.Work); { a deep project folder: the compiler's own messages about the project units are cut too }
     var Dir: string:= Fx.P(Sub);
     Fx.CopyFixture('tests\cyclefix\shop', Sub);
     var UnitPath: string:= TPath.Combine(Dir, 'Orders.pas');
@@ -243,7 +250,7 @@ begin
   end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10uflt-c');
   try
-    var Sub: string:= StringOfChar('d', LONG_DIR_LEN) + '\S';
+    var Sub: string:= DeepSub(Fx.Work);
     var Dir: string:= Fx.P(Sub);
     Fx.CopyFixture('tests\cyclefix\shop', Sub);
     var UnitPath: string:= TPath.Combine(Dir, 'Orders.pas');
@@ -261,7 +268,7 @@ begin
     Assert.AreEqual(0, Good.Code, 'control: the project compiles; got: ' + TT4e10.Tail(Good.Out, TAIL_LINES));
     Assert.AreEqual(1, Bad.Code, 'a failed dependency is a failed check; got: ' + TT4e10.Tail(Bad.Out, TAIL_LINES));
     Assert.IsTrue(Bad.Out.Contains('E2003'), 'the dependency error is shown');
-    Assert.IsTrue(Bad.Out.Contains(StringOfChar('d', LONG_DIR_LEN) + '\S\Stock.pas(3)'), 'by its long path, not the 8.3 one; got: ' + TT4e10.Tail(Bad.Out, TAIL_LINES));
+    Assert.IsTrue(Bad.Out.Contains(Sub + '\Stock.pas(3)'), 'by its long path, not the 8.3 one; got: ' + TT4e10.Tail(Bad.Out, TAIL_LINES));
   finally
     Fx.Free;
   end;

@@ -168,6 +168,7 @@ uses
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',
   DragLint.Plugin.UnsavedPolicy in '..\..\src\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas',
+  DragLint.Plugin.CheckUnitAnswer in '..\..\src\delphi-plugin\DragLint.Plugin.CheckUnitAnswer.pas',
   DragLint.Plugin.Updates in '..\..\src\delphi-plugin\DragLint.Plugin.Updates.pas',
   DragLint.Plugin.UsagesQuery in '..\..\src\delphi-plugin\DragLint.Plugin.UsagesQuery.pas',
   DragLint.Plugin.FieldSelectModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldSelectModel.pas',
@@ -264,6 +265,7 @@ uses
   DLT.Area.V169rulestail in 'areas\v169rulestail\DLT.Area.V169rulestail.pas',
   DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas',
   DLT.Area.V169sqlcrash in 'areas\v169sqlcrash\DLT.Area.V169sqlcrash.pas',
+  DLT.Area.V169checkunit in 'areas\v169checkunit\DLT.Area.V169checkunit.pas',
   DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas';
 
 const

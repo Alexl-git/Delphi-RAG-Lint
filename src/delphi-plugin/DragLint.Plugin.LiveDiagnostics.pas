@@ -152,6 +152,7 @@ uses
   , ToolsAPI
   , DragLint.Plugin.Providers
   , DragLint.Plugin.DiagnosticCache
+  , DragLint.Plugin.CheckUnitAnswer { an error of another file is not this unit's }
   , DragLint.Plugin.DbResolver
   , DragLint.Plugin.Telemetry
   , { TEMP debug telemetry }
@@ -606,6 +607,8 @@ begin
 end;
 
 function TSemanticDiagnosticProvider.GetDiagnostics( const ACtx: TDragLintDiagContext): TDragLintDiagItems;
+const
+  SEV_WARNING = 2; { LSP: 1 error, 2 warning }
 var
   Cmd      : string                  ;
   Output   : string                  ;
@@ -662,6 +665,8 @@ begin
             JObj:= JArr.Items[i];
             if not (JObj is TJSONObject) then Continue;
             DObj:= TJSONObject(JObj);
+            { 1.69: an error of ANOTHER file (the compile stopped there) is not an error of this unit: one note on line 1 names that file. }
+            if IsOtherFileRow(TJSONObject(JObj), ACtx.FilePath) then Continue;
 
             D:= Default(TDragLintDiagItem);
             D.FilePath:= ACtx.FilePath; { map shadow back to real path }
@@ -675,6 +680,21 @@ begin
             D.Source  := 'semantic';
             Acc.Add(D);
           end; // for
+          var Stopped: string:= CompileStoppedElsewhere(JArr, ACtx.FilePath);
+          if Stopped <> '' then
+          begin
+            D:= Default(TDragLintDiagItem);
+            D.FilePath:= ACtx.FilePath;
+            D.Line:= 1;
+            D.Col := 1;
+            D.EndLine:= 1;
+            D.EndCol := 2;
+            D.Message:= Stopped;
+            D.Rule   := 'compile-stopped-elsewhere';
+            D.Severity:= SEV_WARNING;
+            D.Source  := 'semantic';
+            Acc.Add(D);
+          end;
           Result:= Acc.ToArray;
         finally
           Acc.Free;

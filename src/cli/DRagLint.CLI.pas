@@ -17374,7 +17374,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DEAD_CODE) then
         for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
           EffPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore) do  // dl:ok magic-literal@d2c7 -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Clippy-parity wave (L0): the seven new per-file checker units. }
       TraceLintChecker('controlflow');
@@ -25241,6 +25241,8 @@ var
   Sug          : TUsesSuggestion                           ;
   MID          : TMatch                                    ;
   Keep         : Boolean                                   ;
+const
+  CODE_USED_UNIT_FAILED = 'F2063'; { Could not compile used unit '%s' }
 begin
   if AArgs.Target = '' then
   begin
@@ -25282,11 +25284,14 @@ begin
 
   { COMPILE-TRUNC (1.69): a failed compile with no error placed in the target unit (a cut or unreadable
     message, or an error in another unit) used to filter down to "0 errors", exit 0. Then, and only then,
-    the errors that are not the target's are reported too, under their own file ('' = unknown). }
+    the errors that are not the target's are reported too, under their own file ('' = unknown). F2063 'Could not
+    compile used unit X' in the target is only the echo of X's error, so it does not hide that error. }
   var FailedElsewhere: Boolean:= Res.ExitCode <> 0;
   for F in Res.Findings do
-    if SameText(F.Severity, 'Error') and SameText(ExtractFileName(F.RawPath), TargetBase) then FailedElsewhere:= False;
+    if SameText(F.Severity, 'Error') and SameText(ExtractFileName(F.RawPath), TargetBase) and not SameText(F.Code, CODE_USED_UNIT_FAILED) then FailedElsewhere:= False;
 
+  var OtherErrs: Integer:= 0;
+  var StoppedIn: string:= '';
   ErrCount:= 0; WarnCount:= 0;
   Sb:= TStringBuilder.Create;
   try
@@ -25300,7 +25305,12 @@ begin
       Keep:= InTarget or (FailedElsewhere and SameText(F.Severity, 'Error'));
       if not Keep then Continue;
 
-      if SameText(F.Severity, 'Error') then Inc(ErrCount)
+      if not InTarget then
+      begin
+        if OtherErrs = 0 then StoppedIn:= ExtractFileName(F.RawPath);
+        Inc(OtherErrs);
+      end
+      else if SameText(F.Severity, 'Error') then Inc(ErrCount)
       else if SameText(F.Severity, 'Warning') then Inc(WarnCount);
 
       { map the shadow path back to the real unit for display }
@@ -25335,13 +25345,18 @@ begin
         if SameText(ExtractFileName(F.RawPath), TargetBase) then Writeln(Format('%s(%d): %s %s: %s', [AArgs.Target, F.LineNo, F.Severity, F.Code, F.Message]))
         else if FailedElsewhere and SameText(F.Severity, 'Error') then
           Writeln(Format('%s(%d): %s %s: %s', [if F.RawPath = '' then '<unknown file>' else F.RawPath, F.LineNo, F.Severity, F.Code, F.Message]));
-      Writeln(Format('-- %d error(s), %d warning(s) in %s', [ErrCount, WarnCount, TargetBase]));
+      { the counts are the target's own; a compile that stopped elsewhere is said to be there }
+      var Tail: string:= '';
+      if OtherErrs > 0 then
+        Tail:= Format('; the compile %s, so %s was not fully checked',
+          [if StoppedIn = '' then 'failed at a place the compiler did not say' else 'stopped in ' + StoppedIn, TargetBase]);
+      Writeln(Format('-- %d error(s), %d warning(s) in %s%s', [ErrCount, WarnCount, TargetBase, Tail]));
     end;
   finally
     Sb.Free;
   end; // try
 
-  Result:= if ErrCount > 0 then 1 else 0;
+  Result:= if ErrCount + OtherErrs > 0 then 1 else 0;
 end; // function
 
 // v0.43: drag-lint cycles --db <sqlite> [--edges] [--format json|text]
