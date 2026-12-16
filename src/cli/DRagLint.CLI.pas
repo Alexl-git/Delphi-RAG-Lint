@@ -16017,8 +16017,8 @@ var
   (ERROR_INVALID_PARAMETER). A live process of any user -- access denied
   included -- keeps its directory, so a concurrent engine is never touched.
   Best-effort: a directory that cannot be removed is left for the next sweep.
-  Pinned by tests\autotest\run_lint_stand_in_for.ps1 B8/B9 and DLTester
-  v1691checkunit DeadOwnerFoldersAreSwept. }
+  Pinned by DLTester units DLT.T4ds3.LintStandInFor (B8/B9) and
+  DLT.V1691checkunit.Fixes (DeadOwnerFoldersAreSwept). }
 procedure SweepDeadOwnerDirs(const ATempRoot, APrefix: string);
 var
   Dir : string ;
