@@ -355,8 +355,7 @@ begin
     pNext(Fallback);
     Exit;
   end;
-  var Cmd: string:= Format('"%s" typeat "%s:%d:%d" --db "%s" --format json',
-    [EngineExeOrEmpty, pInFile, pView.Position.Row, pView.Position.Column, Db]);
+  var Cmd: string:= Format('"%s" %s', [EngineExeOrEmpty, TypeAtCmdTail(pInFile, pView.Position.Row, pView.Position.Column, Db, DLExistingLibraryDb, 'json')]);
   DebugLog('Reports: ' + Cmd);
   if GCaretRun = nil then GCaretRun:= TCliRunSlot.Create;
   GCaretRun.Start(Cmd, TYPEAT_TIMEOUT_MS,

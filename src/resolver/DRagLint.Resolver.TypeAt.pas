@@ -234,6 +234,7 @@ uses
   DRagLint.Doc.Regions
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , System.Math
+  , System.JSON
   ;
 
 class function TTypeAtResolver.ExtractTokenAt(const ALine: string; ACol: Integer; out APrecedingDot: Boolean; out ALhs: string): string;
@@ -1719,15 +1720,28 @@ begin
   end; // try
 end; // function
 
+{ 1.69 PLUGIN-LIBDB: every string field goes through TJSONString, so a double quote or a backslash in the
+  signature (a default value such as 'say "hi"') or in the note cannot break the document. }
 class function TTypeAtResolver.RenderJson( const AResult: TTypeAtResult): string;
+
+  function Q(const AText: string): string;
+  begin
+    var J: TJSONString:= TJSONString.Create(AText);
+    try
+      Result:= J.ToJSON;
+    finally
+      J.Free;
+    end;
+  end;
+
 var
   Fb: string;
 begin
   Fb:= if AResult.OwnerTypeFallback then 'true' else 'false';
   Result:= Format(
-    '{"file":"%s","line":%d,"col":%d,"token":"%s",' + '"containing":"%s","resolved":"%s","signature":"%s","note":"%s",' + '"owner_type_fallback":%s}', [
-      StringReplace(AResult.FileName, '\', '/', [rfReplaceAll]), AResult.Line, AResult.Col, AResult.Token, AResult.Containing.QualifiedName, AResult.Resolved.QualifiedName,
-      AResult.Resolved.Signature, AResult.Note, Fb]);
+    '{"file":%s,"line":%d,"col":%d,"token":%s,' + '"containing":%s,"resolved":%s,"signature":%s,"note":%s,' + '"owner_type_fallback":%s}', [
+      Q(StringReplace(AResult.FileName, '\', '/', [rfReplaceAll])), AResult.Line, AResult.Col, Q(AResult.Token), Q(AResult.Containing.QualifiedName), Q(AResult.Resolved.QualifiedName),
+      Q(AResult.Resolved.Signature), Q(AResult.Note), Fb]);
 end;
 
 end.

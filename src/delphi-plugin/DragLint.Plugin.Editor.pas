@@ -720,6 +720,13 @@ function ResolvePrimaryIndexDb: string;
 /// </remarks>
 function DLLibraryDb: string;
 
+/// <summary>The platform library index of the active project's platform, only when that file exists.</summary>
+/// <returns>The path, or '' when no library resolves or its file is missing; a command then runs on the project index alone.</returns>
+/// <remarks>The one answer every name-based IDE command passes beside the project index (DLRenameCmdLine, find-unit,
+/// query ancestors, typeat). Never for a caller question: a library holds no caller of project code.
+/// Main thread only (reads the settings).</remarks>
+function DLExistingLibraryDb: string;
+
 /// <summary>Shows the drag-lint About / status window: versions, connection
 /// health, process footprint, which indexes are actually in use, and the
 /// actions moved off the Diagnostics submenu.</summary>
@@ -804,6 +811,7 @@ uses
   , DragLint.Plugin.ReportProgress
   , DragLint.Plugin.Theme
   , DragLint.Plugin.Reports
+  , DragLint.Plugin.ReportText  // dl:unit DragLint.Plugin.ReportText accepted -- the command builders of Find Unit, Ancestors and Type at Cursor live there beside their parsers, with no ToolsAPI, so a console test pins them
   , DragLint.Plugin.Cmd152
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
@@ -3018,8 +3026,7 @@ begin
     InvokeTypeAtCursor passes them). typeat exits 1 when hover has no answer
     either; its JSON still says why, so the exit code is not asked.
     IDE-MAINTHREAD-CLI: off the main thread; the dialog opens when typeat answers. }
-  GEditorCommandRun.Start(Format('"%s" typeat "%s:%d:%d" --db "%s" --format json',
-      [ExePath, FileName, Line + 1, Col + 1, ProjDb]), TYPEAT_TIMEOUT_MS,
+  GEditorCommandRun.Start(Format('"%s" %s', [ExePath, TypeAtCmdTail(FileName, Line + 1, Col + 1, ProjDb, LibraryDb, 'json')]), TYPEAT_TIMEOUT_MS,
     procedure(AExitCode: Integer; const AOutput: string)
     var
       QName : string;
@@ -5772,6 +5779,12 @@ begin
   end;
 end;
 
+function DLExistingLibraryDb: string;
+begin
+  Result:= DLLibraryDb;
+  if (Result <> '') and not FileExists(Result) then Result:= '';
+end;
+
 { Pull the unit name out of a diagnostic message like
   "...Undeclared identifier 'Foo' -- add unit Bar to the uses clause". }
 function DLExtractAddUnit(const AMsg: string): string;
@@ -6485,7 +6498,7 @@ begin
   Row:= EV.Position.Row; ColN:= EV.Position.Column;
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
-  DLRunReport(Format('typeat "%s:%d:%d" --db "%s" --format text', [Pas, Row, ColN, Db]), 'drag-lint-typeat.txt');
+  DLRunReport(TypeAtCmdTail(Pas, Row, ColN, Db, DLExistingLibraryDb, 'text'), 'drag-lint-typeat.txt');
 end;
 
 procedure InvokeFindDeadCode(Sender: TObject);
@@ -7148,7 +7161,7 @@ begin
   if not DLAskApply('Add the declaring unit of "' + Sym + '" to the uses clause of ' +
                     ExtractFileName(Pas) + '?', Apply) then Exit;
   DLSaveAllIfApply(Apply);
-  DLRunReport(Format('find-unit --name "%s" --in "%s"%s --db "%s"', [Sym, Pas, DLApplyArg(Apply), Db]),
+  DLRunReport(FindUnitCmdTail(Sym, Pas, DLApplyArg(Apply), Db, DLExistingLibraryDb),
     'drag-lint-find-unit.txt');
 end;
 
@@ -7246,7 +7259,7 @@ var
 begin
   if not DLNeedDb(Db) then Exit;
   if not DLAskText('Type name (list everything it descends from):', IdentifierAtCursor, T) then Exit;
-  DLRunReport(Format('query ancestors --name "%s" --db "%s"', [T, Db]), 'drag-lint-ancestors.txt');
+  DLRunReport(AncestorsCmdTail(T, Db, DLExistingLibraryDb), 'drag-lint-ancestors.txt');
 end;
 
 /// <summary>Lists every class that descends from the named ancestor
@@ -7257,7 +7270,7 @@ var
 begin
   if not DLNeedDb(Db) then Exit;
   if not DLAskText('Ancestor class (list every class derived from it):', IdentifierAtCursor, T) then Exit;
-  DLRunReport(Format('query descendants --of "%s" --db "%s"', [T, Db]), 'drag-lint-descendants.txt');
+  DLRunReport(DescendantsCmdTail(T, Db, DLExistingLibraryDb), 'drag-lint-descendants.txt');
 end;
 
 /// <summary>Runs the project-scoped structural rules (god-class, unused public
