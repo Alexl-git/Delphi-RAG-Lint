@@ -118,7 +118,7 @@ Find symbols, callers, callees, text and types in the index.
 | [Go to Definition](Go-to-Definition) | drag-lint > Go to Definition |  |
 | [Go to Implementation](Go-to-Implementation) | Structure form: Go to Implementation |  |
 | [happens-before](happens-before) | `happens-before` |  |
-| [helpers-of](helpers-of) | `helpers-of`; drag-lint > Inspect Symbol > Helpers of Type... |  |
+| [helpers-of](helpers-of) | `helpers-of`; drag-lint > Refactor > Helpers of Type... |  |
 | [Hover at Cursor](Hover-at-Cursor) | drag-lint > Hover at Cursor; `hover` |  |
 | [outline](outline) | `outline`; drag-lint > Show Structure |  |
 | [query --concept: captions, places and field links](caption-concepts) | `query` |  |
@@ -330,24 +330,24 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Allow this message](Allow-this-message) | Structure form: Allow this message; `allow` |  |
-| [allow](allow) | drag-lint > Code Quality > Allow a Finding on This Line...; `allow` |  |
+| [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
-| [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Generate & Export > Enum Record Helper (symbol)... |  |
+| [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |
-| [extract-method](extract-method) | `extract-method`; drag-lint > Extract Method (selection)... (Ctrl+Alt+M) |  |
+| [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | `narrow-param` |  |
 | [Prepare heavy initialization for lazy loading (first phase)](lazy-init) | `lazy-init` |  |
 | [Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor](Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor |  |
 | [Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)](Quick-Fix-Add-Unit-for-Undeclared-at-Cursor-Ctrl-Alt-U) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U) |  |
-| [Quick-Fix: Convert Public Field to Property at Cursor](Quick-Fix-Convert-Public-Field-to-Property-at-Cursor) | drag-lint > Convert Public Field to Property at Cursor |  |
+| [Quick-Fix: Convert Public Field to Property at Cursor](Quick-Fix-Convert-Public-Field-to-Property-at-Cursor) | drag-lint > Refactor > Convert Public Field to Property at Cursor |  |
 | [Reconcile Project Members (.dpr/.dproj)](Reconcile-Project-Members-dpr-dproj) | drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...; `reconcile-project` |  |
 | [Remove redundant casts (compile-gated)](redundant-cast-fix) | `lint` |  |
-| [Rename Symbol](Rename-Symbol) | drag-lint > Rename Symbol...; `rename` |  |
-| [safe-delete](safe-delete) | `safe-delete`; drag-lint > Safe Delete Symbol... |  |
+| [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
+| [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
 | [Unit Test Stub (symbol)](Unit-Test-Stub-symbol) | drag-lint > Generate & Export > Unit Test Stub (symbol)...; `generate-test` |  |
 | [unwith](unwith) | `unwith`; `lint` |  |
 | [Uses & Deps Tab](Features) | drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes... |  |

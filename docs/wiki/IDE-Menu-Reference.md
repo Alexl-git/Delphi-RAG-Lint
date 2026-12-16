@@ -38,14 +38,26 @@ look thin or stale, see [Maintenance](Maintenance).
 | **Find Usages...** *(index)* | All references to the symbol under the caret. |
 | **Symbol Search...** *(index)* | Search symbols by name across the indexed projects. |
 | **Show Structure** | Structural outline of the current unit. |
-| **Rename Symbol...** *(index)* | Index-backed rename across the project. Review the preview: a rename is a source-wide edit. |
-| **Extract Method (selection)... (Ctrl+Alt+M)** | Moves the selected run of statements into a new method. Name prompt, dry-run preview, then apply; the unit is reloaded from disk afterwards. |
-| **Safe Delete Symbol...** *(index)* | Deletes a symbol only if the index shows zero references. Asks Yes (apply) / No (preview) / Cancel; the engine keeps a `.bak`. |
 | **Format with YADF** | Formats the current unit with YADF. |
 | **Format Whole Project with YADF...** | Formats every unit in the project. |
 | **drag-lint Options...** | The plugin's own options page (rule enablement, profiles, paths). |
 
 ---
+
+## Refactor
+
+The refactorings and the small commands that go with them, in one submenu (1.69). Shortcuts are unchanged:
+`Ctrl+Alt+R` renames, `Ctrl+Alt+M` extracts a method.
+
+| Item | What it does |
+|---|---|
+| **Rename Symbol...** *(index)* | Index-backed rename across the project. Review the preview: a rename is a source-wide edit. |
+| **Convert Public Field to Property at Cursor** | Rewrites a public field as a property. |
+| **Extract Method (selection)... (Ctrl+Alt+M)** | Moves the selected run of statements into a new method. Name prompt, dry-run preview, then apply; the unit is reloaded from disk afterwards. |
+| **Safe Delete Symbol...** *(index)* | Deletes a symbol only if the index shows zero references. Asks Yes (apply) / No (preview) / Cancel; the engine keeps a `.bak`. |
+| **Enum Record Helper (symbol)...** *(index)* | Generates a Byte-family record helper for an enum type (`create-enum-helper`); preview first, apply on Yes. |
+| **Helpers of Type...** *(index)* | Lists the record/class helpers that target a type (`helpers-of`). |
+| **Allow a Finding on This Line...** | Records a `dl:ok` review of the finding on the caret line ([allow](allow)). Confirm the rule, then Yes writes the review and No previews it. |
 
 ## Uses && Dependencies
 
@@ -61,7 +73,6 @@ Everything about what a unit depends on and what depends on it.
 | **Quick-Fix: Add Unit for Undeclared at Cursor** (`Ctrl+Alt+U`) | The identifier under the caret is undeclared: finds which unit declares it and adds that unit to `uses`. |
 | **Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor** | Same, for the inline-expansion hint -- an inline routine whose unit is not in scope. |
 | **Find Unit for Symbol (add to uses)...** *(index)* | Names the unit that declares a symbol and, on Yes, adds it to the active unit's `uses` clause (`find-unit`). No previews a dry run. |
-| **Quick-Fix: Convert Public Field to Property at Cursor** | Rewrites a public field as a property. |
 | **Add Missing Units to uses (whole unit)...** | The whole-unit form: every unresolved name at once. |
 | **Impact / Blast Radius (symbol)...** *(index)* | What is affected if this symbol changes -- the set to retest. |
 | **Show Wiring (Spring4D DI + DFM events)...** *(index)* | Bindings the compiler does not make obvious: Spring4D container registrations and DFM event hookups. |
@@ -167,7 +178,6 @@ job; ask again when it finishes.
 | **Class Surface...** *(index)* | The public surface of a class: members and signatures, without the bodies. |
 | **Symbol Slice...** *(index)* | The slice of code relevant to one symbol -- declaration, body, and its immediate context. |
 | **Type at Cursor** *(index)* | Resolves the static type of the expression under the caret. |
-| **Helpers of Type...** *(index)* | Lists the record/class helpers that target a type (`helpers-of`). |
 
 ## Code Quality
 
@@ -189,7 +199,6 @@ job; ask again when it finishes.
 | **Auto-Document Every Indexed Unit...** *(index)* | `document-all`: documents every public declaration of every unit in the index, not just the project's closure. Asks Yes (apply, **writes to source files**) / No (preview) / Cancel. |
 | **List Documentation Project Tags** | Lists the project tags carried by the documentation facts under the project folder (`doc-forget --list-tags`, read-only). |
 | **Forget Documentation Project Tag...** | Reaps one project tag from those facts (`doc-forget --project`); preview first, apply on Yes. |
-| **Enum Record Helper (symbol)...** *(index)* | Generates a Byte-family record helper for an enum type (`create-enum-helper`); preview first, apply on Yes. |
 | **Unit Test Stub (symbol)...** | A test skeleton for the symbol. |
 | **Export Enums (Delphi const)...** | Enumerations as Delphi constant declarations. |
 | **Export Graph (DOT)...** *(index)* | The dependency/call graph in Graphviz DOT. |

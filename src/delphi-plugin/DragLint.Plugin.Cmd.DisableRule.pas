@@ -181,7 +181,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'DISRULE';
   Command.ParentPath:= 'Code Quality';
-  Command.AfterCaption:= 'Allow a Finding on This Line...';
+  Command.AfterCaption:= 'Project Structure Rules (god-class, layering...)...';
   Command.Caption:= 'Disable Rule...';
   Command.Visible:= True;
   Command.Click:= InvokeDisableRule;

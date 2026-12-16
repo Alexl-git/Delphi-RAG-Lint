@@ -16,7 +16,7 @@ run to extract; `--name` is the new method's name. The usage line lists
 documented in the help text for this verb.
 
 ## Reaching it in the IDE
-In the IDE choose drag-lint > Extract Method (selection)... (Ctrl+Alt+M) with a
+In the IDE choose drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) with a
 selection in the editor. The keyboard binding calls `InvokeExtractMethod`
 (DragLint.Plugin.Keyboard.pas), the same routine behind the menu item.
 

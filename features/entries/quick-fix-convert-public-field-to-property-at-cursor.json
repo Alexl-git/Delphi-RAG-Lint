@@ -11,26 +11,26 @@
   "surfaces": [
     {
       "type": "ide-menu",
-      "path": "drag-lint > Convert Public Field to Property at Cursor",
-      "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Convert Public Field to Property at Cursor", "The field is rewritten as a property"]
+      "path": "drag-lint > Refactor > Convert Public Field to Property at Cursor",
+      "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Refactor > Convert Public Field to Property at Cursor", "The field is rewritten as a property"]
     }
   ],
   "audience": "both",
   "questions": [
     {
       "ask": "How do I turn a public field into a property?",
-      "command": "drag-lint > Convert Public Field to Property at Cursor"
+      "command": "drag-lint > Refactor > Convert Public Field to Property at Cursor"
     },
     {
       "ask": "Can I wrap a public field without editing every use by hand?",
-      "command": "drag-lint > Convert Public Field to Property at Cursor"
+      "command": "drag-lint > Refactor > Convert Public Field to Property at Cursor"
     }
   ],
   "notes": "seed: moved from Uses & Dependencies to the root menu on 2026-09-07; the page title still says Quick-Fix; seed: since unknown",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-15",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
-    "surfaceHash": "4ff8916a3ab17cdaa89d32d6307e282c5a9f702b06734c01bb7e90feae73b9bd"
+    "build": "1.68.3-alpha",
+    "surfaceHash": "b2ee2018711d87bd363d2508c710ba18b1f6e5ac67782f7990ae202fabfba04e"
   }
 }

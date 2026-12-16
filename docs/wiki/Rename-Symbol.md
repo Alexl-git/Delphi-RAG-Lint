@@ -5,7 +5,7 @@ a text find/replace when a symbol appears in many units, so every
 reference is updated together.
 
 ## Reaching it in the IDE
-drag-lint > Rename Symbol...
+drag-lint > Refactor > Rename Symbol...
 
 Keyboard shortcut: Ctrl+Alt+R.
 

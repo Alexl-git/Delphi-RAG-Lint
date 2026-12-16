@@ -7722,15 +7722,20 @@ begin
   AddWrappedItem(RootMenu, 'Find Usages...'             , InvokeFindUsages      );
   AddWrappedItem(RootMenu, 'Symbol Search...'           , InvokeSymbolSearch    );
   AddWrappedItem(RootMenu, 'Show Structure'             , InvokeShowStructure   );
-  AddWrappedItem(RootMenu, 'Rename Symbol...'           , InvokeRename          );
-  { MOVED here from Uses && Dependencies (2026-09-07): converting a public
-    field to a property is a refactor and has nothing to do with uses. It
-    lived on that submenu only because it was built as a 'Quick-Fix'. }
-  AddWrappedItem(RootMenu, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
-  { Refactors beside Rename (2026-10-21): Extract Method has Ctrl+Alt+M; Safe
-    Delete previews first and applies only on an explicit Yes. }
-  AddWrappedItem(RootMenu, 'Extract Method (selection)... (Ctrl+Alt+M)', InvokeExtractMethodMenu);
-  AddWrappedItem(RootMenu, 'Safe Delete Symbol...'      , InvokeSafeDelete      );
+  { 1.69 Refactor submenu (CLIIDE-3, owner 2026-12-15): the four refactorings that stood directly on the root menu,
+    plus Enum Record Helper (was Generate && Export), Helpers of Type (was Inspect Symbol) and Allow a Finding (was
+    Code Quality). Captions, shortcuts and handlers are unchanged. Extract Method has Ctrl+Alt+M; Safe Delete
+    previews first and applies only on an explicit Yes. }
+  var SubRefactor: TMenuItem:= TMenuItem.Create(RootMenu);
+  SubRefactor.Caption:= 'Refactor';
+  RootMenu.Add(SubRefactor);
+  AddWrappedItem(SubRefactor, 'Rename Symbol...'        , InvokeRename          );
+  AddWrappedItem(SubRefactor, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
+  AddWrappedItem(SubRefactor, 'Extract Method (selection)... (Ctrl+Alt+M)', InvokeExtractMethodMenu);
+  AddWrappedItem(SubRefactor, 'Safe Delete Symbol...'   , InvokeSafeDelete      );
+  AddWrappedItem(SubRefactor, 'Enum Record Helper (symbol)...', InvokeCreateEnumHelper);
+  AddWrappedItem(SubRefactor, 'Helpers of Type...'      , InvokeHelpersOf       );
+  AddWrappedItem(SubRefactor, 'Allow a Finding on This Line...', InvokeAllowFinding);
   AddWrappedItem(RootMenu, 'Format with YADF'           , InvokeFormatYadf      );
   AddWrappedItem(RootMenu, 'Format Whole Project with YADF...', InvokeFormatProjectYadf);
   AddWrappedItem(RootMenu, 'drag-lint Options...'       , InvokeOptionsDialog   );
@@ -7753,7 +7758,7 @@ begin
 
     Two items LEFT. 'Convert Public Field to Property' is a refactor with no
     connection to uses -- filed here only because it was built as a
-    'Quick-Fix' -- and now sits beside Rename Symbol on the root menu. The
+    'Quick-Fix' -- and now sits beside Rename Symbol on Refactor. The
     second Reverse Call Tree entry merged into the first; see
     InvokeReverseCallTreeChoose. }
   AddWrappedItem(SubUses, 'Uses && Deps Tab -- review && apply fixes...'               , InvokeUsesDepsTab     );
@@ -7824,7 +7829,6 @@ begin
   AddWrappedItem(SubInspect, 'Class Surface...', InvokeClassSurface);
   AddWrappedItem(SubInspect, 'Symbol Slice...' , InvokeSymbolSlice );
   AddWrappedItem(SubInspect, 'Type at Cursor'  , InvokeTypeAtCursor);
-  AddWrappedItem(SubInspect, 'Helpers of Type...', InvokeHelpersOf );
   AddWrappedItem(SubInspect, 'Ancestors of Type (full chain)...', InvokeQueryAncestors  );
   AddWrappedItem(SubInspect, 'Descendants of Class...', InvokeQueryDescendants);
 
@@ -7839,7 +7843,6 @@ begin
   AddWrappedItem(SubQuality, 'Compiler Hints...'            , InvokeCompilerHints   );
   AddWrappedItem(SubQuality, 'Top Symbols (fan-in)...'      , InvokeTopSymbols      );
   AddWrappedItem(SubQuality, 'Project Structure Rules (god-class, layering...)...', InvokeLintProject);
-  AddWrappedItem(SubQuality, 'Allow a Finding on This Line...', InvokeAllowFinding);
 
   { v0.46: Generate / Export submenu }
   var SubGen: TMenuItem:= TMenuItem.Create(RootMenu);
@@ -7850,7 +7853,6 @@ begin
   AddWrappedItem(SubGen, 'Auto-Document Every Indexed Unit...', InvokeDocumentAll);
   AddWrappedItem(SubGen, 'List Documentation Project Tags', InvokeDocTagsList);
   AddWrappedItem(SubGen, 'Forget Documentation Project Tag...', InvokeDocForget);
-  AddWrappedItem(SubGen, 'Enum Record Helper (symbol)...', InvokeCreateEnumHelper);
   AddWrappedItem(SubGen, 'Unit Test Stub (symbol)...'    , InvokeGenerateTest  );
   AddWrappedItem(SubGen, 'Export Enums (Delphi const)...', InvokeExportEnums   );
   AddWrappedItem(SubGen, 'Export Graph (DOT)...'         , InvokeExportGraphDot);
