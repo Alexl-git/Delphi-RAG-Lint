@@ -95,6 +95,7 @@ implementation
 uses
   System.IOUtils,
   Winapi.Windows,
+  DRagLint.Console.Catalog,
   DRagLint.Console.Engine,
   DRagLint.Console.Ui;
 
@@ -188,14 +189,19 @@ begin
         begin
           ProjectBar.EngineText := pText.Trim + '   ' + FEngine;
         end);
-      Ask('--help',
-        procedure(pExit: Integer; pText: string)
-        begin
-          FForms := ParseEngineHelp(pText);
-          CommandList.SetForms(FForms);
-          if FForms = nil then
-            lblStatus.Caption := Format('the engine printed no command list (exit %d)', [pExit]);
-        end);
+      { console-commands.json beside the engine, else the engine's own --help }
+      FForms := LoadForms(FEngine, '');
+      if FForms <> nil then
+        CommandList.SetForms(FForms)
+      else
+        Ask('--help',
+          procedure(pExit: Integer; pText: string)
+          begin
+            FForms := LoadForms(FEngine, pText);
+            CommandList.SetForms(FForms);
+            if FForms = nil then
+              lblStatus.Caption := Format('the engine printed no command list (exit %d)', [pExit]);
+          end);
     end;
   end;
 end;

@@ -36,6 +36,12 @@ type
     [Test] procedure Gui_CloseEndsEngine;
     /// <summary>Without an engine the window names the path tried and Run stays off.</summary>
     [Test] procedure Gui_EngineMissing;
+    /// <summary>The Copy button puts the command line, exactly as shown, on the clipboard.</summary>
+    [Test] procedure Gui_CopyPutsCommandOnClipboard;
+    /// <summary>A writing command shows the exact command line first; Cancel is the default and starts nothing.</summary>
+    [Test] procedure Gui_WriteAsksAndCancelRunsNothing;
+    /// <summary>After the owner says yes the writing command runs; a reading command never asks.</summary>
+    [Test] procedure Gui_WriteConfirmedRuns;
   end;
 
 implementation
@@ -103,9 +109,9 @@ begin
     Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('edtDb') + ' / ' + App.Text('lblStatus'));
     Assert.Contains(App.Text('edtDb'), '\a b\');
     Assert.IsTrue(App.WaitText('lblEngine', 'drag-lint 1.'), App.Text('lblEngine'));
-    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), App.ListCount('lstCommands').ToString);
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), App.TreeCount('trvCommands').ToString);
     App.SetText('edtFilter', 'find-callers');
-    Assert.IsTrue(App.ListCount('lstCommands') in [1..MAX_FILTERED], App.ListCount('lstCommands').ToString);
+    Assert.IsTrue(App.TreeCount('trvCommands') in [1..MAX_FILTERED], App.TreeCount('trvCommands').ToString);
   finally
     App.Free;
   end;
@@ -118,8 +124,8 @@ begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
   try
     Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), 'list');
-    App.SelectItem('lstCommands', 'query --name');
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    App.SelectTreeItem('trvCommands', 'query --name');
     App.SetText('prm--name', 'SmallHello');
     App.Click('prm--json');
     Assert.Contains(App.Text('edtCommand'), 'query --name SmallHello --db "' + App.Text('edtDb') + '" --json');
@@ -137,7 +143,7 @@ var
 begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
   try
-    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), 'list');
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
     Assert.IsFalse(App.Enabled('btnCancel'), 'Cancel is off before a run');
     App.SetText('edtCommand', Format(LONG_COMMAND, [FProject, Scratch('watch.sqlite')]));
     App.Click('btnRun');
@@ -159,7 +165,7 @@ var
 begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
   try
-    Assert.IsTrue(App.WaitListCount('lstCommands', MIN_COMMANDS), 'list');
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
     App.SetText('edtCommand', Format(LONG_COMMAND, [FProject, Scratch('watch2.sqlite')]));
     App.Click('btnRun');
     Assert.IsTrue(App.WaitChildren(1), 'positive control: an engine child runs');
@@ -184,6 +190,91 @@ begin
   end;
 end;
 
+function ClipboardText: string;
+var
+  Data: THandle;
+  Ptr: PChar;
+begin
+  Result := '';
+  if not OpenClipboard(0) then
+    Exit;
+  try
+    Data := GetClipboardData(CF_UNICODETEXT);
+    if Data = 0 then
+      Exit;
+    Ptr := GlobalLock(Data);
+    if Ptr <> nil then
+    try
+      Result := Ptr;
+    finally
+      GlobalUnlock(Data);
+    end;
+  finally
+    CloseClipboard;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_CopyPutsCommandOnClipboard;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+  try
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    App.SetText('edtCommand', 'drag-lint query --name CopyMe5 --json');
+    App.Click('btnCopy');
+    Assert.AreEqual('drag-lint query --name CopyMe5 --json', ClipboardText);
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_WriteAsksAndCancelRunsNothing;
+var
+  App: TDLGuiApp;
+  Line: string;
+begin
+  Line := 'drag-lint lint --in "' + Scratch('nope.pas') + '" --fix --apply';
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+  try
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    App.SetText('edtCommand', Line);
+    App.ClickAsync('btnRun');  { the handler stays in the question until it is answered }
+    Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'the question appears; status: ' + App.Text('lblStatus'));
+    Assert.AreEqual(Line, App.Text('edtConfirmCommand'), 'the exact command line');
+    Assert.Contains(App.Text('lblConfirmReason'), '--apply');
+    Assert.IsTrue(App.IsDefaultButton('btnConfirmCancel'), 'Cancel is the default button');
+    Assert.IsFalse(App.IsDefaultButton('btnConfirmRun'), 'Run is not');
+    App.Click('btnConfirmCancel');
+    Assert.IsTrue(App.WaitText('lblStatus', 'not run'), App.Text('lblStatus'));
+    Assert.AreEqual(0, App.ChildCount, 'nothing started');
+    Assert.AreEqual('', App.Text('memOutput'));
+    Assert.IsTrue(App.Enabled('btnRun'), 'Run is on again');
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_WriteConfirmedRuns;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+  try
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    App.SetText('edtCommand', 'drag-lint lint --in "' + Scratch('nope.pas') + '" --fix --apply');
+    App.ClickAsync('btnRun');
+    Assert.IsTrue(App.WaitControl('btnConfirmRun'), 'the question appears');
+    App.Click('btnConfirmRun');
+    Assert.IsTrue(App.WaitText('lblStatus', 'exit '), 'it ran: ' + App.Text('lblStatus'));
+    { positive control for "never asks": a reading command runs without a question }
+    App.SetText('edtCommand', 'drag-lint --version');
+    App.Click('btnRun');
+    Assert.IsTrue(App.WaitText('memOutput', 'drag-lint 1.'), App.Text('memOutput'));
+  finally
+    App.Free;
+  end;
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLTV170ConsoleGuiTest);
 

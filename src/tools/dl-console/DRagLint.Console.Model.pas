@@ -43,6 +43,8 @@ type
     Usage: string;
     /// <summary>The explanation: the prose after the usage and the indented lines below it.</summary>
     Help: string;
+    /// <summary>The group of the verb tree; '' = let the catalog derive it from the first word.</summary>
+    Group: string;
     /// <summary>The line of the command list.</summary>
     /// <returns>The usage with runs of blanks collapsed; it tells two forms of one verb apart.</returns>
     function Title: string;

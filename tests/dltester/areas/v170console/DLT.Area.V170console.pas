@@ -11,6 +11,7 @@ uses
   DLT.V170console.Model,
   DLT.V170console.Engine,
   DLT.V170console.Runner,
+  DLT.V170console.Catalog,
   DLT.V170console.Gui;
 
 end.

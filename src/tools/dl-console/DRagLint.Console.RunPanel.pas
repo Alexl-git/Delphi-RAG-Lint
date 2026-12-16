@@ -23,6 +23,7 @@ type
     edtCommand: TEdit;
     btnRun: TButton;
     btnCancel: TButton;
+    btnCopy: TButton;
     memOutput: TMemo;
     tmrPoll: TTimer;
     /// <summary>Switches Run on and off with the text.</summary>
@@ -37,6 +38,9 @@ type
     /// <summary>Runs the command line exactly as it is shown.</summary>
     /// <param name="Sender">The button.</param>
     procedure btnRunClick(Sender: TObject);
+    /// <summary>Puts the command line, exactly as shown, on the clipboard.</summary>
+    /// <param name="Sender">The button.</param>
+    procedure btnCopyClick(Sender: TObject);
     /// <summary>Cancels the running command.</summary>
     /// <param name="Sender">The button.</param>
     procedure btnCancelClick(Sender: TObject);
@@ -75,7 +79,10 @@ uses
   System.SysUtils,
   Winapi.Windows,
   Winapi.Messages,
-  DRagLint.Console.Engine;
+  Vcl.Clipbrd,
+  DRagLint.Console.Confirm,
+  DRagLint.Console.Engine,
+  DRagLint.Console.Writes;
 
 const
   MAX_SHOWN_CHARS = 4_000_000;  // an edit control slows down far beyond this; the run itself goes on
@@ -134,7 +141,7 @@ end;
 
 procedure TDLRunPanel.btnRunClick(Sender: TObject);
 var
-  Notice: string;
+  Notice, Reason: string;
 begin
   if FRun <> nil then
     Exit;
@@ -144,10 +151,22 @@ begin
     Status(Notice);
     Exit;
   end;
+  Reason := WriteReason(ArgsFromCommandText(edtCommand.Text));
+  if (Reason <> '') and not ConfirmWrite(Self, edtCommand.Text, Reason) then
+  begin
+    Status('not run: you cancelled the command that writes');
+    Exit;
+  end;
   memOutput.Clear;
   FShownChars := 0;
   FRun := TDLEngineRun.Create(FEngine, ArgsFromCommandText(edtCommand.Text));
   UpdateButtons;
+end;
+
+procedure TDLRunPanel.btnCopyClick(Sender: TObject);
+begin
+  Clipboard.AsText := edtCommand.Text;
+  Status('command line copied');
 end;
 
 procedure TDLRunPanel.btnCancelClick(Sender: TObject);

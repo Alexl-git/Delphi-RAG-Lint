@@ -59,6 +59,9 @@
         <DCCReference Include="DRagLint.Console.Engine.pas"/>
         <DCCReference Include="DRagLint.Console.Runner.pas"/>
         <DCCReference Include="DRagLint.Console.Ui.pas"/>
+        <DCCReference Include="DRagLint.Console.Catalog.pas"/>
+        <DCCReference Include="DRagLint.Console.Writes.pas"/>
+        <DCCReference Include="DRagLint.Console.Confirm.pas"/>
         <DCCReference Include="DRagLint.Console.ProjectBar.pas">
             <Form>DLProjectBar</Form>
             <FormType>dfm</FormType>

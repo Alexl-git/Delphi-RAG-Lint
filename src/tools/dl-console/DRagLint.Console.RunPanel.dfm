@@ -27,7 +27,7 @@ object DLRunPanel: TDLRunPanel
     object edtCommand: TEdit
       Left = 8
       Top = 24
-      Width = 521
+      Width = 427
       Height = 23
       Anchors = [akLeft, akTop, akRight]
       TabOrder = 0
@@ -35,6 +35,19 @@ object DLRunPanel: TDLRunPanel
       OnChange = edtCommandChange
       OnEnter = EditEnter
       OnExit = EditExit
+    end
+    object btnCopy: TButton
+      Left = 441
+      Top = 23
+      Width = 84
+      Height = 25
+      Hint = 'Copy the command line to the clipboard'
+      Anchors = [akTop, akRight]
+      Caption = 'Cop&y'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 1
+      OnClick = btnCopyClick
     end
     object btnRun: TButton
       Left = 535
@@ -44,7 +57,7 @@ object DLRunPanel: TDLRunPanel
       Anchors = [akTop, akRight]
       Caption = 'R&un'
       Enabled = False
-      TabOrder = 1
+      TabOrder = 2
       OnClick = btnRunClick
     end
     object btnCancel: TButton
@@ -55,7 +68,7 @@ object DLRunPanel: TDLRunPanel
       Anchors = [akTop, akRight]
       Caption = 'Cance&l'
       Enabled = False
-      TabOrder = 2
+      TabOrder = 3
       OnClick = btnCancelClick
     end
   end

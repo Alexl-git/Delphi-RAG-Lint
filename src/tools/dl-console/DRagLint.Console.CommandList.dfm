@@ -34,15 +34,17 @@ object DLCommandList: TDLCommandList
       TextHint = 'a verb, a flag or a word of the help'
       OnChange = edtFilterChange
     end
-    object lstCommands: TListBox
+    object trvCommands: TTreeView
       Left = 8
       Top = 33
       Width = 328
       Height = 529
       Anchors = [akLeft, akTop, akRight, akBottom]
-      ItemHeight = 15
+      HideSelection = False
+      Indent = 19
+      ReadOnly = True
       TabOrder = 1
-      OnClick = lstCommandsClick
+      OnChange = trvCommandsChange
     end
   end
 end

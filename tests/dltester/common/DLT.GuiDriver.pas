@@ -25,6 +25,8 @@ type
     FForm: HWND;
     function Control(const pName: string): HWND;
     class procedure Notify(pControl: HWND; pCode: Word); static;
+    function TreeText(pTree: HWND; pItem: LPARAM): string;
+    function FindLeaf(pTree: HWND; pFirst: LPARAM; const pPrefix: string): LPARAM;
   public
     /// <summary>Starts the program and waits for its main window.</summary>
     /// <param name="pExe">Full path.</param>
@@ -46,6 +48,10 @@ type
     /// <param name="pName">Control name.</param>
     /// <exception cref="EDLGuiDriver">The control is disabled: a user could not click it either.</exception>
     procedure Click(const pName: string);
+    /// <summary>Clicks a button without waiting for its handler: for one that opens a modal dialog, which keeps the handler busy.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <exception cref="EDLGuiDriver">The control is disabled.</exception>
+    procedure ClickAsync(const pName: string);
     /// <summary>Selects the first list box line that starts with a text; the click event fires.</summary>
     /// <param name="pName">Control name.</param>
     /// <param name="pPrefix">Start of the line, case ignored.</param>
@@ -69,6 +75,28 @@ type
     /// <param name="pCount">Minimum.</param>
     /// <returns>False on timeout.</returns>
     function WaitListCount(const pName: string; pCount: Integer): Boolean;
+    /// <summary>Waits until a control (also one of a dialog the program opened) exists.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitControl(const pName: string): Boolean;
+    /// <summary>Whether a button is the default button of its window (the one Enter presses).</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>True for BS_DEFPUSHBUTTON.</returns>
+    function IsDefaultButton(const pName: string): Boolean;
+    /// <summary>Number of nodes of a tree view, collapsed ones included.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>TVM_GETCOUNT.</returns>
+    function TreeCount(const pName: string): Integer;
+    /// <summary>Waits until a tree view has at least so many nodes.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pCount">Minimum.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitTreeCount(const pName: string; pCount: Integer): Boolean;
+    /// <summary>Selects the first leaf of a tree view whose text starts with a text; the change event fires.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pPrefix">Start of the leaf's text, case ignored.</param>
+    /// <exception cref="EDLGuiDriver">No such leaf.</exception>
+    procedure SelectTreeItem(const pName, pPrefix: string);
     /// <summary>Live direct child processes of the program.</summary>
     /// <returns>The count.</returns>
     function ChildCount: Integer;
@@ -89,6 +117,7 @@ implementation
 
 uses
   System.Diagnostics,
+  Winapi.CommCtrl,
   Winapi.Messages,
   Winapi.TlHelp32,
   DLT.Process;
@@ -99,6 +128,8 @@ const
   WAIT_MS = 30000;
   POLL_MS = 50;
   ANSWER_MS = 1000;
+  TREE_TEXT_CHARS = 512;
+  BS_TYPE_BITS = $0F;  { the button type is the low nibble of the style }
   WORD_BITS = 16;  // WM_COMMAND wParam: the notification code is the high word
 
 type
@@ -106,6 +137,7 @@ type
     Pid: DWORD;
     Prop: string;
     Found: HWND;
+    Deep: Boolean;
   end;
   PWindowSearch = ^TSearch;
 
@@ -116,6 +148,8 @@ begin
   GetWindowThreadProcessId(pWnd, Pid);
   if (Pid = PWindowSearch(pSearch).Pid) and (GetProp(pWnd, PChar(PWindowSearch(pSearch).Prop)) <> 0) then
     PWindowSearch(pSearch).Found := pWnd;
+  if (PWindowSearch(pSearch).Found = 0) and PWindowSearch(pSearch).Deep then
+    EnumChildWindows(pWnd, @MatchWindow, pSearch);
   Result := PWindowSearch(pSearch).Found = 0;
 end;
 
@@ -127,10 +161,24 @@ begin
   Search.Pid := pPid;
   Search.Prop := PROP_PREFIX + pName;
   Search.Found := 0;
+  Search.Deep := False;
   if pParent = 0 then
     EnumWindows(@MatchWindow, LPARAM(@Search))
   else
     EnumChildWindows(pParent, @MatchWindow, LPARAM(@Search));
+  Result := Search.Found;
+end;
+
+{ A window of process pPid marked 'dl:<pName>', top-level or a child of any top-level window: a dialog's controls. }
+function FindMarkedAnywhere(pPid: DWORD; const pName: string): HWND;
+var
+  Search: TSearch;
+begin
+  Search.Pid := pPid;
+  Search.Prop := PROP_PREFIX + pName;
+  Search.Found := 0;
+  Search.Deep := True;
+  EnumWindows(@MatchWindow, LPARAM(@Search));
   Result := Search.Found;
 end;
 
@@ -199,6 +247,8 @@ function TDLGuiApp.Control(const pName: string): HWND;
 begin
   Result := FindMarked(FForm, FPid, pName);
   if Result = 0 then
+    Result := FindMarkedAnywhere(FPid, pName);  { a dialog of the program is a window of its own }
+  if Result = 0 then
     raise EDLGuiDriver.CreateFmt('GuiDriver: no control %s', [pName]);
 end;
 
@@ -238,6 +288,16 @@ begin
     raise EDLGuiDriver.CreateFmt('GuiDriver: %s is disabled', [pName]);
   { not BM_CLICK: it needs an active window, and this one is minimized on purpose }
   Notify(H, BN_CLICKED);
+end;
+
+procedure TDLGuiApp.ClickAsync(const pName: string);
+var
+  H: HWND;
+begin
+  H := Control(pName);
+  if not IsWindowEnabled(H) then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: %s is disabled', [pName]);
+  PostMessage(GetParent(H), WM_COMMAND, WPARAM(BN_CLICKED) shl WORD_BITS, LPARAM(H));
 end;
 
 procedure TDLGuiApp.SelectItem(const pName, pPrefix: string);
@@ -281,6 +341,94 @@ begin
     end);
 end;
 
+function TDLGuiApp.WaitControl(const pName: string): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := (FindMarked(FForm, FPid, pName) <> 0) or (FindMarkedAnywhere(FPid, pName) <> 0);
+    end);
+end;
+
+function TDLGuiApp.IsDefaultButton(const pName: string): Boolean;
+begin
+  Result := (GetWindowLong(Control(pName), GWL_STYLE) and BS_TYPE_BITS) = BS_DEFPUSHBUTTON;
+end;
+
+function TDLGuiApp.TreeCount(const pName: string): Integer;
+begin
+  Result := SendMessage(Control(pName), TVM_GETCOUNT, 0, 0);
+end;
+
+function TDLGuiApp.WaitTreeCount(const pName: string; pCount: Integer): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := TreeCount(pName) >= pCount;
+    end);
+end;
+
+{ The text of a tree node: the program writes it into memory of its OWN, which is read back. }
+function TDLGuiApp.TreeText(pTree: HWND; pItem: LPARAM): string;
+var
+  Remote: Pointer;
+  Item: TTVItem;
+  Buffer: array[0..TREE_TEXT_CHARS - 1] of Char;
+  Done: SIZE_T;
+begin
+  Result := '';
+  Remote := VirtualAllocEx(FProcess, nil, SizeOf(Item) + SizeOf(Buffer), MEM_COMMIT, PAGE_READWRITE);
+  if Remote = nil then
+    RaiseLastOSError;
+  try
+    Item := Default(TTVItem);
+    Item.mask := TVIF_TEXT;
+    Item.hItem := HTREEITEM(pItem);
+    Item.pszText := PChar(PByte(Remote) + SizeOf(Item));
+    Item.cchTextMax := TREE_TEXT_CHARS;
+    WriteProcessMemory(FProcess, Remote, @Item, SizeOf(Item), Done);
+    SendMessage(pTree, TVM_GETITEMW, 0, LPARAM(Remote));
+    Buffer[0] := #0;
+    if ReadProcessMemory(FProcess, PByte(Remote) + SizeOf(Item), @Buffer, SizeOf(Buffer), Done) then
+      Result := PChar(@Buffer);
+  finally
+    VirtualFreeEx(FProcess, Remote, 0, MEM_RELEASE);
+  end;
+end;
+
+function TDLGuiApp.FindLeaf(pTree: HWND; pFirst: LPARAM; const pPrefix: string): LPARAM;
+var
+  Node, Child: LPARAM;
+begin
+  Node := pFirst;
+  while Node <> 0 do
+  begin
+    Child := SendMessage(pTree, TVM_GETNEXTITEM, TVGN_CHILD, Node);
+    if Child <> 0 then
+    begin
+      Result := FindLeaf(pTree, Child, pPrefix);
+      if Result <> 0 then
+        Exit;
+    end
+    else if TreeText(pTree, Node).StartsWith(pPrefix, True) then
+      Exit(Node);
+    Node := SendMessage(pTree, TVM_GETNEXTITEM, TVGN_NEXT, Node);
+  end;
+  Result := 0;
+end;
+
+procedure TDLGuiApp.SelectTreeItem(const pName, pPrefix: string);
+var
+  H: HWND;
+  Node: LPARAM;
+begin
+  H := Control(pName);
+  Node := FindLeaf(H, SendMessage(H, TVM_GETNEXTITEM, TVGN_ROOT, 0), pPrefix);
+  if Node = 0 then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: %s has no leaf "%s"', [pName, pPrefix]);
+  SendMessage(H, TVM_SELECTITEM, TVGN_CARET, Node);
+end;
 function TDLGuiApp.ChildCount: Integer;
 var
   Snap: THandle;
