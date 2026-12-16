@@ -75,10 +75,12 @@ writes them back.
   and its unit do not declare BLOCKS the change, and the reason lists them: `TfrmOther and its unit have no CellColor,
   tvOrdersNOTE: the code of frmOrders.tvOrders uses it`. Nothing is renamed or guessed.
 * Names neither form declares cannot be checked: inherited members and names of other units. When the code comes from
-  another form or view, the note of the change lists those this unit uses nowhere: `not checked, declared in neither form: ...`.
-  Compile after the write.
+  another form or view, the note of the change lists those this unit uses nowhere: `not checked, declared in neither form: ...`,
+  and the change is UNCHECKED: `--apply` leaves it out, a `--select` file that names it writes it. Compile after such a write.
+* A view the DFM inherits gets no new view handler (blocked): the ancestor form may assign the event itself, and a handler here would
+  replace it at run time.
 
-**Writing.** The default is a dry run. `--apply` writes every change that is not blocked; `--select <file>` exactly
+**Writing.** The default is a dry run. `--apply` writes every checked change that is not blocked; `--select <file>` exactly
 the ids its file names (one per line, or `all`, with the `# plan <id>` line of the dry run); `--dry-run` wins over
 both. The new DFM is converted to binary by the Delphi reader before anything is written; the DFM and the unit each
 get a backup `<file>.before-write-dfm-<timestamp>` beside them. Exit 0 ok, 1 form / view / repository (below schema

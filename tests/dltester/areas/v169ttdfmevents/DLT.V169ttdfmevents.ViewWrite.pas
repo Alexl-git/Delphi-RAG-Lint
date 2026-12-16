@@ -21,6 +21,7 @@ type
     FKit: TDLGridEventsKit;
     procedure Strip;
     procedure Rename;
+    procedure UseBold;
     function Gen(const pArgs: array of string; pExit: Integer = 0): string;
     function LoadForm: string;
   public
@@ -38,19 +39,24 @@ type
     [Test] procedure W3_UpdateRegion;
     /// <summary>W4: the original form keeps its own handlers: two remarks, nothing written.</summary>
     [Test] procedure W4_OwnHandlersReported;
-    /// <summary>W5: another form with the same names takes the code with --from; it compiles, loads and runs.</summary>
+    /// <summary>W5: another form with the same names, whose unit uses every name of other units in the code, takes it with
+    /// --from --apply; it compiles, loads and runs.</summary>
     [Test] procedure W5_OtherForm;
     /// <summary>W6: another form that lacks a column, a method and a routine of the code: the change is blocked and names
     /// exactly these; the event that needs none of them is written.</summary>
     [Test] procedure W6_MissingNamesBlocked;
     /// <summary>W7: without --from a form with no events of its own gets a remark naming the view that has some.</summary>
     [Test] procedure W7_OtherViewNamed;
-    /// <summary>W8: a name neither form declares and the target uses nowhere is in the note of the change.</summary>
+    /// <summary>W8: a name neither form declares and the target uses nowhere is in the note of the change; such a change is
+    /// unchecked: --apply leaves it out, a --select file writes it.</summary>
     [Test] procedure W8_UncheckedNamesNoted;
     /// <summary>W9: --from without a dot is a usage error (exit 2); a view without stored events is an error (exit 1).</summary>
     [Test] procedure W9_FromErrors;
     /// <summary>W10: --json has the view handler with its op and the change of the view.</summary>
     [Test] procedure W10_Json;
+    /// <summary>W11: a view the DFM inherits: the ancestor may have a handler of its own, so a new handler is blocked; the
+    /// control is the same form with the view declared in it (W2).</summary>
+    [Test] procedure W11_InheritedViewBlocked;
   end;
 
 implementation
@@ -108,6 +114,16 @@ begin
   TFile.WriteAllText(TPath.Combine(TPath.GetDirectoryName(FKit.Dfm), 'ViewEventsLoad.dpr'),
     TFile.ReadAllText(TPath.Combine(TPath.GetDirectoryName(FKit.Dfm), 'ViewEventsLoad.dpr')).Replace('TfrmViewEvents', 'TfrmOther'),
     TEncoding.ASCII);
+end;
+
+{ The target unit uses fsBold itself, so this name of Vcl.Graphics in the stored code is known to compile there. }
+procedure TDLV169ViewEventWriteTest.UseBold;
+var
+  VText: string;
+begin
+  VText := FKit.PasText.Replace('  LIMIT = 10;', '  LIMIT = 10;' + NL + '  BOLD: TFontStyles = [fsBold];');
+  Assert.AreNotEqual(FKit.PasText, VText);
+  FKit.PutPas(VText);
 end;
 
 function TDLV169ViewEventWriteTest.Gen(const pArgs: array of string; pExit: Integer): string;
@@ -202,6 +218,7 @@ end;
 procedure TDLV169ViewEventWriteTest.W5_OtherForm;
 begin
   Rename;
+  UseBold;
   Assert.Contains(Gen(['--from', SOURCE_VIEW, '--apply']), 'applied 2, written 2');
   Assert.Contains(FKit.PasText, 'procedure TfrmOther.tvOrdersCustomDrawCell(');
   Assert.Contains(LoadForm, RAN_BOTH);
@@ -237,14 +254,41 @@ end;
 
 procedure TDLV169ViewEventWriteTest.W8_UncheckedNamesNoted;
 var
-  VOut: string;
+  VOut, VSelect: string;
 begin
   FKit.Sql(['UPDATE "DL_GRID_VIEW_EVENTS" SET "EVENT_CODE" = ''var I := gOtherUnitCount;'' || char(13, 10) || ' +
     '''if I > 0 then InheritedCall(Sender, True);'' WHERE "EVENT_NAME" = ''OnMouseDown''']);
   Assert.DoesNotContain(Gen([]), 'not checked', 'the own form needs no such note');
   Rename;
+  Assert.Contains(Gen(['--from', SOURCE_VIEW]), 'not checked, declared in neither form: fsBold' + NL);
+  Assert.Contains(Gen(['--from', SOURCE_VIEW, '--apply']), 'applied 0, written 0');
+  UseBold;
   VOut := Gen(['--from', SOURCE_VIEW]);
   Assert.Contains(VOut, 'not checked, declared in neither form: gOtherUnitCount, InheritedCall');
+  Assert.Contains(VOut, '2 changes, 0 blocked, 1 unchecked');
+  Assert.Contains(Gen(['--from', SOURCE_VIEW, '--apply']), 'applied 1, written 2');
+  Assert.Contains(FKit.PasText, 'TfrmOther.tvOrdersCustomDrawCell');
+  Assert.DoesNotContain(FKit.PasText, 'tvOrdersMouseDown');
+  VSelect := TPath.Combine(FKit.Dir, 'sel.txt');
+  VOut := Gen(['--from', SOURCE_VIEW]);
+  TFile.WriteAllText(VSelect, TRegEx.Match(VOut, '# plan [0-9a-f]{16}').Value + NL + '1' + NL, TEncoding.ASCII);
+  Assert.Contains(Gen(['--from', SOURCE_VIEW, '--select', VSelect]), 'applied 1, written 2');
+  Assert.Contains(FKit.PasText, 'TfrmOther.tvOrdersMouseDown');
+end;
+
+procedure TDLV169ViewEventWriteTest.W11_InheritedViewBlocked;
+var
+  VText, VDfm, VOut: string;
+begin
+  VDfm := FKit.DfmText.Replace('    object tvOrders: TcxGridDBTableView', '    inherited tvOrders: TcxGridDBTableView');
+  Assert.AreNotEqual(FKit.DfmText, VDfm);
+  TFile.WriteAllText(FKit.Dfm, VDfm, TEncoding.ASCII);
+  VText := FKit.PasText;
+  VOut := Gen(['--apply']);
+  Assert.Contains(VOut, '2 changes, 2 blocked');
+  Assert.Contains(VOut, 'BLOCKED: tvOrders is inherited');
+  Assert.AreEqual(VText, FKit.PasText);
+  Assert.AreEqual(VDfm, FKit.DfmText);
 end;
 
 procedure TDLV169ViewEventWriteTest.W9_FromErrors;

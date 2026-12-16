@@ -143,7 +143,8 @@ type
     Provider: Boolean;
     /// <summary>The changes in id order (ids 1..n), one per column and event: op insert, Target `FILE.dfm COLUMN`,
     /// Prop the event, NewValue the new handler; 1.69 op update = the volatile region of an assigned handler is rewritten,
-    /// OldValue = NewValue = the handler; the events of the view itself follow, Target `FILE.dfm VIEW`. Blocked = why it can never be applied; every other change is checked.</summary>
+    /// OldValue = NewValue = the handler; the events of the view itself follow, Target `FILE.dfm VIEW`. Blocked = why it can never be applied; every other change is checked, but (1.69) a view
+    /// event from another form or view whose code uses names nobody could check.</summary>
     Changes: TArray<TFrChange>;
     /// <summary>One entry per change, same index: where the body is stored; an update adds what the rewrite does (hand edits
     /// overwritten and how many lines go, a hashed region converted).</summary>
@@ -273,7 +274,7 @@ function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TAr
 /// </remarks>
 function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
 
-/// <summary>The ids of the changes a plan applies by default: every change that is not blocked.</summary>
+/// <summary>The ids of the changes a plan applies by default: every checked change that is not blocked.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>The ids in order.</returns>
 /// <remarks>
@@ -375,7 +376,7 @@ uses
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridEventRegion,
-  DRagLint.FieldRepo.GridViewEventRead,
+  DRagLint.FieldRepo.GridViewEventRead,  // dl:ok uses-global-census@6962 -- REVIEWED 2026-12-16 TT-DFM-EVENTS: the separator belongs to the unit that writes the name list
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 
@@ -927,7 +928,9 @@ var
   VType: TFrViewEventType;
   VState: TFrGridEventState;
   VAssigned, VBlocked, VNote, VWhy, VReason: string;
+  VUnchecked: Boolean;
 begin
+  VUnchecked := False;
   VStep := Default(TEventGenStep);
   VStep.Column := FDoc.Objects[FView].Name;
   VStep.Event := pEvent.Event;
@@ -966,7 +969,11 @@ begin
   else if VBlocked = '' then
   begin
     VWhy := MissingUnit(VType.Units);
-    if MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0) then
+    { an event the ancestor form assigns does not show in this DFM: a handler here would replace it at run time }
+    if SameText(FDoc.Objects[FView].Kind, KIND_INHERITED) then
+      VBlocked := VStep.Column + ' is inherited and the ancestor form may assign ' + pEvent.Event
+        + ' itself: generate in the ancestor''s DFM and unit'
+    else if MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0) then
       VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler
     else if VWhy <> '' then
       VBlocked := 'the interface section of the unit does not use ' + VWhy + ' (' + pEvent.Event + ')'
@@ -976,10 +983,14 @@ begin
   if VBlocked = '' then
   begin
     VWhy := UncheckedNames(pEvent, VStep.Params);
-    if VWhy <> '' then
+    VUnchecked := VWhy <> '';
+    if VUnchecked then
       VNote := VNote + '; not checked, declared in neither form: ' + VWhy;
   end;
   VStep.ChangeId := AddChange(VStep.Column, pEvent.Event, VStep.Handler, VBlocked, VNote);
+  { nobody knows whether it compiles here: written only when a --select file names it }
+  if VUnchecked then
+    FPlan.Changes[High(FPlan.Changes)].Checked := False;
   if VStep.Update then
   begin
     FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
@@ -1153,7 +1164,7 @@ var
 begin
   Result := nil;
   for VChange in pPlan.Changes do
-    if VChange.Blocked = '' then
+    if VChange.Checked and (VChange.Blocked = '') then
       Result := Result + [VChange.Id];
 end;
 
