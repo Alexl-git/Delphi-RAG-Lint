@@ -241,3 +241,12 @@ autotest__run_v166_TAILS166I_fix_seam_user_temp	B TEMP spelled 8.3 (<*>), fixtur
 autotest__run_v166_TAILS166I_fix_seam_user_temp	C control: seam OFF -> REFUSED (no-project), file untouched	TDLT4ds7Tails166iFixSeamTest.T1Tails166iFixSeamCheck	exe	check-for-check
 autotest__run_v166_TAILS166I_fix_seam_user_temp	D control: LOCALAPPDATA but not Temp -> REFUSED, file untouched	TDLT4ds7Tails166iFixSeamTest.T1Tails166iFixSeamCheck	exe	check-for-check
 
+autotest__run_v156_frame_guard	the v156 frame holds: 33 engine units in dpr + dproj, 8 dispatch rows, CLI.Repo + --concept wiring ()	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: the unbroken copy passes	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: 'one dproj entry removed' makes the guard FAIL (dproj:query\DRagLint.Query.LockSites.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: 'one dpr entry removed' makes the guard FAIL (dpr:DRagLint.CLI.RepoWiki.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: 'one dispatch row removed' makes the guard FAIL (dispatch-row:OOB2)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: 'one stub file deleted' makes the guard FAIL (file:sql\DRagLint.FieldRepo.ZipBackup.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: 'one stub renamed inside' makes the guard FAIL (unit-name:index\DRagLint.Index.RepoCopy.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: 'CLI.Repo dispatch line gone' makes the guard FAIL (cli-repo-dispatch:IsRepoGridCopySub(pSub) x0)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check
+autotest__run_v156_frame_guard	control: '--concept call removed' makes the guard FAIL (cli-concept-call)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	none	check-for-check

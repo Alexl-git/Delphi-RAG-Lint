@@ -16,7 +16,7 @@
   Exit 0 = all equal HEAD; 1 = drift (files listed); 2 = not a git work tree.
   Override for a lane that deliberately stages an uncommitted DLL: env DRAGLINT_ALLOW_DLL_DRIFT=1
   (prints the drift as WARNING and exits 0).
-  Guard: tests\autotest\run_thirdparty_head_guard.ps1.
+  Guard: DLTester DLT.T4ds5.ThirdpartyHeadGuard.
 #>
 param([string]$Root = (Join-Path $PSScriptRoot '..'))
 $ErrorActionPreference = 'Stop'

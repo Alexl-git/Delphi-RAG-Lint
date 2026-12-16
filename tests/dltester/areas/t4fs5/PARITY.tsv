@@ -123,3 +123,12 @@ autotest__run_resolve_dbs_membership_guard	the non-holding folder index is kept 
 autotest__run_resolve_dbs_membership_guard	the active project breaks the tie and leads	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
 autotest__run_resolve_dbs_membership_guard	B2.2 the folder-matched index still answers	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
 autotest__run_resolve_dbs_membership_guard	a unit in the project file's own folder resolves to its index	TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck	exe	check-for-check
+autotest__run_plugin_refresh_findings_queued	the procedure exists (guard is anchored to something real)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	the old bypassing name SpawnRefreshFindings is gone from the plugin source	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	the refresh path does NOT call CreateProcessW (that WAS the bypass)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	the refresh path enqueues onto the job queue	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	it sets a CoalesceKey, so a burst of saves collapses to one pending sweep	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DATABASE, not the project or the file	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check

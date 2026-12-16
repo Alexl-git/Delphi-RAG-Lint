@@ -1,0 +1,7 @@
+index ran and the fixture is queryable	static+runtime	1	
+a Called from: line was generated	static+runtime	1	
+REAL: MakeOne is listed	static+runtime	1	
+REAL: MakeQualified survives (fully qualified receiver)	static+runtime	1	
+both callers are RESOLVED (no uncertainty marker anywhere on the line)	static+runtime	1	
+FABRICATED: <*> is NOT listed	static+runtime	4	
+the caller list is EXACTLY {MakeOne, MakeQualified}	static+runtime	1	

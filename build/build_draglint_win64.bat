@@ -40,7 +40,7 @@ REM guard checks exe existence and mtime-vs-newest-source only -- it never looks
 REM for tree-sitter DLLs beside the exe, so it could not catch a regression here.
 REM The DLLs copied below must be the ones git HEAD records: a merge that could not replace a
 REM loaded DLL left the July DFM grammar deployed under a v1.2.0 HEAD (2026-11-10). Lane override:
-REM DRAGLINT_ALLOW_DLL_DRIFT=1. Guard: tests\autotest\run_thirdparty_head_guard.ps1.
+REM DRAGLINT_ALLOW_DLL_DRIFT=1. Guard: DLTester DLT.T4ds5.ThirdpartyHeadGuard.
 pwsh -NoProfile -File "%ROOT%\build\check-thirdparty-head.ps1" -Root "%ROOT%"
 if errorlevel 1 exit /b 1
 copy /Y "%ROOT%\third_party\dll-win64\tree-sitter*.dll" "%ROOT%\src\cli\Win64\Debug\" >NUL
@@ -157,7 +157,7 @@ echo OK: staged Win64 drag-lint.exe + tree-sitter companions
 REM The LSP switch (drag-lint-switch.exe) ships beside the engine and was never built
 REM here: the deployed copy went stale (lacked --params / --vscode --on|--off).
 REM Staged through stage-engine.ps1 like the engine. Guard:
-REM tests\autotest\run_release_ships_switch_guard.ps1.
+REM DLTester DLT.T4e4.ReleaseShipsSwitchGuard.
 pushd "%ROOT%\src\tools\lsp-switch"
 msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal drag-lint-switch.dproj
 if errorlevel 1 (

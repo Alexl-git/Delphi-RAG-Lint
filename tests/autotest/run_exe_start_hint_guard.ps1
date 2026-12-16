@@ -33,6 +33,7 @@ $bareExe = Join-Path $bare 'drag-lint.exe'
 Add-Type -Namespace DragLintGuard -Name ErrMode -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint uMode);'
 [void][DragLintGuard.ErrMode]::SetErrorMode(1)
 
+$ran = 0
 foreach ($g in 'run_find_callers_callback_reach', 'run_generate_test_stub_guard', 'run_hover_bundle_guard',
                'run_lint_project_scope_active_config_guard', 'run_query_callers_shared_guard', 'run_text_query_adhoc_db',
                'run_resolution_kind', 'run_lsp_full_rules_guard', 'run_schema', 'run_lsp_remove_unused_imports_code_action_guard',
@@ -50,9 +51,17 @@ foreach ($g in 'run_find_callers_callback_reach', 'run_generate_test_stub_guard'
                'run_repo_ownroots_tracked', 'run_serve_multidb_warning_guard', 'run_unit_missing_from_uses',
                'run_unit_usage_degrades', 'run_unused_unit_enum_values', 'run_unused_unit_helpers',
                'run_usages_field_access', 'run_wiki_blocks', 'run_with_hiding_rule') {
+  # A listed guard that is gone was either retired into a Delphi twin (its labels are frozen, parity rule P6; DLT.Process gives every twin
+  # this hint, hyg ChildThatNeverStartedSaysWhy) or lost: only the first may be passed over.
+  if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot "$g.ps1"))) {
+    Check "$g is retired with frozen labels, not lost" (Test-Path -LiteralPath (Join-Path $PSScriptRoot "..\dltester\parity\labels\autotest__$g.labels")) 'no such runner and no parity labels'
+    continue
+  }
+  $ran++
   $out = (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $PSScriptRoot "$g.ps1") -Exe $bareExe -WorkDir (Join-Path $WorkDir $g) 2>&1 | ForEach-Object { "$_" } } | ForEach-Object { "$_" }) -join "`n"
   Check "$g names the load failure (0xC000007B or 0xC0000135) when the exe cannot start" ($out -match '0xC000007B|0xC0000135') (($out -split "`n" | Select-Object -First 2) -join ' | ')
 }
+Check 'at least one listed guard still runs (all retired: delete this runner)' ($ran -gt 0)
 Check 'helper: ordinary exit code gives no hint (negative control)' ((Get-ExeStartFailureHint 1) -eq '')
 if ($script:Failed) { Write-Host 'run_exe_start_hint_guard: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'run_exe_start_hint_guard: PASS' -ForegroundColor Green

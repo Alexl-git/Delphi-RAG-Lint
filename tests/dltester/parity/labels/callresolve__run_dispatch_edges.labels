@@ -1,0 +1,14 @@
+<*> index exits 0	static+runtime	2	
+dispatch_edges is exactly the expected set	static+runtime	1	
+no edge names TPlanR (reintroduce)	static+runtime	1	
+classref_args has exactly one row	static+runtime	1	
+CA site is OpenChild in btnOpenClick	static+runtime	1	
+CA arg 0 -> param AClass	static+runtime	1	
+CA class DF.FormC.TfrmC certain	static+runtime	1	
+calls-stage dispatch: line present once	static+runtime	1	
+dispatch: line counts 2/1/1	static+runtime	1	
+dispatch: line counts the variable argument as indirect	static+runtime	1	
+resolve-only exits 0	static+runtime	1	
+resolve-only rebuilds the identical set	static+runtime	1	
+PC: TPlanA edge is gone	static+runtime	1	
+PC: TPlanB edge stays	static+runtime	1	

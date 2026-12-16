@@ -72,7 +72,7 @@ begin
   if not PlanSrc.Contains('FAncestry') then
   begin
     for var I: Integer:= 1 to Length(CHECKS) - 2 do
-      pSeq.Add(True, 'skipped as the runner does: DfmReadPlan.pas has no FAncestry yet');
+      pSeq.Add(True, 'SKIP as the runner does: DfmReadPlan.pas has no FAncestry yet');
     Exit;
   end;
   if not pSeq.Add(TDLPaths.EngineExe <> '', 'exe not found', True) then

@@ -71,12 +71,7 @@ Full run: roughly **10 minutes** wall clock on the build box.
 
 ### Which failures are tolerated
 
-**None, with one time-boxed exception.** Until task **T3i** lands, the two
-`tests/callresolve` runners (`run_ambiguous_calls`, `run_calledfrom_resolved`) are
-expected to fail: they are deferred-defect **E1**, `member-access` refs counted as
-unresolved call sites, pre-existing since `9d7e641` (2026-07-10). Any other non-pass
-blocks the commit. **After T3i, the whole battery must pass** -- delete this paragraph
-then.
+**None.** Any non-pass blocks the commit.
 
 ## Why this file exists
 

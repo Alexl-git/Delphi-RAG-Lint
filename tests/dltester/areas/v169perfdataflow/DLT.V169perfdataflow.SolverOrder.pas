@@ -161,7 +161,7 @@ procedure TDLV169SolverOrderTest.C1_VisitsPerBlockBounded;
 begin
   if not FInProc then
   begin
-    Assert.Pass('exe engine mode: the solver counters live in the child process; C2 still times the run');
+    Assert.Pass('SKIP: exe engine mode: the solver counters live in the child process; C2 still times the run');
     Exit;
   end;
   Assert.IsTrue(FBlocks > MIN_BLOCKS, Format('solved blocks %d, expected > %d; engine said: %s',
@@ -175,7 +175,7 @@ procedure TDLV169SolverOrderTest.C2_IndexVisitBudget;
 begin
   if not FInProc then
   begin
-    Assert.Pass(Format('exe engine mode: the solver counters live in the child process (index took %.1f s)',
+    Assert.Pass(Format('SKIP: exe engine mode: the solver counters live in the child process (index took %.1f s)',
       [FSeconds], TFormatSettings.Invariant));
     Exit;
   end;

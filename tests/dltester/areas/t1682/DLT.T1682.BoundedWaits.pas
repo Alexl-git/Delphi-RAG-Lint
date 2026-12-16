@@ -56,7 +56,7 @@ procedure TDLT1682BoundedWaitsTest.B1_FullGateRaisesNamed;
 begin
   if TT4eDcc.MachineDccCount >= T4E_MAX_DCC then
   begin
-    Assert.Pass('the machine already runs ' + IntToStr(T4E_MAX_DCC) + ' dcc processes: the stage after the semaphore is not reachable now');
+    Assert.Pass('SKIP: the machine already runs ' + IntToStr(T4E_MAX_DCC) + ' dcc processes: the stage after the semaphore is not reachable now');
     Exit;
   end;
   var Held: array[0..T4E_MAX_DCC - 1] of IT4eSlot;
@@ -79,7 +79,7 @@ procedure TDLT1682BoundedWaitsTest.B2_FreeGateReturnsSlot;
 begin
   if TT4eDcc.MachineDccCount >= T4E_MAX_DCC then
   begin
-    Assert.Pass('the machine already runs ' + IntToStr(T4E_MAX_DCC) + ' dcc processes: a free slot still waits on the count');
+    Assert.Pass('SKIP: the machine already runs ' + IntToStr(T4E_MAX_DCC) + ' dcc processes: a free slot still waits on the count');
     Exit;
   end;
   var S: IT4eSlot:= TT4eDcc.Slot(False);

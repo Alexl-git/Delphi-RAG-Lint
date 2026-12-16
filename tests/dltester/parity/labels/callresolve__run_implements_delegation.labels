@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+DIR property directives = implements IJob	static+runtime	1	
+DL1 delegates IJob -> TJobHost.Job certain	static+runtime	1	
+DL2 no implements edge to the TJobHost.Execute trap	static+runtime	1	
+PC IJob.Execute -> TJobImpl.Execute implements certain	static+runtime	1	
+DL3 implements IA, IB -> two delegates edges to TBothHost.Both	static+runtime	1	
+RPT implementors of IJob = TJobHost, TJobImpl	static+runtime	1	

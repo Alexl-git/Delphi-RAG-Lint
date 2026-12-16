@@ -46,7 +46,7 @@ uses
   DLT.T4fs12.ProptreeCommon;
 
 type
-  /// <summary>One proptree run: exit code, stdout and elapsed seconds.</summary>
+  /// <summary>One proptree run: exit code, stdout and CPU seconds of the child. CPU, not wall clock: the budgets of arms b and c guard the cost of the walk, and a busy machine made the wall clock read 26 s for a 20 s budget (1.69 roll 8).</summary>
   TPtRun = record
     Code: Integer;
     Out: string;
@@ -254,7 +254,7 @@ begin
     Result:= ['--qname', 'CacheFix.TSelfRef', '--json'];
 end;
 
-/// <summary>The runners' RunPt: proptree with --no-write-back --db appended, stdout only, timed.</summary>
+/// <summary>The runners' RunPt: proptree with --no-write-back --db appended, stdout only, CPU-timed.</summary>
 function RunPt(const pExe, pDb: string; const pArgs: TArray<string>): TPtRun;
 begin
   var Args: TArray<string>:= ['proptree'];
@@ -262,7 +262,7 @@ begin
   var R: TDLProcResult:= TDLProcess.Run(pExe, Args, '');
   Result.Code:= R.ExitCode;
   Result.Out:= R.StdOut;
-  Result.Sec:= R.ElapsedMs / 1000;  // dl:ok magic-literal@2246 -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
+  Result.Sec:= R.CpuMs / MSecsPerSec;
 end;
 
 /// <summary>The runners' NodeLine: one node as a line carrying every key.</summary>

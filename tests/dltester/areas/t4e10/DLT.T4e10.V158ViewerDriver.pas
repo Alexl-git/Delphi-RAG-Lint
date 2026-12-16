@@ -46,8 +46,9 @@ const
   LOADER_DEFAULT = 'C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\WebView2Loader.dll';  // dl:ok hardcoded-absolute-path@a012 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
   DRIVER_TIMEOUT_MS = 60000;
   DRIVER_SLACK_MS = 30000;
-  CLEAN_TRIES = 10;
+  CLEAN_TRIES = 60;
   CLEAN_WAIT_MS = 500;
+  CLEAN_KILL_EVERY = 10;  // one sweep per 5 s, 30 s in all
   EPS = 0.001;
   PX_SLACK = 2;
   FLOOR_PX = 11.9;
@@ -333,11 +334,12 @@ begin
   var S: string:= '$w = ''' + pWork + '''; Get-Process WebViewDriver -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$w*" } | ' +
     'Stop-Process -Force; Get-CimInstance Win32_Process -Filter "Name=''msedgewebview2.exe''" -ErrorAction SilentlyContinue | ' +
     'Where-Object { $_.CommandLine -and $_.CommandLine.Contains($w) } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }; "done"';
-  TT4e10.Pwsh(S);
   for var Try_: Integer:= 1 to CLEAN_TRIES do
   begin
     if not TDirectory.Exists(pWork) then
       Break;
+    if Try_ mod CLEAN_KILL_EVERY = 1 then
+      TT4e10.Pwsh(S);  // again, not once: on a busy machine WebView2 starts a helper after the first sweep, and it holds its udf folder open
     try
       TDirectory.Delete(pWork, True);
     except  // dl:ok try-except-swallowed@4c7f -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it

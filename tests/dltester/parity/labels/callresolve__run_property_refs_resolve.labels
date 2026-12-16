@@ -1,0 +1,31 @@
+index exits 0	static+runtime	1	
+index reported no parse errors	static+runtime	1	
+DoWork: 2 resolved callers (ReadIt, ReadCnt)	static+runtime	1	
+DoWork: both certain	static+runtime	1	
+Flag: 2 resolved accesses (ReadIt, WriteIt)	static+runtime	1	
+Flag: ReadIt is a READ	static+runtime	1	
+Flag: WriteIt is a WRITE	static+runtime	1	
+Flag: both certain	static+runtime	1	
+Count: 3 resolved accesses (CountIt write + read, ReadCnt read)	static+runtime	1	
+Count: exactly one WRITE, two READs	static+runtime	1	
+Items: 1 resolved access, a WRITE past the [0] indexer (E3)	static+runtime	1	
+GetFlag: called by ReadIt (the Flag READ)	static+runtime	1	
+SetCount: called by CountIt (the Count WRITE), once	static+runtime	1	
+SetItem: called by IndexIt (the Items WRITE)	static+runtime	1	
+GetItem: NOT called (Items is only ever written)	static+runtime	1	
+FFlag: used by WriteIt (the Flag WRITE), as a write	static+runtime	1	
+FFlag: read bare by GetFlag (DEC-19), as a read	static+runtime	1	
+FFlag: nothing else (2 rows = 1 write + 1 read)	static+runtime	1	
+FCount: used by CountIt and ReadCnt (the Count READs), as reads	static+runtime	1	
+FCount: written bare by DoWork and SetCount, as writes (D31)	static+runtime	1	
+FCount: nothing else (4 rows = 2 reads + 2 writes)	static+runtime	1	
+R1 both TOverloaded reads recorded as member accesses	static+runtime	1	
+R1 Items[I: Integer] read GetItem binds the 1-param overload (narrowed by arity), not the first-declared 2-param one	static+runtime	1	
+R1 TOverloaded.GetItem: exactly one resolved caller (OverIt), certain	static+runtime	1	
+R1 the GetItem call edge targets the (I: Integer) overload	static+runtime	1	
+R1 control: Pairs[A: Integer] read GetPair (two 1-param overloads, types only) records NO accessor	static+runtime	1	
+R1 control: TOverloaded.GetPair has NO resolved caller (declined, no wrong edge)	static+runtime	1	
+baseline written	static+runtime	1	
+lint-tree returned JSON	static+runtime	1	
+removing Flag reports 2 stale references (ReadIt, WriteIt)	static+runtime	1	
+property is no longer in not_reportable	static+runtime	1	

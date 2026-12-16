@@ -1,7 +1,10 @@
 unit DLT.T4ds4.NamingPresetsRoundtrip;
 
-/// <summary>Twin of run_naming_presets_roundtrip.ps1: the naming.presets read-modify-write CONTRACT of drag-lint-lint.json (the format the IDE frame WriteNamingPreset / DeleteNamingPreset must satisfy): a new top-level naming object holding a presets array is added / overwritten by name (SameText, no duplicate) / deleted without dropping the sibling rules and profiles keys.</summary>
-/// <remarks>20 runner checks -> 20 tests, 1:1 (ids = the runner Check messages). The runner never calls the engine (a pure read-modify-write model of the file format); the twin models the same RMW with System.JSON over a file in the scratch folder. No engine call. Category t4ds4.</remarks>
+/// <summary>Twin of run_naming_presets_roundtrip.ps1: the naming.presets read-modify-write CONTRACT of drag-lint-lint.json (the format the IDE frame WriteNamingPreset / DeleteNamingPreset must satisfy): a new top-level naming object holding a presets array is added / overwritten by name (SameText, no duplicate) / deleted without dropping the sibling rules and profiles keys. The twin runs the PRODUCT routines.</summary>
+/// <remarks>20 runner checks -> 20 tests, 1:1 (ids = the runner Check messages). The runner only models the read-modify-write in PowerShell, so no change of the
+/// product could ever turn it red. The twin takes TNamingPreset, NAMING_PRESET_PARAMS and the bodies of TLintOptionsFrame.WriteNamingPreset / DeleteNamingPreset
+/// out of DragLint.Plugin.LintOptionsFrame.pas as they stand, compiles them with dcc64 into a console program whose CfgPath is its first argument (the frame
+/// itself needs a live IDE), and runs that. No engine call. SKIP without RAD Studio. Category t4ds4.</remarks>
 
 interface
 
@@ -33,7 +36,11 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.JSON;
+  System.JSON,
+  System.RegularExpressions,
+  DLT.Paths,
+  DLT.Process,
+  DLT.T4e.Dcc;
 
 const
   IDS: array[0..19] of string = (
@@ -65,48 +72,46 @@ begin
   Result:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.ASCII)) as TJSONObject;
 end;
 
-/// <summary>Writes the whole root back (the runner's ConvertTo-Json | Set-Content).</summary>
-procedure Save(const pPath: string; pRoot: TJSONObject);
+/// <summary>The one match of pRx in the frame unit; raises when the product text moved (the twin must not go vacuous).</summary>
+function Cut(const pSrc, pWhat, pRx: string): string;
 begin
-  TFile.WriteAllText(pPath, pRoot.ToJSON, TEncoding.ASCII);
+  var M: TMatch:= TRegEx.Match(pSrc, pRx, [roSingleLine, roMultiLine]);
+  if not M.Success then
+    raise EArgumentException.Create('LintOptionsFrame.pas: ' + pWhat + ' not found');
+  Result:= M.Value;
 end;
 
-/// <summary>One preset object { name, values{8 keys} } with the given param prefix.</summary>
-function NewPreset(const pParamPrefix: string): TJSONObject;
+/// <summary>Writes and compiles the probe program around the product routines.</summary>
+/// <param name="pDir">Scratch folder.</param>
+/// <param name="pWhy">Receives the compiler output when the build fails.</param>
+/// <returns>The probe exe, '' when it did not compile.</returns>
+function BuildProbe(const pDir: string; out pWhy: string): string;
+const
+  METHOD_RX = '^procedure TLintOptionsFrame\.%s\(.*?^end;';
 begin
-  var V: TJSONObject:= TJSONObject.Create;
-  V.AddPair('param_prefix', pParamPrefix).AddPair('field_prefix', 'F').AddPair('class_prefix', 'T').AddPair('exception_prefix', 'E');
-  V.AddPair('interface_prefix', 'I').AddPair('pointer_prefix', 'P').AddPair('method_case', 'PascalCase').AddPair('local_case', 'PascalCase');
-  Result:= TJSONObject.Create;
-  Result.AddPair('name', 'My').AddPair('values', V);
-end;
-
-/// <summary>The runner's rebuild: the presets array minus any entry named pName (case-insensitive).</summary>
-function WithoutName(pPresets: TJSONArray; const pName: string): TJSONArray;
-begin
-  Result:= TJSONArray.Create;
-  if pPresets <> nil then
-    for var E: TJSONValue in pPresets do
-      if not SameText(E.GetValue<string>('name'), pName) then
-        Result.Add(E.Clone as TJSONObject);
-end;
-
-/// <summary>The runner's overwrite / delete step: rebuild presets minus any entry named My, append pAdd when given, re-serialize the WHOLE root.</summary>
-procedure RewritePresets(const pPath: string; pAdd: TJSONObject);
-begin
-  var J: TJSONObject:= Load(pPath);
-  try
-    var Kept: TJSONArray:= WithoutName(J.FindValue('naming.presets') as TJSONArray, 'MY');
-    if pAdd <> nil then
-      Kept.Add(pAdd);
-    (J.FindValue('naming') as TJSONObject).RemovePair('presets').Free;
-    (J.FindValue('naming') as TJSONObject).AddPair('presets', Kept);
-    Save(pPath, J);
-  finally
-    J.Free;
+  pWhy:= '';
+  var Src: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas'), TEncoding.ANSI);
+  TFile.WriteAllText(TPath.Combine(pDir, 'PresetProbe.dpr'), string.Join(#13#10, [
+    'program PresetProbe;', '{$APPTYPE CONSOLE}', 'uses System.SysUtils, System.IOUtils, System.JSON, DRagLint.Core.JsonFile;',
+    'type', Cut(Src, 'TNamingPreset', '^  TNamingPreset = record.*?^  end;'),
+    '  TLintOptionsFrame = class', '    function CfgPath: string;', '    procedure WriteNamingPreset(const APreset: TNamingPreset);',
+    '    procedure DeleteNamingPreset(const AName: string);', '  end;',
+    'const', Cut(Src, 'NAMING_PRESET_PARAMS', '^  NAMING_PRESET_PARAMS: array.*?\);'),
+    'function TLintOptionsFrame.CfgPath: string;', 'begin', '  Result:= ParamStr(1);', 'end;',
+    Cut(Src, 'WriteNamingPreset', Format(METHOD_RX, ['WriteNamingPreset'])),
+    Cut(Src, 'DeleteNamingPreset', Format(METHOD_RX, ['DeleteNamingPreset'])),
+    '// args: <json file> delete <name>  |  <json file> write <name> <value 1> .. <value 8>',
+    'begin', '  var F: TLintOptionsFrame:= TLintOptionsFrame.Create;', '  if ParamStr(2) = ''delete'' then F.DeleteNamingPreset(ParamStr(3))', '  else', '  begin',
+    '    var P: TNamingPreset;', '    P.Name:= ParamStr(3);', '    for var I: Integer:= 0 to 7 do P.Values[I]:= ParamStr(4 + I);', '    F.WriteNamingPreset(P);', '  end;',
+    '  F.Free;', 'end.', '']), TEncoding.ASCII);
+  var B: TDLProcResult:= TT4eDcc.Dcc64(pDir, 'PresetProbe.dpr', '-NSSystem;Winapi -U"' + TDLPaths.Repo('src\core') + '"');
+  Result:= TPath.Combine(pDir, 'bin\PresetProbe.exe');
+  if not TFile.Exists(Result) then
+  begin
+    pWhy:= B.Both;
+    Result:= '';
   end;
 end;
-
 /// <summary>Number of items of a JSON array child, 0 when absent.</summary>
 function Cnt(pObj: TJSONValue; const pKey: string): Integer;
 begin
@@ -130,6 +135,12 @@ end;
 procedure TDLT4ds4NamingPresetsRoundtripTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  if not TT4eDcc.Available then
+  begin
+    for var Id: string in IDS do
+      FRec.Add(Id, True, 'SKIP: RAD Studio is not installed, the product routines cannot be compiled');
+    Exit;
+  end;
   var Fx: TC4Fx:= TC4Fx.Create('t4ds4presets');
   try
     var Path: string:= Fx.P('presets.json');
@@ -138,16 +149,14 @@ begin
     try
       FRec.Add(IDS[0], Cnt(J, 'rules') = 1, '');
       FRec.Add(IDS[1], J.FindValue('profiles.strict') <> nil, '');
-      // WriteNamingPreset("My", [p,F,T,E,I,P,PascalCase,PascalCase]): reuse/create naming, set presets, re-serialize the WHOLE root
-      var Naming: TJSONObject:= TJSONObject.Create;
-      var Arr: TJSONArray:= TJSONArray.Create;
-      Arr.Add(NewPreset('p'));
-      Naming.AddPair('presets', Arr);
-      J.AddPair('naming', Naming);
-      Save(Path, J);
     finally
       J.Free;
     end;
+    var Why: string;
+    var Probe: string:= BuildProbe(Fx.Work, Why);
+    if Probe = '' then
+      raise EInvalidOpException.Create('the product routines did not compile: ' + Why);
+    TDLProcess.Run(Probe, [Path, 'write', 'My', 'p', 'F', 'T', 'E', 'I', 'P', 'PascalCase', 'PascalCase'], Fx.Work);
     var R: TJSONObject:= Load(Path);
     try
       FRec.Add(IDS[2], Cnt(R, 'naming.presets') = 1, '');
@@ -165,8 +174,8 @@ begin
     finally
       R.Free;
     end;
-    // overwrite-by-name: rebuild presets minus any same-name entry, then append
-    RewritePresets(Path, NewPreset('A'));
+    // overwrite-by-name: the same name in another case replaces the entry
+    TDLProcess.Run(Probe, [Path, 'write', 'my', 'A', 'F', 'T', 'E', 'I', 'P', 'PascalCase', 'PascalCase'], Fx.Work);
     var R2: TJSONObject:= Load(Path);
     try
       FRec.Add(IDS[14], Cnt(R2, 'naming.presets') = 1, '');
@@ -175,8 +184,7 @@ begin
     finally
       R2.Free;
     end;
-    // DeleteNamingPreset("My"): rebuild presets minus the named entry
-    RewritePresets(Path, nil);
+    TDLProcess.Run(Probe, [Path, 'delete', 'MY'], Fx.Work);
     var R3: TJSONObject:= Load(Path);
     try
       FRec.Add(IDS[17], Cnt(R3, 'naming.presets') = 0, '');

@@ -52,6 +52,8 @@ begin
   var Dproj: string:= ReadPlugin('dclDragLintWizard.dproj');
 
   FRec.Add('0 the frame unit exists', Src <> '', 'DragLint.Plugin.UsesDepsFrame.pas');
+  if Src = '' then
+    Exit;  // the runner stops here
   FRec.Add('1a the unit is in the .dpk contains clause', TT4g.Rx(Dpk, 'DragLint\.Plugin\.UsesDepsFrame\s+in\s+'),
     'without it the unit is not compiled into the BPL and the tab is simply absent');
   FRec.Add('1b the unit has a <DCCReference> in the .dproj', TT4g.Rx(Dproj, 'DCCReference\s+Include="DragLint\.Plugin\.UsesDepsFrame\.pas"'),

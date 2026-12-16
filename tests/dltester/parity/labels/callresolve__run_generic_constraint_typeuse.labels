@@ -1,0 +1,5 @@
+G2 CONTROL plain-class heritage IMicX bound	static+runtime	1	
+G1 generic-class heritage IMicX bound to the same symbol as G2	static+runtime	1	
+G3 line 20 carries exactly the constraint + heritage IMicX refs (EXT B26)	static+runtime	1	
+C1 CONTROL TItem in TBox<TItem: IMicX> stays a parameter (unbound)	static+runtime	1	
+C2 CONTROL implementation header TItem stays a parameter (unbound)	static+runtime	1	

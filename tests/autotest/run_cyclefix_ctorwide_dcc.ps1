@@ -68,6 +68,10 @@ function Invoke-Build([string]$Dproj) {
   $lines = @('@echo off', ('call "{0}"' -f $RsVars), ('cd /d "{0}"' -f $dir),
     ('msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal "{0}" > "{1}" 2>&1' -f $Dproj, $log),
     ('>> "{0}" echo BUILD_EXITCODE=%ERRORLEVEL%' -f $log))
+  # The same folder is built again after its exe ran: Windows (and a virus scanner) can hold an exe for a moment, and dcc64 then stops with
+  # F2039 "Could not create output file". Remove it first, 10 s at most; one that stays locked is left for dcc64 to report (as TT4eDcc.Dcc64).
+  $old = Join-Path $dir 'Win64\Debug\CtorWide.exe'
+  for ($i = 0; (Test-Path -LiteralPath $old) -and $i -lt 50; $i++) { try { [IO.File]::Delete($old) } catch { Start-Sleep -Milliseconds 200 } }
   [IO.File]::WriteAllText($bat, (($lines -join "`r`n") + "`r`n"), $Ascii)
   Start-Process cmd.exe -ArgumentList '/c', "`"$bat`"" -NoNewWindow -Wait | Out-Null
   $text = if (Test-Path $log) { [IO.File]::ReadAllText($log) } else { '' }

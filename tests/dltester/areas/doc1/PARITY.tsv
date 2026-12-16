@@ -133,3 +133,59 @@ autodoc__run_doc_p2_dfm	Button1Click has a managed block (AUTO_BEGIN)	TDLDoc1P2D
 autodoc__run_doc_p2_dfm	Button1Click Handles is exactly Button1.OnClick	TDLDoc1P2DfmTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_p2_dfm	Unwired has NO Handles fact (absence over a guessed fact)	TDLDoc1P2DfmTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_p2_dfm	idempotent: Handles value unchanged after reindex + 2nd apply	TDLDoc1P2DfmTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllNoCref	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchBareRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchBareNoCref	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchExactRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchExactNoCref	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchNestedRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchNestedNoCref	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchElseRendersBlock	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchElseNoCref	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchOtherKeepsVia	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchReraiseKeepsVia	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CallInHandlerKeepsVia	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CallOutsideKeepsVia	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.FinallyOnlyKeepsVia	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.MixedKeepsVia	exe	check-for-check
+autodoc__run_doc_exception_transitive_caught	Raiser keeps its own-body EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.RaiserKeepsOwnCref	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	index exits 0	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	CONTROL: a Calls: line was rendered for Tally	TDLDoc1IntrinsicsNotCallsTest.CallsLineRendered	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	CONTROL: the real callee intr.Helper is listed	TDLDoc1IntrinsicsNotCallsTest.RealCalleeListed	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	CONTROL: a NON-intrinsic unresolved bare call still survives the filter	TDLDoc1IntrinsicsNotCallsTest.UnresolvedNonIntrinsicSurvives	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	intrinsic '<*>' is NOT listed as a callee	TDLDoc1IntrinsicsNotCallsTest.AssignedNotListed	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	intrinsic '<*>' is NOT listed as a callee	TDLDoc1IntrinsicsNotCallsTest.HighNotListed	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	intrinsic '<*>' is NOT listed as a callee	TDLDoc1IntrinsicsNotCallsTest.LowNotListed	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	intrinsic '<*>' is NOT listed as a callee	TDLDoc1IntrinsicsNotCallsTest.IncNotListed	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	intrinsic '<*>' is NOT listed as a callee	TDLDoc1IntrinsicsNotCallsTest.SetLengthNotListed	exe	check-for-check
+autodoc__run_doc_intrinsics_not_calls	SAFETY: a resolved PROJECT routine named Abs is still listed (qualified)	TDLDoc1IntrinsicsNotCallsTest.ProjectAbsStillListed	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: indexed	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: blocks written by the current engine	TDLDoc1LegacyPureUntouchedTest.SetupBlocksWritten	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: the engine proved Twice/Caller/Drifted effect-free	TDLDoc1LegacyPureUntouchedTest.SetupProvenEffectFree	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: Bump carries its own managed block	TDLDoc1LegacyPureUntouchedTest.SetupBumpManagedBlock	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: Drifted carries a stale Calls: line	TDLDoc1LegacyPureUntouchedTest.SetupDriftedStaleCalls	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: Bump carries the legacy Pure line	TDLDoc1LegacyPureUntouchedTest.SetupBumpLegacyPure	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: Twice carries the legacy Pure line	TDLDoc1LegacyPureUntouchedTest.SetupTwiceLegacyPure	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	setup: reindexed after the edit	TDLDoc1LegacyPureUntouchedTest.SetupReindexed	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	CHECK <*> (legacy Pure only) is not drift	TDLDoc1LegacyPureUntouchedTest.TwiceLegacyPureNotDrift	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	CHECK <*> (legacy Pure only) is not drift	TDLDoc1LegacyPureUntouchedTest.CallerLegacyPureNotDrift	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	CHECK <*> (legacy Pure only) is not drift	TDLDoc1LegacyPureUntouchedTest.BumpLegacyPureNotDrift	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	CONTROL Drifted (a real fact changed too) IS drift	TDLDoc1LegacyPureUntouchedTest.DriftedIsDrift	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	WRITE document --apply ran	TDLDoc1LegacyPureUntouchedTest.WriteApplyRan	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	WRITE <*> block is byte-identical	TDLDoc1LegacyPureUntouchedTest.WriteTwiceIdentical	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	WRITE <*> block is byte-identical	TDLDoc1LegacyPureUntouchedTest.WriteCallerIdentical	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	WRITE <*> block is byte-identical	TDLDoc1LegacyPureUntouchedTest.WriteBumpIdentical	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	CONTROL Drifted block was regenerated (stale Calls: repaired)	TDLDoc1LegacyPureUntouchedTest.DriftedRegenerated	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	CONTROL a regenerated block carries the v2 fact, not the legacy one	TDLDoc1LegacyPureUntouchedTest.RegeneratedCarriesV2Fact	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	FIXED POINT a second run changes nothing	TDLDoc1LegacyPureUntouchedTest.FixedPoint	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	MIGRATE --migrate-pure proposes the relabel/retract edits	TDLDoc1LegacyPureUntouchedTest.MigrateProposesEdits	exe	check-for-check
+autodoc__run_doc_legacy_pure_untouched	MIGRATE dry run wrote nothing	TDLDoc1LegacyPureUntouchedTest.MigrateDryRunWroteNothing	exe	check-for-check
+autodoc__run_doc_multiline	apply #1: exit 0	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_multiline	no orphan (non-///) doc continuation lines	TDLDoc1MultilineTest.NoOrphanContinuationLines	exe	check-for-check
+autodoc__run_doc_multiline	frag present and ///-prefixed: '<*>'	TDLDoc1MultilineTest.Fragment1Prefixed	exe	check-for-check
+autodoc__run_doc_multiline	frag present and ///-prefixed: '<*>'	TDLDoc1MultilineTest.Fragment2Prefixed	exe	check-for-check
+autodoc__run_doc_multiline	frag present and ///-prefixed: '<*>'	TDLDoc1MultilineTest.Fragment3Prefixed	exe	check-for-check
+autodoc__run_doc_multiline	exactly one <summary> tag	TDLDoc1MultilineTest.OneSummaryTag	exe	check-for-check
+autodoc__run_doc_multiline	exactly one AUTO_BEGIN block	TDLDoc1MultilineTest.OneManagedBlock	exe	check-for-check
+autodoc__run_doc_multiline	IDEMPOTENT: file bytes identical after run 2 vs run 1	TDLDoc1MultilineTest.SecondRunByteIdentical	exe	check-for-check

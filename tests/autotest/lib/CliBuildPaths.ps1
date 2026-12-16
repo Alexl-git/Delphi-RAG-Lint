@@ -93,7 +93,7 @@ function Copy-TreeSitterDlls {
   # -Jobs 4 a sibling suite's exe may have it loaded, and overwriting a loaded
   # image throws although nothing needed copying. A DIFFERENT one still copies,
   # and still throws when locked -- a stale DLL is never kept silently.
-  # Guard: tests\autotest\run_copy_treesitter_dlls_locked.ps1.
+  # Guard: DLTester DLT.T4cs1.CopyTreesitterDllsLocked.
   foreach ($d in $dlls) {
     $target = Join-Path $Dest $d.Name
     if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target).Length -eq $d.Length) -and

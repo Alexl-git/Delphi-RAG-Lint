@@ -63,6 +63,11 @@ type
     /// <remarks>The caller owns pStdInPath (writes it before, deletes it after).</remarks>
     class function RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
       const pWorkDir: string = ''; pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@0252 -- REVIEWED 2026-12-06 DTEST4F: the defaults mirror TDLProcess.Run beside it (a test harness; every caller is rebuilt with it)
+    /// <summary>Why a child never ran: a line naming the loader status 0xC000007B / 0xC0000135, so a red twin does not send the reader into the engine for a process that never started.</summary>
+    /// <param name="pExe">The executable.</param>
+    /// <param name="pExitCode">Its exit code.</param>
+    /// <returns>The line, '' for every other exit code. Run appends it to StdErr.</returns>
+    class function StartFailureHint(const pExe: string; pExitCode: Integer): string;
     /// <summary>Quotes one argument for a Windows command line.</summary>
     /// <param name="pArg">The raw argument.</param>
     /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
@@ -91,6 +96,8 @@ var
 const
   JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG = $00002000;
   JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS = 9;
+  STATUS_INVALID_IMAGE = Cardinal($C000007B);  // the loader refused the exe: a companion DLL is missing or has the wrong bitness
+  STATUS_DLL_MISSING = Cardinal($C0000135);
   FILETIME_TICKS_PER_MS = 10000; { FILETIME counts 100 ns ticks }
   KILL_WAIT_MS = 10000; { how long a terminated job gets to die before the streams are read }
 
@@ -239,7 +246,15 @@ begin
     CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
   end;
   Result.StdOut:= ReadAndDrop(OutPath);
-  Result.StdErr:= ReadAndDrop(ErrPath);
+  Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
+end;
+
+class function TDLProcess.StartFailureHint(const pExe: string; pExitCode: Integer): string;
+begin
+  if (Cardinal(pExitCode) = STATUS_INVALID_IMAGE) or (Cardinal(pExitCode) = STATUS_DLL_MISSING) then
+    Result:= Format('DLT.Process: %s failed to start (0x%.8x): missing or wrong-bitness companion DLLs (tree-sitter*.dll, sqlite3.dll) beside it?', [pExe, Cardinal(pExitCode)])
+  else
+    Result:= '';
 end;
 
 class function TDLProcess.QuoteArg(const pArg: string): string;

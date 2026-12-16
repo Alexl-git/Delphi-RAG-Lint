@@ -1,0 +1,5 @@
+SANITY: both fixture units indexed with no errors	static+runtime	1	
+the constructor is the resolved target	static+runtime	1	
+POSITIVE CONTROL: MakePlain (unqualified) resolves [certain]	static+runtime	1	
+SUBJECT: MakeQualified (qual_decl.TOnlyOnce.Create) resolves [certain]	static+runtime	1	
+NEGATIVE CONTROL: NoiseUnknown does NOT resolve	static+runtime	1	

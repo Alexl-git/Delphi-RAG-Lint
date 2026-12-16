@@ -68,3 +68,19 @@ autotest__run_uses_fix_include_skip	c: CONTROL: find-unit --in HostN.pas compute
 autotest__run_uses_fix_include_skip	d: create-enum-helper rtti -> uses_in_include	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
 autotest__run_uses_fix_include_skip	d: CONTROL: --tostring case builds	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
 autotest__run_uses_fix_include_skip	d: CONTROL: no edit lands on or before the {$I} line 13 in the implementation	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_deps_tab_contract	0 the frame unit exists	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	1a the unit is in the .dpk contains clause	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	1b the unit has a <DCCReference> in the .dproj	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	2 the frame writes no source file itself (the engine owns the edit)	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	2b BOTH apply command lines pass the ticked names as --only	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	3a the factory IMPLEMENTATION body was found	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	3b the factory runs no query	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	4a the outcome is read from the document's `applied` field	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	4b a revert is offered only when a backup path came back	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	4c an unreadable document is NOT reported as "nothing was written"	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	5a a successful apply reloads the affected modules	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	5b the reload is deferred with ForceQueue, not called inline	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	5c the project section reloads exactly the files the engine says it edited	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	6a the dock builds the tab as the sixth tab	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	6b the embed is wrapped in its own try/except	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_deps_tab_contract	6c the dead FTabGraph field is gone	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check

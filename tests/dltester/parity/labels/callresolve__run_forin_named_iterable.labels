@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+E1 9 implied refs over arrays named Current / MoveNext / GetEnumerator bind the intrinsic	static+runtime	1	
+E2 `for I in Current` (TFnColl): the 3 implied refs bind the enumerator members	static+runtime	1	
+E3 rename TFnEnum.Current refused [for-in-site] at uFnColl.pas:27:12	static+runtime	1	
+NC2 the explicit E.Current at 30:29 is still a planned edit	static+runtime	1	
+NC1 rename the field TFnHost.Current: no for-in-site refusal	static+runtime	1	
+F1 rename the field TFnHost.Current: 27:12 is an edit, not a refusal	static+runtime	1	

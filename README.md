@@ -1056,7 +1056,7 @@ https://github.com/Alexl-git/Delphi-RAG-Lint/wiki and carry no `.md` suffix.)
 > document -- **[docs/drag-lint-manual.pdf](docs/drag-lint-manual.pdf)** (~250
 > pages, bookmarked; a chapter per part, including Diagrams and charts) and **[docs/drag-lint-manual.docx](docs/drag-lint-manual.docx)**.
 > Regenerate with `pwsh -File tools\build-manual.ps1`;
-> `tests\autotest\run_manual_freshness_guard.ps1` fails the battery if it falls
+> `DLT.T4ds4.ManualFreshnessGuard` (DLTester) fails the battery if it falls
 > behind the wiki.
 
 #### Indexing

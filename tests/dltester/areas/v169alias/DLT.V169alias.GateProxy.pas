@@ -56,7 +56,7 @@ begin
   ListPath:= GetEnvironmentVariable(ENV_LIST);
   if (ListPath = '') or not TFile.Exists(ListPath) then
   begin
-    Assert.Pass('not requested (' + ENV_LIST + ' unset)');
+    Assert.Pass('SKIP: not requested (' + ENV_LIST + ' unset)');
     Exit;
   end;
   OutPath:= GetEnvironmentVariable(ENV_OUT);

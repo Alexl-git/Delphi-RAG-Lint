@@ -1,0 +1,28 @@
+<*> no From type, From property or old unit is left in any unit	static+runtime	4	
+<*> leaf: inherited Q1 retyped, keyword kept, override converted	static+runtime	4	
+<*> leaf: order-only [1] kept on the retype	static+runtime	4	
+<*> leaf: own instance is an object block, Size default carried	static+runtime	4	
+<*> leaf: a property the block does not stream stays inherited (no Size written)	static+runtime	4	
+<*> host: inline frame child retyped, keyword kept	static+runtime	4	
+<*> root: To unit in the INTERFACE uses, implementation uses untouched	static+runtime	4	
+<*> leaf: To unit in the INTERFACE uses (own field Q2), once	static+runtime	4	
+<*> leaf: code sites rewritten	static+runtime	4	
+<*> the chain compiles with dcc64	static+runtime	4	
+<*> RUN TIME: Delphi streams every written .dfm; the leaf overrides the root, the root's Size is inherited	static+runtime	4	
+V the fixture index was built	static+runtime	1	
+RF batch root-first --apply exits 0	static+runtime	1	
+RV batch reversed --apply exits 0	static+runtime	1	
+RS one process per unit, no reindex: each exits 0	static+runtime	1	
+RI one process per unit, reindex between: each exits 0	static+runtime	1	
+RD redeclared field: --apply exits 0	static+runtime	1	
+RD the root class's redeclared field is retyped	static+runtime	1	
+RD CONTROL another class's same-named field is left alone	static+runtime	1	
+RD the To unit is in the INTERFACE uses, the implementation uses untouched	static+runtime	1	
+RD the .dfm block is retyped, keyword kept	static+runtime	1	
+RD it compiles with dcc64 and streams: f1=44	static+runtime	1	
+RD CONTROL a descendant with no redeclaration: no field edit, no field warning	static+runtime	1	
+CN CONTROL ancestor unconverted: Q1 skipped, state unconverted	static+runtime	1	
+CN CONTROL ... --apply keeps the inherited blocks byte-unchanged	static+runtime	1	
+CR CONTROL root alone --apply exits 0	static+runtime	1	
+CR CONTROL the unconverted leaf compiles under the converted root	static+runtime	1	
+CR CONTROL ... and DIES at load: Delphi reads the From property on the converted component	static+runtime	1	

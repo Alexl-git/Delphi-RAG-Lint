@@ -55,8 +55,12 @@ begin
   FRec.Add(IDS[0], TFile.Exists(TDLPaths.Repo('tools\build-manual.ps1')), 'tools\build-manual.ps1');
   var Wiki: string:= TDLPaths.Repo('docs\wiki');
   FRec.Add(IDS[1], TDirectory.Exists(Wiki), Wiki);
-  var Pages: TArray<string>:= (if TDirectory.Exists(Wiki) then TDirectory.GetFiles(Wiki, '*.md') else nil);
+  if not TDirectory.Exists(Wiki) then
+    Exit;  // the runner stops here
+  var Pages: TArray<string>:= TDirectory.GetFiles(Wiki, '*.md');
   FRec.Add(IDS[2], Length(Pages) > 0, IntToStr(Length(Pages)) + ' page(s)');
+  if Length(Pages) = 0 then
+    Exit;  // the runner stops here
   var Newest: TDateTime:= 0;
   for var P: string in Pages do
     if TFile.GetLastWriteTimeUtc(P) > Newest then

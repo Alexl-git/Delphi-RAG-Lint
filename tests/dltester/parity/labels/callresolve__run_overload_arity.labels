@@ -1,0 +1,11 @@
+Pick/1 body calling Pick(A,'') binds the 2-arg overload	static+runtime	1	
+and it is CERTAIN, not ambiguous	static+runtime	1	
+Pick/2 body calling Pick(A,B,'') binds the 3-arg overload	static+runtime	1	
+and it is CERTAIN	static+runtime	1	
+Pick/1 does not resolve its call to ITSELF	static+runtime	1	
+Pick/2 does not resolve its call to ITSELF	static+runtime	1	
+Drive calling Pick('x') binds the 1-arg overload	static+runtime	1	
+a call whose arguments span 3 lines is counted as 3 args	static+runtime	1	
+same-arity overloads differing only by TYPE stay uncertain	static+runtime	1	
+a DEFAULT parameter still accepts the shorter call	static+runtime	1	
+no Pick/Blend/Fill call site lost its edge entirely	static+runtime	1	
