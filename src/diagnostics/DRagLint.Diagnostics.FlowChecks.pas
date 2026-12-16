@@ -646,6 +646,49 @@ begin
   end;
 end;
 
+{ 1.69 LINT-FP2: whether a local of this type is a DYNAMIC ARRAY, which Delphi starts as nil -- the empty array, a value
+  the code may mean. IsManagedType misses three spellings: `TArray<T>` when the index also holds the RTL's class TArray
+  (System.Generics.Collections; the category lookup drops the type arguments and answers "class"), a named
+  `array of T` / `TArray<T>`, and TBytes, which only the library index declares. A static array, a pointer to an array
+  and the class TArray itself are none. Asked by used-before-assignment only, for a read it is about to report, so it
+  needs no memo; function-result-not-set keeps IsManagedType (a function's Result does NOT start as nil). }
+function StartsAsEmptyArray(const ATypeText: string; const AStore, ALibStore: ISymbolStore; AFileId: Int64; ADepth: Integer = 0): Boolean;
+const
+  MAX_ALIAS_HOPS = 8;
+
+  { Every declaration of the type named ALeaf (the file's own alone when it has one) is a dynamic array. }
+  function NamedSo(const AIn: ISymbolStore; const ALeaf: string; out AFound: Boolean): Boolean;
+  begin
+    Result:= True;
+    AFound:= False;
+    if AIn = nil then Exit;
+    for var S: TSymbol in AIn.FindSymbolsByNameAnyCase(ALeaf) do
+    begin
+      if S.Kind not in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Continue;
+      AFound:= True;
+      var One: Boolean:= (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      if (AIn = AStore) and (AFileId > 0) and (S.FileId = AFileId) then Exit(One);
+      Result:= Result and One;
+    end;
+  end;
+
+begin
+  Result:= False;
+  if ADepth > MAX_ALIAS_HOPS then Exit;
+  var T: string:= LowerCase(Trim(ATypeText));
+  if T.StartsWith('type ') then T:= Trim(Copy(T, Length('type ') + 1, MaxInt));
+  if T.StartsWith('array') and Trim(Copy(T, Length('array') + 1, MaxInt)).StartsWith('of ') then Exit(True);
+  if (T = '') or not CharInSet(T[1], ['a'..'z', '_']) then Exit;  { ^T, (a, b), 1 .. 2 }
+  var Head: string:= T.Split(['<'])[0];
+  var Leaf: string:= Trim(Copy(Head, LastDelimiter('.', Head) + 1, MaxInt));
+  if Leaf.IndexOfAny([' ', '[']) >= 0 then Exit;  { a static array, a set, a procedural type }
+  if (Leaf = 'tarray') and (Head <> T) then Exit(True);
+  var Found: Boolean;
+  Result:= NamedSo(AStore, Leaf, Found);
+  if not Found then Result:= NamedSo(ALibStore, Leaf, Found);
+  if not Found then Result:= Leaf = 'tbytes';
+end;
+
 { Interface-typed subset of IsManagedType, for not-assigned-interface: store-exact
   via ResolveTypeCategory = tcInterface when a store is present, else the same
   'I' + uppercase-letter naming-convention fallback used by IsManagedType. }
@@ -4912,6 +4955,7 @@ var
         if not IntInArray(C, Scans.ScanOf(AIt).ByValue) then Continue;
         { Delphi passes a static array's address, so the callee may be filling it. }
         if MethodModes.IsStaticArrayType(Loc.TypeText) then Continue;
+        if StartsAsEmptyArray(Loc.TypeText, AStore, ALibStore, AFileId) then Continue;
         if CurMay[C] then
         begin
           var Guards: TList<string>:= TList<string>.Create;
@@ -5136,6 +5180,7 @@ var
                     if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId) then Continue;
                   end;
                   if CurMay[RIx] and ReadsOnlyFieldsAssignedEarlier(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if StartsAsEmptyArray(V.TypeText, AStore, ALibStore, AFileId) then Continue;
                   COL := Integer(It.Node.StartPoint.Column) + 1;
                   { SAME-PREDICATE SUPPRESSION -- see GuardToken above.
 
