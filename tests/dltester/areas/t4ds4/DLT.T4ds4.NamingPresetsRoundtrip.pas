@@ -89,6 +89,7 @@ function BuildProbe(const pDir: string; out pWhy: string): string;
 const
   METHOD_RX = '^procedure TLintOptionsFrame\.%s\(.*?^end;';
 begin
+  pWhy:= '';
   var Src: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas'), TEncoding.ANSI);
   TFile.WriteAllText(TPath.Combine(pDir, 'PresetProbe.dpr'), string.Join(#13#10, [
     'program PresetProbe;', '{$APPTYPE CONSOLE}', 'uses System.SysUtils, System.IOUtils, System.JSON, DRagLint.Core.JsonFile;',

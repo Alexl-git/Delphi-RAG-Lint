@@ -35,7 +35,7 @@ type
     function RunsOk(const pCase: string; out pWhy: string): Boolean;
     procedure Drop(const pCase, pFile, pFrom, pTo: string);
     procedure CompileRun(const pCase, pProbe: string);
-    procedure AssertCompiled(const pCase: string);
+    procedure AssertCompiled(const pTag, pCase: string);
     function ProbeOut(const pCase: string): string;
   public
     /// <summary>Stages every case folder, indexes and runs every scenario once.</summary>
@@ -295,14 +295,14 @@ end;
 
 procedure TDLT2c3InheritedChainBytesTest.Drop(const pCase, pFile, pFrom, pTo: string);
 begin
-  TFile.WriteAllText(TPath.Combine(FDirs[pCase], pFile), Txt(pCase, pFile).Replace(pFrom, pTo), TEncoding.ASCII);  // dl:ok dictionary-get-without-check@e8e7 -- key recorded by NewCase
+  TFile.WriteAllText(TPath.Combine(FDirs[pCase], pFile), Txt(pCase, pFile).Replace(pFrom, pTo), TEncoding.ASCII);  // dl:ok dictionary-get-without-check@f505 -- REVIEWED 2026-12-16 TESTCONV6: key was recorded in SetupFixture; a missing key is a test bug and must raise
 end;
 
 procedure TDLT2c3InheritedChainBytesTest.CompileRun(const pCase, pProbe: string);
 begin
   if not TT4eDcc.Available then
     Exit;
-  var Dir: string:= FDirs[pCase];  // dl:ok dictionary-get-without-check@e8e7 -- key recorded by NewCase just before
+  var Dir: string:= FDirs[pCase];  // dl:ok dictionary-get-without-check@ac0b -- REVIEWED 2026-12-16 TESTCONV6: key was recorded in SetupFixture; a missing key is a test bug and must raise
   TFile.WriteAllText(TPath.Combine(Dir, 'ChProbe.dpr'), pProbe, TEncoding.ASCII);
   var B: TDLProcResult:= TT4eDcc.Dcc64(Dir, 'ChProbe.dpr', '-NSSystem;Vcl;Winapi;System.Win;Data');
   if not TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], 'Error|Fatal') then
@@ -314,13 +314,13 @@ begin
   FProbe.Add(pCase, TDLProcess.Run(TPath.Combine(Dir, 'bin\ChProbe.exe'), [], Dir).Both.Replace(CRLF, #10).Trim);
 end;
 
-procedure TDLT2c3InheritedChainBytesTest.AssertCompiled(const pCase: string);
+procedure TDLT2c3InheritedChainBytesTest.AssertCompiled(const pTag, pCase: string);
 begin
   if not TT4eDcc.Available then
     Assert.Pass(NO_DCC);
   var Errors: string;
   Assert.IsTrue(FErrors.TryGetValue(pCase, Errors), pCase + ' was never compiled');
-  Assert.AreEqual('', Errors, pCase + ' compile');
+  Assert.AreEqual('', Errors, pTag + ' compile');
 end;
 
 function TDLT2c3InheritedChainBytesTest.ProbeOut(const pCase: string): string;
@@ -366,7 +366,7 @@ procedure TDLT2c3InheritedChainBytesTest.SetupFixture;begin
     CompileRun(C, ProbeNew);
   // the unrelated TChOther keeps the old type, so it goes for the compile (in a copy: the RD checks read the converted unit)
   D:= TPath.Combine(FWork, 'rdc');
-  TDirectory.Copy(FDirs['rd'], D);  // dl:ok dictionary-get-without-check@e8e7 -- key recorded by NewCase above
+  TDirectory.Copy(FDirs['rd'], D);  // dl:ok dictionary-get-without-check@3f5b -- REVIEWED 2026-12-16 TESTCONV6: key was recorded in SetupFixture; a missing key is a test bug and must raise
   FDirs.Add('rdc', D);
   Drop('rdc', 'ChShadow.pas', '  TChOther = class(TObject)' + CRLF + '    F1: TOldF;' + CRLF + '  end;' + CRLF, '');
   CompileRun('rdc', ProbeShadow);
@@ -507,7 +507,7 @@ end;
 
 procedure TDLT2c3InheritedChainBytesTest.Chain_Compiles(const pTag, pCase: string);
 begin
-  AssertCompiled(pCase);
+  AssertCompiled(pTag, pCase);
 end;
 
 procedure TDLT2c3InheritedChainBytesTest.Chain_Streams(const pTag, pCase: string);
@@ -517,13 +517,13 @@ end;
 
 procedure TDLT2c3InheritedChainBytesTest.RD_CompilesAndStreams;
 begin
-  AssertCompiled('rdc');
+  AssertCompiled('RD', 'rdc');
   Assert.AreEqual('f1=44', ProbeOut('rdc'));
 end;
 
 procedure TDLT2c3InheritedChainBytesTest.CR_LeafCompiles;
 begin
-  AssertCompiled('cr');
+  AssertCompiled('CR', 'cr');
 end;
 
 procedure TDLT2c3InheritedChainBytesTest.CR_LeafDiesAtLoad;

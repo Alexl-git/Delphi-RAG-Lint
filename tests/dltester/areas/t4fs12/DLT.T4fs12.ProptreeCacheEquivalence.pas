@@ -262,7 +262,7 @@ begin
   var R: TDLProcResult:= TDLProcess.Run(pExe, Args, '');
   Result.Code:= R.ExitCode;
   Result.Out:= R.StdOut;
-  Result.Sec:= R.CpuMs / 1000;  // dl:ok magic-literal@2246 -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
+  Result.Sec:= R.CpuMs / MSecsPerSec;
 end;
 
 /// <summary>The runners' NodeLine: one node as a line carrying every key.</summary>
