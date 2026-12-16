@@ -372,6 +372,7 @@ type
     LspProxy    : Boolean; // --proxy
     LspDelphiBits: Integer;  // --delphi-lsp-bits <32|64> (0 = not given = 64)
     LspDelphiExe: string;  // --delphi-lsp <path>  ('' = resolve from the installed Studio)
+    LspNoProjectSettings: Boolean; // --no-project-settings (1.70: the proxy gives DelphiLSP no .delphilsp.json settings)
     LspTraceFile: string;  // --trace <file>       ('' = no trace, the default)
     LspMergeDiagnostics: Boolean; // --merge-diagnostics (merge plan P0; OFF by default)
     LspMergeCompletion : Boolean; // --merge-completion (merge plan A3; OFF by default)

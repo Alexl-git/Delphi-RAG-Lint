@@ -1685,6 +1685,7 @@ begin
       relay could only be tested against a real RAD Studio install, which is
       the one environment where a failure costs the owner their working day. }
     else if A = '--proxy' then Result.LspProxy:= True
+    else if A = '--no-project-settings' then Result.LspNoProjectSettings:= True
     else if (A = '--delphi-lsp') and (i < ParamCount) then begin Inc(i); Result.LspDelphiExe:= ParamStr(i); end
     else if (A = '--trace') and (i < ParamCount) then begin Inc(i); Result.LspTraceFile:= ParamStr(i); end
     else if (A = '--delphi-lsp-bits') and (i < ParamCount) then
@@ -32026,6 +32027,7 @@ begin
         ProxyOpt.DelphiLspBits:= if Args.LspDelphiBits = DRagLint.LSP.Proxy.LSP_BITS_32 then DRagLint.LSP.Proxy.LSP_BITS_32 else DRagLint.LSP.Proxy.LSP_BITS_64;
         ProxyOpt.ChildArgs   := '';
         ProxyOpt.TraceFile   := Args.LspTraceFile;
+        ProxyOpt.ProjectSettings:= not Args.LspNoProjectSettings;
         ProxyOpt.MergeDiagnostics:= Args.LspMergeDiagnostics;
         ProxyOpt.MergeBudgetMs   := if Args.LspMergeBudgetSet then Args.LspMergeBudgetMs else DRagLint.LSP.Proxy.LSP_MERGE_BUDGET_DEFAULT_MS;
         ProxyOpt.MergeCompletion := Args.LspMergeCompletion;
