@@ -9,6 +9,7 @@ autotest__run_battery_pwsh7_guard	doc states pwsh 7: <*>	TDLT4cs1BatteryPwsh7Gua
 autotest__run_battery_temp_growth_guard	N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
 autotest__run_battery_temp_growth_guard	P1 positive control: a planted drag-lint-* dir IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
 autotest__run_battery_temp_growth_guard	P2 positive control: a planted dl-* dir IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
+autotest__run_battery_temp_growth_guard	P3 positive control: draglint_checkunit_* (not the one fixed folder) IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
 autotest__run_cli_flag_audit_help_surface	V --help really documents --force32 and --size-guard-mb	TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck	exe	check-for-check
 autotest__run_cli_flag_audit_help_surface	P1 POSITIVE CONTROL an undocumented parsed flag (--from-block) is still in Table 1	TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck	exe	check-for-check
 autotest__run_cli_flag_audit_help_surface	T1 --force32 is NOT reported accepted-undocumented	TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck	exe	check-for-check

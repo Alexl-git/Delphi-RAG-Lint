@@ -42,6 +42,7 @@ const
   ID_N1 = 'N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)';
   ID_P1 = 'P1 positive control: a planted drag-lint-* dir IS reported as growth';
   ID_P2 = 'P2 positive control: a planted dl-* dir IS reported as growth';
+  ID_P3 = 'P3 positive control: draglint_checkunit_* (not the one fixed folder) IS reported as growth';
 
 /// <summary>Runs the guard script with one mode in a child whose TEMP / TMP is pTemp.</summary>
 function Guard(pFx: TC4Fx; const pTemp: string; const pMode: array of string): TDLProcResult;
@@ -78,6 +79,10 @@ begin
     TDirectory.CreateDirectory(Tmp + '\dl-growthprobe-t4cs1');
     var P2: TDLProcResult:= Guard(Fx, Tmp, ['-Compare', Snap]);
     FRec.Add(ID_P2, (P2.ExitCode = 1) and P2.Both.ToLower.Contains('dl-growthprobe-t4cs1'), 'exit ' + IntToStr(P2.ExitCode) + ': ' + Trim(P2.Both));
+    TDirectory.CreateDirectory(Tmp + '\draglint_checkunit'); // the engine's one fixed folder: never growth
+    TDirectory.CreateDirectory(Tmp + '\draglint_checkunit_probe-t4cs1');
+    var P3: TDLProcResult:= Guard(Fx, Tmp, ['-Compare', Snap]);
+    FRec.Add(ID_P3, (P3.ExitCode = 1) and P3.Both.ToLower.Contains('draglint_checkunit_probe-t4cs1') and P3.Both.Contains('3 new work dir(s)'), 'exit ' + IntToStr(P3.ExitCode) + ': ' + Trim(P3.Both));
   finally
     Fx.Free;
   end;
@@ -94,7 +99,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1TempGrowthCheck', [ID_N1, ID_P1, ID_P2]);
+  TC4Registry.Add('T1TempGrowthCheck', [ID_N1, ID_P1, ID_P2, ID_P3]);
   TDUnitX.RegisterTestFixture(TDLT4cs1BatteryTempGrowthGuardTest);
 
 end.
