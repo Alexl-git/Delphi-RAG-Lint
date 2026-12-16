@@ -7772,10 +7772,10 @@ begin
 end;
 
 { One symbol as its --json object; the caller owns it. AFile and APlace are left out when empty. }
-function SymbolToJson(const Sym: TSymbol; AFuzzy: Boolean; const AMatchKind, AFile, APlace: string): TJSONObject;
+function SymbolToJson(const ASym: TSymbol; AFuzzy: Boolean; const AMatchKind, AFile, APlace: string): TJSONObject;
 begin
   Result:= TJSONObject.Create;
-  Result.AddPair('id', TJSONNumber.Create(Sym.Id));
+  Result.AddPair('id', TJSONNumber.Create(ASym.Id));
   { 'exact' | 'fuzzy' -- see the AFuzzy param. A consumer that wants only
     real hits must reject 'fuzzy'; the row is a SUGGESTION, and the name
     it carries is NOT the name that was asked for. }
@@ -7788,55 +7788,55 @@ begin
     pass its name; every existing caller is unchanged. }
   if AMatchKind <> '' then Result.AddPair('match_kind', AMatchKind)
   else Result.AddPair('match_kind', (if AFuzzy then 'fuzzy' else 'exact'));
-  Result.AddPair('kind', Sym.Kind.ToText);
-  Result.AddPair('name'          , Sym.Name         );
-  Result.AddPair('qualified_name', Sym.QualifiedName);
-  Result.AddPair('signature'     , Sym.Signature    );
-  Result.AddPair('modifiers'     , Sym.Modifiers    );
-  Result.AddPair('section'       , Sym.Section      );
+  Result.AddPair('kind', ASym.Kind.ToText);
+  Result.AddPair('name'          , ASym.Name         );
+  Result.AddPair('qualified_name', ASym.QualifiedName);
+  Result.AddPair('signature'     , ASym.Signature    );
+  Result.AddPair('modifiers'     , ASym.Modifiers    );
+  Result.AddPair('section'       , ASym.Section      );
   { v22: emitted UNCONDITIONALLY, unlike heritage just below, and that is
     the point rather than an inconsistency. An omitted-when-empty field
     cannot express "this routine has no directives" -- it is
     indistinguishable from an engine that does not know the column at all,
     so the negative control could not be written. '' means none; the field
     being absent means the engine predates v22. }
-  Result.AddPair('directives'    , Sym.Directives   );
-  Result.AddPair('vis_explicit'  , TJSONBool.Create(Sym.VisExplicit));
+  Result.AddPair('directives'    , ASym.Directives   );
+  Result.AddPair('vis_explicit'  , TJSONBool.Create(ASym.VisExplicit));
   { v23 (spec G1/G8): the generic parameter list as written ('T: class',
     'K, V'); '' for a non-generic symbol. `name` stays BARE -- the
     display form is name<generic_params>, see TSymbol.DisplayName. }
-  Result.AddPair('generic_params', Sym.GenericParams);
+  Result.AddPair('generic_params', ASym.GenericParams);
   { v22: is_virtual was never in this JSON. It is added here because a
     guard asserting the v12 bit is UNCHANGED by the directives work had no
     way to observe it -- and an assertion whose subject is absent from the
     output reads an absent field as False and passes for the wrong reason.
     Measured exactly that way while writing run_directives_in_index.ps1. }
-  Result.AddPair('is_virtual'    , TJSONBool.Create(Sym.IsVirtual));
+  Result.AddPair('is_virtual'    , TJSONBool.Create(ASym.IsVirtual));
   { 1.40 (CLASSCTOR-KIND): declared with `class`. Always present, so a
     consumer can tell False from an engine that predates the column. }
-  Result.AddPair('is_class_method', TJSONBool.Create(Sym.IsClassMethod));
+  Result.AddPair('is_class_method', TJSONBool.Create(ASym.IsClassMethod));
   { v11 (M1): class/interface ancestor list; omitted when empty. }
-  if Sym.Heritage <> '' then Result.AddPair('heritage', Sym.Heritage);
+  if ASym.Heritage <> '' then Result.AddPair('heritage', ASym.Heritage);
   { interface-section symbols (and members of interface-section types) are
     callable from another unit; implementation-only ones are not. }
-  Result.AddPair('usable_from_other_units', TJSONBool.Create(Sym.Section <> 'implementation'));
-  Result.AddPair('file_id', TJSONNumber.Create(Sym.FileId));
+  Result.AddPair('usable_from_other_units', TJSONBool.Create(ASym.Section <> 'implementation'));
+  Result.AddPair('file_id', TJSONNumber.Create(ASym.FileId));
   { v8: resolved absolute path (the index has it in files.path; the JSON
     used to drop it, leaving only the internal file_id). Per-symbol so a
     multi-db query reports each symbol's own store path. }
   if AFile <> '' then Result.AddPair('file', AFile);
-  Result.AddPair('start_line', TJSONNumber.Create(Sym.StartLine));
-  Result.AddPair('start_col' , TJSONNumber.Create(Sym.StartCol ));
-  Result.AddPair('end_line'  , TJSONNumber.Create(Sym.EndLine  ));
-  Result.AddPair('end_col'   , TJSONNumber.Create(Sym.EndCol   ));
+  Result.AddPair('start_line', TJSONNumber.Create(ASym.StartLine));
+  Result.AddPair('start_col' , TJSONNumber.Create(ASym.StartCol ));
+  Result.AddPair('end_line'  , TJSONNumber.Create(ASym.EndLine  ));
+  Result.AddPair('end_col'   , TJSONNumber.Create(ASym.EndCol   ));
   { v9: the routine's implementation BODY span (header..final 'end');
     0 when the symbol has no body. start_line/end_line stay the decl. }
-  Result.AddPair('impl_start_line', TJSONNumber.Create(Sym.ImplStartLine));
-  Result.AddPair('impl_end_line'  , TJSONNumber.Create(Sym.ImplEndLine  ));
+  Result.AddPair('impl_start_line', TJSONNumber.Create(ASym.ImplStartLine));
+  Result.AddPair('impl_end_line'  , TJSONNumber.Create(ASym.ImplEndLine  ));
   { C2.5: the line of the forward declaration this row was folded from
     (`TFoo = class;` earlier in the same unit). OMITTED when there is none,
     like heritage: the field's presence IS the statement "a stub was folded". }
-  if Sym.ForwardLine > 0 then Result.AddPair('forward_line', TJSONNumber.Create(Sym.ForwardLine));
+  if ASym.ForwardLine > 0 then Result.AddPair('forward_line', TJSONNumber.Create(ASym.ForwardLine));
   if APlace <> '' then Result.AddPair('place', APlace); { v156 TS-N: where the entity lives }
 end;
 
