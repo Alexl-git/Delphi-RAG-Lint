@@ -1,0 +1,6 @@
+V the fixture index was built	static+runtime	1	
+T1 var X: IDataService binds the FULL non-generic declaration	static+runtime	1	
+T2 X.Go binds uS.IDataService.Go	static+runtime	1	
+T3 Y: IDataService<IMicObject> binds the FULL generic declaration	static+runtime	1	
+T4 Z: IMicObject binds the FULL declaration over its forward	static+runtime	1	
+N1 D: TDup (two FULL decls) stays unbound -- positive control	static+runtime	1	

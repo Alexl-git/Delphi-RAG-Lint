@@ -322,3 +322,193 @@ callresolve__run_migrate_v13_to_v14	AFTER: idx_call_edges_ref created	TDLCrMigra
 callresolve__run_migrate_v13_to_v14	AFTER: call_edges POPULATED (> 0 rows)	TDLCrMigrateV13ToV14Test.AfterCallEdgesPopulated	exe	check-for-check
 callresolve__run_migrate_v13_to_v14	AFTER: call_edges has expected columns	TDLCrMigrateV13ToV14Test.AfterExpectedColumns	exe	check-for-check
 callresolve__run_migrate_v13_to_v14	find-callers --resolved exits 0 on migrated db	TDLCrMigrateV13ToV14Test.FindCallersResolvedOnMigratedDb	exe	check-for-check
+callresolve__run_with_call_head_bind	V the fixture index was built	TDLCrWithCallHeadBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_with_call_head_bind	W1 with H do Names().FLeaf binds uW.TLeaf.FLeaf	TDLCrWithCallHeadBindTest.W1WithCallHeadFieldBinds	exe	check-for-check
+callresolve__run_with_call_head_bind	W2 with H do Names().Make(1) binds uW.TLeaf.Make with a call edge	TDLCrWithCallHeadBindTest.W2WithCallHeadMethodBinds	exe	check-for-check
+callresolve__run_with_call_head_bind	C1 H.Names().FLeaf (no with) binds uW.TLeaf.FLeaf	TDLCrWithCallHeadBindTest.C1WithoutWithControlBinds	exe	check-for-check
+callresolve__run_with_call_head_bind	N1 with U (unindexed) do Names().FLeaf stays unbound	TDLCrWithCallHeadBindTest.N1UnindexedWithTargetStaysUnbound	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	has a Called from: line	TDLCrCalledfromUsesScopeTest.CreateHasCalledFromLine	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	EXCLUDES farunit.RunOnStartup (farunit cannot use ctorunit)	TDLCrCalledfromUsesScopeTest.CreateExcludesFarunit	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	INCLUDES nearunit.Build (a real caller)	TDLCrCalledfromUsesScopeTest.CreateIncludesNearBuild	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	INCLUDES nearunit.Poke (untypable receiver, but nearunit uses ctorunit)	TDLCrCalledfromUsesScopeTest.PingIncludesNearPoke	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	EXCLUDES farunit.Fake (farunit cannot use ctorunit)	TDLCrCalledfromUsesScopeTest.PingExcludesFarFake	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	INCLUDES nearunit (the unit that uses ctorunit)	TDLCrCalledfromUsesScopeTest.TypeIncludesNearunit	exe	check-for-check
+callresolve__run_calledfrom_uses_scope	EXCLUDES farunit	TDLCrCalledfromUsesScopeTest.TypeExcludesFarunit	exe	check-for-check
+callresolve__run_emit_locals	Go.L is local_var, type = TWorker	TDLCrEmitLocalsTest.PlainClassLocal	exe	check-for-check
+callresolve__run_emit_locals	Go.N is local_var, type = Integer	TDLCrEmitLocalsTest.ScalarLocal	exe	check-for-check
+callresolve__run_emit_locals	Go.X is local_var, type contains TWorker	TDLCrEmitLocalsTest.GroupedX	exe	check-for-check
+callresolve__run_emit_locals	Go.Y is local_var, type contains TWorker	TDLCrEmitLocalsTest.GroupedY	exe	check-for-check
+callresolve__run_emit_locals	grouped X,Y share the same type text	TDLCrEmitLocalsTest.GroupedShareType	exe	check-for-check
+callresolve__run_emit_locals	both Combine overloads emit their own Tmp (2 rows, same qname)	TDLCrEmitLocalsTest.OverloadsEmitTwoTmp	exe	check-for-check
+callresolve__run_emit_locals	Combine(A: Integer) overload: its Tmp is local_var, type = Integer	TDLCrEmitLocalsTest.IntegerOverloadTmp	exe	check-for-check
+callresolve__run_emit_locals	Combine(A: TWorker) overload: its Tmp is local_var, type = TWorker	TDLCrEmitLocalsTest.WorkerOverloadTmp	exe	check-for-check
+callresolve__run_find_callers_resolved	without --resolved: still returns caller(s) (name-based, unchanged)	TDLCrFindCallersResolvedTest.PlainStillReturnsCallers	exe	check-for-check
+callresolve__run_find_callers_resolved	without --resolved: no target_qname grouping marker	TDLCrFindCallersResolvedTest.PlainHasNoTargetMarker	exe	check-for-check
+callresolve__run_find_callers_resolved	without --resolved: no confidence tagging	TDLCrFindCallersResolvedTest.PlainHasNoConfidence	exe	check-for-check
+callresolve__run_find_callers_resolved	--resolved --json: parses as JSON array	TDLCrFindCallersResolvedTest.JsonIsArray	exe	check-for-check
+callresolve__run_find_callers_resolved	--resolved --json: at least 4 resolved callers (Field/Param/Local/Self+bare)	TDLCrFindCallersResolvedTest.AtLeastFourResolved	exe	check-for-check
+callresolve__run_find_callers_resolved	TAlpha.Run has >= 2 resolved callers (field + param sites)	TDLCrFindCallersResolvedTest.AlphaHasTwoCallers	exe	check-for-check
+callresolve__run_find_callers_resolved	TBeta.Run has >= 1 resolved caller (typed-local site)	TDLCrFindCallersResolvedTest.BetaHasCaller	exe	check-for-check
+callresolve__run_find_callers_resolved	TCaller.Run has >= 1 resolved caller (Self/bare site)	TDLCrFindCallersResolvedTest.CallerRunHasCaller	exe	check-for-check
+callresolve__run_find_callers_resolved	ViaField lands under TAlpha.Run (not TBeta/TCaller)	TDLCrFindCallersResolvedTest.ViaFieldUnderAlpha	exe	check-for-check
+callresolve__run_find_callers_resolved	ViaParam lands under TAlpha.Run (not TBeta/TCaller)	TDLCrFindCallersResolvedTest.ViaParamUnderAlpha	exe	check-for-check
+callresolve__run_find_callers_resolved	ViaLocal lands under TBeta.Run (not TAlpha/TCaller)	TDLCrFindCallersResolvedTest.ViaLocalUnderBeta	exe	check-for-check
+callresolve__run_find_callers_resolved	every resolved caller tagged certain|ambiguous	TDLCrFindCallersResolvedTest.ConfidenceTagged	exe	check-for-check
+callresolve__run_find_callers_resolved	every row has caller_qname/file/confidence/target_qname	TDLCrFindCallersResolvedTest.RowsHaveRequiredFields	exe	check-for-check
+callresolve__run_forin_anon_array_field	fixture produced 15 implied for-in refs	TDLCrForinAnonArrayFieldTest.FifteenImpliedRefs	exe	check-for-check
+callresolve__run_forin_anon_array_field	<*> binds GetEnumerator/MoveNext/Current to the for-in intrinsics	TDLCrForinAnonArrayFieldTest.OwnDynIntrinsic	exe	check-for-check
+callresolve__run_forin_anon_array_field	<*> binds GetEnumerator/MoveNext/Current to the for-in intrinsics	TDLCrForinAnonArrayFieldTest.OwnStaticIntrinsic	exe	check-for-check
+callresolve__run_forin_anon_array_field	<*> binds GetEnumerator/MoveNext/Current to the for-in intrinsics	TDLCrForinAnonArrayFieldTest.InheritedIntrinsic	exe	check-for-check
+callresolve__run_forin_anon_array_field	RunBag (class with a project GetEnumerator) binds the project methods, no intrinsic	TDLCrForinAnonArrayFieldTest.BagBindsProjectMethods	exe	check-for-check
+callresolve__run_forin_anon_array_field	RunPlain (class without GetEnumerator) stays unbound, no external target	TDLCrForinAnonArrayFieldTest.PlainStaysUnbound	exe	check-for-check
+callresolve__run_forward_generic_twin_type	V the fixture index was built	TDLCrForwardGenericTwinTypeTest.IndexWasBuilt	exe	check-for-check
+callresolve__run_forward_generic_twin_type	T1 var X: IDataService binds the FULL non-generic declaration	TDLCrForwardGenericTwinTypeTest.T1FullNonGeneric	exe	check-for-check
+callresolve__run_forward_generic_twin_type	T2 X.Go binds uS.IDataService.Go	TDLCrForwardGenericTwinTypeTest.T2CallBindsGo	exe	check-for-check
+callresolve__run_forward_generic_twin_type	T3 Y: IDataService<IMicObject> binds the FULL generic declaration	TDLCrForwardGenericTwinTypeTest.T3FullGeneric	exe	check-for-check
+callresolve__run_forward_generic_twin_type	T4 Z: IMicObject binds the FULL declaration over its forward	TDLCrForwardGenericTwinTypeTest.T4FullOverForward	exe	check-for-check
+callresolve__run_forward_generic_twin_type	N1 D: TDup (two FULL decls) stays unbound -- positive control	TDLCrForwardGenericTwinTypeTest.N1DuplicateStaysUnbound	exe	check-for-check
+callresolve__run_local_read_chain_bind	index exits 0	TDLCrLocalReadChainBindTest.IndexExitsZero	exe	check-for-check
+callresolve__run_local_read_chain_bind	fixture statements located	TDLCrLocalReadChainBindTest.FixtureStatementsLocated	exe	check-for-check
+callresolve__run_local_read_chain_bind	PC1 read of a parameter binds	TDLCrLocalReadChainBindTest.PC1ParameterRead	exe	check-for-check
+callresolve__run_local_read_chain_bind	PC2 read of a local binds	TDLCrLocalReadChainBindTest.PC2LocalRead	exe	check-for-check
+callresolve__run_local_read_chain_bind	PC3a base R of R.K := v is a READ ref (A16) and binds	TDLCrLocalReadChainBindTest.PC3aBaseRead	exe	check-for-check
+callresolve__run_local_read_chain_bind	PC3b R.K -> TRec.K	TDLCrLocalReadChainBindTest.PC3bMemberK	exe	check-for-check
+callresolve__run_local_read_chain_bind	PC3c RHS local read binds	TDLCrLocalReadChainBindTest.PC3cRhsRead	exe	check-for-check
+callresolve__run_local_read_chain_bind	C1a base A of A[0].K binds	TDLCrLocalReadChainBindTest.C1aBase	exe	check-for-check
+callresolve__run_local_read_chain_bind	C1b A[0].K -> TRec.K (array[..] of T local)	TDLCrLocalReadChainBindTest.C1bArrayLocal	exe	check-for-check
+callresolve__run_local_read_chain_bind	C2a A[0].Inner -> TRec.Inner	TDLCrLocalReadChainBindTest.C2aInner	exe	check-for-check
+callresolve__run_local_read_chain_bind	C2b A[0].Inner.K -> TInner.K	TDLCrLocalReadChainBindTest.C2bInnerK	exe	check-for-check
+callresolve__run_local_read_chain_bind	C3 R.Arr[1].K -> TInner.K (array field)	TDLCrLocalReadChainBindTest.C3ArrayField	exe	check-for-check
+callresolve__run_local_read_chain_bind	C4 pM[X].Sev -> TMsg.Sev (TArray<T> alias param)	TDLCrLocalReadChainBindTest.C4TArrayAliasParam	exe	check-for-check
+callresolve__run_local_read_chain_bind	C5 D[1].K -> TRec.K (array of T alias)	TDLCrLocalReadChainBindTest.C5ArrayAlias	exe	check-for-check
+callresolve__run_local_read_chain_bind	C6a base P of P^.K binds	TDLCrLocalReadChainBindTest.C6aDerefBase	exe	check-for-check
+callresolve__run_local_read_chain_bind	C6b P^.K -> TInner.K (explicit dereference)	TDLCrLocalReadChainBindTest.C6bExplicitDeref	exe	check-for-check
+callresolve__run_local_read_chain_bind	C7 p.K -> TInner.K (implicit dereference)	TDLCrLocalReadChainBindTest.C7ImplicitDeref	exe	check-for-check
+callresolve__run_local_read_chain_bind	C8 P^.Ping is a call on TInner.Ping, not the enclosing TFix.Ping	TDLCrLocalReadChainBindTest.C8DerefCall	exe	check-for-check
+callresolve__run_local_read_chain_bind	C9 A [1].K (blank before the subscript, receiver A[1]) -> TRec.K	TDLCrLocalReadChainBindTest.C9BlankBeforeSubscript	exe	check-for-check
+callresolve__run_local_read_chain_bind	C10a base R of R.Inner.K := 6 is a READ ref (A16) and binds	TDLCrLocalReadChainBindTest.C10aBase	exe	check-for-check
+callresolve__run_local_read_chain_bind	C10b R.Inner -> TRec.Inner	TDLCrLocalReadChainBindTest.C10bInner	exe	check-for-check
+callresolve__run_local_read_chain_bind	C10c leaf K of R.Inner.K := 6 -> TInner.K	TDLCrLocalReadChainBindTest.C10cLeaf	exe	check-for-check
+callresolve__run_local_read_chain_bind	NEG1 Undecl[0].K stays unbound	TDLCrLocalReadChainBindTest.Neg1UndeclaredSubscript	exe	check-for-check
+callresolve__run_local_read_chain_bind	NEG2 read of an undeclared name stays unbound	TDLCrLocalReadChainBindTest.Neg2UndeclaredRead	exe	check-for-check
+callresolve__run_method_resolution_dispatch	index exits 0	TDLCrMethodResolutionDispatchTest.IndexExitsZero	exe	check-for-check
+callresolve__run_method_resolution_dispatch	ROW clause stored as IJob.Execute / = RunJob / resolution	TDLCrMethodResolutionDispatchTest.ResolutionRowStored	exe	check-for-check
+callresolve__run_method_resolution_dispatch	ROW TJob has exactly one member named Execute (no phantom)	TDLCrMethodResolutionDispatchTest.NoPhantomExecute	exe	check-for-check
+callresolve__run_method_resolution_dispatch	MR1 IJob.Execute -> TJob.RunJob certain, only	TDLCrMethodResolutionDispatchTest.MR1ExecuteToRunJob	exe	check-for-check
+callresolve__run_method_resolution_dispatch	MR2 IJob.Name -> TJob.JobName certain, only	TDLCrMethodResolutionDispatchTest.MR2NameToJobName	exe	check-for-check
+callresolve__run_method_resolution_dispatch	MR3 no edge IJob.Execute -> TJob.Execute	TDLCrMethodResolutionDispatchTest.MR3NoEdgeToSameNamed	exe	check-for-check
+callresolve__run_method_resolution_dispatch	MR5 inherited target IJob.Execute -> TBaseJob.BaseRun certain	TDLCrMethodResolutionDispatchTest.MR5InheritedExecute	exe	check-for-check
+callresolve__run_method_resolution_dispatch	MR5 inherited target IJob.Name -> TBaseJob.BaseName certain	TDLCrMethodResolutionDispatchTest.MR5InheritedName	exe	check-for-check
+callresolve__run_method_resolution_dispatch	PC no clause: IJob.Execute -> TPlainJob.Execute certain	TDLCrMethodResolutionDispatchTest.PCNoClauseMatchesByName	exe	check-for-check
+callresolve__run_method_resolution_dispatch	RB5 J.Execute (J: IJob) binds IJob.Execute certain	TDLCrMethodResolutionDispatchTest.RB5InterfaceCallBinds	exe	check-for-check
+callresolve__run_overload_arity	Pick/1 body calling Pick(A,'') binds the 2-arg overload	TDLCrOverloadArityTest.Pick1BindsTwoArg	exe	check-for-check
+callresolve__run_overload_arity	and it is CERTAIN, not ambiguous	TDLCrOverloadArityTest.Pick1Certain	exe	check-for-check
+callresolve__run_overload_arity	Pick/2 body calling Pick(A,B,'') binds the 3-arg overload	TDLCrOverloadArityTest.Pick2BindsThreeArg	exe	check-for-check
+callresolve__run_overload_arity	and it is CERTAIN	TDLCrOverloadArityTest.Pick2Certain	exe	check-for-check
+callresolve__run_overload_arity	Pick/1 does not resolve its call to ITSELF	TDLCrOverloadArityTest.Pick1NotSelf	exe	check-for-check
+callresolve__run_overload_arity	Pick/2 does not resolve its call to ITSELF	TDLCrOverloadArityTest.Pick2NotSelf	exe	check-for-check
+callresolve__run_overload_arity	Drive calling Pick('x') binds the 1-arg overload	TDLCrOverloadArityTest.DriveBindsOneArg	exe	check-for-check
+callresolve__run_overload_arity	a call whose arguments span 3 lines is counted as 3 args	TDLCrOverloadArityTest.MultilineCountsThree	exe	check-for-check
+callresolve__run_overload_arity	same-arity overloads differing only by TYPE stay uncertain	TDLCrOverloadArityTest.SameArityStaysUncertain	exe	check-for-check
+callresolve__run_overload_arity	a DEFAULT parameter still accepts the shorter call	TDLCrOverloadArityTest.DefaultParameterAcceptsShorter	exe	check-for-check
+callresolve__run_overload_arity	no Pick/Blend/Fill call site lost its edge entirely	TDLCrOverloadArityTest.NoCallSiteLostItsEdge	exe	check-for-check
+callresolve__run_property_refs_resolve	index exits 0	TDLCrPropertyRefsResolveTest.IndexExitsZero	exe	check-for-check
+callresolve__run_property_refs_resolve	index reported no parse errors	TDLCrPropertyRefsResolveTest.IndexNoParseErrors	exe	check-for-check
+callresolve__run_property_refs_resolve	DoWork: 2 resolved callers (ReadIt, ReadCnt)	TDLCrPropertyRefsResolveTest.DoWorkTwoCallers	exe	check-for-check
+callresolve__run_property_refs_resolve	DoWork: both certain	TDLCrPropertyRefsResolveTest.DoWorkBothCertain	exe	check-for-check
+callresolve__run_property_refs_resolve	Flag: 2 resolved accesses (ReadIt, WriteIt)	TDLCrPropertyRefsResolveTest.FlagTwoAccesses	exe	check-for-check
+callresolve__run_property_refs_resolve	Flag: ReadIt is a READ	TDLCrPropertyRefsResolveTest.FlagReadItIsRead	exe	check-for-check
+callresolve__run_property_refs_resolve	Flag: WriteIt is a WRITE	TDLCrPropertyRefsResolveTest.FlagWriteItIsWrite	exe	check-for-check
+callresolve__run_property_refs_resolve	Flag: both certain	TDLCrPropertyRefsResolveTest.FlagBothCertain	exe	check-for-check
+callresolve__run_property_refs_resolve	Count: 3 resolved accesses (CountIt write + read, ReadCnt read)	TDLCrPropertyRefsResolveTest.CountThreeAccesses	exe	check-for-check
+callresolve__run_property_refs_resolve	Count: exactly one WRITE, two READs	TDLCrPropertyRefsResolveTest.CountOneWriteTwoReads	exe	check-for-check
+callresolve__run_property_refs_resolve	Items: 1 resolved access, a WRITE past the [0] indexer (E3)	TDLCrPropertyRefsResolveTest.ItemsOneWrite	exe	check-for-check
+callresolve__run_property_refs_resolve	GetFlag: called by ReadIt (the Flag READ)	TDLCrPropertyRefsResolveTest.GetFlagCalledByReadIt	exe	check-for-check
+callresolve__run_property_refs_resolve	SetCount: called by CountIt (the Count WRITE), once	TDLCrPropertyRefsResolveTest.SetCountCalledByCountIt	exe	check-for-check
+callresolve__run_property_refs_resolve	SetItem: called by IndexIt (the Items WRITE)	TDLCrPropertyRefsResolveTest.SetItemCalledByIndexIt	exe	check-for-check
+callresolve__run_property_refs_resolve	GetItem: NOT called (Items is only ever written)	TDLCrPropertyRefsResolveTest.GetItemNotCalled	exe	check-for-check
+callresolve__run_property_refs_resolve	FFlag: used by WriteIt (the Flag WRITE), as a write	TDLCrPropertyRefsResolveTest.FFlagWrittenByWriteIt	exe	check-for-check
+callresolve__run_property_refs_resolve	FFlag: read bare by GetFlag (DEC-19), as a read	TDLCrPropertyRefsResolveTest.FFlagReadByGetFlag	exe	check-for-check
+callresolve__run_property_refs_resolve	FFlag: nothing else (2 rows = 1 write + 1 read)	TDLCrPropertyRefsResolveTest.FFlagNothingElse	exe	check-for-check
+callresolve__run_property_refs_resolve	FCount: used by CountIt and ReadCnt (the Count READs), as reads	TDLCrPropertyRefsResolveTest.FCountReads	exe	check-for-check
+callresolve__run_property_refs_resolve	FCount: written bare by DoWork and SetCount, as writes (D31)	TDLCrPropertyRefsResolveTest.FCountWrites	exe	check-for-check
+callresolve__run_property_refs_resolve	FCount: nothing else (4 rows = 2 reads + 2 writes)	TDLCrPropertyRefsResolveTest.FCountNothingElse	exe	check-for-check
+callresolve__run_property_refs_resolve	R1 both TOverloaded reads recorded as member accesses	TDLCrPropertyRefsResolveTest.R1BothReadsRecorded	exe	check-for-check
+callresolve__run_property_refs_resolve	R1 Items[I: Integer] read GetItem binds the 1-param overload (narrowed by arity), not the first-declared 2-param one	TDLCrPropertyRefsResolveTest.R1ItemsNarrowedByArity	exe	check-for-check
+callresolve__run_property_refs_resolve	R1 TOverloaded.GetItem: exactly one resolved caller (OverIt), certain	TDLCrPropertyRefsResolveTest.R1GetItemOneCaller	exe	check-for-check
+callresolve__run_property_refs_resolve	R1 the GetItem call edge targets the (I: Integer) overload	TDLCrPropertyRefsResolveTest.R1GetItemEdgeTargetsOverload	exe	check-for-check
+callresolve__run_property_refs_resolve	R1 control: Pairs[A: Integer] read GetPair (two 1-param overloads, types only) records NO accessor	TDLCrPropertyRefsResolveTest.R1PairsNoAccessor	exe	check-for-check
+callresolve__run_property_refs_resolve	R1 control: TOverloaded.GetPair has NO resolved caller (declined, no wrong edge)	TDLCrPropertyRefsResolveTest.R1GetPairNoCaller	exe	check-for-check
+callresolve__run_property_refs_resolve	baseline written	TDLCrPropertyRefsResolveTest.E5BaselineWritten	exe	check-for-check
+callresolve__run_property_refs_resolve	lint-tree returned JSON	TDLCrPropertyRefsResolveTest.E5LintTreeReturnedJson	exe	check-for-check
+callresolve__run_property_refs_resolve	removing Flag reports 2 stale references (ReadIt, WriteIt)	TDLCrPropertyRefsResolveTest.E5RemovedFlagTwoStale	exe	check-for-check
+callresolve__run_property_refs_resolve	property is no longer in not_reportable	TDLCrPropertyRefsResolveTest.E5PropertyReportable	exe	check-for-check
+callresolve__run_receiver_bucket	index ran and the fixture is queryable	TDLCrReceiverBucketTest.FixtureIsQueryable	exe	check-for-check
+callresolve__run_receiver_bucket	a Called from: line was generated	TDLCrReceiverBucketTest.CalledFromLineGenerated	exe	check-for-check
+callresolve__run_receiver_bucket	REAL: MakeOne is listed	TDLCrReceiverBucketTest.MakeOneListed	exe	check-for-check
+callresolve__run_receiver_bucket	REAL: MakeQualified survives (fully qualified receiver)	TDLCrReceiverBucketTest.MakeQualifiedSurvives	exe	check-for-check
+callresolve__run_receiver_bucket	both callers are RESOLVED (no uncertainty marker anywhere on the line)	TDLCrReceiverBucketTest.NoUncertaintyMarker	exe	check-for-check
+callresolve__run_receiver_bucket	FABRICATED: <*> is NOT listed	TDLCrReceiverBucketTest.FabricatedNotListed	exe	check-for-check
+callresolve__run_receiver_bucket	the caller list is EXACTLY {MakeOne, MakeQualified}	TDLCrReceiverBucketTest.ListIsExactlyTheTwoReal	exe	check-for-check
+callresolve__run_resolve_calls_profile	P1	TDLCrResolveCallsProfileTest.P1ProfileLinesPresent	exe	check-for-check
+callresolve__run_resolve_calls_profile	P2	TDLCrResolveCallsProfileTest.P2NoProfileLinesWhenOff	exe	check-for-check
+callresolve__run_resolve_calls_profile	I1	TDLCrResolveCallsProfileTest.I1TablesIdentical	exe	check-for-check
+callresolve__run_resolve_calls_profile	A1-<*>	TDLCrResolveCallsProfileTest.A1AccessorKindsOn	exe	check-for-check
+callresolve__run_resolve_calls_profile	A1-<*>	TDLCrResolveCallsProfileTest.A1AccessorKindsOff	exe	check-for-check
+callresolve__run_result_receiver_bind	index exits 0	TDLCrResultReceiverBindTest.IndexExitsZero	exe	check-for-check
+callresolve__run_result_receiver_bind	POS-WRITE Result.Streaming := binds TJob.Streaming, mode write	TDLCrResultReceiverBindTest.PosWrite	exe	check-for-check
+callresolve__run_result_receiver_bind	POS-READ if Result.Streaming binds TJob.Streaming, mode read	TDLCrResultReceiverBindTest.PosRead	exe	check-for-check
+callresolve__run_result_receiver_bind	POS-CALL Result.Start() has a call edge to TJob.Start	TDLCrResultReceiverBindTest.PosCall	exe	check-for-check
+callresolve__run_result_receiver_bind	NEG-LOCAL a local Result: TOtherJob binds TOtherJob.Streaming, never TJob's	TDLCrResultReceiverBindTest.NegLocal	exe	check-for-check
+callresolve__run_result_receiver_bind	NEG-ANON Result inside an anonymous function never binds TJob.Streaming	TDLCrResultReceiverBindTest.NegAnon	exe	check-for-check
+callresolve__run_result_receiver_bind	POS-AFTER-ANON Result after the anonymous method closes still binds TJob.Streaming	TDLCrResultReceiverBindTest.PosAfterAnon	exe	check-for-check
+callresolve__run_result_receiver_bind	RCV-DUP-FIRST J (first inline var, TJob) binds TJob.Streaming	TDLCrResultReceiverBindTest.RcvDupFirst	exe	check-for-check
+callresolve__run_result_receiver_bind	RCV-DUP-SECOND J (second inline var, TOtherJob) binds TOtherJob.Streaming	TDLCrResultReceiverBindTest.RcvDupSecond	exe	check-for-check
+callresolve__run_result_receiver_bind	RCV-LATE GPeer before the inline GPeer is declared never binds TOtherJob.Streaming	TDLCrResultReceiverBindTest.RcvLate	exe	check-for-check
+callresolve__run_result_receiver_bind	RCV-INNER-LATE the inline GPeer: TOtherJob binds TOtherJob.Streaming	TDLCrResultReceiverBindTest.RcvInnerLate	exe	check-for-check
+callresolve__run_result_receiver_bind	PV-ANON-CALL Result := GetNum inside an anonymous function: Integer is a call edge to GetNum	TDLCrResultReceiverBindTest.PvAnonCall	exe	check-for-check
+callresolve__run_result_receiver_bind	PV-OUTER-ADDR Result := GetNum in a function returning TNumFn is no call edge (address)	TDLCrResultReceiverBindTest.PvOuterAddr	exe	check-for-check
+callresolve__run_result_receiver_bind	POS-ANON-SAME Result inside an anonymous function: TJob in a TJob function binds TJob.Streaming	TDLCrResultReceiverBindTest.PosAnonSame	exe	check-for-check
+callresolve__run_result_receiver_bind	PV-ANON-SAME-ADDR Result := GetNum inside an anonymous function: TNumFn is no call edge (address)	TDLCrResultReceiverBindTest.PvAnonSameAddr	exe	check-for-check
+callresolve__run_result_receiver_bind	QUAL-POS-ANON Result inside function: uResRecv.TJob in a TJob function binds TJob.Streaming	TDLCrResultReceiverBindTest.QualPosAnon	exe	check-for-check
+callresolve__run_result_receiver_bind	QUAL-PV-ANON-ADDR Result := GetNum inside function: TNumFn in a uResRecv.TNumFn function is no call edge (address)	TDLCrResultReceiverBindTest.QualPvAnonAddr	exe	check-for-check
+callresolve__run_result_receiver_bind	QUAL-NEG-ANON Result inside function: uResRecv.TOtherJob in a TJob function never binds TJob.Streaming	TDLCrResultReceiverBindTest.QualNegAnon	exe	check-for-check
+callresolve__run_self_qualified_write	fixture statements located	TDLCrSelfQualifiedWriteTest.FixtureStatementsLocated	exe	check-for-check
+callresolve__run_self_qualified_write	fixture indexed	TDLCrSelfQualifiedWriteTest.FixtureIndexed	exe	check-for-check
+callresolve__run_self_qualified_write	refs query returned rows (the fixture is not vacuous)	TDLCrSelfQualifiedWriteTest.RefsQueryNotVacuous	exe	check-for-check
+callresolve__run_self_qualified_write	exactly ONE ref for FFlag on the Self write line	TDLCrSelfQualifiedWriteTest.SelfWriteOneRef	exe	check-for-check
+callresolve__run_self_qualified_write	its kind is write	TDLCrSelfQualifiedWriteTest.SelfWriteKindIsWrite	exe	check-for-check
+callresolve__run_self_qualified_write	it binds the FIELD uSelfW.TThing.FFlag	TDLCrSelfQualifiedWriteTest.SelfWriteBindsField	exe	check-for-check
+callresolve__run_self_qualified_write	Result := Self.FFlag is still a READ	TDLCrSelfQualifiedWriteTest.SelfReadStillRead	exe	check-for-check
+callresolve__run_self_qualified_write	bare FFlag := True is still a WRITE of the field	TDLCrSelfQualifiedWriteTest.BareWriteStillWrite	exe	check-for-check
+callresolve__run_self_qualified_write	the LHS is a write bound to the FIELD, not the local	TDLCrSelfQualifiedWriteTest.ShadowLhsBindsField	exe	check-for-check
+callresolve__run_self_qualified_write	the RHS read does NOT bind the FIELD (it is the local)	TDLCrSelfQualifiedWriteTest.ShadowRhsIsLocal	exe	check-for-check
+callresolve__run_self_qualified_write	Self.FItems[0] := 1 has the same ref kinds as FItems[0] := 1	TDLCrSelfQualifiedWriteTest.IndexedSelfMatchesBare	exe	check-for-check
+callresolve__run_self_qualified_write	TThing.SetViaSelf appears with mode write	TDLCrSelfQualifiedWriteTest.FindCallersReportsSelfWrite	exe	check-for-check
+callresolve__run_self_qualified_write	CONTROL: TThing.ReadViaSelf still appears, not as a write	TDLCrSelfQualifiedWriteTest.FindCallersReadNotWrite	exe	check-for-check
+callresolve__run_type_read_bind	index exits 0	TDLCrTypeReadBindTest.IndexExitsZero	exe	check-for-check
+callresolve__run_type_read_bind	TR1 TTrStore.Create receiver read -> TTrStore	TDLCrTypeReadBindTest.TR1CreateReceiver	exe	check-for-check
+callresolve__run_type_read_bind	TR2 TTrStore.Kind receiver read -> TTrStore	TDLCrTypeReadBindTest.TR2KindReceiver	exe	check-for-check
+callresolve__run_type_read_bind	TR3 class-reference value read -> TTrStore	TDLCrTypeReadBindTest.TR3ClassReferenceValue	exe	check-for-check
+callresolve__run_type_read_bind	USG usages of the qualified class reports reads: 3	TDLCrTypeReadBindTest.UsagesReportsThreeReads	exe	check-for-check
+callresolve__run_type_read_bind	PC Create call still edges TTrStore.Create	TDLCrTypeReadBindTest.CreateCallKeepsEdge	exe	check-for-check
+callresolve__run_type_read_bind	PC value read S still binds the local	TDLCrTypeReadBindTest.ValueReadStillBindsLocal	exe	check-for-check
+callresolve__run_type_read_bind	NOEDGE no call_edges row targets the type	TDLCrTypeReadBindTest.NoEdgeTargetsTheType	exe	check-for-check
+callresolve__run_value_read_bind	index exits 0	TDLCrValueReadBindTest.IndexExitsZero	exe	check-for-check
+callresolve__run_value_read_bind	<*> binds <*> to <*>	TDLCrValueReadBindTest.ReadBinds	exe	check-for-check
+callresolve__run_value_read_bind	<*> <*> stays unbound	TDLCrValueReadBindTest.ReadStaysUnbound	exe	check-for-check
+callresolve__run_value_read_bind	<*> <*> stays unbound or binds its own local const <*>	TDLCrValueReadBindTest.ReadStaysUnbound	exe	check-for-check
+callresolve__run_value_read_bind	<*> <*> stays unbound or binds its own local const <*>	TDLCrValueReadBindTest.ReadUnboundOrOwnConst	exe	check-for-check
+callresolve__run_value_read_bind	<*> <*> stays unbound (unlisted)	TDLCrValueReadBindTest.ReadUnboundOrOwnConst	exe	check-for-check
+callresolve__run_value_read_bind	<*> <*> <*> binds the nearest in-scope declaration	TDLCrValueReadBindTest.BindsNearestDeclaration	exe	check-for-check
+callresolve__run_value_read_bind	NEG-OUTSCOPE-Q read of a closed block's Q stays unbound (ambiguous)	TDLCrValueReadBindTest.OutscopeQStaysUnbound	exe	check-for-check
+callresolve__run_value_read_bind	NEG-FIELD FTotal is the member stream's (bound to the field)	TDLCrValueReadBindTest.FieldReadBelongsToMemberStream	exe	check-for-check
+callresolve__run_value_read_bind	NEG-ROUTINE GetIt is never bound to a value	TDLCrValueReadBindTest.RoutineReadNeverValue	exe	check-for-check
+callresolve__run_value_read_bind	no value-read binding owns a call edge; a local/param owns no member_accesses row; value rows are read, no accessor	TDLCrValueReadBindTest.NoCallEdgeNoLocalMemberRow	exe	check-for-check
+callresolve__run_value_read_bind	unit-level const/var reads DO own a member_accesses row (149 RB2 item 4)	TDLCrValueReadBindTest.UnitLevelReadsOwnMemberRow	exe	check-for-check
+callresolve__run_value_read_bind	calls-stage value-reads: line present	TDLCrValueReadBindTest.ValueReadsLogLinePresent	exe	check-for-check
+callresolve__run_value_read_bind	value-reads: bound >= 6 of the offered reads	TDLCrValueReadBindTest.ValueReadsBoundAtLeastSix	exe	check-for-check
+callresolve__run_with_cast_rung	V the fixture index was built	TDLCrWithCastRungTest.IndexWasBuilt	exe	check-for-check
+callresolve__run_with_cast_rung	W1 with U (untypable) do TBox(1): no cast row -- TBox may be a member of U	TDLCrWithCastRungTest.W1UntypableWithNoCastRow	exe	check-for-check
+callresolve__run_with_cast_rung	C1 TBox(O).V outside any with: ref_types via cast uW.TBox (positive control)	TDLCrWithCastRungTest.C1CastOutsideWith	exe	check-for-check
+callresolve__run_with_cast_rung	C2 with H (typed, no member TBox) do TBox(O).V: still via cast uW.TBox	TDLCrWithCastRungTest.C2CastInsideTypedWith	exe	check-for-check

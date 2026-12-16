@@ -49,28 +49,28 @@ run_type_use_uses_order.ps1 -> DLT.CR.TypeUseUsesOrder
 run_unit_qualified_call_bind.ps1 -> DLT.CR.UnitQualifiedCallBind
 run_unit_qualified_value_bind.ps1 -> DLT.CR.UnitQualifiedValueBind
 run_unit_var_receiver_bind.ps1 -> DLT.CR.UnitVarReceiverBind
-run_with_call_head_bind.ps1 -> DLT.CR.WithCallHeadBind
+run_with_call_head_bind.ps1 -> DLT.CR.WithCallHeadBind DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 run_with_scope_bind.ps1 -> DLT.CR.WithScopeBind
-run_calledfrom_uses_scope.ps1 -> DLT.CR.CalledfromUsesScope
-run_emit_locals.ps1 -> DLT.CR.EmitLocals
-run_find_callers_resolved.ps1 -> DLT.CR.FindCallersResolved
+run_calledfrom_uses_scope.ps1 -> DLT.CR.CalledfromUsesScope DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 7)
+run_emit_locals.ps1 -> DLT.CR.EmitLocals DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
+run_find_callers_resolved.ps1 -> DLT.CR.FindCallersResolved DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 13)
 run_find_callers_site_line.ps1 -> DLT.CR.FindCallersSiteLine
-run_forin_anon_array_field.ps1 -> DLT.CR.ForinAnonArrayField
-run_forward_generic_twin_type.ps1 -> DLT.CR.ForwardGenericTwinType
+run_forin_anon_array_field.ps1 -> DLT.CR.ForinAnonArrayField DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 6)
+run_forward_generic_twin_type.ps1 -> DLT.CR.ForwardGenericTwinType DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 6)
 run_global_receiver_forward_bind.ps1 -> DLT.CR.GlobalReceiverForwardBind
 run_include_host_refs.ps1 -> DLT.CR.IncludeHostRefs
-run_local_read_chain_bind.ps1 -> DLT.CR.LocalReadChainBind
-run_method_resolution_dispatch.ps1 -> DLT.CR.MethodResolutionDispatch
-run_overload_arity.ps1 -> DLT.CR.OverloadArity
+run_local_read_chain_bind.ps1 -> DLT.CR.LocalReadChainBind DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 23 of 24)
+run_method_resolution_dispatch.ps1 -> DLT.CR.MethodResolutionDispatch DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
+run_overload_arity.ps1 -> DLT.CR.OverloadArity DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)
 run_parenless_call_bind.ps1 -> DLT.CR.ParenlessCallBind
-run_property_refs_resolve.ps1 -> DLT.CR.PropertyRefsResolve
-run_receiver_bucket.ps1 -> DLT.CR.ReceiverBucket
-run_resolve_calls_profile.ps1 -> DLT.CR.ResolveCallsProfile
-run_result_receiver_bind.ps1 -> DLT.CR.ResultReceiverBind
-run_self_qualified_write.ps1 -> DLT.CR.SelfQualifiedWrite
-run_type_read_bind.ps1 -> DLT.CR.TypeReadBind
+run_property_refs_resolve.ps1 -> DLT.CR.PropertyRefsResolve DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 31 of 31)
+run_receiver_bucket.ps1 -> DLT.CR.ReceiverBucket DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
+run_resolve_calls_profile.ps1 -> DLT.CR.ResolveCallsProfile DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
+run_result_receiver_bind.ps1 -> DLT.CR.ResultReceiverBind DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 18)
+run_self_qualified_write.ps1 -> DLT.CR.SelfQualifiedWrite DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
+run_type_read_bind.ps1 -> DLT.CR.TypeReadBind DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 run_type_use_bind.ps1 -> DLT.CR.TypeUseBind
-run_value_read_bind.ps1 -> DLT.CR.ValueReadBind
+run_value_read_bind.ps1 -> DLT.CR.ValueReadBind DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 30 of 30)
 run_value_use_edges.ps1 -> DLT.CR.ValueUseEdges
-run_with_cast_rung.ps1 -> DLT.CR.WithCastRung
+run_with_cast_rung.ps1 -> DLT.CR.WithCastRung DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
 run_write_refs_bind.ps1 -> DLT.CR.WriteRefsBind

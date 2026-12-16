@@ -1,0 +1,4 @@
+V the fixture index was built	static+runtime	1	
+W1 with U (untypable) do TBox(1): no cast row -- TBox may be a member of U	static+runtime	1	
+C1 TBox(O).V outside any with: ref_types via cast uW.TBox (positive control)	static+runtime	1	
+C2 with H (typed, no member TBox) do TBox(O).V: still via cast uW.TBox	static+runtime	1	

@@ -1,0 +1,5 @@
+V the fixture index was built	static+runtime	1	
+W1 with H do Names().FLeaf binds uW.TLeaf.FLeaf	static+runtime	1	
+W2 with H do Names().Make(1) binds uW.TLeaf.Make with a call edge	static+runtime	1	
+C1 H.Names().FLeaf (no with) binds uW.TLeaf.FLeaf	static+runtime	1	
+N1 with U (unindexed) do Names().FLeaf stays unbound	static+runtime	1	

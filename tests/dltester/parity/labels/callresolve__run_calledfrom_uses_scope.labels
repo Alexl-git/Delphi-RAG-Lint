@@ -1,0 +1,7 @@
+has a Called from: line	static+runtime	1	
+EXCLUDES farunit.RunOnStartup (farunit cannot use ctorunit)	static+runtime	1	
+INCLUDES nearunit.Build (a real caller)	static+runtime	1	
+INCLUDES nearunit.Poke (untypable receiver, but nearunit uses ctorunit)	static+runtime	1	
+EXCLUDES farunit.Fake (farunit cannot use ctorunit)	static+runtime	1	
+INCLUDES nearunit (the unit that uses ctorunit)	static+runtime	1	
+EXCLUDES farunit	static+runtime	1	

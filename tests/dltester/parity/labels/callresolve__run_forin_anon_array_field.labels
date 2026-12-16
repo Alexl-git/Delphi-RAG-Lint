@@ -1,0 +1,4 @@
+fixture produced 15 implied for-in refs	static+runtime	1	
+<*> binds GetEnumerator/MoveNext/Current to the for-in intrinsics	static+runtime	3	
+RunBag (class with a project GetEnumerator) binds the project methods, no intrinsic	static+runtime	1	
+RunPlain (class without GetEnumerator) stays unbound, no external target	static+runtime	1	

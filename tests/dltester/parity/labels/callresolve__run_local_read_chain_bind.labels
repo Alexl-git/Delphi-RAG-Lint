@@ -1,0 +1,24 @@
+index exits 0	static+runtime	1	
+fixture statements located	static+runtime	1	
+PC1 read of a parameter binds	static+runtime	1	
+PC2 read of a local binds	static+runtime	1	
+PC3a base R of R.K := v is a READ ref (A16) and binds	static+runtime	1	
+PC3b R.K -> TRec.K	static+runtime	1	
+PC3c RHS local read binds	static+runtime	1	
+C1a base A of A[0].K binds	static+runtime	1	
+C1b A[0].K -> TRec.K (array[..] of T local)	static+runtime	1	
+C2a A[0].Inner -> TRec.Inner	static+runtime	1	
+C2b A[0].Inner.K -> TInner.K	static+runtime	1	
+C3 R.Arr[1].K -> TInner.K (array field)	static+runtime	1	
+C4 pM[X].Sev -> TMsg.Sev (TArray<T> alias param)	static+runtime	1	
+C5 D[1].K -> TRec.K (array of T alias)	static+runtime	1	
+C6a base P of P^.K binds	static+runtime	1	
+C6b P^.K -> TInner.K (explicit dereference)	static+runtime	1	
+C7 p.K -> TInner.K (implicit dereference)	static+runtime	1	
+C8 P^.Ping is a call on TInner.Ping, not the enclosing TFix.Ping	static+runtime	1	
+C9 A [1].K (blank before the subscript, receiver A[1]) -> TRec.K	static+runtime	1	
+C10a base R of R.Inner.K := 6 is a READ ref (A16) and binds	static+runtime	1	
+C10b R.Inner -> TRec.Inner	static+runtime	1	
+C10c leaf K of R.Inner.K := 6 -> TInner.K	static+runtime	1	
+NEG1 Undecl[0].K stays unbound	static+runtime	1	
+NEG2 read of an undeclared name stays unbound	static+runtime	1	

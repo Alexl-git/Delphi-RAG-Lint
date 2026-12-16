@@ -1,0 +1,13 @@
+index exits 0	static+runtime	1	
+<*> binds <*> to <*>	static+runtime	6	
+<*> <*> stays unbound	static+runtime	4	
+<*> <*> stays unbound or binds its own local const <*>	static+runtime	2	
+<*> <*> stays unbound (unlisted)	static+runtime	1	
+<*> <*> <*> binds the nearest in-scope declaration	static+runtime	9	
+NEG-OUTSCOPE-Q read of a closed block's Q stays unbound (ambiguous)	static+runtime	1	
+NEG-FIELD FTotal is the member stream's (bound to the field)	static+runtime	1	
+NEG-ROUTINE GetIt is never bound to a value	static+runtime	1	
+no value-read binding owns a call edge; a local/param owns no member_accesses row; value rows are read, no accessor	static+runtime	1	
+unit-level const/var reads DO own a member_accesses row (149 RB2 item 4)	static+runtime	1	
+calls-stage value-reads: line present	static+runtime	1	
+value-reads: bound >= 6 of the offered reads	static+runtime	1	
