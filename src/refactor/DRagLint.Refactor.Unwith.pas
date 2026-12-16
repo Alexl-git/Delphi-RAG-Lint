@@ -360,10 +360,10 @@ type
 
   TClosure = class
   public
-    Members: TDictionary<string, TArray<TMember>>;  // dl:ok public-field@7b90 -- REVIEWED 2026-11-05: a private implementation class of this unit, invisible outside it
-    ChainIds: TDictionary<Int64, Boolean>;   { project-store ids of the chain and the visible helpers }  // dl:ok public-field@94b6 -- REVIEWED 2026-11-05: a private implementation class of this unit, invisible outside it
-    Failure: string;  // dl:ok public-field@f7f8 -- REVIEWED 2026-11-05: a private implementation class of this unit, invisible outside it
-    FailureKind: string;  // dl:ok public-field@a676 -- REVIEWED 2026-11-05: a private implementation class of this unit, invisible outside it
+    Members: TDictionary<string, TArray<TMember>>;
+    ChainIds: TDictionary<Int64, Boolean>;   { project-store ids of the chain and the visible helpers }
+    Failure: string;
+    FailureKind: string;
     constructor Create;
     destructor Destroy; override;
   end;
@@ -382,7 +382,7 @@ type
 
   ERefuse = class(Exception)
   public
-    Kind: string;  // dl:ok public-field@92af -- REVIEWED 2026-11-05: a private implementation class of this unit, invisible outside it
+    Kind: string;
     constructor CreateKind(const pKind, pDetail: string);
   end;
 
@@ -1103,7 +1103,7 @@ begin
   end;
 end;
 
-procedure TAnalyzer.CheckHeader(const W, E, Body: TTSNode);  // dl:ok param-name-prefix@fd2c -- unit-wide convention of this walker (Body/Index nested-routine params); renaming is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+procedure TAnalyzer.CheckHeader(const W, E, Body: TTSNode);
 
   function BlankBetween(pFrom, pTo: Integer): Boolean;
   begin
@@ -1380,7 +1380,7 @@ begin
   Result:= True;
 end;
 
-procedure TAnalyzer.AddBodySplices(const W, Body: TTSNode; const pPrefix: string; const pPrefixAt: TList<Integer>;  // dl:ok param-name-prefix@277d -- unit-wide convention of this walker (Body/Index nested-routine params); renaming is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+procedure TAnalyzer.AddBodySplices(const W, Body: TTSNode; const pPrefix: string; const pPrefixAt: TList<Integer>;
   const pRootBefore, pRootName: string; pRootLead: Integer);
 var
   Own: TArray<TSplice>;

@@ -297,8 +297,8 @@ type
     procedure ParseInsert;
     procedure ParseTrailer;
   public
-    Version: Integer;  // dl:ok public-field@2d74 -- REVIEWED LINTFIX-B 2026-11-27: result of a one-shot parser, read by the restore driver after Parse; a property would add nothing
-    Rows: TArray<TSqlRow>;  // dl:ok public-field@5dff -- REVIEWED LINTFIX-B 2026-11-27: result of a one-shot parser, read by the restore driver after Parse
+    Version: Integer;
+    Rows: TArray<TSqlRow>;
     constructor Create(pLines: TStrings);
     procedure Parse;
     property Tables: TArray<TRepoTable> read FTables;

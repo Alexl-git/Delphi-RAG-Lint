@@ -6122,7 +6122,7 @@ var
       begin
         var SelfSurface: TStringList:= SurfaceOf(SelfClass);
         if (SelfSurface <> nil) and (SelfSurface.IndexOf(Nm) >= 0) then
-          if SameText(Layers[Win].TypeName, SelfClass) then  // dl:ok ifthen-to-if-expression@b9c5 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if SameText(Layers[Win].TypeName, SelfClass) then
             { THE Assign/AssignTo SHAPE, and it needs its own sentence. When the
               with-target is another instance of the class we are already inside,
               'TmcFoo.ID hides TmcFoo.ID' reads like a defect in this rule -- and

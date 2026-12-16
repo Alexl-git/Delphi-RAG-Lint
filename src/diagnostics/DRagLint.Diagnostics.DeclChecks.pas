@@ -96,14 +96,14 @@ const
 type
   TClassInfo = class
   public
-    Parents : TList<string>;  // dl:ok public-field@f304 -- plain data holder private to this unit
-    HasIntf : Boolean;  // dl:ok public-field@446f -- plain data holder private to this unit
-    Members : TDictionary<string, Boolean>;  // dl:ok public-field@690a -- plain data holder private to this unit
-    Fields  : TDictionary<string, Boolean>;  // dl:ok public-field@f78b -- plain data holder private to this unit
-    NoStatic: TDictionary<string, Boolean>;  // dl:ok public-field@886b -- plain data holder private to this unit
-    NoConst : TDictionary<string, Boolean>;  // dl:ok public-field@ec89 -- plain data holder private to this unit
-    IsPlainRecord: Boolean;  // dl:ok public-field@c034 -- plain data holder private to this unit; a record declared here with no method / operator / constructor
-    IntfNames: TList<string>;  // dl:ok public-field@007b -- plain data holder private to this unit; lower-cased bare names of the interfaces in the heritage list
+    Parents : TList<string>;
+    HasIntf : Boolean;
+    Members : TDictionary<string, Boolean>;
+    Fields  : TDictionary<string, Boolean>;
+    NoStatic: TDictionary<string, Boolean>;
+    NoConst : TDictionary<string, Boolean>;
+    IsPlainRecord: Boolean;
+    IntfNames: TList<string>;
     constructor Create;
     destructor Destroy; override;
   end;

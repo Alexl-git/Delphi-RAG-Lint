@@ -110,8 +110,8 @@ type
   // One call-hierarchy node being assembled: the far-end symbol and the sites that reach it.
   TCallNode = class
   public
-    Sym   : TSymbol;  // dl:ok public-field@a8d7 -- REVIEWED 2026-11-06: a node class private to this implementation section, no surface to encapsulate
-    Ranges: TJSONArray;  // dl:ok public-field@7d5d -- REVIEWED 2026-11-06: a node class private to this implementation section, no surface to encapsulate
+    Sym   : TSymbol;
+    Ranges: TJSONArray;
     constructor Create(const ASym: TSymbol);
     destructor Destroy; override;
   end;

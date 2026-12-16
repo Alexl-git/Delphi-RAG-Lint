@@ -1065,7 +1065,7 @@ var
     if (not Q.IsNull) and (Q.NodeType = 'statement') then Result:= Q;
   end;
 
-  function SameParent(const A1, A2: TTSNode): Boolean;  // dl:ok param-name-prefix@0304 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function SameParent(const A1, A2: TTSNode): Boolean;
   var
     P1, P2: TTSNode;
   begin

@@ -752,15 +752,15 @@ type
 
   TBuilderState = class
   public
-    Cfg      : TCfg;  // dl:ok public-field@fb4d -- record-like CFG node class read by the dataflow stages; properties would add no invariant -- SLZ-S10 2026-11-22
-    Loops    : TStack<TLoopCtx>;  // dl:ok public-field@ddcb -- record-like CFG node class read by the dataflow stages; properties would add no invariant -- SLZ-S10 2026-11-22
-    WithDepth: Integer;  // dl:ok public-field@30e9 -- record-like CFG node class read by the dataflow stages; properties would add no invariant -- SLZ-S10 2026-11-22
+    Cfg      : TCfg;
+    Loops    : TStack<TLoopCtx>;
+    WithDepth: Integer;
     { Finally BODIES of the try..finally blocks currently enclosing the statement
       being emitted, outermost first. See DivertVia. }
-    Finallys : TList<TTSNode>;  // dl:ok public-field@81ce -- record-like CFG node class read by the dataflow stages; properties would add no invariant -- SLZ-S10 2026-11-22
+    Finallys : TList<TTSNode>;
     { >0 while emitting an exit-path copy of a finally body, which suspends the
       list so a divert INSIDE a finally cannot recurse into itself forever. }
-    CopyDepth: Integer;  // dl:ok public-field@7ffd -- record-like CFG node class read by the dataflow stages; properties would add no invariant -- SLZ-S10 2026-11-22
+    CopyDepth: Integer;
     { C1: every block DivertVia emitted as an exit-path COPY of a finally body.
       Those blocks sit inside the try body's index range but are NOT part of its
       normal statement flow, and an exception raised in one is not caught by the
@@ -769,19 +769,19 @@ type
       reachable from the inlined finally and the finally's statements are
       analysed twice on ONE path (measured: 5 phantom double-frees on DataCopy
       CSVRoutines.pas, where each object is freed exactly once). }
-    DivertBlocks: TDictionary<Integer, Boolean>;  // dl:ok public-field@cfa4 -- record-like CFG node class read by the dataflow stages; properties would add no invariant -- SLZ-S10 2026-11-22
+    DivertBlocks: TDictionary<Integer, Boolean>;
     { C14: >0 while emitting the BODY of a try..except whose handler is empty.
       A raise / Abort there is swallowed and control returns to the caller, so
       it is not marked NoReturn -- see TCfgBlock.NoReturn. }
-    SwallowDepth: Integer; // dl:ok public-field@dc7b -- TBuilderState is implementation-private; every field is public builder state, like Cfg/Loops/DivertBlocks
+    SwallowDepth: Integer;
     { C14: whether a BARE `Abort` / `Halt` in this routine may be a user routine
       rather than the RTL one. Computed on first need (a bare Abort/Halt is rare
       and the answer walks the whole unit): 0 = not yet, 1 = RTL, 2 = maybe user. }
-    BareAbortKind: Integer; // dl:ok public-field@b4cf -- TBuilderState is implementation-private; every field is public builder state, like Cfg/Loops/DivertBlocks
-    BareHaltKind : Integer; // dl:ok public-field@f42b -- TBuilderState is implementation-private; every field is public builder state, like Cfg/Loops/DivertBlocks
+    BareAbortKind: Integer;
+    BareHaltKind : Integer;
     { 1.56 FA-1 (G-13): the caller's oracle for calls to noreturn routines, nil = none.
       See TCfgNoReturnCall. }
-    NoReturnCall : TCfgNoReturnCall; // dl:ok public-field@8af5 -- TBuilderState is implementation-private; every field is public builder state, like Cfg/Loops/DivertBlocks
+    NoReturnCall : TCfgNoReturnCall;
     function BareIsRtl(const AName: string): Boolean;
     constructor Create(ACfg: TCfg);
     destructor Destroy; override;

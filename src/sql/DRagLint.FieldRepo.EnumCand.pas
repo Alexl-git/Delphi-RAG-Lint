@@ -297,8 +297,8 @@ type
   { One subject under construction. }
   TSubjectAcc = class
   public
-    S: TEnumSubject;  // dl:ok public-field@c470 -- REVIEWED 2026-12-02 v164 ENUMCAND: private accumulator of one scan run, never leaves this unit
-    Order: Integer;  // dl:ok public-field@02b0 -- REVIEWED 2026-12-02 v164 ENUMCAND: private accumulator of one scan run, never leaves this unit
+    S: TEnumSubject;
+    Order: Integer;
   end;
 
   { The parts of a subject that identify it. }
