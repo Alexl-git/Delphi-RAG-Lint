@@ -64,6 +64,9 @@ type
     [Test] procedure SkippedTestIsNotAPass;
     /// <summary>TDLRunLogger.SkipLine: the prefix, the name with the fixture once, a tab and the one-line reason.</summary>
     [Test] procedure SkipLineFormat;
+    /// <summary>A child whose companion DLLs are missing says so: an engine copy with no DLL beside it gives the loader status in StdErr
+    /// (twin of run_exe_start_hint_guard.ps1 for every Delphi twin at once). Control: the intact engine, and exit code 1, give no hint.</summary>
+    [Test] procedure ChildThatNeverStartedSaysWhy;
     /// <summary>Source guard over areas\**\*.pas: a literal Assert.Pass text starts with SKIP, so the line says what it is.
     /// Control: the scanner flags a planted pass whose text does not say SKIP, and not the SKIP form.</summary>
     [Test] procedure EveryPassTextSaysSkip;
@@ -248,6 +251,25 @@ procedure THygSkipVisibleTests.SkipLineFormat;
 begin
   Assert.AreEqual('DLT.Skip: TFoo.Bar'#9'SKIP: a b', TDLRunLogger.SkipLine('TFoo', 'Bar', 'SKIP: a'#13#10'b'));
   Assert.AreEqual('DLT.Skip: TFoo.Bar'#9'SKIP', TDLRunLogger.SkipLine('TFoo', 'TFoo.Bar', 'SKIP'), 'the fixture is named once');
+end;
+
+procedure THygSkipVisibleTests.ChildThatNeverStartedSaysWhy;
+const
+  HINT = 'failed to start (0xC0000';
+begin
+  var Bare: string:= TPath.Combine(TDLTemp.NewTestDir('HygStart', 'bare'), 'drag-lint.exe');
+  TFile.Copy(TDLPaths.EngineExe, Bare);
+  var OldMode: UINT:= SetErrorMode(SEM_FAILCRITICALERRORS);  // inherited: the loader reports instead of opening a message box
+  var R: TDLProcResult;
+  try
+    R:= TDLProcess.Run(Bare, ['--version'], '', RUNNER_TIMEOUT_MS);
+  finally
+    SetErrorMode(OldMode);
+  end;
+  Assert.IsTrue(R.StdErr.Contains(HINT) and R.StdErr.Contains(Bare), 'the hint names the status and the exe; exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  R:= TDLProcess.Run(TDLPaths.EngineExe, ['--version'], '', RUNNER_TIMEOUT_MS);
+  Assert.IsFalse(R.Both.Contains(HINT), 'control: an engine that ran gives no hint; ' + R.Both);
+  Assert.AreEqual('', TDLProcess.StartFailureHint('x.exe', 1), 'control: an ordinary exit code gives no hint');
 end;
 
 procedure THygSkipVisibleTests.EveryPassTextSaysSkip;
