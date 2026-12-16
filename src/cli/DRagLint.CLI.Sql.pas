@@ -32,7 +32,10 @@ uses
 /// the cap are COUNTED, not fetched into the answer, and `total_rows` is null
 /// when the time cap stopped that count. A truncated JSON or --output answer
 /// also prints one NOTE on stderr; the text grid says it in its footer.
-/// Pinned by tests\autotest\run_sql_json_cap_reported.ps1.
+/// An answer of any size is written block by block, never built as one string (the RTL's string
+/// helpers break at 2^30 and 2^31 characters). Nothing reaches stdout or --output before the query has finished; a failure while writing ends with
+/// a non-zero exit code and no partial --output file.
+/// Pinned by DLTester areas t4bs3 (row cap) and v169sqlcrash (size).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.Sql.DoSql.CellJson, DRagLint.CLI.Sql.DoSql.CellText, DRagLint.CLI.Sql.SqlTotalRowsPhrase, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Sql.Guarded.IsSingleStatement, DRagLint.Sql.Guarded.TSqlGuard.Create, DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs (+25 more)</para>
@@ -53,9 +56,13 @@ implementation
 
 uses
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
-  System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, Data.DB,
+  System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
   DRagLint.Storage.SQLite, DRagLint.Sql.Guarded;
+
+const
+  JSON_INDENT     = 2;      { the indentation of the whole JSON answer }
+  JSON_ROW_INDENT = '    '; { one element of the top-level `rows` array: two levels of JSON_INDENT }
 
 /// <summary>The "how many rows were there" half of the sql row-cap notices.</summary>
 /// <param name="ATotalRows">Rows the statement returned in all; -1 when the
@@ -68,7 +75,86 @@ begin
            else System.SysUtils.Format('%d in all', [ATotalRows]);
 end; // function
 
-function DoSql(const AArgs: TArgs): Integer;  // dl:ok cognitive-complexity@1e65, cyclomatic-complexity@3d25, method-too-long@df7f, too-many-exit-points@be02 -- REVIEWED 2026-11-22 SLZ-S02: cognitive-complexity measured 90 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 54 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 313 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 statements (MacroCreate / MacroExpand off); deferral stands
+{ The text grid: header, rule, one line per row, then the footer. Only the CELLS are held in memory. The padded
+  lines are made while they are written, because padding can make the grid far larger than its data: one wide cell
+  widens every row, and the whole grid in one string crashed (1.68.3: EIntOverflow past 2^30 characters, an access
+  violation past 2^31). }
+function GridSource(const AColNames: TArray<string>; ACells: TList<TArray<string>>; const AFooter: string): TTextSource;
+var
+  Names : TArray<string> ;
+  Footer: string         ;
+  Widths: TArray<Integer>;
+begin
+  Names:= AColNames;
+  Footer:= AFooter;
+  SetLength(Widths, Length(Names));
+  for var c:= 0 to High(Names) do Widths[c]:= Length(Names[c]);
+  for var Row in ACells do
+    for var c:= 0 to High(Row) do
+      if Length(Row[c]) > Widths[c] then Widths[c]:= Length(Row[c]);
+
+  Result:= procedure(const pEmit: TTextEmit)
+    var
+      Line: TStringBuilder;
+      Rule: TArray<string>;
+
+      procedure EmitLine(const AValues: TArray<string>);
+      begin
+        Line.Clear;
+        for var c:= 0 to Min(High(AValues), High(Widths)) do { a row has one value per column }
+        begin
+          if c > 0 then Line.Append('  ');
+          Line.Append(AValues[c].PadRight(Widths[c]));
+        end;
+        pEmit(Line.ToString.TrimRight);
+        pEmit(sLineBreak);
+      end;
+
+    begin
+      Line:= TStringBuilder.Create;
+      try
+        SetLength(Rule, Length(Widths));
+        for var c:= 0 to High(Widths) do Rule[c]:= StringOfChar('-', Widths[c]);
+        EmitLine(Names);
+        EmitLine(Rule);
+        for var Row in ACells do EmitLine(Row);
+        pEmit(Footer);
+      finally
+        Line.Free;
+      end;
+    end;
+end;
+
+{ The JSON answer. AEnvelope is the formatted document whose `rows` array holds the one string ARowsMark (nothing when
+  there are no rows); the formatted rows are written in its place. }
+function JsonSource(const AEnvelope, ARowsMark: string; ARows: TList<string>): TTextSource;
+var
+  Before, After, Mark: string;
+  At: Integer;
+begin
+  Before:= AEnvelope;
+  After:= '';
+  if ARows.Count > 0 then
+  begin
+    Mark:= '"' + ARowsMark + '"';
+    At:= Pos(Mark, AEnvelope);
+    Assert(At > 0, 'sql: the rows mark is missing from the JSON envelope');
+    Before:= Copy(AEnvelope, 1, At - 1);
+    After:= Copy(AEnvelope, At + Length(Mark), MaxInt);
+  end;
+  Result:= procedure(const pEmit: TTextEmit)
+    begin
+      pEmit(Before);
+      for var r:= 0 to ARows.Count - 1 do
+      begin
+        if r > 0 then pEmit(',' + sLineBreak + JSON_ROW_INDENT);
+        pEmit(ARows[r]);
+      end;
+      pEmit(After);
+    end;
+end;
+
+function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@c70a, method-too-long@9bcd, too-many-exit-points@be02 -- REVIEWED 2026-12-15 SQL-CRASH: cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 297 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 const
   DEFAULT_ROW_CAP    = 200  ;
   DEFAULT_TIMEOUT_MS = 10000;
@@ -83,13 +169,16 @@ var
   Conn     : TFDConnection     ;
   Guard    : TSqlGuard         ;
   Q        : TFDQuery          ;
-  Widths   : TArray<Integer>   ;
-  Cells    : TArray<TArray<string>>;
+  Cells    : TList<TArray<string>>; { the text answer }
+  RowTexts : TList<string>     ; { the JSON answer: each row formatted at its final indentation }
   RowVals  : TArray<string>    ;
   ColNames : TArray<string>    ;
   ColTypes : TArray<string>    ;
   c        : Integer           ;
   r        : Integer           ;
+  Source   : TTextSource       ;
+  Footer   : string            ;
+  RowsMark : string            ;
   Truncated: Boolean           ;
   TotalRows: Integer           ; { -1 = the count past the cap was stopped }
   ElapsedMs: Int64             ;
@@ -101,9 +190,6 @@ var
   JCol     : TJSONObject       ;
   JRows    : TJSONArray        ;
   JRow     : TJSONArray        ;
-  SB       : TStringBuilder    ;
-  OutStr   : string            ;
-  Line     : TStringBuilder    ;
 
   { One cell, rendered for the TEXT grid. Newlines and tabs are escaped rather
     than emitted, so one row stays one line and the column alignment below
@@ -213,9 +299,9 @@ begin
   TimedOut := False;
   SetLength(ColNames, 0);
   SetLength(ColTypes, 0);
-  SetLength(Cells   , 0);
-  JRows:= nil;
-  if UseJson then JRows:= TJSONArray.Create;
+  r:= 0;
+  RowTexts:= TList<string>.Create;
+  Cells:= TList<TArray<string>>.Create;
   try
     Store:= TSQLiteSymbolStore.Create(DbPath, {AReadOnly=}True);
     try
@@ -255,6 +341,8 @@ begin
             passed. Measured, not reasoned about. }
           Q.FetchOptions.Mode      := fmOnDemand;
           Q.FetchOptions.RowsetSize:= 100;
+          { One pass forward: without this the query keeps every row it has fetched, a second copy of the answer. }
+          Q.FetchOptions.Unidirectional:= True;
           { v156 IDX-U: the text is the caller's SQL, verbatim. FireDAC's preprocessor would read `&name` as a macro (and
             replace it with its empty value) and `:name` as a parameter; a LIKE '%a&b%' came back as '%ab%'. }
           Q.ResourceOptions.MacroCreate:= False;
@@ -274,14 +362,23 @@ begin
             r:= 0;
             while (not Q.Eof) and ((RowCap = 0) or (r < RowCap)) do
             begin
-              SetLength(RowVals, Q.FieldCount);
-              for c:= 0 to Q.FieldCount - 1 do RowVals[c]:= CellText(Q.Fields[c]);
-              Cells:= Cells + [RowVals];
               if UseJson then
               begin
                 JRow:= TJSONArray.Create;
-                for c:= 0 to Q.FieldCount - 1 do JRow.AddElement(CellJson(Q.Fields[c]));
-                JRows.AddElement(JRow);
+                try
+                  for c:= 0 to Q.FieldCount - 1 do JRow.AddElement(CellJson(Q.Fields[c]));
+                  { a line break INSIDE a value is escaped, so every sLineBreak here is the formatter's own }
+                  RowTexts.Add(JRow.Format(JSON_INDENT).Replace(sLineBreak, sLineBreak + JSON_ROW_INDENT));
+                finally
+                  JRow.Free;
+                end; // try
+              end
+              else
+              begin
+                RowVals:= nil; { a fresh array: the list keeps the previous one }
+                SetLength(RowVals, Q.FieldCount);
+                for c:= 0 to Q.FieldCount - 1 do RowVals[c]:= CellText(Q.Fields[c]);
+                Cells.Add(RowVals);
               end;
               Inc(r);
               Q.Next;
@@ -374,10 +471,14 @@ begin
           columns with the same name (SELECT a.id, b.id) and an object would
           silently lose one; and repeating every key on every row is pure token
           cost for the consumer this verb exists to serve. }
+        JRows:= TJSONArray.Create;
         JRoot.AddPair('rows', JRows);
-        JRows:= nil; { ownership handed to JRoot }
+        { The rows are not put into the document: as one string they have the size limit GridSource avoids. A mark
+          no value can equal holds their place and JsonSource writes them there. }
+        RowsMark:= TGUID.NewGuid.ToString;
+        if r > 0 then JRows.Add(RowsMark);
 
-        JRoot.AddPair('row_count' , TJSONNumber.Create(Length(Cells)));
+        JRoot.AddPair('row_count' , TJSONNumber.Create(r));
         JRoot.AddPair('truncated' , TJSONBool  .Create(Truncated)    );
         if TotalRows >= 0 then JRoot.AddPair('total_rows', TJSONNumber.Create(TotalRows))
         else JRoot.AddPair('total_rows', TJSONNull.Create);
@@ -386,76 +487,41 @@ begin
         JRoot.AddPair('row_cap'   , TJSONNumber.Create(RowCap)       );
         JRoot.AddPair('timeout_ms', TJSONNumber.Create(TimeoutMs)    );
         JRoot.AddPair('elapsed_ms', TJSONNumber.Create(ElapsedMs)    );
-        OutStr:= JRoot.Format(2);
+        Source:= JsonSource(JRoot.Format(JSON_INDENT), RowsMark, RowTexts);
       finally
         JRoot.Free;
       end; // try
     end
     else
     begin
-      SetLength(Widths, Length(ColNames));
-      for c:= 0 to High(ColNames) do Widths[c]:= Length(ColNames[c]);
-      for r:= 0 to High(Cells) do
-        for c:= 0 to High(Cells[r]) do
-          if Length(Cells[r][c]) > Widths[c] then Widths[c]:= Length(Cells[r][c]);
-
-      SB:= TStringBuilder.Create;
-      try
-        Line:= TStringBuilder.Create;
-        try
-          for c:= 0 to High(ColNames) do
-          begin
-            if c > 0 then Line.Append('  ');
-            Line.Append(ColNames[c].PadRight(Widths[c]));
-          end;
-          SB.AppendLine(Line.ToString.TrimRight);
-          Line.Clear;
-          for c:= 0 to High(ColNames) do
-          begin
-            if c > 0 then Line.Append('  ');
-            Line.Append(StringOfChar('-', Widths[c]));
-          end;
-          SB.AppendLine(Line.ToString.TrimRight);
-
-          for r:= 0 to High(Cells) do
-          begin
-            Line.Clear;
-            for c:= 0 to High(Cells[r]) do
-            begin
-              if c > 0 then Line.Append('  ');
-              Line.Append(Cells[r][c].PadRight(Widths[c]));
-            end;
-            SB.AppendLine(Line.ToString.TrimRight);
-          end;
-        finally
-          Line.Free;
-        end; // try
-
-        SB.AppendLine(System.SysUtils.Format('%d row(s) in %d ms', [Length(Cells), ElapsedMs]));
-        { NEVER a silent cap: a truncated answer that does not say so reads as
-          the complete answer, and the reader draws a conclusion from data that
-          was cut off. }
-        if Truncated then
-          SB.AppendLine(System.SysUtils.Format(
-            '-- ROW CAP REACHED at %d rows; %s. Pass --limit N (--limit 0 = every row).',
-            [RowCap, SqlTotalRowsPhrase(TotalRows)]));
-        OutStr:= SB.ToString;
-      finally
-        SB.Free;
-      end; // try
+      Footer:= System.SysUtils.Format('%d row(s) in %d ms', [r, ElapsedMs]) + sLineBreak;
+      { NEVER a silent cap: a truncated answer that does not say so reads as
+        the complete answer, and the reader draws a conclusion from data that
+        was cut off. }
+      if Truncated then
+        Footer:= Footer + System.SysUtils.Format(
+          '-- ROW CAP REACHED at %d rows; %s. Pass --limit N (--limit 0 = every row).',
+          [RowCap, SqlTotalRowsPhrase(TotalRows)]) + sLineBreak;
+      Source:= GridSource(ColNames, Cells, Footer);
     end; // else
-  finally
-    JRows.Free; { nil once JRoot took it; a failure path still owns it here }
-  end; // try
 
-  { O8: a JSON or --output answer is read by a program or lands in a file, so
-    its truncation is ALSO said on stderr, where a human running it sees it. }
-  if Truncated and (UseJson or (AArgs.Output <> '')) then
-    Writeln(ErrOutput, System.SysUtils.Format(
-      'NOTE: sql row cap reached -- %d row(s) printed; %s. Pass --limit N (--limit 0 = every row).',
-      [RowCap, SqlTotalRowsPhrase(TotalRows)]));
-  if AArgs.Output <> '' then WriteOutputFile(AArgs.Output, OutStr)
-  else WriteStdoutDocument(OutStr + sLineBreak); // after every stderr byte (T2i R18)
+    { O8: a JSON or --output answer is read by a program or lands in a file, so
+      its truncation is ALSO said on stderr, where a human running it sees it. }
+    if Truncated and (UseJson or (AArgs.Output <> '')) then
+      Writeln(ErrOutput, System.SysUtils.Format(
+        'NOTE: sql row cap reached -- %d row(s) printed; %s. Pass --limit N (--limit 0 = every row).',
+        [RowCap, SqlTotalRowsPhrase(TotalRows)]));
+    if AArgs.Output <> '' then WriteOutputFile(AArgs.Output, Source)
+    else WriteStdoutDocument( // after every stderr byte (T2i R18)
+      procedure(const pEmit: TTextEmit)
+      begin
+        Source(pEmit);
+        pEmit(sLineBreak);
+      end);
+  finally
+    RowTexts.Free;
+    Cells.Free;
+  end; // try
   Result:= 0;
 end; // function
 

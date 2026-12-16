@@ -40,6 +40,16 @@ type
   /// </remarks>
   TOutputEncoding = (oeAscii, oeUtf8, oeUtf16);
 
+  /// <summary>Receives one piece of a document; pieces arrive in document order.</summary>
+  /// <param name="pPiece">The next characters; any length, '' allowed.</param>
+  TTextEmit = reference to procedure(const pPiece: string);
+
+  /// <summary>Produces a whole document piece by piece, so it is never one string.</summary>
+  /// <param name="pEmit">Called once per piece.</param>
+  /// <remarks>Must be repeatable: a writer may run it twice (count, then write) and both runs must emit the same
+  /// text.</remarks>
+  TTextSource = reference to procedure(const pEmit: TTextEmit);
+
 const
   /// <summary>The command-line switch that selects the output encoding.</summary>
   OUTPUT_ENCODING_SWITCH = '--output-encoding';
@@ -47,6 +57,19 @@ const
   OUTPUT_ENCODING_CONFIG_KEY = 'outputEncoding';
   /// <summary>The accepted values, as the help text and the errors spell them.</summary>
   OUTPUT_ENCODING_VALUES = 'ascii|utf8|utf16';
+  /// <summary>The most characters a document writer converts and writes at once.</summary>
+  TEXT_BLOCK_CHARS = 1 shl 20;
+
+/// <summary>Runs pSource and hands its text to pSink in blocks of at most pBlockChars characters.</summary>
+/// <param name="pSource">The document; run once.</param>
+/// <param name="pSink">Receives the blocks in order, never an empty one.</param>
+/// <param name="pBlockChars">Block size, at least 2.</param>
+/// <remarks>
+/// Why blocks: the RTL's string helpers count in 32 bits -- concatenation overflows past 2^30 characters,
+/// TStringBuilder past 2^31; a document has no such limit. A surrogate pair is never split between two blocks, so each block converts to
+/// UTF-8 on its own. Pinned by DLTester area v169sqlcrash.
+/// </remarks>
+procedure EmitInBlocks(const pSource: TTextSource; const pSink: TTextEmit; pBlockChars: Integer = TEXT_BLOCK_CHARS);
 
 /// <summary>Parses an --output-encoding value.</summary>
 /// <param name="pText">ascii, utf8 or utf16; case-insensitive, `utf-8` and
@@ -182,7 +205,15 @@ function OutputEncodingOnCommandLine(out pEncoding: TOutputEncoding; out pValue:
 /// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure WriteOutputFile(const pPath, pText: string);
+procedure WriteOutputFile(const pPath, pText: string); overload;
+
+/// <summary>WriteOutputFile for a document of any size: same bytes, written block by block.</summary>
+/// <param name="pPath">Target file; created or truncated.</param>
+/// <param name="pSource">The document. In ascii mode it runs twice (the lost characters are counted first).</param>
+/// <exception cref="EInOutError">The file cannot be created.</exception>
+/// <remarks>When the source or a write fails, the partial file is deleted and the exception is re-raised: a
+/// truncated file is never left behind to pass as a complete answer.</remarks>
+procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); overload;
 
 /// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
 /// (ascii mode only).</summary>
@@ -213,6 +244,7 @@ implementation
 
 uses
   Winapi.Windows,
+  System.Classes,
   System.SyncObjs
   ;
 
@@ -476,24 +508,145 @@ begin
     'command line, or set "outputEncoding": "utf8" in drag-lint.json / .drag-lint.json.', [pCount]);
 end;
 
+const
+  HIGH_SURROGATE_FIRST = #$D800;
+  HIGH_SURROGATE_LAST  = #$DBFF;
+
+type
+  { Collects pieces into one block and hands every full block to the sink. }
+  TTextBlocks = class
+  strict private
+    FSink: TTextEmit;
+    FBlock: TCharArray;
+    FUsed: Integer;
+    procedure Flush(pLast: Boolean);
+  public
+    constructor Create(const pSink: TTextEmit; pBlockChars: Integer);
+    procedure Add(const pPiece: string);
+    procedure Finish;
+  end;
+
+constructor TTextBlocks.Create(const pSink: TTextEmit; pBlockChars: Integer);
+begin
+  inherited Create;
+  Assert(pBlockChars > 1, 'a block must hold a surrogate pair');
+  FSink:= pSink;
+  SetLength(FBlock, pBlockChars);
+end;
+
+procedure TTextBlocks.Flush(pLast: Boolean);
+var
+  Text: string;
+  Kept: Char;
+  Holds: Boolean;
+begin
+  if FUsed = 0 then Exit;
+  Kept:= FBlock[FUsed - 1];
+  Holds:= not pLast and (Kept >= HIGH_SURROGATE_FIRST) and (Kept <= HIGH_SURROGATE_LAST);
+  if Holds then Dec(FUsed);
+  SetString(Text, PChar(@FBlock[0]), FUsed);
+  FUsed:= 0;
+  if Holds then
+  begin
+    FBlock[0]:= Kept;
+    FUsed:= 1;
+  end;
+  FSink(Text);  // dl:ok event-call-without-assigned@6b59 -- REVIEWED 2026-12-15 SQL-CRASH: the sink is the constructor's required argument; skipping a nil one would drop output silently
+end;
+
+procedure TTextBlocks.Add(const pPiece: string);
+var
+  Done, Part: Integer;
+begin
+  Done:= 0;
+  while Done < Length(pPiece) do
+  begin
+    Part:= Length(pPiece) - Done;
+    if Part > Length(FBlock) - FUsed then Part:= Length(FBlock) - FUsed;
+    Move(pPiece[Done + 1], FBlock[FUsed], Part * SizeOf(Char));
+    Inc(Done, Part);
+    Inc(FUsed, Part);
+    if FUsed = Length(FBlock) then Flush({pLast=}False);
+  end;
+end;
+
+procedure TTextBlocks.Finish;
+begin
+  Flush({pLast=}True);
+end;
+
+procedure EmitInBlocks(const pSource: TTextSource; const pSink: TTextEmit; pBlockChars: Integer);
+var
+  Blocks: TTextBlocks;
+begin
+  Blocks:= TTextBlocks.Create(pSink, pBlockChars);
+  try
+    pSource(procedure(const pPiece: string)
+      begin
+        Blocks.Add(pPiece);
+      end);
+    Blocks.Finish;
+  finally
+    Blocks.Free;
+  end;
+end;
+
 procedure WriteOutputFile(const pPath, pText: string);
 var
   Text: string;
-  Pending: Integer;
 begin
   Text:= pText;
-  if GEncoding = oeAscii then
-  begin
-    Pending:= 0;
-    for var C in pText do
-      if Ord(C) >= ASCII_LIMIT then Inc(Pending);
-    { a JSON object report: say how much was lost, as its first member }
-    if (GLossy + Pending > 0) and (Length(Text) > 1) and (Text[1] = '{') and (Text[2] <> '}') then
-      Text:= '{"lossy_output":' + IntToStr(GLossy + Pending) + ',' + Copy(Text, 2, MaxInt);
-  end;
-  TFile.WriteAllBytes(pPath, EncodeForOutput(Text));
+  WriteOutputFile(pPath, procedure(const pEmit: TTextEmit)
+    begin
+      pEmit(Text);
+    end);
 end;
 
+{ The first member a JSON object report gets when characters were lost: how many. '' when nothing was lost or the
+  document is not a non-empty JSON object. Ascii mode only. }
+function LossyMember(const pSource: TTextSource): string;
+var
+  Pending: Integer;
+  Head: string;
+begin
+  Pending:= 0;
+  Head:= '';
+  EmitInBlocks(pSource, procedure(const pBlock: string)
+    begin
+      if Head = '' then Head:= Copy(pBlock, 1, 2);
+      for var C in pBlock do
+        if Ord(C) >= ASCII_LIMIT then Inc(Pending);
+    end);
+  Result:= if (GLossy + Pending > 0) and (Length(Head) > 1) and (Head[1] = '{') and (Head[2] <> '}')
+           then '"lossy_output":' + IntToStr(GLossy + Pending) + ','
+           else '';
+end;
+
+procedure WriteOutputFile(const pPath: string; const pSource: TTextSource);
+var
+  Member: string;
+  Stream: TFileStream;
+begin
+  Member:= if GEncoding = oeAscii then LossyMember(pSource) else '';
+  Stream:= TFile.Create(pPath);
+  try
+    try
+      EmitInBlocks(pSource, procedure(const pBlock: string)
+        var
+          Bytes: TBytes;
+        begin
+          Bytes:= EncodeForOutput(if Member = '' then pBlock else '{' + Member + Copy(pBlock, 2, MaxInt));
+          Member:= '';
+          Stream.WriteBuffer(Bytes, Length(Bytes));
+        end);
+    finally
+      Stream.Free;
+    end;
+  except
+    System.SysUtils.DeleteFile(pPath); { never leave a truncated document behind }
+    raise;
+  end;
+end;
 procedure WarnLossyOnce;
 var
   N: Integer;

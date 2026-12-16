@@ -261,7 +261,8 @@ uses
   DLT.Area.V169tworesolve in 'areas\v169tworesolve\DLT.Area.V169tworesolve.pas',
   DLT.Area.V169extfp in 'areas\v169extfp\DLT.Area.V169extfp.pas',
   DLT.Area.V169rulestail in 'areas\v169rulestail\DLT.Area.V169rulestail.pas',
-  DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas';
+  DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas',
+  DLT.Area.V169sqlcrash in 'areas\v169sqlcrash\DLT.Area.V169sqlcrash.pas';
 
 const
   EXIT_FAILED = 1;
