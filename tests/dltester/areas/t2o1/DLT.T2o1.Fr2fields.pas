@@ -134,7 +134,7 @@ begin
   Result:= pFx.P(pName);
 end;
 
-procedure TDLT2o1Fr2fieldsTest.SetupFixture;  // dl:ok cyclomatic-complexity@7364 -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state; REVIEWED 2026-12-15 v169 INT-ROLL7: fixture rewrites follow repository schema 10; still one check per FRec.Add
+procedure TDLT2o1Fr2fieldsTest.SetupFixture;  // dl:ok cyclomatic-complexity@7368 -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state; REVIEWED 2026-12-16 v169 INT-ROLL8: fixture rewrites follow repository schema 11; still one check per FRec.Add
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2ofr2fields');
@@ -169,9 +169,9 @@ begin
     var E7: string:= Fx.P('e7.dlrepo');
     Run(Fx, ['repo', 'init', '--repo', E7]);
     var T6: string:= Backup(Fx, E7);
-    T6:= TRegEx.Replace(T6, '^#DLREPO 10', '#DLREPO 6', [roMultiLine]);
-    T6:= TRegEx.Replace(T6, '^META_VALUE=10', 'META_VALUE=6', [roMultiLine]);
-    T6:= TRegEx.Replace(T6, '^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES|DATASET_HOMES|FIELD_PROVENANCE) 0\r?\n', '', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^#DLREPO 11', '#DLREPO 6', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^META_VALUE=11', 'META_VALUE=6', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES|DATASET_HOMES|FIELD_PROVENANCE|GRID_VIEW_EVENTS) 0\r?\n', '', [roMultiLine]);
     var V6: string:= Fx.P('v6.dlrepo');
     var Rs: TRun:= RestoreFrom(Fx, T6, V6);
     var I6: TRun:= Run(Fx, ['repo', 'info', '--repo', V6]);

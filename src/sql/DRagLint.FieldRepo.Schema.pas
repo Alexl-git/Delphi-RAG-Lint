@@ -25,8 +25,9 @@ const
   /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT; version 8 (1.63, contract C3,
   /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists; version 9 (1.67,
   /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES; version 10 (1.69, TT-RECON-ENG,
-  /// REPO_SCHEMA_VERSION_PROVENANCE) the table DL_FIELD_PROVENANCE.</summary>
-  REPO_SCHEMA_VERSION = 10;
+  /// REPO_SCHEMA_VERSION_PROVENANCE) the table DL_FIELD_PROVENANCE; version 11 (1.69, TT-DFM-EVENTS,
+  /// REPO_SCHEMA_VERSION_VIEW_EVENTS) the table DL_GRID_VIEW_EVENTS.</summary>
+  REPO_SCHEMA_VERSION = 11;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -220,6 +221,18 @@ const
   REPO_COL_DECIDED_AT_UTC = 'DECIDED_AT_UTC';
   REPO_COL_PREVIOUS_VALUE = 'PREVIOUS_VALUE';
   REPO_COL_PLAN = 'PLAN';
+  /// <summary>Schema 11 (1.69, TT-DFM-EVENTS, owner ruling 2026-12-15): DL_GRID_VIEW_EVENTS. A reader compares
+  /// RepoSchemaVersion with it before it names that table; a 10 file migrates by CREATE TABLE only.</summary>
+  REPO_SCHEMA_VERSION_VIEW_EVENTS = 11;
+  /// <summary>Name of the grid view event table (schema 11): one row per form, view and event -- the whole handler body of a
+  /// VIEW event, not split per column (DRagLint.FieldRepo.GridViewEvents).</summary>
+  REPO_TABLE_GRID_VIEW_EVENTS = 'DL_GRID_VIEW_EVENTS';
+  /// <summary>DL_GRID_VIEW_EVENTS columns beside FORM_NAME and TABLE_NAME: the view and event of the key, the body, and the
+  /// names of the form and its unit the body uses (separated by a semicolon; NULL = none).</summary>
+  REPO_COL_VIEW_NAME = 'VIEW_NAME';
+  REPO_COL_EVENT_NAME = 'EVENT_NAME';
+  REPO_COL_EVENT_CODE = 'EVENT_CODE';
+  REPO_COL_FORM_NAMES = 'FORM_NAMES';
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -357,11 +370,12 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS appended to DL_FIELDS_INFO and CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT
 /// appended to DL_GRID_COLUMNS, then DL_GRID_CONTAINERS; v8 (contract C3, REPO_SCHEMA_VERSION_REGEN) = the tables of v7
 /// with the schema-8 columns appended to DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES, DL_DOMAINS,
-/// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES.
+/// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES; v9 adds
+/// DL_DATASET_HOMES, v10 DL_FIELD_PROVENANCE, v11 DL_GRID_VIEW_EVENTS.
 /// RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
-/// <param name="pVersion">1 to 8.</param>
+/// <param name="pVersion">1 to REPO_SCHEMA_VERSION.</param>
 /// <returns>A fresh array of table descriptions.</returns>
-/// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION_REGEN.</exception>
+/// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.ConstGen.SelectConstTables (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.FbImport.ImportSourceDataSet (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.FbImport.TargetFibVersionColumn (DRagLint.FieldRepo.FbImport.pas) (+15 more)</para>
@@ -666,12 +680,14 @@ const
   UTC_STAMP_LEN = 24;
   PLAN_HASH_LEN = 40;
   PROVENANCE_PK_PROPERTY = 3; // DL_FIELD_PROVENANCE key: TABLE_NAME, FIELD_NAME, PROPERTY
+  VIEW_EVENTS_PK_EVENT = 3; // DL_GRID_VIEW_EVENTS key: FORM_NAME, VIEW_NAME, EVENT_NAME
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..17] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..18] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
     REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
-    REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES, REPO_TABLE_FIELD_PROVENANCE);
+    REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES, REPO_TABLE_FIELD_PROVENANCE,
+    REPO_TABLE_GRID_VIEW_EVENTS);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -962,6 +978,18 @@ begin
     Str(REPO_COL_PLAN, PLAN_HASH_LEN)]);
 end;
 
+{ Schema 11 (TT-DFM-EVENTS): the whole handler body of one event of one grid view of one form. }
+function GridViewEventsTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_GRID_VIEW_EVENTS, '', [
+    Str(REPO_COL_FORM_NAME, COMPONENT_NAME_LEN, True, 1),
+    Str(REPO_COL_VIEW_NAME, COMPONENT_NAME_LEN, True, 2),
+    Str(REPO_COL_EVENT_NAME, IDENT_LEN, True, VIEW_EVENTS_PK_EVENT),
+    Str('TABLE_NAME', TABLE_NAME_LEN),
+    Txt(REPO_COL_EVENT_CODE),
+    Txt(REPO_COL_FORM_NAMES)]);
+end;
+
 function LayoutEventsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_LAYOUT_EVENTS, '', [
@@ -1080,6 +1108,8 @@ begin
     Result := Result + [DatasetHomesTable];
   if pVersion >= REPO_SCHEMA_VERSION_PROVENANCE then
     Result := Result + [FieldProvenanceTable];
+  if pVersion >= REPO_SCHEMA_VERSION_VIEW_EVENTS then
+    Result := Result + [GridViewEventsTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

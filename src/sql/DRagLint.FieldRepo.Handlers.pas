@@ -76,8 +76,9 @@ type
     Assigns: TArray<string>;
     /// <summary>Field components of the dataset: a local name of the handler must not hide one the content uses.</summary>
     Components: TArray<string>;
-    /// <summary>True for the volatile OnCalcFields region of repo gen-calc (1.61): no hash, rewritten on every run, a
-    /// hashed region of the same id is converted; False for every hashed region of repo gen-handlers.</summary>
+    /// <summary>True for the volatile OnCalcFields region of repo gen-calc (1.61) and the volatile grid event regions
+    /// (1.69): no hash, rewritten on every run, a hashed region of the same id is converted; False for every hashed region
+    /// of repo gen-handlers.</summary>
     Volatile: Boolean;
   end;
 
@@ -184,13 +185,14 @@ function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReas
 /// <seealso cref="DRagLint.FieldRepo.Handlers.ExpandBody"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;  // dl:ok unused-public-symbol@2823 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;
 
 /// <summary>The DLFR region of a field-event handler that does not exist yet, as `repo handlers` would write it into an
 /// empty method at column 0.</summary>
 /// <param name="pFields">Persistent fields of the dataset (fields that will be added included).</param>
 /// <param name="pComponent">Component name of the field; the region id is `pComponent.pEvent`.</param>
-/// <param name="pEvent">Event name, e.g. OnGetText.</param>
+/// <param name="pEvent">Event name. A TField event (OnGetText, OnSetText, OnValidate, OnChange) gets a hashed region, any
+/// other (a grid event) a volatile one (1.69, owner ruling 2026-12-15).</param>
 /// <param name="pBody">Stored code with field macros.</param>
 /// <param name="pEol">Line end of the unit.</param>
 /// <param name="pText">Receives the region lines, each ending in pEol, indented one level.</param>
@@ -210,6 +212,15 @@ function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: strin
 /// </remarks>
 function NewHandlerRegion(const pFields: TArray<TFrhField>; const pComponent, pEvent, pBody, pEol: string;
   out pText, pReason: string): Boolean;
+
+/// <summary>Tests whether a handler holds the DLFR region of a job, hashed or volatile (1.69).</summary>
+/// <param name="pText">Unit text.</param>
+/// <param name="pFile">Unit path (what the preprocessor sees).</param>
+/// <param name="pJob">Names the handler (Method) and the region (RegionId); the other fields are not read.</param>
+/// <returns>True when a start marker of that region stands between the begin and the end of the method, also when the region
+/// cannot be used (ApplyHandlerJob then gives the reason). False = the handler is the user's own: no such method in the
+/// unit, no marker, or the region is in another method.</returns>
+function HandlerHasRegion(const pText, pFile: string; const pJob: TFrhJob): Boolean;
 
 /// <summary>The grid events of an EXISTING grid column the repository holds code for and the column has no handler for
 /// (GC-H, 1.56): what `repo write-dfm` offers as UNCHECKED changes, never applied by default.</summary>
@@ -287,7 +298,7 @@ function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;  // dl:ok unused-public-symbol@bbd5 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;
 
 /// <summary>Brings the MAXLEN region of an interface unit up to date.</summary>
 /// <param name="pText">Unit text.</param>
@@ -415,6 +426,8 @@ const
   CONDITIONALS: array[0..7] of string = ('IF', 'IFDEF', 'IFNDEF', 'IFOPT', 'ELSE', 'ELSEIF', 'ENDIF', 'IFEND');
   KW_BEGIN = 'begin';
   KW_END = 'end';
+  KW_REGION = 'REGION';
+  PAT_REGION_FRONT = '^DLFR\s+';
   EVENT_CALC = 'OnCalcFields';
   FIELD_EVENTS: array[0..3] of string = ('OnGetText', 'OnSetText', 'OnValidate', 'OnChange');
   EVENT_PARAMS: array[0..3] of string = ('Sender,Text,DisplayText', 'Sender,Text', 'Sender', 'Sender');
@@ -428,10 +441,12 @@ const
   SAME_BY_HAND = ': the handler holds the same code by hand, not generated';
   NOTHING_LEFT = 'the repository has nothing for this region any more; it was left (delete it by hand)';
   VOLATILE_SKIP = 'a volatile region holds this code: repo gen-calc writes it';
-  HASHED_EDITED = ' (a hand-edited hashed region is not converted to volatile: put back what gen-handlers wrote, or delete ' +
+  HASHED_EDITED = ' (a hand-edited hashed region is not converted to volatile: put back what %s wrote, or delete ' +
     'the region, and run again)';
   CONVERTED_NOTE = 'converted: the hashed region is volatile now';
   REPLACED_NOTE = 'volatile: %d hand-edited lines replaced (the backup keeps them)';
+  OVERWRITTEN_NOTE = 'volatile: the region is rewritten, hand edits in it are overwritten (%d lines of its old text go; the ' +
+    'backup keeps them)';
   SQL_BODIES = 'SELECT * FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   SQL_FIELDS = 'SELECT "FIELD_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   PAT_NO_SEMICOLON_AFTER = '(?:;|\bbegin)$';
@@ -720,7 +735,9 @@ begin
   pText := '';
   Result := EventRegionContent(pFields, pBody, VContent, pReason);
   if Result then
-    pText := RenderDlfrRegion(pComponent + '.' + pEvent, IndentLines(VContent, INDENT, pEol), INDENT, pEol);
+    pText := if MatchText(pEvent, FIELD_EVENTS) then
+      RenderDlfrRegion(pComponent + '.' + pEvent, IndentLines(VContent, INDENT, pEol), INDENT, pEol)
+      else RenderVolatileRegion(pComponent + '.' + pEvent, IndentLines(VContent, INDENT, pEol), INDENT, pEol);
 end;
 
 { ---- stored bodies ---- }
@@ -918,6 +935,24 @@ begin
   while (VLast < pPos) and CharInSet(pText[VLast], [' ', #9]) do
     Inc(VLast);
   Result := Copy(pText, VFirst, VLast - VFirst);
+end;
+
+function HandlerHasRegion(const pText, pFile: string; const pJob: TFrhJob): Boolean;
+var
+  VScan: TPasScan;
+  VSpot: TMethodSpot;
+  VDirective: TPasDirective;
+  VMarker: TRegEx;
+begin
+  VScan := ScanPascal(pText);
+  if FindMethodSpot(pText, pFile, pJob.Method, VScan, VSpot) <> '' then
+    Exit(False);
+  VMarker := Rx(PAT_REGION_FRONT + TRegEx.Escape(pJob.RegionId) + '(?:\s|$)');
+  Result := False;
+  for VDirective in VScan.Directives do
+    if (VDirective.Start > VSpot.BeginPos) and (VDirective.Start < VSpot.EndPos) and (VDirective.Keyword = KW_REGION)
+      and VMarker.IsMatch(VDirective.RegionName) then
+      Exit(True);
 end;
 
 { '' or the standard parameter the content uses under a name the handler does not have. }
@@ -1198,7 +1233,13 @@ begin
     pItem.Notes := HandNotes(pText, pJob, VSpot, VRegion);
 end;
 
-{ Volatile (1.61): how many lines of the old region the rewrite dropped. }
+function IsCalcRegion(const pRegionId: string): Boolean;
+begin
+  Result := EndsText('.' + EVENT_CALC, pRegionId);
+end;
+
+{ Volatile (1.61): how many lines of the old region the rewrite dropped. A grid event region (1.69) says on every rewrite
+  that hand edits are lost: without a hash an edit that only moves or deletes lines cannot be told from an older body. }
 procedure VolatileNote(const pOld, pNew, pRegionId: string; const pOldRegion: TDlfrRegion; var pItem: TFrhItem);
 var
   VRegion: TDlfrRegion;
@@ -1208,7 +1249,12 @@ begin
   if FindDlfrRegion(pNew, pRegionId, VRegion, VReason) = drsAbsent then
     Exit;
   VCount := ReplacedLineCount(pOldRegion.Content(pOld), VRegion.Content(pNew));
-  if VCount > 0 then
+  if not IsCalcRegion(pRegionId) then
+  begin
+    if pItem.State = fhsUpdated then
+      pItem.Notes := pItem.Notes + [Format(OVERWRITTEN_NOTE, [VCount])];
+  end
+  else if VCount > 0 then
     pItem.Notes := pItem.Notes + [Format(REPLACED_NOTE, [VCount])];
 end;
 
@@ -1245,7 +1291,8 @@ begin
       pItem.Reason := '';
     end
     else if pJob.Volatile and (VState = drsEdited) then
-      pItem.Reason := pItem.Reason + HASHED_EDITED;
+      pItem.Reason := pItem.Reason + Format(HASHED_EDITED, [if IsCalcRegion(pJob.RegionId) then 'gen-handlers' else 'gen-events'
+        + ' or write-grid']);
     if (pJob.Content = '') and (VState in [drsAbsent, drsUnusable]) then
     begin
       pItem.State := fhsUnchanged;

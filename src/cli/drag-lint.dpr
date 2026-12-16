@@ -354,6 +354,9 @@ uses
   DRagLint.CLI.RepoCalcGen in 'DRagLint.CLI.RepoCalcGen.pas', { v161 FRAME2 scaffold, lane FR2-CALC }
   DRagLint.CLI.RepoEventGen in 'DRagLint.CLI.RepoEventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
   DRagLint.FieldRepo.CalcGen in '..\sql\DRagLint.FieldRepo.CalcGen.pas', { v161 FRAME2 scaffold, lane FR2-CALC }
+  DRagLint.FieldRepo.GridViewEvents in '..\sql\DRagLint.FieldRepo.GridViewEvents.pas', { v169 TT-DFM-EVENTS }
+  DRagLint.FieldRepo.GridViewEventRead in '..\sql\DRagLint.FieldRepo.GridViewEventRead.pas', { v169 TT-DFM-EVENTS }
+  DRagLint.FieldRepo.GridEventRegion in '..\sql\DRagLint.FieldRepo.GridEventRegion.pas', { v169 TT-DFM-EVENTS }
   DRagLint.FieldRepo.EventGen in '..\sql\DRagLint.FieldRepo.EventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
   DRagLint.FieldRepo.LookupTier in '..\sql\DRagLint.FieldRepo.LookupTier.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-SPEC }
   DRagLint.FieldRepo.LookupFacts in '..\sql\DRagLint.FieldRepo.LookupFacts.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }

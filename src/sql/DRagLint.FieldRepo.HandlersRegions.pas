@@ -14,6 +14,8 @@ unit DRagLint.FieldRepo.HandlersRegions;
    A VOLATILE region (1.61 FR2-CALC, owner A3) carries the word volatile instead of a hash:
      {$REGION 'DLFR <Dataset>.OnCalcFields volatile'}
    DL owns it and rewrites it on every `repo gen-calc` run; edits inside are lost (the file backup keeps them).
+   1.69 (owner 2026-12-15): the region of a generated grid event handler (`<Column>.<Event>`) is volatile too; `repo
+   gen-events` and `repo write-grid` rewrite it.
    Exception: when the repository has no calculated field left for the dataset, the region is REPORTED (refused,
    exit 1) and left as it is, never emptied or deleted (CalcGenTests V11; REVFIX-161 wording).
 
@@ -246,7 +248,8 @@ function ScanPascal(const pText: string): TPasScan;
 /// <returns>The state. drsUnusable also for a text whose regions do not nest, whatever the id.</returns>
 /// <remarks>
 /// A volatile region (1.61) is drsEdited with pRegion.Volatile True and a reason that starts `volatile:`: every
-/// writer of hashed regions keeps its hands off it; `repo gen-calc` (DlfrRegionUsable) rewrites it.
+/// writer of hashed regions keeps its hands off it; `repo gen-calc`, and for a grid event `repo gen-events` / `repo write-grid`
+/// (DlfrRegionUsable), rewrite it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.FillNotes (DRagLint.FieldRepo.Handlers.pas) (+5 more)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.HandlersRegions.ContentHash, DRagLint.FieldRepo.HandlersRegions.MarkerProblem, DRagLint.FieldRepo.HandlersRegions.ReadRegions, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TDlfrRegion.Content, System.SysUtils.SameText/2</para>
@@ -319,7 +322,7 @@ function ReplaceVolatileContent(const pText: string; const pRegion: TDlfrRegion;
 /// <summary>True when a region found by FindDlfrRegion may be rewritten by its own kind of writer.</summary>
 /// <param name="pState">What FindDlfrRegion returned.</param>
 /// <param name="pRegion">The region it returned.</param>
-/// <param name="pVolatile">True for the volatile writer (repo gen-calc), False for the hashed one.</param>
+/// <param name="pVolatile">True for a volatile writer (repo gen-calc, gen-events, write-grid), False for the hashed one.</param>
 /// <returns>Volatile writer: a volatile region with sound markers. Hashed writer: an intact hashed region.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -614,7 +617,10 @@ const
   PAT_ANY_DLFR = '^DLFR\s+(\S+)';
   PAT_VOLATILE_NAME = '^DLFR\s+\S+\s+volatile\s*$';
   WORD_VOLATILE = 'volatile';
-  VOLATILE_REASON = 'volatile: repo gen-calc owns this region and rewrites it';
+  VOLATILE_REASON = 'volatile: repo %s owns this region and rewrites it';
+  CALC_EVENT = '.OnCalcFields';
+  CALC_WRITER = 'gen-calc';
+  GRID_WRITER = 'gen-events / write-grid';
   PAT_ORM_NAME = '^(?:DB-RADa?|DLFR)\s+(\d+[A-Z]?|CL-[A-Z]+)(?:\s+hash=[0-9a-f]{16})?$';
   PAT_ORM_HASH = '\s+hash=([0-9a-f]{16})$';
   PAT_DBRAD_WORD = 'DB-RADa?';
@@ -998,7 +1004,7 @@ begin
     Exit;
   Result := drsIntact;
   if pRegion.Volatile then
-    pReason := VOLATILE_REASON
+    pReason := Format(VOLATILE_REASON, [if EndsText(CALC_EVENT, pRegion.Id) then CALC_WRITER else GRID_WRITER])
   else if pRegion.Hash = '' then
     pReason := 'hand-edited: the region header has no hash'
   else if pRegion.Hash <> ContentHash(pRegion.Content(pText)) then

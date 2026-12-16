@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.GridModel;
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.GridViewEvents;
 
 type
   /// <summary>Raised when the form cannot be read for a grid read: the view named by --from is missing, is not a
@@ -57,6 +58,9 @@ type
     /// <summary>The bands (banded view, in Bands order) or the TdxLayoutGroup objects (layout view, DFM order) of the
     /// view; nil for a table view and a TDBGrid.</summary>
     Containers: TArray<TFrGridContainer>;
+    /// <summary>1.69: the events of the view object itself (OnCustomDrawCell for every column, OnMouseDown, ...), in DFM
+    /// order; nil for a TDBGrid.</summary>
+    Events: TArray<TFrColumnEvent>;
   end;
 
   /// <summary>What a grid read found in one DFM.</summary>
@@ -71,6 +75,9 @@ type
     DfmFile: string;
     /// <summary>The DFM root object name (FORM_NAME).</summary>
     FormName: string;
+    /// <summary>1.69: the class of the root object and the name of every component of the DFM, the root left out.</summary>
+    FormClass: string;
+    Components: TArray<string>;
     /// <summary>SHA-2 of the DFM bytes; part of the plan id.</summary>
     DfmHash: string;
     /// <summary>The view the read was asked for ('' = every view).</summary>
@@ -79,6 +86,9 @@ type
     Views: TArray<TFrGridReadView>;
     /// <summary>What the read left out and why (one line each).</summary>
     Warnings: TArray<string>;
+    /// <summary>1.69: the code of the view events, one row each; nil after ReadGridForm -- ReadViewEventCode
+    /// (DRagLint.FieldRepo.GridViewEventRead) fills it from the form unit, PlanGridRead sets TableName.</summary>
+    ViewEvents: TArray<TFrViewEvent>;
   end;
 
 /// <summary>Reads the columns of the TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView and TDBGrid
@@ -618,6 +628,22 @@ begin
       Exit(UpperCase(VPart.Trim.Substring(Length(DESCRIBE_TABLE)).Trim));
 end;
 
+{ 1.69: the events the view object states. }
+function ViewEventsOf(pDoc: TDfmDocument; pObject: Integer): TArray<TFrColumnEvent>;
+var
+  VProp: TDfmwProp;
+  VEvent: TFrColumnEvent;
+begin
+  Result := nil;
+  for VProp in pDoc.Objects[pObject].Props do
+  begin
+    VEvent.Event := VProp.Name;
+    VEvent.Handler := PropText(pDoc, pObject, VProp.Name);
+    if not VProp.Name.Contains('.') and IsEventProp(VProp.Name, VEvent.Handler) then
+      Result := Result + [VEvent];
+  end;
+end;
+
 function ViewOfObject(pDoc: TDfmDocument; const pBytes: TBytes; pObject: Integer; const pFormName: string): TFrGridReadView;
 begin
   Result := Default(TFrGridReadView);
@@ -637,6 +663,8 @@ begin
     ReadBands(pDoc, pObject, pFormName, Result)
   else if Result.ViewClass = fgvCxGridDBLayoutView then
     ReadGroups(pDoc, pBytes, pObject, pFormName, Result);
+  if Result.ViewClass <> fgvDBGrid then
+    Result.Events := ViewEventsOf(pDoc, pObject);
 end;
 
 { One of the four view classes of TFrGridViewClass. }
@@ -682,6 +710,10 @@ begin
     if Length(VDoc.Objects) = 0 then
       Exit;
     Result.FormName := VDoc.Objects[0].Name;
+    Result.FormClass := VDoc.Objects[0].ObjClass;
+    for VI := 1 to High(VDoc.Objects) do
+      if VDoc.Objects[VI].Name <> '' then
+        Result.Components := Result.Components + [VDoc.Objects[VI].Name];
     if pViewName <> '' then
     begin
       VNamed := VDoc.FindObject(pViewName, '');

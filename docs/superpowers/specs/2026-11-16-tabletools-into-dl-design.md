@@ -491,3 +491,50 @@ is not a guard).
   from the schema in phase 3 -- or should 1.52 already seed it from a schema?
 * **Q6 the other TableTools duties.** FDMemTable-from-CSV, the two Param Array assistants and
   the DataService-unit generator: port, or leave in TableTools?
+
+## 13. Addendum 1.69: grid event code (lane TT-DFM-EVENTS, owner rulings 2026-12-15)
+
+Rulings: A = one stored event body per field, no variants (unchanged). B = generated grid event handler regions are
+volatile. C = view-level grid events are stored whole, per form and view, and are not split per column.
+
+Survey (ORM3 CLIENT index, 2026-12-15, events of grid VIEW objects; events / forms): OnCustomDrawCell 11/11,
+OnFocusedRecordChanged 5/3, OnMouseDown 5/3, OnCellDblClick 2/2, OnDragDrop 2/2, OnDragOver 2/2, OnGetDragDropText 2/2,
+OnStartDrag 2/2; on one form only: OnColumnSizeChanged 2, OnFocusedItemChanged 2, OnSelectionChanged 2,
+OnCustomDrawGroupCell 2 (one per view class), OnCanFocusRecord, OnDblClick, OnEndDrag, OnInitEdit, OnKeyDown, OnKeyPress, OnMouseEnter,
+OnMouseMove 1 each.
+
+### 13.1 Slice 1: volatile regions of grid column events
+
+* A region made by `repo gen-events`, `repo write-grid` or the grid part of `repo write-dfm` starts with
+  `{$REGION 'DLFR <Column>.<Event> volatile'}` (the gen-calc marker of 1.61). TField event regions (OnGetText, OnSetText,
+  OnValidate, OnChange) of `repo gen-handlers` and `repo write-dfm` stay hashed.
+* A column whose event is assigned: the assigned handler is looked up in the form unit. No region `<Column>.<Event>` in
+  that handler = the user's own handler: a remark, never a change (as before). With the region: current = a remark, else a
+  change `update`, checked by default. The DFM is not changed.
+* Conversion as gen-calc does it: an intact hashed region becomes volatile (note `converted: ...`); a hashed region whose
+  content does not match its hash was edited by hand before the region was volatile: the change is blocked and says so.
+* A volatile region has no hash, so a hand edit cannot be told from an older stored body. The dry run therefore says on
+  EVERY volatile region it rewrites that hand edits in it are overwritten, with the number of lines that are lost.
+* `repo gen-events` updates the columns that show a field; `repo write-grid` updates the handlers of the unbound entries
+  (they have no field, gen-events does not see them).
+* Code outside the region survives byte for byte; the edit is the one of gen-calc (`ApplyHandlerJob`) with its checks.
+
+### 13.2 Slice 2: reading view events
+
+* Schema 11, table `DL_GRID_VIEW_EVENTS`, PK (FORM_NAME, VIEW_NAME, EVENT_NAME); TABLE_NAME (the table the view shows, NULL
+  = unresolved), EVENT_CODE (the body), FORM_NAMES (the names of its own form and unit the body uses, see 13.3). One general
+  form: event name + body. `repo migrate` creates the table; nothing else changes.
+* The body is the text of the whole handler between `begin` and `end`, with local variables and constants as inline
+  declarations. It is stored verbatim: no field macros, because it belongs to one form and view.
+* Read by default: the eight events used on two or more forms (first line of the survey). Another event is named in a warning.
+* A handler that holds a DLFR region is not read back, as for column events. Code outside the region is then not stored either.
+* `repo check` knows the table.
+
+### 13.3 Slice 3: writing view events
+
+* `repo gen-events --to <view>` also writes the stored events of the form and view; `--events-from FORM.VIEW` takes them from
+  another form or view. Add only for a view without the handler, update of a volatile region `<View>.<Event>`, a user's own
+  handler is reported.
+* The body names columns, fields and methods of its own form. Reading records those names (FORM_NAMES). A name the target
+  form and unit do not have blocks the change and is listed. Names that were unknown at reading time too (inherited
+  members, names of other units) are listed in a note: DL cannot check them.

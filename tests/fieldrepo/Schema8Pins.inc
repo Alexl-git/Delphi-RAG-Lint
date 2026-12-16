@@ -43,3 +43,13 @@ function Pin10(const pPlan7: string): string;
 begin
   Result := Pin9(pPlan7).Replace(' -> v9: ', ' -> v10: ').Replace('user_version 9', 'user_version 10').Replace('DL_DATASET_HOMES, ', 'DL_DATASET_HOMES, DL_FIELD_PROVENANCE, ');
 end;
+
+{ The empty trailers a schema-11 text backup adds: the schema-10 ones, then DL_GRID_VIEW_EVENTS (1.69, TT-DFM-EVENTS). }
+const
+  V11_TRAILERS = V10_TRAILERS + '#end DL_GRID_VIEW_EVENTS 0' + #13#10;
+
+{ The same plan as the schema-11 build prints it: schema 11 creates DL_GRID_VIEW_EVENTS last (1.69, TT-DFM-EVENTS). }
+function Pin11(const pPlan7: string): string;
+begin
+  Result := Pin10(pPlan7).Replace(' -> v10: ', ' -> v11: ').Replace('user_version 10', 'user_version 11').Replace('DL_FIELD_PROVENANCE, ', 'DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, ');
+end;
