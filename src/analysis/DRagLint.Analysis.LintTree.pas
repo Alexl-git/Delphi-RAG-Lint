@@ -1354,6 +1354,8 @@ begin
           Raw:= pCompile(ProbePath, pOptions.ProjectPath, pPlatform, ShadowDir);
 
           var NewlyBroken: string:= '';
+          var ProbeError : string:= '';
+          var Reported   : Boolean:= False;
           for CF in Raw do
           begin
             if not SameText(CF.Severity, 'Error') then Continue;
@@ -1361,7 +1363,12 @@ begin
             var Base: string:= LowerCase(ChangeFileExt(ExtractFileName(CF.RawPath), ''));
             { The probe's own F2063 'could not compile used unit' echoes carry no
               information the named unit does not already carry. }
-            if SameText(Base, ProbeName) then Continue;
+            if SameText(Base, ProbeName) then
+            begin
+              ProbeError:= Format('%s %s', [CF.Code, CF.Message]);
+              Continue;
+            end;
+            Reported:= True;
 
             F         := Default(TLintTreeFinding);
             if SameText(ExtractFileName(CF.RawPath), ExtractFileName(pOptions.UnitPath)) then
@@ -1399,6 +1406,18 @@ begin
 
             if (NewlyBroken = '') and not SameText(Base, ChangeFileExt(ExtractFileName(pOptions.UnitPath), '')) then
               NewlyBroken:= Base;
+          end;
+
+          { COMPILE-TRUNC (1.69): the pass FAILED and only the probe's own lines say so. Not a clean
+            pass: the dependents were not checked, and which file is at fault is unknown. }
+          if (ProbeError <> '') and not Reported then
+          begin
+            F         := Default(TLintTreeFinding);
+            F.Rule    := 'stale-interface-reference';
+            F.Severity:= 'error';
+            F.RefKind := 'compile';
+            F.Message := Format('[compile] the compile of the dependents failed, file and line unknown: %s', [ProbeError]);
+            Acc.Add(F);
           end;
 
           { Nothing new broke -> the pass is clean and we are done. }

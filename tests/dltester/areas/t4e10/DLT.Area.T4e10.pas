@@ -14,6 +14,7 @@ uses
   DLT.T4e10.V156Gcpc,
   DLT.T4e10.V156Plug,
   DLT.T4e10.V156Sbom2,
+  DLT.T4e10.UsesFixLongTemp,
   DLT.T4e10.V156UsesFix,
   DLT.T4e10.V166GateAProof,
   DLT.T4e10.V158ViewerDriver,

@@ -25280,6 +25280,13 @@ begin
     if (not RoOk) and StaleDbRefusesRun(AArgs, 'check-unit', AArgs.DbPath) then Exit(2);
   end;
 
+  { COMPILE-TRUNC (1.69): a failed compile with no error placed in the target unit (a cut or unreadable
+    message, or an error in another unit) used to filter down to "0 errors", exit 0. Then, and only then,
+    the errors that are not the target's are reported too, under their own file ('' = unknown). }
+  var FailedElsewhere: Boolean:= Res.ExitCode <> 0;
+  for F in Res.Findings do
+    if SameText(F.Severity, 'Error') and SameText(ExtractFileName(F.RawPath), TargetBase) then FailedElsewhere:= False;
+
   ErrCount:= 0; WarnCount:= 0;
   Sb:= TStringBuilder.Create;
   try
@@ -25289,19 +25296,20 @@ begin
     begin
       { keep only findings for the target unit (deps compile silently from DCUs,
         but be defensive about path/basename). }
-      Keep:= SameText(ExtractFileName(F.RawPath), TargetBase);
+      var InTarget: Boolean:= SameText(ExtractFileName(F.RawPath), TargetBase);
+      Keep:= InTarget or (FailedElsewhere and SameText(F.Severity, 'Error'));
       if not Keep then Continue;
 
       if SameText(F.Severity, 'Error') then Inc(ErrCount)
       else if SameText(F.Severity, 'Warning') then Inc(WarnCount);
 
       { map the shadow path back to the real unit for display }
-      Disp:= AArgs.Target;
+      Disp:= if InTarget then AArgs.Target else F.RawPath;
 
       { missing-unit annotation for undeclared identifiers }
       Note:= '';
       var AddUnit: string:= ''; { v0.46: dedicated field for the IDE quick-fix }
-      if HasStore and SameText(F.Code, 'E2003') then
+      if HasStore and InTarget and SameText(F.Code, 'E2003') then
       begin
         MID:= TRegEx.Match(F.Message, '''([A-Za-z_][A-Za-z0-9_]*)''');
         if MID.Success then
@@ -25324,7 +25332,9 @@ begin
     else
     begin
       for F in Res.Findings do
-        if SameText(ExtractFileName(F.RawPath), TargetBase) then Writeln(Format('%s(%d): %s %s: %s', [AArgs.Target, F.LineNo, F.Severity, F.Code, F.Message]));
+        if SameText(ExtractFileName(F.RawPath), TargetBase) then Writeln(Format('%s(%d): %s %s: %s', [AArgs.Target, F.LineNo, F.Severity, F.Code, F.Message]))
+        else if FailedElsewhere and SameText(F.Severity, 'Error') then
+          Writeln(Format('%s(%d): %s %s: %s', [if F.RawPath = '' then '<unknown file>' else F.RawPath, F.LineNo, F.Severity, F.Code, F.Message]));
       Writeln(Format('-- %d error(s), %d warning(s) in %s', [ErrCount, WarnCount, TargetBase]));
     end;
   finally
@@ -26002,6 +26012,47 @@ begin
     Auditor.Free;
   end; // try
 end; // begin
+const
+  { dcc cuts the `path(line) ` prefix of a message at 128 characters (COMPILE-TRUNC, 1.69), so a folder
+    this long (plus a unit name and `(line) `) is handed to the compiler in its 8.3 spelling. }
+  DCC_DIR_SHORTEN_MIN = 70;
+
+/// <summary>The 8.3 spelling of a folder whose long spelling could push dcc's `path(line) ` message prefix
+/// past its 128-character cut.</summary>
+/// <param name="ADir">A folder path.</param>
+/// <param name="AUsed">Gains a (8.3 spelling, ADir) pair when the folder was shortened, for RestoreLongDirs.</param>
+/// <returns>The short spelling when ADir is DCC_DIR_SHORTEN_MIN characters or longer, exists and has a shorter 8.3
+/// name; ADir unchanged otherwise (short folders keep their exact output, and a volume without 8.3 names keeps the
+/// long path -- TCompileChecker then still reports a failed compile as failed, with file and line unknown).</returns>
+function ShortDirIfLong(const ADir: string; var AUsed: TArray<TPair<string, string>>): string;
+begin
+  Result:= ADir;
+  if (Length(ADir) < DCC_DIR_SHORTEN_MIN) or not TDirectory.Exists(ADir) then Exit;
+  var N: Integer:= GetShortPathName(PChar(ADir), nil, 0);
+  if N = 0 then Exit;
+  var Buf: string;
+  SetLength(Buf, N);
+  N:= GetShortPathName(PChar(ADir), PChar(Buf), N);
+  if (N > 0) and (N < Length(Buf)) then SetLength(Buf, N);
+  if (N = 0) or (Length(Buf) >= Length(ADir)) then Exit;
+  Result:= Buf;
+  AUsed:= AUsed + [TPair<string, string>.Create(Buf, ADir)];
+end;
+
+/// <summary>Gives every finding the folder spelling the caller passed in, undoing ShortDirIfLong.</summary>
+/// <param name="AFindings">Findings of a compile that ran on shortened folders; RawPath is rewritten in place.</param>
+/// <param name="AUsed">The pairs ShortDirIfLong recorded.</param>
+procedure RestoreLongDirs(var AFindings: TArray<TCompilerFinding>; const AUsed: TArray<TPair<string, string>>);
+begin
+  for var I: Integer:= 0 to High(AFindings) do
+    for var Pair: TPair<string, string> in AUsed do
+      if SameText(ExtractFilePath(AFindings[I].RawPath), IncludeTrailingPathDelimiter(Pair.Key)) then
+      begin
+        AFindings[I].RawPath:= TPath.Combine(Pair.Value, ExtractFileName(AFindings[I].RawPath));
+        Break;
+      end;
+end;
+
 // v0.43: compile ONE unit in full project context (the engine behind
 // check-unit, factored so uses-fix can reuse it). AShadow, if set, is put first
 // on the unit search path so a modified copy of the unit there is compiled
@@ -26071,6 +26122,9 @@ begin
     var Staged: string:= TPath.Combine(ShadowFull, TargetBase);
     if TFile.Exists(Staged) then CompileTarget:= Staged;
   end;
+  { the file NAME stays as it is (callers match findings to units by name); only its folder is shortened }
+  var Shortened: TArray<TPair<string, string>>:= nil;
+  CompileTarget:= TPath.Combine(ShortDirIfLong(ExcludeTrailingPathDelimiter(ExtractFilePath(CompileTarget)), Shortened), ExtractFileName(CompileTarget));
 
 
 
@@ -26080,7 +26134,7 @@ begin
   LibRelease:= TPath.Combine(BdsDir, 'lib\' + PlatDir + '\release');
 
   UPath:= '';
-  if ShadowFull <> '' then UPath:= ShadowFull;
+  if ShadowFull <> '' then UPath:= ShortDirIfLong(ShadowFull, Shortened);
 
   if TDirectory.Exists(LibRelease) then
     UPath:= if UPath = '' then LibRelease else UPath + ';' + LibRelease;
@@ -26146,7 +26200,7 @@ begin
       if IsCloud then Continue;
       if Keep.IndexOf(P) >= 0 then Continue;
       Keep.Add(P);
-      UPath:= if UPath = '' then P else UPath + ';' + P;
+      UPath:= if UPath = '' then ShortDirIfLong(P, Shortened) else UPath + ';' + ShortDirIfLong(P, Shortened);
     end;
 
     { THE INCLUDE PATH, and it is why tier 3 returned 219 findings and no real
@@ -26184,6 +26238,7 @@ begin
   RsVars:= TStudioEnv.RsvarsBat;
   Cmd:= Format('cmd.exe /c "call "%s" && cd /d "%s" && %s "%s" 2>&1"', [RsVars, CfgDir, DccExe, CompileTarget]);
   Result:= TCompileChecker.RunCommand(Cmd);
+  RestoreLongDirs(Result.Findings, Shortened);
 end; // function
 
 // set of error+fatal signatures (code|line|message) from a compile -- used to
@@ -26724,18 +26779,7 @@ var
         end;
       end;
 
-      { SAFETY GUARD: a Fatal (F-code) means the compile ABORTED -- usually on a
-        dependency it couldn't resolve in this single-unit context -- BEFORE it
-        ever validated the target unit's interface. Such a compile validated
-        NOTHING, so the edit must never be accepted on its basis (this is the
-        false-pass that let a bad move through: the same fatal appeared in both
-        baseline and after, so the diff saw "no new error"). Reject = inconclusive. }
-      for var Ft in Res.Findings do
-        if SameText(Ft.Severity, 'Fatal') then
-        begin
-          AWhy:= Format('%s did not verify: the compile aborted -- %s %s', [AKind, Ft.Code, Ft.Message]);
-          Exit; { Result stays False -> skipped }
-        end;
+
 
       AfterSig:= ErrorSignatures(Res);
 
@@ -26752,6 +26796,25 @@ var
           Break;
         end;
       end;
+
+      { SAFETY GUARD: a Fatal (F-code) means the compile ABORTED -- usually on a
+        dependency it couldn't resolve in this single-unit context -- BEFORE it
+        ever validated the target unit's interface. Such a compile validated
+        NOTHING, so the edit must never be accepted on its basis (this is the
+        false-pass that let a bad move through: the same fatal appeared in both
+        baseline and after, so the diff saw "no new error"). Reject = inconclusive.
+        By CODE: ParseLine reports a Fatal with severity 'Error', so the old test on the
+        severity word never fired (COMPILE-TRUNC, 1.69).
+        Line 0 = the place is unknown (a cut message, or DLX0001 for a failed compile with no
+        readable message): it cannot be told from a baseline error elsewhere, so "same as the
+        baseline" proves nothing either. }
+      if (not NewErr) and (Res.ExitCode <> 0) then
+        for var Ft: TCompilerFinding in Res.Findings do
+          if SameText(Ft.Severity, 'Error') and ((Ft.LineNo = 0) or Ft.Code.StartsWith('F', True)) then
+          begin
+            AWhy:= Format('%s did not verify: the compile failed and cannot be compared with the baseline -- %s %s', [AKind, Ft.Code, Ft.Message]);
+            Exit; { Result stays False -> skipped }
+          end;
 
       if not NewErr then
       begin
