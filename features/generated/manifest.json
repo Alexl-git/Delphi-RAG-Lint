@@ -17853,6 +17853,47 @@
       }
     },
     {
+      "id": "lsp-switch-delphi",
+      "title": "Switch RAD Studio to the drag-lint proxy",
+      "group": "editor-integration",
+      "owner": "LSP",
+      "status": "shipped",
+      "since": "1.7.0-alpha",
+      "summary": "Makes RAD Studio use drag-lint as its language server for Pascal, and restores the previous server",
+      "intro": "Read this when you want drag-lint and DelphiLSP answers merged inside RAD Studio. drag-lint-switch --delphi --on registers the server and selects it for Pascal, --off puts back exactly what was selected before, and --status says which one is active. Off by default.",
+      "wikiPage": "lsp-proxy-merge",
+      "surfaces": [
+        {
+          "type": "exe",
+          "name": "drag-lint-switch.exe",
+          "menu": "drag-lint-switch --delphi --status"
+        }
+      ],
+      "audience": "both",
+      "related": ["lsp-proxy-merge", "lsp-switch-vscode"],
+      "questions": [
+        {
+          "ask": "Which language server does RAD Studio use for Pascal?",
+          "command": "drag-lint-switch --delphi --status"
+        },
+        {
+          "ask": "How do I give RAD Studio its own language server back?",
+          "command": "drag-lint-switch --delphi --off"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-16",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-16",
+        "by": "ENGINE",
+        "build": "1.69.0-alpha",
+        "surfaceHash": "393a94f9fd70c2837844b8d2c92e566e6a81f457d875338a3c15e08b892edd0c"
+      }
+    },
+    {
       "id": "lsp-switch-vscode",
       "title": "Switch VS Code Delphi MCP entry",
       "group": "editor-integration",

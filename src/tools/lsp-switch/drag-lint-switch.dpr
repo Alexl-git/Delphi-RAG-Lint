@@ -180,14 +180,14 @@ end;
 
 { The profile key (Software\Embarcadero\BDS\37.0), or '' for a --reg-root that is not
   <profile>\LSP\UserDefined: then there are no editor options to look at. }
-function ProfileRoot: string;
+function ProfileRoot: string;  // dl:ok dpr-declares-routine@84ca -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 begin
   Result:= if GRegLspRoot.EndsWith(REG_LSP_SUB, True)
     then GRegLspRoot.Substring(0, GRegLspRoot.Length - Length(REG_LSP_SUB)) else '';
 end;
 
 { False when the key or the value is absent; AValue is '' then. }
-function ReadText(const AKey, AName: string; out AValue: string): Boolean;
+function ReadText(const AKey, AName: string; out AValue: string): Boolean;  // dl:ok dpr-declares-routine@2068 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 var
   R: TRegistry;
 begin
@@ -202,20 +202,20 @@ begin
   end;
 end;
 
-function PascalManager(out AValue: string): Boolean;
+function PascalManager(out AValue: string): Boolean;  // dl:ok dpr-declares-routine@3695 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 begin
   Result:= ReadText(ProfileRoot + REG_PASCAL_SUB, VAL_MANAGER, AValue);
 end;
 
 { The IDE asks our entry for Pascal. }
-function IsSelected: Boolean;
+function IsSelected: Boolean;  // dl:ok dpr-declares-routine@0534 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 var
   Manager: string;
 begin
   Result:= (ProfileRoot <> '') and PascalManager(Manager) and SameText(Manager, ENTRY_NAME);
 end;
 
-function HasEditorOptions: Boolean;
+function HasEditorOptions: Boolean;  // dl:ok dpr-declares-routine@9285 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 var
   R: TRegistry;
 begin
@@ -229,7 +229,7 @@ begin
 end;
 
 { Remembers the current manager, then selects ours. Never remembers ours as the previous one. }
-procedure SelectManager;
+procedure SelectManager;  // dl:ok dpr-declares-routine@7989 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 var
   R       : TRegistry;
   Previous: string   ;
@@ -255,7 +255,7 @@ end;
 
 { Puts the remembered manager back and forgets it. A manager that is no longer ours was chosen
   after --on and is left alone. Returns the line to print. }
-function RestoreManager: string;
+function RestoreManager: string;  // dl:ok dpr-declares-routine@9f8c -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
 var
   R       : TRegistry;
   Memory  : string   ;
@@ -350,7 +350,6 @@ var
   var
     R   : TRegistry  ;
     Vals: TStringList;
-    I   : Integer    ;
   begin
     R   := TRegistry.Create(KEY_READ);
     Vals:= TStringList.Create;
@@ -360,13 +359,13 @@ var
       if not Result then Exit;
       SL.Add('[HKEY_CURRENT_USER\' + AKey + ']');
       R.GetValueNames(Vals);
-      for I:= 0 to Vals.Count - 1 do
-        if (AOnly = '') or SameText(AOnly, Vals[I]) then
-          case R.GetDataType(Vals[I]) of
+      for var Name in Vals do
+        if (AOnly = '') or SameText(AOnly, Name) then
+          case R.GetDataType(Name) of
             rdInteger:
-              SL.Add(Format('"%s"=dword:%s', [Vals[I], LowerCase(IntToHex(R.ReadInteger(Vals[I]), DWORD_HEX_DIGITS))]));
+              SL.Add(Format('"%s"=dword:%s', [Name, LowerCase(IntToHex(R.ReadInteger(Name), DWORD_HEX_DIGITS))]));
             rdString, rdExpandString:
-              SL.Add(Format('"%s"=hex(1):%s', [Vals[I], HexSz(R.ReadString(Vals[I]))]));
+              SL.Add(Format('"%s"=hex(1):%s', [Name, HexSz(R.ReadString(Name))]));
           end;
       SL.Add('');
     finally
