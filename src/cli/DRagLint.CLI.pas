@@ -20531,60 +20531,87 @@ end; // function
 /// menu enablement predicate (Task 8). Note: the enum-helper generator's own
 /// existing-helper guard uses the symbol-identity-scoped
 /// FindHelpersOfTypeSymbol (Task 9b), not this bare-name verb.</summary>
-/// <param name="AArgs">Consumes Name (positional &lt;T&gt; or --name), DbPath
-/// (--db), AsJson.</param>
+/// <param name="AArgs">Consumes Name (positional &lt;T&gt; or --name), DbPaths
+/// (every --db is read; a helper listed twice is one row), AsJson.</param>
 /// <returns>0 always (zero edges is a valid, non-error result -- "no helper
 /// exists yet" is exactly what the IDE enablement check wants to see); 2 on a
 /// usage/db error.</returns>
 function DoHelpersOf(const AArgs: TArgs): Integer;
+type
+  THelperRow = record
+    Helper: string;
+    Target: string;
+    UnitPath: string;
+  end;
 var
-  Store: ISymbolStore     ;
-  Ok   : Boolean          ;
-  Edges: TArray<THelperEdge>;
-  E    : THelperEdge      ;
-  TargetName: string      ;
-  HelperSym : TSymbol     ;
-  UnitPath  : string      ;
+  Store     : ISymbolStore       ;
+  Ok        : Boolean            ;
+  Edges     : TArray<THelperEdge>;
+  E         : THelperEdge        ;
+  Rows      : TList<THelperRow>  ;
+  Seen      : TDictionary<string, Boolean>;
+  Row       : THelperRow         ;
+  TargetName: string             ;
+  HelperSym : TSymbol            ;
+  Dbs       : TArray<string>     ;
+  Db        : string             ;
 begin
   TargetName:= AArgs.Name;
   if TargetName = '' then TargetName:= AArgs.Path; // positional <T> falls into Path (no --name given)
-  if TargetName = '' then begin Writeln(ErrOutput, 'Usage: drag-lint helpers-of <T> [--json] --db <db>'); Exit(2); end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(ErrOutput, Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
-  Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
-  if not Ok then Exit(2);
+  if TargetName = '' then begin Writeln(ErrOutput, 'Usage: drag-lint helpers-of <T> [--json] --db <db> [--db <library-db>]'); Exit(2); end;
+  { 1.69.1 CHECKUNIT: EVERY --db is read (the project index first, then e.g. the platform library), so a helper declared
+    in a later db is found; a helper listed by two dbs, or the same db given twice, is one row. }
+  Dbs:= AArgs.DbPaths;
+  if Length(Dbs) = 0 then Dbs:= TArray<string>.Create(AArgs.DbPath);
+  for Db in Dbs do
+    if not FileExists(Db) then begin Writeln(ErrOutput, Format('Database not found: %s', [Db])); Exit(2); end;
 
-  Edges:= Store.FindHelpersOfType(TargetName);
-
-  if AArgs.AsJson then
-  begin
-    var Arr: TJSONArray:= TJSONArray.Create;
-    try
+  Rows:= TList<THelperRow>.Create;
+  Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for Db in Dbs do
+    begin
+      Store:= OpenReadOnlyStore(Db, Ok);
+      if not Ok then Exit(2);
+      Edges:= Store.FindHelpersOfType(TargetName);
       for E in Edges do
       begin
         HelperSym:= Store.GetSymbolById(E.HelperSymbolId);
-        UnitPath := Store.GetFilePath(HelperSym.FileId);
-        var O: TJSONObject:= TJSONObject.Create;
-        O.AddPair('helper', HelperSym.Name);
-        O.AddPair('target', E.TargetName  );
-        O.AddPair('unit'  , UnitPath       );
-        Arr.AddElement(O);
+        Row.Helper  := HelperSym.Name;
+        Row.Target  := E.TargetName;
+        Row.UnitPath:= Store.GetFilePath(HelperSym.FileId);
+        if Seen.TryAdd(LowerCase(Row.Helper + '|' + Row.Target + '|' + Row.UnitPath), True) then Rows.Add(Row);
       end;
-      Writeln(Arr.ToJson);
-    finally
-      Arr.Free;
-    end; // try
-    Exit(0);
-  end; // if
-
-  if Length(Edges) = 0 then Writeln(Format('helpers-of %s: no helper found', [TargetName]))
-  else
-    for E in Edges do
-    begin
-      HelperSym:= Store.GetSymbolById(E.HelperSymbolId);
-      UnitPath := Store.GetFilePath(HelperSym.FileId);
-      Writeln(Format('%s helper for %s in %s', [HelperSym.Name, E.TargetName, UnitPath]));
     end;
-  Result:= 0;
+
+    if AArgs.AsJson then
+    begin
+      var Arr: TJSONArray:= TJSONArray.Create;
+      try
+        for Row in Rows do
+        begin
+          var O: TJSONObject:= TJSONObject.Create;
+          O.AddPair('helper', Row.Helper);
+          O.AddPair('target', Row.Target);
+          O.AddPair('unit'  , Row.UnitPath);
+          Arr.AddElement(O);
+        end;
+        Writeln(Arr.ToJson);
+      finally
+        Arr.Free;
+      end; // try
+      Exit(0);
+    end; // if
+
+    if Rows.Count = 0 then Writeln(Format('helpers-of %s: no helper found', [TargetName]))
+    else
+      for Row in Rows do
+        Writeln(Format('%s helper for %s in %s', [Row.Helper, Row.Target, Row.UnitPath]));
+    Result:= 0;
+  finally
+    Seen.Free;
+    Rows.Free;
+  end;
 end; // function
 
 /// <summary>1.62 OWED-FIX: writes the edits of a text fixer verb (find-unit, safe-delete) through the compile gate, as
@@ -25222,6 +25249,38 @@ end; // function
 
 // v0.43: drag-lint check-unit <unit.pas> [--project <dproj>] [--shadow <dir>]
 //        [--resolve-uses] [--db <sqlite>] [--format json|text]
+var
+  GCheckUnitDir: string; { this process's dcc work folder (cfg + dcu), '' = none yet }
+
+const
+  CHECKUNIT_GUID_CHARS = 8; { hex chars of the GUID kept in the work folder name }
+
+/// <summary>1.69.1 CHECKUNIT: the dcc work folder (cfg + DCU cache) of THIS process.</summary>
+/// <returns>%TEMP%\draglint_checkunit_&lt;pid&gt;_&lt;guid&gt;, created on first use and reused by every compile of this
+/// process (tier 3 compiles hundreds of units and relies on the DCUs the earlier ones left).</returns>
+/// <remarks>Per process, not the one fixed %TEMP%\draglint_checkunit of 1.69.0: two parallel check-unit runs overwrote each
+/// other's dcc.cfg and DCUs. Removed by DropCheckUnitWorkDir. Not thread-safe; the CLI compiles from one thread.</remarks>
+function CheckUnitWorkDir: string;
+begin
+  if GCheckUnitDir = '' then
+    GCheckUnitDir:= TPath.Combine(TPath.GetTempPath, Format('draglint_checkunit_%d_%s', [GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, CHECKUNIT_GUID_CHARS)]));
+  Result:= GCheckUnitDir;
+end;
+
+/// <summary>Removes this process's dcc work folder, best effort.</summary>
+/// <remarks>Called when check-unit ends (also on failure) and at process exit for every other caller of
+/// CompileUnitInContext. A file dcc still holds leaves the folder behind; it never raises.</remarks>
+procedure DropCheckUnitWorkDir;
+begin
+  if GCheckUnitDir = '' then Exit;
+  var Dir: string:= GCheckUnitDir;
+  GCheckUnitDir:= '';
+  try
+    if TDirectory.Exists(Dir) then TDirectory.Delete(Dir, True);
+  except  // dl:ok try-except-swallowed@1691 -- REVIEWED 2026-12-16 v1691 CHECKUNIT: cleanup of the run's own temp folder must not fail the verb; a folder left behind is only disk
+    on E: Exception do ;
+  end;
+end;
 // Compiles ONE unit in full project context (single-unit dcc, deps from DCUs)
 // and reports findings FOR THAT UNIT. With --shadow, the unit is read from the
 // shadow dir (an overlay of the unsaved editor buffer) so errors reflect edits
@@ -25265,7 +25324,11 @@ begin
 
     check-unit now calls the same function tier 3 does. Everything below -- the
     findings filter, the JSON, the exit code -- is unchanged. }
-  Res:= CompileUnitInContext(AArgs.Target, AArgs.ProjectPath, AArgs.CheckPlatform, AArgs.Shadow);
+  try
+    Res:= CompileUnitInContext(AArgs.Target, AArgs.ProjectPath, AArgs.CheckPlatform, AArgs.Shadow);
+  finally
+    DropCheckUnitWorkDir; { the run's own folder goes with the run, a failed compile's included }
+  end;
 
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then
   begin
@@ -26242,11 +26305,12 @@ begin
   end;
   Namespaces:= ReadDccNamespaces(ProjFull);
 
-  TmpRoot:= TPath.Combine(TPath.GetTempPath, 'draglint_checkunit');
+  TmpRoot:= CheckUnitWorkDir;
   CfgDir:= TPath.Combine(TmpRoot, 'cfg');
   DcuDir:= TPath.Combine(TmpRoot, 'dcu');
   TDirectory.CreateDirectory(CfgDir);
   TDirectory.CreateDirectory(DcuDir);
+  if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then Writeln(ErrOutput, '[check-unit] WORKDIR: ' + TmpRoot);
   { DcuDir was on -NU (output) only, so each of the 207 per-dependent runs wrote
     DCUs the next one could not see. Last on the path: after the shadow and
     after the project's own DCUs, so neither is displaced. }
@@ -32325,6 +32389,7 @@ end;
 initialization
 
 finalization
+  DropCheckUnitWorkDir; { the dcc work folder of a verb that compiled through CompileUnitInContext (uses-fix, ghost-check, lint tree) }
   { This process's stand-in directory (TH-2). Best-effort: a file another
     process still holds leaves the directory for the next run's sweep. }
   if GStandInDir <> '' then

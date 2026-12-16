@@ -469,7 +469,7 @@ class function TCompileChecker.ParseLine(const ALine: string; out AFinding: TCom
 const
   // dcc64 native: path(line) Severity: [Code] message
   // Example: C:\foo\Bar.pas(42) Warning: W1002 Symbol "Foo" is specific to a platform
-  DCC_PATTERN = '^(.+?\.(?:pas|dpr|dpk))\((\d+)\)\s+(Hint|Warning|Error|Fatal|Information):' + '\s*([HWEF]\d+)?\s*(.*)$';
+  DCC_PATTERN = '^(.+?\.(?:pas|dpr|dpk|inc))\((\d+)\)\s+(Hint|Warning|Error|Fatal|Information):' + '\s*([HWEF]\d+)?\s*(.*)$';
 
   // msbuild: [indent]path(line[,col]): severity code: message
   // The RAD Studio msbuild dcc wrapper omits the column for most findings and
@@ -486,7 +486,7 @@ const
   // second word ("warning" in "Hint warning H2219").
   // So: tolerate leading whitespace, an optional leading severity word, and an
   // optional column.
-  MSB_PATTERN = '^\s*(.+?\.(?:pas|dpr|dpk))\((\d+)(?:,(\d+))?\):\s+' + '(?:(?:hint|warning|error|fatal|information)\s+)?(error|warning|hint|fatal|information)\s+([HWEF]\d+):\s+(.*)$';
+  MSB_PATTERN = '^\s*(.+?\.(?:pas|dpr|dpk|inc))\((\d+)(?:,(\d+))?\):\s+' + '(?:(?:hint|warning|error|fatal|information)\s+)?(error|warning|hint|fatal|information)\s+([HWEF]\d+):\s+(.*)$';
 
   // dcc32 / dcc64 cut the `path(line) ` prefix at 128 characters (measured on 37.0), so a long
   // path loses its tail and the severity word follows the cut text directly:
@@ -496,7 +496,7 @@ const
   // so ordinary tool chatter containing "Error:" is not read as a finding.
   CUT_PATTERN = '^\s*(?=.{0,160}[\\/])(\S.{99,159}?)(Hint|Warning|Error|Fatal|Information):\s*([HWEF]\d+)\s+(.*)$';
   // what the cut left whole: the file name up to its extension, and the line only with its `)`
-  CUT_FILE_PATTERN = '^(.+\.(?:pas|dpr|dpk))(?:\((\d*)\)?)?$';
+  CUT_FILE_PATTERN = '^(.+\.(?:pas|dpr|dpk|inc))(?:\((\d*)\)?)?$';
 var
   M: TMatch;
 begin
