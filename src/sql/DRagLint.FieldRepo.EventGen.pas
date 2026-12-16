@@ -548,8 +548,6 @@ begin
   FForm := pForm;
   FDoc := TDfmDocument.Create(pForm.DfmBytes, pForm.DfmFile);
   FChain := [FDoc];
-  for VBytes in pForm.AncestorDfms do
-    FChain := FChain + [TDfmDocument.Create(VBytes, 'an ancestor of ' + pForm.DfmFile)];
   FFileName := ExtractFileName(pForm.DfmFile);
   if Length(FDoc.Objects) > 0 then
   begin
@@ -557,6 +555,13 @@ begin
     FPlan.FormName := FDoc.Objects[0].Name;
   end;
   FView := -1;
+  try
+    for VBytes in pForm.AncestorDfms do
+      FChain := FChain + [TDfmDocument.Create(VBytes, 'an ancestor of ' + pForm.DfmFile)];
+  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-16 TTDFM-INHERIT: not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
+    on EDfmWriteError do
+      Exit;
+  end;
 end;
 
 destructor TEventGenPlanner.Destroy;

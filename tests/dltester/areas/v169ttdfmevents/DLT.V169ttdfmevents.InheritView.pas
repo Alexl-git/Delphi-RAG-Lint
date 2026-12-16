@@ -46,6 +46,9 @@ type
     [Test] procedure I7_AncestorMissing;
     /// <summary>I8: two inherited levels: the field, the table and the dataset come from the form at the top.</summary>
     [Test] procedure I8_TwoLevels;
+    /// <summary>I9: an ancestor DFM nobody can read is as one that is not found: the column the descendant declares is still
+    /// written.</summary>
+    [Test] procedure I9_AncestorUnreadable;
   end;
 
 implementation
@@ -237,6 +240,18 @@ begin
   VOut := Gen(['--apply']);
   Assert.Contains(VOut, 'applied 1, written 1');
   Assert.Contains(LoadForm, 'note=new x');
+end;
+
+procedure TDLV169InheritedViewTest.I9_AncestorUnreadable;
+var
+  VOut: string;
+begin
+  TFile.WriteAllText(AncestorFile('.dfm'), 'object frmInhBase: TfrmInhBase' + NL + '  Caption = ' + NL, TEncoding.ASCII);
+  FKit.SetField('TOTAL', KIND_DATA, NEW_BODY, '');
+  VOut := Gen(['--table', 'ORDERS', '--apply']);
+  Assert.Contains(VOut, 'tvOrdersNOTE is inherited and no DFM of an ancestor that names its field was read');
+  Assert.Contains(VOut, 'applied 1, written 2');
+  Assert.Contains(FKit.PasText, 'tvOrdersTOTALGetDisplayText');
 end;
 
 initialization
