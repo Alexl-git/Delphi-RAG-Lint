@@ -1757,9 +1757,9 @@ var
         if C <> bcSame then Exit(C);
       end;
       if OneSite then Exit;  { one declaration: whatever it names is the same too }
-      if TDeclBodyReader.HasBody(DeclSites[First].Kind) and (Bodies.BodyOf(DeclSites[First]).Nested <> '') then Exit(bcUnproven);
+      if TDeclBodyReader.HasBody(DeclSites[First].Kind) and (Bodies.BodyOf(DeclSites[First]).Nested <> '') then Result:= bcUnproven;
       for var N: string in RefsOfSite(DeclSites[First]) do
-        if SitesNamed(N) <> nil then Exit(bcUnproven);
+        if SitesNamed(N) <> nil then Result:= bcUnproven;
     end;
 
   begin
