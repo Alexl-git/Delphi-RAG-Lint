@@ -28,7 +28,7 @@ uses
 
 procedure TDLT4e1MsBuildHygieneTest.MsBuildLeavesNoWrapperBatInProjectFolder;
 begin
-  var Dir: string:= TPath.Combine(TPath.GetTempPath, 't4e_hyg_' + TGUID.NewGuid.ToString.Substring(1, 8));
+  var Dir: string:= TPath.Combine(TPath.GetTempPath, 't4e_hyg_' + TGUID.NewGuid.ToString.Substring(1, 8));  // dl:ok magic-literal@6f26 -- REVIEWED 2026-12-15 v169 INT-ROLL6: start and length of the 8 hex characters cut from a GUID for a unique name
   TDirectory.CreateDirectory(Dir);
   try
     var Proj: string:= TPath.Combine(Dir, 'Hyg.dproj');

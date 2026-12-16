@@ -138,7 +138,7 @@ begin
       if vBytes[vI] >= $80 then
         vAscii := False;
     Check(pFixture + ' file is 7-bit ASCII', vAscii);
-    Check(pFixture + ' file starts with the SQL magic', Pos('-- DLREPO-SQL ' + IntToStr(REPO_SCHEMA_VERSION), TEncoding.ASCII.GetString(vBytes, 0, Length('-- DLREPO-SQL ' + IntToStr(REPO_SCHEMA_VERSION)))) = 1);
+    Check(pFixture + ' file starts with the SQL magic', Pos('-- DLREPO-SQL ' + IntToStr(REPO_SCHEMA_VERSION), TEncoding.ASCII.GetString(vBytes, 0, Length('-- DLREPO-SQL ' + IntToStr(REPO_SCHEMA_VERSION)))) = 1);  // dl:ok pos-for-contains@055a -- REVIEWED 2026-12-15 v169 INT-ROLL6: a starts-with test on exactly the head of the file; Pos = 1 gives the same answer
     Check(pFixture + ' file holds DDL and INSERT lines', (Pos('CREATE TABLE ', TEncoding.ASCII.GetString(vBytes)) > 0)
       and (Pos('INSERT INTO ', TEncoding.ASCII.GetString(vBytes)) > 0));
     RestoreRepositorySql(vB, vFile, False);

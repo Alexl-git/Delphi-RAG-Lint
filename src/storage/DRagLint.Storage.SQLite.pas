@@ -9389,11 +9389,11 @@ begin
                    'SELECT :fid, f.id, :v, :sha FROM files f WHERE f.path = :hp COLLATE NOCASE LIMIT 1';
     for R in ARows do
     begin
-      Ins.ParamByName('fid').AsLargeInt  := AToken.FileId;
+      Ins.ParamByName('fid').AsLargeInt  := AToken.FileId;  // dl:ok field-by-name-in-loop@0181 -- REVIEWED 2026-12-15 v169 INT-ROLL6: four parameters on the few host rows of one include; the statement itself runs per row
       Ins.ParamByName('v'  ).AsInteger   := R.Variant;
       Ins.ParamByName('sha').AsWideString:= R.CtxSha;
       Ins.ParamByName('hp' ).AsWideString:= NormalizeStoredPath(R.HostPath);
-      Ins.ExecSQL;
+      Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- REVIEWED 2026-12-15 v169 INT-ROLL6: one prepared INSERT per include host inside the file transaction; the host id is looked up per row
     end;
   finally
     Ins.Free;

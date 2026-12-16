@@ -148,7 +148,7 @@ begin
          or (ANodeType = 'literalFloat');
 end;
 
-function RunEngine(const AFiles: TArray<string>; AMinTokens: Integer; AStats: TDictionary<Int64, Boolean> = nil): TArray<TLintFinding>;
+function RunEngine(const AFiles: TArray<string>; AMinTokens: Integer; AStats: TDictionary<Int64, Boolean> = nil): TArray<TLintFinding>;  // dl:ok routine-nesting-depth@2cb6 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the nested routines share the one token list of the run; moving them out is a restructuring, not a local edit
 var
   Toks      : TList<TTok>;
   Interner  : TDictionary<string, Integer>;
@@ -588,7 +588,7 @@ begin
         Inc(Result.DuplicatedLines);
         LFiles.AddOrSetValue(LKey shr CLONE_FILE_SHIFT, True);
       end;
-    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)
+    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)  // dl:ok nativeint-truncation@e3d3 -- REVIEWED 2026-12-15 v169 INT-ROLL6: at most the number of files measured, an Integer-sized array
   finally
     LFiles.Free;
     LLines.Free;

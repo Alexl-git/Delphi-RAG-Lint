@@ -60,12 +60,12 @@ begin
   NoBom:= TUTF8Encoding.Create(False);
   try
   try
-    TDirectory.CreateDirectory(pDir);  { raises when it cannot: the except below reports it }
+    TDirectory.CreateDirectory(pDir);  { raises when it cannot: the except below reports it }  // dl:ok taint-path-traversal@5b3e -- REVIEWED 2026-12-15 v169 INT-ROLL6: the folder is the operator's own --render argument of a local CLI run, no privilege crossed
     DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
     Layout:= DotLayout(DotExe, pDotText, pDir, BUNDLE_BASE, Msgs);
-    var Svg:= TFile.ReadAllText(Layout.Svg, TEncoding.UTF8);
+    var Svg:= TFile.ReadAllText(Layout.Svg, TEncoding.UTF8);  // dl:ok taint-path-traversal@7a27 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the folder is the operator's own --render argument of a local CLI run, no privilege crossed
     var Title:= TNetEncoding.HTML.Encode(pTitle);
-    TFile.WriteAllText(TPath.Combine(pDir, 'index.html'), Format(PAGE_HEAD, [Title, Title]) + InlineSvg(Svg) + PAGE_TAIL,
+    TFile.WriteAllText(TPath.Combine(pDir, 'index.html'), Format(PAGE_HEAD, [Title, Title]) + InlineSvg(Svg) + PAGE_TAIL,  // dl:ok taint-path-traversal@aff2 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the folder is the operator's own --render argument of a local CLI run, no privilege crossed
       NoBom);
     Writeln('BUNDLE ' + pDir);
     Writeln('SVG ' + Layout.Svg);
@@ -75,7 +75,7 @@ begin
     on E: Exception do
     begin
       { a folder that could not be made gets no .dot; the stderr line below says why }
-      if TDirectory.Exists(pDir) then TFile.WriteAllText(DotFile, pDotText, NoBom);
+      if TDirectory.Exists(pDir) then TFile.WriteAllText(DotFile, pDotText, NoBom);  // dl:ok taint-path-traversal@8094 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the folder is the operator's own --render argument of a local CLI run, no privilege crossed
       Writeln(ErrOutput, 'ERROR: --render: Graphviz could not draw the graph (' + E.ClassName + ': ' + E.Message + ')');
       Writeln('DOT ' + DotFile);
       Result:= EXIT_NO_GRAPHVIZ;

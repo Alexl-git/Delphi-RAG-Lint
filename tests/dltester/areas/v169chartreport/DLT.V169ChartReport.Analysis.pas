@@ -95,7 +95,7 @@ begin
   N.QName:= pQName;
   N.UnitName:= pUnit;
   N.Cluster:= pCluster;
-  N.Path:= 'C:\fx\' + pCluster + '\' + pUnit + '.pas';
+  N.Path:= 'C:\fx\' + pCluster + '\' + pUnit + '.pas';  // dl:ok hardcoded-absolute-path@edc1 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
   N.Line:= FNodes.Count + 1;
   FIds.Add(pQName, N.Id);
   FNodes.Add(N);
@@ -105,9 +105,9 @@ procedure TGraphBuilder.Edge(const pFrom, pTo: string);
 var
   E: THealthEdge;
 begin
-  E.FromId:= FIds[pFrom];
+  E.FromId:= FIds[pFrom];  // dl:ok dictionary-get-without-check@ba05 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a missing node is a mistake in the test graph and must fail the test
   E.ToId:= FIds[pTo];
-  E.Line:= FEdges.Count + 100;
+  E.Line:= FEdges.Count + 100;  // dl:ok magic-literal@cd12 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   FEdges.Add(E);
 end;
 
@@ -118,7 +118,7 @@ begin
   Result.Edges:= FEdges.ToArray;
   Result.OwnFiles:= 7;
   Result.ScopeRule:= 'test graph';
-  Result.Root:= 'C:\fx\';
+  Result.Root:= 'C:\fx\';  // dl:ok hardcoded-absolute-path@6e5b -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
   Result.Excluded.LibraryFiles:= 3;
   Result.Excluded.LibraryRoutines:= 40;
   Result.Excluded.CallsIntoLibrary:= 12;
@@ -140,33 +140,33 @@ begin
     G.Node('core.Ping', 'core', 'core');
     G.Node('core.Mid', 'core', 'core');
     G.Node('core.Orch', 'core', 'core');
-    for I:= 1 to 12 do G.Node(C(I), 'u' + IntToStr(I), 'ui');
-    for I:= 1 to 10 do G.Node('base.B' + IntToStr(I), 'base', 'base');
-    for I:= 1 to 5 do G.Node('left.L' + IntToStr(I), 'left', 'left');
-    for I:= 1 to 5 do G.Node('right.R' + IntToStr(I), 'right', 'right');
-    for I:= 1 to 5 do G.Node('sub.S' + IntToStr(I), 'sub', 'left\sub');
-    for I:= 1 to 30 do G.Node('app.A' + IntToStr(I), 'app', 'app');
-    for I:= 1 to 30 do G.Node('low.L' + IntToStr(I), 'low', 'lowlib');
+    for I:= 1 to 12 do G.Node(C(I), 'u' + IntToStr(I), 'ui');  // dl:ok magic-literal@1d7d -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 10 do G.Node('base.B' + IntToStr(I), 'base', 'base');  // dl:ok magic-literal@288b -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 5 do G.Node('left.L' + IntToStr(I), 'left', 'left');  // dl:ok magic-literal@c88b -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 5 do G.Node('right.R' + IntToStr(I), 'right', 'right');  // dl:ok magic-literal@1fd4 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 5 do G.Node('sub.S' + IntToStr(I), 'sub', 'left\sub');  // dl:ok magic-literal@b333 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 30 do G.Node('app.A' + IntToStr(I), 'app', 'app');  // dl:ok magic-literal@414f -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 30 do G.Node('low.L' + IntToStr(I), 'low', 'lowlib');  // dl:ok magic-literal@2db9 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     G.Node('tiny.T1', 'tiny', 'tiny');
     G.Node('tiny.T2', 'tiny', 'tiny');
-    for I:= 1 to 30 do
+    for I:= 1 to 30 do  // dl:ok magic-literal@a066 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     begin
       G.Node('misc.A' + IntToStr(I), 'misc', 'misc');
       G.Node('misc.Z' + IntToStr(I), 'misc', 'misc');
       G.Edge('misc.A' + IntToStr(I), 'misc.Z' + IntToStr(I));
     end;
-    for I:= 1 to 12 do
+    for I:= 1 to 12 do  // dl:ok magic-literal@da01 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     begin
       G.Edge(C(I), 'core.Ping');
       G.Edge('core.Orch', C(I));
-      if I <= 6 then G.Edge(C(I), 'core.Mid') else G.Edge('core.Mid', C(I));
+      if I <= 6 then G.Edge(C(I), 'core.Mid') else G.Edge('core.Mid', C(I));  // dl:ok magic-literal@0d75 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     end;
     G.Edge('core.Ping', 'core.Ping');   { self-call: not an edge }
     G.Edge(C(1), 'core.Ping');          { duplicate: counted once }
-    for I:= 1 to 10 do G.Edge(C(I), 'base.B' + IntToStr(I));
-    G.Edge('base.B1', C(12));           { against the flow ui -> base }
-    for I:= 1 to 30 do G.Edge('app.A' + IntToStr(I), 'low.L' + IntToStr(I));
-    for I:= 1 to 3 do G.Edge('low.L' + IntToStr(I), 'app.A' + IntToStr(I + 1)); { 3 against 30: no cap on n }
+    for I:= 1 to 10 do G.Edge(C(I), 'base.B' + IntToStr(I));  // dl:ok magic-literal@09a2 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    G.Edge('base.B1', C(12));           { against the flow ui -> base }  // dl:ok magic-literal@1f46 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 30 do G.Edge('app.A' + IntToStr(I), 'low.L' + IntToStr(I));  // dl:ok magic-literal@261f -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    for I:= 1 to 3 do G.Edge('low.L' + IntToStr(I), 'app.A' + IntToStr(I + 1)); { 3 against 30: no cap on n }  // dl:ok magic-literal@323d -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     G.Edge('left.L2', 'left.L3');
     G.Edge('left.L4', 'left.L5');
     G.Edge('right.R2', 'right.R3');
@@ -187,9 +187,9 @@ end;
 procedure TDLV169ChartReportAnalysisTest.ThresholdFloor;
 begin
   var T:= HealthThreshold([0, 2, 2, 2]);
-  Assert.AreEqual(3, T.Connected);
-  Assert.AreEqual(Double(2), T.Mean, 1E-9);
-  Assert.AreEqual(Double(0), T.Sd, 1E-9);
+  Assert.AreEqual(3, T.Connected);  // dl:ok magic-literal@6472 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(Double(2), T.Mean, 1E-9);  // dl:ok magic-literal@69a3 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(Double(0), T.Sd, 1E-9);  // dl:ok magic-literal@7bd2 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.AreEqual(HEALTH_MIN_DEGREE, T.Value);
   Assert.AreEqual(0, T.Gods);
 end;
@@ -199,24 +199,24 @@ var
   D: TArray<Integer>;
   I: Integer;
 begin
-  SetLength(D, 100);
-  for I:= 0 to 98 do D[I]:= 1;
-  D[99]:= 100;
+  SetLength(D, 100);  // dl:ok magic-literal@c315 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  for I:= 0 to 98 do D[I]:= 1;  // dl:ok large-magic-number@bfda, magic-literal@bfda -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  D[99]:= 100;  // dl:ok magic-literal@fc87 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   var T:= HealthThreshold(D);
-  Assert.AreEqual(Double(1.99), T.Mean, 1E-9);
-  Assert.AreEqual(Double(9.85037), T.Sd, 1E-4);
-  Assert.AreEqual(32, T.Value);
+  Assert.AreEqual(Double(1.99), T.Mean, 1E-9);  // dl:ok magic-literal@d240 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(Double(9.85037), T.Sd, 1E-4);  // dl:ok magic-literal@e2df -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(32, T.Value);  // dl:ok magic-literal@a2b6 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.AreEqual(1, T.Gods);
 end;
 
 procedure TDLV169ChartReportAnalysisTest.Roles;
 begin
-  Assert.AreEqual(ROLE_HUB, HealthRole(6, 6));
-  Assert.AreEqual(ROLE_HUB, HealthRole(3, 3));
-  Assert.AreEqual(ROLE_WIDELY_USED, HealthRole(12, 0));
-  Assert.AreEqual(ROLE_WIDELY_USED, HealthRole(3, 2));
-  Assert.AreEqual(ROLE_ORCHESTRATOR, HealthRole(0, 12));
-  Assert.AreEqual(ROLE_ORCHESTRATOR, HealthRole(2, 3));
+  Assert.AreEqual(ROLE_HUB, HealthRole(6, 6));  // dl:ok magic-literal@3974 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(ROLE_HUB, HealthRole(3, 3));  // dl:ok magic-literal@ba07 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(ROLE_WIDELY_USED, HealthRole(12, 0));  // dl:ok magic-literal@6ac3 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(ROLE_WIDELY_USED, HealthRole(3, 2));  // dl:ok magic-literal@2d47 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(ROLE_ORCHESTRATOR, HealthRole(0, 12));  // dl:ok magic-literal@169d -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+  Assert.AreEqual(ROLE_ORCHESTRATOR, HealthRole(2, 3));  // dl:ok magic-literal@416c -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
 end;
 
 procedure TDLV169ChartReportAnalysisTest.GodNodesRankedDistinct;
@@ -227,15 +227,15 @@ begin
     Assert.AreEqual(3, Integer(R.GodNodes.Count), 'gods');
     Assert.AreEqual('core.Mid', R.GodNodes[0].Name);
     Assert.AreEqual(ROLE_HUB, R.GodNodes[0].Role);
-    Assert.AreEqual(6, R.GodNodes[0].FanIn);
-    Assert.AreEqual(6, R.GodNodes[0].FanOut);
+    Assert.AreEqual(6, R.GodNodes[0].FanIn);  // dl:ok magic-literal@5809 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    Assert.AreEqual(6, R.GodNodes[0].FanOut);  // dl:ok magic-literal@84e3 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     Assert.AreEqual('core.Orch', R.GodNodes[1].Name);
     Assert.AreEqual(ROLE_ORCHESTRATOR, R.GodNodes[1].Role);
     Assert.AreEqual('core.Ping', R.GodNodes[2].Name);
     Assert.AreEqual(ROLE_WIDELY_USED, R.GodNodes[2].Role);
     Assert.AreEqual(12, R.GodNodes[2].FanIn, 'duplicate edge counted once, self-call ignored');
     Assert.AreEqual(0, R.GodNodes[2].FanOut, 'self-call is not a callee');
-    Assert.AreEqual('C:\fx\core\core.pas', R.GodNodes[2].Path);
+    Assert.AreEqual('C:\fx\core\core.pas', R.GodNodes[2].Path);  // dl:ok hardcoded-absolute-path@cdc5 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
   finally
     R.Free;
   end;
@@ -247,8 +247,8 @@ begin
   try
     Assert.AreEqual(1, Integer(R.GodUnits.Count), 'god units');
     Assert.AreEqual('core', R.GodUnits[0].Name);
-    Assert.AreEqual(12, R.GodUnits[0].FanIn);
-    Assert.AreEqual(12, R.GodUnits[0].FanOut);
+    Assert.AreEqual(12, R.GodUnits[0].FanIn);  // dl:ok magic-literal@1abd -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    Assert.AreEqual(12, R.GodUnits[0].FanOut);  // dl:ok magic-literal@ef1e -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     Assert.AreEqual(ROLE_HUB, R.GodUnits[0].Role);
   finally
     R.Free;
@@ -265,23 +265,23 @@ begin
     Assert.AreEqual('lowlib', S.FromCluster);
     Assert.AreEqual('low.L1', S.Caller);
     Assert.AreEqual('app.A2', S.Callee);
-    Assert.AreEqual(3, S.PairCalls);
-    Assert.AreEqual(30, S.ReverseCalls);
+    Assert.AreEqual(3, S.PairCalls);  // dl:ok magic-literal@10e9 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+    Assert.AreEqual(30, S.ReverseCalls);  // dl:ok magic-literal@02d7 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     Assert.AreEqual('low.L3', R.Surprises[2].Caller);
     S:= R.Surprises[3];
     Assert.AreEqual(REASON_AGAINST_FLOW, S.Reason);
     Assert.AreEqual('base', S.FromCluster);
     Assert.AreEqual('ui', S.ToCluster);
     Assert.AreEqual('base.B1', S.Caller);
-    Assert.AreEqual(C(12), S.Callee);
+    Assert.AreEqual(C(12), S.Callee);  // dl:ok magic-literal@1e97 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     Assert.AreEqual(1, S.PairCalls);
-    Assert.AreEqual(10, S.ReverseCalls);
+    Assert.AreEqual(10, S.ReverseCalls);  // dl:ok magic-literal@bf83 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     S:= R.Surprises[4];
     Assert.AreEqual(REASON_RARE_LINK, S.Reason);
     Assert.AreEqual('left.L1', S.Caller);
     Assert.AreEqual('right.R1', S.Callee);
     Assert.AreEqual(0, S.ReverseCalls);
-    Assert.AreEqual(5, R.ClusterSizes['left']);
+    Assert.AreEqual(5, R.ClusterSizes['left']);  // dl:ok magic-literal@4985 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   finally
     R.Free;
   end;
@@ -311,20 +311,20 @@ procedure TDLV169ChartReportAnalysisTest.JsonShape;
 begin
   var R:= AnalyzeHealth(BuildInput);
   try
-    var V:= TJSONObject.ParseJSONValue(HealthToJson(R, 10));
+    var V:= TJSONObject.ParseJSONValue(HealthToJson(R, 10));  // dl:ok magic-literal@07a9 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     try
       Assert.IsNotNull(V, 'parses');
       var O:= V as TJSONObject;
       Assert.AreEqual('report/1', O.GetValue<string>('schema'));
-      Assert.AreEqual(3, O.GetValue<Integer>('excluded.library_files'));
-      Assert.AreEqual(12, O.GetValue<Integer>('excluded.calls_into_library'));
-      Assert.AreEqual(10, O.GetValue<Integer>('god_nodes.threshold'));
-      Assert.AreEqual(3, O.GetValue<Integer>('god_nodes.total'));
+      Assert.AreEqual(3, O.GetValue<Integer>('excluded.library_files'));  // dl:ok magic-literal@e16e -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+      Assert.AreEqual(12, O.GetValue<Integer>('excluded.calls_into_library'));  // dl:ok magic-literal@3c7c -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+      Assert.AreEqual(10, O.GetValue<Integer>('god_nodes.threshold'));  // dl:ok magic-literal@cdc6 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
+      Assert.AreEqual(3, O.GetValue<Integer>('god_nodes.total'));  // dl:ok magic-literal@8d8a -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
       Assert.AreEqual('core.Mid', O.GetValue<string>('god_nodes.rows[0].name'));
-      Assert.AreEqual(12, O.GetValue<Integer>('god_nodes.rows[0].degree'));
+      Assert.AreEqual(12, O.GetValue<Integer>('god_nodes.rows[0].degree'));  // dl:ok magic-literal@1320 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
       Assert.AreEqual('core', O.GetValue<string>('god_units.rows[0].name'));
       Assert.AreEqual(REASON_AGAINST_FLOW, O.GetValue<string>('surprising.rows[0].reason'));
-      Assert.AreEqual(30, O.GetValue<Integer>('surprising.rows[0].reverse_calls'));
+      Assert.AreEqual(30, O.GetValue<Integer>('surprising.rows[0].reverse_calls'));  // dl:ok magic-literal@306b -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     finally
       V.Free;
     end;

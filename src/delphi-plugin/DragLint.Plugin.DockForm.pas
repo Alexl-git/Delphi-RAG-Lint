@@ -133,7 +133,7 @@ var
   /// <summary>1.69 SHOW-GRAPH: draws a routine's butterfly as a graph (Editor.pas assigns DLShowButterflyAsGraph;
   /// same hook pattern as GButterflyNav). The Call Graph tab's Show as Graph button, its right-click item and the
   /// node-level "Show &lt;routine&gt; as Graph" call it with the qualified name and the depth chosen on the tab.</summary>
-  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;
+  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;  // dl:ok mutable-global-variable@c27d -- REVIEWED 2026-12-15 v169 INT-ROLL6: a hook Editor.pas assigns once at wizard start, the GButterflyNav pattern: DockForm cannot use Editor (cycle)
 
 implementation
 

@@ -171,7 +171,7 @@ begin
         Inc(Result.Excluded.LibraryFiles);
     end;
     OwnPaths.Sort;
-    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index
+    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index  // dl:ok nativeint-truncation@fee9 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the own files of one index
     Result.Root:= CommonFolder(OwnPaths);
 
     Q.Open(NODES_SQL);

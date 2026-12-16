@@ -74,9 +74,9 @@ uses
 const
   T = 'T';
   DL = 'DISPLAY_LABEL';
-  F1 = 'C:\x\uF1.dfm';
-  F2 = 'C:\x\uF2.dfm';
-  F3 = 'C:\x\uF3.dfm';
+  F1 = 'C:\x\uF1.dfm';  // dl:ok hardcoded-absolute-path@436b -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
+  F2 = 'C:\x\uF2.dfm';  // dl:ok hardcoded-absolute-path@c178 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
+  F3 = 'C:\x\uF3.dfm';  // dl:ok hardcoded-absolute-path@d853 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
 
 procedure TDLV169TtReconRuleTest.Setup;
 begin
@@ -176,7 +176,7 @@ begin
   Assert.AreEqual('conflict', RcStatusName(VRow.Status));
   Assert.AreEqual('Cee', VRow.Preselect);
   Assert.IsTrue(VRow.Alternatives[0].IsFieldName, 'C (3 votes) is listed first and flagged as the field name');
-  Assert.AreEqual<Integer>(3, VRow.Alternatives[0].Votes);
+  Assert.AreEqual<Integer>(3, VRow.Alternatives[0].Votes);  // dl:ok magic-literal@434e -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
 end;
 
 procedure TDLV169TtReconRuleTest.R4_FieldNameOnlyFillsAnEmptyCaption;
@@ -328,7 +328,7 @@ var
 begin
   VFacts := RcGridFacts('Properties.Alignment.Horz = taRightJustify'#13#10'Properties.DisplayFormat = ''0.00'''#13#10 +
     'Properties.EditMask = ''!99'''#13#10'Properties.ReadOnly = True');
-  Assert.AreEqual<Integer>(3, Length(VFacts));
+  Assert.AreEqual<Integer>(3, Length(VFacts));  // dl:ok magic-literal@baa5 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.AreEqual('ALIGNMENT', VFacts[0][0]);
   Assert.AreEqual('1', VFacts[0][1]);
   Assert.AreEqual('DISPLAY_FORMAT', VFacts[1][0]);
@@ -344,7 +344,7 @@ begin
   VPicks := RcParsePicks(['# plan abc', '# a comment', 'T|A|DISPLAY_LABEL'#9'2', 'T|B|DISPLAY_LABEL'#9'=Two\nLines',
     'T|C|DISPLAY_LABEL'#9'keep', 'T|D|DISPLAY_LABEL'#9'preselect', ''], VPlan);
   Assert.AreEqual('abc', VPlan);
-  Assert.AreEqual<Integer>(4, Length(VPicks));
+  Assert.AreEqual<Integer>(4, Length(VPicks));  // dl:ok magic-literal@8064 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.IsTrue(VPicks[0].Kind = rpkAlternative);
   Assert.AreEqual<Integer>(2, VPicks[0].Id);
   Assert.IsTrue(VPicks[1].Kind = rpkTyped);
@@ -372,7 +372,7 @@ begin
   Add('A', DL, 'Alpha', F1);
   Add('A', DL, 'Alfa', F2);
   VBefore := RcPlanHash(Rows);
-  Assert.AreEqual<Integer>(40, Length(VBefore));
+  Assert.AreEqual<Integer>(40, Length(VBefore));  // dl:ok large-magic-number@31d2, magic-literal@31d2 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   VFilter := Default(TRcFilter);
   VFilter.Tables := ['NOPE'];
   Assert.IsFalse(RcListed(Rows[0], VFilter), 'the filter hides the row');

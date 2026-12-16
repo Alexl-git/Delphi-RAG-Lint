@@ -3428,9 +3428,9 @@ begin
           indexed without the preprocessor, or not a host unit, loses both). }
         FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
         { 1.69 COND-SEL-INACT: the includes only an inactive branch names, replaced every parse. }
-        FStore.PutInactiveIncludes(Token, InactIncs);
+        FStore.PutInactiveIncludes(Token, InactIncs);  // dl:ok used-before-assignment@0bdf -- REVIEWED 2026-12-15 v169 INT-ROLL6: a local dynamic array starts as nil, the intended empty value (rule FP, gap logged)
         { 1.69 PP-INC: the host's links to the branches inside its includes, replaced every parse. }
-        FStore.PutIncludeRegions(Token, IncRegs);
+        FStore.PutIncludeRegions(Token, IncRegs);  // dl:ok used-before-assignment@3edb -- REVIEWED 2026-12-15 v169 INT-ROLL6: a local dynamic array starts as nil, the intended empty value (rule FP, gap logged)
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
         if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,

@@ -197,7 +197,7 @@ begin
     (Length(RepoTablesFor(9)) = Length(RepoTablesFor(8)) + 1) and (RepoTablesFor(9)[High(RepoTablesFor(9))].Name = 'DL_DATASET_HOMES')
     and (RepoTablesFor(8)[High(RepoTablesFor(8))].Name = 'DL_ENUM_TYPES'));
   Check('12g3 schema 10 adds exactly DL_FIELD_PROVENANCE, last; schema 9 has no such table (1.69, TT-RECON-ENG)',
-    (Length(RepoTablesFor(10)) = Length(RepoTablesFor(9)) + 1) and (RepoTablesFor(10)[High(RepoTablesFor(10))].Name = 'DL_FIELD_PROVENANCE')
+    (Length(RepoTablesFor(10)) = Length(RepoTablesFor(9)) + 1) and (RepoTablesFor(10)[High(RepoTablesFor(10))].Name = 'DL_FIELD_PROVENANCE')  // dl:ok magic-literal@ca0d -- REVIEWED 2026-12-15 v169 INT-ROLL6: the schema version this check is about, named in its text
     and (RepoTablesFor(9)[High(RepoTablesFor(9))].Name = 'DL_DATASET_HOMES'));
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));
 

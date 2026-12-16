@@ -202,7 +202,7 @@ var
   vPath: string;
   vColumn: TFrGridColumn;
 begin
-  Check('S1 REPO_SCHEMA_VERSION is 10 (1.69 schema 10 follows 9)', REPO_SCHEMA_VERSION = 10, IntToStr(REPO_SCHEMA_VERSION));
+  Check('S1 REPO_SCHEMA_VERSION is 10 (1.69 schema 10 follows 9)', REPO_SCHEMA_VERSION = 10, IntToStr(REPO_SCHEMA_VERSION));  // dl:ok magic-literal@cffb -- REVIEWED 2026-12-15 v169 INT-ROLL6: the schema version this check is about, named in its text
   Check('S2 schema 5 has the tables of schema 4, no new table', TableNames(RepoTablesFor(5)) = TableNames(RepoTablesFor(4)),
     TableNames(RepoTablesFor(5)));
   Check('S3 DL_FIELDS_INFO 5 = 4 + NOTES, DERIVED_KIND (last, in this order)',

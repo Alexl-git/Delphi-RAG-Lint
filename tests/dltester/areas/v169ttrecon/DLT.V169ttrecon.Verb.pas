@@ -189,7 +189,7 @@ procedure TDLV169TtReconVerbTest.S1_Schema10;
 var
   VR: TDLRunResult;
 begin
-  Assert.AreEqual<Integer>(10, FReport.GetValue<Integer>('repositorySchema'));
+  Assert.AreEqual<Integer>(10, FReport.GetValue<Integer>('repositorySchema'));  // dl:ok magic-literal@bd71 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.AreEqual('reconcile/1', FReport.GetValue<string>('schema'));
   VR := Run(['repo', 'info', '--repo', FRepo]);
   Assert.Contains(VR.StdOut, 'DL_FIELD_PROVENANCE: 0 rows', VR.StdOut);
@@ -295,7 +295,7 @@ begin
     Assert.AreEqual<Integer>(0, (VAlt as TJSONObject).GetValue<Integer>('gridVotes'), 'cxGrid1DBTableView1A states no Caption');
     Inc(VVotes, (VAlt as TJSONObject).GetValue<Integer>('votes'));
   end;
-  Assert.AreEqual<Integer>(3, VVotes);
+  Assert.AreEqual<Integer>(3, VVotes);  // dl:ok magic-literal@7767 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
 end;
 
 procedure TDLV169TtReconVerbTest.R11_GridLocalNotListed;
@@ -394,7 +394,7 @@ begin
   VStart := Pos('[DL_FIELDS_INFO T|A]', VText);
   VEnd := Pos(#13#10#13#10, VText, VStart);
   Assert.IsTrue((VStart > 0) and (VEnd > VStart), 'the backup has the T|A record');
-  VCut := Copy(VText, 1, VStart - 1) + Copy(VText, VEnd + 4, MaxInt);
+  VCut := Copy(VText, 1, VStart - 1) + Copy(VText, VEnd + 4, MaxInt);  // dl:ok magic-literal@fdbb -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   VCut := VCut.Replace('#end DL_FIELDS_INFO 10', '#end DL_FIELDS_INFO 9');
   TFile.WriteAllText(TPath.Combine(FDir, 'orphan-cut.txt'), VCut, TEncoding.ASCII);
   VR := Run(['repo', 'restore', '--repo', TPath.Combine(FDir, 'orphan2.dlrepo'), '--in', TPath.Combine(FDir, 'orphan-cut.txt')]);

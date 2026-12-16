@@ -419,7 +419,7 @@ end;
 class function TT4eDcc.MsBuild(const pDproj, pConfig, pPlatform: string): TDLProcResult;  // dl:ok data-clump@6e92 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Dir: string:= TPath.GetDirectoryName(pDproj);
-  var Bat: string:= TPath.Combine(TPath.GetTempPath, 't4e_msbuild_' + TGUID.NewGuid.ToString.Substring(1, 8) + '.bat'); // temp folder, never the project folder: a leftover bat dirtied the working tree (TEST-CONV4)
+  var Bat: string:= TPath.Combine(TPath.GetTempPath, 't4e_msbuild_' + TGUID.NewGuid.ToString.Substring(1, 8) + '.bat'); // temp folder, never the project folder: a leftover bat dirtied the working tree (TEST-CONV4)  // dl:ok magic-literal@1678 -- REVIEWED 2026-12-15 v169 INT-ROLL6: start and length of the 8 hex characters cut from a GUID for a unique name
   TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /d "' + Dir + '"'#13#10 +
     'msbuild /t:Build /p:Config=' + pConfig + ' /p:Platform=' + pPlatform + ' /v:normal "' + TPath.GetFileName(pDproj) + '"'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
