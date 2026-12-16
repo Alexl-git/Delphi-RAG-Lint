@@ -294,7 +294,7 @@ type
   /// one of two test orders that prove an analysis's answer does not depend on the visit order.</summary>
   /// <remarks>1.69 PERF-DATAFLOW3. dsIndexOrder sweeps 0 .. N - 1, dsReverseIndexOrder N - 1 .. 0 (the
   /// adversarial order: on a forward analysis most blocks are met before their predecessors).</remarks>
-  TDataFlowSweep = (dsReversePostorder, dsIndexOrder, dsReverseIndexOrder);
+  TDataFlowSweep = (dsReversePostorder, dsIndexOrder, dsReverseIndexOrder);  // dl:ok unused-enum-value@34ae -- REVIEWED 2026-12-15 v169 INT-ROLL6: a test order: DLTester v169perfdataflow sets it through GDataFlowSweep, DataFlowSweepOrder reaches it as its else case
 
 var
   /// <summary>TEST SEAM: the sweep order every TDataFlowSolver.Solve uses. Production never writes it
