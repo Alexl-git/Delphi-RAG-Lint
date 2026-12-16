@@ -25,6 +25,11 @@ unit DRagLint.Lint.ReadNeverAssigned;
       the bare-name merge across project + library is the fallback for an
       unbound call;
     * its address taken (`@X`);
+    * a method called on it while its type is a RECORD (`FLock.BeginRead`, 1.69
+      LINT-FP2): the method gets the record itself as Self and may fill it. Also on
+      an element of a static array of records and on a record inside the record.
+      Not a class method (no Self), a property or a field read; a field of a class,
+      pointer or unresolved type is never changed by a call through it;
     * an UNBOUND ref of the same name that writes by any of the shapes above
       (the resolver left it unbound -- a write through it may be this symbol);
     * a property naming it as its `write` accessor;
@@ -112,6 +117,7 @@ const
   KIND_PROPERTY     = 'property';
   VIS_PUBLISHED     = 'published';
   ANY_ARG           = -1;
+  MAX_ALIAS_HOPS    = 8;     { type A = B; B = C; ..: a cycle ends here }
   NO_POS            = -1;    { BeforeReceiver: the brackets do not balance }
   CALLEE_UNKNOWN    = 0;     { nothing declares the name }
   CALLEE_ROUTINE    = 1;
@@ -167,12 +173,18 @@ type
     procedure LearnCallee(const ACallee, ALower: string);
     function BoundCallee(AFileId: Int64; ASrc: TSrcText; AOffset: Integer; out AModes: TArray<Boolean>): Boolean;
     function ArgVerdict(AFileId: Int64; ASrc: TSrcText; B: Integer): TWriteVerdict;
+    function RecordOf(const ATypeText: string; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore);
     destructor Destroy; override;
     /// <summary>Whether the ref at its source position writes (or may write) the
     /// name it spells. An unreadable or drifted file answers wvWrite.</summary>
     function Classify(const ARef: TReference): TWriteVerdict;
+    /// <summary>Whether the ref calls a method on the record ASym holds, which may change it (`FLock.BeginRead`).</summary>
+    /// <param name="ARef">A read ref of ASym's name, in this collector's index.</param>
+    /// <param name="ASym">The field or global; its Signature is its type.</param>
+    /// <returns>False for a class, pointer or unresolved type, a class method, a property or a field read.</returns>
+    function CallsRecordMethod(const ARef: TReference; const ASym: TSymbol): Boolean;
     /// <summary>The declaration text after the symbol's name up to its ';'
     /// (at most DECL_LOOKAHEAD lines), lower-cased; '' when unreadable.</summary>
     function DeclTail(const ASym: TSymbol): string;
@@ -682,6 +694,82 @@ begin
   Result:= ArgVerdict(ARef.FileId, Src, B);
 end;
 
+{ The record a type text names, through aliases, with the index that declares it (the project first). False for
+  every other type: `^TRec`, an array and a class answer no record. }
+function TCollector.RecordOf(const ATypeText: string; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
+begin
+  Result:= False;
+  ARec  := Default(TSymbol);
+  AIn   := nil;
+  var Name: string:= Trim(ATypeText);
+  for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
+  begin
+    if StartsText('type ', Name) then Name:= Trim(Copy(Name, Length('type ') + 1, MaxInt));
+    var Alias: string:= '';
+    var Leaf : string:= if Name = '' then '' else Name.Split(['<'])[0];  { '' splits into no part at all }
+    Leaf:= Trim(Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt));
+    if Leaf = '' then Exit;
+    for var S: ISymbolStore in [FStore, FLib] do
+    begin
+      if (S = nil) or (Alias <> '') then Continue;
+      for var T: TSymbol in S.FindSymbolsByNameAnyCase(Leaf) do
+        if T.Kind = skRecord then
+        begin
+          ARec:= T;
+          AIn := S;
+          Exit(True);
+        end
+        else if T.Kind in [skClass, skInterface, skEnum] then Exit
+        else if T.Kind = skTypeAlias then Alias:= Trim(T.Signature);
+    end;
+    if Alias = '' then Exit;
+    Name:= Alias;
+  end;
+end;
+
+{ The element type of a STATIC array's type text (`array [0 .. 1] of T` -> T), '' for every other type: only a static
+  array holds its elements in place. }
+function StaticElementType(const ATypeText: string): string;
+begin
+  Result:= '';
+  var Open: Integer:= Pos('[', ATypeText);
+  if (Open = 0) or not SameText(Trim(Copy(ATypeText, 1, Open - 1)), 'array') then Exit;
+  var Rest: string:= Trim(Copy(ATypeText, SkipBalancedFwd(ATypeText, Open), MaxInt));
+  if StartsText('of ', Rest) then Result:= Trim(Copy(Rest, Length('of ') + 1, MaxInt));
+end;
+
+function TCollector.CallsRecordMethod(const ARef: TReference; const ASym: TSymbol): Boolean;
+var
+  Src: TSrcText;
+  Rec: TSymbol;
+  Hit: ISymbolStore;
+begin
+  Result:= False;
+  Src:= TextOf(ARef.FileId);
+  if Src = nil then Exit;
+  var S: string:= Src.Text;
+  var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  var TypeText: string:= if P > 0 then Trim(ASym.Signature) else '';
+  P:= SkipWsFwd(S, P + Length(ARef.NameText));
+  while P < Length(S) do
+  begin
+    if S[P] = '[' then
+    begin
+      TypeText:= StaticElementType(TypeText);  { '' names no record: the next step ends the walk }
+      P:= SkipWsFwd(S, SkipBalancedFwd(S, P));
+      Continue;
+    end;
+    if (S[P] <> '.') or not RecordOf(TypeText, Rec, Hit) then Exit;
+    var First: Integer:= SkipWsFwd(S, P + 1);
+    P:= First;
+    while (P <= Length(S)) and CharInSet(S[P], IDENT_PART) do Inc(P);
+    var M: TSymbol:= Hit.FindChildSymbolByName(Rec.Id, Copy(S, First, P - First));
+    if (M.Id <= 0) or (M.Kind <> skField) then Exit((M.Id > 0) and IsRoutineKind(M.Kind) and not M.IsClassMethod);
+    TypeText:= Trim(M.Signature);  { a record inside the record: go on }
+    P:= SkipWsFwd(S, P);
+  end;
+end;
+
 function TCollector.DeclTail(const ASym: TSymbol): string;
 var
   Src: TSrcText;
@@ -789,7 +877,7 @@ begin
     C:= TCollector.Create(S, ALibStore);
     AColls.Add(Pointer(S), C);
   end;
-  Result:= C.Classify(R) = wvWrite;
+  Result:= (C.Classify(R) = wvWrite) or C.CallsRecordMethod(R, ASym);
 end;
 
 function CollectReadNeverAssigned(const AStore, ALibStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
@@ -1061,22 +1149,31 @@ begin
       for var R in AStore.GetReferencesFromFile(Fi) do Take(R);
 
     { the names still undecided -- only their unbound refs need the text check }
-    var OpenNames: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    var OpenNames: TDictionary<string, TArray<TSymbol>>:= TDictionary<string, TArray<TSymbol>>.Create;
     try
       for var Pair in Cand do
-        if Undecided(Pair.Key) then OpenNames.AddOrSetValue(LowerCase(Pair.Value.Name), True);
+        if Undecided(Pair.Key) then
+        begin
+          var Same: TArray<TSymbol>;
+          if not OpenNames.TryGetValue(LowerCase(Pair.Value.Name), Same) then Same:= nil;
+          OpenNames.AddOrSetValue(LowerCase(Pair.Value.Name), Same + [Pair.Value]);
+        end;
       { pass 2: classify the queued refs by their source text }
       for var PF in Pending do
         for var R in PF.Value do
         begin
-          var Lc: string:= LowerCase(R.NameText);
+          var Lc  : string:= LowerCase(R.NameText);
+          var Same: TArray<TSymbol>;
           if R.SymbolId > 0 then
           begin
             if not Undecided(R.SymbolId) then Continue;
-            if Coll.Classify(R) = wvWrite then Written.AddOrSetValue(R.SymbolId, True);
+            if (Coll.Classify(R) = wvWrite) or Coll.CallsRecordMethod(R, Cand[R.SymbolId]) then Written.AddOrSetValue(R.SymbolId, True);
           end
-          else if OpenNames.ContainsKey(Lc) and not NameWritten.ContainsKey(Lc) and (Coll.Classify(R) = wvWrite) then
-            NoteUnboundWrite(R);
+          else if OpenNames.TryGetValue(Lc, Same) and not NameWritten.ContainsKey(Lc) then
+            if Coll.Classify(R) = wvWrite then NoteUnboundWrite(R)
+            else  { an unbound receiver: only the candidates whose own type has the method }
+              for var C: TSymbol in Same do
+                if Coll.CallsRecordMethod(R, C) then Written.AddOrSetValue(C.Id, True);
         end;
     finally
       OpenNames.Free;

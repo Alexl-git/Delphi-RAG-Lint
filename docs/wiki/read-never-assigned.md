@@ -20,6 +20,7 @@ Any one of these silences the symbol:
 - passing it where the callee takes it by `var` / `out` -- a project routine, a platform-library routine, an RTL intrinsic (`SetLength`, `Inc`, `Val`, `Read`, ...), or a callee neither index knows;
   when the resolver bound the call (`Show(X)`, `Obj.Show(X)`), only THAT routine's own declaration (its overload set) decides; a same-named routine elsewhere -- e.g. ShlObj's `IFileViewer.Show(var ...)` -- no longer silences it. Only an unbound call (a late-bound `Variant`, an unknown receiver type) falls back to every project and library routine of that bare name, and then any `var` / `out` among them counts (silence, never a false finding);
 - taking its address (`@X`);
+- calling a method on it while its type is a **record** (`FLock.BeginRead` on a `TLightweightMREW`, 1.69): the method gets the record itself as `Self` and may fill it. An element of a static array of records and a record inside the record count the same. A class method, a property or a field read does not, and neither does a call through a class-typed field: one that is never created stays reported;
 - a property naming it as its `write` accessor;
 - a global declared with an initialiser (`G: Integer = 7`), declared `absolute`, or the target of an `absolute` alias;
 - an unbound ref of the same name that writes by any of the shapes above.
