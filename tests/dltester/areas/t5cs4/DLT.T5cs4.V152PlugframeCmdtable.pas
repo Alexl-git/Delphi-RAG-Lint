@@ -71,6 +71,8 @@ const
   HOOK_FACTORY_LINE = 'Result:= AddWrappedItem(AParent, ACaption, AClick);';
   PROGRESS_FORM_LINE = 'Form.Caption:= ''drag-lint Call Graph'';';
   { 1.69 SHOW-GRAPH: the 6 Show as Graph menu lines (featuregen show-graph), added after the base commit. }
+  { CLIIDE-3 (owner 2026-12-15): seven items moved to the Refactor submenu; their lines leave both sides of the compare. Where they are now: area v169renamefix. }
+  MOVED_LINE = '\bInvoke(Rename|ConvertFieldToProperty|ExtractMethodMenu|SafeDelete|CreateEnumHelper|HelpersOf|AllowFinding)\b|\bSubRefactor\b';
   SHOW_GRAPH_LINE = '\bSubShowGraph\b|\bInvokeExportGraphAsGraph\b';
 
 procedure Check(pCond: Boolean; const pWhat: string);
@@ -94,7 +96,7 @@ function MenuLines(const pText: string; pDropHookLines: Boolean): TArray<string>
 begin
   Result:= [];
   for var L: string in pText.Split([#13#10, #10]) do
-    if C4Rx(L, MENU_LINE) then
+    if C4Rx(L, MENU_LINE) and not C4Rx(L, MOVED_LINE) then
     begin
       var T: string:= L.Trim;
       if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE) or C4Rx(T, SHOW_GRAPH_LINE)) then
@@ -192,12 +194,13 @@ end;
 function Fixture: TMenuItem;
 begin
   Result:= TMenuItem.Create(nil);
-  for var s in TArray<string>.Create('Full Compile Sweep', '-', 'Rename Symbol...', 'Extract Method (selection)... (Ctrl+Alt+M)',
-    'Safe Delete Symbol...', 'drag-lint Options...', '-') do S4AddItem(Result, s, nil);
+  for var s in TArray<string>.Create('Full Compile Sweep', '-', 'Show Structure') do S4AddItem(Result, s, nil);
+  Sub(Result, 'Refactor', ['Rename Symbol...', 'Allow a Finding on This Line...']);
+  for var s in TArray<string>.Create('drag-lint Options...', '-') do S4AddItem(Result, s, nil);
   Sub(Result, 'Uses && Dependencies', ['Uses Audit -- interface->impl moves + unused...']);
   Sub(Result, 'Reports', ['Forms for testers (CSV)...']);
   Sub(Result, 'Inspect Symbol', ['Class Surface...']);
-  Sub(Result, 'Code Quality', ['Run Lint All (Full Report)...', 'Allow a Finding on This Line...']);
+  Sub(Result, 'Code Quality', ['Run Lint All (Full Report)...', 'Project Structure Rules (god-class, layering...)...']);
   Sub(Result, 'Generate && Export', ['Doc Comment Stub (symbol)...']);
   Sub(Result, 'Convert Components', ['Open Conversion Editor...']);
   Sub(Result, 'Bookmarks', ['Go to Bookmark...']);

@@ -123,6 +123,7 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Refactor.Rename
+  , DRagLint.Resolver.TypeAt  { ResolveRenameTarget }
   , DRagLint.Refactor.RenameProof
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.CompileGate  // dl:ok uses-global-census@3e61 -- REVIEWED 2026-12-04 INT-166: GATE-B -- the LSP rename gate bounds each scratch-mirror build through CompileGate.GBuildTimeoutMs (600 s when the server runs without --build-timeout); one deliberate shared setting, not-thread-safe noted for 1.67
@@ -204,6 +205,7 @@ type
     Col0 : Integer;      // the client's UTF-16 column: RangeJson, text scans, ResolveSymbolAt, IdentifierAtPosition
     Sym  : TSymbol;
     Store: ISymbolStore; // the document's own store: StoresForFile(Path)[0]
+    Reason: string;      // why ResolveTarget answered False; '' when the request itself is malformed
   end;
 
 // True when textDocument is an object holding a uri and position is an object (no EInvalidCast on a malformed request).
@@ -228,12 +230,14 @@ begin
   if not ParamsShapeOk(AParams, Doc, PosObj) then Exit;
   ATarget.Path:= ACtx.FileFromUri(Doc.GetValue('uri').Value);
   if (ATarget.Path = '') or not IntField(PosObj, 'line', ATarget.Line0) or not IntField(PosObj, 'character', ATarget.Col0) then Exit;
-  // S7 / 1.52 COLS: the client's UTF-16 column is the resolver's unit too (the tree's byte column is mapped inside).
-  var HitStore: ISymbolStore;
-  if not ACtx.ResolveSymbolAt(ATarget.Path, ATarget.Line0, ATarget.Col0, ATarget.Sym, HitStore) then Exit;
   var Own: TArray<ISymbolStore>:= ACtx.StoresForFile(ATarget.Path); // a copy; the server's list is untouched
   if Length(Own) = 0 then Exit;
   ATarget.Store:= Own[0];
+  // 1.69 RENAME-FIX: not ResolveSymbolAt -- hover's rule falls back to the first symbol of that name, and Rename would
+  // then rewrite another class's member. S7 / 1.52 COLS: the client's UTF-16 column is the resolver's unit too.
+  var At: TRenameTargetAt:= TTypeAtResolver.ResolveRenameTarget(Own, ATarget.Path, ATarget.Line0 + 1, ATarget.Col0 + 1);
+  ATarget.Sym   := At.Target;
+  ATarget.Reason:= At.Reason;
   Result:= (ATarget.Sym.QualifiedName <> '') and (Length(ATarget.Store.FindSymbolsByQualifiedName(ATarget.Sym.QualifiedName)) > 0);
 end;
 
@@ -383,7 +387,8 @@ begin
   var T: TRenameTarget;
   if not ResolveTarget(ACtx, AParams, T) then
   begin
-    ACtx.ReplyError(AId, ERR_REQUEST_FAILED, 'cannot rename -- no symbol declared in this project''s index at this position');
+    ACtx.ReplyError(AId, ERR_REQUEST_FAILED, 'cannot rename -- no symbol declared in this project''s index at this position'
+      + (if T.Reason <> '' then ': ' + T.Reason else ''));
     Exit;
   end;
   var QN: string:= T.Sym.QualifiedName;

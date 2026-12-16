@@ -5,9 +5,29 @@ a text find/replace when a symbol appears in many units, so every
 reference is updated together.
 
 ## Reaching it in the IDE
-drag-lint > Rename Symbol...
+drag-lint > Refactor > Rename Symbol...
 
 Keyboard shortcut: Ctrl+Alt+R.
+
+**Which symbol the dialog opens with (1.69).** `Symbol qname` is filled in only when
+the index is certain which symbol the caret is on: a use the index has bound, the
+name in a declaration or an implementation header, or a parameter of the routine.
+Otherwise the field holds the bare identifier and the output box says why; type the
+qualified name, or click Preview: with a bare name it changes nothing and lists the
+candidates. The dialog refuses to pick when
+
+- the file is not in the project index, or the editor text differs from the saved file
+  at the caret (save first);
+- the index has not bound this use (put the caret on the declaration instead);
+- the symbol belongs to a library;
+- the qualified name also names another parameter or local: two overloads that both have
+  a parameter `X` share `Unit.TClass.Method.X`, and a rename by name would change both.
+
+The LSP's `textDocument/rename` and `prepareRename` follow the same rule.
+
+The dialog passes the platform library index to Preview and Apply (`--library-db`), the
+one the other menu commands use. Without it Apply refuses every symbol that is not local
+to a routine (`no-library`).
 
 ## Running it from the CLI
 The feature map's Mechanism column marks this row "delegates" -- the menu

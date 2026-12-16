@@ -27,8 +27,8 @@
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Inspect Symbol > Helpers of Type...",
-      "steps": ["Needs an index of the project", "drag-lint > Inspect Symbol > Helpers of Type...", "Enter the type; its helpers are listed"]
+      "path": "drag-lint > Refactor > Helpers of Type...",
+      "steps": ["Needs an index of the project", "drag-lint > Refactor > Helpers of Type...", "Enter the type; its helpers are listed"]
     }
   ],
   "audience": "both",
@@ -45,9 +45,9 @@
   ],
   "notes": "issued by the plugin from TDragLintStructureForm.EnsureFixableRules (DragLint.Plugin.StructureForm.pas)",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-15",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
-    "surfaceHash": "63b1c165c1f4705c63789ae451d96bb79c0a3a8e6a8d670ea8d1342d6cde958c"
+    "build": "1.68.3-alpha",
+    "surfaceHash": "62ccfd02ecc84e4d1343eb4992a1abdc7fb5e471d161354871825f0379ab6b0b"
   }
 }

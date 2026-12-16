@@ -64,8 +64,8 @@
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Extract Method (selection)... (Ctrl+Alt+M)",
-      "steps": ["Select the statements to extract in the editor", "drag-lint > Extract Method (selection)... (Ctrl+Alt+M)", "Enter the new method name, review the dry-run preview, then apply; the unit reloads from disk"]
+      "path": "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)",
+      "steps": ["Select the statements to extract in the editor", "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)", "Enter the new method name, review the dry-run preview, then apply; the unit reloads from disk"]
     }
   ],
   "audience": "both",
@@ -81,9 +81,9 @@
   ],
   "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-15",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "bbb22fa0a9ca1359963ff2c3f9886abdc7b3f918e0d47fe2d8dd16ec4e58a76a"
+    "build": "1.68.3-alpha",
+    "surfaceHash": "ae4b830ee20f58a05cc70892ed755e6cde68af5cce46dfb2ac0ebb15295d872d"
   }
 }

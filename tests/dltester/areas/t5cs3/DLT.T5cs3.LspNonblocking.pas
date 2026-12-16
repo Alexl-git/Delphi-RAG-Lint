@@ -890,6 +890,7 @@ procedure TestIdentSpan;
 var
   S, E: Integer;
   Tok : string;
+  Why : string;
 begin
   Check('S1 middle of an identifier', DLIdentSpanAt('  FooBar := 1;', 4, S, E) and (S = 2) and (E = 8), Format('%d..%d', [S, E]));  // dl:ok magic-literal@9f64 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('S2 first char', DLIdentSpanAt('  FooBar := 1;', 2, S, E) and (S = 2) and (E = 8));  // dl:ok magic-literal@cf59 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
@@ -900,17 +901,17 @@ begin
   Check('S7 past the end of the line', not DLIdentSpanAt('abc', 3, S, E));
   Check('S8 negative column', not DLIdentSpanAt('abc', -1, S, E));
   Check('S9 underscore and digits belong to the identifier', DLIdentSpanAt('x _a1_ y', 3, S, E) and (S = 2) and (E = 6));  // dl:ok magic-literal@f9bb -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  { T  DLParseTypeAtResolved (pure): the rename dialog's Symbol pre-fill }
+  { T  DLParseRenameTarget (pure): the rename dialog's Symbol pre-fill }
   Check('T1 resolved qname + token',
-    (DLParseTypeAtResolved('{"token":"R","resolved":"Blueprint4.PDFImport.TPdfOverlayPanel.MouseUp.R","kind":"x"}', Tok) = 'Blueprint4.PDFImport.TPdfOverlayPanel.MouseUp.R') and (Tok = 'R'), Tok);
+    (DLParseRenameTarget('{"token":"R","rename_target":"Blueprint4.PDFImport.TPdfOverlayPanel.MouseUp.R","kind":"x"}', Tok, Why) = 'Blueprint4.PDFImport.TPdfOverlayPanel.MouseUp.R') and (Tok = 'R'), Tok);
   Check('T2 leading stderr noise before the JSON is ignored',
-    DLParseTypeAtResolved('(loaded 3 rules)' + #13#10 + '{"token":"R","resolved":"A.B.R"}', Tok) = 'A.B.R');
+    DLParseRenameTarget('(loaded 3 rules)' + #13#10 + '{"token":"R","rename_target":"A.B.R"}', Tok, Why) = 'A.B.R');
   Check('T3 token without resolved gives empty qname but keeps the token',
-    (DLParseTypeAtResolved('{"token":"R"}', Tok) = '') and (Tok = 'R'));
-  Check('T4 empty resolved', DLParseTypeAtResolved('{"token":"R","resolved":""}', Tok) = '');
-  Check('T5 not JSON', (DLParseTypeAtResolved('error: no index', Tok) = '') and (Tok = ''));
-  Check('T6 malformed JSON', DLParseTypeAtResolved('{"token":', Tok) = '');
-  Check('T7 empty output', DLParseTypeAtResolved('', Tok) = '');
+    (DLParseRenameTarget('{"token":"R"}', Tok, Why) = '') and (Tok = 'R'));
+  Check('T4 empty rename_target', DLParseRenameTarget('{"token":"R","rename_target":""}', Tok, Why) = '');
+  Check('T5 not JSON', (DLParseRenameTarget('error: no index', Tok, Why) = '') and (Tok = ''));
+  Check('T6 malformed JSON', DLParseRenameTarget('{"token":', Tok, Why) = '');
+  Check('T7 empty output', DLParseRenameTarget('', Tok, Why) = '');
   Check('T8 rename cmdline without --in',
     DLRenameCmdLine('C:\x\dl.exe', 'A.B.R', 'N', 'C:\p.sqlite', '', True, True) =  // dl:ok hardcoded-absolute-path@5ac6 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
       '"C:\x\dl.exe" rename --qname "A.B.R" --to "N" --db "C:\p.sqlite" --dry-run');

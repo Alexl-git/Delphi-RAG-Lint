@@ -2269,8 +2269,8 @@
         },
         {
           "type": "ide-menu",
-          "path": "drag-lint > Inspect Symbol > Helpers of Type...",
-          "steps": ["Needs an index of the project", "drag-lint > Inspect Symbol > Helpers of Type...", "Enter the type; its helpers are listed"]
+          "path": "drag-lint > Refactor > Helpers of Type...",
+          "steps": ["Needs an index of the project", "drag-lint > Refactor > Helpers of Type...", "Enter the type; its helpers are listed"]
         }
       ],
       "audience": "both",
@@ -2287,10 +2287,10 @@
       ],
       "notes": "issued by the plugin from TDragLintStructureForm.EnsureFixableRules (DragLint.Plugin.StructureForm.pas)",
       "verified": {
-        "date": "2026-10-26",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.35.1-alpha",
-        "surfaceHash": "63b1c165c1f4705c63789ae451d96bb79c0a3a8e6a8d670ea8d1342d6cde958c"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "62ccfd02ecc84e4d1343eb4992a1abdc7fb5e471d161354871825f0379ab6b0b"
       }
     },
     {
@@ -9829,8 +9829,8 @@
       "surfaces": [
         {
           "type": "ide-menu",
-          "path": "drag-lint > Code Quality > Allow a Finding on This Line...",
-          "steps": ["Put the caret on the line of the finding", "Choose drag-lint > Code Quality > Allow a Finding on This Line...", "Confirm the rule (prefilled when the diagnostics hold one for that line), then choose Yes to write the dl:ok review or No for a dry-run preview"]
+          "path": "drag-lint > Refactor > Allow a Finding on This Line...",
+          "steps": ["Put the caret on the line of the finding", "Choose drag-lint > Refactor > Allow a Finding on This Line...", "Confirm the rule (prefilled when the diagnostics hold one for that line), then choose Yes to write the dl:ok review or No for a dry-run preview"]
         },
         {
           "type": "cli",
@@ -9897,10 +9897,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "52a7f09491cc264f7577e47b54319054cc6db836d3def4229c2634b348372a50"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "c0e9674a4ca75f251c95cb335960283efab8acba4f20107d9ac9912531e33168"
       }
     },
     {
@@ -10031,8 +10031,8 @@
         },
         {
           "type": "ide-menu",
-          "path": "drag-lint > Generate & Export > Enum Record Helper (symbol)...",
-          "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Generate & Export > Enum Record Helper (symbol)...", "Confirm the qualified name, then choose Yes to write the helper or No for a dry-run preview; the Structure form right-click Create helper class always writes"]
+          "path": "drag-lint > Refactor > Enum Record Helper (symbol)...",
+          "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Refactor > Enum Record Helper (symbol)...", "Confirm the qualified name, then choose Yes to write the helper or No for a dry-run preview; the Structure form right-click Create helper class always writes"]
         }
       ],
       "audience": "both",
@@ -10048,10 +10048,10 @@
       ],
       "notes": "issued by the plugin from TDragLintStructureForm.CreateEnumHelperClick (DragLint.Plugin.StructureForm.pas) and InvokeCreateEnumHelper (DragLint.Plugin.Editor.pas)",
       "verified": {
-        "date": "2026-11-07",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.46.0-alpha",
-        "surfaceHash": "f2274afabae5b32c87ae2e3e985cecfc279c246739e9480b62390856a44a3f71"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "888105ed6fe2ef74e796350a1b23e18b411dd413411dcb5052a637a2e85e0ff8"
       }
     },
     {
@@ -10344,8 +10344,8 @@
         },
         {
           "type": "ide-menu",
-          "path": "drag-lint > Extract Method (selection)... (Ctrl+Alt+M)",
-          "steps": ["Select the statements to extract in the editor", "drag-lint > Extract Method (selection)... (Ctrl+Alt+M)", "Enter the new method name, review the dry-run preview, then apply; the unit reloads from disk"]
+          "path": "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)",
+          "steps": ["Select the statements to extract in the editor", "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)", "Enter the new method name, review the dry-run preview, then apply; the unit reloads from disk"]
         }
       ],
       "audience": "both",
@@ -10361,10 +10361,10 @@
       ],
       "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "bbb22fa0a9ca1359963ff2c3f9886abdc7b3f918e0d47fe2d8dd16ec4e58a76a"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "ae4b830ee20f58a05cc70892ed755e6cde68af5cce46dfb2ac0ebb15295d872d"
       }
     },
     {
@@ -10752,27 +10752,27 @@
       "surfaces": [
         {
           "type": "ide-menu",
-          "path": "drag-lint > Convert Public Field to Property at Cursor",
-          "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Convert Public Field to Property at Cursor", "The field is rewritten as a property"]
+          "path": "drag-lint > Refactor > Convert Public Field to Property at Cursor",
+          "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Refactor > Convert Public Field to Property at Cursor", "The field is rewritten as a property"]
         }
       ],
       "audience": "both",
       "questions": [
         {
           "ask": "How do I turn a public field into a property?",
-          "command": "drag-lint > Convert Public Field to Property at Cursor"
+          "command": "drag-lint > Refactor > Convert Public Field to Property at Cursor"
         },
         {
           "ask": "Can I wrap a public field without editing every use by hand?",
-          "command": "drag-lint > Convert Public Field to Property at Cursor"
+          "command": "drag-lint > Refactor > Convert Public Field to Property at Cursor"
         }
       ],
       "notes": "seed: moved from Uses & Dependencies to the root menu on 2026-09-07; the page title still says Quick-Fix; seed: since unknown",
       "verified": {
-        "date": "2026-10-26",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.35.1-alpha",
-        "surfaceHash": "4ff8916a3ab17cdaa89d32d6307e282c5a9f702b06734c01bb7e90feae73b9bd"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "b2ee2018711d87bd363d2508c710ba18b1f6e5ac67782f7990ae202fabfba04e"
       }
     },
     {
@@ -10946,8 +10946,8 @@
       "surfaces": [
         {
           "type": "ide-menu",
-          "path": "drag-lint > Rename Symbol...",
-          "steps": ["Put the caret on the symbol in the editor (Ctrl+Alt+R)", "Choose drag-lint > Rename Symbol...", "Enter the new name and review the affected places", "Confirm; backups are written unless disabled"]
+          "path": "drag-lint > Refactor > Rename Symbol...",
+          "steps": ["Put the caret on the symbol in the editor (Ctrl+Alt+R)", "Choose drag-lint > Refactor > Rename Symbol...", "Enter the new name and review the affected places", "Confirm; backups are written unless disabled"]
         },
         {
           "type": "cli",
@@ -11030,10 +11030,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "c032a8882e6a7b885c23a41419f4be4d4574b9f4f9a0d44c16e384b2fc207955"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "dd93025de6b320ea29f550a90f944fecf52db25153a40b349e9d7767c61bdc5d"
       }
     },
     {
@@ -11090,8 +11090,8 @@
         },
         {
           "type": "ide-menu",
-          "path": "drag-lint > Safe Delete Symbol...",
-          "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Safe Delete Symbol...", "It deletes only when the index finds zero references; otherwise it refuses", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
+          "path": "drag-lint > Refactor > Safe Delete Symbol...",
+          "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Refactor > Safe Delete Symbol...", "It deletes only when the index finds zero references; otherwise it refuses", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
         }
       ],
       "audience": "both",
@@ -11107,10 +11107,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-15",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "25a546824ddfde9cec38fb33916c7723630073cf198499f1794e95fa4db2713e"
+        "build": "1.68.3-alpha",
+        "surfaceHash": "14470aea1ce845a70e26f2d8429a2b5691e9c67d225e487dae476905ad43aea7"
       }
     },
     {

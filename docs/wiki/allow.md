@@ -5,7 +5,7 @@ being fixed. Reach for it when a lint finding is a deliberate, reviewed
 exception rather than something you intend to change.
 
 ## Reaching it in the IDE
-drag-lint > Code Quality > Allow a Finding on This Line... works from the caret: confirm the rule (prefilled when the diagnostics hold one for that line), then Yes writes the review and No shows a dry-run preview. The right-click [Allow this message](Allow-this-message) on the Structure form does the same for one tree node.
+drag-lint > Refactor > Allow a Finding on This Line... works from the caret: confirm the rule (prefilled when the diagnostics hold one for that line), then Yes writes the review and No shows a dry-run preview. The right-click [Allow this message](Allow-this-message) on the Structure form does the same for one tree node.
 
 ## Running it from the CLI
 
@@ -22,7 +22,7 @@ ONE finding; dry-run without --apply".
 Reachable in the IDE through the Structure form's right-click menu -- see
 [Allow this message](Allow-this-message) for the IDE-side walkthrough
 (drag-lint > Show Structure, then right-click a finding and choose "Allow
-this message"). There is no main-menu item; the feature map's internal call
+this message"). The feature map's internal call
 site is `TDragLintStructureForm.ShowInButterflyClick (DragLint.Plugin.StructureForm.pas)`.
 
 ## Re-stamping a review (`--reason`, 1.52)

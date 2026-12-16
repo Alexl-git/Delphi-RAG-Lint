@@ -67,8 +67,10 @@ $menuLine = '\bAddWrappedItem\(|\bAddSeparator\(|\bAddSectionHeader\(|\.Caption\
 $base = & { $ErrorActionPreference = 'Continue'; & git -C $repo show "${BaseRef}:src/delphi-plugin/DragLint.Plugin.Editor.pas" 2>$null }
 if ($LASTEXITCODE -ne 0 -or -not $base) { Bad "cannot read Editor.pas at $BaseRef" }
 else {
-  $was = @($base | Where-Object { $_ -match $menuLine } | ForEach-Object { $_.Trim() })
-  $now = @(($editor -split "`r?`n") | Where-Object { $_ -match $menuLine } | ForEach-Object { $_.Trim() } |
+  # CLIIDE-3 (owner 2026-12-15): seven items moved to the Refactor submenu; their lines leave both sides. Where they are now: DLTester area v169renamefix.
+  $moved = '\bInvoke(Rename|ConvertFieldToProperty|ExtractMethodMenu|SafeDelete|CreateEnumHelper|HelpersOf|AllowFinding)\b|\bSubRefactor\b'
+  $was = @($base | Where-Object { $_ -match $menuLine -and $_ -notmatch $moved } | ForEach-Object { $_.Trim() })
+  $now = @(($editor -split "`r?`n") | Where-Object { $_ -match $menuLine -and $_ -notmatch $moved } | ForEach-Object { $_.Trim() } |
            Where-Object { $_ -ne 'Result:= AddWrappedItem(AParent, ACaption, AClick);' } |   # the hook's own factory line
   Where-Object { $_ -ne "Form.Caption:= 'drag-lint Call Graph';" } |   # BK-SCOPEUI B39: a progress FORM's caption, not a menu item
   Where-Object { $_ -notmatch '\bSubShowGraph\b|\bInvokeExportGraphAsGraph\b' })   # 1.69 SHOW-GRAPH: the 6 Show as Graph items (featuregen show-graph), added after the base
@@ -125,12 +127,13 @@ end;
 function Fixture: TMenuItem;
 begin
   Result:= TMenuItem.Create(nil);
-  for var s in TArray<string>.Create('Full Compile Sweep', '-', 'Rename Symbol...', 'Extract Method (selection)... (Ctrl+Alt+M)',
-    'Safe Delete Symbol...', 'drag-lint Options...', '-') do AddItem(Result, s, nil);
+  for var s in TArray<string>.Create('Full Compile Sweep', '-', 'Show Structure') do AddItem(Result, s, nil);
+  Sub(Result, 'Refactor', ['Rename Symbol...', 'Allow a Finding on This Line...']);
+  for var s in TArray<string>.Create('drag-lint Options...', '-') do AddItem(Result, s, nil);
   Sub(Result, 'Uses && Dependencies', ['Uses Audit -- interface->impl moves + unused...']);
   Sub(Result, 'Reports', ['Forms for testers (CSV)...']);
   Sub(Result, 'Inspect Symbol', ['Class Surface...']);
-  Sub(Result, 'Code Quality', ['Run Lint All (Full Report)...', 'Allow a Finding on This Line...']);
+  Sub(Result, 'Code Quality', ['Run Lint All (Full Report)...', 'Project Structure Rules (god-class, layering...)...']);
   Sub(Result, 'Generate && Export', ['Doc Comment Stub (symbol)...']);
   Sub(Result, 'Convert Components', ['Open Conversion Editor...']);
   Sub(Result, 'Bookmarks', ['Go to Bookmark...']);

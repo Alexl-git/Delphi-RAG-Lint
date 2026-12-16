@@ -63,8 +63,8 @@
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Generate & Export > Enum Record Helper (symbol)...",
-      "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Generate & Export > Enum Record Helper (symbol)...", "Confirm the qualified name, then choose Yes to write the helper or No for a dry-run preview; the Structure form right-click Create helper class always writes"]
+      "path": "drag-lint > Refactor > Enum Record Helper (symbol)...",
+      "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Refactor > Enum Record Helper (symbol)...", "Confirm the qualified name, then choose Yes to write the helper or No for a dry-run preview; the Structure form right-click Create helper class always writes"]
     }
   ],
   "audience": "both",
@@ -80,9 +80,9 @@
   ],
   "notes": "issued by the plugin from TDragLintStructureForm.CreateEnumHelperClick (DragLint.Plugin.StructureForm.pas) and InvokeCreateEnumHelper (DragLint.Plugin.Editor.pas)",
   "verified": {
-    "date": "2026-11-07",
+    "date": "2026-12-15",
     "by": "ENGINE",
-    "build": "1.46.0-alpha",
-    "surfaceHash": "f2274afabae5b32c87ae2e3e985cecfc279c246739e9480b62390856a44a3f71"
+    "build": "1.68.3-alpha",
+    "surfaceHash": "888105ed6fe2ef74e796350a1b23e18b411dd413411dcb5052a637a2e85e0ff8"
   }
 }

@@ -11,8 +11,8 @@
   "surfaces": [
     {
       "type": "ide-menu",
-      "path": "drag-lint > Code Quality > Allow a Finding on This Line...",
-      "steps": ["Put the caret on the line of the finding", "Choose drag-lint > Code Quality > Allow a Finding on This Line...", "Confirm the rule (prefilled when the diagnostics hold one for that line), then choose Yes to write the dl:ok review or No for a dry-run preview"]
+      "path": "drag-lint > Refactor > Allow a Finding on This Line...",
+      "steps": ["Put the caret on the line of the finding", "Choose drag-lint > Refactor > Allow a Finding on This Line...", "Confirm the rule (prefilled when the diagnostics hold one for that line), then choose Yes to write the dl:ok review or No for a dry-run preview"]
     },
     {
       "type": "cli",
@@ -79,9 +79,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-15",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "52a7f09491cc264f7577e47b54319054cc6db836d3def4229c2634b348372a50"
+    "build": "1.68.3-alpha",
+    "surfaceHash": "c0e9674a4ca75f251c95cb335960283efab8acba4f20107d9ac9912531e33168"
   }
 }

@@ -14,7 +14,7 @@ drag-lint helpers-of <T> [--json] --db <db>
 usage line). This verb has no `--apply` flag -- it is a read-only listing.
 
 ## Reaching it in the IDE
-In the IDE choose drag-lint > Inspect Symbol > Helpers of Type... It is also
+In the IDE choose drag-lint > Refactor > Helpers of Type... It is also
 offered from the Structure form's right-click menu. The feature map's internal
 call site is `TDragLintStructureForm.EnsureFixableRules`
 (DragLint.Plugin.StructureForm.pas).

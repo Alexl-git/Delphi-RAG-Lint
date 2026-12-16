@@ -52,8 +52,8 @@
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Safe Delete Symbol...",
-      "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Safe Delete Symbol...", "It deletes only when the index finds zero references; otherwise it refuses", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
+      "path": "drag-lint > Refactor > Safe Delete Symbol...",
+      "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Refactor > Safe Delete Symbol...", "It deletes only when the index finds zero references; otherwise it refuses", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
     }
   ],
   "audience": "both",
@@ -69,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-01",
+    "date": "2026-12-15",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
-    "surfaceHash": "25a546824ddfde9cec38fb33916c7723630073cf198499f1794e95fa4db2713e"
+    "build": "1.68.3-alpha",
+    "surfaceHash": "14470aea1ce845a70e26f2d8429a2b5691e9c67d225e487dae476905ad43aea7"
   }
 }

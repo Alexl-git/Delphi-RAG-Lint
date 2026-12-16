@@ -34,6 +34,17 @@ type
     ResolvedStoreIndex: Integer;   // index into the AStores array the Resolved symbol came from; -1 if none
   end;
 
+  /// <summary>What Rename may act on at a file position: one certain symbol, or why there is none.</summary>
+  /// <remarks>Never a type standing in for a parameter or a member, unlike TTypeAtResult.Resolved.</remarks>
+  TRenameTargetAt = record
+    /// <summary>The identifier at the position; '' when there is none.</summary>
+    Token : string ;
+    /// <summary>The symbol to rename; Id = 0 when no symbol is certain.</summary>
+    Target: TSymbol;
+    /// <summary>Why there is no target, in words a user can act on; '' with a target.</summary>
+    Reason: string ;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.UsageScope.IdentifierAtFilePosition (DRagLint.Query.UsageScope.pas)</para>
@@ -95,6 +106,18 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Resolve(const AStore: ISymbolStore; const AFile: string; ALine, ACol: Integer)                  : TTypeAtResult; overload;
+      /// <summary>The one symbol Rename may act on at a file position. Answers only from facts about THIS position:
+      /// the binding the index holds for the token, the declaration whose name the token is, or the parameter an
+      /// implementation header repeats. Never a lookup by name alone.</summary>
+      /// <param name="AStores">The open stores; the first that holds AFile answers alone.</param>
+      /// <param name="AFile">Absolute path of the source file.</param>
+      /// <param name="ALine">1-based line.</param>
+      /// <param name="ACol">1-based column; the column just after the identifier counts as on it.</param>
+      /// <returns>Target.Id > 0 and Reason = '' for a certain target; else Target.Id = 0 and Reason says why.</returns>
+      /// <remarks>Refuses (Reason) when the file is not indexed, the token is unbound or a library symbol, or its
+      /// qualified name also names another parameter / local (an overload's) or a symbol of another source file: the
+      /// rename verb takes a qualified name, so those would be renamed too. Read-only.</remarks>
+      class function ResolveRenameTarget(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TRenameTargetAt;
       /// <param name="ALine"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ACol"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="APrecedingDot"><!-- drag-lint:auto type -->out Boolean</param>
@@ -501,6 +524,9 @@ begin
     if Id = ASym.ParentId then Exit(True);
 end;
 
+function ResolveMemberOnType(const AStore: ISymbolStore; ATypeId: Int64; const AMember: string;
+  AArgCount: Integer = -1): TSymbol; forward;
+
 function FindTypeAnywherePreferringUses(const AStores: TArray<ISymbolStore>; const AName: string;
   out AStore: ISymbolStore; const AUsedUnits: TArray<string>; const AOwnUnit: string = '';
   const AScopeStore: ISymbolStore = nil; const AScopeRoutineIds: TArray<Int64> = nil): TSymbol;
@@ -519,6 +545,23 @@ begin
         Exit(Sym);
       end;
     end;
+  { 1.69 RENAME-FIX: then the members of the type the routine belongs to. The own-unit pass below answers the FIRST
+    class of the unit with such a member, whichever class the code sits in. The outermost routine is the method. }
+  if (AScopeStore <> nil) and (Length(AScopeRoutineIds) > 0) then
+  begin
+    var Method: TSymbol:= AScopeStore.GetSymbolById(AScopeRoutineIds[High(AScopeRoutineIds)]);
+    var Owner: TSymbol:= Default(TSymbol);
+    if Method.ParentId > 0 then Owner:= AScopeStore.GetSymbolById(Method.ParentId);
+    if (Owner.Id > 0) and (Owner.Kind in [skClass, skRecord, skInterface]) then
+    begin
+      Sym:= ResolveMemberOnType(AScopeStore, Owner.Id, AName);
+      if Sym.Id > 0 then
+      begin
+        AStore:= AScopeStore;
+        Exit(Sym);
+      end;
+    end;
+  end;
   { StartsText directly rather than DeclaredUnderAUsedUnit(..., [AOwnUnit]):
     this runs per candidate on every hover, and the helper would allocate a
     one-element dynamic array each time to express the same test. }
@@ -874,7 +917,7 @@ begin
 end;
 
 function ResolveMemberOnType(const AStore: ISymbolStore; ATypeId: Int64; const AMember: string;
-  AArgCount: Integer = -1): TSymbol;
+  AArgCount: Integer): TSymbol;
 { The member AMember on the type ATypeId: a direct child first, then each
   transitive ancestor (same store -- ids are per-DB). Id=0 if not found.
   1.52.2 HOVER: with a known call-site argument count (AArgCount >= 0) every
@@ -1041,6 +1084,203 @@ begin
   AResult.Note                  := 'library symbol (no library index attached)';
 end;
 
+function IsIdentChar(AChar: Char): Boolean;
+begin
+  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+end;
+
+{ The 1-based column where the identifier at (or ending just before) ACol starts. }
+function TokenStartCol(const ALine: string; ACol: Integer): Integer;
+begin
+  Result:= ACol;
+  while (Result > 1) and IsIdentChar(ALine[Result - 1]) do Dec(Result);
+end;
+
+{ The 1-based column of the first whole-word AWord in ALine at or after AFrom; 0 when there is none. }
+function WholeWordCol(const ALine, AWord: string; AFrom: Integer): Integer;
+begin
+  var P: Integer:= AFrom;
+  while P + Length(AWord) - 1 <= Length(ALine) do
+  begin
+    if SameText(Copy(ALine, P, Length(AWord)), AWord)
+      and ((P = 1) or not IsIdentChar(ALine[P - 1]))
+      and ((P + Length(AWord) > Length(ALine)) or not IsIdentChar(ALine[P + Length(AWord)])) then Exit(P);
+    Inc(P);
+  end;
+  Result:= 0;
+end;
+
+{ Is (ALine, ACol) the FIRST whole-word AWord from (AFromLine, AFromCol) on, up to AToLine? A declaration's name is
+  the first place its span spells it, so this tells the name from a later use inside the same span. }
+function IsFirstWordAt(const ALines: TArray<string>; const AWord: string; AFromLine, AFromCol, AToLine, ALine, ACol: Integer): Boolean;
+begin
+  Result:= False;
+  if (AFromLine < 1) or (ALine < AFromLine) or (ALine > Max(AFromLine, AToLine)) or (ALine > Length(ALines)) then Exit;
+  for var L: Integer:= AFromLine to ALine do
+  begin
+    var Found: Integer:= WholeWordCol(ALines[L - 1], AWord, if L = AFromLine then Max(1, AFromCol) else 1);
+    if Found > 0 then Exit((L = ALine) and (Found = ACol));
+  end;
+end;
+
+{ 1.69 RENAME-FIX: the symbols of AFile whose own NAME stands at (ALine, ACol): in the declaration, or in the header of
+  the implementation. The index holds no ref for such a token, so only its position tells `TB.DoIt` from `TA.DoIt`.
+  A forward stub answers the row the by-name readers fold it into. Normally 0 or 1. }
+function SymbolsNamedAt(const AStore: ISymbolStore; const AFile: string; const ALines: TArray<string>;
+  const AToken: string; ALine, ACol: Integer): TArray<TSymbol>;
+begin
+  Result:= nil;
+  for var S in AStore.FindSymbolsByFile(AFile) do
+  begin
+    if not SameText(S.Name, AToken) then Continue;
+    if not IsFirstWordAt(ALines, AToken, S.StartLine, S.StartCol, S.EndLine, ALine, ACol)
+      and not IsFirstWordAt(ALines, AToken, S.ImplStartLine, 1, S.ImplEndLine, ALine, ACol) then Continue;
+    var Row: TSymbol:= S;
+    for var Folded in AStore.FindSymbolsByQualifiedName(S.QualifiedName) do
+      if (Folded.Id = S.Id) or ((Folded.FileId = S.FileId) and (Folded.ForwardLine = S.StartLine)) then
+      begin
+        Row:= Folded;
+        Break;
+      end;
+    Result:= Result + [Row];
+  end;
+end;
+
+{ Is (ALine, ACol) inside the parameter list that follows the header starting on AHeaderLine? Comments are skipped;
+  a string default value may not hold a parenthesis. }
+function IsInParamList(const ALines: TArray<string>; AHeaderLine, ALine, ACol: Integer): Boolean;
+begin
+  Result:= False;
+  var Depth: Integer:= 0;
+  var InCom: Char:= #0;
+  for var L: Integer:= Max(1, AHeaderLine) to Min(ALine, Length(ALines)) do
+  begin
+    var Text: string:= ALines[L - 1];
+    var I: Integer:= 1;
+    while I <= Length(Text) do
+    begin
+      if (L = ALine) and (I >= ACol) then Exit((Depth > 0) and (InCom = #0));
+      if not SkipCommentAt(Text, I, InCom) then
+        case Text[I] of
+          '(': Inc(Depth);
+          ')': begin
+                 Dec(Depth);
+                 if Depth = 0 then Exit;
+               end;
+          ';': if Depth = 0 then Exit;
+        end;
+      Inc(I);
+    end;
+  end;
+end;
+
+{ The distinct symbols the refs of the token at (ALine, ACol) are bound to. One token can have several refs (a call and
+  its member access); an unbound one does not contradict a bound one. }
+function SymbolsBoundAt(const AStore: ISymbolStore; AFileId: Int64; const AToken: string; ALine, ACol: Integer): TArray<TSymbol>;
+begin
+  Result:= nil;
+  var TokenEnd: Integer:= ACol + Length(AToken);
+  for var R in AStore.GetReferencesFromFile(AFileId) do
+  begin
+    if (R.SymbolId <= 0) or (R.StartLine <> ALine) or (R.EndLine <> ALine) then Continue;
+    { a qualified type use (`Unit.TFoo`) is one ref over both words; its last word is the symbol }
+    var Whole: Boolean:= (R.StartCol = ACol) and SameText(R.NameText, AToken);
+    var Tail : Boolean:= (R.StartCol < ACol) and (R.EndCol = TokenEnd) and EndsText('.' + AToken, R.NameText);
+    if not Whole and not Tail then Continue;
+    var Known: Boolean:= False;
+    for var Have in Result do Known:= Known or (Have.Id = R.SymbolId);
+    if Known then Continue;
+    var Sym: TSymbol:= AStore.GetSymbolById(R.SymbolId);
+    if Sym.Id > 0 then Result:= Result + [Sym];
+  end;
+end;
+
+{ '' when ASym's qualified name means ASym alone to the rename verb, else why it does not. Overloads of a routine share a
+  name and rename together by design; parameters and locals that share one are different symbols. }
+function SharedQNameReason(const AStore: ISymbolStore; const ASym: TSymbol): string;
+begin
+  Result:= '';
+  var Locals: Integer:= 0;
+  for var Row in AStore.FindSymbolsByQualifiedName(ASym.QualifiedName) do
+  begin
+    if Row.Kind in [skParam, skLocalVar] then Inc(Locals);
+    if (Row.FileId <> ASym.FileId) and not SameText(ExtractFileExt(AStore.GetFilePath(Row.FileId)), '.dfm') then
+      Exit(Format('%s is declared in more than one file, so its name does not say which one to rename', [ASym.QualifiedName]));
+  end;
+  if (ASym.Kind in [skParam, skLocalVar]) and (Locals > 1) then
+    Result:= Format('%s names %d different parameters or locals (overloads, or blocks of one routine); renaming by that name would change them all', [ASym.QualifiedName, Locals]);
+end;
+
+class function TTypeAtResolver.ResolveRenameTarget(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TRenameTargetAt;
+var
+  Dot: Boolean;
+  Lhs: string ;
+begin
+  Result:= Default(TRenameTargetAt);
+  if not TLiveDocuments.Readable(AFile) then
+  begin
+    Result.Reason:= 'the file cannot be read';
+    Exit;
+  end;
+  var Lines: TArray<string>:= TLiveDocuments.ReadLines(AFile);
+  if InRange(ALine, 1, Length(Lines)) then
+  begin
+    var Text: string:= Lines[ALine - 1];
+    if ACol = Length(Text) + 1 then Dec(ACol);
+    Result.Token:= ExtractTokenAt(Text, ACol, Dot, Lhs);
+    if Result.Token <> '' then ACol:= TokenStartCol(Text, ACol);
+  end;
+  if Result.Token = '' then
+  begin
+    Result.Reason:= 'there is no identifier at this position';
+    Exit;
+  end;
+
+  var Store : ISymbolStore:= nil;
+  var FileId: Int64:= 0;
+  for var S in AStores do
+  begin
+    FileId:= S.FindFileIdByPath(AFile);
+    if FileId <= 0 then Continue;
+    Store:= S;
+    Break;
+  end;
+  if Store = nil then
+  begin
+    Result.Reason:= 'the file is not in the project index';
+    Exit;
+  end;
+
+  var Hits: TArray<TSymbol>:= SymbolsBoundAt(Store, FileId, Result.Token, ALine, ACol);
+  var Ref: TReference:= Default(TReference);
+  if Length(Hits) = 0 then Ref:= Store.FindReferenceAt(FileId, ALine, ACol);
+  if (Length(Hits) = 0) and (Ref.Id <= 0) then
+  begin
+    Hits:= SymbolsNamedAt(Store, AFile, Lines, Result.Token, ALine, ACol);
+    if Length(Hits) = 0 then
+    begin
+      { the implementation header repeats the parameters; the index keeps the declaration's rows only }
+      var Routine: TSymbol:= Store.FindEnclosingRoutineByImpl(FileId, ALine);
+      if (Routine.Id > 0) and IsInParamList(Lines, Routine.ImplStartLine, ALine, ACol) then
+      begin
+        var Param: TSymbol:= Store.FindChildSymbolByName(Routine.Id, Result.Token);
+        if (Param.Id > 0) and (Param.Kind = skParam) then Hits:= [Param];
+      end;
+    end;
+  end;
+
+  if Length(Hits) = 0 then
+    Result.Reason:= if Ref.ExternalTarget <> '' then Format('%s is a library symbol', [Ref.ExternalTarget])
+                    else Format('the index does not say which "%s" this is; put the caret on its declaration, or reindex', [Result.Token])
+  else if Length(Hits) > 1 then
+    Result.Reason:= Format('"%s" is ambiguous here: %s or %s', [Result.Token, Hits[0].QualifiedName, Hits[1].QualifiedName])
+  else if not SameText(Hits[0].Name, Result.Token) and not StartsText(Result.Token + '<', Hits[0].Name) then
+    Result.Reason:= Format('"%s" here stands for %s', [Result.Token, Hits[0].QualifiedName])
+  else
+    Result.Reason:= SharedQNameReason(Store, Hits[0]);
+  if Result.Reason = '' then Result.Target:= Hits[0];
+end; // function
+
 class function TTypeAtResolver.Resolve(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TTypeAtResult;
 var
   Lines       : TArray<string>;
@@ -1148,7 +1388,22 @@ begin
       scoped. A flat first-hit lookup lands on the wrong same-named type, the
       member is then not found on it, and the owner-type floor reports that
       wrong type with full confidence. }
-    LhsSym:= FindTypeAnywherePreferringUses(AStores, LhsText, LhsStore, UsedUnits, OwnUnit, ScopeStore, ScopeIds);
+    { 1.69 RENAME-FIX: the index's own binding of the LHS word first. Two classes of a unit can both have a field
+      FLink of different types; by name the first class answered for either. }
+    LhsSym:= Default(TSymbol);
+    if FileId > 0 then
+    begin
+      var LhsRef: TReference:= Primary.FindReferenceAt(FileId, ALine, Max(1, TokenStartCol(LineText, ACol) - 2));
+      if (LhsRef.SymbolId > 0) and (SameText(LhsRef.NameText, LhsText) or EndsText('.' + LhsRef.NameText, LhsText)) then
+      begin
+        LhsSym:= Primary.GetSymbolById(LhsRef.SymbolId);
+        { a routine's result type is not its signature's first word }
+        if LhsSym.Kind in RoutineScopeKinds then LhsSym:= Default(TSymbol);
+        LhsStore:= Primary;
+      end;
+    end;
+    if LhsSym.Id <= 0 then
+      LhsSym:= FindTypeAnywherePreferringUses(AStores, LhsText, LhsStore, UsedUnits, OwnUnit, ScopeStore, ScopeIds);
     { The member-access LHS is a VALUE (local/param/field/var), not a type: e.g.
       `ATokens.Count` where ATokens: TThingList. Replace the value symbol with its
       declared TYPE (from its signature) so the member lookup runs against the type.
@@ -1262,6 +1517,19 @@ begin
 
     { 1.52 EXTGAPS (D7b): the indexed binding first -- see BindFromIndexedRef. }
     if (not Result.HasResolved) and (FileId > 0) then BindFromIndexedRef(AStores, Primary, FileId, ALine, ACol, Result);
+
+    { 1.69 RENAME-FIX: no ref covers a declaration's own name, so ask which symbol is declared HERE before any lookup
+      by name: the first `DoIt` of the unit used to answer for every class's DoIt. }
+    if (not Result.HasResolved) and (FileId > 0) and (Primary.FindReferenceAt(FileId, ALine, ACol).Id <= 0) then
+    begin
+      var Here: TArray<TSymbol>:= SymbolsNamedAt(Primary, AFile, Lines, Result.Token, ALine, TokenStartCol(LineText, ACol));
+      if Length(Here) > 0 then
+      begin
+        Result.Resolved          := Here[0];
+        Result.HasResolved       := True;
+        Result.ResolvedStoreIndex:= StoreIndexOf(AStores, Primary);
+      end;
+    end;
 
     if not Result.HasResolved then
     begin
