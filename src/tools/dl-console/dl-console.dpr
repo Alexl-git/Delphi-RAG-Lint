@@ -17,6 +17,11 @@ uses
   DRagLint.Console.Model in 'DRagLint.Console.Model.pas',
   DRagLint.Console.Engine in 'DRagLint.Console.Engine.pas',
   DRagLint.Console.Runner in 'DRagLint.Console.Runner.pas',
+  DRagLint.Console.Ui in 'DRagLint.Console.Ui.pas',
+  DRagLint.Console.ProjectBar in 'DRagLint.Console.ProjectBar.pas' {DLProjectBar: TFrame},
+  DRagLint.Console.CommandList in 'DRagLint.Console.CommandList.pas' {DLCommandList: TFrame},
+  DRagLint.Console.ParamForm in 'DRagLint.Console.ParamForm.pas' {DLParamForm: TFrame},
+  DRagLint.Console.RunPanel in 'DRagLint.Console.RunPanel.pas' {DLRunPanel: TFrame},
   DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
 
 {$R 'dl-console-app.res'}

@@ -58,6 +58,27 @@
         <DCCReference Include="DRagLint.Console.Model.pas"/>
         <DCCReference Include="DRagLint.Console.Engine.pas"/>
         <DCCReference Include="DRagLint.Console.Runner.pas"/>
+        <DCCReference Include="DRagLint.Console.Ui.pas"/>
+        <DCCReference Include="DRagLint.Console.ProjectBar.pas">
+            <Form>DLProjectBar</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="DRagLint.Console.CommandList.pas">
+            <Form>DLCommandList</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="DRagLint.Console.ParamForm.pas">
+            <Form>DLParamForm</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="DRagLint.Console.RunPanel.pas">
+            <Form>DLRunPanel</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
         <DCCReference Include="DRagLint.Console.MainForm.pas">
             <Form>DLConsoleForm</Form>
         </DCCReference>
