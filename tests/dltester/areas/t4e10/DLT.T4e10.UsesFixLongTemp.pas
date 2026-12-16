@@ -92,8 +92,8 @@ end;
 function UsesFixApplyLongTemp(const pTag, pText: string; out pBefore, pAfter: TBytes; out pTempLen: Integer; const pStock: string = ''): TC4Res;
 begin
   var Fx: TT4e10Fx:= TT4e10Fx.Create(pTag);
-  var OldTemp: string:= GetEnvironmentVariable('TEMP');
-  var OldTmp: string:= GetEnvironmentVariable('TMP');
+  var OldTemp: string:= GetEnvironmentVariable('TEMP'); // dl-hyg:ok saved only to be restored in the finally; nothing is written there
+  var OldTmp: string:= GetEnvironmentVariable('TMP'); // dl-hyg:ok saved only to be restored in the finally; nothing is written there
   try
     var Sub: string:= DeepSub(Fx.Work); { a deep project folder: the compiler's own messages about the project units are cut too }
     var Dir: string:= Fx.P(Sub);
