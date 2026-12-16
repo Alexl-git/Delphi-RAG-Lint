@@ -1,6 +1,6 @@
 unit DLT.V169renamefix.RefactorMenu;
 
-/// <summary>1.69 CLIIDE-3 (owner 2026-12-15): the seven commands of the drag-lint &gt; Refactor submenu, read from the
+/// <summary>1.69 CLIIDE-3 (owner 2026-12-15): the eight commands of the drag-lint &gt; Refactor submenu (Extract Constant since 2026-12-16), read from the
 /// plugin's own menu-building code by `menu-tree`.</summary>
 /// <remarks>Indexes the plugin project of this checkout into a scratch DB. What only a live IDE can show: that the
 /// submenu opens and is drawn. Category v169renamefix.</remarks>
@@ -23,11 +23,11 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the rows.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>All seven under Refactor, each with the handler it had before the move, and nothing else there.</summary>
+    /// <summary>The seven moved first under Refactor, each with the handler it had before the move, plus Extract Constant, and nothing else there.</summary>
     [Test] procedure M1_SevenCommandsWithTheirHandlers;
     /// <summary>None is left at its old place; a neighbour of each old place is still there.</summary>
     [Test] procedure M2_NoneLeftAtTheOldPlace;
-    /// <summary>Extract Constant and Disable Rule are placed after a sibling that still stands beside them.</summary>
+    /// <summary>Extract Constant is under Refactor, not on the root; it and Disable Rule are placed after a sibling that stands beside them.</summary>
     [Test] procedure M3_TableRowsKeepTheirAnchor;
     /// <summary>Ctrl+Alt+R and Ctrl+Alt+M are still bound in the keyboard unit.</summary>
     [Test] procedure M4_ShortcutsStillBound;
@@ -101,7 +101,7 @@ begin
   var Under: Integer:= 0;
   for var Path in FRows.Keys do
     if Path.StartsWith(REFACTOR) then Inc(Under);
-  Assert.AreEqual<Integer>(Length(MOVED), Under, 'items under Refactor');
+  Assert.AreEqual<Integer>(Length(MOVED) + 1, Under, 'items under Refactor (the moved seven and Extract Constant)');
 end;
 
 procedure TDLV169RefactorMenuTest.M2_NoneLeftAtTheOldPlace;
@@ -115,9 +115,12 @@ end;
 
 procedure TDLV169RefactorMenuTest.M3_TableRowsKeepTheirAnchor;
 begin
-  Assert.AreEqual('Refactor', AfterCaptionOf('DragLint.Plugin.Cmd.ExtractConst'), 'Extract Constant stands right below the submenu');
-  Assert.IsTrue(FRows.ContainsKey(ROOT + 'Extract Constant (literal at cursor)...'), 'Extract Constant is on the root menu');
-  var Anchor: string:= ROOT + 'Code Quality > ' + AfterCaptionOf('DragLint.Plugin.Cmd.DisableRule');
+  const EXTRACT_CONST = 'Extract Constant (literal at cursor)...';
+  Assert.IsTrue(FRows.ContainsKey(REFACTOR + EXTRACT_CONST), 'Extract Constant is under Refactor');
+  Assert.IsFalse(FRows.ContainsKey(ROOT + EXTRACT_CONST), 'Extract Constant is no longer on the root menu');
+  var Anchor: string:= REFACTOR + AfterCaptionOf('DragLint.Plugin.Cmd.ExtractConst');
+  Assert.IsTrue(FRows.ContainsKey(Anchor), 'Extract Constant is placed after ' + Anchor);
+  Anchor:= ROOT + 'Code Quality > ' + AfterCaptionOf('DragLint.Plugin.Cmd.DisableRule');
   Assert.IsTrue(FRows.ContainsKey(Anchor), 'Disable Rule is placed after ' + Anchor);
 end;
 

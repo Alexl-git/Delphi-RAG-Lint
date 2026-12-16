@@ -10186,8 +10186,8 @@
         },
         {
           "type": "ide-menu",
-          "path": "drag-lint > Extract Constant (literal at cursor)...",
-          "steps": ["Put the caret on a number or string literal in the editor", "drag-lint > Extract Constant (literal at cursor)...", "Edit the proposed name in the prompt and press OK; the engine report (replaced and left occurrences) is shown"]
+          "path": "drag-lint > Refactor > Extract Constant (literal at cursor)...",
+          "steps": ["Put the caret on a number or string literal in the editor", "drag-lint > Refactor > Extract Constant (literal at cursor)...", "Edit the proposed name in the prompt and press OK; the engine report (replaced and left occurrences) is shown"]
         },
         {
           "type": "ide-context",
@@ -10198,9 +10198,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-17",
-        "by": "alexanderl",
-        "build": "1.51.1-alpha"
+        "date": "2026-12-16",
+        "by": "ENGINE",
+        "build": "1.68.3-alpha",
+        "surfaceHash": "088f3aef3c293272402b1c129fa50a3871440eb8cf583ce5573de4e8f3717144"
       }
     },
     {

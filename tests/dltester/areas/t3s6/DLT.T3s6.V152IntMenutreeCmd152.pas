@@ -106,7 +106,7 @@ begin
       ['drag-lint > Find Usages > Everywhere', 'InvokeScopeEverywhere'],
       ['drag-lint > Code Quality > Disable Rule...', ''],
       ['drag-lint > Code Quality > Fix with drag-lint (finding at cursor)', ''],
-      ['drag-lint > Extract Constant (literal at cursor)...', '']];
+      ['drag-lint > Refactor > Extract Constant (literal at cursor)...', '']];
     FRec.Add('row: drag-lint > Analyze > Check Initialization of Identifier at Cursor...', Rows.ContainsKey(Want[0][0]));
     FRec.Add('  handler of it ends in .InvokeCheckInit', Rows.ContainsKey(Want[0][0]) and C4Rx(Rows[Want[0][0]], '\.InvokeCheckInit$'));
     FRec.Add('row: drag-lint > Field Repository > Open Field Repository Editor...', Rows.ContainsKey(Want[1][0]));
@@ -125,7 +125,7 @@ begin
     FRec.Add('  handler of it ends in .InvokeScopeEverywhere', Rows.ContainsKey(Want[7][0]) and C4Rx(Rows[Want[7][0]], '\.InvokeScopeEverywhere$'));
     FRec.Add('row: drag-lint > Code Quality > Disable Rule...', Rows.ContainsKey(Want[8][0]));
     FRec.Add('row: drag-lint > Code Quality > Fix with drag-lint (finding at cursor)', Rows.ContainsKey(Want[9][0]));
-    FRec.Add('row: drag-lint > Extract Constant (literal at cursor)...', Rows.ContainsKey(Want[10][0]));
+    FRec.Add('row: drag-lint > Refactor > Extract Constant (literal at cursor)...', Rows.ContainsKey(Want[10][0]));
 
     // the unbound loop row is gone
     var Dyn: TArray<string>:= nil;
@@ -207,7 +207,7 @@ initialization
     'row: drag-lint > Find Usages > Project', '  handler of it ends in .InvokeScopeProject', 'row: drag-lint > Find Usages > Group',
     '  handler of it ends in .InvokeScopeGroup', 'row: drag-lint > Find Usages > Everywhere', '  handler of it ends in .InvokeScopeEverywhere',
     'row: drag-lint > Code Quality > Disable Rule...', 'row: drag-lint > Code Quality > Fix with drag-lint (finding at cursor)',
-    'row: drag-lint > Extract Constant (literal at cursor)...', 'no <dynamic: Cmd.* / LevelName> row is left',
+    'row: drag-lint > Refactor > Extract Constant (literal at cursor)...', 'no <dynamic: Cmd.* / LevelName> row is left',
     'hidden row absent: Verify All Callers Pass an In-Range Index...', 'visible row present: Param Array Assistant...',
     'visible row present: Generate / Update ORM Source...', 'json: drag-lint root parsed', 'json: exactly one ''Code Quality'' submenu under drag-lint',
     'json: exactly one ''Find Usages'' submenu under drag-lint', 'json: exactly one ''Field Repository'' submenu under drag-lint',

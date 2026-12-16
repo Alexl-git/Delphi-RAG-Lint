@@ -1344,8 +1344,8 @@
     "version": "1.67.0-alpha"
   },
   "features/v152-extract-constant.md": {
-    "hash": "f0293dd4d62ab53dae6e4c1f560e37cffbc9b950f9136f46d9a09ce3246a1f58",
-    "version": "1.51.1-alpha"
+    "hash": "d373514b93c0b5f5a45f52f0cfa483b024d97f49e977204cdf6d5560aa86a5f8",
+    "version": "1.68.3-alpha"
   },
   "features/v152-fixer-compile-gate.md": {
     "hash": "145ad288b2ca13a32ec1bc9a6e8d432b3b5618fbd54a6b2390af7121fc531b97",

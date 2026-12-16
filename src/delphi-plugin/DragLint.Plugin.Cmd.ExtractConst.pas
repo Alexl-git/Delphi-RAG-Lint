@@ -138,8 +138,8 @@ var
 begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'XCONST';
-  Command.ParentPath:= '';
-  Command.AfterCaption:= 'Refactor';
+  Command.ParentPath:= 'Refactor';
+  Command.AfterCaption:= 'Extract Method (selection)... (Ctrl+Alt+M)';
   Command.Caption:= 'Extract Constant (literal at cursor)...';
   Command.Visible:= True;
   Command.Click:= InvokeExtractConst;

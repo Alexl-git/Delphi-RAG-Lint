@@ -72,7 +72,7 @@ const
     (Path: 'drag-lint > Find Usages > Everywhere'; Handler: 'InvokeScopeEverywhere'),
     (Path: 'drag-lint > Code Quality > Disable Rule...'; Handler: ''),
     (Path: 'drag-lint > Code Quality > Fix with drag-lint (finding at cursor)'; Handler: ''),
-    (Path: 'drag-lint > Extract Constant (literal at cursor)...'; Handler: ''));
+    (Path: 'drag-lint > Refactor > Extract Constant (literal at cursor)...'; Handler: ''));
   Subs: array[0..3] of string = ('Code Quality', 'Find Usages', 'Field Repository', 'Analyze');
   Scopes: array[0..3] of string = ('This symbol', 'Project', 'Group', 'Everywhere');
 

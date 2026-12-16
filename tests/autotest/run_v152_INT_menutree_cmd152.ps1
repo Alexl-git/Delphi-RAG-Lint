@@ -79,7 +79,7 @@ $want = [ordered]@{
     'drag-lint > Find Usages > Everywhere'                                  = 'InvokeScopeEverywhere'
     'drag-lint > Code Quality > Disable Rule...'                            = ''
     'drag-lint > Code Quality > Fix with drag-lint (finding at cursor)'     = ''
-    'drag-lint > Extract Constant (literal at cursor)...'                   = ''
+    'drag-lint > Refactor > Extract Constant (literal at cursor)...'        = ''
 }
 foreach ($p in $want.Keys) {
     $has = $rows.ContainsKey($p)
