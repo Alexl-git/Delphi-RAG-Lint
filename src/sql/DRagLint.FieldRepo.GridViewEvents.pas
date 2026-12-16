@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils,
-  FireDAC.Comp.Client;
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.ChangeSet;
 
 type
   /// <summary>Raised when a repository cannot hold view events.</summary>
@@ -41,6 +42,22 @@ type
     /// <summary>Names the body uses that its own form or unit declares: components, fields, methods, types, constants, ...;
     /// sorted, separated by `;`.</summary>
     Names: string;
+  end;
+
+  /// <summary>1.69.1: one change of DL_GRID_VIEW_EVENTS a form read plans; `repo read-grid` and `repo read-dfm` share it.</summary>
+  TFrViewEventChange = record
+    /// <summary>Insert (a new row), update (one cell) or delete (the view no longer assigns the event).</summary>
+    Op: TFrChangeOp;
+    /// <summary>The read row; for a delete the stored one. Its form, view and event are the key.</summary>
+    Row: TFrViewEvent;
+    /// <summary>The column an update changes; '' for an insert and a delete.</summary>
+    Prop: string;
+    /// <summary>What the change set shows: the cell of an update, `NAME=value; ...` of the whole row else.</summary>
+    OldValue: string;
+    NewValue: string;
+    /// <summary>The key of the row in a change target.</summary>
+    /// <returns>`FORM|VIEW|EVENT`.</returns>
+    function Key: string;
   end;
 
 const
@@ -92,9 +109,25 @@ procedure SaveViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 /// <param name="pEvent">FormName, ViewName and Event name the row.</param>
 procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 
+/// <summary>The changes that bring the stored events of one view in line with the read ones.</summary>
+/// <param name="pRead">The events of the view whose code was read.</param>
+/// <param name="pAssigned">The names of all events the DFM assigns in the view: a stored one among them whose code could not be
+/// read is neither changed nor deleted.</param>
+/// <param name="pStored">The stored rows of the view.</param>
+/// <returns>Inserts and cell updates in the order of pRead, then the deletes in the order of pStored.</returns>
+function DiffViewEvents(const pRead: TArray<TFrViewEvent>; const pAssigned: TArray<string>;
+  const pStored: TArray<TFrViewEvent>): TArray<TFrViewEventChange>;
+
+/// <summary>Writes one change; an update replaces its one cell of the stored row.</summary>
+/// <param name="pConn">An open, writable repository connection; the caller owns the transaction.</param>
+/// <param name="pChange">A change of DiffViewEvents.</param>
+/// <exception cref="EGridViewEventError">The repository is below schema 11.</exception>
+procedure ApplyViewEventChange(pConn: TFDConnection; const pChange: TFrViewEventChange);
+
 implementation
 
 uses
+  System.StrUtils,
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED 2026-12-15 TT-DFM-EVENTS: the schema gate belongs to the unit that owns the schema numbers
@@ -115,6 +148,9 @@ const
   COL_TABLE = 3;
   COL_CODE = 4;
   COL_NAMES = 5;
+  KEY_SEPARATOR = '|';
+  NAME_TABLE = 'TABLE_NAME';
+  CELL_NAMES: array[0..2] of string = (NAME_TABLE, REPO_COL_EVENT_CODE, REPO_COL_FORM_NAMES);
 
 function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): Boolean;
 var
@@ -175,6 +211,110 @@ begin
   DeleteViewEvent(pConn, pEvent);
   pConn.ExecSQL(SQL_INSERT, [pEvent.FormName, pEvent.ViewName, pEvent.Event, pEvent.TableName, pEvent.Code, pEvent.Names],
     [ftWideString, ftWideString, ftWideString, ftWideString, ftWideMemo, ftWideMemo]);
+end;
+
+function TFrViewEventChange.Key: string;
+begin
+  Result := Row.FormName + KEY_SEPARATOR + Row.ViewName + KEY_SEPARATOR + Row.Event;
+end;
+
+{ The values of CELL_NAMES. }
+function CellValues(const pEvent: TFrViewEvent): TArray<string>;
+begin
+  Result := [pEvent.TableName, pEvent.Code, pEvent.Names];
+end;
+
+{ `NAME=value; ...` of the cells that are not empty. }
+function RowText(const pEvent: TFrViewEvent): string;
+var
+  VI: Integer;
+  VValues: TArray<string>;
+begin
+  Result := '';
+  VValues := CellValues(pEvent);
+  for VI := 0 to High(CELL_NAMES) do
+    if VValues[VI] <> '' then
+      Result := Result + (if Result = '' then '' else '; ') + CELL_NAMES[VI] + '=' + VValues[VI];
+end;
+
+function IndexOfEvent(const pEvents: TArray<TFrViewEvent>; const pEvent: string): Integer;
+begin
+  for Result := 0 to High(pEvents) do
+    if SameText(pEvents[Result].Event, pEvent) then
+      Exit;
+  Result := -1;
+end;
+
+function DiffViewEvents(const pRead: TArray<TFrViewEvent>; const pAssigned: TArray<string>;
+  const pStored: TArray<TFrViewEvent>): TArray<TFrViewEventChange>;
+var
+  VRow: TFrViewEvent;
+  VChange: TFrViewEventChange;
+  VNew, VOld: TArray<string>;
+  VI, VFound: Integer;
+begin
+  Result := nil;
+  for VRow in pRead do
+  begin
+    VChange := Default(TFrViewEventChange);
+    VChange.Row := VRow;
+    VFound := IndexOfEvent(pStored, VRow.Event);
+    if VFound < 0 then
+    begin
+      VChange.Op := fcoInsert;
+      VChange.NewValue := RowText(VRow);
+      Result := Result + [VChange];
+      Continue;
+    end;
+    VChange.Op := fcoUpdate;
+    VNew := CellValues(VRow);
+    VOld := CellValues(pStored[VFound]);
+    for VI := 0 to High(CELL_NAMES) do
+      if VNew[VI] <> VOld[VI] then
+      begin
+        VChange.Prop := CELL_NAMES[VI];
+        VChange.OldValue := VOld[VI];
+        VChange.NewValue := VNew[VI];
+        Result := Result + [VChange];
+      end;
+  end;
+  for VRow in pStored do
+    if not MatchText(VRow.Event, pAssigned) then
+    begin
+      VChange := Default(TFrViewEventChange);
+      VChange.Op := fcoDelete;
+      VChange.Row := VRow;
+      VChange.OldValue := RowText(VRow);
+      Result := Result + [VChange];
+    end;
+end;
+
+procedure ApplyViewEventChange(pConn: TFDConnection; const pChange: TFrViewEventChange);
+var
+  VRow: TFrViewEvent;
+  VStored: TArray<TFrViewEvent>;
+  VFound: Integer;
+begin
+  if pChange.Op = fcoDelete then
+  begin
+    DeleteViewEvent(pConn, pChange.Row);
+    Exit;
+  end;
+  VRow := pChange.Row;
+  if pChange.Op = fcoUpdate then
+  begin
+    VStored := LoadViewEvents(pConn, VRow.FormName, VRow.ViewName);
+    VFound := IndexOfEvent(VStored, VRow.Event);
+    if VFound >= 0 then
+      VRow := VStored[VFound];
+    if pChange.Prop = NAME_TABLE then
+      VRow.TableName := pChange.NewValue
+    else if pChange.Prop = REPO_COL_EVENT_CODE then
+      VRow.Code := pChange.NewValue
+    else
+      VRow.Names := pChange.NewValue;
+  end;
+  SaveViewEvent(pConn, VRow);
 end;
 
 end.
