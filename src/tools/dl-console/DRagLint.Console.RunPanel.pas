@@ -53,6 +53,8 @@ type
     FShownChars: Integer;
     FLimited: Boolean;
     FOnStatus: TGetStrProc;
+    FKnownText: string;
+    FKnownReason: string;
     procedure SetEngine(const pValue: string);
     function GetCommandText: string;
     procedure SetCommandText(const pValue: string);
@@ -69,6 +71,12 @@ type
     property CommandText: string read GetCommandText write SetCommandText;
     /// <summary>Raised with the status text: running seconds, the outcome, a hold notice.</summary>
     property OnStatus: TGetStrProc read FOnStatus write FOnStatus;
+    /// <summary>Tells the panel why the command line the form built writes, by the registry's marks.</summary>
+    /// <param name="pCommandText">The command line the form built.</param>
+    /// <param name="pReason">The confirmation reason; '' when that command only reads.</param>
+    /// <remarks>Run uses it only while the box still holds exactly pCommandText; a line the user edited is judged by the
+    /// rule table, which is the stricter reading.</remarks>
+    procedure RememberReason(const pCommandText, pReason: string);
   end;
 
 implementation
@@ -151,7 +159,10 @@ begin
     Status(Notice);
     Exit;
   end;
-  Reason := WriteReason(ArgsFromCommandText(edtCommand.Text));
+  if (FKnownText <> '') and (edtCommand.Text = FKnownText) then
+    Reason := FKnownReason
+  else
+    Reason := WriteReason(ArgsFromCommandText(edtCommand.Text));
   if (Reason <> '') and not ConfirmWrite(Self, edtCommand.Text, Reason) then
   begin
     Status('not run: you cancelled the command that writes');
@@ -161,6 +172,12 @@ begin
   FShownChars := 0;
   FRun := TDLEngineRun.Create(FEngine, ArgsFromCommandText(edtCommand.Text));
   UpdateButtons;
+end;
+
+procedure TDLRunPanel.RememberReason(const pCommandText, pReason: string);
+begin
+  FKnownText := pCommandText;
+  FKnownReason := pReason;
 end;
 
 procedure TDLRunPanel.btnCopyClick(Sender: TObject);

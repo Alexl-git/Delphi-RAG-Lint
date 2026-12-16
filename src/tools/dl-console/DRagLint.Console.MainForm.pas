@@ -275,6 +275,7 @@ end;
 procedure TDLConsoleForm.ShowCommand;
 begin
   RunPanel.CommandText := 'drag-lint ' + ParamForm.CommandArgs;
+  RunPanel.RememberReason(RunPanel.CommandText, ParamForm.WriteReason(ProjectBar.Db));
 end;
 
 procedure TDLConsoleForm.RunStatus(const pText: string);

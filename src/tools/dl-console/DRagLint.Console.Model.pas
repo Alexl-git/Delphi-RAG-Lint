@@ -28,9 +28,20 @@ type
     Alternative: Boolean;
     /// <summary>True when it may be given more than once; the value is then a ';' separated list.</summary>
     Repeatable: Boolean;
+    /// <summary>True when giving this parameter is what makes the command write (console-commands.json only).</summary>
+    Writes: Boolean;
     /// <summary>The label of the field.</summary>
     /// <returns>The flag, or the argument text of a positional; followed by ' *' when the command needs it.</returns>
     function Caption: string;
+  end;
+
+  /// <summary>Parameters of which only one alternative can be given (console-commands.json: exclusive).</summary>
+  TDLExclusive = record
+    /// <summary>True for (a | b): one of them is needed; False for [a | b].</summary>
+    Required: Boolean;
+    /// <summary>Parameter names per alternative: the flag, or the argument text of a positional. The first name of an
+    /// alternative identifies it; the others are fields that belong to it.</summary>
+    Alternatives: TArray<TArray<string>>;
   end;
 
   /// <summary>One usage line of the engine: a verb (with its sub-verb) and its parameters.</summary>
@@ -45,6 +56,19 @@ type
     Help: string;
     /// <summary>The group of the verb tree; '' = let the catalog derive it from the first word.</summary>
     Group: string;
+    /// <summary>Position of the group in the tree (the json's groups[].order); 0 = unknown, the group keeps the order
+    /// of its first appearance.</summary>
+    GroupOrder: Integer;
+    /// <summary>True when the form came from console-commands.json, so Writes is a statement of the registry and not a guess.</summary>
+    FromJson: Boolean;
+    /// <summary>True when a plain run changes files, a database, settings or other engines (json only).</summary>
+    Writes: Boolean;
+    /// <summary>The registry entry's one-line summary (json only); '' when unknown.</summary>
+    About: string;
+    /// <summary>The wiki page that explains the command (json only); '' when unknown.</summary>
+    WikiPage: string;
+    /// <summary>Alternatives that exclude each other (json only).</summary>
+    Exclusive: TArray<TDLExclusive>;
     /// <summary>The line of the command list.</summary>
     /// <returns>The usage with runs of blanks collapsed; it tells two forms of one verb apart.</returns>
     function Title: string;
@@ -76,6 +100,19 @@ function QuoteArg(const pArg: string): string;
 /// repeatable parameter is split at ';' and emitted once per part. Missing trailing values count as ''.</param>
 /// <returns>The fixed words and the given parameters in usage order, quoted where needed; without 'drag-lint'.</returns>
 function BuildArgs(const pForm: TDLCommandForm; const pValues: TArray<string>): string;
+
+/// <summary>Says which alternative of an exclusive group is filled.</summary>
+/// <param name="pForm">The command.</param>
+/// <param name="pGroup">Index into pForm.Exclusive.</param>
+/// <param name="pValues">One value per parameter, same order; '' = not given.</param>
+/// <returns>Index of the one alternative that has a value; -1 when none has; -2 when two or more have.</returns>
+function ExclusiveFilled(const pForm: TDLCommandForm; pGroup: Integer; const pValues: TArray<string>): Integer;
+
+/// <summary>Names the first exclusive group that is filled twice.</summary>
+/// <param name="pForm">The command.</param>
+/// <param name="pValues">One value per parameter, same order.</param>
+/// <returns>A sentence naming the alternatives that clash; '' when none does.</returns>
+function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;
 
 /// <summary>The value the project bar puts into a field.</summary>
 /// <param name="pForm">The command.</param>
@@ -222,6 +259,58 @@ begin
     if Params[Result].Flag = pFlag then
       Exit;
   Result := -1;
+end;
+
+{ The index of the parameter an exclusive name stands for: a flag, or the argument text of a positional. }
+function ParamOfName(const pForm: TDLCommandForm; const pName: string): Integer;
+begin
+  for Result := 0 to High(pForm.Params) do
+    if (pForm.Params[Result].Flag = pName) or ((pForm.Params[Result].Flag = '') and (pForm.Params[Result].Arg = pName)) then
+      Exit;
+  Result := -1;
+end;
+
+function ExclusiveFilled(const pForm: TDLCommandForm; pGroup: Integer; const pValues: TArray<string>): Integer;
+var
+  A, N, P: Integer;
+  Name: string;
+  Filled: Boolean;
+begin
+  Result := -1;
+  for A := 0 to High(pForm.Exclusive[pGroup].Alternatives) do
+  begin
+    Filled := False;
+    for Name in pForm.Exclusive[pGroup].Alternatives[A] do
+    begin
+      P := ParamOfName(pForm, Name);
+      if (P >= 0) and (P <= High(pValues)) and (pValues[P] <> '') then
+        Filled := True;
+    end;
+    if not Filled then
+      Continue;
+    if Result >= 0 then
+      Exit(-2);
+    Result := A;
+  end;
+  N := Result;
+  Result := N;
+end;
+
+function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;
+var
+  G: Integer;
+  Names: TArray<string>;
+  Alt: TArray<string>;
+begin
+  Result := '';
+  for G := 0 to High(pForm.Exclusive) do
+    if ExclusiveFilled(pForm, G, pValues) = -2 then
+    begin
+      Names := nil;
+      for Alt in pForm.Exclusive[G].Alternatives do
+        Names := Names + [Alt[0]];
+      Exit('Fill only one of: ' + string.Join(', ', Names));
+    end;
 end;
 
 { TUsageParser }

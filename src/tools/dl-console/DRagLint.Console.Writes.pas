@@ -7,6 +7,9 @@ unit DRagLint.Console.Writes;
 
 interface
 
+uses
+  DRagLint.Console.Model;
+
 type
   /// <summary>One row of the table.</summary>
   TDLWriteRule = record
@@ -20,6 +23,26 @@ type
     Reason: string;
   end;
 
+  /// <summary>One exception of the registry's writes marks: a daily command that does not ask in its usual form.</summary>
+  TDLQuietRule = record
+    /// <summary>The verb words the rule covers ('index').</summary>
+    Words: string;
+    /// <summary>Flags, separated by ';', of which one makes the command ask after all (a rebuild).</summary>
+    AskFlags: string;
+    /// <summary>A flag the command needs to stay quiet ('--project': the chosen project); '' = none.</summary>
+    NeedsFlag: string;
+    /// <summary>The flag that names the database; when given, it must be the project's own, else the command asks. '' = none.</summary>
+    DbFlag: string;
+    /// <summary>Why the usual form is quiet.</summary>
+    Why: string;
+    /// <summary>What the confirmation says when the command asks after all.</summary>
+    AskReason: string;
+  end;
+
+/// <summary>The exceptions to the registry's writes marks (owner ruling 2026-12-16).</summary>
+/// <returns>Every exception row.</returns>
+function QuietRules: TArray<TDLQuietRule>;
+
 /// <summary>The table.</summary>
 /// <returns>Every rule, in the order they are tried.</returns>
 function WriteRules: TArray<TDLWriteRule>;
@@ -30,13 +53,27 @@ function WriteRules: TArray<TDLWriteRule>;
 /// <remarks>A quoted word is a value, never a flag: <c>query --text "--apply"</c> reads.</remarks>
 function WriteReason(const pArgs: string): string;
 
+/// <summary>Says whether a filled-in form writes.</summary>
+/// <param name="pForm">The command.</param>
+/// <param name="pValues">One value per parameter, same order; '' = not given.</param>
+/// <param name="pArgs">The arguments as they will run (the form's own, or what the user typed).</param>
+/// <param name="pOwnDb">The database of the chosen project; an index into any other database asks.</param>
+/// <returns>A form that came from console-commands.json: the registry's marks decide (the verb writes, or a parameter that
+/// makes it write is given; --dry-run says no). Any other form: the rule table, which is the stricter reading of a
+/// usage line that carries no marks. A QuietRules row keeps a daily command (index of the chosen project) silent. '' when the command only reads.</returns>
+function WriteReasonFor(const pForm: TDLCommandForm; const pValues: TArray<string>; const pArgs: string; const pOwnDb: string = ''): string;
+
 implementation
 
 uses
   System.SysUtils;
 
 const
-  RULES: array[0..13] of TDLWriteRule = (
+  QUIET: array[0..0] of TDLQuietRule = (
+    (Words: 'index'; AskFlags: '--rebuild;--recompile;--fresh;--all'; NeedsFlag: '--project'; DbFlag: '--db';
+     Why: 'index of the chosen project is the daily command: it refills its own index and can be repeated';
+     AskReason: 'this index run rebuilds, covers every project, or writes a database that is not the chosen project''s own'));
+  RULES: array[0..14] of TDLWriteRule = (
     (Words: ''; Flag: '--apply'; Unless: '--dry-run'; Reason: '--apply writes the source files or the data the command names'),
     (Words: ''; Flag: '--in-place'; Unless: '--dry-run'; Reason: '--in-place overwrites the real files'),
     (Words: 'format'; Flag: ''; Unless: '--dry-run;--diff'; Reason: 'format rewrites the file in place'),
@@ -50,7 +87,8 @@ const
     (Words: 'rules disable'; Flag: ''; Unless: ''; Reason: 'rules disable writes the lint configuration'),
     (Words: 'rules enable'; Flag: ''; Unless: ''; Reason: 'rules enable writes the lint configuration'),
     (Words: 'repo import-fb'; Flag: ''; Unless: ''; Reason: 'repo import-fb copies the Firebird registry into the repository file'),
-    (Words: 'repo backup'; Flag: ''; Unless: 'list;purge'; Reason: 'repo backup writes a backup file'));
+    (Words: 'repo backup'; Flag: ''; Unless: 'list;purge'; Reason: 'repo backup writes a backup file'),
+    (Words: 'index'; Flag: '--rebuild'; Unless: '--dry-run'; Reason: 'index --rebuild drops the index and builds it again'));
 
 type
   TToken = record
@@ -138,6 +176,71 @@ begin
   SetLength(Result, Length(RULES));
   for I := 0 to High(RULES) do
     Result[I] := RULES[I];
+end;
+
+function QuietRules: TArray<TDLQuietRule>;
+var
+  I: Integer;
+begin
+  SetLength(Result, Length(QUIET));
+  for I := 0 to High(QUIET) do
+    Result[I] := QUIET[I];
+end;
+
+function SameFile(const pA, pB: string): Boolean;
+begin
+  Result := SameText(ExpandFileName(pA), ExpandFileName(pB));
+end;
+
+{ A QuietRules row decides for the verb mark: '' = quiet, else the reason to ask. }
+function QuietVerdict(const pForm: TDLCommandForm; const pValues: TArray<string>; const pToks: TArray<TToken>;
+  const pOwnDb: string; out pAsk: string): Boolean;
+var
+  Rule: TDLQuietRule;
+  Flag: string;
+  Idx: Integer;
+begin
+  Result := False;
+  pAsk := '';
+  for Rule in QUIET do
+  begin
+    if not StartsWithWords(pToks, Rule.Words) then
+      Continue;
+    Result := True;
+    for Flag in Rule.AskFlags.Split([';']) do
+      if HasWord(pToks, Flag) then
+        pAsk := Rule.AskReason;
+    if (Rule.NeedsFlag <> '') and not HasWord(pToks, Rule.NeedsFlag) then
+      pAsk := Rule.AskReason;
+    Idx := pForm.IndexOf(Rule.DbFlag);
+    if (Rule.DbFlag <> '') and (Idx >= 0) and (Idx <= High(pValues)) and (pValues[Idx] <> '')
+      and not SameFile(pValues[Idx], pOwnDb) then
+      pAsk := Rule.AskReason;
+    Exit;
+  end;
+end;
+
+function WriteReasonFor(const pForm: TDLCommandForm; const pValues: TArray<string>; const pArgs: string;
+  const pOwnDb: string): string;
+var
+  Toks: TArray<TToken>;
+  I: Integer;
+  Ask: string;
+begin
+  if not pForm.FromJson then
+    Exit(WriteReason(pArgs));
+  Result := '';
+  Toks := Tokens(pArgs);
+  if HasWord(Toks, '--dry-run') then
+    Exit;
+  for I := 0 to High(pForm.Params) do
+    if pForm.Params[I].Writes and (I <= High(pValues)) and (pValues[I] <> '') then
+      Exit(pForm.Params[I].Flag + ' writes: it changes files, a database or settings');
+  if not pForm.Writes then
+    Exit;
+  if QuietVerdict(pForm, pValues, Toks, pOwnDb, Ask) then
+    Exit(Ask);
+  Result := pForm.Words + ' writes: it changes files, a database, settings or other engines';
 end;
 
 function WriteReason(const pArgs: string): string;

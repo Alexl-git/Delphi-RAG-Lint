@@ -33,6 +33,8 @@ type
     function FieldValue(pIndex: Integer): string;
     procedure FieldChange(Sender: TObject);
     procedure PickClick(Sender: TObject);
+    function Values: TArray<string>;
+    procedure ApplyExclusive;
   public
     /// <summary>Shows the help and the fields of a command; the previous fields go.</summary>
     /// <param name="pForm">The command.</param>
@@ -46,6 +48,10 @@ type
     /// <summary>The argument string of the fields as they stand.</summary>
     /// <returns>Fixed words and given parameters, quoted; without 'drag-lint'. '' when no command is shown.</returns>
     function CommandArgs: string;
+    /// <summary>Says whether the command as filled in writes, and what to tell the user.</summary>
+    /// <param name="pOwnDb">The project bar's database: an index into any other database asks.</param>
+    /// <returns>The confirmation reason; '' when it only reads or no command is shown.</returns>
+    function WriteReason(const pOwnDb: string): string;
     /// <summary>True while a command's form is on screen.</summary>
     property Active: Boolean read FActive;
     /// <summary>Raised when the user changes a field.</summary>
@@ -59,6 +65,7 @@ implementation
 uses
   System.SysUtils,
   Vcl.ExtCtrls,
+  DRagLint.Console.Writes,
   DRagLint.Console.Ui;
 
 const
@@ -82,7 +89,8 @@ begin
   FActive := True;
   FProject := pProject;
   FDb := pDb;
-  memHelp.Text := pForm.Title + sLineBreak + pForm.Help;
+  memHelp.Text := pForm.Title + sLineBreak + (if pForm.About <> '' then pForm.About + sLineBreak else '')
+    + (if pForm.WikiPage <> '' then 'Wiki page: ' + pForm.WikiPage + sLineBreak else '') + pForm.Help;
   FBuilding := True;
   sbxParams.DisableAlign;
   try
@@ -97,6 +105,7 @@ begin
     sbxParams.EnableAlign;
     FBuilding := False;
   end;
+  ApplyExclusive;
 end;
 
 procedure TDLParamForm.ClearFields;
@@ -217,23 +226,61 @@ begin
   end;
 end;
 
+{ Of exclusive alternatives only the filled one stays editable; with none or two filled all stay on. }
+procedure TDLParamForm.ApplyExclusive;
+var
+  G, A, I, Keep: Integer;
+  Name: string;
+  Vals: TArray<string>;
+begin
+  if Length(FForm.Exclusive) = 0 then
+    Exit;
+  for I := 0 to High(FFields) do
+    FFields[I].Enabled := True;
+  Vals := Values;
+  for G := 0 to High(FForm.Exclusive) do
+  begin
+    Keep := ExclusiveFilled(FForm, G, Vals);
+    if Keep < 0 then
+      Continue;
+    for A := 0 to High(FForm.Exclusive[G].Alternatives) do
+      if A <> Keep then
+        for Name in FForm.Exclusive[G].Alternatives[A] do
+          for I := 0 to High(FFields) do
+            if (FForm.Params[I].Flag = Name) or ((FForm.Params[I].Flag = '') and (FForm.Params[I].Arg = Name)) then
+              FFields[I].Enabled := False;
+  end;
+end;
+
 procedure TDLParamForm.FieldChange(Sender: TObject);
 begin
+  if not FBuilding then
+    ApplyExclusive;
   if (not FBuilding) and Assigned(FOnChange) then
     FOnChange(Self);
 end;
 
-function TDLParamForm.CommandArgs: string;
+function TDLParamForm.Values: TArray<string>;
 var
   I: Integer;
-  Values: TArray<string>;
+begin
+  SetLength(Result, Length(FFields));
+  for I := 0 to High(Result) do
+    Result[I] := FieldValue(I);
+end;
+
+function TDLParamForm.CommandArgs: string;
 begin
   if not FActive then
     Exit('');
-  SetLength(Values, Length(FFields));
-  for I := 0 to High(Values) do
-    Values[I] := FieldValue(I);
   Result := BuildArgs(FForm, Values);
+end;
+
+function TDLParamForm.WriteReason(const pOwnDb: string): string;
+begin
+  if not FActive then
+    Exit('');
+  Result := WriteReasonFor(FForm, Values, BuildArgs(FForm, Values), pOwnDb);
 end;
 
 end.

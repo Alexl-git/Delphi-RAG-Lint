@@ -4,8 +4,9 @@ unit DRagLint.Console.Catalog;
 /// <remarks>Pure functions over text and files: no VCL. Source order: console-commands.json beside the engine (written
 /// by featuregen, slice S2-A), else the engine's own --help. Both fill the same TDLCommandForm.
 /// Format of console-commands.json: {"verbs":[{"verb":"query find-callers","group":"Query","usage":"query ...",
-/// "summary":"...","params":[{"name":"--name","arg":"&lt;Bar&gt;","kind":"value|switch|enum|int|path-file|path-dir|db",
-/// "values":["a","b"],"required":true,"repeatable":false,"alternative":false}]}]}. A positional argument has name ""
+/// "summary":"...","writes":true,"about":"...","wikiPage":"...","groupId":"g","params":[{"name":"--name","arg":"&lt;Bar&gt;","kind":"value|switch|enum|int|path-file|path-dir|db",
+/// "values":["a","b"],"required":true,"repeatable":false,"alternative":false,"writes":false}],"exclusive":[{"required":false,
+/// "alternatives":[["--a"],["--b","--c"]]}]}],"groups":[{"id":"g","title":"G","order":10}]}. A positional argument has name ""
 /// and its text in "arg". Unknown kinds become plain text fields; unknown keys are ignored.</remarks>
 
 interface
@@ -104,14 +105,36 @@ begin
   Result.Optional := not BoolOf(pObj, 'required');
   Result.Alternative := BoolOf(pObj, 'alternative');
   Result.Repeatable := BoolOf(pObj, 'repeatable');
+  Result.Writes := BoolOf(pObj, 'writes');
   if pObj.TryGetValue<TJSONArray>('values', Values) then
     for I := 0 to Values.Count - 1 do
       Result.Choices := Result.Choices + [Values.Items[I].Value];
 end;
 
-function FormOf(pObj: TJSONObject): TDLCommandForm;
+function ExclusiveOf(pObj: TJSONObject): TDLExclusive;
 var
-  Params: TJSONArray;
+  Alts, Names: TJSONArray;
+  I, J: Integer;
+  One: TArray<string>;
+begin
+  Result := Default(TDLExclusive);
+  Result.Required := BoolOf(pObj, 'required');
+  if not pObj.TryGetValue<TJSONArray>('alternatives', Alts) then
+    Exit;
+  for I := 0 to Alts.Count - 1 do
+    if Alts.Items[I] is TJSONArray then
+    begin
+      Names := TJSONArray(Alts.Items[I]);
+      One := nil;
+      for J := 0 to Names.Count - 1 do
+        One := One + [Names.Items[J].Value];
+      Result.Alternatives := Result.Alternatives + [One];
+    end;
+end;
+
+function FormOf(pObj: TJSONObject; pOrders: TDictionary<string, Integer>): TDLCommandForm;
+var
+  Params, Excl: TJSONArray;
   I: Integer;
 begin
   Result := Default(TDLCommandForm);
@@ -119,12 +142,40 @@ begin
   Result.Group := StrOf(pObj, 'group');
   Result.Usage := StrOf(pObj, 'usage');
   Result.Help := StrOf(pObj, 'summary');
+  Result.FromJson := True;
+  Result.Writes := BoolOf(pObj, 'writes');
+  Result.About := StrOf(pObj, 'about');
+  Result.WikiPage := StrOf(pObj, 'wikiPage');
+  if not pOrders.TryGetValue(StrOf(pObj, 'groupId'), Result.GroupOrder) then
+    Result.GroupOrder := 0;
   if Result.Usage = '' then
     Result.Usage := Result.Words;
   if pObj.TryGetValue<TJSONArray>('params', Params) then
     for I := 0 to Params.Count - 1 do
       if Params.Items[I] is TJSONObject then
         Result.Params := Result.Params + [ParamOf(TJSONObject(Params.Items[I]))];
+  if pObj.TryGetValue<TJSONArray>('exclusive', Excl) then
+    for I := 0 to Excl.Count - 1 do
+      if Excl.Items[I] is TJSONObject then
+        Result.Exclusive := Result.Exclusive + [ExclusiveOf(TJSONObject(Excl.Items[I]))];
+end;
+
+{ groups[].order by group id; a json without groups gives an empty map. }
+procedure ReadOrders(pRoot: TJSONObject; pOrders: TDictionary<string, Integer>);
+var
+  Groups: TJSONArray;
+  I, Order: Integer;
+  Id: string;
+begin
+  if not pRoot.TryGetValue<TJSONArray>('groups', Groups) then
+    Exit;
+  for I := 0 to Groups.Count - 1 do
+    if Groups.Items[I] is TJSONObject then
+    begin
+      Id := StrOf(TJSONObject(Groups.Items[I]), 'id');
+      if (Id <> '') and TJSONObject(Groups.Items[I]).TryGetValue<Integer>('order', Order) then
+        pOrders.AddOrSetValue(Id, Order);
+    end;
 end;
 
 function ParseCommandsJson(const pJson: string): TArray<TDLCommandForm>;
@@ -132,6 +183,7 @@ var
   Root: TJSONValue;
   Verbs: TJSONArray;
   I: Integer;
+  Orders: TDictionary<string, Integer>;
 begin
   Result := nil;
   if Trim(pJson) = '' then
@@ -146,9 +198,15 @@ begin
   try
     if (Root is not TJSONObject) or not TJSONObject(Root).TryGetValue<TJSONArray>(KEY_VERBS, Verbs) then
       Exit;
-    for I := 0 to Verbs.Count - 1 do
-      if (Verbs.Items[I] is TJSONObject) and (StrOf(TJSONObject(Verbs.Items[I]), 'verb') <> '') then
-        Result := Result + [FormOf(TJSONObject(Verbs.Items[I]))];
+    Orders := TDictionary<string, Integer>.Create;
+    try
+      ReadOrders(TJSONObject(Root), Orders);
+      for I := 0 to Verbs.Count - 1 do
+        if (Verbs.Items[I] is TJSONObject) and (StrOf(TJSONObject(Verbs.Items[I]), 'verb') <> '') then
+          Result := Result + [FormOf(TJSONObject(Verbs.Items[I]), Orders)];
+    finally
+      Orders.Free;
+    end;
   finally
     Root.Free;
   end;
@@ -183,6 +241,7 @@ function BuildGroups(const pForms: TArray<TDLCommandForm>; const pFilter: string
 var
   Counts: TDictionary<string, Integer>;
   Names: TList<string>;
+  Orders: TDictionary<string, Integer>;
   Items: TObjectDictionary<string, TList<Integer>>;
   I, N: Integer;
   Name, Filter: string;
@@ -192,6 +251,7 @@ begin
   Filter := Trim(pFilter);
   Counts := TDictionary<string, Integer>.Create;
   Names := TList<string>.Create;
+  Orders := TDictionary<string, Integer>.Create;
   Items := TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
   try
     for I := 0 to High(pForms) do
@@ -212,8 +272,20 @@ begin
         Items.Add(Name, TList<Integer>.Create);
         if Name <> OTHER_GROUP then
           Names.Add(Name);
+        Orders.AddOrSetValue(Name, if pForms[I].GroupOrder > 0 then pForms[I].GroupOrder else MaxInt);
       end;
       Items[Name].Add(I);
+    end;
+    for I := 1 to Names.Count - 1 do  { stable insertion sort: equal orders keep first appearance }
+    begin
+      Name := Names[I];
+      N := I;
+      while (N > 0) and (Orders[Names[N - 1]] > Orders[Name]) do
+      begin
+        Names[N] := Names[N - 1];
+        Dec(N);
+      end;
+      Names[N] := Name;
     end;
     if Items.ContainsKey(OTHER_GROUP) then
       Names.Add(OTHER_GROUP);
@@ -225,6 +297,7 @@ begin
     end;
   finally
     Items.Free;
+    Orders.Free;
     Names.Free;
     Counts.Free;
   end;
