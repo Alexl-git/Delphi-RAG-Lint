@@ -63,6 +63,8 @@ type
     FSentStamp : TDateTime;
     FLastFile  : string;
     FLastNote  : string;
+    FLastLook  : UInt64;    { tick of the last search for FLastFile }
+    FRetryMs   : Cardinal;
     function Load(const APath: string): TProxyProjectConfig;
     function Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
     function FrameForFile(const AFile: string; AOpened: Boolean; out ANote: string): TBytes;
@@ -81,12 +83,17 @@ type
     /// the settings DelphiLSP has; when it has none, the nearest folder upwards that holds a
     /// `.delphilsp.json` decides. A .dpr / .dpk is taken only with its own file.</remarks>
     function Observe(const AFrame: TBytes; ALen: Integer; out ANote: string): TBytes;
+    /// <summary>How long a file without usable settings is left alone before the folders are searched
+    /// again, in milliseconds; a didOpen searches at once. Default 2000: a search per keystroke would
+    /// slow the relay, most on a network drive.</summary>
+    property RetryMs: Cardinal read FRetryMs write FRetryMs;
   end;
 
 implementation
 
 uses
-    System.DateUtils
+    Winapi.Windows
+  , System.DateUtils
   , System.IOUtils
   , System.JSON
   , System.NetEncoding
@@ -97,6 +104,7 @@ const
   CONFIG_EXT  = '.delphilsp.json';
   FILE_SCHEME = 'file:///';
   { The compiler DLLs of the one Studio the proxy starts (TStudioEnv is pinned to 37.0). }
+  RETRY_DEFAULT_MS = 2000;
   DLL_SUFFIX  = '370.dll';
   PREFIX      = 'drag-lint lsp --proxy: ';
   ORD_QUOTE   = Ord('"');
@@ -238,6 +246,7 @@ constructor TProxySettingsFeed.Create;
 begin
   inherited Create;
   FConfigs:= TObjectDictionary<string, TProxyProjectConfig>.Create([doOwnsValues]);
+  FRetryMs:= RETRY_DEFAULT_MS;
 end;
 
 destructor TProxySettingsFeed.Destroy;
@@ -321,9 +330,14 @@ var
 begin
   ANote := '';
   Result:= nil;
-  { the file the user is already in, its settings unchanged on disk: every keystroke ends here }
-  if not AOpened and (FSentPath <> '') and SameText(AFile, FLastFile) and FileAge(FSentPath, Stamp) and SameDateTime(Stamp, FSentStamp) then Exit;
+  { the file the user is already in: every keystroke ends here, unless its settings changed on disk }
+  if not AOpened and SameText(AFile, FLastFile) then
+  begin
+    if GetTickCount64 - FLastLook < FRetryMs then Exit;
+    if (FSentPath <> '') and FileAge(FSentPath, Stamp) and SameDateTime(Stamp, FSentStamp) then Exit;
+  end;
   FLastFile:= AFile;
+  FLastLook:= GetTickCount64;
   Config:= Pick(AFile, WhyNot);
   if (Config <> nil) and (Config.Problem <> '') then
   begin

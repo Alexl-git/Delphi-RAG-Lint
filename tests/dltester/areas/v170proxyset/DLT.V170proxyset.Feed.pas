@@ -23,7 +23,7 @@ type
     function  See(const pJson: string): string;
     function  Doc(const pMethod, pFile: string): string;
     function  Open(const pName: string): string;
-    procedure SetAge(const pFile: string; pMinutesAgo: Integer);
+    class procedure SetAge(const pFile: string; pMinutesAgo: Integer);
   public
     /// <summary>Two projects, a fresh feed.</summary>
     [Setup] procedure Setup;
@@ -62,6 +62,8 @@ type
     [Test] procedure F11_TheLineIsNotRepeated;
     /// <summary>Blank, plus and percent-encoded characters in a path.</summary>
     [Test] procedure F12_PathsAreDecoded;
+    /// <summary>Without settings the folders are not searched for every message, only after RetryMs or on didOpen.</summary>
+    [Test] procedure F13_NoSearchPerKeystroke;
   end;
 
 implementation
@@ -76,6 +78,7 @@ procedure TDLV170ProxySettingsFeedTest.Setup;
 begin
   FDemo:= TPsDemo.Create;
   FFeed:= TProxySettingsFeed.Create;
+  FFeed.RetryMs:= 0;
 end;
 
 procedure TDLV170ProxySettingsFeedTest.TearDown;
@@ -101,7 +104,7 @@ begin
   Result:= Doc('didOpen', FDemo.P(pName));
 end;
 
-procedure TDLV170ProxySettingsFeedTest.SetAge(const pFile: string; pMinutesAgo: Integer);
+class procedure TDLV170ProxySettingsFeedTest.SetAge(const pFile: string; pMinutesAgo: Integer);
 begin
   TFile.SetLastWriteTime(pFile, IncMinute(Now, -pMinutesAgo));
 end;
@@ -213,11 +216,23 @@ procedure TDLV170ProxySettingsFeedTest.F12_PathsAreDecoded;
 const
   MOVED = 'C++ x\Alpha';
 begin
-  for var F in ['.dpr', 'Main.pas'] do FDemo.Put(MOVED + F, '');
+  for var Ext in ['.dpr', 'Main.pas'] do FDemo.Put(MOVED + Ext, '');
   var NewUri: string:= TT4fRpc.FileUri(FDemo.P(MOVED)).Replace('C:/', 'C%3A/');
   FDemo.Put(MOVED + CFG_EXT, FDemo.Config('Alpha').Replace(TT4fRpc.FileUri(FDemo.P('Alpha\Alpha')), NewUri));
   var Text: string:= See(TT4fRpc.Msg(0, 'textDocument/didOpen', '{"textDocument":{"uri":' + TT4fRpc.JStr(NewUri + 'Main.pas') + '}}'));
   Assert.Contains(Text, 'Alpha.dpr', FNote);
+end;
+
+procedure TDLV170ProxySettingsFeedTest.F13_NoSearchPerKeystroke;
+const
+  AN_HOUR = 3_600_000;
+begin
+  FFeed.RetryMs:= AN_HOUR;
+  TFile.Delete(FDemo.ConfigFile('Alpha'));
+  Open('Alpha\AlphaMain.pas');
+  FDemo.Put('Alpha\Alpha' + CFG_EXT, FDemo.Config('Alpha'));
+  Assert.AreEqual('', Doc('didChange', FDemo.MainUnit('Alpha')), 'not searched again yet');
+  Assert.Contains(Open('Alpha\AlphaMain.pas'), 'Alpha.dpr', 'didOpen searches at once');
 end;
 
 initialization
