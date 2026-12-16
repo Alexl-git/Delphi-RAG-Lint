@@ -16001,8 +16001,10 @@ var
   { The dead-owner sweep runs once per process, not once per lint. }
   GStandInSwept: Boolean = False;
 
-{ Removes every `<ATempRoot>\drag-lint-standin-<pid>` directory whose owning
-  process no longer exists.
+{ Removes every `<ATempRoot>\<APrefix><pid>` and `<APrefix><pid>_<anything>`
+  directory whose owning process no longer exists. Two callers: the stand-in
+  directories (drag-lint-standin-<pid>) and, since 1.69.1, the dcc work folders
+  of check-unit (draglint_checkunit_<pid>_<guid>).
 
   THE LEAK (TH-2, 2026-09-28). The stand-in directory is per-PROCESS by design
   -- the same buffer reuses one path, two engines cannot collide -- and nothing
@@ -16015,20 +16017,20 @@ var
   (ERROR_INVALID_PARAMETER). A live process of any user -- access denied
   included -- keeps its directory, so a concurrent engine is never touched.
   Best-effort: a directory that cannot be removed is left for the next sweep.
-  Pinned by tests\autotest\run_lint_stand_in_for.ps1 B8/B9. }
-procedure SweepDeadStandInDirs(const ATempRoot: string);
+  Pinned by tests\autotest\run_lint_stand_in_for.ps1 B8/B9 and DLTester
+  v1691checkunit DeadOwnerFoldersAreSwept. }
+procedure SweepDeadOwnerDirs(const ATempRoot, APrefix: string);
 var
   Dir : string ;
   Tail: string ;
   Pid : Integer;
   H   : THandle;
 begin
-  if GStandInSwept then Exit;
-  GStandInSwept:= True;
   try
-    for Dir in TDirectory.GetDirectories(ATempRoot, STANDIN_DIR_PREFIX + '*') do
+    for Dir in TDirectory.GetDirectories(ATempRoot, APrefix + '*') do
     begin
-      Tail:= Copy(ExtractFileName(Dir), Length(STANDIN_DIR_PREFIX) + 1, MaxInt);
+      Tail:= Copy(ExtractFileName(Dir), Length(APrefix) + 1, MaxInt);
+      if Pos('_', Tail) > 0 then Tail:= Copy(Tail, 1, Pos('_', Tail) - 1);
       if (not TryStrToInt(Tail, Pid)) or (Pid <= 0) or (Cardinal(Pid) = GetCurrentProcessId) then Continue;
       H:= OpenProcess(SYNCHRONIZE, False, DWORD(Pid));
       if H <> 0 then
@@ -16040,13 +16042,21 @@ begin
       try
         TDirectory.Delete(Dir, True);
       except
-        on E: Exception do TraceLintChecker('stand-in sweep kept ' + Dir + ': ' + E.Message);
+        on E: Exception do TraceLintChecker('dead-owner sweep kept ' + Dir + ': ' + E.Message);
       end;
     end;
   except
-    { The sweep is housekeeping: it must never fail the lint it runs inside. }
-    on E: Exception do TraceLintChecker('stand-in sweep skipped: ' + E.Message);
+    { The sweep is housekeeping: it must never fail the verb it runs inside. }
+    on E: Exception do TraceLintChecker('dead-owner sweep skipped: ' + E.Message);
   end;
+end;
+
+{ The stand-in directories of dead processes, once per process. }
+procedure SweepDeadStandInDirs(const ATempRoot: string);
+begin
+  if GStandInSwept then Exit;
+  GStandInSwept:= True;
+  SweepDeadOwnerDirs(ATempRoot, STANDIN_DIR_PREFIX);
 end;
 
 /// <summary>Holds each unused-unit-in-uses finding to the uses clause of the
@@ -25283,16 +25293,21 @@ var
 
 const
   CHECKUNIT_GUID_CHARS = 8; { hex chars of the GUID kept in the work folder name }
+  CHECKUNIT_DIR_PREFIX = 'draglint_checkunit_';
 
 /// <summary>1.69.1 CHECKUNIT: the dcc work folder (cfg + DCU cache) of THIS process.</summary>
 /// <returns>%TEMP%\draglint_checkunit_&lt;pid&gt;_&lt;guid&gt;, created on first use and reused by every compile of this
 /// process (tier 3 compiles hundreds of units and relies on the DCUs the earlier ones left).</returns>
 /// <remarks>Per process, not the one fixed %TEMP%\draglint_checkunit of 1.69.0: two parallel check-unit runs overwrote each
-/// other's dcc.cfg and DCUs. Removed by DropCheckUnitWorkDir. Not thread-safe; the CLI compiles from one thread.</remarks>
+/// other's dcc.cfg and DCUs. Removed by DropCheckUnitWorkDir; a killed run cannot do that, so the first use also removes the folders
+/// whose process no longer exists. Not thread-safe; the CLI compiles from one thread.</remarks>
 function CheckUnitWorkDir: string;
 begin
   if GCheckUnitDir = '' then
-    GCheckUnitDir:= TPath.Combine(TPath.GetTempPath, Format('draglint_checkunit_%d_%s', [GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, CHECKUNIT_GUID_CHARS)]));
+  begin
+    SweepDeadOwnerDirs(TPath.GetTempPath, CHECKUNIT_DIR_PREFIX);
+    GCheckUnitDir:= TPath.Combine(TPath.GetTempPath, Format(CHECKUNIT_DIR_PREFIX + '%d_%s', [GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, CHECKUNIT_GUID_CHARS)]));
+  end;
   Result:= GCheckUnitDir;
 end;
 

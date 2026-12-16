@@ -23,6 +23,9 @@ type
     [Test] procedure ParallelRunsUseTheirOwnFolders;
     /// <summary>A sequential run on a broken unit removes its folder too.</summary>
     [Test] procedure FailedRunLeavesNoFolder;
+    /// <summary>A run removes the work folder a killed run left (its process no longer exists); the folder of a live process and
+    /// a name without a process id stay.</summary>
+    [Test] procedure DeadOwnerFoldersAreSwept;
     /// <summary>ParseLine keeps the file and line of a message located in an .inc file, whole or cut at 128 characters.</summary>
     [Test] procedure ParseLineReadsIncFiles;
     /// <summary>check-unit on a unit whose include file holds the error names the .inc file and its line, text and JSON; never
@@ -62,6 +65,7 @@ const
   INC_UNIT = 'unit uGood;'#13#10'interface'#13#10'{$I broken.inc}'#13#10'implementation'#13#10'end.'#13#10;
   INC_TEXT = 'var Broken: TNoSuchInc;'#13#10;
   DCC_CUT = 128;
+  DEAD_PID = 2147483644; { far above any process id Windows hands out }
   LIB_UNIT = 'unit Classes;'#13#10'interface'#13#10'type'#13#10'  TStringList = class'#13#10'  end;'#13#10 +
     '  TLibListHelper = class helper for TStringList'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10;
   PROJ_UNIT = 'unit PlMain;'#13#10'interface'#13#10'uses Classes;'#13#10'type'#13#10'  TPlThing = class'#13#10'  end;'#13#10 +
@@ -208,6 +212,37 @@ begin
     Held:= nil;
     Assert.AreEqual(1, R.Code, 'premise: the compile fails; ' + R.Out);
     Assert.AreEqual(0, Integer(Length(WorkFolders(Tmp))), 'a failed run removes its work folder: ' + string.Join(', ', WorkFolders(Tmp)));
+  finally
+    RestoreTemp(OldTemp, OldTmp);
+    Fx.Free;
+  end;
+end;
+
+procedure TDLV1691CheckUnitFixesTest.DeadOwnerFoldersAreSwept;
+begin
+  if not TT4eDcc.Available then begin Assert.Pass('SKIP: no rsvars'); Exit; end;
+  var Fx: TT4e10Fx:= TT4e10Fx.Create('v1691cusweep');
+  var OldTemp, OldTmp: string;
+  var Tmp: string:= Fx.P('tmp');
+  UseTemp(Tmp, OldTemp, OldTmp);
+  try
+    PutProject(Fx, 'p', GOOD);
+    Fx.Put('x.sqlite', '');
+    var Dead: string:= Tmp + '\draglint_checkunit_' + IntToStr(DEAD_PID) + '_0A1B2C3D';
+    var Live: string:= Tmp + '\draglint_checkunit_' + IntToStr(GetCurrentProcessId) + '_0A1B2C3D';
+    var Other: string:= Tmp + '\draglint_checkunit_notes';
+    for var D: string in [Dead, Live, Other] do
+    begin
+      TDirectory.CreateDirectory(D + '\dcu');
+      TFile.WriteAllText(D + '\dcu\uGood.dcu', 'x');
+    end;
+    var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- REVIEWED 2026-12-16 v1691 INT: the reference IS the held compiler slot
+    var R: TC4Res:= Fx.Run(['check-unit', Fx.P('p\uGood.pas'), '--project', Fx.P('p\App.dpr'), '--db', Fx.P('x.sqlite'), '--platform', 'win64', '--format', 'text']);
+    Held:= nil;
+    Assert.AreEqual(0, R.Code, 'premise: the unit compiles; ' + R.Out);
+    Assert.IsFalse(TDirectory.Exists(Dead), 'the folder of a process that no longer exists is removed');
+    Assert.IsTrue(TFile.Exists(Live + '\dcu\uGood.dcu'), 'the folder of a live process is kept, files included');
+    Assert.IsTrue(TDirectory.Exists(Other), 'a name without a process id is kept');
   finally
     RestoreTemp(OldTemp, OldTmp);
     Fx.Free;
