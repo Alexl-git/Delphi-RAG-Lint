@@ -1,6 +1,7 @@
 unit DRagLint.Lint.DeclBody;
 
-{ The comparable content of a record / class / interface / enum DECLARATION (1.69 EXT-FP, duplicate-global-decl).
+{ The comparable content of a record / class / interface / enum DECLARATION (1.69 EXT-FP, duplicate-global-decl),
+  and of a routine's IMPLEMENTATION (1.69 LINT-FP2).
 
   Such a declaration has an EMPTY symbols.signature, so a compare of signatures calls two same-named records equal
   whatever they hold (ORM3: Z141Rec of iPLANLIST and Z19b5, `Letter: array [-2..4] of TCodeLetter` against `string[1]`,
@@ -10,6 +11,9 @@ unit DRagLint.Lint.DeclBody;
     texts equal (comments and spacing apart)    -> the same body
     texts not equal, member rows not equal      -> different bodies
     texts not equal or unreadable, rows equal   -> not proven either way
+
+  A routine's signature is its header only. Its text is the implementation; it has no member rows, so two routines are
+  the same body (equal text) or not proven identical.
 
   Read side only: no extraction, no schema. }
 
@@ -36,6 +40,8 @@ type
     Refs: string;
     /// <summary>The nested types whose own members are not read, ', '-separated; '' when none.</summary>
     Nested: string;
+    /// <summary>A routine's implementation names, lower-cased, each once; a member name after a dot is not one. nil for the other kinds.</summary>
+    Words: TArray<string>;
   end;
 
   /// <summary>Reads and compares declaration bodies, each declaration and each file once.</summary>
@@ -47,6 +53,7 @@ type
     FBodies: TDictionary<string, TDeclBody>;
     function LinesOf(AFileId: Int64): TArray<string>;
     function TextOf(const ASym: TSymbol): string;
+    function RoutineTextOf(const ASym: TSymbol): string;
     function Load(const ASym: TSymbol): TDeclBody;
   public
     /// <summary>Binds the reader to the project index.</summary>
@@ -58,8 +65,17 @@ type
     /// <param name="AKind">The symbols.kind text.</param>
     /// <returns>True for record, class, interface and enum.</returns>
     class function HasBody(const AKind: string): Boolean; static;
+    /// <summary>Whether a declaration of this kind is a routine: a header with its body elsewhere.</summary>
+    /// <param name="AKind">The symbols.kind text.</param>
+    /// <returns>True for procedure and function.</returns>
+    class function IsRoutine(const AKind: string): Boolean; static;
+    /// <summary>The declaration of a name at the unit level of one file, outside its interface section.</summary>
+    /// <param name="AName">The name, in any letter case.</param>
+    /// <param name="AFileId">The unit's file.</param>
+    /// <returns>The name as declared; '' when the file declares no such constant, variable, type or routine there.</returns>
+    function PrivateName(const AName: string; AFileId: Int64): string;
     /// <summary>The body of the declaration at a site; a forward stub answers with the full declaration.</summary>
-    /// <param name="ASite">A site whose kind HasBody accepts.</param>
+    /// <param name="ASite">A site whose kind HasBody or IsRoutine accepts.</param>
     /// <returns>The body; Known = False when the index does not hold it.</returns>
     function BodyOf(const ASite: TDuplicateDeclSite): TDeclBody;
     /// <summary>Compares two bodies; the names they reference are the caller's to compare.</summary>
@@ -74,7 +90,8 @@ type
     class function FirstDifference(const A, B: TDeclBody): string; static;
   end;
 
-/// <summary>A declaration text made comparable: lower-cased, white space kept only between two word characters.</summary>
+/// <summary>A declaration text made comparable: lower-cased, white space kept only between two word characters; a string
+/// literal stays as written.</summary>
 /// <param name="AText">The text as written.</param>
 /// <returns>The normalized text; for comparison only, messages print the raw text.</returns>
 /// <remarks>Case and spacing are not differences (ORM3 tbltdistrcount `integer` / `Integer`; `[1 .. 43]` / `[1..43]`): an
@@ -113,15 +130,17 @@ begin
   var SB: TStringBuilder:= TStringBuilder.Create(Length(AText));
   try
     var Gap: Boolean:= False;
+    var InText: Boolean:= False;  { inside a string literal }
     for var Ch: Char in AText do
-      if CharInSet(Ch, SPACE_CHARS) then Gap:= True
+      if CharInSet(Ch, SPACE_CHARS) and not InText then Gap:= True
       else
       begin
         if Gap and (SB.Length > 0) and CharInSet(SB.Chars[SB.Length - 1], WORD_CHARS) and CharInSet(Ch, WORD_CHARS) then SB.Append(' ');
         Gap:= False;
-        SB.Append(Ch);
+        if InText then SB.Append(Ch) else SB.Append(LowerCase(Ch));
+        if Ch = '''' then InText:= not InText;
       end;
-    Result:= LowerCase(SB.ToString);
+    Result:= SB.ToString;
   finally
     SB.Free;
   end;
@@ -207,6 +226,37 @@ begin
   end;
 end;
 
+{ The words of ANorm (a NormSig text) outside its string literals, each once; numbers and a name after a dot apart. }
+function WordsOf(const ANorm: string): TArray<string>;
+var
+  I, S: Integer;
+begin
+  var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    I:= 1;
+    while I <= Length(ANorm) do
+    begin
+      S:= I;
+      if ANorm[I] = '''' then
+      begin
+        I:= PosEx('''', ANorm, I + 1) + 1;
+        if I <= S then Break;  { an unclosed literal }
+      end
+      else if not CharInSet(ANorm[I], WORD_CHARS) then Inc(I)
+      else
+      begin
+        while (I <= Length(ANorm)) and CharInSet(ANorm[I], WORD_CHARS) do Inc(I);
+        if CharInSet(ANorm[S], ['0'..'9']) or ((S > 1) and CharInSet(ANorm[S - 1], ['.', '$', '#'])) then Continue;
+        Seen.TryAdd(Copy(ANorm, S, I - S), True);
+      end;
+    end;
+    Result:= Seen.Keys.ToArray;
+  finally
+    Seen.Free;
+  end;
+  TArray.Sort<string>(Result);
+end;
+
 { TDeclBodyReader }
 
 constructor TDeclBodyReader.Create(const AStore: ISymbolStore);
@@ -227,6 +277,19 @@ end;
 class function TDeclBodyReader.HasBody(const AKind: string): Boolean;
 begin
   Result:= MatchText(AKind, ['record', 'class', 'interface', 'enum']);
+end;
+
+class function TDeclBodyReader.IsRoutine(const AKind: string): Boolean;
+begin
+  Result:= MatchText(AKind, ['procedure', 'function']);
+end;
+
+function TDeclBodyReader.PrivateName(const AName: string; AFileId: Int64): string;
+begin
+  Result:= '';
+  for var S: TSymbol in FStore.FindSymbolsByNameAnyCase(AName) do
+    if (S.FileId = AFileId) and not SameText(S.Section, 'interface') and (S.Kind not in [skUnit, skProgram, skPackage])
+      and ((S.ParentId <= 0) or (FStore.GetSymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage])) then Exit(S.Name);
 end;
 
 function TDeclBodyReader.LinesOf(AFileId: Int64): TArray<string>;
@@ -251,10 +314,29 @@ begin
   Result:= NormSig(WithoutComments(string.Join(#10, Span)));
 end;
 
+{ The implementation, header included; '' for a routine without one (external), or whose source moved or is unreadable. }
+function TDeclBodyReader.RoutineTextOf(const ASym: TSymbol): string;
+begin
+  Result:= '';
+  if (ASym.ImplStartLine < 1) or (ASym.ImplEndLine < ASym.ImplStartLine) then Exit;
+  var L: TArray<string>:= LinesOf(if ASym.ImplFileId > 0 then ASym.ImplFileId else ASym.FileId);
+  if ASym.ImplEndLine > Length(L) then Exit;
+  var Span: TArray<string>:= Copy(L, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1);
+  if not ContainsText(Span[0], ASym.Name) then Exit;  { the source moved since it was indexed }
+  Result:= NormSig(WithoutComments(string.Join(#10, Span)));
+end;
+
 function TDeclBodyReader.Load(const ASym: TSymbol): TDeclBody;
 begin
   Result:= Default(TDeclBody);
   Result.Known:= True;
+  if ASym.Kind in [skProcedure, skFunction] then
+  begin
+    Result.Text := RoutineTextOf(ASym);
+    Result.Refs := ReferencedNames(ASym.Signature);
+    Result.Words:= WordsOf(Result.Text);
+    Exit;
+  end;
   Result.Text := TextOf(ASym);
   if ASym.Kind in [skClass, skInterface] then
   begin

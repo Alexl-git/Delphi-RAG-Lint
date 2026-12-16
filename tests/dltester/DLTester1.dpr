@@ -216,7 +216,8 @@ uses
   DLT.Area.V169ppinc in 'areas\v169ppinc\DLT.Area.V169ppinc.pas',
   DLT.Area.V169inhfix in 'areas\v169inhfix\DLT.Area.V169inhfix.pas',
   DLT.Area.V169extresolve in 'areas\v169extresolve\DLT.Area.V169extresolve.pas',
-  DLT.Area.V169extfp in 'areas\v169extfp\DLT.Area.V169extfp.pas';
+  DLT.Area.V169extfp in 'areas\v169extfp\DLT.Area.V169extfp.pas',
+  DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas';
 
 const
   EXIT_FAILED = 1;

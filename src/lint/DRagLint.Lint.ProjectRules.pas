@@ -1613,7 +1613,9 @@ end; // function
 /// BODIES (1.69 EXT-FP). A record, class, interface or enum has no signature; its members (the index's
 /// child rows) and its source text are compared instead (DRagLint.Lint.DeclBody): another member row is
 /// THE DECLARATIONS DIFFER, the same text is the same body, anything else (a `packed`, a variant part, a
-/// directive, an unreadable source) is "not proven identical".
+/// directive, an unreadable source) is "not proven identical". A routine's signature is its header only, so its
+/// implementation text is compared too (1.69 LINT-FP2): the same text is identical unless it names something each
+/// unit declares for itself; any other text, or no body at all, is "not proven identical".
 ///
 /// REFERENCED TYPES, ONE LEVEL DEEP (v156 RF-1, owner Q28). When the declaration TEXT
 /// matches but names other declarations (THold = array of TLeaf, a record with a TLeaf
@@ -1706,6 +1708,8 @@ var
     if (A.FileId = B.FileId) and (A.StartLine = B.StartLine) then Exit(bcSame);
     if TDeclBodyReader.HasBody(A.Kind) and TDeclBodyReader.HasBody(B.Kind) then
       Exit(if SameText(A.Kind, B.Kind) then TDeclBodyReader.Compare(Bodies.BodyOf(A), Bodies.BodyOf(B)) else bcDiffer);
+    if TDeclBodyReader.IsRoutine(A.Kind) and TDeclBodyReader.IsRoutine(B.Kind) then
+      Exit(if NormSig(A.Signature) = NormSig(B.Signature) then TDeclBodyReader.Compare(Bodies.BodyOf(A), Bodies.BodyOf(B)) else bcDiffer);
     if (Trim(A.Signature) = '') and (Trim(B.Signature) = '') then Exit(bcUnproven);
     Result:= if NormSig(A.Signature) = NormSig(B.Signature) then bcSame else bcDiffer;
   end;
@@ -1733,35 +1737,66 @@ var
     end;
   end;
 
+  // The name AName as every row AFrom..ATo-1 sees it.
+  function CompareName(const AName: string; AFrom, ATo: Integer): TBodyCompare;
+  begin
+    Result:= bcSame;
+    var First: Integer:= SiteSeenFrom(AName, Rows[AFrom].FileId);  // dl:ok index-possibly-out-of-range@e0c9 -- REVIEWED 2026-12-15 LINT-FP2: AFrom is the start of a group of equal names the caller walks in Rows, always a valid index
+    if First < 0 then Exit(bcUnproven);
+    var OneSite: Boolean:= True;
+    for var K: Integer:= AFrom + 1 to ATo - 1 do
+    begin
+      var Seen: Integer:= SiteSeenFrom(AName, Rows[K].FileId);
+      if Seen < 0 then Exit(bcUnproven);
+      if Seen = First then Continue;
+      OneSite:= False;
+      var C: TBodyCompare:= CompareSites(DeclSites[First], DeclSites[Seen]);
+      if C <> bcSame then Exit(C);
+    end;
+    if OneSite then Exit;  { one declaration: whatever it names is the same too }
+    if TDeclBodyReader.IsRoutine(DeclSites[First].Kind)
+      or (TDeclBodyReader.HasBody(DeclSites[First].Kind) and (Bodies.BodyOf(DeclSites[First]).Nested <> '')) then Result:= bcUnproven;
+    for var N: string in RefsOfSite(DeclSites[First]) do
+      if SitesNamed(N) <> nil then Result:= bcUnproven;
+  end;
+
+  { 1.69 LINT-FP2: the names the equal bodies of the routine rows AFrom..ATo-1 use that may mean something else per
+    unit, ', '-separated: one a row's own unit declares in its implementation section, or an interface-level one that
+    CompareName does not prove the same. A name no row's file can see (a local that shares it with a global of an
+    unrelated unit) is none. Never bcDiffer: the index does not tell a local from the global it hides. }
+  function DoubtfulBodyNames(AFrom, ATo: Integer): string;
+
+    // The name as declared when the rows may not agree on it, else ''.
+    function Doubt(const AWord: string): string;
+    begin
+      for var K: Integer:= AFrom to ATo - 1 do
+      begin
+        Result:= Bodies.PrivateName(AWord, Rows[K].FileId);
+        if Result <> '' then Exit;
+      end;
+      for var Si: Integer in SitesNamed(AWord) do
+        for var K: Integer:= AFrom to ATo - 1 do
+          if (DeclSites[Si].FileId = Rows[K].FileId) or UsesUnitOf(Rows[K].FileId, DeclSites[Si].FileId) then
+            Exit(if CompareName(AWord, AFrom, ATo) = bcSame then '' else DeclSites[Si].Name);
+    end;
+
+  begin
+    LoadDeclSites;
+    Result:= '';
+    for var W: string in Bodies.BodyOf(Rows[AFrom]).Words do
+    begin
+      if SameText(W, Rows[AFrom].Name) then Continue;  { its own header, or a recursive call }
+      var D: string:= Doubt(W);
+      if D <> '' then Result:= if Result = '' then D else Result + ', ' + D;
+    end;
+  end;
+
   { 1.56 RF-1 (owner Q28), 1.69 EXT-FP: the names the equal declarations of rows AFrom..ATo-1 reference, compared ONE
     LEVEL DEEP as every row's file sees them. bcDiffer as soon as one name is declared differently (AWhich = that name);
     bcUnproven when a name cannot be compared, or its declaration is equal but names further PROJECT declarations, which
     are not followed (v160 FP-ORM3: TPZ141Table = ^TZ141Table; AWhich = those names); else bcSame. A name no project
     site declares is a library name, identical in every unit, and is skipped (v161 NITS). }
   function CompareReferencedTypes(AFrom, ATo: Integer; out AWhich: string): TBodyCompare;
-
-    // One name, seen from every row.
-    function CompareName(const AName: string): TBodyCompare;
-    begin
-      Result:= bcSame;
-      var First: Integer:= SiteSeenFrom(AName, Rows[AFrom].FileId);
-      if First < 0 then Exit(bcUnproven);
-      var OneSite: Boolean:= True;
-      for var K: Integer:= AFrom + 1 to ATo - 1 do
-      begin
-        var Seen: Integer:= SiteSeenFrom(AName, Rows[K].FileId);
-        if Seen < 0 then Exit(bcUnproven);
-        if Seen = First then Continue;
-        OneSite:= False;
-        var C: TBodyCompare:= CompareSites(DeclSites[First], DeclSites[Seen]);
-        if C <> bcSame then Exit(C);
-      end;
-      if OneSite then Exit;  { one declaration: whatever it names is the same too }
-      if TDeclBodyReader.HasBody(DeclSites[First].Kind) and (Bodies.BodyOf(DeclSites[First]).Nested <> '') then Result:= bcUnproven;
-      for var N: string in RefsOfSite(DeclSites[First]) do
-        if SitesNamed(N) <> nil then Result:= bcUnproven;
-    end;
-
   begin
     LoadDeclSites;
     Result:= bcSame;
@@ -1770,7 +1805,7 @@ var
     for var N: string in RefsOfSite(Rows[AFrom]) do
     begin
       if SitesNamed(N) = nil then Continue;
-      case CompareName(N) of
+      case CompareName(N, AFrom, ATo) of
         bcDiffer:
           begin
             AWhich:= N;
@@ -1987,7 +2022,7 @@ var
 
 var
   RefCmp  : TBodyCompare              ;
-  BodyCmp : TBodyCompare              ;  { the rows' own bodies; bcSame for rows that carry a signature }
+  BodyCmp : TBodyCompare              ;  { the rows' own bodies; bcSame for rows whose signature is all there is }
   Which   : string                    ;  { the referenced names a verdict is about }
   BodyDiff: string                    ;
   ReExports: Integer                  ;
@@ -2063,7 +2098,7 @@ begin
         end;
         if IsReExportOfSite(K, I, J) then Inc(ReExports)
         else if NormSig(Rows[K].Signature) <> NormSig(Rows[I].Signature) then Differ:= True
-        else if TDeclBodyReader.HasBody(Rows[K].Kind) or TDeclBodyReader.HasBody(Rows[I].Kind) then
+        else if TDeclBodyReader.HasBody(Rows[K].Kind) or TDeclBodyReader.HasBody(Rows[I].Kind) or TDeclBodyReader.IsRoutine(Rows[K].Kind) then
           case CompareSites(Rows[I], Rows[K]) of
             bcDiffer:
               begin
@@ -2102,6 +2137,12 @@ begin
         RefCmp:= bcSame;
         Which := '';
         if (not Differ) and (BodyCmp = bcSame) then RefCmp:= CompareReferencedTypes(I, J, Which);
+        var IsRtn: Boolean:= TDeclBodyReader.IsRoutine(Rows[I].Kind);
+        if (not Differ) and (BodyCmp = bcSame) and (RefCmp = bcSame) and IsRtn then
+        begin
+          Which:= DoubtfulBodyNames(I, J);
+          if Which <> '' then RefCmp:= bcUnproven;
+        end;
         if (not Differ) and (RefCmp = bcDiffer) then
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- the declaration text ' +
@@ -2117,6 +2158,12 @@ begin
             'depends on uses order. Almost always the same name ported twice and then edited ' +
             'apart; decide which is correct and delete the other rather than renaming it',
             [Rows[I].Name, NFiles, Kinds, Sites, if BodyDiff <> '' then BodyDiff else Sigs])
+        else if (BodyCmp <> bcSame) and IsRtn then
+          F.Message:= Format(
+            '%s is declared at interface level in %d units as %s (%s) -- the headers match, but the bodies are ' +
+            'not the same text (or one has no body that can be read), so these are not proven identical; this is almost ' +
+            'always the same thing ported twice -- compare the bodies, then delete one and re-point the uses',
+            [Rows[I].Name, NFiles, Kinds, Sites])
         else if BodyCmp <> bcSame then
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- the members match, but the ' +
@@ -2124,7 +2171,7 @@ begin
             'that cannot be read) is not the same text and is NOT compared, so these are not proven identical; ' +
             'this is almost always the same thing ported twice -- compare the two, then delete one and re-point the uses',
             [Rows[I].Name, NFiles, Kinds, Sites])
-        else if (RefCmp = bcUnproven) or ((Trim(Rows[I].Signature) = '') and not TDeclBodyReader.HasBody(Rows[I].Kind)) then
+        else if (RefCmp = bcUnproven) or ((Trim(Rows[I].Signature) = '') and not (IsRtn or TDeclBodyReader.HasBody(Rows[I].Kind))) then
           F.Message:= Format(
             '%s is declared at interface level in %d units as %s (%s) -- the declaration text ' +
             'matches, but it names other declarations (%s) that are NOT compared and may differ ' +
