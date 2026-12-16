@@ -680,9 +680,8 @@ function Get-CliVerbFlagMap {
   # RuleConflict: a refusal, not a cross-verb binding. Before this they joined
   # the pinned set (+--apply +--fix) and were exempted from every verb's count.
   # LibraryDbs (1.69.1): LibraryDbArgRefused refuses a --library-db that names no
-  # file before dispatch; the flag stays on the lines of the verbs that use it. Plan, Causes: the same routine leaves a
-  # missing file of cycles --plan / --causes to that run's own refusal.
-  foreach ($p in @('RuleConflict', 'Apply', 'Fix', 'LibraryDbs', 'Plan', 'Causes')) {
+  # file before dispatch; the flag stays on the lines of the verbs that use it.
+  foreach ($p in @('RuleConflict', 'Apply', 'Fix', 'LibraryDbs')) {
     if (-not $global.Remove($p)) {
       throw "refusal-only field '$p' is no longer read before dispatch -- renamed or moved? update CliFlagVerbMap.ps1"
     }

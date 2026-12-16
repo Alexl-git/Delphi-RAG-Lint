@@ -22097,16 +22097,17 @@ end;
   find-callees and context, which died in SQLite on one, and lint, cycles, implementors and warm-rule-cache, which
   answered without the library they were given. The other verbs keep their own refusal of a missing file (lint-all,
   sbom, cycles --plan and --fix: --fix --format json answers with its own document; cycles --causes --format json says
-  "library unavailable" in its fix objects). 'none' = no library. True = refused (the message is on stderr); the caller exits 2. }
-function LibraryDbArgRefused(const AArgs: TArgs): Boolean;
+  "library unavailable" in its fix objects). 'none' = no library. AMissingToo = refuse a missing file, not only a folder: the
+  check before dispatch passes the verb list, DoCycles asks for itself. True = refused (the message is on stderr); the
+  caller exits 2. }
+function LibraryDbArgRefused(const AArgs: TArgs; AMissingToo: Boolean): Boolean;
 begin
   Result:= False;
   for var Lib: string in AArgs.LibraryDbs do
   begin
     if SameText(Lib, 'none') or TFile.Exists(Lib) then Continue;
     var IsFolder:= TDirectory.Exists(Lib);
-    if not IsFolder and (not MatchText(AArgs.Command, ['index', 'find-callees', 'context', 'lint', 'cycles', 'implementors', 'warm-rule-cache']) or
-      (SameText(AArgs.Command, 'cycles') and (AArgs.Plan or AArgs.Fix or (AArgs.Causes and SameText(AArgs.Format, 'json'))))) then Continue;
+    if not IsFolder and not AMissingToo then Continue;
     Writeln(ErrOutput, Format('ERROR: %s: --library-db %s: %s. Nothing was done. Pass a library index file (<lib.sqlite>; ' +
       'resolve-dbs --platform win32|win64 prints the configured one), or --library-db none for no library.',
       [AArgs.Command, (if IsFolder then 'is a folder, not a file' else 'does not exist'), Lib]));
@@ -25770,6 +25771,8 @@ var
 begin
   FixCode:= -1;
   if NoDbResolved(AArgs.DbPath, 'cycles') then Exit(2);
+  var OwnLibAnswer: Boolean:= AArgs.Plan or AArgs.Fix or (AArgs.Causes and SameText(AArgs.Format, 'json'));
+  if LibraryDbArgRefused(AArgs, {AMissingToo=}not OwnLibAnswer) then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
@@ -31932,7 +31935,7 @@ begin
       Args.Rule   := '';
     end;
 
-    if LibraryDbArgRefused(Args) then Exit(2);
+    if LibraryDbArgRefused(Args, MatchText(Args.Command, ['index', 'find-callees', 'context', 'lint', 'implementors', 'warm-rule-cache'])) then Exit(2);
 
     { THE DEFAULT SCHEME: a project's own index + the platform library index.
       Owner ruling, 2026-08-13 -- "by default and maybe always", overridable only

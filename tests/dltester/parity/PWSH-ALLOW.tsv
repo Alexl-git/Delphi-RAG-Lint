@@ -51,3 +51,4 @@ areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs tests\autote
 areas\t4fs9\DLT.T4fs9.ReparseAcceptanceSelftest.pas	PENDING	t4fs9	runs tests\autotest\reparse_acceptance.ps1
 areas\t4fs9\DLT.T4fs9.V152BkTooling2b.pas	PENDING	t4fs9	runs run_exception_unit_writer.ps1 and PS 5.1 / 7 temp scripts (the -File default-param pattern)
 areas\t4fs6\DLT.T4fs6.ControlWide.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target
+areas\v1691reparse\DLT.V1691reparse.Leftover.pas	SUBJECT	tools\reparse-libraries.ps1	runs the library re-parse script on a stub engine and scratch databases
