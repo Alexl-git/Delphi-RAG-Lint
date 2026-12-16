@@ -60,6 +60,7 @@ uses
 
 const
   ROUTE_VAR = 'DLTESTER_HOST_ROUTE';
+  MODE_VAR = 'DLTESTER_ENGINE_MODE';
 
 /// <summary>The pipeline runner's fixture (one used-before-assignment warning).</summary>
 function Fixture: string;
@@ -166,10 +167,14 @@ begin
   var Cfg: string:= TPath.Combine(Home, 'drag-lint.json');
   TFile.WriteAllText(Cfg, '{ not json', TEncoding.ASCII);
   TDLEngine.SetEngineHome(TPath.Combine(Home, 'drag-lint.exe'));
+  { SetEngineHome steers the in-process engine only: a spawned one reads beside its own exe, so an exe-mode run stays in-process here. }
+  var Mode: string:= GetEnvironmentVariable(MODE_VAR);
+  SetEnvironmentVariable(MODE_VAR, 'inproc');
   var R: TDLRunResult;
   try
     R:= TDLEngine.Run(['resolve-dbs', '--project', 'C:\none\Nothing.dproj'], TDLWorkDir.New('v169inproc'));  // dl:ok hardcoded-absolute-path@9777 -- REVIEWED 2026-12-12 FIX-INT1: a project that must NOT exist; the test reads only where the config came from
   finally
+    SetEnvironmentVariable(MODE_VAR, PChar(Mode));
     TDLEngine.SetEngineHome('');
   end;
   Assert.IsTrue(R.Both.ToLower.Contains(Cfg.ToLower), 'in-process CLI read the config beside the engine exe: ' + R.Both);

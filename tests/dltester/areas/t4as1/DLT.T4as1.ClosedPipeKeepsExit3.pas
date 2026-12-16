@@ -83,6 +83,7 @@ begin
     Result.Err:= 'CreateProcess failed: ' + SysErrorMessage(GetLastError);
     Exit;
   end;
+  TDLProcess.NoteSpawn;
   try
     var Buf: TBytes:= nil;
     SetLength(Buf, PipeBuf);

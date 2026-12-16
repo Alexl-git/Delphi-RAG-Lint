@@ -1478,7 +1478,7 @@ begin
   for var LUnit: TMetricRow in pUnits do
     if (LUnit.FilePath <> '') and SameText(ExtractFileExt(LUnit.FilePath), '.pas') and FileExists(LUnit.FilePath) then
     begin
-      LFiles:= LFiles + [LUnit.FilePath];  // dl:ok used-before-assignment@12df -- REVIEWED 2026-12-15 v169 INT-ROLL6: a local dynamic array starts as nil, the intended empty value (rule FP, gap logged)
+      LFiles:= LFiles + [LUnit.FilePath];
       Inc(Result.Lines, LUnit.Lines);
     end;
   Result.FilesScanned:= Length(LFiles);

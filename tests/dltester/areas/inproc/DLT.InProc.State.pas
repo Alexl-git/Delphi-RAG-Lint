@@ -286,7 +286,7 @@ begin
       'begin' + CR +
       'end; // dl:ok magic-literal -- control: a real marker with no finding' + CR +
       'end.' + CR);
-    var R: TDLRunResult:= TDLEngine.Run(['lint', F], Work);
+    var R: TDLRunResult:= TDLEngine.Run(['lint', F, '--enable', 'magic-literal'], Work);  // a marker for a rule that is OFF is not judged (1.67 NOISEFIX)
     Assert.AreEqual(1, CountLines(R.StdOut, 'review-marker-unused'),
       'exactly ONE review-marker-unused (the real marker on line 11, not the string text on line 5): ' + R.Both);
     Assert.AreEqual(1, CountLines(R.StdOut, ':11:'), 'the one finding sits on line 11: ' + R.StdOut);

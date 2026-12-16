@@ -67,10 +67,13 @@ type
     /// <param name="pArg">The raw argument.</param>
     /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
     class function QuoteArg(const pArg: string): string;
-    /// <summary>How many children this process has started through Run / RunStdIn (DTEST-PARITY
+    /// <summary>How many children this process has started through Run / RunStdIn or reported with NoteSpawn (DTEST-PARITY
     /// P4: the results logger writes the per-test delta as results.tsv column engine_spawns).</summary>
     /// <returns>The running count; monotonic, thread-safe. A CreateProcess that failed is not counted.</returns>
     class function SpawnCount: Int64;
+    /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
+    /// without it the P4 evidence says the test ran no engine.</summary>
+    class procedure NoteSpawn;
   end;
 
 implementation
@@ -268,6 +271,11 @@ begin
     end;
   end;
   Result:= Result + StringOfChar('\', Slashes * 2) + '"';
+end;
+
+class procedure TDLProcess.NoteSpawn;
+begin
+  TInterlocked.Increment(GSpawnCount);
 end;
 
 class function TDLProcess.SpawnCount: Int64;

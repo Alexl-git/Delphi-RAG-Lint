@@ -199,6 +199,7 @@ begin
       PChar(Env), PChar(pWork), Si, Pi) then
       RaiseLastOSError;
     FProc:= Pi.hProcess;
+    TDLProcess.NoteSpawn;
     AssignProcessToJobObject(FJob, FProc);
     ResumeThread(Pi.hThread);
     CloseHandle(Pi.hThread);

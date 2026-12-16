@@ -34,30 +34,30 @@ autotest__run_vm_polish_guard	lint <binary.dfm> does not raise	TDLT3s11VmPolishG
 autotest__run_vm_polish_guard	lint-all over the fixture DB does not raise	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
 autotest__run_vm_polish_guard	lint-all control: still reports/finishes on the text dfm + pas (non-empty output)	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
 autotest__run_vm_polish_guard	V-B stderr has no "FTS5 probe: AVAILABLE"	TDLT3s11VmPolishGuardTest.T1VmPolishCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	package.json contributes at least one command	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	extension.js registers at least one command	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	every contributed command is registered (else "command not found" in the palette)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	every registered command is contributed (else it is unreachable from the palette)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	the restart command specifically is present on both sides	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	an errorHandler is passed in the client options	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	CloseAction / ErrorAction are imported (undefined enums would silently no-op)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	the restart budget exceeds the stock 5-crash policy	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	CloseAction.Restart is actually returned somewhere	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	empty dragLint.databases entries are filtered before becoming --db args	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	vscode-languageclient is a declared dependency	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	the installed major version is 9 or later (CloseAction lives in /node from 9)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	dragLint.fullRules is contributed as a boolean	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	dragLint.fullRules defaults to true (the old default was none)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	lib/serverargs.js exists and extension.js uses it	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	unset setting (nothing saved) runs the server WITH --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	true runs the server with --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	false (user switched it off) runs the plain lsp with NO --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	databases still become --db pairs beside --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	changing dragLint.fullRules restarts the server (a running server keeps its old argv)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	package-lock.json exists	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	lock top-level version == package.json version (regen: npm install --package-lock-only)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
-autotest__run_vscode_extension_contract	lock root package version == package.json version	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	exe	check-for-check
+autotest__run_vscode_extension_contract	package.json contributes at least one command	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	extension.js registers at least one command	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	every contributed command is registered (else "command not found" in the palette)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	every registered command is contributed (else it is unreachable from the palette)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	the restart command specifically is present on both sides	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	an errorHandler is passed in the client options	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	CloseAction / ErrorAction are imported (undefined enums would silently no-op)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	the restart budget exceeds the stock 5-crash policy	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	CloseAction.Restart is actually returned somewhere	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	empty dragLint.databases entries are filtered before becoming --db args	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	vscode-languageclient is a declared dependency	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	the installed major version is 9 or later (CloseAction lives in /node from 9)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	dragLint.fullRules is contributed as a boolean	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	dragLint.fullRules defaults to true (the old default was none)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	lib/serverargs.js exists and extension.js uses it	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	unset setting (nothing saved) runs the server WITH --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	true runs the server with --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	false (user switched it off) runs the plain lsp with NO --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	databases still become --db pairs beside --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	changing dragLint.fullRules restarts the server (a running server keeps its old argv)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	package-lock.json exists	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	lock top-level version == package.json version (regen: npm install --package-lock-only)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
+autotest__run_vscode_extension_contract	lock root package version == package.json version	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
 autotest__run_warm_and_watch_release	W0 CONTROL: the held warm is alive and wrote its marker	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
 autotest__run_warm_and_watch_release	W1 shutdown (--db filter of --all) lists the warm and exits 0	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check
 autotest__run_warm_and_watch_release	W1b ... and labels it warm-rule-cache, not lsp	TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck	exe	check-for-check

@@ -3548,7 +3548,7 @@ begin
             if Length(ProofPath) > 0 then Proof:= Reach.ProvePath(ReachHops(Provable, ProofPath))
             else
             begin
-              var Shown: TArray<TReachHop>:= if Conf <> CONF_UNRESOLVED then ReachHops(Builder.Edges, Path) else nil;  // dl:ok used-before-assignment@18ff -- REVIEWED 2026-12-15 v169 INT-ROLL6: read only when the form is not the root, and that branch assigns Path in the same iteration (rule FP)
+              var Shown: TArray<TReachHop>:= if Conf <> CONF_UNRESOLVED then ReachHops(Builder.Edges, Path) else nil;
               var Best: TReachHop:= if HasEdge then ReachHop(E) else Default(TReachHop);
               var HasBest:= HasEdge and (Conf = CONF_UNRESOLVED);
               var Popup: string;
