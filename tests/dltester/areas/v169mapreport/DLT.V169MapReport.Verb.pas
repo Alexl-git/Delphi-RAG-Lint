@@ -72,7 +72,7 @@ begin
   var R:= TDLEngine.Run(['map-report', '--map', FMap], FWork);
   Assert.AreEqual(0, R.ExitCode, 'exit; stderr: ' + R.StdErr);
   var Lines:= R.OutLines;
-  Assert.IsTrue(Length(Lines) >= 5, 'header and rows');
+  Assert.IsTrue(Length(Lines) >= 5, 'header and rows');  // dl:ok magic-literal@7903 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.IsTrue(Lines[1].Contains('units linked: 15'), Lines[1]);
   Assert.IsTrue(Lines[3].Contains(IntToStr(SYSTEM_BYTES)) and Lines[3].EndsWith(' System'), 'first row: ' + Lines[3]);
   Assert.IsTrue(R.StdOut.Contains(IntToStr(SHARED_BYTES)), 'SharedUnit size shown');
@@ -82,7 +82,7 @@ procedure TDLV169MapReportVerbTest.TopCutsTextOnly;
 begin
   var R:= TDLEngine.Run(['map-report', '--map', FMap, '--top', '2'], FWork);
   Assert.AreEqual(0, R.ExitCode, R.StdErr);
-  Assert.AreEqual<Integer>(3 + 2 + 1, Length(R.OutLines), 'three header lines, two units, the "more" note: ' + R.StdOut);
+  Assert.AreEqual<Integer>(3 + 2 + 1, Length(R.OutLines), 'three header lines, two units, the "more" note: ' + R.StdOut);  // dl:ok magic-literal@2143 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   Assert.IsTrue(R.StdOut.Contains('(13 more unit(s)'), R.StdOut);
 end;
 

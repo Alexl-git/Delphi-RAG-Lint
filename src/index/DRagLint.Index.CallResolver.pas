@@ -12757,7 +12757,7 @@ begin
   Result:= not (APassed and Written);
 end;
 
-function TCallResolver.OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;  // dl:ok too-many-exit-points@b695 -- REVIEWED 2026-11-20 EXT-RES-TAILS: each exit is one independent decline or one found element (own property, parameter argument, library ancestor); a found flag would only hide them
+function TCallResolver.OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;  // dl:ok too-many-exit-points@0a32 -- REVIEWED 2026-12-15 v169 INT-ROLL6: each of the 10 exits is one independent decline or one found element (own property, parameter argument, library ancestor); a found flag would only hide them
   out AFile, AScope: Int64): string;
 const
   MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines

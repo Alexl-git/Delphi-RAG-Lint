@@ -177,7 +177,7 @@ begin
     Assert.AreEqual(2, O.GetValue<Integer>('excluded.library_files'), S);
     Assert.AreEqual(2, O.GetValue<Integer>('excluded.library_routines'), S);
     Assert.AreEqual(2 * CALLERS, O.GetValue<Integer>('excluded.calls_into_library'), S);
-    Assert.AreEqual(3, O.GetValue<Integer>('scope.own_files'), S);
+    Assert.AreEqual(3, O.GetValue<Integer>('scope.own_files'), S);  // dl:ok magic-literal@7341 -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
     Assert.IsTrue(O.GetValue<string>('scope.rule').Contains('project file'), S);
   finally
     V.Free;

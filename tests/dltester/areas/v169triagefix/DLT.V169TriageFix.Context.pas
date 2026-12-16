@@ -93,7 +93,7 @@ begin
   var P: Integer:= R.StdOut.IndexOf('## Callers');
   Assert.IsTrue(P >= 0, 'the bundle has a Callers section: ' + R.StdErr);
   FCallers:= R.StdOut.Substring(P);
-  var Q: Integer:= FCallers.IndexOf(#10 + '## ', 3);
+  var Q: Integer:= FCallers.IndexOf(#10 + '## ', 3);  // dl:ok magic-literal@b7bb -- REVIEWED 2026-12-15 v169 INT-ROLL6: fixture size or expected value of this test
   if Q > 0 then FCallers:= FCallers.Substring(0, Q);
 end;
 

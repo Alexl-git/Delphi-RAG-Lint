@@ -116,7 +116,7 @@ begin
       FAck.WaitFor(INFINITE);
       FAck.ResetEvent;
     end;
-  except
+  except  // dl:ok try-except-swallowed@84dd -- REVIEWED 2026-12-15 v169 INT-ROLL6: the handler reports through the flag and the short FSets count, which the test asserts
     { a failed round leaves FSets short; the test's Sets assertion reports it }
     on E: Exception do TInterlocked.Exchange(FFlag^, -1);
   end;

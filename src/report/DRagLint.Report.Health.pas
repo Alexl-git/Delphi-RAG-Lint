@@ -540,7 +540,7 @@ begin
         PairCalls.AddOrSetValue(Key, ValueOf(PairCalls, Key) + 1);
       end;
     end;
-    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31
+    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31  // dl:ok nativeint-truncation@2789 -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
 
     { god nodes }
     for I:= 0 to High(pInput.Nodes) do
@@ -632,7 +632,7 @@ begin
       R.Path, R.Line]).AppendLine;
     Inc(Shown);
   end;
-  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);
+  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);  // dl:ok nativeint-truncation@cb30 -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
 end;
 
 function HealthToText(const pReport: THealthReport; pTop: Integer): string;
@@ -672,7 +672,7 @@ begin
           S.PairCalls, S.ReverseCalls, S.Caller, S.Callee, S.Path, S.Line]).AppendLine;
         Inc(Shown);
       end;
-      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count), Cap);
+      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count), Cap);  // dl:ok nativeint-truncation@02dd -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
     end;
     Result:= Sb.ToString;
   finally

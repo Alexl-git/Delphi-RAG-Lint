@@ -83,7 +83,7 @@ begin
   begin
     var Err: TJSONObject:= pR.ErrorOf(pId);
     Exit('<no result' + (if Err <> nil then ': ' + Err.ToJSON else '') + '; messages=' + IntToStr(Length(pR.Messages)) +
-      '; out=' + Copy(pR.Proc.Both, 1, 600) + '>');  // dl:ok magic-literal@3731 -- diagnostic excerpt length
+      '; out=' + Copy(pR.Proc.Both, 1, 600) + '>');  // dl:ok magic-literal@3731, large-magic-number@3731 -- diagnostic excerpt length; REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
   end;
   Result:= TJSONObject(V).GetValue<string>('source', '?') + '|';
   var Arr: TJSONArray:= TJSONObject(V).GetValue('ranges') as TJSONArray;
@@ -106,8 +106,8 @@ end;
 procedure TDLV169PpIncLspTest.U1_InactiveLineRanges;
 begin
   { IFDEF 2..4 active, ELSE 4..6 inactive -> line 5 (0-based 4); a second region 6..9 inactive -> 7-8 (0-based 6-7) }
-  Assert.AreEqual('4-4 6-7', RangesText(InactiveLineRanges([Br(0, 2, 4, True), Br(1, 4, 6, False), Br(0, 6, 9, False)])));
-  Assert.AreEqual('', RangesText(InactiveLineRanges([Br(0, 2, 3, False)])), 'adjacent directives: no body line');
+  Assert.AreEqual('4-4 6-7', RangesText(InactiveLineRanges([Br(0, 2, 4, True), Br(1, 4, 6, False), Br(0, 6, 9, False)])));  // dl:ok magic-literal@9a15 -- REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
+  Assert.AreEqual('', RangesText(InactiveLineRanges([Br(0, 2, 3, False)])), 'adjacent directives: no body line');  // dl:ok magic-literal@319a -- REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
 end;
 
 procedure TDLV169PpIncLspTest.U2_IntersectHosts;
@@ -115,11 +115,11 @@ var
   Src: string;
 begin
   { host X: lines 3-5 inactive (0-based 2-4); host Y: lines 4-8 (0-based 3-7) -> both: 0-based 3-4 }
-  var R: TArray<TLspLineRange>:= IncludeInactiveRanges([Variant('C:\x\X.pas', [Br(0, 2, 6, False)]),
-    Variant('C:\x\Y.pas', [Br(0, 3, 9, False)])], '', Src);
+  var R: TArray<TLspLineRange>:= IncludeInactiveRanges([Variant('C:\x\X.pas', [Br(0, 2, 6, False)]),  // dl:ok hardcoded-absolute-path@bd49, magic-literal@bd49 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened; REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
+    Variant('C:\x\Y.pas', [Br(0, 3, 9, False)])], '', Src);  // dl:ok hardcoded-absolute-path@a67c, magic-literal@a67c -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened; REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
   Assert.AreEqual('hosts-intersect', Src);
   Assert.AreEqual('3-4', RangesText(R));
-  R:= IncludeInactiveRanges([Variant('C:\x\X.pas', [Br(0, 2, 6, False)])], '', Src);
+  R:= IncludeInactiveRanges([Variant('C:\x\X.pas', [Br(0, 2, 6, False)])], '', Src);  // dl:ok hardcoded-absolute-path@03ac, magic-literal@03ac -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened; REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
   Assert.AreEqual('hosts|2-4', Src + '|' + RangesText(R), 'one answer is taken whole');
 end;
 
@@ -127,13 +127,13 @@ procedure TDLV169PpIncLspTest.U3_PinnedHost;
 var
   Src: string;
 begin
-  var Vs: TArray<TPpIncVariant>:= [Variant('C:\x\X.pas', [Br(0, 2, 6, False)]), Variant('C:\x\Y.pas', [Br(0, 3, 9, False)])];
+  var Vs: TArray<TPpIncVariant>:= [Variant('C:\x\X.pas', [Br(0, 2, 6, False)]), Variant('C:\x\Y.pas', [Br(0, 3, 9, False)])];  // dl:ok hardcoded-absolute-path@3cd6, magic-literal@3cd6 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened; REVIEWED 2026-12-15 v169 INT-ROLL6: line numbers and excerpt length of the test case
   Assert.AreEqual('host|3-7', (function: string
     begin
-      var R: TArray<TLspLineRange>:= IncludeInactiveRanges(Vs, 'c:\X\y.PAS', Src);
+      var R: TArray<TLspLineRange>:= IncludeInactiveRanges(Vs, 'c:\X\y.PAS', Src);  // dl:ok hardcoded-absolute-path@8ab0 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
       Result:= Src + '|' + RangesText(R);
     end)(), 'the pinned host decides (path compare ignores case)');
-  Assert.AreEqual(0, Integer(Length(IncludeInactiveRanges(Vs, 'C:\x\Z.pas', Src))));
+  Assert.AreEqual(0, Integer(Length(IncludeInactiveRanges(Vs, 'C:\x\Z.pas', Src))));  // dl:ok hardcoded-absolute-path@a408 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a synthetic path compared as text, never opened
   Assert.AreEqual('none', Src, 'a host that never entered the include answers none');
 end;
 

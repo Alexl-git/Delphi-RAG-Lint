@@ -335,7 +335,7 @@ begin
   else '';
 end;
 
-function TFormsReach.HopRefusal(const AHop: TReachHop): string;
+function TFormsReach.HopRefusal(const AHop: TReachHop): string;  // dl:ok too-many-exit-points@1d1e -- REVIEWED 2026-12-15 v169 INT-ROLL6: one exit per refusal reason, each returns its own text
 begin
   Result:= '';
   case AHop.Kind of

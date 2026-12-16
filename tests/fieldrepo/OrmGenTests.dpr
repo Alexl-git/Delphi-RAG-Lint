@@ -746,12 +746,12 @@ begin
     vPlan[4].NewText.Contains('  GlobalContainer.RegisterType<TDataService_ORDERS_SERVER>.Implements<IDataService<ImcORDERS>>.AsSingletonPerThread;') and
     vPlan[4].NewText.Contains('  GlobalContainer.RegisterType<TmcORDERS>.Implements<ImcORDERS>;'));
   Check('P8c server DI has no RegisterOnce helper and no System.TypInfo',
-    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('RegisterOnce') and not vPlan[4].NewText.Contains('System.TypInfo'));
+    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('RegisterOnce') and not vPlan[4].NewText.Contains('System.TypInfo'));  // dl:ok magic-literal@ce93 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the number of units the plan holds, as in the other P checks
   { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block.
     v169 ORM-TAIL (ORM3S-6 ruling 4): its body references no unit at all, so it has no uses clause (the old list --
     Spring, Spring.Container, iLoggingServiceP, IuMicObject, ... -- was all unused-unit-in-uses) }
   Check('P9 client DI: no uses clause, LINE_ITEM only in the comment block',
-    (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('uses') and not vPlan[5].NewText.Contains('IuMicObject') and
+    (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('uses') and not vPlan[5].NewText.Contains('IuMicObject') and  // dl:ok magic-literal@b0f7 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the number of units the plan holds, as in the other P checks
     not vPlan[5].NewText.Contains('Spring') and vPlan[5].NewText.Contains('TDataService_LINE_ITEM_CLIENT.Create'));
   ApplyOrmChanges(vPlan, True);
   TestBaseUnitsOnce(pRepo, vSrv, vCli);
@@ -1262,7 +1262,7 @@ begin
       TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
       LOut.Clear;
       Check('HT2 dry run (v169 ORM168, OQ14: warn, never refuse): the table is planned and the WARNING line names the file, the type and update-orm',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: WARNING') and LOut.Text.Contains('TLotStatusCode') and
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: WARNING') and LOut.Text.Contains('TLotStatusCode') and  // dl:ok boolean-expression-complexity@92ca -- REVIEWED 2026-12-15 v169 INT-ROLL6: one check of one WARNING line: every part is an expected text of the same output
         LOut.Text.Contains('update-orm') and not LOut.Text.Contains('REFUSED') and LOut.Text.Contains('changed ' + LIntf) and
         LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped, 1 warned'), LOut.Text);
       LOut.Clear;
