@@ -215,6 +215,12 @@ function EngineHoldEntries: TArray<TEngineHoldEntry>;
 /// </remarks>
 function EngineIsHeld(out ASecondsLeft: Integer): Boolean;
 
+/// <summary>The note the IDE plugin shows while a hold is live.</summary>
+/// <param name="ASecondsLeft">Whole seconds remaining, from EngineIsHeld.</param>
+/// <returns>`drag-lint: engine released for a rebuild (Ns left)`.</returns>
+/// <remarks>The one text for the status strip and the editor; the wiki page ide-release quotes it.</remarks>
+function EngineHoldNote(ASecondsLeft: Integer): string;
+
 implementation
 
 uses
@@ -586,6 +592,11 @@ begin
     ASecondsLeft:= 0;
     Result      := False;
   end; // try
+end;
+
+function EngineHoldNote(ASecondsLeft: Integer): string;
+begin
+  Result:= Format('drag-lint: engine released for a rebuild (%ds left)', [ASecondsLeft]);
 end;
 
 end.

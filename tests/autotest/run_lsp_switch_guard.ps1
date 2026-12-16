@@ -63,6 +63,11 @@ function Clean-Scratch {
 Clean-Scratch
 if (Test-Path $WorkDir) { [System.IO.Directory]::Delete($WorkDir, $true) }
 New-Item -ItemType Directory $WorkDir | Out-Null
+# --on needs the profile's Pascal editor options (1.69.1: it selects the server there). The scratch root's own copy;
+# the selection itself is tested by tests\dltester\areas\v1691mergeproxy.
+$pascalOptions = 'HKCU:\' + ($RegRoot -replace '\\LSP\\UserDefined$','') + '\Editor\Source Options\Borland.EditOptions.Pascal'
+New-Item -Path $pascalOptions -Force | Out-Null
+Set-ItemProperty -LiteralPath $pascalOptions -Name 'Insight Manager' -Value 'Borland.CodeInsight.LSP.Pascal'
 
 # A file that really exists -- --on refuses a missing executable on purpose,
 # because a registered entry pointing at nothing makes the IDE retry forever.
