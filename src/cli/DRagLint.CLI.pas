@@ -24888,6 +24888,10 @@ begin
         begin
           E:= Entries[i];
           if BytesSame(E.BufBytes, E.OrigBytes) then Continue;
+          { Only source files are compiled. A .dfm (or .inc) is staged above for the units that read it; given to dcc
+            by itself it always fails, and since 1.69 a failed compile is an Error finding (DLX0001). }
+          var Ext: string:= ExtractFileExt(E.RealPath);
+          if not (SameText(Ext, '.pas') or SameText(Ext, '.dpr') or SameText(Ext, '.dpk')) then Continue;
           var UnitRes: TCompileCheckResult:= CompileUnitInContext(E.RealPath, Dproj, AArgs.CheckPlatform, ShadowDir);
           { Map the shadow path in each finding back to the real unit, so the
             IDE can place a marker. Same remap check-unit performs. }
