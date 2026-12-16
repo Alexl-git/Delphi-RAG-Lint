@@ -1,6 +1,0 @@
-index exits 0	static+runtime	1	
-CONTROL: a Calls: line was rendered for Tally	static+runtime	1	
-CONTROL: the real callee intr.Helper is listed	static+runtime	1	
-CONTROL: a NON-intrinsic unresolved bare call still survives the filter	static+runtime	1	
-intrinsic '<*>' is NOT listed as a callee	static+runtime	5	
-SAFETY: a resolved PROJECT routine named Abs is still listed (qualified)	static+runtime	1	

@@ -58,18 +58,6 @@ autotest__run_convert_apply_batch	W1 read-only unit 2: exit 2 (worst), ONE apply
 autotest__run_convert_apply_batch	W2 units[1]: ok=false, refused=false, error names the file and read-only	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_batch	W3 R26Form.pas and .dfm byte-identical, no R26Form backup written	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_batch	W4 units 1 and 3 converted and written (MixForm, R26Other retyped)	TDLT2c3BatchTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	V the fixture index was built	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	E <*> / <*> : exit 1, says the file holds no rules, not the #convert sentence	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	P <*> / no .dfm : exit 1, the parse error is named, not the .dfm	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	S #migrate T -> T, no site, no .dfm : exit 1, "no #migrate line", the unit named	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	S #migrate T -> T, no site, .dfm : exit 1, "no #migrate line"	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	S identity #migrate T -> T, no .dfm : exit 1, "no #migrate line"	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	N only #note and raw lines : exit 1, "no #convert block"	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	J JSON, no .dfm, single unit: a document, ok false, refused false, the sentence in error	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	J batch: both units carry the sentence	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	C1 CONTROL #convert book, no .dfm : the old refusal, exit 1	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	C2 CONTROL #convert book, .dfm, no match : the old refusal, exit 1	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_book_nothing_to_do	C3 CONTROL #migrate T -> T with a site: exit 0, the bytes changed	TDLT2c3BookNothingToDoTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_book_warn	V the fixture index was built	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_book_warn	V the load checker is available (lib\DfmLoadCheck.ps1)	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_book_warn	P1 --print-parsed shows the two new directives	TDLT2c3BookWarnTest.V_IndexBuilt	exe	check-for-check
@@ -160,15 +148,6 @@ autotest__run_convert_apply_descendants	G1 --apply: exit 0, ok, AncForm.dfm conv
 autotest__run_convert_apply_descendants	G2 descendants are NOT edited (Desc1.dfm still streams btnX as TSrcA)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_descendants	H1 info --json: capabilities.descendant_warnings is the JSON literal true	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_descendants	LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	TDLT2c3DescendantsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	V the fixture index was built	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	<*> the run produced a plan (non-empty stdout, exit 0)	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	<*> the plan names inherited instances (the walk ran)	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	<*> ID1 stdout byte-identical, table path vs text path	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	<*> ON1 default run answered from dfm_objects	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	<*> OFF1 DRAGLINT_NO_FILE_FACTS=1 answered by the scan	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	<*> the declaring ancestor was found	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	STALE1 an ancestor edited after the index falls back to the scan	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_dfm_facts	STALE1 the plan reports the EDITED class, not the indexed one	TDLT2c3DfmFactsTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_encoding	CAP info --json: capabilities.convert_encoding_guard is JSON true	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
 autotest__run_convert_apply_encoding	E1a ansi .pas --apply: exit 1, ok false, refused true, refusal_kind encoding_refused	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
 autotest__run_convert_apply_encoding	E1b encoding_refused: file, file_encoding ansi, raise_to utf8-bom, chars_total 2	TDLT2c3EncodingTest.CAP_Capability	exe	check-for-check
@@ -219,34 +198,6 @@ autotest__run_convert_apply_glyph_framing	W7 no glyph on the converted form fail
 autotest__run_convert_apply_glyph_framing	PC POSITIVE CONTROL the 1.25.2 wrapped bytes FAIL the decode (Unsupported image format)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
 autotest__run_convert_apply_glyph_framing	R1 a root streaming ClientHeight/ClientWidth loads as a FORM (whatever its name)	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
 autotest__run_convert_apply_glyph_framing	R2 a root named Frm* with no ClientHeight of its own loads as a DATA MODULE	TDLT2c3GlyphFramingTest.V1_IndexesBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> no From type, From property or old unit is left in any unit	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: inherited Q1 retyped, keyword kept, override converted	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: order-only [1] kept on the retype	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: own instance is an object block, Size default carried	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: a property the block does not stream stays inherited (no Size written)	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> host: inline frame child retyped, keyword kept	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> root: To unit in the INTERFACE uses, implementation uses untouched	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: To unit in the INTERFACE uses (own field Q2), once	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> leaf: code sites rewritten	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> the chain compiles with dcc64	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	<*> RUN TIME: Delphi streams every written .dfm; the leaf overrides the root, the root's Size is inherited	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	V the fixture index was built	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RF batch root-first --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RV batch reversed --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RS one process per unit, no reindex: each exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RI one process per unit, reindex between: each exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD redeclared field: --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD the root class's redeclared field is retyped	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD CONTROL another class's same-named field is left alone	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD the To unit is in the INTERFACE uses, the implementation uses untouched	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD the .dfm block is retyped, keyword kept	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD it compiles with dcc64 and streams: f1=44	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	RD CONTROL a descendant with no redeclaration: no field edit, no field warning	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	CN CONTROL ancestor unconverted: Q1 skipped, state unconverted	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	CN CONTROL ... --apply keeps the inherited blocks byte-unchanged	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL root alone --apply exits 0	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL the unconverted leaf compiles under the converted root	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
-autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL ... and DIES at load: Delphi reads the From property on the converted component	TDLT2c3InheritedChainBytesTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_inherited_collection	V the fixture index was built	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_inherited_collection	Q1 dry run: exit 0, ok	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check
 autotest__run_convert_apply_inherited_collection	Q2 ... Q and F retyped (ancestor CvBase, converted)	TDLT2c3InheritedCollectionTest.V_IndexBuilt	exe	check-for-check

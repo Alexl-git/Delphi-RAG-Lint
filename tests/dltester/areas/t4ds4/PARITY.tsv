@@ -64,14 +64,6 @@ autotest__run_magic_comment_boundaries	line 11 silent -- DEBUG_MODE is a compile
 autotest__run_magic_comment_boundaries	line 13 silent -- BUG_DROPPED_INCLUDE_DIRECTIVE is a test case name	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
 autotest__run_magic_comment_boundaries	line 15 silent -- built with DEBUG symbols	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
 autotest__run_magic_comment_boundaries	line 17 silent -- nothing of interest on this line	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	builder script present	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	wiki directory present	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	wiki pages located	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	<*> exists	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	<*> is not older than the wiki	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	positive control: a page newer than the manual is detected as stale	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	drag-lint-manual.docx not built -- generate with: pwsh -File tools\build-manual.ps1	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
-autotest__run_manual_freshness_guard	drag-lint-manual.pdf not built -- generate with: pwsh -File tools\build-manual.ps1	TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck	exe	check-for-check
 autotest__run_manual_inrange_char	all routine headers located	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
 autotest__run_manual_inrange_char	P1 Integer range -> fires	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
 autotest__run_manual_inrange_char	P2 Byte range -> fires	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
@@ -80,26 +72,6 @@ autotest__run_manual_inrange_char	G1 Char var, literal bounds	TDLT4ds4ManualInra
 autotest__run_manual_inrange_char	G2 indexed string char	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
 autotest__run_manual_inrange_char	G3 two Char ranges or-ed	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
 autotest__run_manual_inrange_char	G4 #nn char literals	TDLT4ds4ManualInrangeCharTest.T1InRangeCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	fixture seeded: rules present	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	fixture seeded: profiles present	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	exactly one saved preset	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	preset name survives ("My")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.param_prefix survives ("p")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.field_prefix survives ("F")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.class_prefix survives ("T")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.exception_prefix survives ("E")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.interface_prefix survives ("I")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.pointer_prefix survives ("P")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.method_case survives	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	values.local_case survives	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	sibling "rules" key preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	sibling "profiles" key preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	overwrite-by-name: still exactly one preset (no duplicate)	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	overwrite-by-name: values updated ("A")	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	overwrite: sibling "rules" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	delete: no presets remain	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	delete: sibling "rules" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
-autotest__run_naming_presets_roundtrip	delete: sibling "profiles" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
 autotest__run_project_context_guard	write exits 0	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
 autotest__run_project_context_guard	context file exists	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
 autotest__run_project_context_guard	no BOM	TDLT4ds4ProjectContextGuardTest.T1CtxCheck	exe	check-for-check
@@ -162,10 +134,6 @@ autotest__run_rule_repeated_refused	A1 exit 2	TDLT4ds4RuleRepeatedRefusedTest.T1
 autotest__run_rule_repeated_refused	A2 names both ids	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
 autotest__run_rule_repeated_refused	A3 does not lint (no finding line)	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
 autotest__run_rule_repeated_refused	C1 not refused, finding reported	TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck	exe	check-for-check
-autotest__run_scratch_dirs_are_per_run	every planted fixed shape is flagged	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
-autotest__run_scratch_dirs_are_per_run	no planted safe shape is flagged	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
-autotest__run_scratch_dirs_are_per_run	the runner scan found runners at all (vacuity)	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
-autotest__run_scratch_dirs_are_per_run	no run_*.ps1 names a fixed scratch path under a temp root	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	exe	check-for-check
 autotest__run_shared_unit_marker	unmarked unit is not shared	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
 autotest__run_shared_unit_marker	marked unit is shared	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check
 autotest__run_shared_unit_marker	projects parse in written order	TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck	exe	check-for-check

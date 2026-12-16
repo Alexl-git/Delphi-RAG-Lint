@@ -1,9 +1,0 @@
-V the fixture index was built	static+runtime	1	
-<*> the run produced a plan (non-empty stdout, exit 0)	static+runtime	3	
-<*> the plan names inherited instances (the walk ran)	static+runtime	3	
-<*> ID1 stdout byte-identical, table path vs text path	static+runtime	3	
-<*> ON1 default run answered from dfm_objects	static+runtime	3	
-<*> OFF1 DRAGLINT_NO_FILE_FACTS=1 answered by the scan	static+runtime	3	
-<*> the declaring ancestor was found	static+runtime	3	
-STALE1 an ancestor edited after the index falls back to the scan	static+runtime	1	
-STALE1 the plan reports the EDITED class, not the indexed one	static+runtime	1	

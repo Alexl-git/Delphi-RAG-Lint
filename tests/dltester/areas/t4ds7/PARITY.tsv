@@ -91,15 +91,6 @@ autotest__run_v156_FIXRA	F7 doc-comment: ValClass '' is the pre-1.56 set INCLUDI
 autotest__run_v156_FIXRA	F7 doc-comment names the reader <*>	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
 autotest__run_v156_FIXRA	F7 lineage LoadFlows reads both row sets as the doc-comment says (no val_class condition in its SQL)	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
 autotest__run_v156_FIXRA	F7 control: HappensBefore CollectArguments filters val_class = '' (the doc-comment says so)	TDLT4ds7FixraTest.T1FixraCheck	exe	check-for-check
-autotest__run_v156_frame_guard	the v156 frame holds: 33 engine units in dpr + dproj, 8 dispatch rows, CLI.Repo + --concept wiring ()	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: the unbroken copy passes	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: 'one dproj entry removed' makes the guard FAIL (dproj:query\DRagLint.Query.LockSites.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: 'one dpr entry removed' makes the guard FAIL (dpr:DRagLint.CLI.RepoWiki.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: 'one dispatch row removed' makes the guard FAIL (dispatch-row:OOB2)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: 'one stub file deleted' makes the guard FAIL (file:sql\DRagLint.FieldRepo.ZipBackup.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: 'one stub renamed inside' makes the guard FAIL (unit-name:index\DRagLint.Index.RepoCopy.pas)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: 'CLI.Repo dispatch line gone' makes the guard FAIL (cli-repo-dispatch:IsRepoGridCopySub(pSub) x0)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
-autotest__run_v156_frame_guard	control: '--concept call removed' makes the guard FAIL (cli-concept-call)	TDLT4ds7FrameGuardTest.T1FrameGuardCheck	exe	check-for-check
 autotest__run_v156_GCR	R0 the fixture lines were cut: a collection, a string list, a continued string with its trailing blank	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
 autotest__run_v156_GCR	R1a a column without an editor names neither	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check
 autotest__run_v156_GCR	R1b class and lines in the insert	TDLT4ds7GcrTest.T1GcrCheck	exe	check-for-check

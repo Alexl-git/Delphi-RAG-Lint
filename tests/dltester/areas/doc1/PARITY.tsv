@@ -94,10 +94,6 @@ autodoc__run_doc_exception_raise_shapes	8. CONTROL: PlainCtor keeps cref="EPlain
 autodoc__run_doc_exception_raise_shapes	9. IDEMPOTENT: reindex + a second --apply is byte-identical	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_exception_raise_shapes	10. every emitted /// line is 7-bit ASCII	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_exception_raise_shapes	11. INVERSE: strip(apply(original)) is byte-identical to the original	TDLDoc1ExceptionRaiseShapesTest.IndexExitsZero	exe	check-for-check
-autodoc__run_doc_exception_transitive_caught	<*> renders a doc block	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
-autodoc__run_doc_exception_transitive_caught	<*> has no EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
-autodoc__run_doc_exception_transitive_caught	<*> keeps the via EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
-autodoc__run_doc_exception_transitive_caught	Raiser keeps its own-body EBoom cref	TDLDoc1ExceptionTransitiveCaughtTest.CatchAllRendersBlock	exe	check-for-check
 autodoc__run_doc_generate	dry-run: json action = created	TDLDoc1GenerateTest.DryRunActionCreated	exe	check-for-check
 autodoc__run_doc_generate	dry-run: json applied = false	TDLDoc1GenerateTest.DryRunActionCreated	exe	check-for-check
 autodoc__run_doc_generate	dry-run: file NOT modified	TDLDoc1GenerateTest.DryRunActionCreated	exe	check-for-check
@@ -114,12 +110,6 @@ autodoc__run_doc_idempotent_unit	passA: produced edits	TDLDoc1IdempotentUnitTest
 autodoc__run_doc_idempotent_unit	passB parsed	TDLDoc1IdempotentUnitTest.PassAProducedEdits	exe	check-for-check
 autodoc__run_doc_idempotent_unit	GATE passB: edits = 0 (reproducible)	TDLDoc1IdempotentUnitTest.PassAProducedEdits	exe	check-for-check
 autodoc__run_doc_idempotent_unit	IDEMPOTENT: bytes identical after pass B vs pass A	TDLDoc1IdempotentUnitTest.PassAProducedEdits	exe	check-for-check
-autodoc__run_doc_intrinsics_not_calls	index exits 0	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
-autodoc__run_doc_intrinsics_not_calls	CONTROL: a Calls: line was rendered for Tally	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
-autodoc__run_doc_intrinsics_not_calls	CONTROL: the real callee intr.Helper is listed	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
-autodoc__run_doc_intrinsics_not_calls	CONTROL: a NON-intrinsic unresolved bare call still survives the filter	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
-autodoc__run_doc_intrinsics_not_calls	intrinsic '<*>' is NOT listed as a callee	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
-autodoc__run_doc_intrinsics_not_calls	SAFETY: a resolved PROJECT routine named Abs is still listed (qualified)	TDLDoc1IntrinsicsNotCallsTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_leafname_localvar_collision	SANITY: both fixture units indexed with no errors	TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	exe	check-for-check
 autodoc__run_doc_leafname_localvar_collision	SANITY: find-callers --name Child --resolved --json parsed	TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	exe	check-for-check
 autodoc__run_doc_leafname_localvar_collision	SANITY: the METHOD Child has NO resolved caller (the dangerous shape)	TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	exe	check-for-check
@@ -130,29 +120,6 @@ autodoc__run_doc_leafname_localvar_collision	SANITY: the generator actually prod
 autodoc__run_doc_leafname_localvar_collision	Child gets NO "Called from:" list (5 local vars make the name ambiguous)	TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	exe	check-for-check
 autodoc__run_doc_leafname_localvar_collision	POSITIVE CONTROL: Anchor STILL gets its "Called from:" list	TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	exe	check-for-check
 autodoc__run_doc_leafname_localvar_collision	POSITIVE CONTROL: and it names the real caller	TDLDoc1LeafnameLocalvarCollisionTest.BothUnitsIndexedNoErrors	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: indexed	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: blocks written by the current engine	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: the engine proved Twice/Caller/Drifted effect-free	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: Bump carries its own managed block	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: Drifted carries a stale Calls: line	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: Bump carries the legacy Pure line	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: Twice carries the legacy Pure line	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	setup: reindexed after the edit	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	CHECK <*> (legacy Pure only) is not drift	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	CONTROL Drifted (a real fact changed too) IS drift	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	WRITE document --apply ran	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	WRITE <*> block is byte-identical	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	CONTROL Drifted block was regenerated (stale Calls: repaired)	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	CONTROL a regenerated block carries the v2 fact, not the legacy one	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	FIXED POINT a second run changes nothing	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	MIGRATE --migrate-pure proposes the relabel/retract edits	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_legacy_pure_untouched	MIGRATE dry run wrote nothing	TDLDoc1LegacyPureUntouchedTest.SetupIndexed	exe	check-for-check
-autodoc__run_doc_multiline	apply #1: exit 0	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
-autodoc__run_doc_multiline	no orphan (non-///) doc continuation lines	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
-autodoc__run_doc_multiline	frag present and ///-prefixed: '<*>'	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
-autodoc__run_doc_multiline	exactly one <summary> tag	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
-autodoc__run_doc_multiline	exactly one AUTO_BEGIN block	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
-autodoc__run_doc_multiline	IDEMPOTENT: file bytes identical after run 2 vs run 1	TDLDoc1MultilineTest.ApplyExitsZero	exe	check-for-check
 autodoc__run_doc_no_fabricated_callers	index exits 0	TDLDoc1NoFabricatedCallersTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_no_fabricated_callers	RESOLVED: TMaker.Create has a real call edge (type-name receiver)	TDLDoc1NoFabricatedCallersTest.IndexExitsZero	exe	check-for-check
 autodoc__run_doc_no_fabricated_callers	TMaker.Create lists MakerHost, its one real caller	TDLDoc1NoFabricatedCallersTest.IndexExitsZero	exe	check-for-check

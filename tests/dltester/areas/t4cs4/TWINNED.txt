@@ -1,6 +1,6 @@
 DTEST4C slice 4 (1.69) -- DLTester twins, area t4cs4, 245 tests (19 twins, 0 PARTIAL, 1 skipped, 0 runner-red); shared helper DLT.T4cs4.Common (S4PwshFile/S4PwshCommand: pwsh children for script guards; S4RunMerged: stdout+stderr on ONE OS handle for the byte-order checks of run_query_notes_out_of_closure)
 run_overwrite_before_read_try_handler.ps1 -> DLT.T4cs4.OverwriteBeforeReadTryHandler   (7 tests; twin (7 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 7)
-run_pack_release_www_dependency.ps1 -> DLT.T4cs4.PackReleaseWwwDependency   (5 tests; twin (5 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 5)
+run_pack_release_www_dependency.ps1 -> DLT.T4cs4.PackReleaseWwwDependency   (5 tests; twin (5 tests, 1:1))   AGREE KEPT 1.69 TEST-CONV5 audit: stub run cannot fail the twin (parity P6)
 run_parenless_chain_bind.ps1 -> DLT.T4cs4.ParenlessChainBind   (27 tests; twin (27 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 27 of 27)
 run_parse_implementation_line.ps1 -> DLT.T4cs4.ParseImplementationLine   (4 tests; twin (4 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
 run_per_verb_help.ps1 -> DLT.T4cs4.PerVerbHelp   (45 tests; twin (45 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 32 of 45)
@@ -16,5 +16,5 @@ run_readonly_then_writer_same_process.ps1 -> DLT.T4cs4.ReadonlyThenWriterSamePro
 run_redcast_dpr.ps1 -> DLT.T4cs4.RedcastDpr   (10 tests; twin (10 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 10)
 run_redcast_library_identity.ps1 -> DLT.T4cs4.RedcastLibraryIdentity   (9 tests; twin (9 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 9)
 run_regen_verify_exit_codes.ps1 -> DLT.T4cs4.RegenVerifyExitCodes   (7 tests; twin (7 tests, 1:1))   AGREE
-run_release_ships_wiki_guide_guard.ps1 -> DLT.T4cs4.ReleaseShipsWikiGuideGuard   (5 tests; twin (5 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 5)
+run_release_ships_wiki_guide_guard.ps1 -> DLT.T4cs4.ReleaseShipsWikiGuideGuard   (5 tests; twin (5 tests, 1:1))   AGREE KEPT 1.69 TEST-CONV5 audit: stub run cannot fail the twin (parity P6)
 run_rename_dfm_skipped.ps1 -> DLT.T4cs4.RenameDfmSkipped   (23 tests; twin (23 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 23)

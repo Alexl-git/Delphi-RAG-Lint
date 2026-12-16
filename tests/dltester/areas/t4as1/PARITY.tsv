@@ -103,9 +103,6 @@ autotest__run_closed_pipe_keeps_exit3	1. rules: exit 3 (a truncated run is not a
 autotest__run_closed_pipe_keeps_exit3	2. --help: exit 3	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
 autotest__run_closed_pipe_keeps_exit3	3. CONTROL: read to the end, rules exits 0 with a long list	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
 autotest__run_closed_pipe_keeps_exit3	4. CONTROL: a missing --db still exits 2	TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck	exe	check-for-check
-autotest__run_dpr_messagebox_gate_guard	dpr.has.messagebox (1)	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
-autotest__run_dpr_messagebox_gate_guard	dpr.messagebox.gated	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
-autotest__run_dpr_messagebox_gate_guard	control.old.code.fails	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	exe	check-for-check
 autotest__run_impact_all_projects	J1 --all-projects answers JSON with sections[]	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
 autotest__run_impact_all_projects	J2 exit 0: the target was found	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check
 autotest__run_impact_all_projects	A1 project A counts callers	TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck	exe	check-for-check

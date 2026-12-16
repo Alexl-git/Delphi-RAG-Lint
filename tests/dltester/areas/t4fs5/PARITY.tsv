@@ -18,15 +18,6 @@ autotest__run_rules_loader_dedupe	C: the original still fires	TDLT4fs5RulesLoade
 autotest__run_rules_loader_dedupe	C: no duplicate warning	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
 autotest__run_rules_loader_dedupe	D: no RULE-DUPLICATE-ID in the shipped rules (multi-form ids are not duplicates)	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
 autotest__run_rules_loader_dedupe	rules loader dedupe	TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	the procedure exists (guard is anchored to something real)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	the old bypassing name SpawnRefreshFindings is gone from the plugin source	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	the refresh path does NOT call CreateProcessW (that WAS the bypass)	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	the refresh path enqueues onto the job queue	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	it sets a CoalesceKey, so a burst of saves collapses to one pending sweep	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DATABASE, not the project or the file	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
-autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	exe	check-for-check
 autotest__run_v152_BK-SCOPEUI_lsp_refs	P0 usagesScope=project: still all three Run call lines (positive control)	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check
 autotest__run_v152_BK-SCOPEUI_lsp_refs	R1 usagesScope=project: every call line is listed once	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check
 autotest__run_v152_BK-SCOPEUI_lsp_refs	R2 usagesScope=project: exactly 3 rows for 3 calls	TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck	exe	check-for-check

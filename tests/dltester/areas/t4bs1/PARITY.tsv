@@ -5,14 +5,6 @@ autotest__run_drift	drift count 1	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-c
 autotest__run_drift	rootA clean	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
 autotest__run_drift	rootB (has .pas) flagged	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
 autotest__run_drift	rootC (no source) NOT flagged	TDLT4bs1DriftTest.T1DriftCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T1 the engine and plugin constants parse	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T2 the engine's default build limit is 0 (none)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T3 the plugin CYCLE_FIX_TIMEOUT_MS is 0 (none)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T4 ProcRun reads a limit <= 0 as no deadline	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T5 the plugin cancel grace is above the engine's CChildStandDownMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T5b positive control: an equal grace is NOT above	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
-autotest__run_cyclefix_timeouts	T7 ChildApplyLimitMs: INFINITE when unbounded, else 3 builds + CReindexSteps + CKillMarginMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	exe	check-for-check
 autotest__run_encoding_ingest	HighByte.pas has 0xAE byte	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
 autotest__run_encoding_ingest	HighByte.pas has 0xA9 byte	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check
 autotest__run_encoding_ingest	Utf16.pas starts FF FE (UTF-16LE BOM)	TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck	exe	check-for-check

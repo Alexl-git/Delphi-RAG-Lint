@@ -1,4 +1,0 @@
-<*> renders a doc block	static+runtime	5	
-<*> has no EBoom cref	static+runtime	5	
-<*> keeps the via EBoom cref	static+runtime	6	
-Raiser keeps its own-body EBoom cref	static+runtime	1	

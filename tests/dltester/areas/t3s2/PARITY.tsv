@@ -82,8 +82,6 @@ autotest__run_v163_lint_bugs	fires <*>	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	c
 autotest__run_v163_lint_bugs	<*> is silent elsewhere	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
 autotest__run_v163_lint_bugs	lint verb reports the dead marker on the /// line	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
 autotest__run_v163_lint_bugs	used marker on a /// line suppresses its finding	TDLT3s2LintBugsTest.T1LintBugsCheck	exe	check-for-check
-autotest__run_v163_P1_guard_drift	case A (positive control): unmodified copy PASSes the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
-autotest__run_v163_P1_guard_drift	case B: an unlisted PutV163Foo writer FAILs the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
 autotest__run_v163_q2rules2	<*> has firing controls	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
 autotest__run_v163_q2rules2	fires <*>	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check
 autotest__run_v163_q2rules2	<*> is silent elsewhere (SmellNeg near misses included)	TDLT3s2Q2rules2Test.T1Q2rules2Check	exe	check-for-check

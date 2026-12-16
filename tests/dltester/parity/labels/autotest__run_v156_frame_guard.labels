@@ -1,9 +1,0 @@
-the v156 frame holds: 33 engine units in dpr + dproj, 8 dispatch rows, CLI.Repo + --concept wiring ()	runtime	1	
-control: the unbroken copy passes	runtime	1	
-control: 'one dproj entry removed' makes the guard FAIL (dproj:query\DRagLint.Query.LockSites.pas)	runtime	1	
-control: 'one dpr entry removed' makes the guard FAIL (dpr:DRagLint.CLI.RepoWiki.pas)	runtime	1	
-control: 'one dispatch row removed' makes the guard FAIL (dispatch-row:OOB2)	runtime	1	
-control: 'one stub file deleted' makes the guard FAIL (file:sql\DRagLint.FieldRepo.ZipBackup.pas)	runtime	1	
-control: 'one stub renamed inside' makes the guard FAIL (unit-name:index\DRagLint.Index.RepoCopy.pas)	runtime	1	
-control: 'CLI.Repo dispatch line gone' makes the guard FAIL (cli-repo-dispatch:IsRepoGridCopySub(pSub) x0)	runtime	1	
-control: '--concept call removed' makes the guard FAIL (cli-concept-call)	runtime	1	

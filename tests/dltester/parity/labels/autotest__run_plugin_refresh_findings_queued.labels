@@ -1,9 +1,0 @@
-the procedure exists (guard is anchored to something real)	static+runtime	1	
-the old bypassing name SpawnRefreshFindings is gone from the plugin source	static+runtime	1	
-the refresh path does NOT call CreateProcessW (that WAS the bypass)	static+runtime	1	
-the refresh path enqueues onto the job queue	static+runtime	1	
-it sets a CoalesceKey, so a burst of saves collapses to one pending sweep	static+runtime	1	
-the CoalesceKey is keyed on the DATABASE, not the project or the file	static+runtime	1	
-both known call sites (save hook + idle tick) go through the enqueue path	static+runtime	1	
-POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	static+runtime	1	
-POSITIVE CONTROL: removing the enqueue FAILS the queue check	static+runtime	1	

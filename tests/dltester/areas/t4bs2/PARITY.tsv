@@ -1,13 +1,3 @@
-autotest__run_manifest_parity	{0} manifest present	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	{0} manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	{0} manifest exposes indexes.sections as an array	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win32 and win64 manifests are byte-identical (SHA256)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win32 manifest present third_party\dll-win32\drag-lint.json	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win64 manifest present third_party\dll-win64\drag-lint.json	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win32 manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win32 manifest exposes indexes.sections as an array (38 sections)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win64 manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
-autotest__run_manifest_parity	win64 manifest exposes indexes.sections as an array (38 sections)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	exe	check-for-check
 autotest__run_menu_tree_guard	golden has rows	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
 autotest__run_menu_tree_guard	menu-tree --format paths exits 0	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
 autotest__run_menu_tree_guard	paths equal expected-paths.txt cell by cell	TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck	exe	check-for-check
@@ -125,23 +115,6 @@ autotest__run_param_prefix_optin	BLANKET: Count NOT renamed	TDLT4bs2ParamPrefixO
 autotest__run_param_prefix_optin	RULE: Count renamed to pCount	TDLT4bs2ParamPrefixOptinTest.T1ParamPrefixOptinCheck	exe	check-for-check
 autotest__run_param_prefix_optin	ENABLE: Count renamed to pCount	TDLT4bs2ParamPrefixOptinTest.T1ParamPrefixOptinCheck	exe	check-for-check
 autotest__run_param_prefix_optin	FIXRULE: Count renamed to pCount	TDLT4bs2ParamPrefixOptinTest.T1ParamPrefixOptinCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: the plant actually changed the copy	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted CreateProcessW fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted StrPCopy fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted SpawnIndexerFile call fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: removing the enqueue fails the queue check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted fixed WideChar buffer fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	AfterSave exists (guard anchored to something real)	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	QueueFileReindexJob exists	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	no CreateProcessW anywhere in the unit	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	no DETACHED_PROCESS anywhere in the unit	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	no StrPCopy anywhere in the unit	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	no fixed WideChar command buffer	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	the old name SpawnIndexerFile is gone	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	the AfterSave fallback calls QueueFileReindexJob	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	the fallback builds the shared file job	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	the fallback enqueues onto the job queue	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
-autotest__run_plugin_savenotifier_queued	the fallback reads the exit code in OnDone	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	exe	check-for-check
 autotest__run_public_field_records	R1 a public field on a RECORD is not flagged	TDLT4bs2PublicFieldRecordsTest.T1PublicFieldRecordsCheck	exe	check-for-check
 autotest__run_public_field_records	R2 a public field on a PACKED RECORD is not flagged	TDLT4bs2PublicFieldRecordsTest.T1PublicFieldRecordsCheck	exe	check-for-check
 autotest__run_public_field_records	R3 CONTROL: a public field on a CLASS is flagged	TDLT4bs2PublicFieldRecordsTest.T1PublicFieldRecordsCheck	exe	check-for-check

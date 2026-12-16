@@ -1,2 +1,0 @@
-case A (positive control): unmodified copy PASSes the drift check	runtime	1	
-case B: an unlisted PutV163Foo writer FAILs the drift check	runtime	1	

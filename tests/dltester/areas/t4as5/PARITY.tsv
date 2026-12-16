@@ -210,9 +210,6 @@ autotest__run_v165_SUBFIX_paren_index	CONTROL dynamic array no paren: .CharClass
 autotest__run_v165_SUBFIX_paren_index	CONTROL dynamic array no paren: IDs[..] has a subscript type	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
 autotest__run_v165_SUBFIX_paren_index	CONTROL project hard cast ^ (call-head rung): .SampCorr bound to REWClassConv.SampCorr (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
 autotest__run_v165_SUBFIX_paren_index	CONTROL project hard cast implicit ^: .CharClass bound to REWClassConv.CharClass (receiver typed)	TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck	exe	check-for-check
-autotest__run_v166_DTEST_HYG_no_bare_temp	2296 unit(s): no bare TEMP write	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	exe	check-for-check
-autotest__run_v166_DTEST_HYG_no_bare_temp	control RED: all 4 planted shapes found, the comment and the exemption ignored	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	exe	check-for-check
-autotest__run_v166_DTEST_HYG_no_bare_temp	(2 checks: tree clean, control RED)	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	exe	check-for-check
 autotest__run_v166_GH23	fixture indexed	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
 autotest__run_v166_GH23	UTarget.TTarget.UserPassword depth 1 = 1 caller in 1 unit	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
 autotest__run_v166_GH23	UTarget.TTarget.UserPassword json depth-1 callers = 1	TDLT4as5V166Gh23Test.T5Gh23Check	exe	check-for-check
