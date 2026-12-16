@@ -68,7 +68,7 @@ $mtext = '{' + [char]10 +
 [System.IO.File]::WriteAllText($manifest, $mtext, [System.Text.Encoding]::ASCII)
 $db  = Join-Path $WorkDir 'out\larule.sqlite'
 $pas = Join-Path $srcDir 'uLaRule.pas'
-$nolib = Join-Path $WorkDir 'no-library.sqlite'
+$nolib = 'none'  # 1.69.1: a missing --library-db file is refused
 
 function FindingLines([string]$Out) {
   @($Out -split "`r?`n" | Where-Object { $_ -match '^\S.*:\d+:\d+\s+\[' })

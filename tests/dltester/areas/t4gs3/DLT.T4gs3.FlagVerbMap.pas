@@ -964,7 +964,7 @@ begin
         finally
           PreCalls.Free;
         end;
-        for var P: string in ['RuleConflict', 'Apply', 'Fix', 'LibraryDbs', 'Plan'] do  // LibraryDbs, Plan: LibraryDbArgRefused (1.69.1)
+        for var P: string in ['RuleConflict', 'Apply', 'Fix', 'LibraryDbs', 'Plan', 'Causes'] do  // LibraryDbs, Plan, Causes: LibraryDbArgRefused (1.69.1)
           if not Glob.Remove(P) then
             raise ET4gFlagVerbMap.CreateFmt('refusal-only field ''%s'' is no longer read before dispatch -- renamed or moved? update CliFlagVerbMap.ps1', [P]);
         if not Result.Routines.ContainsKey('ResolveConsumerDbs') then

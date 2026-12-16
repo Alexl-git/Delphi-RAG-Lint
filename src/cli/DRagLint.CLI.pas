@@ -22096,7 +22096,8 @@ end;
   file too -- it STORES what the library answers, so a skipped library is a wrong index with exit 0 -- and so do
   find-callees and context, which died in SQLite on one, and lint, cycles, implementors and warm-rule-cache, which
   answered without the library they were given. The other verbs keep their own refusal of a missing file (lint-all,
-  sbom, cycles --plan and --fix: --fix --format json answers with its own document). 'none' = no library. True = refused (the message is on stderr); the caller exits 2. }
+  sbom, cycles --plan and --fix: --fix --format json answers with its own document; cycles --causes --format json says
+  "library unavailable" in its fix objects). 'none' = no library. True = refused (the message is on stderr); the caller exits 2. }
 function LibraryDbArgRefused(const AArgs: TArgs): Boolean;
 begin
   Result:= False;
@@ -22105,7 +22106,7 @@ begin
     if SameText(Lib, 'none') or TFile.Exists(Lib) then Continue;
     var IsFolder:= TDirectory.Exists(Lib);
     if not IsFolder and (not MatchText(AArgs.Command, ['index', 'find-callees', 'context', 'lint', 'cycles', 'implementors', 'warm-rule-cache']) or
-      (SameText(AArgs.Command, 'cycles') and (AArgs.Plan or AArgs.Fix))) then Continue;
+      (SameText(AArgs.Command, 'cycles') and (AArgs.Plan or AArgs.Fix or (AArgs.Causes and SameText(AArgs.Format, 'json'))))) then Continue;
     Writeln(ErrOutput, Format('ERROR: %s: --library-db %s: %s. Nothing was done. Pass a library index file (<lib.sqlite>; ' +
       'resolve-dbs --platform win32|win64 prints the configured one), or --library-db none for no library.',
       [AArgs.Command, (if IsFolder then 'is a folder, not a file' else 'does not exist'), Lib]));

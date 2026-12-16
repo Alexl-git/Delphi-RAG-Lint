@@ -145,7 +145,7 @@ begin
       '  EWidget = class(TObject);', '  Foo = class(EWidget);', '  Widget = class(TObject);', '', 'implementation', '', 'end.']));
     TT3.Go(Fx, ['index', Fx.P('store'), '--db', Fx.P('store.sqlite')]);
     var S: TArray<TT4sFind>:= ProjFindings(Fx, ['lint', Fx.P('store\StoreChain.pas'), '--db', Fx.P('store.sqlite'),
-      '--library-db', Fx.P('no-such-library.sqlite'), '--rule', CRule, '--json']);
+      '--library-db', 'none', '--rule', CRule, '--json']);
     var Sd: string:= 'lines: ' + TT4s.LinesText(S);
     FRec.Add('Y1 store-backed, no lib: EWidget = class(TObject) asks for T', PrefixT(S, 6), Sd);  // dl:ok magic-literal@95bb -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
     FRec.Add('Y2 store-backed, no lib: Foo = class(EWidget) asks for T', PrefixT(S, 7), Sd);  // dl:ok magic-literal@e007 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check

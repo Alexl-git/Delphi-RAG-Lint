@@ -118,7 +118,7 @@ class function TT2a.Closure(const pWork, pDir, pFile: string): TClosure;
 begin
   var Db: string:= TPath.Combine(pWork, 'dry-' + TDLWorkDir.UniqueTag + '.sqlite');
   var R: TDLRunResult:= TDLEngine.Run(['index', '--project', TPath.Combine(pDir, pFile), '--db', Db, '--library-db',
-    TPath.Combine(pWork, 'no-library.sqlite'), '--dry-run'], pWork);
+    'none', '--dry-run'], pWork);
   Result.Raw:= R.StdOut + R.StdErr;
   Result.Count:= -1;
   Result.Files:= nil;

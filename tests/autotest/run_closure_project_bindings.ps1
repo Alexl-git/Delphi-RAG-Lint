@@ -55,7 +55,7 @@ function WriteDproj([string]$Dir, [string]$Search, [string[]]$Refs) {
 # The closure as printed: the 2-space-indented lines after "Compile closure: N file(s):".
 function Closure([string]$Dir, [string]$File = 'P.dproj') {
   $db = Join-Path $Scratch ("dry-" + [Guid]::NewGuid().ToString('N') + '.sqlite')
-  $raw = & { $ErrorActionPreference = 'Continue'; & $Exe index --project "$Dir\$File" --db $db --library-db "$Scratch\no-library.sqlite" --dry-run 2>&1 | ForEach-Object { "$_" } } | Out-String
+  $raw = & { $ErrorActionPreference = 'Continue'; & $Exe index --project "$Dir\$File" --db $db --library-db none --dry-run 2>&1 | ForEach-Object { "$_" } } | Out-String
   $lines = @($raw -split "`r?`n")
   $start = -1
   for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^Compile closure: (\d+) file') { $start = $i; break } }

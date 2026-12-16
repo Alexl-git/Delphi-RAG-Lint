@@ -131,9 +131,9 @@ function LintRun([string[]]$Extra, [string]$EnvName) {
   $old = [Environment]::GetEnvironmentVariable($EnvName)
   [Environment]::SetEnvironmentVariable($EnvName, '1')
   try {
-    # --library-db names a file that does not exist, so no run here ever opens
+    # --library-db is none (a missing file is refused since 1.69.1), so no run here ever opens
     # the machine's real 2 GB platform library (it degrades to project-only).
-    $argv = @('lint', $pas, '--db', $db, '--library-db', (Join-Path $WorkDir 'no-library.sqlite')) + $Extra
+    $argv = @('lint', $pas, '--db', $db, '--library-db', 'none') + $Extra
     return (& { $ErrorActionPreference = 'Continue'; & $Exe @argv 2>&1 | ForEach-Object { "$_" } } | Out-String)
   } finally { [Environment]::SetEnvironmentVariable($EnvName, $old) }
 }
@@ -239,9 +239,9 @@ try {
   # The marker on uMarked's `except` is live and correctly hashed. Narrowing the
   # checkers to review-marker-unused skipped try-except-swallowed and reported
   # that live marker as "remove it" (it was pre-existing on `lint` since D3).
-  $rAll = & { $ErrorActionPreference = 'Continue'; & $Exe lint $marked --db $db --library-db (Join-Path $WorkDir 'no-library.sqlite') 2>&1 | ForEach-Object { "$_" } } | Out-String
+  $rAll = & { $ErrorActionPreference = 'Continue'; & $Exe lint $marked --db $db --library-db 'none' 2>&1 | ForEach-Object { "$_" } } | Out-String
   Check 'R0 CONTROL: a bare lint is silent about the live marker' (-not ($rAll -match 'review-marker-unused')) ''
-  $rOne = & { $ErrorActionPreference = 'Continue'; & $Exe lint $marked --db $db --library-db (Join-Path $WorkDir 'no-library.sqlite') --rule review-marker-unused 2>&1 | ForEach-Object { "$_" } } | Out-String
+  $rOne = & { $ErrorActionPreference = 'Continue'; & $Exe lint $marked --db $db --library-db 'none' --rule review-marker-unused 2>&1 | ForEach-Object { "$_" } } | Out-String
   Check 'R1 lint --rule review-marker-unused does NOT call the live marker unused' (-not ($rOne -match 'review-marker-unused:')) ''
   $raOne = LintAllRun @('--rule', 'review-marker-unused') 'DRAGLINT_DEBUG'
   Check 'R2 lint-all --rule review-marker-unused does NOT call the live marker unused' (-not ($raOne -match 'uMarked\.pas:\d+:\d+\s+\[\w+\]\s+review-marker-unused')) ''

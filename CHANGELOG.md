@@ -16,7 +16,7 @@ breaking changes** until v2.0.
 - FIX (MERGEPROXY): IDE plugin: the status strip and the editor show one text during an engine hold, "engine released for a rebuild (Ns left)".
 - FIX (DOCS-HOUSE2, tooling): `tools\reparse-libraries.ps1 -Fresh` refuses (exit 5, the summary names the file) when a `<db>.before-fresh` left by an earlier re-parse exists, instead of silently re-parsing in place; a re-run with the same `-OutDir` still resumes; new `-ResumeFresh` adopts a leftover as the run's own.
 - FIX (SHOWGRAPH-R3): `cycles --format dot` and Show as Graph mark "fix breaks this" on exactly the edges the default `cycles --plan` / `--fix` removes: all edges recipe R3 cuts where R3 breaks the group (before: only the planner's one edge); `--no-hub-surface` marks the planner's.
-- FIX (SHOWGRAPH-R3, INT): a `--library-db` that is a folder is refused with exit 2 by every verb, and a missing file by `index`, `lint`, `cycles`, `implementors`, `warm-rule-cache`, `find-callees` and `context` too (before: skipped without a word, or a SQLite error). `lint-all`, `cycles --plan` / `--fix` and `sbom` keep their own refusal.
+- FIX (SHOWGRAPH-R3, INT): a `--library-db` that is a folder is refused with exit 2 by every verb, and a missing file by `index`, `lint`, `cycles`, `implementors`, `warm-rule-cache`, `find-callees` and `context` too (before: skipped without a word, or a SQLite error). `lint-all`, `cycles --plan` / `--fix` and `sbom` keep their own refusal; `cycles --causes --format json` still names the missing library in its fix objects.
 
 ## v1.69.0-alpha -- 2026-12-17
 
