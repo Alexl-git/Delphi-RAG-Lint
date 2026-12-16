@@ -11,7 +11,7 @@
        files (every edited file, every new unit) and byte-identical content.
   Controls: (c1) the file comparison is not vacuous -- one flipped byte in a shadow copy is
   reported; (c2) the shadow holds the new leaf units; (c3) with no --shadow-out the default dir
-  C:\TEMP\draglint_cyclefix_<pid>\ is announced and exists; (c4) a successful run deletes it and says so on the
+  %TEMP%\draglint_cyclefix_<pid>\ is announced and exists; (c4) a successful run deletes it and says so on the
   Shadow line; final review F5 (amended; needs RAD Studio, else SKIP): (c7) a run whose message cites a scratch
   file keeps it and names it on stderr; (c7b) a log never created is never cited; (c8) a refused dry run keeps nothing.
   The platform library is never opened in place: R2 uses a scratch copy (SKIPped without one).
@@ -155,6 +155,9 @@ try {
   $null = Run-Case 'r1' @('--unit', 'demoblueprint') 'none'
 
   Write-Host '== c3: default shadow dir' -ForegroundColor Cyan
+  # the product's default root is %TEMP% (CycleFix.pas DefaultShadowDir); the battery gives a run a private TEMP
+  $ProductRoot = [IO.Path]::GetTempPath().TrimEnd('\')
+  $DefaultDirRx = '^' + [regex]::Escape($ProductRoot) + '\\draglint_cyclefix_\d+\\?$'
   $dproj = Join-Path $WorkDir 'dflt'
   Copy-Tree $Demo $dproj
   $ddb = Join-Path $WorkDir 'dflt.sqlite'
@@ -165,19 +168,18 @@ try {
     $txt = (& { $ErrorActionPreference = 'Continue'; & $Exe cycles --fix --project (Join-Path $dproj 'CircularDemo.dproj') --db $ddb --no-compile --library-db none 2>$null } | Out-String)
   } finally { $env:DRAGLINT_CYCLEFIX_KEEP_SCRATCH = $null }
   $m = [regex]::Match($txt, '(?m)^Shadow tree: (\S+)')
-  Check 'c3: text output announces "Shadow tree: <product root>\draglint_cyclefix_<pid>"' ($m.Success -and $m.Groups[1].Value -match '^C:\\TEMP\\draglint_cyclefix_\d+\\?$') $txt
+  Check 'c3: text output announces "Shadow tree: <product root>\draglint_cyclefix_<pid>"' ($m.Success -and $m.Groups[1].Value -match $DefaultDirRx) $txt
   Check 'c3: that directory exists and holds files' ($m.Success -and (Test-Path $m.Groups[1].Value) -and (@(Get-ChildItem $m.Groups[1].Value -Recurse -File).Count -gt 0)) ''
   if ($m.Success -and (Test-Path $m.Groups[1].Value)) { [IO.Directory]::Delete($m.Groups[1].Value, $true) }
   # c4: without the seam the product deletes the default shadow it created; a --shadow-out dir is never deleted
   $txt2 = (& { $ErrorActionPreference = 'Continue'; & $Exe cycles --fix --project (Join-Path $dproj 'CircularDemo.dproj') --db $ddb --no-compile --library-db none 2>$null } | Out-String)
   $m2 = [regex]::Match($txt2, '(?m)^Shadow tree: (\S+)')
   Check 'c4: the run announced a default shadow dir (SANITY) and it is gone after the run' `
-    ($m2.Success -and $m2.Groups[1].Value -match '^C:\\TEMP\\draglint_cyclefix_\d+\\?$' -and -not (Test-Path $m2.Groups[1].Value) -and -not (Test-Path ($m2.Groups[1].Value.TrimEnd('\') + '_build'))) $txt2
+    ($m2.Success -and $m2.Groups[1].Value -match $DefaultDirRx -and -not (Test-Path $m2.Groups[1].Value) -and -not (Test-Path ($m2.Groups[1].Value.TrimEnd('\') + '_build'))) $txt2
   if ($m2.Success -and (Test-Path $m2.Groups[1].Value)) { [IO.Directory]::Delete($m2.Groups[1].Value, $true) }
   # c5: a leftover dir with the would-be name (an earlier process with this pid) is never reused and never deleted
-  # the planted dirs must sit where the PRODUCT looks (its fixed default root, CycleFix.pas DefaultShadowDir),
+  # the planted dirs must sit where the PRODUCT looks (its default root, %TEMP%; $ProductRoot above),
   # so they cannot live in this run's WorkDir; their names are per run (a GUID through $fake)
-  $ProductRoot = 'C:\TEMP'
   $fake = 'planted' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
   $plShadow = Join-Path $ProductRoot "draglint_cyclefix_$fake"; $plBuild = Join-Path $ProductRoot "draglint_cyclefix_${fake}_build"
   foreach ($pl in $plShadow, $plBuild) { New-Item -ItemType Directory -Force $pl | Out-Null; [IO.File]::WriteAllText((Join-Path $pl 'marker.txt'), 'keep me') }
