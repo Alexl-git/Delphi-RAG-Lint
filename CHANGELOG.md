@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.69.0-alpha -- unreleased
+## v1.69.0-alpha -- 2026-12-17
 
 - FIX (INT-ROLL9): a request to a running engine (`shutdown`, `ide-release`, the IDE plugin) no longer fails with "could not open the pipe: All pipe instances are busy" when another client takes the free pipe instance first; it waits again for what is left of its connect timeout.
 - FIX (RULES-TAIL, G-50): `lint-all --changed-since <rev>` judges a repository nested in the working copy (ORM3 `COMMON\OBJECTS` inside the CLIENT hg repository, a git submodule) by itself: findings on its lines pending against its own working-copy parent are kept; before, every finding in it was dropped as "on unchanged lines" because the outer tool does not track its files. The note names each nested repository with its counts; one that cannot be compared keeps all its findings. Pinned by DLTester area `v169rulestail` (git and hg).
