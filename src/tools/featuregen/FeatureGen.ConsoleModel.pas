@@ -210,36 +210,32 @@ end;
 { Splits a help line: the syntax without its remarks, and the prose. }
 procedure SplitProse(const pLine: string; out pSyntax, pProse: string);
 var
-  lI, lClose: Integer;
+  lFrom, lOpen, lClose: Integer;
   lRest: string;
+  lSyntax, lProse: TArray<string>;
 begin
-  pSyntax := '';
-  pProse := '';
-  lI := 1;
-  while lI <= Length(pLine) do
+  lFrom := 1;  // the syntax not yet copied starts here
+  lOpen := Pos('(', pLine);
+  while lOpen > 0 do
   begin
-    if pLine[lI] <> '(' then
+    lClose := CloseOf(pLine, lOpen);
+    if (lClose = 0) or not IsChoiceText(Copy(pLine, lOpen + 1, lClose - lOpen - 1)) then
     begin
-      pSyntax := pSyntax + pLine[lI];
-      Inc(lI);
-      Continue;
+      lSyntax := lSyntax + [Copy(pLine, lFrom, lOpen - lFrom)];
+      lRest := (if lClose > 0 then Copy(pLine, lClose + 1, MaxInt).TrimLeft else '');
+      if not (lRest.StartsWith('[--') or lRest.StartsWith('--')) then
+      begin
+        lProse := lProse + [Copy(pLine, lOpen, MaxInt)];
+        lFrom := Length(pLine) + 1;
+        Break;
+      end;
+      lProse := lProse + [Copy(pLine, lOpen, lClose - lOpen + 1)];
+      lFrom := lClose + 1;
     end;
-    lClose := CloseOf(pLine, lI);
-    if (lClose > 0) and IsChoiceText(Copy(pLine, lI + 1, lClose - lI - 1)) then
-    begin
-      pSyntax := pSyntax + Copy(pLine, lI, lClose - lI + 1);
-      lI := lClose + 1;
-      Continue;
-    end;
-    lRest := (if lClose > 0 then Copy(pLine, lClose + 1, MaxInt).TrimLeft else '');
-    if not (lRest.StartsWith('[--') or lRest.StartsWith('--')) then
-    begin
-      pProse := Trim(pProse + ' ' + Copy(pLine, lI, MaxInt));
-      Break;
-    end;
-    pProse := Trim(pProse + ' ' + Copy(pLine, lI, lClose - lI + 1));
-    lI := lClose + 1;
+    lOpen := PosEx('(', pLine, lClose + 1);
   end;
+  pSyntax := string.Join('', lSyntax) + Copy(pLine, lFrom, MaxInt);
+  pProse := string.Join(' ', lProse).Trim;
 end;
 
 { `settings list|get [<key>]` -> `settings list [<key>]`, `settings get [<key>]`. }
@@ -273,6 +269,7 @@ function TGroupScanner.TakeArg: string;
 var
   lStart, lAngle, lOwn: Integer;
   lQuoted: Boolean;
+  lChar: Char;
 begin
   lStart := FPos;
   lAngle := 0;
@@ -280,22 +277,23 @@ begin
   lQuoted := False;
   while Peek <> #0 do
   begin
-    if Peek = '"' then
-      lQuoted := not lQuoted
-    else if Peek = '<' then
-      Inc(lAngle)
-    else if Peek = '>' then
-      Dec(lAngle)
-    else if (lAngle <= 0) and not lQuoted then
-    begin
-      if CharInSet(Peek, [' ', ')']) or ((Peek = ']') and (lOwn = 0)) or ((Peek = '|') and (Peek(1) = '-')) then
-        Break;
-      if (lOwn = 0) and (Copy(FText, FPos, Length(DOTS)) = DOTS) then
-        Break;
-      if Peek = '[' then
-        Inc(lOwn);
-      if Peek = ']' then
-        Dec(lOwn);
+    lChar := Peek;
+    case lChar of
+      '"': lQuoted := not lQuoted;
+      '<': Inc(lAngle);
+      '>': Dec(lAngle);
+    else
+      if (lAngle <= 0) and not lQuoted then
+      begin
+        if CharInSet(lChar, [' ', ')']) or ((lChar = '|') and (Peek(1) = '-')) then
+          Break;
+        if (lOwn = 0) and ((lChar = ']') or (Copy(FText, FPos, Length(DOTS)) = DOTS)) then
+          Break;
+        if lChar = '[' then
+          Inc(lOwn);
+        if lChar = ']' then
+          Dec(lOwn);
+      end;
     end;
     Inc(FPos);
   end;
@@ -475,14 +473,21 @@ begin
     pParam.Kind := (if TRegEx.IsMatch(pParam.Arg, '\.[a-z]') or (pParam.Arg = '<folder|file>') then pkFile else pkText);
 end;
 
+{ --project names a file except in doc-forget (<Tag>); --config C is a build configuration, --config <...> a file. }
+function IsProjectOrConfig(const pParam: TDLParam): Boolean;
+begin
+  if pParam.Flag = '--config' then
+    Exit(pParam.Arg.StartsWith('<'));
+  Result := (pParam.Arg = '<dproj>') or ((pParam.Flag = '--project') and (pParam.Arg <> '<Tag>'));
+end;
+
 procedure RefineText(const pWords: string; var pParam: TDLParam);
 begin
   if MatchStr(pParam.Arg, ['<full|quick>', '<report|csv|bundle>']) then
     SetChoices(pParam, pParam.Arg.Trim(['<', '>']).Split(['|']))
   else if (pParam.Flag = '--platform') and not MatchStr(pWords, ['index', 'library-drift']) then
     SetChoices(pParam, ['win32', 'win64'])
-  else if MatchStr(pParam.Flag, FILE_FLAGS) or (pParam.Arg = '<dproj>') or ((pParam.Flag = '--project') and (pParam.Arg <> '<Tag>'))
-    or ((pParam.Flag = '--config') and pParam.Arg.StartsWith('<')) then
+  else if MatchStr(pParam.Flag, FILE_FLAGS) or IsProjectOrConfig(pParam) then
     pParam.Kind := pkFile
   else if (pParam.Flag <> '') and TRegEx.IsMatch(pParam.Arg, '^[a-z][a-z0-9-]*$') and not MatchStr(pParam.Arg, PLACEHOLDER_WORDS) then
     SetChoices(pParam, [pParam.Arg]);
@@ -534,11 +539,14 @@ end;
 
 function ParamWritesOf(const pCmd: TConsoleCommand; const pParam: TDLParam): Boolean;
 begin
-  Result := MatchStr(pParam.Flag, WRITE_FLAGS)
-    or ((pParam.Flag = FLAG_SELECT) and SelectApplies(pCmd.Exclusive))
-    { reconcile-project --db heals the index; a query verb with --project builds a missing index unless --no-create }
-    or ((pParam.Flag = '--db') and (pCmd.Form.Words = 'reconcile-project'))
-    or ((pParam.Flag = '--project') and HasFlag(pCmd.Form, '--no-create'));
+  if pParam.Flag = FLAG_SELECT then
+    Result := SelectApplies(pCmd.Exclusive)
+  else if pParam.Flag = '--db' then
+    Result := pCmd.Form.Words = 'reconcile-project'  // it heals the index
+  else if pParam.Flag = '--project' then
+    Result := HasFlag(pCmd.Form, '--no-create')  // a query verb builds the project's missing index
+  else
+    Result := MatchStr(pParam.Flag, WRITE_FLAGS);
 end;
 
 { True when the form cannot run without naming the file or folder it writes. }

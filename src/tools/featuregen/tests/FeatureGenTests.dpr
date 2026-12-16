@@ -2699,8 +2699,8 @@ procedure TestConsoleHidden;
 begin
   CheckText('Console.HiddenFlagReported', 'todos: --json is written outside the usage of its help line -- move it into the usage',
     string.Join(' | ', HiddenSyntax('todos              [<path>]                (TODO/NOTE scanner; [--json])')));
-  Check('Console.HiddenCommandReported', Pos('a second command on the same help line: ''purge --keep <N> [--apply]', string.Join(' | ',
-    HiddenSyntax('repo backup         list [--json] | purge --keep <N> [--apply]   (the recorded backups)'))) > 0);
+  Check('Console.HiddenCommandReported', string.Join(' | ', HiddenSyntax('repo backup         list [--json] | purge --keep <N> [--apply]   (the recorded backups)'))
+    .Contains('a second command on the same help line: ''purge --keep <N> [--apply]'));
   Check('Console.CompleteLineIsClean', Length(HiddenSyntax('todos [<path>] [--json]   (TODO/NOTE scanner)')) = 0);
 end;
 
