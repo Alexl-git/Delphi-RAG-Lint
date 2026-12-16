@@ -7223,7 +7223,7 @@ var
 begin
   if not DLNeedDb(Db) then Exit;
   if not DLAskText('Type name (helpers that target it):', IdentifierAtCursor, T) then Exit;
-  DLRunReport(Format('helpers-of "%s" --db "%s"', [T, Db]), 'drag-lint-helpers-of.txt');
+  DLRunReport(HelpersOfCmdTail(T, Db, DLExistingLibraryDb), 'drag-lint-helpers-of.txt');
 end;
 
 /// <summary>Records a dl:ok review of one finding on the caret's line (allow): the other
