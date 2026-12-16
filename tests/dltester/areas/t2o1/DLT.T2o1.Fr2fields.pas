@@ -134,7 +134,7 @@ begin
   Result:= pFx.P(pName);
 end;
 
-procedure TDLT2o1Fr2fieldsTest.SetupFixture;  // dl:ok cyclomatic-complexity@62b8 -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
+procedure TDLT2o1Fr2fieldsTest.SetupFixture;  // dl:ok cyclomatic-complexity@7368 -- REVIEWED 2026-12-15 TT-DFM-EVENTS: test twin: one test method replays a whole runner scenario
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2ofr2fields');

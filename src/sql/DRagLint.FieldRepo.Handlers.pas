@@ -185,7 +185,7 @@ function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReas
 /// <seealso cref="DRagLint.FieldRepo.Handlers.ExpandBody"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;  // dl:ok unused-public-symbol@2823 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;
 
 /// <summary>The DLFR region of a field-event handler that does not exist yet, as `repo handlers` would write it into an
 /// empty method at column 0.</summary>
@@ -298,7 +298,7 @@ function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;  // dl:ok unused-public-symbol@bbd5 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;
 
 /// <summary>Brings the MAXLEN region of an interface unit up to date.</summary>
 /// <param name="pText">Unit text.</param>

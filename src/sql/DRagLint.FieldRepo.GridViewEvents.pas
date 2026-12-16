@@ -97,7 +97,7 @@ implementation
 uses
   Data.DB,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED 2026-12-15 TT-DFM-EVENTS: the schema gate belongs to the unit that owns the schema numbers
 
 const
   SQL_LOAD = 'SELECT "FORM_NAME", "VIEW_NAME", "EVENT_NAME", "TABLE_NAME", "EVENT_CODE", "FORM_NAMES" ' +
