@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.4.0-alpha",
-  "summary": "Exposes the index to MCP clients as 20 tools",
-  "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 20 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+  "summary": "Exposes the index to MCP clients as 21 tools",
+  "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 21 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
   "wikiPage": "Register-MCP-Server",
   "surfaces": [
     {

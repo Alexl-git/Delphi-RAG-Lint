@@ -1,8 +1,12 @@
 param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 try {
 $Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
-$fx  = "$PSScriptRoot\..\fixtures\own-roots"
-
+# A copy outside the repository: config discovery walks up from the --db path, and the repository's own drag-lint-lint.json
+# excludes tests\fixtures (1.69 LINTSCOPE), so in place every file of this fixture was skipped before ownRoots was asked.
+$fxRoot = Join-Path $env:TEMP "draglint_ownroots_fx_$PID"
+[void][IO.Directory]::CreateDirectory($fxRoot)
+$fx  = Join-Path $fxRoot 'own-roots'
+foreach ($f in 'own-roots', 'own-roots-exclude') { Copy-Item -LiteralPath "$PSScriptRoot\..\fixtures\$f" -Destination $fxRoot -Recurse }   # the selftest reads the sibling too
 $ur = & { $ErrorActionPreference = 'Continue'; & $Exe selftest own-roots --dir $fx 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'own-roots selftest' ($ur -match 'OWNROOTS-OK')
 
@@ -144,5 +148,5 @@ try {
 if ($script:Failed) { exit 1 } else { exit 0 }
 } finally {
   # D23: this run's scratch is $PID-suffixed; remove it so per-run folders do not pile up in TEMP.
-  foreach ($d23 in @((Join-Path $env:TEMP "draglint_ownroots_report_$PID.txt"))) { if (Test-Path -LiteralPath $d23) { Remove-Item -LiteralPath $d23 -Recurse -Force -ErrorAction SilentlyContinue } }
+  foreach ($d23 in @((Join-Path $env:TEMP "draglint_ownroots_report_$PID.txt"), $fxRoot)) { if (Test-Path -LiteralPath $d23) { Remove-Item -LiteralPath $d23 -Recurse -Force -ErrorAction SilentlyContinue } }
 }

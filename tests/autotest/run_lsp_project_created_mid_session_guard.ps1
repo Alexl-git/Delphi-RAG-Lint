@@ -67,7 +67,7 @@ function Send($o) { $p.StandardInput.Write((Frame $o)); $p.StandardInput.Flush()
 function Open($f) { Send @{ jsonrpc='2.0'; method='textDocument/didOpen'; params=@{ textDocument=@{ uri=(Uri $f); languageId='pascal'; version=1; text=[IO.File]::ReadAllText($f) } } } }
 function Save($f) { Send @{ jsonrpc='2.0'; method='textDocument/didSave'; params=@{ textDocument=@{ uri=(Uri $f) } } } }
 function Close($f) { Send @{ jsonrpc='2.0'; method='textDocument/didClose'; params=@{ textDocument=@{ uri=(Uri $f) } } } }
-$settle = 3
+$settle = 6   # 3 s lost the first opens to the project files under a battery's load
 Send @{ jsonrpc='2.0'; id=1; method='initialize'; params=@{ processId=$null; rootUri=$null; capabilities=@{} } }
 Send @{ jsonrpc='2.0'; method='initialized'; params=@{} }
 Open $own; Open $sib; Open $kept; Open $sav

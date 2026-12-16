@@ -572,6 +572,12 @@ begin
   end;
 end;
 
+/// <summary>The text with the elapsed_ms value of sql --json masked: two runs take two times.</summary>
+function NoElapsed(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText, '"elapsed_ms":\s*\d+', '"elapsed_ms":0');
+end;
+
 /// <summary>Arm e: the other JSON verbs the rules editor runs merged (fix round 1, ruling R18); the work dir carries a .drag-lint.json.</summary>
 procedure TOutSpeedScript.RunOtherVerbs;
 begin
@@ -597,7 +603,7 @@ begin
     // The --apply case runs on per-run copies (s<i> / m<i>): the copy's directory name is the only byte allowed to differ.
     var Mt: string:= AsciiOf(Mrg).Replace('\\m' + Ci + '\\', '\\RUN\\');  // dl:ok hardcoded-absolute-path@b961 -- REVIEWED 2026-12-09 DTEST4F: the JSON-escaped directory fragment the runner strips from the merged text, a string replace and no filesystem operation
     var Ct: string:= AsciiOf(Sep.StdErr + Sep.StdOut).Replace('\\s' + Ci + '\\', '\\RUN\\');  // dl:ok hardcoded-absolute-path@96c8 -- REVIEWED 2026-12-09 DTEST4F: the JSON-escaped directory fragment the runner strips from the merged text, a string replace and no filesystem operation
-    FRec.Add(IdEd(I, 1), Mt = Ct, Format('merged=%d B, stderr+stdout=%d B', [Length(Mrg), Length(Sep.StdErr) + Length(Sep.StdOut)]));
+    FRec.Add(IdEd(I, 1), NoElapsed(Mt) = NoElapsed(Ct), Format('merged=%d B, stderr+stdout=%d B', [Length(Mrg), Length(Sep.StdErr) + Length(Sep.StdOut)]));
     var J: TJSONValue:= SliceBy(AsciiOf(Mrg), EdOpen[I], EdClose[I]);
     try
       FRec.Add(IdEd(I, 2), (J <> nil) and EdOk(I, J), '');
@@ -621,7 +627,7 @@ begin
         Os:= Os.Replace(TPath.Combine(FEx, 'o' + Ci).Replace('\', '\\'), '<dir>');
         Ns:= Ns.Replace(TPath.Combine(FEx, 'n' + Ci).Replace('\', '\\'), '<dir>');
       end;
-      FRec.Add(IdEd(I, 3), (Os = Ns) and (O.ExitCode = N.ExitCode), Format('old=%d B new=%d B', [Length(O.StdOut), Length(N.StdOut)]));  // dl:ok magic-literal@eefc -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
+      FRec.Add(IdEd(I, 3), (NoElapsed(Os) = NoElapsed(Ns)) and (O.ExitCode = N.ExitCode), Format('old=%d B new=%d B', [Length(O.StdOut), Length(N.StdOut)]));  // dl:ok magic-literal@2612 -- REVIEWED 2026-12-16 v169 INT-ROLL8: the old-engine check slot of IdEd; elapsed_ms is masked on both sides now
     end;
   end;
 end;

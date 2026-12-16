@@ -194,7 +194,7 @@ if (Test-Path $RealDb) {
   $out = & { $ErrorActionPreference = 'Continue'; & $exePath implementors --target DRagLint.Core.Interfaces.IParser.Parse --db $RealDb --json 2>$null } | Out-String
   $j = $null; try { $j = $out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   $n = (Names $j.implementors 'class') -join ','
-  Check 'T8 src\cli: IParser.Parse -> the four parsers (TMarkdownParser since 1.47, Markdown text nodes)' ($n -eq 'TDelphi13Parser,TDFMParser,TFirebirdSqlParser,TMarkdownParser') $n
+  Check 'T8 src\cli: IParser.Parse -> the five parsers (TMarkdownParser since 1.47, TTextDocParser since 1.69)' ($n -eq 'TDelphi13Parser,TDFMParser,TFirebirdSqlParser,TMarkdownParser,TTextDocParser') $n
 } else { Write-Host '[SKIP] T8 (no src\cli index)' }
 
 if (-not $script:fail) { [IO.Directory]::Delete($WorkDir, $true) }

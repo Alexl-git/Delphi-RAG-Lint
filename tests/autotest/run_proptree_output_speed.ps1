@@ -469,9 +469,9 @@ foreach ($c in $edCases) {
   }
   $tail = ((Ascii $mrg).TrimEnd() -split "`n" | Select-Object -Last 1)
   # The --apply case runs on per-run copies (s<i> / m<i>): the copy's directory
-  # name is the only byte allowed to differ.
-  $mt = (Ascii $mrg).Replace("\\m$ci\\", '\\RUN\\')
-  $ct = (Ascii (Concat $sep.Err $sep.Out)).Replace("\\s$ci\\", '\\RUN\\')
+  # name is the only byte allowed to differ (and sql's elapsed_ms: two runs, two times).
+  $mt = (Ascii $mrg).Replace("\\m$ci\\", '\\RUN\\') -replace '"elapsed_ms":\s*\d+', '"elapsed_ms":0'
+  $ct = (Ascii (Concat $sep.Err $sep.Out)).Replace("\\s$ci\\", '\\RUN\\') -replace '"elapsed_ms":\s*\d+', '"elapsed_ms":0'
   Check "e $($c.N): merged bytes == stderr bytes ++ stdout bytes" ($mt -ceq $ct) `
     ("merged={0} B, stderr+stdout={1} B; merged last line: [{2}]" -f $mrg.Length, ($sep.Err.Length + $sep.Out.Length), $tail)
   $j = SliceBy (Ascii $mrg) $c.Open $c.Close
@@ -486,6 +486,7 @@ foreach ($c in $edCases) {
       $mask = '"(exe_path|build_date|dll_delphi13|dll_dfm)":"(\\.|[^"\\])*"'
       $os = $os -replace $mask, '"$1":"*"'; $ns = $ns -replace $mask, '"$1":"*"'
     }
+    if ($c.N -like 'sql*') { $os = $os -replace '"elapsed_ms":\s*\d+', '"elapsed_ms":0'; $ns = $ns -replace '"elapsed_ms":\s*\d+', '"elapsed_ms":0' }
     if ($c.N -like 'convert-apply --apply*') {
       # the unit path differs per copy: compare with each run's own path removed.
       $os = $os.Replace((Join-Path $ex "o$ci").Replace('\', '\\'), '<dir>'); $ns = $ns.Replace((Join-Path $ex "n$ci").Replace('\', '\\'), '<dir>')

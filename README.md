@@ -17,7 +17,7 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...". Not yet recommended for unattended/production use.
 
-A Delphi code index + linter + refactorer (current release 1.51.0-alpha: 424 lint rules, 342 on by default, 126 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (current release 1.69.0-alpha: 625 lint rules, 486 on by default, 161 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -893,9 +893,9 @@ Or add it to your MCP config by hand (e.g. `~/.claude/claude_desktop_config.json
 }
 ```
 
-20 tools are then available to Claude: `find_symbol`, `find_callers`,
+21 tools are then available to Claude: `find_symbol`, `find_callers`,
 `get_symbol_doc`, `get_context_bundle`, `rename_symbol`, `run_compile_check`,
-and more (see [MCP tools](#mcp-tools-20) below).
+and more (see [MCP tools](#mcp-tools-21) below).
 
 ### Click-to-source links (draglint://)
 
@@ -1399,7 +1399,7 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 
 <!-- dl:registry:end flag-aliases -->
 
-### MCP tools (20)
+### MCP tools (21)
 
 Verified against `src\mcp\DRagLint.MCP.Server.pas` (`HandleToolsList`) -- this
 is the complete set the server registers; it does not expose `import_log`,
@@ -1433,7 +1433,7 @@ CLI-only verbs).
 ### Lint rule pack (625 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v1.68.0-alpha: **625 rules across 22 categories -- 480
+external `.scm`). As of v1.69.0-alpha: **625 rules across 22 categories -- 480
 built-in and 145 external `.scm`, 486 enabled by default, and 161 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
@@ -1732,7 +1732,7 @@ for the IDE tests as part of our test battery. It is not included in this reposi
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md) for the detailed history. The current release is
-**v1.51.0-alpha**; development continues daily.
+**v1.69.0-alpha**; development continues daily.
 
 ---
 

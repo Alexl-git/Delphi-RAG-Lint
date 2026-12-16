@@ -50,7 +50,7 @@ uses
 
 const
   REAL_CLI_DB = 'src\cli\_D-RAG\drag-lint.sqlite';
-  ID_T8 = 'T8 src\cli: IParser.Parse -> the four parsers (TMarkdownParser since 1.47, Markdown text nodes)';
+  ID_T8 = 'T8 src\cli: IParser.Parse -> the five parsers (TMarkdownParser since 1.47, TTextDocParser since 1.69)';
   ID_IMPL = 11;
   ID_LENS = 12;
   ID_COUNTS = 13;
@@ -489,7 +489,7 @@ begin
   var J: TJSONObject:= TS2.Obj(Outp);
   try
     var Nm: string:= Names(Arr(J, 'implementors'), 'class');
-    FRec.Add(ID_T8, Nm = 'TDelphi13Parser,TDFMParser,TFirebirdSqlParser,TMarkdownParser', Nm);
+    FRec.Add(ID_T8, Nm = 'TDelphi13Parser,TDFMParser,TFirebirdSqlParser,TMarkdownParser,TTextDocParser', Nm);
   finally
     J.Free;
   end;

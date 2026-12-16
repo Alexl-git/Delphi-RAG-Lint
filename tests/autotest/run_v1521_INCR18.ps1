@@ -1037,7 +1037,9 @@ try {
         $out2 = Invoke-Engine @('index', '--project', $ccProj, '--db', $dbC) $PROF
         $out3 = Invoke-Engine @('index', '--project', $ccProj, '--db', $dbC) $PROF
         $line2 = Get-ClosureCacheLine $out2; $line3 = Get-ClosureCacheLine $out3
-        Check "CC $($e.Name): the settled edit is scanned once more and stored" ($null -ne $line2 -and $line2.Computed -gt $line2.NotCacheable) (($out2 -split "`n") | Select-String 'CLOSURE CACHE' | Out-String)
+        # Run C stores the edited scan at once when over 2 s passed from the edit to its walk (a loaded machine): then nothing is left to compute here.
+        $heldBack = $lineC.NotCacheable -gt $lineBase.NotCacheable
+        Check "CC $($e.Name): the settled edit is scanned once more and stored" ($null -ne $line2 -and (($line2.Computed -gt $line2.NotCacheable) -eq $heldBack)) (($out2 -split "`n") | Select-String 'CLOSURE CACHE' | Out-String)
         Check "CC $($e.Name): then every stored scan answers again" ($null -ne $line3 -and $line3.Computed -eq $line3.NotCacheable -and $line3.Reused -gt $lineC.Reused) (($out3 -split "`n") | Select-String 'CLOSURE CACHE' | Out-String)
         $d = Compare-Db $dbC $dbF
         Check "CC $($e.Name): the re-stored cache still equals the full index (0 diff rows)" $d.Same $d.Text

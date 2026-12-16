@@ -481,7 +481,11 @@ begin
           var Out3: string:= Invoke(Work, ['index', '--project', CcProj, '--db', DbC], PROF);
           var Line2: TCacheLine:= CacheLine(Out2);
           var Line3: TCacheLine:= CacheLine(Out3);
-          FRec.Add(Pre + 'the settled edit is scanned once more and stored', Line2.Found and (Line2.Computed > Line2.NotCacheable), Tail4(Out2));
+          // Run C stores the edited scan at once when the machine took over 2 s from the edit to the walk (RACY_WINDOW_TICKS): then nothing is left to
+          // compute here. Run C's own count says which of the two happened, and each has exactly one right answer.
+          var HeldBack: Boolean:= LineC.NotCacheable > LineBase.NotCacheable;
+          FRec.Add(Pre + 'the settled edit is scanned once more and stored', Line2.Found and ((Line2.Computed > Line2.NotCacheable) = HeldBack),
+            'held back in run C: ' + BoolToStr(HeldBack, True) + #10 + Tail4(Out2));
           FRec.Add(Pre + 'then every stored scan answers again', Line3.Found and (Line3.Computed = Line3.NotCacheable) and (Line3.Reused > LineC.Reused), Tail4(Out3));
           D:= CompareDb(Work, DbC, DbF);
           FRec.Add(Pre + 'the re-stored cache still equals the full index (0 diff rows)', D.Same, D.Text);

@@ -16,7 +16,7 @@
 param(
   [string]$Exe     = '',
   [string]$WorkDir = "$env:TEMP\drag-lint-mcp-exc-$PID",
-  [int]$ExpectedTools = 20   # 1.52: check_init is the 20th tool
+  [int]$ExpectedTools = 21   # 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).

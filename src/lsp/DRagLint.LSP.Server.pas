@@ -7421,6 +7421,14 @@ begin
   Path:= FileFromUri(Uri);
   { LSP-1 CORE: announce the file's context (status bar) and its notices once. }
   FLastOpenPath:= Path;
+  { An open or a save is one explicit event, not a hover burst: re-check a file without a project at once. Within
+    LSP_CTX_RECHECK_MS of the last check the answer stayed "no project" until some later request. }
+  var Ctx: TCtxEntry;
+  if FCtxCache.TryGetValue(LowerCase(Path), Ctx) and (Ctx.Ctx.Project = '') then
+  begin
+    Ctx.Checked:= 0;
+    FCtxCache.AddOrSetValue(LowerCase(Path), Ctx);
+  end;
   StoresForFile(Path);
   QueueContextNotification(Path);
   { v(live-buffer): didOpen carries the buffer's text, and didSave may. Seed the
