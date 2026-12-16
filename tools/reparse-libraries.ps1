@@ -51,7 +51,10 @@
   (measured 2x to 4x a first parse of the same files, in place). The old files are the way
   back: on a failed library the run stops and the summary names them, and the part-built new
   file stays so a re-run with the same -OutDir resumes it (an existing .before-fresh file is
-  never overwritten and never moved again). Roll back by hand: delete the new <db>, move the
+  never overwritten and never moved again). Only THIS run's own file counts as a resume: the run
+  writes <OutDir>\fresh-<library>.sqlite.marker when it moves a library, and a .before-fresh without
+  that marker is a LEFTOVER of an earlier re-parse -- the run then REFUSES (exit 5, the summary names
+  the file) instead of re-parsing in place. -ResumeFresh adopts such a file as this run's own. Roll back by hand: delete the new <db>, move the
   .before-fresh files back. The old files are NOT deleted on success -- do that once the new
   library is accepted. Library answers (find-unit, resolve of every project) are absent while
   the library builds. D5 is not touched (its root is a share, not a manifest section).
@@ -83,6 +86,7 @@ param(
   [double]$SearchRowsPerSec = 20000,
   [switch]$AllowBusy,
   [switch]$Fresh,
+  [switch]$ResumeFresh,
   [switch]$DryRun,
   [switch]$Status
 )
@@ -241,7 +245,16 @@ if ($Fresh) {
     $db = @($paths | Where-Object { $_ -match '\\library-[^\\]+\.sqlite$' }) | Select-Object -Last 1
     if (-not $db) { throw "-Fresh: no library DB path for $plat" }
     $aside = "$db.before-fresh"
-    if (Test-Path -LiteralPath $aside) {
+    $state = Get-FreshAsideState $db $OutDir
+    if ($state -eq 'leftover' -and $ResumeFresh) { Write-FreshMarker $db $OutDir; $state = 'resume' }
+    if ($state -eq 'leftover') {
+      # 1.69.1: a .before-fresh this -OutDir did not move belongs to an EARLIER re-parse; "resuming" it would re-parse over the live library in place.
+      $text = "REPARSE REFUSED -Fresh: $aside is left over from an earlier re-parse (this -OutDir did not move it: no marker in $OutDir). Move or delete that file (it is the rollback of the earlier run), or pass -ResumeFresh if it IS this run's own and the run started before the marker existed"
+      [IO.File]::WriteAllLines($Summary, [string[]]@($text))
+      Write-Host $text
+      exit 5
+    }
+    if ($state -eq 'resume') {
       $Notes.Add("FRESH $plat`: resuming; the old library stays in $aside")
       continue
     }
@@ -256,6 +269,7 @@ if ($Fresh) {
       Write-Host $text
       exit 4
     }
+    Write-FreshMarker $db $OutDir
     $Notes.Add("FRESH $plat`: old library moved to $aside (kept; delete it once the new one is accepted)")
   }
 }
