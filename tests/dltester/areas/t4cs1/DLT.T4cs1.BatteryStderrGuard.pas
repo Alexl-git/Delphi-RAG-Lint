@@ -63,6 +63,8 @@ begin
   try
     var Battery: string:= TDLPaths.Repo('tests\run_battery.ps1');
     FRec.Add(ID_EXISTS, TFile.Exists(Battery), Battery);
+    if not TFile.Exists(Battery) then
+      Exit;  // the runner stops here: every later check never ran
     var L: TDLProcResult:= Probe(Fx, Battery, ' -List', TDLPaths.RepoRoot);
     FRec.Add(ID_EXIT0, L.ExitCode = 0, 'exit=' + IntToStr(L.ExitCode));
     FRec.Add(ID_NO_STDERR, L.StdErr = '', 'stderr=' + IntToStr(Length(L.StdErr)) + ' char(s) ' + Copy(L.StdErr, 1, EXCERPT_LEN));
