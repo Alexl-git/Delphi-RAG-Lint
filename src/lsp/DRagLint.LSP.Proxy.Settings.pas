@@ -34,6 +34,8 @@ type
     ProjectFile: string;  // dl:ok public-field@642e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The `settings` object as JSON text; '' when the file is not usable.</summary>
     Settings: string;  // dl:ok public-field@6468 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
+    /// <summary>The project's units as the file writes their paths, the main source first.</summary>
+    Units: TArray<string>;  // dl:ok public-field -- REVIEWED 2026-12-16 LSPV4: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>Why the file is not usable; '' when it is.</summary>
     Problem: string;  // dl:ok public-field@cc02 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>True when the project's .dproj was written after the file. Such a file is still used.</summary>
@@ -83,6 +85,17 @@ type
     /// the settings DelphiLSP has; when it has none, the nearest folder upwards that holds a
     /// `.delphilsp.json` decides. A .dpr / .dpk is taken only with its own file.</remarks>
     function Observe(const AFrame: TBytes; ALen: Integer; out ANote: string): TBytes;
+    /// <summary>The settings of the project AFile belongs to, chosen as Observe chooses them.</summary>
+    /// <param name="AFile">Full path of a source file.</param>
+    /// <param name="AWhyNot">Why there are none; '' when there are.</param>
+    /// <returns>Owned by the feed, valid until the next call; nil when no usable file was found. It may be a project that does
+    /// not list AFile: test Lists.</returns>
+    function ConfigFor(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
+    /// <summary>The settings in one named `.delphilsp.json`.</summary>
+    /// <param name="APath">Full path of the settings file.</param>
+    /// <param name="AWhyNot">Why it cannot be used; '' when it can.</param>
+    /// <returns>Owned by the feed, valid until the next call; nil when it cannot be used.</returns>
+    function ConfigAt(const APath: string; out AWhyNot: string): TProxyProjectConfig;
     /// <summary>How long a file without usable settings is left alone before the folders are searched
     /// again, in milliseconds; a didOpen searches at once. Default 2000: a search per keystroke would
     /// slow the relay, most on a network drive.</summary>
@@ -230,9 +243,11 @@ begin
       Exit;
     end;
     AConfig.Files.Add(LowerCase(AConfig.ProjectFile));
+    AConfig.Units:= [AConfig.ProjectFile];
     if Settings.TryGetValue<TJSONArray>('projectFiles', Units) then
       for var Item in Units do
-        if Item.TryGetValue<string>('file', Text) then AConfig.Files.Add(LowerCase(LocalPath(Text)));
+        if Item.TryGetValue<string>('file', Text) and AConfig.Files.Add(LowerCase(LocalPath(Text))) then
+          AConfig.Units:= AConfig.Units + [LocalPath(Text)];
     AConfig.OlderThanProject:= FileAge(ChangeFileExt(AConfig.ProjectFile, '.dproj'), DprojAge) and (DprojAge > AConfig.Stamp);
     AConfig.Settings:= Settings.ToJSON;
   finally
@@ -321,6 +336,29 @@ begin
   if (Result = nil) and (AWhyNot = '') then AWhyNot:= 'no ' + CONFIG_EXT + ' found for it';
 end;
 
+{ AConfig when it can be used, else nil with the reason. }
+function Usable(AConfig: TProxyProjectConfig; var AWhyNot: string): TProxyProjectConfig;
+begin
+  Result:= AConfig;
+  if (Result = nil) or (Result.Problem = '') then Exit;
+  AWhyNot:= Result.Path + ' is not used: ' + Result.Problem;
+  Result:= nil;
+end;
+
+function TProxySettingsFeed.ConfigFor(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
+begin
+  Result:= Usable(Pick(AFile, AWhyNot), AWhyNot);
+  if Result <> nil then AWhyNot:= '';
+end;
+
+function TProxySettingsFeed.ConfigAt(const APath: string; out AWhyNot: string): TProxyProjectConfig;
+begin
+  AWhyNot:= '';
+  Result:= Load(APath);
+  if Result = nil then AWhyNot:= 'the settings file does not exist: ' + APath;
+  Result:= Usable(Result, AWhyNot);
+end;
+
 function TProxySettingsFeed.FrameForFile(const AFile: string; AOpened: Boolean; out ANote: string): TBytes;
 var
   Config: TProxyProjectConfig;
@@ -338,12 +376,7 @@ begin
   end;
   FLastFile:= AFile;
   FLastLook:= GetTickCount64;
-  Config:= Pick(AFile, WhyNot);
-  if (Config <> nil) and (Config.Problem <> '') then
-  begin
-    WhyNot:= Config.Path + ' is not used: ' + Config.Problem;
-    Config:= nil;
-  end;
+  Config:= ConfigFor(AFile, WhyNot);
   if Config = nil then
   begin
     ANote:= PREFIX + 'no project settings sent to DelphiLSP for ' + AFile + ': ' + WhyNot + '. ' +

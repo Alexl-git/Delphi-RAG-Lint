@@ -760,6 +760,8 @@ uses
   DRagLint.CLI.CheckInit in 'DRagLint.CLI.CheckInit.pas',
   DRagLint.CLI.VerifyIndex in 'DRagLint.CLI.VerifyIndex.pas',
   DRagLint.LSP.VerifyClient in '..\lsp\DRagLint.LSP.VerifyClient.pas',
+  DRagLint.LSP.EditCheck in '..\lsp\DRagLint.LSP.EditCheck.pas',
+  DRagLint.CLI.VerifyEdit in 'DRagLint.CLI.VerifyEdit.pas',
   DRagLint.CLI.Repo in 'DRagLint.CLI.Repo.pas',
   DRagLint.CLI.RepoPreserve in 'DRagLint.CLI.RepoPreserve.pas',
   DRagLint.CLI.Settings in 'DRagLint.CLI.Settings.pas',
