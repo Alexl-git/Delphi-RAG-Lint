@@ -47,18 +47,21 @@ type
     /// <summary>Batch root-first / reversed --apply exits 0.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     procedure BatchApplyExit0(const pTag, pCase: string);
     /// <summary>One process per unit: every run exits 0 (RS no reindex, RI with reindex).</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure PerUnitApplyExit0(const pTag, pCase: string);
     /// <summary>No From type, From property or old unit is left in any unit.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -67,6 +70,7 @@ type
     /// <summary>Leaf: inherited Q1 retyped, keyword kept, override converted.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -75,6 +79,7 @@ type
     /// <summary>Leaf: order-only [1] kept on the retype.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -83,6 +88,7 @@ type
     /// <summary>Leaf: own instance is an object block.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -91,6 +97,7 @@ type
     /// <summary>Leaf: a property the block does not stream stays inherited.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -99,6 +106,7 @@ type
     /// <summary>Host: inline frame child retyped, keyword kept.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -107,6 +115,7 @@ type
     /// <summary>Root: To unit in the INTERFACE uses, implementation uses untouched.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -115,6 +124,7 @@ type
     /// <summary>Leaf: To unit in the INTERFACE uses, once.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -123,6 +133,7 @@ type
     /// <summary>Leaf: code sites rewritten.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -131,6 +142,7 @@ type
     /// <summary>The converted chain compiles with dcc64.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -139,6 +151,7 @@ type
     /// <summary>Run time: Delphi streams every written .dfm; the leaf overrides the root, the root's Size is inherited.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]

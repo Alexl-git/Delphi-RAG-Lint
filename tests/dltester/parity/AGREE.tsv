@@ -747,3 +747,12 @@ autotest__run_copy_treesitter_dlls_locked	0e3016c24	PASS	PASS	exe
 autotest__run_thirdparty_head_guard	0e3016c24	PASS	PASS	exe
 autotest__run_naming_presets_roundtrip	0e3016c24	PASS	PASS	exe
 autotest__run_v166_DTEST_HYG_no_bare_temp	0e3016c24	PASS	PASS	exe
+autodoc__run_doc_exception_transitive_caught	e4354a9e8	PASS	PASS	exe
+autodoc__run_doc_intrinsics_not_calls	e4354a9e8	PASS	PASS	exe
+autodoc__run_doc_legacy_pure_untouched	e4354a9e8	PASS	PASS	exe
+autodoc__run_doc_multiline	e4354a9e8	PASS	PASS	exe
+autotest__run_convert_apply_book_nothing_to_do	e4354a9e8	PASS	PASS	exe
+autotest__run_convert_apply_dfm_facts	e4354a9e8	PASS	PASS	exe
+autotest__run_convert_apply_inherited_chain_bytes	e4354a9e8	PASS	PASS	exe
+autotest__run_v152_BK-TOOLING2B	e4354a9e8	PASS	PASS	exe
+autotest__run_v160_SITE_site	e4354a9e8	PASS	PASS	exe

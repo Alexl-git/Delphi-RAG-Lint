@@ -26,7 +26,6 @@ function Check($n, $ok, $d = '') {
   if (-not $ok) { $script:Failed = $true }
 }
 $Reported = @(
-  'run_v152_BK-TOOLING2B.ps1'  # New-Engine copies exe + rules and writes each copy's OWN drag-lint.json (already hermetic); runner restored by TEST-CONV5 audit (twin unit missing)
   'run_lintall_json_stdout_clean.ps1'  # 1.67 COLLECTOR: 'hermetic, no manifest' describes its --library-db none flag (L2-TESTFIX T-07); it reads no exe-side manifest; runner restored by INT-ROLL6 (run_exe_start_hint_guard runs it)
   # 152 HG3: empty -- all 29 guards HG1 pinned here now call Get-HermeticEngine. A guard that truly cannot
   # convert is listed here with a one-line reason: 'run_x.ps1'  # reason
