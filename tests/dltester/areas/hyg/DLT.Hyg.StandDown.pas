@@ -116,7 +116,7 @@ begin
     SetEnvironmentVariable(DELAY_VAR, FILE_DELAY_MS);
     var Sender: TStandDownSender:= TStandDownSender.Create(Db);
     try
-      var R: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', Db], Work);
+      var R: TDLRunResult:= TDLEngine.RunInProc(['index', Src, '--db', Db], Work);
       Sender.Terminate;
       Sender.WaitFor;
       { Before the fix this line is never reached: the stand-down Halt(4) ends the tester. }

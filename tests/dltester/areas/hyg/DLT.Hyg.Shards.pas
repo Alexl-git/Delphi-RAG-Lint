@@ -39,7 +39,8 @@ type
     /// <remarks>1.69: such an entry (an eviction that met a locked file) made every later call return a path that was not there.</remarks>
     [Test] procedure HermeticEntryWithoutExeIsRebuilt;
   strict private
-    /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area and where.exe as the tester.</summary>
+    /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area, where.exe as the tester and where.exe as the tree's own
+    /// engine (without one the runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>
     /// <param name="pTag">Scratch folder tag.</param>
     /// <param name="pCategories">Categories the fake area declares, one attribute each.</param>
     /// <returns>The scratch root.</returns>
@@ -81,6 +82,8 @@ begin
   var WhereExe: string:= TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\where.exe');
   Assert.IsTrue(TFile.Exists(WhereExe), 'premise: ' + WhereExe + ' exists');
   TFile.Copy(WhereExe, TPath.Combine(Here, 'Win64\Debug\' + FAKE_TESTER + '.exe'));
+  TDLTemp.EnsureDir(TPath.Combine(Result, 'src\cli\Win64\Debug'));
+  TFile.Copy(WhereExe, TPath.Combine(Result, 'src\cli\Win64\Debug\drag-lint.exe'));
 end;
 
 function THygShardDeathTests.RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;

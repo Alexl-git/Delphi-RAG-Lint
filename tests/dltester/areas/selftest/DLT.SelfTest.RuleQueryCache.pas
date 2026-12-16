@@ -38,7 +38,6 @@ type
 implementation
 
 uses
-  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   DRagLint.Parser.Delphi13,
@@ -53,7 +52,6 @@ const
   RULE_A_CHANGED = '((identifier) @warn (#eq? @warn "DltChanged"))';
   MIN_REAL_RULES = 50;
   LINT_EXIT_FINDINGS = 1;
-  ENGINE_MODE_VAR = 'DLTESTER_ENGINE_MODE';
 
 procedure FreeRules(const pRules: TArray<TQueryRule>);
 begin
@@ -123,17 +121,9 @@ procedure TDLRuleQueryCacheTest.SecondInProcessLintIsWarm;
 begin
   TQueryRuleLoader.ShareCompiled:= True;
   var Fixture: string:= TDLPaths.Repo('tests\lint\assert-call.pas');
-  var Cold, Warm: TDLRunResult;
-  var Compiled: Integer;
-  var Mode: string:= GetEnvironmentVariable(ENGINE_MODE_VAR);
-  SetEnvironmentVariable(PChar(ENGINE_MODE_VAR), 'inproc');
-  try
-    Cold:= TDLEngine.Run(['lint', Fixture, '--json'], FRulesDir);
-    Compiled:= TQueryRuleLoader.CompiledCacheCount;
-    Warm:= TDLEngine.Run(['lint', Fixture, '--json'], FRulesDir);
-  finally
-    SetEnvironmentVariable(PChar(ENGINE_MODE_VAR), PChar(Mode));
-  end;
+  var Cold: TDLRunResult:= TDLEngine.RunInProc(['lint', Fixture, '--json'], FRulesDir);
+  var Compiled: Integer:= TQueryRuleLoader.CompiledCacheCount;
+  var Warm: TDLRunResult:= TDLEngine.RunInProc(['lint', Fixture, '--json'], FRulesDir);
   TDUnitX.CurrentRunner.Log(TLogLevel.Information, Format('lint cold %d ms, warm %d ms, %d queries cached', [Cold.ElapsedMs, Warm.ElapsedMs, Compiled]));
   Assert.AreEqual(LINT_EXIT_FINDINGS, Cold.ExitCode, 'cold exit (findings -> 1); stderr=' + Cold.StdErr);
   Assert.AreEqual(Cold.ExitCode, Warm.ExitCode, 'warm exit = cold exit');

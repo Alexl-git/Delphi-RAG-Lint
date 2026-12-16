@@ -98,6 +98,16 @@ type
     /// <exception cref="EDLEngineMode">DLTESTER_ENGINE_MODE is unknown, or exe mode finds no engine exe.</exception>
     /// <exception cref="EDirectoryNotFoundException">pWorkDir is given and does not exist (both modes).</exception>
     class function Run(const pArgs: array of string; const pWorkDir: string = ''): TDLRunResult;
+    /// <summary>Run that stays in this process in every engine mode: for a test whose subject IS the in-process engine (its rule
+    /// cache, its engine home, its missing control channel), which a spawned engine cannot show.</summary>
+    /// <param name="pArgs">As Run.</param>
+    /// <param name="pWorkDir">As Run.</param>
+    /// <returns>As Run, in-process.</returns>
+    /// <exception cref="EArgumentException">An argument is empty or contains a double quote.</exception>
+    /// <exception cref="EDLEngineBusy">Another in-process run is in flight.</exception>
+    /// <exception cref="EDirectoryNotFoundException">pWorkDir is given and does not exist.</exception>
+    /// <remarks>P4 counts it as an in-process run: never use it in a twin whose PARITY row says exe.</remarks>
+    class function RunInProc(const pArgs: array of string; const pWorkDir: string = ''): TDLRunResult;
     /// <summary>The mode Run uses now, read from DLTESTER_ENGINE_MODE on every call.</summary>
     /// <returns>emInProc for '' or 'inproc', emExe for 'exe' (case-insensitive).</returns>
     /// <exception cref="EDLEngineMode">Any other value: a typo must not silently run in-process.</exception>
@@ -337,6 +347,11 @@ begin
 end;
 
 class function TDLEngine.Run(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+begin
+  Result:= if Mode = emExe then RunExe(pArgs, pWorkDir) else RunInProc(pArgs, pWorkDir);
+end;
+
+class function TDLEngine.RunInProc(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
 var
   OutPath, ErrPath: string;
   HOut, HErr, HIn : THandle;
@@ -346,7 +361,6 @@ var
   OldExitCode     : Integer;
   Sw              : TStopwatch;
 begin
-  if Mode = emExe then Exit(RunExe(pArgs, pWorkDir));
   Result:= Default(TDLRunResult);
   var CmdLine: string:= CommandLineFor(pArgs);
   if TInterlocked.CompareExchange(GBusy, 1, 0) <> 0 then

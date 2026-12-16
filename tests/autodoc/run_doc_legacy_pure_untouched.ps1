@@ -155,4 +155,5 @@ Check 'MIGRATE --migrate-pure proposes the relabel/retract edits' ($r.Out -match
 Check 'MIGRATE dry run wrote nothing' ((Get-FileHash $src).Hash -eq $h1) ''
 
 if ($script:Failed) { Write-Host "FAIL (scratch kept: $root)" -ForegroundColor Red; exit 1 }
+[IO.Directory]::Delete($root, $true)
 Write-Host 'PASS' -ForegroundColor Green; exit 0
