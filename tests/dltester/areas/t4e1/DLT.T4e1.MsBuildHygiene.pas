@@ -24,19 +24,19 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.WorkDir,
   DLT.T4e.Dcc;
 
 procedure TDLT4e1MsBuildHygieneTest.MsBuildLeavesNoWrapperBatInProjectFolder;
 begin
-  var Dir: string:= TPath.Combine(TPath.GetTempPath, 't4e_hyg_' + TGUID.NewGuid.ToString.Substring(1, 8));
-  TDirectory.CreateDirectory(Dir);
+  var Dir: string:= TDLWorkDir.New('t4e_hyg');
   try
     var Proj: string:= TPath.Combine(Dir, 'Hyg.dproj');
     TFile.WriteAllText(Proj, '<Project/>', TEncoding.ASCII);
     TT4eDcc.MsBuild(Proj, 'Debug', 'Win32');
     Assert.AreEqual<Integer>(0, Length(TDirectory.GetFiles(Dir, 't4e_msbuild*.bat')), 'wrapper bat left in the project folder');
   finally
-    TDirectory.Delete(Dir, True);
+    TDLWorkDir.Drop(Dir);
   end;
 end;
 

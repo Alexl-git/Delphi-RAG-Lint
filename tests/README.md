@@ -182,3 +182,9 @@ are older batch harnesses, not part of the PowerShell battery.
   artifact and every process the plugin spawns defaults to the Win64 CLI.
   `third_party/dll-win32/drag-lint.exe` is a frozen fallback, last built 2026-07-05 --
   do not point a runner at it.
+
+## IDE tests
+
+[Autopilot for Delphi](https://github.com/GabrielOnDelphi/Autopilot-for-Delphi) by [Gabriel Moraru](https://gabrielmoraru.com) is used
+for the IDE tests as part of our test battery. It is not included in this repository. (The IDE tests join the battery in
+1.70; they are not part of the 1.69 battery.)

@@ -1723,6 +1723,10 @@ pwsh -File tests/autotest/run_formsmap.ps1    # forms-csv navigation-map smoke (
 Older batch harnesses in `tests/fixtures/` (`T61_hovertracker.bat`, ...) are not part of
 the PowerShell battery.
 
+[Autopilot for Delphi](https://github.com/GabrielOnDelphi/Autopilot-for-Delphi) by [Gabriel Moraru](https://gabrielmoraru.com) is used
+for the IDE tests as part of our test battery. It is not included in this repository. (The IDE tests join the battery in
+1.70; they are not part of the 1.69 battery.)
+
 ---
 
 ## Version history

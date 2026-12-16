@@ -199,7 +199,8 @@ uses
   System.RegularExpressions,
   System.Diagnostics,
   System.Math,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.WorkDir;
 
 const
   SEM_NAME = 'Global\DLTester.T4e.DccSlots';
@@ -419,7 +420,8 @@ end;
 class function TT4eDcc.MsBuild(const pDproj, pConfig, pPlatform: string): TDLProcResult;  // dl:ok data-clump@6e92 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Dir: string:= TPath.GetDirectoryName(pDproj);
-  var Bat: string:= TPath.Combine(TPath.GetTempPath, 't4e_msbuild_' + TGUID.NewGuid.ToString.Substring(1, 8) + '.bat'); // temp folder, never the project folder: a leftover bat dirtied the working tree (TEST-CONV4)
+  var BatDir: string:= TDLWorkDir.New('t4e_msbuild');
+  var Bat: string:= TPath.Combine(BatDir, 't4e_msbuild.bat'); // the run's work folder, never the project folder: a leftover bat dirtied the working tree (TEST-CONV4)
   TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /d "' + Dir + '"'#13#10 +
     'msbuild /t:Build /p:Config=' + pConfig + ' /p:Platform=' + pPlatform + ' /v:normal "' + TPath.GetFileName(pDproj) + '"'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
@@ -428,7 +430,7 @@ begin
     Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], Dir, T4E_BUILD_TIMEOUT_MS);
     Held:= nil;
   finally
-    TFile.Delete(Bat);
+    TDLWorkDir.Drop(BatDir);
   end;
 end;
 

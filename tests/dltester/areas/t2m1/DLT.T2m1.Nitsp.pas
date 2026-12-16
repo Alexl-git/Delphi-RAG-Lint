@@ -36,7 +36,8 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   Winapi.Windows,
-  DLT.Engine;
+  DLT.Paths,
+  DLT.Process;
 
 type
   /// <summary>One reader query variant.</summary>
@@ -113,11 +114,13 @@ begin
     FRec.Add('N11 control an unindexed predicate plans as SCAN', Ctl.Contains('SCAN'), Ctl);
 
     // N11b: readers by routine through the store self-check
+    // SPAWNED, never in-process: the variable registers the self-check hooks for the life of the process, and every later
+    // in-process index of the run then wrote a foreign routine id (FOREIGN KEY constraint failed; found by INT-ROLL7).
     Fx.CopyFixture('tests\fixtures\' + Fixtures[0], 'fx-self');
     SetEnvironmentVariable('DRAGLINT_TEST_V156_STORE', '1');
     try
-      var Run: TDLRunResult:= TTwinKit.Eng(Fx, ['index', Fx.P('fx-self'), '--db', Fx.P('self.sqlite')]);
-      FRec.Add('N11b store self-check exits 0, nothing reads back differently', (Run.ExitCode = 0) and not (Run.StdOut + Run.StdErr).Contains('reads back differently'), 'rc ' + IntToStr(Run.ExitCode));
+      var Run: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['index', Fx.P('fx-self'), '--db', Fx.P('self.sqlite')], Fx.Work);
+      FRec.Add('N11b store self-check exits 0, nothing reads back differently', (Run.ExitCode = 0) and not Run.Both.Contains('reads back differently'), 'rc ' + IntToStr(Run.ExitCode));
     finally
       SetEnvironmentVariable('DRAGLINT_TEST_V156_STORE', nil);
     end;

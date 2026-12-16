@@ -40,6 +40,12 @@
   -ShardJobs : sharded mode only: shard processes in flight at once (default 4).
   -Categories: sharded mode only: comma list; shard just these categories, no catch-all.
   -PlanOnly  : print the shard plan (`PLAN shard=<name> argv=<DUnitX filter>`) and exit 0; does not build or run.
+  -EngineMode: exe = every TDLEngine.Run spawns the engine (DLTESTER_ENGINE_MODE=exe), inproc = in-process. Default:
+               DLTESTER_ENGINE_MODE when set; else exe for the FULL sharded run (no -Include / -Run / -Categories: what the
+               release battery runs, owner Q5) and inproc for every narrowed run.
+  PARITY RULE P4 (1.69): a full exe-mode run is its own evidence. All shards write one fresh results file
+  (<TEMP>\dltester-exe-<pid>\results.tsv, or DLTESTER_P4_RESULTS) and shard `parity` starts after every other shard has
+  ended, so P4 reads complete evidence of THIS build. The folder is deleted after a green run, kept (path printed) after a red one.
 #>
 [CmdletBinding()]
 param(
@@ -51,6 +57,8 @@ param(
   [int]    $TimeoutMin = 60,
   [int]    $ShardJobs  = 4,
   [string] $Categories = '',
+  [ValidateSet('', 'exe', 'inproc')]
+  [string] $EngineMode = '',
   [switch] $PlanOnly
 )
 # 1.67 INT: the engine's last Graphviz step is %ProgramFiles%\Graphviz\bin\dot.exe (no developer path in the exe, TAILS167 R11).
@@ -107,6 +115,12 @@ function Write-TestCases($pDoc) {
 
 # --- the shard plan ---
 $sharded = (-not $Include) -and (-not $Run)
+$fullRun = $sharded -and (-not $Categories)
+# The full run is the release run: exe mode, so P4 has evidence. Nothing set the mode before 1.69 and P4 only ever SKIPped.
+if (-not $EngineMode) { $EngineMode = if ($env:DLTESTER_ENGINE_MODE) { $env:DLTESTER_ENGINE_MODE } elseif ($fullRun) { 'exe' } else { 'inproc' } }
+$env:DLTESTER_ENGINE_MODE = $EngineMode
+$parityShard = 'parity'
+$p4Run = $fullRun -and ($EngineMode -eq 'exe')
 $plan = @()
 if ($sharded) {
   $counts = Get-DltCategoryCounts (Join-Path $PSScriptRoot 'areas')
@@ -120,6 +134,7 @@ if ($sharded) {
   } else {
     foreach ($c in $all) { $plan += New-Shard $c @("--include:$c") }
     $plan += New-Shard 'uncategorised' @("--exclude:$($all -join ',')")
+    if ($p4Run) { $plan = @($plan | Where-Object { $_.Name -ne $parityShard }) + @($plan | Where-Object { $_.Name -eq $parityShard }) }
   }
 } else {
   $argv1 = @()
@@ -128,7 +143,7 @@ if ($sharded) {
   $plan += New-Shard $(if ($Include) { $Include } else { $Run }) $argv1
 }
 if ($PlanOnly) {
-  Write-Host ("DLTESTER {0} plan shards={1} jobs={2}" -f $Tester, $plan.Count, $(if ($sharded) { $ShardJobs } else { 1 }))
+  Write-Host ("DLTESTER {0} plan shards={1} jobs={2} mode={3}" -f $Tester, $plan.Count, $(if ($sharded) { $ShardJobs } else { 1 }), $EngineMode)
   foreach ($s in $plan) { Write-Host ("PLAN shard={0} argv={1}" -f $s.Name, ($s.Argv -join ' ')) }
   exit 0
 }
@@ -149,6 +164,20 @@ if ($Exe) { . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1'); $env:DL
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
+$p4Dir = ''
+if ($p4Run) {
+  if ($env:DLTESTER_P4_RESULTS) {
+    $p4File = $env:DLTESTER_P4_RESULTS
+    if (Test-Path -LiteralPath $p4File) { [IO.File]::Delete($p4File) }  # evidence of another build is no evidence
+  } else {
+    $p4Dir = Join-Path ([IO.Path]::GetTempPath()) "dltester-exe-$PID"
+    [void][IO.Directory]::CreateDirectory($p4Dir)
+    $p4File = Join-Path $p4Dir 'results.tsv'
+  }
+  $env:DLTESTER_P4_RESULTS = $p4File
+  $env:DLTESTER_RESULTS = $p4File
+  Write-Host "DLTESTER $Tester mode=exe P4 evidence: $p4File (shard $parityShard runs last)"
+}
 
 if ($sharded) {
   # ---------------- SHARDED: one process per category + the catch-all, ShardJobs in flight ----------------
@@ -175,6 +204,7 @@ if ($sharded) {
     }
     while ($queue.Count -gt 0 -or $running.Count -gt 0) {
       while ($queue.Count -gt 0 -and $running.Count -lt $ShardJobs) {
+        if ($p4Run -and $queue.Peek().Name -eq $parityShard -and $running.Count -gt 0) { break }  # P4 reads what the others wrote
         $s = $queue.Dequeue()
         $argv = @('--exitbehavior:Continue', "--xml:$($s.Xml)") + $s.Argv
         $s.Sw = [Diagnostics.Stopwatch]::StartNew()
@@ -219,6 +249,10 @@ if ($sharded) {
     # Positive control: a run that executed nothing is a broken filter, not a pass.
     if ($tTests -eq 0) { Write-Host "FAIL: shard 'all' selected no test" -ForegroundColor Red; if ($worst -lt 1) { $worst = 1 } }
     if ($worst -eq 0) { Write-Host 'PASS' -ForegroundColor Green } else { Write-Host 'FAIL' -ForegroundColor Red }
+    if ($p4Dir) {
+      if ($worst -eq 0) { try { [IO.Directory]::Delete($p4Dir, $true) } catch { $null = $_ } }
+      else { Write-Host "  results and failures.log of this run: $p4Dir" }
+    }
     exit $worst
   } finally {
     foreach ($s in $running.ToArray()) { try { if (-not $s.P.HasExited) { & taskkill.exe /T /F /PID $s.P.Id | Out-Null } } catch { $null = $_ } }

@@ -32,7 +32,10 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
 
 `DLTESTER_ENGINE_MODE=exe` (1.68 GATE-B, DTEST-PARITY P4) turns every `TDLEngine.Run` into a spawn of that engine
 (same argv, work dir and environment, same `TDLRunResult`); unset or `inproc` = in-process (the fast developer mode);
-any other value raises `EDLEngineMode`. The release battery runs exe mode (owner Q5). Exe mode needs an engine built
+any other value raises `EDLEngineMode`. The release battery runs exe mode (owner Q5): since 1.69 `run_dltester.ps1` with no filter
+sets it itself, writes one fresh results file for the whole run and starts shard `parity` after every other shard, so parity rule
+P4 checks complete evidence of that build (before, nothing set the mode and P4 only SKIPped). `-EngineMode inproc` = the fast
+full run, without P4. Exe mode needs an engine built
 from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree.
 ## Temp, results, progress (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md)
 
