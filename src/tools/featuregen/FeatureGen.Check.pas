@@ -244,6 +244,7 @@ uses
   , FeatureGen.Json
   , FeatureGen.Output
   , FeatureGen.Wiki
+  , FeatureGen.ConsoleModel
   , FeatureGen.Site
   , FeatureGen.DocsCheck
   , FeatureGen.RegexCache
@@ -1105,6 +1106,7 @@ type
     procedure CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);
     procedure CheckBacklog(const pCtx: TCheckContext);
     procedure CheckGenerated;
+    procedure CheckConsole;
     procedure CheckStale(const pHand: TArray<TJSONObject>);
     procedure CheckProse(const pEntries: TArray<TJSONObject>);
   public
@@ -2129,6 +2131,36 @@ begin
   end;
 end;
 
+{ The DL Console builds its forms from console-commands.json: every verb of the live --help needs its command there, and
+  the registry's help must state what the data needs (no hidden flag or second command, a reads / writes mark). }
+procedure TChecker.CheckConsole;
+var
+  lFile, lOne: string;
+  lReg: TRegistry;
+begin
+  lReg := TRegistry.Create;
+  try
+    lReg.Load(FRepo);
+    for lOne in ConsoleProblems(lReg) do
+      Fail('D', 'console data: ' + lOne);
+  finally
+    lReg.Free;
+  end;
+  lFile := TPath.Combine(FRepo, CONSOLE_COMMANDS_PATH);
+  if not TFile.Exists(lFile) then
+  begin
+    Fail('D', CONSOLE_COMMANDS_PATH + ' is missing -- run featuregen build --all and commit');
+    Exit;
+  end;
+  try
+    for lOne in VerbsWithoutCommand(FLive.HelpText, TEncoding.ASCII.GetString(TFile.ReadAllBytes(lFile))) do
+      Fail('D', '''' + lOne + ''' is in --help but not in ' + CONSOLE_COMMANDS_PATH + ' -- register the verb, then run featuregen build --all');
+  except
+    on E: EFeatureJson do
+      Fail('D', E.Message);
+  end;
+end;
+
 procedure TChecker.CheckStale(const pHand: TArray<TJSONObject>);
 var
   lE: TJSONObject;
@@ -2885,6 +2917,7 @@ begin
     end;
     if not FSkipGenerated then
       CheckGenerated;
+    CheckConsole;
     CheckStale(lHand);
     CheckDocsStale(lHand);
   finally

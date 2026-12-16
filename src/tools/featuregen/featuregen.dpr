@@ -23,6 +23,8 @@ uses
   , FeatureGen.Site in 'FeatureGen.Site.pas'
   , FeatureGen.HelpImport in 'FeatureGen.HelpImport.pas'
   , FeatureGen.HelpText in 'FeatureGen.HelpText.pas'
+  , DRagLint.Console.Model in '..\dl-console\DRagLint.Console.Model.pas'
+  , FeatureGen.ConsoleModel in 'FeatureGen.ConsoleModel.pas'
   , FeatureGen.Wiki in 'FeatureGen.Wiki.pas'
   , FeatureGen.DocsCheck in 'FeatureGen.DocsCheck.pas'
   , FeatureGen.Check in 'FeatureGen.Check.pas'
@@ -35,7 +37,7 @@ begin
   Writeln('usage: featuregen <verb> [options]');
   Writeln('  build [--site | --all] [--check] [--repo <dir>] [--engine <exe>] [--out <dir>]');
   Writeln('      no target flag: the ported wiki outputs (docs\wiki pages, README / AI-USAGE blocks,');
-  Writeln('      features\generated\manifest.json and cli-reference.md), --out renders them elsewhere;');
+  Writeln('      features\generated\manifest.json, cli-reference.md and console-commands.json), --out renders them elsewhere;');
   Writeln('      --site: the website help set (default root from features\site-format.json) and features\generated\site-pages.json,');
   Writeln('      the per-page "updated" map (not written with --out);');
   Writeln('      --all: both (--out not allowed);');

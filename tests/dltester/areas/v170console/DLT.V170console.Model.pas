@@ -45,16 +45,12 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   System.RegularExpressions,
   DRagLint.Console.Model,
   DLT.Paths,
   DLT.Process;
 
 const
-  { Flags that the help itself writes inside its prose, or on a second command after a '|' on the same line. The
-    structured command data of slice S2 replaces the text; the window shows the whole usage line meanwhile. }
-  NOT_PARSED: array[0..2] of string = ('todos --json', 'repo backup list --apply', 'repo backup list --dry-run');
   MIN_FORMS = 200;  // 1.69.0 prints 261 usage lines
 
 { Every parameter of a form: the flag, or the argument text of a positional. }
@@ -219,7 +215,7 @@ begin
   Lost := '';
   for F in Forms do
     for M in TRegEx.Matches(F.Usage, '\[(--[a-z][A-Za-z0-9-]*)') do
-      if (F.IndexOf(M.Groups[1].Value) < 0) and not MatchStr(F.Words + ' ' + M.Groups[1].Value, NOT_PARSED) then
+      if (F.IndexOf(M.Groups[1].Value) < 0) then
         Lost := Lost + F.Words + ' ' + M.Groups[1].Value + '; ';
   Assert.AreEqual('', Lost, 'flags without a field');
 end;

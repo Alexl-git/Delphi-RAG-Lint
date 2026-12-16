@@ -34,12 +34,24 @@ type
     SurfaceIndex: Integer;
   end;
 
+  /// <summary>One line of the verb reference with the entry it comes from.</summary>
+  THelpLine = record
+    Text: string;
+    /// <summary>Index into TRegistry.Entries.</summary>
+    EntryIndex: Integer;
+  end;
+
 /// <summary>Total order of the verb-reference rows.</summary>
 /// <param name="pA">First row.</param>
 /// <param name="pB">Second row.</param>
 /// <returns>Negative, zero or positive. Blocks (Order &gt; 0) first by Order, equal Order by entry Id (ordinal compare), then Verb, Sub, EntryIndex, SurfaceIndex; blockless rows by Verb, Sub, Id, EntryIndex, SurfaceIndex.</returns>
 /// <remarks>TList.Sort is unstable; a tie on Order alone would let the generated block order flip between builds.</remarks>
 function CompareRows(const pA, pB: TRow): Integer;
+
+/// <summary>The lines of the generated verb reference, each with the entry it comes from.</summary>
+/// <param name="pReg">Loaded registry.</param>
+/// <returns>The lines of VerbReferenceLines, in the same order.</returns>
+function VerbReferenceRows(const pReg: TRegistry): TArray<THelpLine>;
 
 /// <summary>The lines of the generated verb reference, without Pascal quoting.</summary>
 /// <param name="pReg">Loaded registry.</param>
@@ -160,23 +172,33 @@ begin
   end;
 end;
 
-function VerbReferenceLines(const pReg: TRegistry): TArray<string>;
+function VerbReferenceRows(const pReg: TRegistry): TArray<THelpLine>;
 var
-  lOut: TList<string>;
+  lOut: TList<THelpLine>;
   lShown: TDictionary<string, Boolean>;
   lRow: TRow;
   lE: TFeatureEntry;
   lSurf: TSurface;
   lLine, lPit: string;
+
+  procedure Add(const pText: string);
+  var
+    lNew: THelpLine;
+  begin
+    lNew.Text := pText;
+    lNew.EntryIndex := lRow.EntryIndex;
+    lOut.Add(lNew);
+  end;
+
 begin
-  lOut := TList<string>.Create;
+  lOut := TList<THelpLine>.Create;
   lShown := TDictionary<string, Boolean>.Create;
   try
     for lRow in PublicRows(pReg) do
       if lRow.Order > 0 then
         for lLine in pReg.Entries[lRow.EntryIndex].Surfaces[lRow.SurfaceIndex].Help do
         begin
-          lOut.Add(lLine);
+          Add(lLine);
           lShown.AddOrSetValue(Squeezed(lLine), True);
         end;
     for lRow in PublicRows(pReg) do
@@ -188,17 +210,28 @@ begin
       if lShown.ContainsKey(Squeezed(USAGE_INDENT + lSurf.Usage)) then
         Continue;
       lShown.AddOrSetValue(Squeezed(USAGE_INDENT + lSurf.Usage), True);
-      lOut.Add(USAGE_INDENT + lSurf.Usage);
+      Add(USAGE_INDENT + lSurf.Usage);
       for lPit in lE.Pitfalls do
-        lOut.Add(NOTE_INDENT + '^ ' + lPit);
+        Add(NOTE_INDENT + '^ ' + lPit);
       if lE.WikiPage <> '' then
-        lOut.Add(NOTE_INDENT + 'see wiki page: ' + lE.WikiPage);
+        Add(NOTE_INDENT + 'see wiki page: ' + lE.WikiPage);
     end;
     Result := lOut.ToArray;
   finally
     lShown.Free;
     lOut.Free;
   end;
+end;
+
+function VerbReferenceLines(const pReg: TRegistry): TArray<string>;
+var
+  lRows: TArray<THelpLine>;
+  lI: Integer;
+begin
+  lRows := VerbReferenceRows(pReg);
+  SetLength(Result, Length(lRows));
+  for lI := 0 to High(lRows) do
+    Result[lI] := lRows[lI].Text;
 end;
 
 const

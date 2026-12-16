@@ -81,6 +81,7 @@ uses
   , FeatureGen.SiteFormat
   , FeatureGen.Site
   , FeatureGen.HelpText
+  , FeatureGen.ConsoleModel
   ;
 
 const
@@ -1352,6 +1353,7 @@ begin
     lReg.Load(pRepo);
     pWriter.Put('features\generated\cli-reference.md', CliReferenceMd(lFmt, lReg, pRepo), 'features\generated\cli-reference.md');
     pWriter.Put(HELPTEXT_UNIT_PATH, RenderHelpTextUnit(lReg), HELPTEXT_UNIT_PATH);
+    pWriter.Put(CONSOLE_COMMANDS_PATH, RenderConsoleCommands(lReg), CONSOLE_COMMANDS_PATH);
   finally
     lReg.Free;
     lHelp.Free;

@@ -2602,7 +2602,7 @@ Described in [syntax-count](../../docs/wiki/syntax-count.md).
 Scans source for TODO/FIXME/HACK/XXX/REVIEW/NOTE markers.
 
 ```text
-drag-lint todos [<path>] (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner; [--json])
+drag-lint todos [<path>] [--json] (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)
 ```
 
 | Flag | Argument | Meaning | Default |
