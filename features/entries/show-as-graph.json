@@ -6,7 +6,7 @@
   "status": "experimental",
   "since": "1.69.0-alpha",
   "summary": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture",
-  "intro": "Read this when a call graph, a call tree, an implementors list or the circular uses are easier to see as a picture. The Call Graph tab has a Show as Graph button and right-click items; the Uses & Dependencies menu draws the others. The engine draws: parallel call sites merge into one edge x2, nodes read Class.Method with the unit below, colours follow the unit and the routine you asked about is outlined in dark red. Solid edges are EXTRACTED (resolved); dashed ones labelled inferred 0.50 are INFERRED guesses.",
+  "intro": "Read this when a call graph, a call tree, an implementors list or the circular uses are easier to see as a picture. The Call Graph tab has a Show as Graph button and right-click items; the Uses & Dependencies menu draws the others. The engine draws: parallel call sites merge into one edge x2, nodes read Class.Method with the unit below, colours follow the unit and the routine you asked about is outlined in dark red. The circular uses show in red every edge the default cycles --plan / --fix removes. Solid edges are EXTRACTED (resolved); dashed ones labelled inferred 0.50 are INFERRED guesses.",
   "wikiPage": "Show-as-Graph",
   "surfaces": [
     {

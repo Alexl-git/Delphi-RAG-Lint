@@ -22016,6 +22016,26 @@ begin
   end;
 end;
 
+{ 1.69.1: a --library-db that names no library file. A folder can never be one: refused for every verb (index and
+  lint skipped it and answered without a library, find-callees and context died in SQLite). `index` refuses a missing
+  file too -- it STORES what the library answers, so a skipped library is a wrong index with exit 0. The other verbs
+  keep their own answer to a missing file (lint-all, cycles --plan and sbom refuse; lint reads without one). 'none'
+  = no library. True = refused (the message is on stderr); the caller exits 2. }
+function LibraryDbArgRefused(const AArgs: TArgs): Boolean;
+begin
+  Result:= False;
+  for var Lib: string in AArgs.LibraryDbs do
+  begin
+    if SameText(Lib, 'none') or TFile.Exists(Lib) then Continue;
+    var IsFolder:= TDirectory.Exists(Lib);
+    if not IsFolder and (AArgs.Command <> 'index') then Continue;
+    Writeln(ErrOutput, Format('ERROR: %s: --library-db %s: %s. Nothing was done. Pass a library index file (<lib.sqlite>; ' +
+      'resolve-dbs --platform win32|win64 prints the configured one), or --library-db none for no library.',
+      [AArgs.Command, (if IsFolder then 'is a folder, not a file' else 'does not exist'), Lib]));
+    Exit(True);
+  end;
+end;
+
 { --file / --in used to be accepted by lint-all and IGNORED, so a "scoped"
   `lint-all --rule doc-drift --fix --file X` planned the whole project (1.31.5
   B-11). One unit is `lint`'s job; say so instead of pretending. True = refused
@@ -25782,17 +25802,32 @@ begin
     else if SameText(AArgs.Format, 'dot') or (AArgs.RenderDir <> '') then
     begin
       { 1.69 SHOW-GRAPH: each cycle is a ring (a cluster). Owner 2026-12-13 (Q1): ONLY the edge(s) the fix plan breaks
-        are red and labelled "fix breaks this" -- the planner's cut edge of an implementation-only group (Part B,
-        View.Edge), or the interface uses entries Part A moves or removes; every other cycle edge is plain. }
+        are red and labelled "fix breaks this"; every other cycle edge is plain. 1.69.1 SHOWGRAPH-R3: "the fix plan" is
+        what --plan / --fix take by default -- every edge recipe R3 removes in a group R3 breaks (HubSurfaceCutEdges);
+        in any other group, and everywhere under --no-hub-surface, the planner's: the cut edge of an
+        implementation-only group (Part B, View.Edge), or the interface uses entries Part A moves or removes. }
+      var PlanLibFailed: Boolean;
+      var PlanLibMessage: string;
+      var PlanLib: ISymbolStore:= OpenPlanLibrary(PlanLibFailed, PlanLibMessage);
+      if PlanLibFailed then
+      begin
+        Writeln(ErrOutput, 'ERROR: ', PlanLibMessage);
+        Exit(2);
+      end;
+      var AskR3:= not AArgs.NoHubSurface;
       var Chosen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       var G: TDotGraph:= TDotGraph.Create('DragLintCycles');
       try
-        var PlanLibFailed: Boolean;
-        var PlanLibMessage: string;
         var PlanGraph: TCycleGraph:= CycGraph;
-        VisitCyclePlans(Store, AArgs.DbPath, Sccs, PlanGraph, OpenPlanLibrary(PlanLibFailed, PlanLibMessage),
+        VisitCyclePlans(Store, AArgs.DbPath, Sccs, PlanGraph, PlanLib,
           function(const pView: TCyclePlanView; const pRender: TFunc<TArray<string>>): Boolean
           begin
+            if AskR3 then
+            begin
+              var R3Edges:= HubSurfaceCutEdges(Store, PlanLib, Sccs[pView.CycleIndex - 1], pView.CycleIndex, PlanGraph);
+              for var R3Edge in R3Edges do Chosen.AddOrSetValue(R3Edge, True);
+              if Length(R3Edges) > 0 then Exit(True);
+            end;
             if pView.Edge <> '' then Chosen.AddOrSetValue(LowerCase(pView.Edge), True);
             for var U in pView.UseDecisions do
               if SameText(U.Section, 'interface') and (SameText(U.Action, 'move') or SameText(U.Action, 'remove')) then
@@ -31775,6 +31810,8 @@ begin
       Args.Enable := ((Args.Enable + ',') + Args.RuleList).TrimLeft([',']);
       Args.Rule   := '';
     end;
+
+    if LibraryDbArgRefused(Args) then Exit(2);
 
     { THE DEFAULT SCHEME: a project's own index + the platform library index.
       Owner ruling, 2026-08-13 -- "by default and maybe always", overridable only

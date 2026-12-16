@@ -29,9 +29,14 @@ says how to install Graphviz.
 * **Short names.** A node reads `TClass.Method`; the unit is the second line. Hover a node for the full name.
 * **Colours by unit.** Every unit has its own colour; the legend -- one row at the bottom of the picture -- names them (from two units on).
 * **The root** -- the routine (or interface) you asked about -- has a thick dark-red outline.
-* **Circular uses.** Each cycle is drawn as a dashed ring. Only the edge the fix plan breaks is red and labelled
-  `fix breaks this` -- the edge `cycles --plan` / `--fix` cuts (see [Circular Uses Report](Circular-Uses-Report-cycles-fix-plan)).
-  Every other edge of the cycle is plain. When a group's plan moves several interface uses, each of them is red.
+* **Circular uses.** Each cycle is drawn as a dashed ring. Exactly the edges the default `cycles --plan` / `--fix`
+  removes are red and labelled `fix breaks this`; every other edge of the cycle is plain
+  (see [Circular Uses Report](Circular-Uses-Report-cycles-fix-plan)). Which edges those are depends on the group:
+  * a star around one hub unit that recipe R3 (hub surface) breaks: every edge into the hub that R3 removes, so often
+    several. In the Shop demo all three edges into `AppMain` are red (before 1.69.1 only one of them was);
+  * any other group: the planner's cut -- one edge, or each interface `uses` entry its plan moves or removes.
+
+  `cycles --no-hub-surface` marks the planner's edges in every group, as `--plan --no-hub-surface` plans them.
 * **How sure each edge is (EXTRACTED / INFERRED).** A solid arrow is EXTRACTED: the index resolved that call to
   exactly this routine (confidence 1.00; hover the arrow). A dashed, lighter arrow labelled `inferred 0.50` is
   INFERRED: the resolver had to guess, for example between overloads it could not tell apart; `inferred 0.25` is a
@@ -61,7 +66,7 @@ drag-lint butterfly --qname <X> --depth 2 --format dot --db <db>
 drag-lint reverse-calltree --qname <X> --direction callers --depth 2 --format dot --db <db>
 drag-lint implementors --target <IFoo> --format dot --db <db>
 drag-lint graph --db <db> --format dot
-drag-lint cycles --db <db> --format dot
+drag-lint cycles --db <db> --format dot [--no-hub-surface]
 ```
 
 Add `--render <folder>` to any of them and Graphviz lays the DOT out into a chart bundle: `index.html` (the SVG
