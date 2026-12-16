@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, System.JSON,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Index.Manifest, DRagLint.Index.Plan;
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Core.OutputEncoding, DRagLint.Index.Manifest, DRagLint.Index.Plan;
 
 type
   /// <remarks>
@@ -659,7 +659,14 @@ const
 /// <para>Calls: Flush, GetFileType, SetTextBuf, TTextRec, Write</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure WriteStdoutDocument(const ADoc: string);
+procedure WriteStdoutDocument(const ADoc: string); overload;
+
+/// <summary>WriteStdoutDocument for a document of any size: same bytes and the same stream order, written block by
+/// block (EmitInBlocks), so it is never one string.</summary>
+/// <param name="ASource">The complete document, line breaks included; run once.</param>
+/// <exception cref="EInOutError">stdout cannot take the bytes (closed reader, full disk); the run then ends with a
+/// non-zero exit code, which is what marks the bytes already written as incomplete.</exception>
+procedure WriteStdoutDocument(const ASource: TTextSource); overload;
 
 /// <summary>The version limb of a stored fingerprint whose FIRST limb is `&lt;APrefix&gt;&lt;ver&gt;`, or ''.</summary>
 /// <param name="AFingerprint">The stored stamp, e.g. `v=1.39.0-alpha;...`.</param>
@@ -1294,6 +1301,17 @@ const
 
 procedure WriteStdoutDocument(const ADoc: string);
 var
+  Doc: string;
+begin
+  Doc:= ADoc;
+  WriteStdoutDocument(procedure(const pEmit: TTextEmit)
+    begin
+      pEmit(Doc);
+    end);
+end;
+
+procedure WriteStdoutDocument(const ASource: TTextSource);
+var
   Buf: TBytes;
 begin
   Flush(ErrOutput);
@@ -1302,7 +1320,10 @@ begin
   else SetLength(Buf, STDOUT_DOCUMENT_BUFFER);
   SetTextBuf(Output, Buf[0], Length(Buf));
   try
-    Write(Output, ADoc);
+    EmitInBlocks(ASource, procedure(const pBlock: string)
+      begin
+        Write(Output, pBlock);
+      end);
     Flush(Output);
   finally
     SetTextBuf(Output, TTextRec(Output).Buffer, SizeOf(TTextRec(Output).Buffer));
