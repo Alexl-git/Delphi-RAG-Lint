@@ -86,6 +86,11 @@ const
 /// <returns>False for an event DL does not read or write.</returns>
 function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): Boolean;
 
+/// <summary>The parameter names of an event's parameter list.</summary>
+/// <param name="pParams">The list without parentheses, e.g. `Sender: TObject; var AText: string`.</param>
+/// <returns>The names in order.</returns>
+function EventParamNames(const pParams: string): TArray<string>;
+
 /// <summary>True when the repository has the table DL_GRID_VIEW_EVENTS (schema 11).</summary>
 /// <param name="pConn">An open repository connection.</param>
 /// <returns>False for an older schema: `repo migrate --apply` makes the table.</returns>
@@ -128,6 +133,7 @@ implementation
 
 uses
   System.StrUtils,
+  System.RegularExpressions,
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED 2026-12-15 TT-DFM-EVENTS: the schema gate belongs to the unit that owns the schema numbers
@@ -148,9 +154,17 @@ const
   COL_TABLE = 3;
   COL_CODE = 4;
   COL_NAMES = 5;
+  PAT_PARAM_MODE = '^\s*(?:const|var|out)\s+';
   KEY_SEPARATOR = '|';
   NAME_TABLE = 'TABLE_NAME';
-  CELL_NAMES: array[0..2] of string = (NAME_TABLE, REPO_COL_EVENT_CODE, REPO_COL_FORM_NAMES);
+
+type
+  { the cells of a row that are compared }
+  TViewEventCell = (vecTable, vecCode, vecNames);
+  TViewEventCells = array[TViewEventCell] of string;
+
+const
+  CELL_NAMES: TViewEventCells = (NAME_TABLE, REPO_COL_EVENT_CODE, REPO_COL_FORM_NAMES);
 
 function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): Boolean;
 var
@@ -164,6 +178,16 @@ begin
       pType := VType;
       Exit(True);
     end;
+end;
+
+function EventParamNames(const pParams: string): TArray<string>;
+var
+  VGroup, VName: string;
+begin
+  Result := nil;
+  for VGroup in pParams.Split([';']) do
+    for VName in TRegEx.Replace(VGroup.Split([':'])[0], PAT_PARAM_MODE, '', [roIgnoreCase]).Split([',']) do
+      Result := Result + [Trim(VName)];
 end;
 
 function HasViewEvents(pConn: TFDConnection): Boolean;
@@ -219,22 +243,24 @@ begin
 end;
 
 { The values of CELL_NAMES. }
-function CellValues(const pEvent: TFrViewEvent): TArray<string>;
+function CellValues(const pEvent: TFrViewEvent): TViewEventCells;
 begin
-  Result := [pEvent.TableName, pEvent.Code, pEvent.Names];
+  Result[vecTable] := pEvent.TableName;
+  Result[vecCode] := pEvent.Code;
+  Result[vecNames] := pEvent.Names;
 end;
 
 { `NAME=value; ...` of the cells that are not empty. }
 function RowText(const pEvent: TFrViewEvent): string;
 var
-  VI: Integer;
-  VValues: TArray<string>;
+  VCell: TViewEventCell;
+  VValues: TViewEventCells;
 begin
   Result := '';
   VValues := CellValues(pEvent);
-  for VI := 0 to High(CELL_NAMES) do
-    if VValues[VI] <> '' then
-      Result := Result + (if Result = '' then '' else '; ') + CELL_NAMES[VI] + '=' + VValues[VI];
+  for VCell := Low(TViewEventCell) to High(TViewEventCell) do
+    if VValues[VCell] <> '' then
+      Result := Result + (if Result = '' then '' else '; ') + CELL_NAMES[VCell] + '=' + VValues[VCell];
 end;
 
 function IndexOfEvent(const pEvents: TArray<TFrViewEvent>; const pEvent: string): Integer;
@@ -250,8 +276,9 @@ function DiffViewEvents(const pRead: TArray<TFrViewEvent>; const pAssigned: TArr
 var
   VRow: TFrViewEvent;
   VChange: TFrViewEventChange;
-  VNew, VOld: TArray<string>;
-  VI, VFound: Integer;
+  VNew, VOld: TViewEventCells;
+  VCell: TViewEventCell;
+  VFound: Integer;
 begin
   Result := nil;
   for VRow in pRead do
@@ -269,12 +296,12 @@ begin
     VChange.Op := fcoUpdate;
     VNew := CellValues(VRow);
     VOld := CellValues(pStored[VFound]);
-    for VI := 0 to High(CELL_NAMES) do
-      if VNew[VI] <> VOld[VI] then
+    for VCell := Low(TViewEventCell) to High(TViewEventCell) do
+      if VNew[VCell] <> VOld[VCell] then
       begin
-        VChange.Prop := CELL_NAMES[VI];
-        VChange.OldValue := VOld[VI];
-        VChange.NewValue := VNew[VI];
+        VChange.Prop := CELL_NAMES[VCell];
+        VChange.OldValue := VOld[VCell];
+        VChange.NewValue := VNew[VCell];
         Result := Result + [VChange];
       end;
   end;

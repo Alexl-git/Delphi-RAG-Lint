@@ -494,6 +494,17 @@ begin
   Result := -1;
 end;
 
+{ The objects directly inside an object of a DFM. }
+function Children(pDoc: TDfmDocument; pObject: Integer): TArray<Integer>;
+var
+  VI: Integer;
+begin
+  Result := nil;
+  for VI := pObject + 1 to High(pDoc.Objects) do
+    if pDoc.Objects[VI].Parent = pObject then
+      Result := Result + [VI];
+end;
+
 type
   TEventGenPlanner = class  // dl:ok high-response@1935 -- REVIEWED 2026-11-30 FR2-EVENTS: one planner per run; DFM reader, unit check, dataset facts and the plan share its state (as TGridWritePlanner)
   strict private
@@ -514,7 +525,6 @@ type
     function ChainName(const pObject: string): string;
     function IsInherited(pObject: Integer): Boolean;
     function FieldOf(pColumn: Integer): string;
-    function Children(pDoc: TDfmDocument; pObject: Integer): TArray<Integer>;
     procedure FindDataset;
     procedure CheckUnit;
     function MissingUnit(const pUnits: string): string;
@@ -558,7 +568,7 @@ begin
   try
     for VBytes in pForm.AncestorDfms do
       FChain := FChain + [TDfmDocument.Create(VBytes, 'an ancestor of ' + pForm.DfmFile)];
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-16 TTDFM-INHERIT: not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
+  except  // dl:ok try-except-swallowed@f171 -- REVIEWED 2026-12-16 TTDFM-INHERIT: not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
     on EDfmWriteError do
       Exit;
   end;
@@ -640,16 +650,6 @@ begin
         + 'field was read: its events are not checked'];
       Exit;
     end;
-end;
-
-function TEventGenPlanner.Children(pDoc: TDfmDocument; pObject: Integer): TArray<Integer>;
-var
-  VI: Integer;
-begin
-  Result := nil;
-  for VI := pObject + 1 to High(pDoc.Objects) do
-    if pDoc.Objects[VI].Parent = pObject then
-      Result := Result + [VI];
 end;
 
 function TEventGenPlanner.FormName: string;

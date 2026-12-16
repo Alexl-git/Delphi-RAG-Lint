@@ -41,7 +41,6 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.Generics.Collections,
-  DRagLint.FieldRepo.GridEventRegion,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridViewEvents;
 

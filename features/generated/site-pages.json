@@ -960,7 +960,7 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-gen-events.md": {
-    "hash": "0056c7dad551449195f8fcf44065be630a880319e40a8ac9996e84034c9fadb5",
+    "hash": "6520b07cae3136bd36bbcf88eb9e1ddca3e3ae5debea5c7940b2ac81aeec6e46",
     "version": "1.68.3-alpha"
   },
   "features/repo-gen-fib-consumer.md": {

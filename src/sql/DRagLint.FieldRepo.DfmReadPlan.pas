@@ -3243,7 +3243,7 @@ var
   VEvent: TFrViewEventChange;
 begin
   VSeen := nil;
-  for VForm := 0 to High(FGridForms) do
+  for VForm := 0 to High(FGridForms) do  // dl:ok index-loop-to-for-in -- REVIEWED 2026-12-16 TTDFM-INHERIT: PlanGridViewEvents takes the element as var
     for VView := 0 to High(FGridForms[VForm].Views) do
     begin
       VKey := FGridForms[VForm].FormName + '|' + FGridForms[VForm].Views[VView].ViewName;

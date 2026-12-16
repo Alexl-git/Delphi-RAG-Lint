@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.61.0-alpha",
   "summary": "Writes stored grid column event code and grid view event code into new handlers of a form and keeps the handlers it made up to date; dry run by default",
-  "intro": "Read this when the repository holds event code for a grid view of a form: of its columns' fields, or (1.69) of the view itself. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup. A handler holds a volatile DLFR region that a later run rewrites: hand edits inside it are lost (the dry run says so), code outside it stays. A handler without the region is yours: reported, never touched. A column an inherited form only inherits gets no new handler, so the ancestor's is never replaced. --from FORM.VIEW takes the view events of another form.",
+  "intro": "Read this when the repository holds event code for a grid view of a form: of its columns' fields, or (1.69) of the view itself. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup. Its volatile DLFR region is rewritten by a later run: hand edits inside are lost, code outside stays. A handler without the region is yours, never touched. An inherited column gets no new handler. --from FORM.VIEW takes the view events of another form.",
   "wikiPage": "repo-gen-events",
   "surfaces": [
     {
@@ -88,6 +88,6 @@
     "date": "2026-12-16",
     "by": "ENGINE",
     "build": "1.68.3-alpha",
-    "surfaceHash": "2bcca29f1d23a2a9676923bd28eafec11cf4b8632a1a68af7622efdc26b037ac"
+    "surfaceHash": "14913f0163a5a91feeca261c966cbbeeaec4a736a4c73af111bbad4e3160589d"
   }
 }
