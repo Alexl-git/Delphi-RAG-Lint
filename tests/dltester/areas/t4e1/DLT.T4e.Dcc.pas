@@ -404,10 +404,26 @@ begin
   Result:= True;
 end;
 
+{ Removes the exe of an earlier compile in the same folder. Windows (and a virus scanner) can hold an exe for a moment after it ran, and dcc64 then stops
+  with F2039 "Could not create output file" (t4e3 K3, 1 of 4 runs). Bounded: an exe that stays locked is left for dcc64 to report. }
+procedure RemoveOldExe(const pExe: string);
+const
+  TRIES    = 50;
+  PAUSE_MS = 200;
+begin
+  for var I: Integer:= 1 to TRIES do
+  begin
+    if not TFile.Exists(pExe) or System.SysUtils.DeleteFile(pExe) then
+      Exit;
+    Sleep(PAUSE_MS);
+  end;
+end;
+
 class function TT4eDcc.Dcc64(const pDir, pDpr, pSwitches: string): TDLProcResult;
 begin
   TDirectory.CreateDirectory(TPath.Combine(pDir, 'bin'));
   TDirectory.CreateDirectory(TPath.Combine(pDir, 'dcu'));
+  RemoveOldExe(TPath.Combine(pDir, 'bin\' + TPath.ChangeExtension(pDpr, '.exe')));
   var Bat: string:= TPath.Combine(pDir, 't4e_dcc.bat');
   TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /d "' + pDir + '"'#13#10 +
     'dcc64 -Q -B -E"' + pDir + '\bin" -NU"' + pDir + '\dcu" ' + pSwitches + ' ' + pDpr + #13#10 +
