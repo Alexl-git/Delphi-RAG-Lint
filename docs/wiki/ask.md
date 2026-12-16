@@ -25,7 +25,7 @@ except `round-trip` ([Field-Round-Trip-Report](Field-Round-Trip-Report)) and
 ```
 drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <index>]
               [--to <routine B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>]
-              [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N]
+              [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N]
               [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]
 ```
 
@@ -40,6 +40,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--server-db`, `--sql-db` | The SERVER and SQL-script indexes that `round-trip`, `lands-where`, `consumers` and `feeds-from` also read. Default: the pair in `report-pairs.json`. |
 | `--counterpart-db` | The other side of `crosses-boundary`, `sent-not-handled` and `architecture-delta` (for the last, `--db` is the AFTER index and this the BEFORE index). Default: the pair's other index. |
 | `--depth`, `--cap`, `--surface-cap`, `--control`, `--mode` | Passed to the chart, as the question's page describes. |
+| `--mode data-flow` | `round-trip` only: draw the [data-flow diagram](round-trip-data-flow) instead of the full chart (`full`, the default). The text answer is the same. |
 | `--max-rows N` | Rows printed from the chart (default 80). |
 | `--since <rev\|YYYY-MM-DD>` | `change-coupling` only: the history read. A revision is exclusive, a date inclusive. Default: the whole history. |
 | `--min-support N` | `change-coupling` only: the least number of shared commits a pair needs to be listed (default 2). |

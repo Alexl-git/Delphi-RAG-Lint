@@ -441,6 +441,7 @@ Ask a question about a symbol and get a clickable chart.
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |
 | [drag-lint Chart panel](drag-lint-Chart-panel) | drag-lint > Reports; `drag-lint-view.exe` |  |
+| [Round-trip data-flow diagram](round-trip-data-flow) | `ask` |  |
 | [Where the charts find Graphviz](Chart-Graphviz-Lookup) | procedure: `docs\wiki\Chart-Graphviz-Lookup.md` |  |
 
 ## Compiler integration

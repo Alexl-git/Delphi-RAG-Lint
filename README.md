@@ -115,7 +115,7 @@ findings (here: clean).
 `lifecycle`, `event-wiring`, `architecture`, `protocol-trace`,
 `crosses-boundary`, `shown-where`, `exception-paths`, `consumers`,
 `feeds-from`, `lands-where`, `round-trip` (one grid field, client -> pipe ->
-server -> SQL and back), `path`, `implementors`, `value-origin`, `value-use`,
+server -> SQL and back; `--mode data-flow` draws only where the value goes, 1.69), `path`, `implementors`, `value-origin`, `value-use`,
 `class-diagram`, `sequence`, `control-flow`, `sent-not-handled`,
 `dependency-matrix`, `main-sequence`, `architecture-delta` (what changed in the unit dependencies between two indexes; `--db` the after index, `--counterpart-db` the before index), `risk` (complexity x missing coverage, from `import-coverage`), `hotspots` (a treemap of units by size, coloured by complexity) `change-coupling` (units that change together in the version-control history; `--since <rev|YYYY-MM-DD>`, `--min-support N`), `container-map` and `field-journey` (1.65), and since 1.66 `table-relations` (the ER page of the field repository: foreign keys, stored relations, lookups), `form-data-map` (one form or data module: datasets, sources, master-detail, bound controls, lookups), `findings-map` (a treemap of lint findings per unit; `--mode severity`, `--to <older lint-all.json>` for new / fixed) , `thread-map` (thread entries and the UI, globals and DI resolves they reach) and `datamodule-map` (one data module: its components by role, who binds / calls each, links to other modules, unused components marked; 1.67). `value-origin` shows where the value
 of a field, unit variable, property, parameter or function result comes from
@@ -952,7 +952,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 24 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
 | [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 35 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
-| [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 7 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
+| [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 8 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
 | [Compiler integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#compiler-integration) | 13 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#compiler-integration) |
 | [Database and Firebird](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#database-and-firebird) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#database-and-firebird) |
 | [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 32 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |

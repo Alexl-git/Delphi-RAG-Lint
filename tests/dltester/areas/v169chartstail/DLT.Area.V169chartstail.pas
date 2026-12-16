@@ -9,6 +9,8 @@ interface
 implementation
 
 uses
-  DLT.V169chartstail.SentParity;
+  DLT.V169chartstail.SentParity,
+  DLT.V169chartstail.DataFlow,
+  DLT.V169chartstail.Mode;
 
 end.

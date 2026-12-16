@@ -104,6 +104,7 @@ uses
   , DRagLint.Charts.Trace.Calc in '..\..\src\charts\DRagLint.Charts.Trace.Calc.pas'
   , DRagLint.Charts.Trace.Walk in '..\..\src\charts\DRagLint.Charts.Trace.Walk.pas'
   , DRagLint.Charts.Trace.Chart in '..\..\src\charts\DRagLint.Charts.Trace.Chart.pas'
+  , DRagLint.Charts.Trace.DataFlow in '..\..\src\charts\DRagLint.Charts.Trace.DataFlow.pas'
   , DRagLint.Charts.Q.RoundTrip in '..\..\src\charts\DRagLint.Charts.Q.RoundTrip.pas'
   , DRagLint.Charts.Q.ClassDiagram in '..\..\src\charts\DRagLint.Charts.Q.ClassDiagram.pas'
   , DRagLint.Charts.Q.Sequence in '..\..\src\charts\DRagLint.Charts.Q.Sequence.pas'

@@ -46,6 +46,8 @@ uses
   System.SysUtils,
   System.Classes,
   System.RegularExpressions,
+  Winapi.Windows,
+  DLT.DotExe,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4bs4.Common,
@@ -75,6 +77,7 @@ end;
 
 procedure TDLTV169ChartsTailSentParityTest.SetupFixture;
 begin
+  SetEnvironmentVariable('DRAGLINT_DOT', PChar(DotExe));
   FFx:= TC4Fx.Create('v169chartstail');
   TT4s.CopyTop(FFx, FIXTURE + 'Near', 'near');
   TT4s.CopyTop(FFx, FIXTURE + 'Far', 'far');
@@ -92,6 +95,7 @@ end;
 procedure TDLTV169ChartsTailSentParityTest.TearDownFixture;
 begin
   FFx.Free;
+  SetEnvironmentVariable('DRAGLINT_DOT', nil);
 end;
 
 function TDLTV169ChartsTailSentParityTest.ChartNames(const pFill: string): string;

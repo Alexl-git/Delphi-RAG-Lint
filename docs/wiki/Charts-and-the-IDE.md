@@ -310,5 +310,4 @@ them.
 ## Not yet
 
 * **No chart viewer inside RAD Studio.** Charts open in a browser page (with its own pan and zoom), not in an IDE window.
-* **`round-trip` as a chart.** It answers in text today; a picture drawn from
-  that text is the next step.
+
