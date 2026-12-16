@@ -1528,6 +1528,32 @@ begin
   Result:= not TimedOut;
 end;
 
+{ WaitNamedPipe only says that an instance WAS free: another client can take it before our CreateFile, which then fails with
+  ERROR_PIPE_BUSY although the engine is there and answering. So wait again for what is left of the one connect budget. }
+function OpenControlPipe(const APipeName: string; AConnectTimeoutMs: Integer; AFlags: DWORD; out AError: string): THandle;
+begin
+  AError:= '';
+  var Deadline: UInt64:= GetTickCount64 + UInt64(if AConnectTimeoutMs > 0 then AConnectTimeoutMs else 0);
+  var Left: Cardinal:= Cardinal(AConnectTimeoutMs);
+  while True do
+  begin
+    if not WaitNamedPipeW(PChar(APipeName), Left) then
+    begin
+      AError:= 'no free pipe instance within ' + IntToStr(AConnectTimeoutMs) + ' ms (' + SysErrorMessage(GetLastError) + ')';
+      Exit(INVALID_HANDLE_VALUE);
+    end;
+    Result:= CreateFileW(PChar(APipeName), GENERIC_READ or GENERIC_WRITE, 0, nil, OPEN_EXISTING, AFlags, 0);
+    if Result <> INVALID_HANDLE_VALUE then Exit;
+    var Code: DWORD:= GetLastError;
+    var Tick: UInt64:= GetTickCount64;
+    if (Code <> ERROR_PIPE_BUSY) or (Tick >= Deadline) then
+    begin
+      AError:= 'could not open the pipe: ' + SysErrorMessage(Code);
+      Exit;
+    end;
+    Left:= Cardinal(Deadline - Tick);
+  end;
+end;
 function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string;
   AReplyTimeoutMs: Integer): Boolean;
 var
@@ -1539,18 +1565,8 @@ begin
   Result:= False;
   AReply:= '';
   AError:= '';
-  if not WaitNamedPipeW(PChar(APipeName), Cardinal(AConnectTimeoutMs)) then
-  begin
-    AError:= 'no free pipe instance within ' + IntToStr(AConnectTimeoutMs) + ' ms (' + SysErrorMessage(GetLastError) + ')';
-    Exit;
-  end;
-  H:= CreateFileW(PChar(APipeName), GENERIC_READ or GENERIC_WRITE, 0, nil, OPEN_EXISTING,
-    if AReplyTimeoutMs > 0 then FILE_FLAG_OVERLAPPED else 0, 0);
-  if H = INVALID_HANDLE_VALUE then
-  begin
-    AError:= 'could not open the pipe: ' + SysErrorMessage(GetLastError);
-    Exit;
-  end;
+  H:= OpenControlPipe(APipeName, AConnectTimeoutMs, if AReplyTimeoutMs > 0 then FILE_FLAG_OVERLAPPED else 0, AError);
+  if H = INVALID_HANDLE_VALUE then Exit;
   try
     Bytes:= TEncoding.UTF8.GetBytes(AMessage + #10);
     if AReplyTimeoutMs > 0 then
