@@ -14,6 +14,7 @@ interface
 
 uses
   System.Generics.Collections,
+  DRagLint.Core.OutputEncoding,
   DRagLint.Report.RCallTree;
 
 type
@@ -119,6 +120,11 @@ type
     /// <summary>The DOT text: header comment, graph defaults, nodes, clusters, edges, legend.</summary>
     /// <returns>The whole document, LF-free CRLF lines (sLineBreak).</returns>
     function Render: string;
+    /// <summary>Render for a graph of any size: the same text, emitted node by node and edge by edge, so it is never
+    /// one string.</summary>
+    /// <param name="pEmit">Receives the pieces in document order.</param>
+    /// <remarks>Repeatable: every call emits the same text (a TTextSource may run twice).</remarks>
+    procedure RenderTo(const pEmit: TTextEmit);
     /// <summary>The number of distinct (from, to) edges.</summary>
     /// <returns>The edge count after merging.</returns>
     function EdgeCount: Integer;
@@ -392,7 +398,29 @@ end;
 
 function TDotGraph.Render: string;
 var
-  Sb: TStringBuilder;
+  Doc: TStringBuilder;
+begin
+  Doc:= TStringBuilder.Create;
+  try
+    RenderTo(procedure(const pPiece: string)
+      begin
+        Doc.Append(pPiece);
+      end);
+    Result:= Doc.ToString;
+  finally
+    Doc.Free;
+  end;
+end;
+
+procedure TDotGraph.RenderTo(const pEmit: TTextEmit);
+var
+  Sb: TStringBuilder; { the piece being made }
+
+  procedure EmitPiece;
+  begin
+    pEmit(Sb.ToString);
+    Sb.Clear;
+  end;
 
   function ScoreText(pScore: Double): string;
   begin
@@ -412,6 +440,7 @@ var
     Attrs:= Format('label=%s, tooltip=%s, fillcolor="%s"', [Lbl, DotQuote(pNode.Id), UnitColour(pNode.UnitName)]);
     if pNode.Id = FRootId then Attrs:= Attrs + Format(', color="%s", penwidth=3, style="rounded,filled,bold"', [ROOT_PEN]);
     Sb.Append('  ').Append(DotQuote(pNode.Id)).Append(' [').Append(Attrs).AppendLine('];');
+    EmitPiece;
   end;
 
   procedure EmitEdge(const pEdge: TDotEdge);
@@ -437,6 +466,7 @@ var
       Sb.Append('  ').Append(DotQuote(pEdge.FromId)).Append(' -> ').Append(DotQuote(pEdge.ToId));
       if Attrs.Count > 0 then Sb.Append(' [').Append(string.Join(', ', Attrs.ToArray)).Append(']');
       Sb.AppendLine(';');
+      EmitPiece;
     finally
       Attrs.Free;
     end;
@@ -491,7 +521,7 @@ begin
       Sb.AppendLine('</TR></TABLE>>;');
     end;
     Sb.AppendLine('}');
-    Result:= Sb.ToString;
+    EmitPiece;
   finally
     Sb.Free;
   end;
