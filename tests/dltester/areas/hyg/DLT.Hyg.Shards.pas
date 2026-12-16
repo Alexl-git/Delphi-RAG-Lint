@@ -28,6 +28,16 @@ type
     /// evidence folder of a red run. With no mode given the full run IS exe mode. Control: -EngineMode inproc keeps the old order.</summary>
     /// <remarks>1.69: before this nothing set DLTESTER_ENGINE_MODE, so P4 SKIPped in every battery.</remarks>
     [Test] procedure FullRunIsExeModeWithParityLast;
+    /// <summary>An engine that does not exist stops the run before any test: -Exe and DLTESTER_ENGINE_EXE each give exit 2 and a
+    /// FATAL line with the missing path, and no shard starts.</summary>
+    /// <remarks>1.69: TDLPaths.EngineExe fell back to the tree's own build, so the run judged another engine without saying so.</remarks>
+    [Test] procedure MissingEngineIsFatal;
+    /// <summary>TDLPaths.EngineExe raises EDLPathError with the path when DLTESTER_ENGINE_EXE names a file that is gone (an
+    /// engine copy evicted in mid-run); control: with the variable empty it resolves as before.</summary>
+    [Test] procedure EngineExeNeverFallsBackFromASetVariable;
+    /// <summary>Get-HermeticEngine rebuilds a cache entry that lost its drag-lint.exe and returns a path that exists.</summary>
+    /// <remarks>1.69: such an entry (an eviction that met a locked file) made every later call return a path that was not there.</remarks>
+    [Test] procedure HermeticEntryWithoutExeIsRebuilt;
   strict private
     /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area and where.exe as the tester.</summary>
     /// <param name="pTag">Scratch folder tag.</param>
@@ -44,6 +54,7 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
@@ -53,6 +64,7 @@ const
   FAKE_TESTER = 'DLTesterFake';
   RUNNER_TIMEOUT_MS = 180000;
   EXIT_NO_XML = 2; { run_dltester.ps1: the exe is missing / crashed / wrote no XML }
+  ENGINE_VAR = 'DLTESTER_ENGINE_EXE';
   DEAD_SHARDS: array[0..2] of string = ('fa', 'fb', 'uncategorised');
 
 function THygShardDeathTests.FakeTree(const pTag: string; const pCategories: array of string): string;
@@ -111,6 +123,61 @@ begin
   Assert.IsTrue(Text.Contains(Format('DLTESTER %s shard=all tests=%d pass=0 fail=%d ', [FAKE_TESTER, Length(DEAD_SHARDS), Length(DEAD_SHARDS)])),
     'the dead shards are counted as failed tests in the shard=all line; ' + Text);
   Assert.AreEqual(EXIT_NO_XML, R.ExitCode, 'exit code; ' + Text);
+end;
+
+procedure THygShardDeathTests.MissingEngineIsFatal;
+begin
+  var Root: string:= FakeTree('noengine', ['fa']);
+  var Gone: string:= TPath.Combine(Root, 'gone\drag-lint.exe');
+  var Saved: string:= GetEnvironmentVariable(ENGINE_VAR);
+  var ByArg, ByVar: TDLProcResult;
+  ByArg:= RunFake(Root, ['-NoBuild', '-Exe', Gone]);
+  SetEnvironmentVariable(PChar(ENGINE_VAR), PChar(Gone));
+  try
+    ByVar:= RunFake(Root, ['-NoBuild']);
+  finally
+    SetEnvironmentVariable(PChar(ENGINE_VAR), if Saved = '' then nil else PChar(Saved));
+  end;
+  for var R: TDLProcResult in [ByVar, ByArg] do
+  begin
+    Assert.AreEqual(EXIT_NO_XML, R.ExitCode, 'exit code; ' + R.Both);
+    Assert.IsTrue(R.Both.Contains('FATAL: ') and R.Both.Contains(Gone), 'a FATAL line with the missing path; ' + R.Both);
+    Assert.IsFalse(R.Both.Contains(' shard='), 'no shard ran; ' + R.Both);
+  end;
+end;
+
+procedure THygShardDeathTests.EngineExeNeverFallsBackFromASetVariable;
+begin
+  var Gone: string:= TPath.Combine(TDLTemp.NewTestDir('HygShards', 'evicted'), 'drag-lint.exe');
+  var Saved: string:= GetEnvironmentVariable(ENGINE_VAR);
+  try
+    SetEnvironmentVariable(PChar(ENGINE_VAR), nil);
+    Assert.AreNotEqual(Gone, TDLPaths.EngineExe, 'control: without the variable the tree decides');
+    SetEnvironmentVariable(PChar(ENGINE_VAR), PChar(Gone));
+    var Msg: string:= '';
+    try
+      Msg:= 'returned ' + TDLPaths.EngineExe;
+    except
+      on E: EDLPathError do Msg:= E.Message;
+    end;
+    Assert.IsTrue(Msg.StartsWith(ENGINE_VAR) and Msg.Contains(Gone), 'EDLPathError names the variable and the path; ' + Msg);
+  finally
+    SetEnvironmentVariable(PChar(ENGINE_VAR), if Saved = '' then nil else PChar(Saved));
+  end;
+end;
+
+procedure THygShardDeathTests.HermeticEntryWithoutExeIsRebuilt;
+const
+  SCRIPT = '$env:TEMP = ''%0:s''; . ''%1:s''; $a = Get-HermeticEngine ''%2:s''; ' +
+    '[IO.File]::Delete($a); $b = Get-HermeticEngine ''%2:s''; "same=$($a -eq $b) there=$(Test-Path -LiteralPath $b)"';
+begin
+  var Root: string:= TDLTemp.NewTestDir('HygShards', 'heal');
+  TFile.WriteAllText(TPath.Combine(Root, 'drag-lint.exe'), 'fake engine', TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Root, 'sqlite3.dll'), 'fake dll', TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Root, 'drag-lint.json'), '{}', TEncoding.ASCII);
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
+    Format(SCRIPT, [Root, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), TPath.Combine(Root, 'drag-lint.exe')])], Root, RUNNER_TIMEOUT_MS);
+  Assert.IsTrue(R.Both.Contains('same=True there=True'), 'the entry holds its exe again; ' + R.Both);
 end;
 
 initialization

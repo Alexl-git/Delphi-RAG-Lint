@@ -43,6 +43,8 @@ function Get-HermeticEngine {
     }
     return $out
   }
+  # 1.69: an entry WITHOUT its exe blocks the move below, and this function then returned a path that is not there. Clear it first.
+  if (Test-Path -LiteralPath $dest) { try { [IO.Directory]::Delete($dest, $true) } catch { $null = $_ } }
   [IO.Directory]::CreateDirectory($root) | Out-Null
   $tmp = Join-Path $root ('tmp-' + [guid]::NewGuid().ToString('N'))
   [IO.Directory]::CreateDirectory($tmp) | Out-Null
@@ -50,6 +52,7 @@ function Get-HermeticEngine {
     ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $tmp }
   if (Test-Path -LiteralPath (Join-Path $dir 'rules')) { Copy-Item -LiteralPath (Join-Path $dir 'rules') -Destination $tmp -Recurse }
   try { [IO.Directory]::Move($tmp, $dest) } catch { [IO.Directory]::Delete($tmp, $true) }
+  if (-not (Test-Path -LiteralPath $out)) { throw "Get-HermeticEngine: no engine copy at $out (made from $src); another engine must not stand in for it" }
   # H01: every engine rebuild adds a ~100 MB key dir; keep the newest 3 (by creation), evict the rest.
   # A dir still in use by a running guard is locked: the delete fails and is skipped, never thrown.
   @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'tmp-*' } |

@@ -30,8 +30,10 @@ type
     /// <returns>Absolute path without a trailing delimiter.</returns>
     class function ExeDir: string;
     /// <summary>The black-box engine for process-route tests.</summary>
-    /// <returns>DLTESTER_ENGINE_EXE when set and present, else the tree's
+    /// <returns>DLTESTER_ENGINE_EXE when set, else the tree's
     /// src\cli\Win64\Debug\drag-lint.exe, else its third_party\dll-win64\drag-lint.exe, else ''.</returns>
+    /// <exception cref="EDLPathError">Raised when DLTESTER_ENGINE_EXE names a file that is not there: the tree's own
+    /// engine must never stand in for the one the caller asked for.</exception>
     /// <remarks>A test that needs it and gets '' FAILS (the runners' FATAL exit 2); it never
     /// passes vacuously.</remarks>
     class function EngineExe: string;
@@ -93,7 +95,11 @@ end;
 class function TDLPaths.EngineExe: string;
 begin
   Result:= GetEnvironmentVariable('DLTESTER_ENGINE_EXE');
-  if (Result <> '') and TFile.Exists(Result) then Exit;
+  if Result <> '' then
+  begin
+    if TFile.Exists(Result) then Exit;
+    raise EDLPathError.Create('DLTESTER_ENGINE_EXE names an engine that is not there: ' + Result);
+  end;
   { The same order as tests\autotest\lib\DefaultEngineExe.ps1: this tree's build, then its deployed copy. }
   Result:= Repo('src\cli\Win64\Debug\drag-lint.exe');
   if TFile.Exists(Result) then Exit;

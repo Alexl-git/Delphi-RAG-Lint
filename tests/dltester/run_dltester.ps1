@@ -164,8 +164,12 @@ if (-not $Exe -and -not $env:DLTESTER_ENGINE_EXE) {
   $own = @('src\cli\Win64\Debug\drag-lint.exe', 'third_party\dll-win64\drag-lint.exe') | Where-Object { Test-Path -LiteralPath (Join-Path $repo $_) }
   if (-not $own) { Write-Host "FATAL: no engine under $repo (neither src\cli\Win64\Debug nor third_party\dll-win64 holds drag-lint.exe, as in a lane worktree): pass -Exe <drag-lint.exe> or set DLTESTER_ENGINE_EXE" -ForegroundColor Red; exit 2 }
 }
+# 1.69: the engine the caller asked for must exist. Without this the tester used the tree's own build and the run judged another engine.
+$asked = if ($Exe) { $Exe } else { $env:DLTESTER_ENGINE_EXE }
+if ($asked -and -not (Test-Path -LiteralPath $asked -PathType Leaf)) { Write-Host "FATAL: engine not found: $asked" -ForegroundColor Red; exit 2 }
 # A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.
 if ($Exe) { . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1'); $env:DLTESTER_ENGINE_EXE = Get-HermeticEngine $Exe }
+Write-Host ("NOTE: process-route engine: {0}; mode={1}{2}" -f $(if ($env:DLTESTER_ENGINE_EXE) { $env:DLTESTER_ENGINE_EXE } else { "this tree's build" }), $EngineMode, $(if ($EngineMode -eq 'inproc') { ' (TDLEngine.Run tests the engine code linked into the tester)' } else { '' }))
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
