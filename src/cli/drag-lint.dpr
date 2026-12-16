@@ -142,6 +142,7 @@ uses
   DRagLint.Lint.SharedScope in '..\lint\DRagLint.Lint.SharedScope.pas',
   DRagLint.Lint.OwnFilter in '..\lint\DRagLint.Lint.OwnFilter.pas',
   DRagLint.Lint.MarkerUnion in '..\lint\DRagLint.Lint.MarkerUnion.pas',
+  DRagLint.Lint.DeclBody in '..\lint\DRagLint.Lint.DeclBody.pas',
   DRagLint.Lint.ReadNeverAssigned in '..\lint\DRagLint.Lint.ReadNeverAssigned.pas',
   DRagLint.Lint.OpaqueToAnalysis in '..\lint\DRagLint.Lint.OpaqueToAnalysis.pas',
   DRagLint.Lint.RttiRules in '..\lint\DRagLint.Lint.RttiRules.pas',

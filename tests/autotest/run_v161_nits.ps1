@@ -3,7 +3,7 @@
     1 hardcoded-connection-string  doubled-quote password (Password=''hunter2'') fires; a lone '' then end of
                                    literal, a placeholder and a bare keyword stay quiet   (REV nit)
     2 duplicate-global-decl        a type that names only LIBRARY names (TColor, TStrings) is compared as
-                                   identical, not "NOT compared"; a project record without signature still is
+                                   identical, not "NOT compared"; nor is a project record with an equal body (1.69 EXT-FP)
                                    not proven                                             (REV nit, ProjectRules)
     3 legacy marker span           a legacy (1.51.0) hash recorded a little higher still verifies; one recorded
                                    far higher no longer does (false-legacy rate ~0.5 % -> 0.06 % at metric 311)
@@ -109,7 +109,7 @@ Check 'TLibColors (array of the library type TColor) is reported and says identi
 $m = Dup-Msg 'TLibNames'
 Check 'TLibNames (array of the library type TStrings) says identical' (($m -ne '') -and ($m -match 'identical,') -and ($m -notmatch 'NOT compared')) $m
 $m = Dup-Msg 'TProjArr'
-Check 'CONTROL: TProjArr (names the project record TProjRec, no signature compare) still says NOT compared' (($m -ne '') -and ($m -match 'NOT compared')) $m
+Check 'TProjArr (names the project record TProjRec, same body) says identical since 1.69 EXT-FP' (($m -match 'identical,') -and ($m -notmatch 'NOT compared')) $m
 
 # ---------------------------------------------------------------- 3 legacy marker span
 Write-Host 'shape 3: legacy marker span (recorded far higher is no longer "unchanged")' -ForegroundColor Cyan

@@ -5,7 +5,7 @@
     TLeafDiff / THoldDiff   leaf differs (1..2 vs 1..9); the hold text is equal  -> hold says DECLARATIONS DIFFER
     TLeafSame / THoldSame   leaf identical in both units                          -> hold says identical, not NOT compared
     THoldGone               names a type no project unit declares                 -> identical (v161 NITS: a library name)
-    TRecHold                names a project record (no signature)                 -> still NOT compared (positive control)
+    TRecHold                names a project record with the same body              -> identical (1.69 EXT-FP: bodies are compared)
     TPlain                  builtin element type, same text                       -> identical (positive control: a real duplicate fires)
   Usage: pwsh -File tests\autotest\run_v156_RF1.ps1 [-Exe <engine>]
 #>
@@ -73,6 +73,6 @@ Check 'THoldSame (named leaf identical) fires and says identical, not NOT compar
 # v161 NITS (f3d839249, ProjectRules ResolveReferenced): a name NO project site declares is a library name and resolves
 # alike in every unit, so it no longer makes the hold "NOT compared" -- THoldGone now reads identical.
 Check 'THoldGone (named type no project unit declares) is identical since v161 NITS' (($m.THoldGone -match 'identical,') -and ($m.THoldGone -cnotmatch 'NOT compared') -and ($m.THoldGone -cnotmatch 'DIFFER')) $m.THoldGone
-# Positive control for the NOT compared path that remains: a named PROJECT record carries no signature.
-Check 'TRecHold (names a project record, no signature) stays NOT compared' (($m.TRecHold -cmatch 'NOT compared') -and ($m.TRecHold -notmatch 'identical,') -and ($m.TRecHold -cnotmatch 'DIFFER')) $m.TRecHold
+# 1.69 EXT-FP: a named PROJECT record carries no signature; its members and source text are compared.
+Check 'TRecHold (record bodies equal) is identical since 1.69 EXT-FP' (($m.TRecHold -cnotmatch 'NOT compared') -and ($m.TRecHold -match 'identical,') -and ($m.TRecHold -cnotmatch 'DIFFER')) $m.TRecHold
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

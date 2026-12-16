@@ -1,0 +1,314 @@
+unit DRagLint.Lint.DeclBody;
+
+{ The comparable content of a record / class / interface / enum DECLARATION (1.69 EXT-FP, duplicate-global-decl).
+
+  Such a declaration has an EMPTY symbols.signature, so a compare of signatures calls two same-named records equal
+  whatever they hold (ORM3: Z141Rec of iPLANLIST and Z19b5, `Letter: array [-2..4] of TCodeLetter` against `string[1]`,
+  a real data bug). The index does hold the content: one child row per member, with its own signature. What no child
+  row holds -- `packed`, a variant part, a directive, a visibility section -- is in the source text of the span, so:
+
+    texts equal (comments and spacing apart)    -> the same body
+    texts not equal, member rows not equal      -> different bodies
+    texts not equal or unreadable, rows equal   -> not proven either way
+
+  Read side only: no extraction, no schema. }
+
+interface
+
+uses
+  System.Generics.Collections,
+  DRagLint.Core.Model,
+  DRagLint.Core.Interfaces;
+
+type
+  /// <summary>Answer of TDeclBodyReader.Compare.</summary>
+  TBodyCompare = (bcUnproven, bcSame, bcDiffer);
+
+  /// <summary>One declaration body as the index and the source show it.</summary>
+  TDeclBody = record
+    /// <summary>False when the index holds no such declaration: nothing can be said.</summary>
+    Known: Boolean;
+    /// <summary>One entry per member in source order, `name: signature`; a class or interface starts with its ancestor list.</summary>
+    Members: TArray<string>;
+    /// <summary>The declaration's source without comments, normalized; '' when unreadable or no longer at the indexed place.</summary>
+    Text: string;
+    /// <summary>Names the members' signatures reference, ', '-separated (see ReferencedNames).</summary>
+    Refs: string;
+    /// <summary>The nested types whose own members are not read, ', '-separated; '' when none.</summary>
+    Nested: string;
+  end;
+
+  /// <summary>Reads and compares declaration bodies, each declaration and each file once.</summary>
+  /// <remarks>Run-scoped, single-threaded; borrows the store. Never raises for an unreadable source file.</remarks>
+  TDeclBodyReader = class
+  strict private
+    FStore : ISymbolStore;
+    FLines : TDictionary<Int64, TArray<string>>;
+    FBodies: TDictionary<string, TDeclBody>;
+    function LinesOf(AFileId: Int64): TArray<string>;
+    function TextOf(const ASym: TSymbol): string;
+    function Load(const ASym: TSymbol): TDeclBody;
+  public
+    /// <summary>Binds the reader to the project index.</summary>
+    /// <param name="AStore">The index; borrowed.</param>
+    constructor Create(const AStore: ISymbolStore);
+    /// <summary>Frees the caches.</summary>
+    destructor Destroy; override;
+    /// <summary>Whether a declaration of this kind has a body to compare.</summary>
+    /// <param name="AKind">The symbols.kind text.</param>
+    /// <returns>True for record, class, interface and enum.</returns>
+    class function HasBody(const AKind: string): Boolean; static;
+    /// <summary>The body of the declaration at a site; a forward stub answers with the full declaration.</summary>
+    /// <param name="ASite">A site whose kind HasBody accepts.</param>
+    /// <returns>The body; Known = False when the index does not hold it.</returns>
+    function BodyOf(const ASite: TDuplicateDeclSite): TDeclBody;
+    /// <summary>Compares two bodies; the names they reference are the caller's to compare.</summary>
+    /// <param name="A">One body.</param>
+    /// <param name="B">The other body.</param>
+    /// <returns>bcSame for equal source text, bcDiffer for unequal member rows, else bcUnproven.</returns>
+    class function Compare(const A, B: TDeclBody): TBodyCompare; static;
+    /// <summary>The first member the bodies do not share, for a message.</summary>
+    /// <param name="A">One body.</param>
+    /// <param name="B">The other body.</param>
+    /// <returns>`member of A vs member of B`, '(none)' for a missing one; '' when every member row is equal.</returns>
+    class function FirstDifference(const A, B: TDeclBody): string; static;
+  end;
+
+/// <summary>A declaration text made comparable: lower-cased, white space kept only between two word characters.</summary>
+/// <param name="AText">The text as written.</param>
+/// <returns>The normalized text; for comparison only, messages print the raw text.</returns>
+/// <remarks>Case and spacing are not differences (ORM3 tbltdistrcount `integer` / `Integer`; `[1 .. 43]` / `[1..43]`): an
+/// escalation over a formatter's habit teaches the reader to distrust it.</remarks>
+function NormSig(const AText: string): string;
+
+/// <summary>The names a declaration signature references: words that are neither keywords / built-in types, nor
+/// numbers, nor declarators (a word before ':' or ',' outside [..] and &lt;..&gt;).</summary>
+/// <param name="ASig">A signature as indexed.</param>
+/// <returns>The names as written, each once, ', '-separated; '' when nothing is referenced.</returns>
+/// <remarks>FPBATCH2 class 6 (v154): two text-equal signatures that name Z141Rec can still mean different things in
+/// each unit.</remarks>
+function ReferencedNames(const ASig: string): string;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  System.Generics.Defaults,
+  DRagLint.Core.Encoding;
+
+const
+  WORD_CHARS  = ['a'..'z', 'A'..'Z', '0'..'9', '_'];
+  SPACE_CHARS = [' ', #9, #13, #10];
+  NAME_SEP    = ', ';
+  KNOWN_WORDS: array[0..43] of string = ('integer', 'string', 'boolean', 'byte', 'word', 'cardinal',
+    'int64', 'uint64', 'smallint', 'shortint', 'longint', 'longword', 'double', 'single', 'real',
+    'extended', 'currency', 'char', 'ansichar', 'widechar', 'ansistring', 'widestring',
+    'unicodestring', 'shortstring', 'pointer', 'variant', 'tdatetime', 'array', 'of', 'record',
+    'end', 'packed', 'set', 'true', 'false', 'nil', 'nativeint', 'nativeuint', 'pchar',
+    'pansichar', 'pwidechar', 'const', 'var', 'tobject');
+
+function NormSig(const AText: string): string;
+begin
+  var SB: TStringBuilder:= TStringBuilder.Create(Length(AText));
+  try
+    var Gap: Boolean:= False;
+    for var Ch: Char in AText do
+      if CharInSet(Ch, SPACE_CHARS) then Gap:= True
+      else
+      begin
+        if Gap and (SB.Length > 0) and CharInSet(SB.Chars[SB.Length - 1], WORD_CHARS) and CharInSet(Ch, WORD_CHARS) then SB.Append(' ');
+        Gap:= False;
+        SB.Append(Ch);
+      end;
+    Result:= LowerCase(SB.ToString);
+  finally
+    SB.Free;
+  end;
+end;
+
+{ AName appended to the ', '-separated AList unless it is there already. }
+function WithName(const AList, AName: string): string;
+begin
+  if AList = '' then Exit(AName);
+  Result:= if ContainsText(NAME_SEP + AList + NAME_SEP, NAME_SEP + AName + NAME_SEP) then AList else AList + NAME_SEP + AName;
+end;
+
+function ReferencedNames(const ASig: string): string;
+var
+  I, S, Nx, Depth: Integer;
+begin
+  Result:= '';
+  Depth:= 0;  { open [ and <: a comma in there separates types or bounds, not declarators }
+  I:= 1;
+  while I <= Length(ASig) do
+  begin
+    if not CharInSet(ASig[I], WORD_CHARS) then
+    begin
+      if CharInSet(ASig[I], ['[', '<']) then Inc(Depth)
+      else if CharInSet(ASig[I], [']', '>']) and (Depth > 0) then Dec(Depth);
+      Inc(I);
+      Continue;
+    end;
+    S:= I;
+    while (I <= Length(ASig)) and CharInSet(ASig[I], WORD_CHARS) do Inc(I);
+    var W: string:= Copy(ASig, S, I - S);
+    if CharInSet(W[1], ['0'..'9']) or ((S > 1) and (ASig[S - 1] = '$')) or (IndexText(W, KNOWN_WORDS) >= 0) then Continue;
+    Nx:= I;
+    while (Nx <= Length(ASig)) and CharInSet(ASig[Nx], SPACE_CHARS) do Inc(Nx);
+    if (Nx <= Length(ASig)) and ((ASig[Nx] = ':') or ((ASig[Nx] = ',') and (Depth = 0))) then Continue;
+    Result:= WithName(Result, W);
+  end;
+end;
+
+{ ASource without its comments. A directive is code here: it can change the layout. }
+function WithoutComments(const ASource: string): string;
+var
+  I, Stop: Integer;
+
+  { Just past the AClose that follows I, or past the end. }
+  function After(const AClose: string): Integer;
+  begin
+    Result:= PosEx(AClose, ASource, I + 1);
+    Result:= if Result = 0 then Length(ASource) + 1 else Result + Length(AClose);
+  end;
+
+begin
+  var SB: TStringBuilder:= TStringBuilder.Create(Length(ASource));
+  try
+    I:= 1;
+    while I <= Length(ASource) do
+    begin
+      var Two: string:= Copy(ASource, I, 2);
+      var Keep: Boolean:= True;
+      Stop:= I + 1;
+      if ASource[I] = '''' then Stop:= After('''')
+      else if ASource[I] = '{' then
+      begin
+        Stop:= After('}');
+        Keep:= Two = '{$';
+      end
+      else if Two = '(*' then
+      begin
+        Stop:= After('*)');
+        Keep:= Copy(ASource, I + Length(Two), 1) = '$';
+      end
+      else if Two = '//' then
+      begin
+        Stop:= After(#10);
+        Keep:= False;
+      end;
+      if Keep then SB.Append(Copy(ASource, I, Stop - I)) else SB.Append(' ');
+      I:= Stop;
+    end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+{ TDeclBodyReader }
+
+constructor TDeclBodyReader.Create(const AStore: ISymbolStore);
+begin
+  inherited Create;
+  FStore := AStore;
+  FLines := TDictionary<Int64, TArray<string>>.Create;
+  FBodies:= TDictionary<string, TDeclBody>.Create;
+end;
+
+destructor TDeclBodyReader.Destroy;
+begin
+  FBodies.Free;
+  FLines.Free;
+  inherited Destroy;
+end;
+
+class function TDeclBodyReader.HasBody(const AKind: string): Boolean;
+begin
+  Result:= MatchText(AKind, ['record', 'class', 'interface', 'enum']);
+end;
+
+function TDeclBodyReader.LinesOf(AFileId: Int64): TArray<string>;
+begin
+  if FLines.TryGetValue(AFileId, Result) then Exit;
+  try
+    Result:= ReadSourceFileLines(FStore.GetFilePath(AFileId));
+  except  { an unreadable source is "not proven" (empty text), never an aborted lint run }
+    on E: Exception do Result:= nil;
+  end;
+  FLines.Add(AFileId, Result);
+end;
+
+function TDeclBodyReader.TextOf(const ASym: TSymbol): string;
+begin
+  Result:= '';
+  var L: TArray<string>:= LinesOf(ASym.FileId);
+  if (ASym.StartLine < 1) or (ASym.StartCol < 1) or (ASym.EndLine < ASym.StartLine) or (ASym.EndLine > Length(L)) then Exit;
+  var Span: TArray<string>:= Copy(L, ASym.StartLine - 1, ASym.EndLine - ASym.StartLine + 1);
+  Span[0]:= Copy(Span[0], ASym.StartCol, MaxInt);
+  if not StartsText(ASym.Name, Span[0]) then Exit;  { the source moved since it was indexed }
+  Result:= NormSig(WithoutComments(string.Join(#10, Span)));
+end;
+
+function TDeclBodyReader.Load(const ASym: TSymbol): TDeclBody;
+begin
+  Result:= Default(TDeclBody);
+  Result.Known:= True;
+  Result.Text := TextOf(ASym);
+  if ASym.Kind in [skClass, skInterface] then
+  begin
+    Result.Members:= ['ancestors: ' + ASym.Heritage];
+    Result.Refs   := ReferencedNames(ASym.Heritage.Replace(',', ';'));
+  end;
+  var Kids: TArray<TSymbol>:= FStore.FindAllChildSymbols(ASym.Id);
+  TArray.Sort<TSymbol>(Kids, TComparer<TSymbol>.Construct(
+    function(const L, R: TSymbol): Integer
+    begin
+      Result:= L.StartLine - R.StartLine;
+      if Result = 0 then Result:= L.StartCol - R.StartCol;
+    end));
+  for var K: TSymbol in Kids do
+  begin
+    Result.Members:= Result.Members + [K.Name + ': ' + K.Signature];
+    for var N: string in ReferencedNames(K.Signature).Split([NAME_SEP], TStringSplitOptions.ExcludeEmpty) do Result.Refs:= WithName(Result.Refs, N);
+    if K.Kind in [skRecord, skClass, skInterface] then Result.Nested:= WithName(Result.Nested, K.Name);
+  end;
+end;
+
+function TDeclBodyReader.BodyOf(const ASite: TDuplicateDeclSite): TDeclBody;
+begin
+  var Key: string:= Format('%d:%d:%s', [ASite.FileId, ASite.StartLine, LowerCase(ASite.Name)]);
+  if FBodies.TryGetValue(Key, Result) then Exit;
+  Result:= Default(TDeclBody);
+  for var S: TSymbol in FStore.FindSymbolsByExactName(ASite.Name) do
+    if (S.FileId = ASite.FileId) and ((S.StartLine = ASite.StartLine) or (S.ForwardLine = ASite.StartLine)) then
+    begin
+      Result:= Load(S);
+      Break;
+    end;
+  FBodies.Add(Key, Result);
+end;
+
+class function TDeclBodyReader.Compare(const A, B: TDeclBody): TBodyCompare;
+begin
+  if not (A.Known and B.Known) then Exit(bcUnproven);
+  if (A.Text <> '') and (A.Text = B.Text) then Exit(bcSame);
+  Result:= if FirstDifference(A, B) <> '' then bcDiffer else bcUnproven;
+end;
+
+class function TDeclBodyReader.FirstDifference(const A, B: TDeclBody): string;
+
+  function MemberAt(const AList: TArray<string>; AIndex: Integer): string;
+  begin
+    Result:= if (AIndex >= 0) and (AIndex < Length(AList)) then AList[AIndex] else '(none)';
+  end;
+
+begin
+  Result:= '';
+  var Last: Integer:= if Length(A.Members) > Length(B.Members) then High(A.Members) else High(B.Members);
+  for var I: Integer:= 0 to Last do
+    if NormSig(MemberAt(A.Members, I)) <> NormSig(MemberAt(B.Members, I)) then Exit(MemberAt(A.Members, I) + ' vs ' + MemberAt(B.Members, I));
+end;
+
+end.

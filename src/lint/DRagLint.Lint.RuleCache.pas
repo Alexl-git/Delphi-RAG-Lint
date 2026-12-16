@@ -33,7 +33,8 @@ const
   /// them on every IDE lint pushed COMMON\BASICS.PAS past the live runner's 8 s budget.
   /// enum-ordinal-persisted also reads the enum's DECLARATION text from disk; a disk edit
   /// with no reindex is the one case its cached answer can trail (its line numbers come from
-  /// the index either way).</remarks>
+  /// the index either way). duplicate-global-decl reads the text of duplicated records / classes / enums the
+  /// same way since 1.69 (EXT-FP).</remarks>
   CACHED_RULES: array[0..4] of string = ('circular-uses', 'enum-helper-separate-units', 'duplicate-global-decl',
     'enum-ordinal-persisted', 'dfm-event-handler-missing');
 

@@ -142,7 +142,7 @@ begin
       var Ppa: string:= DupMsg(All3, 'TPPlainArr');
       FRec.Add('CONTROL: TPPlainArr (^TPlainArr, builtin element type) still says identical', (Ppa <> '') and Ppa.Contains('identical,') and not Ppa.Contains('NOT compared'), Ppa);
       var Td: string:= DupMsg(All3, 'TTableDiff');
-      FRec.Add('CONTROL: TTableDiff (names TRecDiff directly) still says NOT compared', (Td <> '') and Td.Contains('NOT compared'), Td);
+      FRec.Add('TTableDiff (names TRecDiff directly, another body per unit) says DECLARATIONS DIFFER since 1.69 EXT-FP', Td.Contains('DECLARATIONS DIFFER'), Td);
     finally
       All3.Free;
     end;
@@ -167,7 +167,7 @@ end;
 initialization
   TC4Registry.Add('N5FpOrm3Check', ['sql-injection-concat (fires exactly on the TP lines)', 'used-before-assignment (fires exactly on the TP lines)', 'shape 3 scratch index built',
     'TPTableDiff (^TTableDiff, which names the uncompared TRecDiff) is reported and NOT called identical', 'CONTROL: TPPlainArr (^TPlainArr, builtin element type) still says identical',
-    'CONTROL: TTableDiff (names TRecDiff directly) still says NOT compared', 'hardcoded-connection-string (fires exactly on the TP lines)']);
+    'TTableDiff (names TRecDiff directly, another body per unit) says DECLARATIONS DIFFER since 1.69 EXT-FP', 'hardcoded-connection-string (fires exactly on the TP lines)']);
   TDUnitX.RegisterTestFixture(TDLT2n1FpOrm3Test);
 
 end.

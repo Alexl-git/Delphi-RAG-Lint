@@ -67,7 +67,7 @@ begin
       FRec.Add('THoldDiff fires and says DECLARATIONS DIFFER', (M['THoldDiff'] <> '') and M['THoldDiff'].Contains('DECLARATIONS DIFFER') and M['THoldDiff'].Contains('TLeafDiff', True), M['THoldDiff']);
       FRec.Add('THoldSame says identical', TRegEx.IsMatch(M['THoldSame'], 'identical,', [roIgnoreCase]) and not M['THoldSame'].Contains('NOT compared') and not M['THoldSame'].Contains('DIFFER'), M['THoldSame']);
       FRec.Add('THoldGone is identical since v161 NITS', TRegEx.IsMatch(M['THoldGone'], 'identical,', [roIgnoreCase]) and not M['THoldGone'].Contains('NOT compared') and not M['THoldGone'].Contains('DIFFER'), M['THoldGone']);
-      FRec.Add('TRecHold stays NOT compared', M['TRecHold'].Contains('NOT compared') and not TRegEx.IsMatch(M['TRecHold'], 'identical,', [roIgnoreCase]) and not M['TRecHold'].Contains('DIFFER'), M['TRecHold']);
+      FRec.Add('TRecHold (record bodies equal) is identical since 1.69 EXT-FP', TRegEx.IsMatch(M['TRecHold'], 'identical,', [roIgnoreCase]) and not M['TRecHold'].Contains('NOT compared') and not M['TRecHold'].Contains('DIFFER'), M['TRecHold']);
     finally
       M.Free;
     end;
@@ -87,7 +87,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('M1Rf1Check', ['scratch index built', 'POSITIVE TPlain still fires and says identical', 'TLeafDiff says DECLARATIONS DIFFER', 'THoldDiff fires and says DECLARATIONS DIFFER', 'THoldSame says identical', 'THoldGone is identical since v161 NITS', 'TRecHold stays NOT compared']);
+  TC4Registry.Add('M1Rf1Check', ['scratch index built', 'POSITIVE TPlain still fires and says identical', 'TLeafDiff says DECLARATIONS DIFFER', 'THoldDiff fires and says DECLARATIONS DIFFER', 'THoldSame says identical', 'THoldGone is identical since v161 NITS', 'TRecHold (record bodies equal) is identical since 1.69 EXT-FP']);
   TDUnitX.RegisterTestFixture(TDLT2m1Rf1Test);
 
 end.

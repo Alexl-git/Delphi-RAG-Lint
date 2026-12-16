@@ -1,6 +1,6 @@
 unit DLT.T2o1.Nits;
 
-/// <summary>Twin of run_v161_nits.ps1 (1.61 lane NITS): the 1.60 review nits. Shape 1 hardcoded-connection-string fires on a doubled-quote password and stays quiet on a concatenation, a placeholder and a bare keyword; shape 2 duplicate-global-decl compares a type that names only LIBRARY names as identical and still says "NOT compared" for a project record without signature; shape 3 a legacy (1.51.0) marker hash recorded a little higher still verifies while one recorded far higher does not (floor span 8, proportional span metric div 8, both edges); shape 4 the viewhost stage runner leaves no dl-viewstage-* folder behind when it dies.</summary>
+/// <summary>Twin of run_v161_nits.ps1 (1.61 lane NITS): the 1.60 review nits. Shape 1 hardcoded-connection-string fires on a doubled-quote password and stays quiet on a concatenation, a placeholder and a bare keyword; shape 2 duplicate-global-decl compares a type that names only LIBRARY names as identical and says the same for a project record with an equal body (1.69 EXT-FP); shape 3 a legacy (1.51.0) marker hash recorded a little higher still verifies while one recorded far higher does not (floor span 8, proportional span metric div 8, both edges); shape 4 the viewhost stage runner leaves no dl-viewstage-* folder behind when it dies.</summary>
 /// <remarks>Same checks and expectations as the runner. The shape 1 and 2 units are the runner's here-strings, kept verbatim as tests\dltester\areas\t2o1\fixtures\nits_*.txt. The engine runs in-process (TDLEngine), stdout only (the JSON verbs), --rules-dir is the repo rules folder as the runner's -Rules default; shape 4 runs the stage runner in a pwsh child through TDLProcess with its temp variables pointed at a scratch folder inside the child. Category t2o1.</remarks>
 
 interface
@@ -151,7 +151,7 @@ begin
     M:= DupMsg(All2, 'TLibNames');
     FRec.Add('TLibNames (array of the library type TStrings) says identical', (M <> '') and M.Contains('identical,') and not M.Contains('NOT compared'), M);
     M:= DupMsg(All2, 'TProjArr');
-    FRec.Add('CONTROL: TProjArr (names the project record TProjRec, no signature compare) still says NOT compared', (M <> '') and M.Contains('NOT compared'), M);
+    FRec.Add('TProjArr (names the project record TProjRec, same body) says identical since 1.69 EXT-FP', M.Contains('identical,') and not M.Contains('NOT compared'), M);
 
     // ---- 3 legacy marker span
     var Hdr: string:= ManyHeader(FirstParams);
@@ -211,7 +211,7 @@ end;
 initialization
   TC4Registry.Add('O1NitsCheck', ['hardcoded-connection-string fires exactly on the TP lines', 'shape 2 scratch index built',
     'TLibColors (array of the library type TColor) is reported and says identical', 'TLibNames (array of the library type TStrings) says identical',
-    'CONTROL: TProjArr (names the project record TProjRec, no signature compare) still says NOT compared',
+    'TProjArr (names the project record TProjRec, same body) says identical since 1.69 EXT-FP',
     '3.1 too-many-parameters fires on the unmarked 40-parameter probe (positive control)', '3.2 legacy @44, measures 40 (small recount drop): suppressed',
     '3.3 legacy @60, measures 40 (far higher): stale, finding stays', '3.4 legacy @48 = 40 + 8 (span floor edge): suppressed', '3.5 legacy @49 = one past the floor span: stale',
     '3.6 legacy @108 = 96 + 96 div 8 (proportional edge): suppressed', '3.7 legacy @109 = one past the proportional span: stale',
