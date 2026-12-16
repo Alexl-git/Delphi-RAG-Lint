@@ -16030,7 +16030,7 @@ begin
     for Dir in TDirectory.GetDirectories(ATempRoot, APrefix + '*') do
     begin
       Tail:= Copy(ExtractFileName(Dir), Length(APrefix) + 1, MaxInt);
-      if Pos('_', Tail) > 0 then Tail:= Copy(Tail, 1, Pos('_', Tail) - 1);
+      if Tail.Contains('_') then Tail:= Tail.Substring(0, Tail.IndexOf('_'));
       if (not TryStrToInt(Tail, Pid)) or (Pid <= 0) or (Cardinal(Pid) = GetCurrentProcessId) then Continue;
       H:= OpenProcess(SYNCHRONIZE, False, DWORD(Pid));
       if H <> 0 then
@@ -20597,13 +20597,21 @@ var
 begin
   TargetName:= AArgs.Name;
   if TargetName = '' then TargetName:= AArgs.Path; // positional <T> falls into Path (no --name given)
-  if TargetName = '' then begin Writeln(ErrOutput, 'Usage: drag-lint helpers-of <T> [--json] --db <db> [--db <library-db>]'); Exit(2); end;
+  if TargetName = '' then
+  begin
+    Writeln(ErrOutput, 'Usage: drag-lint helpers-of <T> [--json] --db <db> [--db <library-db>]');
+    Exit(2);
+  end;
   { 1.69.1 CHECKUNIT: EVERY --db is read (the project index first, then e.g. the platform library), so a helper declared
     in a later db is found; a helper listed by two dbs, or the same db given twice, is one row. }
   Dbs:= AArgs.DbPaths;
   if Length(Dbs) = 0 then Dbs:= TArray<string>.Create(AArgs.DbPath);
   for Db in Dbs do
-    if not FileExists(Db) then begin Writeln(ErrOutput, Format('Database not found: %s', [Db])); Exit(2); end;
+    if not FileExists(Db) then
+    begin
+      Writeln(ErrOutput, Format('Database not found: %s', [Db]));
+      Exit(2);
+    end;
 
   Rows:= TList<THelperRow>.Create;
   Seen:= TDictionary<string, Boolean>.Create;
@@ -25321,8 +25329,9 @@ begin
   GCheckUnitDir:= '';
   try
     if TDirectory.Exists(Dir) then TDirectory.Delete(Dir, True);
-  except  // dl:ok try-except-swallowed@1691 -- REVIEWED 2026-12-16 v1691 CHECKUNIT: cleanup of the run's own temp folder must not fail the verb; a folder left behind is only disk
-    on E: Exception do ;
+  except
+    { Cleanup must not fail the verb; the next run sweeps a folder left behind. }
+    on E: Exception do TraceLintChecker('check-unit work folder kept ' + Dir + ': ' + E.Message);
   end;
 end;
 // Compiles ONE unit in full project context (single-unit dcc, deps from DCUs)

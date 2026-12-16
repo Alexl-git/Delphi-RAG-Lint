@@ -65,7 +65,12 @@ const
   INC_UNIT = 'unit uGood;'#13#10'interface'#13#10'{$I broken.inc}'#13#10'implementation'#13#10'end.'#13#10;
   INC_TEXT = 'var Broken: TNoSuchInc;'#13#10;
   DCC_CUT = 128;
-  DEAD_PID = 2147483644; { far above any process id Windows hands out }
+  CUT_TAIL = 40; { what the name, the line number and the start of the message take of the cut }
+  INC_PATH = 'C:\p\broken.inc';  // dl:ok hardcoded-absolute-path@1111 -- REVIEWED 2026-12-16 v1691 INT: text of a fixture compiler message; no file is opened
+  DRIVE = 'C:\';  // dl:ok hardcoded-absolute-path@1111 -- REVIEWED 2026-12-16 v1691 INT: text of a fixture compiler message; no file is opened
+  INC_LINE = 7;
+  CUT_LINE = 27;
+  DEAD_PID = 2_147_483_644; { far above any process id Windows hands out }
   LIB_UNIT = 'unit Classes;'#13#10'interface'#13#10'type'#13#10'  TStringList = class'#13#10'  end;'#13#10 +
     '  TLibListHelper = class helper for TStringList'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10;
   PROJ_UNIT = 'unit PlMain;'#13#10'interface'#13#10'uses Classes;'#13#10'type'#13#10'  TPlThing = class'#13#10'  end;'#13#10 +
@@ -98,7 +103,7 @@ procedure TCheckUnitRun.Execute;
 begin
   try
     Result:= TDLProcess.Run(TDLPaths.EngineExe, FArgs, FWork);
-  except
+  except  // dl:ok try-except-swallowed@1111 -- REVIEWED 2026-12-16 v1691 INT: not swallowed: Failure carries it to the test, which prints it
     on E: Exception do Failure:= E.ClassName + ': ' + E.Message;
   end;
 end;
@@ -146,7 +151,11 @@ end;
 
 procedure TDLV1691CheckUnitFixesTest.ParallelRunsUseTheirOwnFolders;
 begin
-  if not TT4eDcc.Available then begin Assert.Pass('SKIP: no rsvars'); Exit; end;
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass('SKIP: no rsvars');
+    Exit;
+  end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('v1691cu');
   var OldDebug: string:= GetEnvironmentVariable('DRAGLINT_DEBUG');
   var OldTemp, OldTmp: string;
@@ -199,7 +208,11 @@ end;
 
 procedure TDLV1691CheckUnitFixesTest.FailedRunLeavesNoFolder;
 begin
-  if not TT4eDcc.Available then begin Assert.Pass('SKIP: no rsvars'); Exit; end;
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass('SKIP: no rsvars');
+    Exit;
+  end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('v1691cufail');
   var OldTemp, OldTmp: string;
   var Tmp: string:= Fx.P('tmp');
@@ -220,7 +233,11 @@ end;
 
 procedure TDLV1691CheckUnitFixesTest.DeadOwnerFoldersAreSwept;
 begin
-  if not TT4eDcc.Available then begin Assert.Pass('SKIP: no rsvars'); Exit; end;
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass('SKIP: no rsvars');
+    Exit;
+  end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('v1691cusweep');
   var OldTemp, OldTmp: string;
   var Tmp: string:= Fx.P('tmp');
@@ -252,17 +269,17 @@ end;
 procedure TDLV1691CheckUnitFixesTest.ParseLineReadsIncFiles;
 begin
   var F: TCompilerFinding;
-  Assert.IsTrue(TCompileChecker.ParseLine('C:\p\broken.inc(7) Error: E2003 Undeclared identifier: ''X''', F), 'dcc native');
-  Assert.AreEqual('C:\p\broken.inc', F.RawPath);
-  Assert.AreEqual(7, F.LineNo);
+  Assert.IsTrue(TCompileChecker.ParseLine(INC_PATH + '(' + IntToStr(INC_LINE) + ') Error: E2003 Undeclared identifier: ''X''', F), 'dcc native');
+  Assert.AreEqual(INC_PATH, F.RawPath);
+  Assert.AreEqual(INC_LINE, F.LineNo);
   Assert.AreEqual('E2003', F.Code);
-  Assert.IsTrue(TCompileChecker.ParseLine('  broken.inc(7): error E2003: Undeclared identifier: ''X''', F), 'msbuild');
+  Assert.IsTrue(TCompileChecker.ParseLine('  broken.inc(' + IntToStr(INC_LINE) + '): error E2003: Undeclared identifier: ''X''', F), 'msbuild');
   Assert.AreEqual('broken.inc', F.RawPath);
-  Assert.AreEqual(7, F.LineNo);
-  var Dir: string:= 'C:\' + StringOfChar('x', DCC_CUT - 40);
-  Assert.IsTrue(TCompileChecker.ParseLine(Dir + '\broken.inc(27)Error: E2003 Undeclared identifier: ''X''', F), 'cut after the closing bracket');
+  Assert.AreEqual(INC_LINE, F.LineNo);
+  var Dir: string:= DRIVE + StringOfChar('x', DCC_CUT - CUT_TAIL);
+  Assert.IsTrue(TCompileChecker.ParseLine(Dir + '\broken.inc(' + IntToStr(CUT_LINE) + ')Error: E2003 Undeclared identifier: ''X''', F), 'cut after the closing bracket');
   Assert.AreEqual(Dir + '\broken.inc', F.RawPath);
-  Assert.AreEqual(27, F.LineNo);
+  Assert.AreEqual(CUT_LINE, F.LineNo);
   Assert.IsTrue(TCompileChecker.ParseLine(Dir + '\broken.inc(2Error: E2003 Undeclared identifier: ''X''', F), 'cut inside the number');
   Assert.AreEqual(Dir + '\broken.inc', F.RawPath);
   Assert.AreEqual(0, F.LineNo, '2 may be the start of 27: the line is unknown, not invented');
@@ -270,7 +287,11 @@ end;
 
 procedure TDLV1691CheckUnitFixesTest.IncErrorIsReportedAtItsFile;
 begin
-  if not TT4eDcc.Available then begin Assert.Pass('SKIP: no rsvars'); Exit; end;
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass('SKIP: no rsvars');
+    Exit;
+  end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('v1691cuinc');
   try
     PutProject(Fx, 'p', INC_UNIT);

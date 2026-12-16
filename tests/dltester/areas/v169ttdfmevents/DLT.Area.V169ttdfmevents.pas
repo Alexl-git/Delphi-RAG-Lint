@@ -9,10 +9,10 @@ interface
 implementation
 
 uses
-  DLT.V169ttdfmevents.InheritView,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-16 TTDFM-INHERIT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V169ttdfmevents.DfmViewRead,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-16 TTDFM-INHERIT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V169ttdfmevents.ViewWrite,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V169ttdfmevents.ViewRead,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V169ttdfmevents.Regions;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169ttdfmevents.InheritView,  // dl:ok unused-unit-in-uses@3a0f -- REVIEWED 2026-12-16 TTDFM-INHERIT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169ttdfmevents.DfmViewRead,  // dl:ok unused-unit-in-uses@1ec0 -- REVIEWED 2026-12-16 TTDFM-INHERIT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169ttdfmevents.ViewWrite,  // dl:ok unused-unit-in-uses@7759 -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169ttdfmevents.ViewRead,  // dl:ok unused-unit-in-uses@51fc -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V169ttdfmevents.Regions;  // dl:ok unused-unit-in-uses@1480 -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
