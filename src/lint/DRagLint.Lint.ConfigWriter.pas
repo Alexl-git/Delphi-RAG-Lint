@@ -234,8 +234,17 @@ type
     /// <param name="ACfg">The configuration to change; SaveToFile / SaveToProfile write it.</param>
     /// <param name="AName">The catalogue parameter name; case-insensitive.</param>
     /// <param name="AText">The new value; a list is split on commas, parts trimmed, empty parts dropped.</param>
-    /// <returns>False when the parameter is not routed here; ACfg is then unchanged.</returns>
+    /// <returns>False when the parameter is not routed here or its text is refused (ParamTextError); ACfg is then unchanged.</returns>
+    /// <remarks>param_prefix also puts a missing prefix first in the accepted list; an empty one empties it (rule off).
+    /// exception_class: the catalogue default text is not stored while none is configured.</remarks>
     class function SetParamText(var ACfg: TLintConfig; const AName, AText: string): Boolean; static;
+
+    /// <summary>Why SetParamText would refuse a text for a routed parameter.</summary>
+    /// <param name="AName">The catalogue parameter name; case-insensitive.</param>
+    /// <param name="AText">The text typed into the editor.</param>
+    /// <returns>'' when the text is acceptable (or the parameter is not validated); otherwise a one-line message
+    /// naming the parameter, for the options page to show before it writes anything.</returns>
+    class function ParamTextError(const AName, AText: string): string; static;
 
     /// <summary>Writes ToJson to APath as strict 7-bit ASCII bytes, CRLF, no BOM.
     /// A non-ASCII character in any value is written as a JSON \uXXXX escape
@@ -248,7 +257,7 @@ type
     /// thresholds, naming, ifdef_allow, platform_divergent_allow -- come from ACfg and
     /// REPLACE what the file held; every other key (profiles, exclude_paths, ...) is
     /// preserved verbatim. The two allow lists are written only when non-empty, so an
-    /// empty list removes the key. Pinned by DLTester area v169rulestail.
+    /// empty list removes the key. params.index-possibly-out-of-range.exception_class is merged into the file's own params object (other params kept). Pinned by DLTester area v169rulestail.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas)</para>
     /// <para>Calls: DRagLint.Lint.ConfigWriter.TLintConfigWriter.ToJson, DRagLint.Lint.ConfigWriter.TLintConfigWriter.WriteAnsiCrlf, SameText, TJSONPair</para>
@@ -335,6 +344,13 @@ const
   PARAM_PLATFORM_DIVERGENT_ALLOW = 'platform_divergent_allow';
   PARAM_EXEMPT_NAMES = 'param_exempt';
   PARAM_HUNGARIAN = 'param_hungarian';
+  PARAM_PREFIX = 'param_prefix';
+  PARAM_PREFIXES = 'param_prefixes';
+  PARAM_EXCEPTION_CLASS = 'exception_class';
+  KEY_PARAMS = 'params';
+  KEY_INDEX_RULE = 'index-possibly-out-of-range';
+  { The class the index-possibly-out-of-range fix raises when none is configured (the catalogue default). }
+  DEFAULT_EXCEPTION_CLASS = 'EArgumentOutOfRangeException';
   LIST_JOINER = ', ';
 
 /// <summary>A comma-separated text as a list: parts trimmed, empty parts dropped.</summary>
@@ -343,6 +359,43 @@ begin
   Result:= nil;
   for var Part: string in AText.Split([',']) do
     if Trim(Part) <> '' then Result:= Result + [Trim(Part)];
+end;
+
+/// <summary>A "params" object whose index-possibly-out-of-range.exception_class is AClass; every other key of AExisting
+/// is kept. An empty AClass removes the key (and the objects it leaves empty).</summary>
+/// <param name="AExisting">The params object read from the file, or nil; not changed, not owned.</param>
+/// <param name="AClass">The class name to store, or '' to remove it.</param>
+/// <returns>A new object the caller owns (an existing params that is not an object is returned as a clone).</returns>
+function ParamsWithExceptionClass(const AExisting: TJSONValue; const AClass: string): TJSONValue;
+var
+  Params, Index: TJSONObject;
+begin
+  if AExisting is TJSONObject then Params:= AExisting.Clone as TJSONObject
+  else if AExisting <> nil then Exit(AExisting.Clone as TJSONValue)
+  else Params:= TJSONObject.Create;
+  Result:= Params;
+  Index:= if Params.GetValue(KEY_INDEX_RULE) is TJSONObject then Params.GetValue(KEY_INDEX_RULE) as TJSONObject else nil;
+  if Index = nil then
+  begin
+    if AClass = '' then Exit;
+    Params.RemovePair(KEY_INDEX_RULE).Free;
+    Index:= TJSONObject.Create;
+    Params.AddPair(KEY_INDEX_RULE, Index);
+  end;
+  Index.RemovePair(PARAM_EXCEPTION_CLASS).Free;
+  if AClass <> '' then Index.AddPair(PARAM_EXCEPTION_CLASS, AClass)
+  else if Index.Count = 0 then Params.RemovePair(KEY_INDEX_RULE).Free;
+end;
+
+/// <summary>param_prefix: the preferred prefix, which must also be accepted. Unchanged text changes nothing; an empty
+/// one disables param-name-prefix (empty accepted list); otherwise a prefix missing from the list goes first.</summary>
+procedure SetPreferredPrefix(var ACfg: TLintConfig; const APrefix: string);
+begin
+  if APrefix = ACfg.Naming.ParamPrefix then Exit;
+  ACfg.Naming.ParamPrefix:= APrefix;
+  if APrefix = '' then ACfg.Naming.ParamPrefixes:= nil
+  else if not TArray.Contains<string>(ACfg.Naming.ParamPrefixes, APrefix) then
+    ACfg.Naming.ParamPrefixes:= [APrefix] + ACfg.Naming.ParamPrefixes;
 end;
 
 class function TLintConfigWriter.ArrayToJsonArr(
@@ -443,6 +496,9 @@ begin
   { platform_divergent_allow (platform-divergent-define): the same contract }
   if Length(ACfg.PlatformDivergentAllow) > 0 then
     Result.AddPair(PARAM_PLATFORM_DIVERGENT_ALLOW, ArrayToJsonArr(ACfg.PlatformDivergentAllow));
+  { params.index-possibly-out-of-range.exception_class; SaveToFile merges it into an existing params object }
+  if ACfg.IndexGuardExceptionClass <> '' then
+    Result.AddPair(KEY_PARAMS, ParamsWithExceptionClass(nil, ACfg.IndexGuardExceptionClass));
 end;
 
 class procedure TLintConfigWriter.WriteAnsiCrlf(const APath, AJson: string);
@@ -562,6 +618,9 @@ begin
   else if SameText(AName, PARAM_PLATFORM_DIVERGENT_ALLOW) then AText:= string.Join(LIST_JOINER, ACfg.PlatformDivergentAllow)
   else if SameText(AName, PARAM_EXEMPT_NAMES) then AText:= string.Join(LIST_JOINER, ACfg.Naming.ParamExempt)
   else if SameText(AName, PARAM_HUNGARIAN) then AText:= ACfg.Naming.ParamHungarian
+  else if SameText(AName, PARAM_PREFIX) then AText:= ACfg.Naming.ParamPrefix
+  else if SameText(AName, PARAM_PREFIXES) then AText:= string.Join(LIST_JOINER, ACfg.Naming.ParamPrefixes)
+  else if SameText(AName, PARAM_EXCEPTION_CLASS) then AText:= ACfg.IndexGuardExceptionClass
   else
   begin
     AText:= '';
@@ -576,7 +635,24 @@ begin
   else if SameText(AName, PARAM_PLATFORM_DIVERGENT_ALLOW) then ACfg.PlatformDivergentAllow:= SplitList(AText)
   else if SameText(AName, PARAM_EXEMPT_NAMES) then ACfg.Naming.ParamExempt:= SplitList(AText)
   else if SameText(AName, PARAM_HUNGARIAN) then ACfg.Naming.ParamHungarian:= LowerCase(Trim(AText))
+  else if SameText(AName, PARAM_PREFIXES) then ACfg.Naming.ParamPrefixes:= SplitList(AText)
+  else if SameText(AName, PARAM_PREFIX) then SetPreferredPrefix(ACfg, Trim(AText))
+  else if SameText(AName, PARAM_EXCEPTION_CLASS) then
+  begin
+    var ClassName: string:= Trim(AText);
+    Result:= ParamTextError(AName, AText) = '';
+    { the catalogue default shown for "not configured" is not a setting }
+    if Result and not ((ACfg.IndexGuardExceptionClass = '') and SameText(ClassName, DEFAULT_EXCEPTION_CLASS)) then
+      ACfg.IndexGuardExceptionClass:= ClassName;
+  end
   else Result:= False;
+end;
+
+class function TLintConfigWriter.ParamTextError(const AName, AText: string): string;
+begin
+  Result:= '';
+  if SameText(AName, PARAM_EXCEPTION_CLASS) and (Trim(AText) <> '') and not IsValidIdent(Trim(AText), True) then
+    Result:= 'exception_class "' + Trim(AText) + '" is not a Pascal class name (index-possibly-out-of-range); nothing was saved.';
 end;
 
 class procedure TLintConfigWriter.SaveToFile(const APath: string;
@@ -629,13 +705,16 @@ begin
               IsOwned:= True;
               Break;
             end;
-          if not IsOwned then
+          if SameText(Pair.JsonString.Value, KEY_PARAMS) then
+            Merged.AddPair(KEY_PARAMS, ParamsWithExceptionClass(Pair.JsonValue, ACfg.IndexGuardExceptionClass))
+          else if not IsOwned then
             Merged.AddPair(
               TJSONPair(Pair.Clone));
         end;
         { 2. Add freshly-serialized owned pairs }
         for Pair in OwnedObj do
-          Merged.AddPair(TJSONPair(Pair.Clone));
+          if Merged.GetValue(Pair.JsonString.Value) = nil then
+            Merged.AddPair(TJSONPair(Pair.Clone));
         Json:= Merged.Format(2);
       end;
     end;

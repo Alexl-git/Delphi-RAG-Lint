@@ -40,7 +40,10 @@ unit DragLint.Plugin.LintOptionsFrame;
       platform_divergent_allow -> PlatformDivergentAllow (platform-divergent-define; top-level key)
       param_exempt             -> Naming.ParamExempt
       param_hungarian          -> Naming.ParamHungarian
-    NOT routed (the edit box shows the default and is not saved): param_prefixes, exception_class
+      param_prefix             -> Naming.ParamPrefix (also put first in the accepted list when missing)
+      param_prefixes           -> Naming.ParamPrefixes (the accepted list, as entered)
+      exception_class          -> IndexGuardExceptionClass (params.index-possibly-out-of-range; an invalid
+                                  class name is reported by Save and nothing is written)
 
   Naming preset combo (Task 7): a "Naming preset" TComboBox sits at the top
   of the "naming" category group box (Embarcadero (A...) / House (p...) /
@@ -1649,7 +1652,12 @@ end;
 
 function LoadParamInitText(const ACfg: TLintConfig; const AParam: TRuleParam): string;
 begin
-  if TLintConfigWriter.TryParamText(ACfg, AParam.Name, Result) then Exit;
+  if TLintConfigWriter.TryParamText(ACfg, AParam.Name, Result) then
+  begin
+    { an unconfigured exception class shows the catalogue default; SetParamText does not store that back }
+    if (Result = '') and SameText(AParam.Name, 'exception_class') then Result:= AParam.DefaultValue;
+    Exit;
+  end;
   { Naming int (min_identifier_len): handled by pkInt branch in RenderCatalog }
   if IsNamingStringParam(AParam.Name) then
     Result:= GetNamingString(ACfg, AParam.Name)
@@ -2178,6 +2186,8 @@ var
   PE   : TParamEditor ;
   SpnEdt: TSpinEdit   ;
   StrEdt: TEdit       ;
+  Shown : string      ;
+  Problems: TArray<string>;
 begin
   if not FHasData then Exit;
 
@@ -2238,7 +2248,14 @@ begin
         else
         begin
           StrEdt:= TEdit(PE.Ctrl);
-          if IsNamingStringParam(PE.ParamName) then
+          if TLintConfigWriter.TryParamText(FCfg, PE.ParamName, Shown) then
+          begin
+            { routed by the writer; an edit box left as loaded changes nothing }
+            var Problem: string:= TLintConfigWriter.ParamTextError(PE.ParamName, StrEdt.Text);
+            if Problem <> '' then Problems:= Problems + [Problem]
+            else if StrEdt.Text <> Shown then TLintConfigWriter.SetParamText(Cfg, PE.ParamName, StrEdt.Text);
+          end
+          else if IsNamingStringParam(PE.ParamName) then
             SetNamingString(Cfg, PE.ParamName, StrEdt.Text)
           else if SameText(PE.ParamName, 'const_case') then
             Cfg.Naming.ConstCase:= SplitCommaTrimmed(StrEdt.Text)
@@ -2252,6 +2269,13 @@ begin
         end;
       end;
     end;
+  end;
+
+  { An invalid value (exception_class) is reported and nothing is written: never dropped silently. }
+  if Length(Problems) > 0 then
+  begin
+    MessageDlg(string.Join(sLineBreak, Problems), mtError, [mbOK], 0);
+    Exit;
   end;
 
   { Collect the brake from the per-rule 'auto-fix' checkboxes: every fix is ON by
