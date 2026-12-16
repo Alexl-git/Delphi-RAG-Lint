@@ -1,7 +1,7 @@
 # Generate grid column event handlers from the field repository
 
 ```
-drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>]
+drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>]
                           (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 ```
 
@@ -27,8 +27,7 @@ written form compiled against the FDGridProvider sources, loaded, and its handle
 **Which code.** The layout type follows the view: `DBTable`, `DBBanded` or `DBLayout`. A table view takes
 `OnGetDisplayText` from `DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY`, `OnCustomDrawCell` from `GRID_DRAWCELL_BODY`, and
 every other column event from the `DL_LAYOUT_EVENTS` rows of layout `DBTable` with a `FIELD_NAME`. A banded or layout
-view takes every event from `DL_LAYOUT_EVENTS` rows of its own layout. View events (`FIELD_NAME` empty) are not
-column events and are left out.
+view takes every event from `DL_LAYOUT_EVENTS` rows of its own layout. Rows with an empty `FIELD_NAME` are left out.
 
 **Events.** `OnGetDisplayText`, `OnCustomDrawCell`, `OnGetDataText`, `OnGetProperties`, `OnGetCellHint` (the column
 events client forms use most). The handler gets the DevExpress parameter list of the event, so the stored code
@@ -63,15 +62,33 @@ row: there is one body per field and event, no variants); a handler name the uni
 (`cxGridCustomTableView`; `cxGraphics` for OnCustomDrawCell; `cxEdit` for OnGetProperties; `System.Types` /
 `Winapi.Windows` and `Vcl.Controls` for OnGetCellHint); code whose macro names a field the dataset does not have.
 
-**Writing.** The default is a dry run. `--apply` writes every change that is not blocked; `--select <file>` exactly
+**The events of the view itself (1.69).** A view often has one `OnCustomDrawCell` that draws the cells of all its columns.
+`repo read-grid` stores such handlers whole, per form and view (`DL_GRID_VIEW_EVENTS`, repository schema 11); gen-events
+writes them back.
+
+* `--to <view>` takes the events stored for this form and view. `--from <form.view>` takes those of another one, e.g.
+  `--from frmOrders.tvOrders`. When this view has none stored and other views of the same table have, a remark names them.
+* The handler is `<view><Event without On>`, its region `DLFR <view>.<Event> volatile`. The rules are those of the column
+  events: new handler, update of the region, your own handler reported and never touched. A view event needs no table, so a view
+  on a query works too.
+* **The code must fit the form.** It names columns, fields and methods of the form it was read from. Every such name this form
+  and its unit do not declare BLOCKS the change, and the reason lists them: `TfrmOther and its unit have no CellColor,
+  tvOrdersNOTE: the code of frmOrders.tvOrders uses it`. Nothing is renamed or guessed.
+* Names neither form declares cannot be checked: inherited members and names of other units. When the code comes from
+  another form or view, the note of the change lists those this unit uses nowhere: `not checked, declared in neither form: ...`,
+  and the change is UNCHECKED: `--apply` leaves it out, a `--select` file that names it writes it. Compile after such a write.
+* A view the DFM inherits gets no new view handler (blocked): the ancestor form may assign the event itself, and a handler here would
+  replace it at run time.
+
+**Writing.** The default is a dry run. `--apply` writes every checked change that is not blocked; `--select <file>` exactly
 the ids its file names (one per line, or `all`, with the `# plan <id>` line of the dry run); `--dry-run` wins over
 both. The new DFM is converted to binary by the Delphi reader before anything is written; the DFM and the unit each
 get a backup `<file>.before-write-dfm-<timestamp>` beside them. Exit 0 ok, 1 form / view / repository (below schema
-3) / write failure, 2 usage.
+3) / write failure or no stored view events of `--from`, 2 usage.
 
 **JSON** (`--json`): `verb`, `mode`, `plan`, `form`, `dfm`, `unit`, `view`, `class`, `layout`, `table`,
-`handlers` (`id`, `column`, `event`, `handler`, `op` = `insert` / `update`), `changeSet`, `notes` (where each body is stored; what an update overwrites), `remarks`,
+`handlers` (`id`, `column` -- the view for a view event --, `event`, `handler`, `op` = `insert` / `update`), `changeSet`, `notes` (where each body is stored; what an update overwrites), `remarks`,
 `applied`, `written`, `backups`.
 
-Not built: view-level events, event variants (two bodies for one field and event), replacing your own handler.
+Not built: splitting a view event into column events, event variants (two bodies for one field and event), replacing your own handler.
 `repo write-grid` does not call gen-events; run it after write-grid on the same view.

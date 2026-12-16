@@ -60,6 +60,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.JSON,
   FireDAC.Comp.Client,
@@ -67,6 +68,7 @@ uses
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.EventGen,
+  DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -75,6 +77,7 @@ const
   EXIT_USAGE = 2;
   SUB_NAME = 'gen-events';
   PLAN_MARK = '# plan ';
+  FROM_PARTS = 2; // FORM.VIEW
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
 
 type
@@ -85,6 +88,8 @@ type
     DfmFile: string;
     UnitFile: string;
     View: string;
+    FromForm: string;
+    FromView: string;
     Table: string;
     SelectFile: string;
     Write: Boolean;
@@ -117,6 +122,8 @@ begin
 end;
 
 function ReadOptions(pJson: Boolean; out pError: string): TRunOptions;
+var
+  VFrom: TArray<string>;
 begin
   pError := '';
   Result := Default(TRunOptions);
@@ -124,6 +131,12 @@ begin
   Result.DfmFile := CommandLineValue('--dfm');
   Result.UnitFile := CommandLineValue('--unit');
   Result.View := CommandLineValue('--to');
+  VFrom := CommandLineValue('--from').Split(['.']);
+  if Length(VFrom) = FROM_PARTS then
+  begin
+    Result.FromForm := VFrom[0];
+    Result.FromView := VFrom[1];
+  end;
   Result.Table := CommandLineValue('--table');
   Result.SelectFile := CommandLineValue('--select');
   Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
@@ -131,6 +144,8 @@ begin
     pError := 'give the form: --dfm <file.dfm>'
   else if Result.View = '' then
     pError := 'give the grid view whose columns get the handlers: --to <view>'
+  else if (VFrom <> nil) and ((Result.FromForm = '') or (Result.FromView = '')) then
+    pError := '--from names the form and view whose stored view events are written: --from <FORM>.<VIEW>'
   else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
     pError := 'the --select file does not exist: ' + Result.SelectFile;
 end;
@@ -154,6 +169,32 @@ begin
     raise EEventGenError.Create('the unit does not exist: ' + pOptions.UnitFile);
 end;
 
+{ 1.69: the stored events of the view (of --from when given: an error when the repository has none), and the other views of the
+  table that have some. }
+procedure LoadViewEventRows(pConn: TFDConnection; const pFormName: string; const pOptions: TRunOptions;
+  var pRequest: TEventGenRequest);
+var
+  VEvent: TFrViewEvent;
+  VName: string;
+begin
+  if pOptions.FromForm <> '' then
+  begin
+    pRequest.ViewEvents := LoadViewEvents(pConn, pOptions.FromForm, pOptions.FromView);
+    if Length(pRequest.ViewEvents) = 0 then
+      raise EEventGenError.Create('the repository holds no view events of ' + pOptions.FromForm + '.' + pOptions.FromView
+        + ' (repo read-grid --apply on that form stores them)');
+    Exit;
+  end;
+  pRequest.ViewEvents := LoadViewEvents(pConn, pFormName, pOptions.View);
+  for VEvent in LoadViewEvents(pConn, '', '') do
+  begin
+    VName := VEvent.FormName + '.' + VEvent.ViewName;
+    if (pRequest.TableName <> '') and SameText(VEvent.TableName, pRequest.TableName)
+      and not MatchText(VName, pRequest.OtherViews) and not SameText(VName, pFormName + '.' + pOptions.View) then
+      pRequest.OtherViews := pRequest.OtherViews + [VName];
+  end;
+end;
+
 { The table, the layout and the stored bodies the repository offers for the view. }
 function LoadRequest(const pPath: string; const pForm: TGridCopyForm; const pOptions: TRunOptions): TEventGenRequest;
 var
@@ -165,14 +206,19 @@ begin
   Result.TableName := EventGenTableOf(pForm, pOptions.View, VFormName, VLayout);
   if pOptions.Table <> '' then
     Result.TableName := pOptions.Table;
-  if Result.TableName = '' then
-    raise EEventGenUsage.Create('the table of ' + pOptions.View + ' is not known (its dataset names none): give --table <TABLE>');
   if not TFile.Exists(pPath) then
     raise EEventGenError.Create('the repository does not exist: ' + pPath);
   VConn := OpenRepository(pPath, True);
   try
-    Result.Rows := LoadEventGenRows(VConn, Result.TableName, VLayout);
-    Result.Fields := LoadEventGenFields(VConn, Result.TableName);
+    LoadViewEventRows(VConn, VFormName, pOptions, Result);
+    { view events need no table }
+    if (Result.TableName = '') and (Length(Result.ViewEvents) = 0) then
+      raise EEventGenUsage.Create('the table of ' + pOptions.View + ' is not known (its dataset names none): give --table <TABLE>');
+    if Result.TableName <> '' then
+    begin
+      Result.Rows := LoadEventGenRows(VConn, Result.TableName, VLayout);
+      Result.Fields := LoadEventGenFields(VConn, Result.TableName);
+    end;
   finally
     VConn.Free;
   end;

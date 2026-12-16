@@ -11,6 +11,7 @@ interface
 
 uses
   System.SysUtils,
+  DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridRead;
 
 const
@@ -25,13 +26,21 @@ const
 /// <remarks>An event named in Warnings stays in View.Events, so a stored row of it is not taken for deleted.</remarks>
 procedure ReadViewEventCode(var pForm: TFrGridReadForm; const pUnitFile: string);
 
+/// <summary>The names a form and its unit declare: the components, the members of the form class and every type, constant,
+/// variable and routine of the unit.</summary>
+/// <param name="pUnit">The parsed unit; nil = the components only.</param>
+/// <param name="pFormClass">The form class.</param>
+/// <param name="pComponents">Component names of the DFM.</param>
+/// <returns>The names as they are declared, the components first; a name of an ancestor class or a used unit is not among
+/// them.</returns>
+function FormDeclaredNames(pUnit: TDfmrUnit; const pFormClass: string; const pComponents: TArray<string>): TArray<string>;
+
 implementation
 
 uses
   System.StrUtils,
   System.IOUtils,
   System.Generics.Collections,
-  DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridEventRegion,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridViewEvents;

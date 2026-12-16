@@ -20,6 +20,10 @@ unit DRagLint.FieldRepo.EventGen;
   DRagLint.FieldRepo.DfmWrite: every byte outside a change is copied unchanged. It writes no file (the caller passes the
   outputs to WriteOutputs, which makes the backups). The repository is read by LoadEventGenRows only.
 
+  View events (1.69, owner 2026-12-15): the code of an event of the VIEW itself (TEventGenRequest.ViewEvents, rows of
+  DL_GRID_VIEW_EVENTS) goes into a handler VIEW + event the same way, whole and without macros. A name of its own form the
+  code uses and this form and unit lack blocks it.
+
   Tests: tests\fieldrepo\EventGenTests.dpr (runner tests\autotest\run_v161_FR2EVENTS.ps1: bytes, the CLI, then the
   written form compiles and LOADS and its handlers run). }
 
@@ -32,6 +36,7 @@ uses
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.Handlers;
 
 type
@@ -84,6 +89,12 @@ type
     /// <summary>1.64: the FIELD_NAMEs of the table (LoadEventGenFields). Read only for a `TFDGPGridTableView`: it has
     /// no design-time dataset, so its macros are checked against these; empty = every macro is blocked.</summary>
     Fields: TArray<string>;
+    /// <summary>1.69: the stored events of the view itself, or (gen-events --from) of a view of another form whose code this
+    /// view gets. FormName and ViewName of a row say whose code it is.</summary>
+    ViewEvents: TArray<TFrViewEvent>;
+    /// <summary>1.69: FORM.VIEW of the other views of the same table the repository holds view events of; only named in a
+    /// remark, when ViewEvents is empty.</summary>
+    OtherViews: TArray<string>;
   end;
 
   /// <summary>How ApplyEventGen carries out one change. Made by PlanEventGen; read-only for callers.</summary>
@@ -96,7 +107,7 @@ type
   TEventGenStep = record
     /// <summary>Id of the change.</summary>
     ChangeId: Integer;
-    /// <summary>Component name of the column and the event it gets.</summary>
+    /// <summary>Component name of the column (1.69: or of the view, for a view event) and the event it gets.</summary>
     Column: string;
     Event: string;
     /// <summary>The new method: name, parameter list without parentheses, lines between begin and end (the DLFR
@@ -132,7 +143,8 @@ type
     Provider: Boolean;
     /// <summary>The changes in id order (ids 1..n), one per column and event: op insert, Target `FILE.dfm COLUMN`,
     /// Prop the event, NewValue the new handler; 1.69 op update = the volatile region of an assigned handler is rewritten,
-    /// OldValue = NewValue = the handler. Blocked = why it can never be applied; every other change is checked.</summary>
+    /// OldValue = NewValue = the handler; the events of the view itself follow, Target `FILE.dfm VIEW`. Blocked = why it can never be applied; every other change is checked, but (1.69) a view
+    /// event from another form or view whose code uses names nobody could check.</summary>
     Changes: TArray<TFrChange>;
     /// <summary>One entry per change, same index: where the body is stored; an update adds what the rewrite does (hand edits
     /// overwritten and how many lines go, a hashed region converted).</summary>
@@ -238,7 +250,9 @@ function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TAr
 /// (a hashed region edited by hand, as repo gen-calc refuses it); an event not assigned is an insert of handler COLUMN + event
 /// without `On`. BLOCKED: no unit that
 /// declares the form class; an event without a known signature; a second body for the same field and event (both
-/// changes); a handler name the unit already has; a handler whose types the interface uses clause lacks
+/// changes); (1.69) a view event whose code uses a component, member or declaration of its own form that this form and unit do
+/// not have (each is named; names no form declares are listed in the note of the change when the code comes from another form or
+/// view: DL cannot check them); a handler name the unit already has; a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell; cxEdit for OnGetProperties; System.Types / Winapi.Windows
 /// and Vcl.Controls for OnGetCellHint); code whose macro names a field the view's dataset does not have.
 /// 1.64, a `TFDGPGridTableView`: its `TFDGPGridColumn` items are planned as a table view's columns and the macros
@@ -260,7 +274,7 @@ function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TAr
 /// </remarks>
 function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
 
-/// <summary>The ids of the changes a plan applies by default: every change that is not blocked.</summary>
+/// <summary>The ids of the changes a plan applies by default: every checked change that is not blocked.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>The ids in order.</returns>
 /// <remarks>
@@ -360,7 +374,9 @@ uses
   System.Hash,
   System.JSON,
   FireDAC.Stan.Param,
+  DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridEventRegion,
+  DRagLint.FieldRepo.GridViewEventRead,  // dl:ok uses-global-census@6962 -- REVIEWED 2026-12-16 TT-DFM-EVENTS: the separator belongs to the unit that writes the name list
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 
@@ -404,6 +420,13 @@ const
   SOURCE_DISPLAY_TEXT = 'DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY';
   SOURCE_DRAW_CELL = 'DL_FIELDS_INFO.GRID_DRAWCELL_BODY';
   SOURCE_LAYOUT = 'DL_LAYOUT_EVENTS ';
+  SOURCE_VIEW_EVENT = 'DL_GRID_VIEW_EVENTS %s.%s';
+  { a unit around stored code, to read the names it uses }
+  PROBE_METHOD = 'DLProbe';
+  PROBE_UNIT = 'unit DLProbe;'#13#10'interface'#13#10'implementation'#13#10'procedure %s.%s(%s);'#13#10'begin'#13#10'%s'#13#10'end;'#13#10'end.'#13#10;
+  { names every unit has }
+  SYSTEM_NAMES: array[0..19] of string = ('Self', 'True', 'False', 'nil', 'Exit', 'Break', 'Continue', 'Result', 'Integer',
+    'string', 'Boolean', 'Double', 'Variant', 'Inc', 'Dec', 'Length', 'Copy', 'Pos', 'Assigned', 'Round');
   WHY_NO_UNIT = 'no unit: a new handler needs its declaration in the form class';
   WHY_TWO_BODIES = 'the repository holds two bodies for %s %s: one body per field and event (there are no variants)';
   SQL_FIELD_BODIES = 'SELECT "FIELD_NAME", "GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" ' +
@@ -481,11 +504,12 @@ type
     FDatasetName: string;
     FFields: TArray<TFrhField>;
     FTaken: TArray<string>;
+    FDeclared: TArray<string>; // the names the form and its unit declare (ReadDeclared)
     function PropText(pObject: Integer; const pName: string): string;
     function Children(pObject: Integer): TArray<Integer>;
     procedure FindDataset;
     procedure CheckUnit;
-    function MissingUnit(const pEvent: string): string;
+    function MissingUnit(const pUnits: string): string;
     function BodyCount(const pField, pEvent: string): Integer;
     function AddChange(const pColumn, pEvent, pHandler, pBlocked, pNote: string): Integer;
     function Content(const pRow: TEventGenRow; out pContent: string): string;
@@ -493,6 +517,10 @@ type
     procedure PlanAssigned(const pColumn, pHandler: string; const pRow: TEventGenRow);
     procedure PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
     procedure RemarkAncestorColumns(const pSeen: TArray<string>);
+    procedure ReadDeclared;
+    function MissingNames(const pEvent: TFrViewEvent): string;
+    function UncheckedNames(const pEvent: TFrViewEvent; const pParams: string): string;
+    procedure PlanViewEvent(const pEvent: TFrViewEvent);
     procedure Seal;
   public
     constructor Create(const pForm: TGridCopyForm);
@@ -640,15 +668,15 @@ begin
     end;
 end;
 
-{ The first unit group of the event's signature the interface uses clause lacks; '' = none. }
-function TEventGenPlanner.MissingUnit(const pEvent: string): string;
+{ The first unit group of an event's signature the interface uses clause lacks; '' = none. }
+function TEventGenPlanner.MissingUnit(const pUnits: string): string;
 var
   VGroup: string;
 begin
   Result := '';
   if FUnit = nil then
     Exit;
-  for VGroup in SIGNATURES[SignatureIndex(pEvent)].Units.Split([';']) do
+  for VGroup in pUnits.Split([';'], TStringSplitOptions.ExcludeEmpty) do
     if not FUnit.UsesAny(VGroup.Split(['|'])) then
       Exit(VGroup.Replace('|', ' or '));
 end;
@@ -792,7 +820,7 @@ begin
     VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler;
   if VBlocked = '' then
   begin
-    VUnitName := MissingUnit(pRow.Event);
+    VUnitName := MissingUnit(SIGNATURES[SignatureIndex(pRow.Event)].Units);
     if VUnitName <> '' then
       VBlocked := 'the interface section of the unit does not use ' + VUnitName + ' (' + pRow.Event + ')';
   end;
@@ -831,7 +859,151 @@ begin
     end;
 end;
 
-procedure TEventGenPlanner.Seal;var
+{ ---- 1.69: the events of the view itself ---- }
+
+procedure TEventGenPlanner.ReadDeclared;
+var
+  VUnit: TDfmrUnit;
+  VObject: TDfmwObject;
+  VComponents: TArray<string>;
+begin
+  if FDeclared <> nil then
+    Exit;
+  VComponents := nil;
+  for VObject in FDoc.Objects do
+    if VObject.Name <> '' then
+      VComponents := VComponents + [VObject.Name];
+  VUnit := TDfmrUnit.CreateFromText(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes)), FForm.UnitFile);
+  try
+    FDeclared := FormDeclaredNames(VUnit, FFormClass, VComponents);
+  finally
+    VUnit.Free;
+  end;
+end;
+
+{ The names of its own form the code uses and this form and its unit lack, comma-separated; '' = none. }
+function TEventGenPlanner.MissingNames(const pEvent: TFrViewEvent): string;
+var
+  VName: string;
+  VMissing: TArray<string>;
+begin
+  ReadDeclared;
+  VMissing := nil;
+  for VName in pEvent.Names.Split([VIEW_EVENT_NAME_SEPARATOR], TStringSplitOptions.ExcludeEmpty) do
+    if not MatchText(VName, FDeclared) then
+      VMissing := VMissing + [VName];
+  Result := string.Join(', ', VMissing);
+end;
+
+{ Code of another form or view: the names neither form declares and this unit uses nowhere (inherited members, names of other
+  units). Nobody can tell from here whether they compile. }
+function TEventGenPlanner.UncheckedNames(const pEvent: TFrViewEvent; const pParams: string): string;
+var
+  VUnit: TDfmrUnit;
+  VName: string;
+  VOwn, VFree: TArray<string>;
+begin
+  Result := '';
+  if SameText(pEvent.FormName, FPlan.FormName) and SameText(pEvent.ViewName, FDoc.Objects[FView].Name) then
+    Exit;
+  ReadDeclared;
+  VOwn := pEvent.Names.Split([VIEW_EVENT_NAME_SEPARATOR], TStringSplitOptions.ExcludeEmpty) + FDeclared;
+  VFree := nil;
+  VUnit := TDfmrUnit.CreateFromText(Format(PROBE_UNIT, [FFormClass, PROBE_METHOD, pParams, pEvent.Code]), FForm.UnitFile);
+  try
+    for VName in VUnit.WholeBody(FFormClass, PROBE_METHOD, EventParamNames(pParams)).Names do
+      if not MatchText(VName, VOwn) and not MatchText(VName, SYSTEM_NAMES) and (FUnit.Mentions(VName) = 0) then
+        VFree := VFree + [VName];
+  finally
+    VUnit.Free;
+  end;
+  Result := string.Join(', ', VFree);
+end;
+
+{ One stored event of the view: a remark when the view has the user's own handler or the region is current, an update of the
+  region, or a new handler VIEW + event. }
+procedure TEventGenPlanner.PlanViewEvent(const pEvent: TFrViewEvent);
+var
+  VStep: TEventGenStep;
+  VType: TFrViewEventType;
+  VState: TFrGridEventState;
+  VAssigned, VBlocked, VNote, VWhy, VReason: string;
+  VUnchecked: Boolean;
+begin
+  VUnchecked := False;
+  VStep := Default(TEventGenStep);
+  VStep.Column := FDoc.Objects[FView].Name;
+  VStep.Event := pEvent.Event;
+  VStep.Update := FDoc.TryProp(FView, pEvent.Event, VAssigned);
+  VStep.Handler := if VStep.Update then Trim(VAssigned) else VStep.Column + pEvent.Event.Substring(EVENT_PREFIX_LENGTH);
+  VBlocked := FUnitProblem;
+  if not FindViewEventType(pEvent.Event, VType) and (VBlocked = '') then
+    VBlocked := 'no handler signature is known for the view event ' + pEvent.Event;
+  VStep.Params := VType.Params;
+  VStep.Job := GridEventJob(FFormClass, VStep.Handler, VStep.Column, pEvent.Event, VStep.Params, FFields);
+  if VBlocked = '' then
+  begin
+    if not EventRegionContent(nil, pEvent.Code, VStep.Job.Content, VBlocked) and (VBlocked = '') then
+      VBlocked := 'the ' + pEvent.Event + ' code cannot be generated';
+    VWhy := MissingNames(pEvent);
+    if (VBlocked = '') and (VWhy <> '') then
+      VBlocked := FFormClass + ' and its unit have no ' + VWhy + ': the code of ' + pEvent.FormName + '.' + pEvent.ViewName
+        + ' uses it';
+  end;
+  VNote := Format(SOURCE_VIEW_EVENT, [pEvent.FormName, pEvent.ViewName]);
+  if VStep.Update then
+  begin
+    VState := if FUnitProblem <> '' then gesOwn else GridEventState(FForm.UnitBytes, FForm.UnitFile, VStep.Job, VWhy);
+    if VState in [gesOwn, gesCurrent] then
+    begin
+      FPlan.Remarks := FPlan.Remarks + [VStep.Column + '.' + pEvent.Event + ' is assigned to ' + VStep.Handler + ' already: '
+        + (if VState = gesOwn then 'not replaced' else 'its region is current')];
+      Exit;
+    end;
+    if VBlocked = '' then
+      if VState = gesBlocked then
+        VBlocked := VWhy
+      else
+        VNote := VNote + '; ' + VWhy;
+  end
+  else if VBlocked = '' then
+  begin
+    VWhy := MissingUnit(VType.Units);
+    { an event the ancestor form assigns does not show in this DFM: a handler here would replace it at run time }
+    if SameText(FDoc.Objects[FView].Kind, KIND_INHERITED) then
+      VBlocked := VStep.Column + ' is inherited and the ancestor form may assign ' + pEvent.Event
+        + ' itself: generate in the ancestor''s DFM and unit'
+    else if MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0) then
+      VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler
+    else if VWhy <> '' then
+      VBlocked := 'the interface section of the unit does not use ' + VWhy + ' (' + pEvent.Event + ')'
+    else if not NewHandlerRegion(nil, VStep.Column, pEvent.Event, pEvent.Code, CRLF, VStep.Body, VReason) then
+      VBlocked := VReason;
+  end;
+  if VBlocked = '' then
+  begin
+    VWhy := UncheckedNames(pEvent, VStep.Params);
+    VUnchecked := VWhy <> '';
+    if VUnchecked then
+      VNote := VNote + '; not checked, declared in neither form: ' + VWhy;
+  end;
+  VStep.ChangeId := AddChange(VStep.Column, pEvent.Event, VStep.Handler, VBlocked, VNote);
+  { nobody knows whether it compiles here: written only when a --select file names it }
+  if VUnchecked then
+    FPlan.Changes[High(FPlan.Changes)].Checked := False;
+  if VStep.Update then
+  begin
+    FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
+    FPlan.Changes[High(FPlan.Changes)].OldValue := VStep.Handler;
+  end;
+  if VBlocked <> '' then
+    Exit;
+  FTaken := FTaken + [VStep.Handler];
+  FPlan.Steps := FPlan.Steps + [VStep];
+end;
+
+procedure TEventGenPlanner.Seal;
+var
   VText: string;
 begin
   VText := THashSHA2.GetHashString(BytesText(FForm.DfmBytes, 0, Length(FForm.DfmBytes))) + #10
@@ -846,6 +1018,7 @@ var
   VColumn: Integer;
   VField: string;
   VRow: TEventGenRow;
+  VEvent: TFrViewEvent;
   VDone, VSeen: TArray<string>;
 begin
   FPlan.Form := FForm;
@@ -868,10 +1041,15 @@ begin
       end;
   end;
   RemarkAncestorColumns(VSeen);
-  if Length(pRequest.Rows) = 0 then
+  for VEvent in pRequest.ViewEvents do
+    PlanViewEvent(VEvent);
+  if (Length(pRequest.ViewEvents) = 0) and (Length(pRequest.OtherViews) > 0) then
+    FPlan.Remarks := FPlan.Remarks + ['the repository holds view events of ' + string.Join(', ', pRequest.OtherViews)
+      + ' for this table, none of ' + FPlan.FormName + '.' + pRequest.View + ': --from FORM.VIEW takes them'];
+  if (Length(pRequest.Rows) = 0) and (pRequest.TableName <> '') then
     FPlan.Remarks := FPlan.Remarks + ['the repository holds no ' + FPlan.Layout + ' column event code for table '
       + pRequest.TableName]
-  else if Length(FPlan.Changes) = 0 then
+  else if (Length(pRequest.Rows) > 0) and (Length(FPlan.Changes) = 0) then
     FPlan.Remarks := FPlan.Remarks + ['no column of ' + pRequest.View + ' lacks a handler the repository holds code for'];
   Seal;
   Result := FPlan;
@@ -986,7 +1164,7 @@ var
 begin
   Result := nil;
   for VChange in pPlan.Changes do
-    if VChange.Blocked = '' then
+    if VChange.Checked and (VChange.Blocked = '') then
       Result := Result + [VChange.Id];
 end;
 
