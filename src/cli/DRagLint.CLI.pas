@@ -2965,7 +2965,7 @@ begin
         var DocExts: TArray<string>:= ['.sql', '.ini', '.json', '.pdf'];
         for var DocExt in DocExts do
         begin
-          var DocFiles: TArray<string>:= TDirectory.GetFiles(MdDir, '*' + DocExt, TSearchOption.soTopDirectoryOnly);
+          var DocFiles: TArray<string>:= TDirectory.GetFiles(MdDir, '*' + DocExt, TSearchOption.soTopDirectoryOnly);  // dl:ok taint-path-traversal@d34d -- REVIEWED 2026-12-16 v169 INT-ROLL9: MdDir is the folder of the project file being indexed; listing its documents is the job of the verb
           TArray.Sort<string>(DocFiles);
           for var DocFile in DocFiles do
             if SameText(ExtractFileExt(DocFile), DocExt) then AddOnce(DocFile);

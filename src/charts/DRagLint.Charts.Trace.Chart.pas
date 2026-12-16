@@ -81,7 +81,7 @@ type
   /// <summary>The size caps of a chart (the PS -Caps hashtable, every key present).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.Create (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.Chart.TraceChart (DRagLint.Charts.Trace.Chart.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.Create (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.Chart.TraceChart (DRagLint.Charts.Trace.Chart.pas) ?</para>
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Chart</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -98,7 +98,7 @@ type
     /// <returns>The default caps.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas) (+72 more)</para>
+    /// <para>Called from: DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas) (+75 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -109,8 +109,8 @@ type
   /// <summary>One styled run of a cell: the PS segment @(text, ink, point size, bold).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+3 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Trace.Chart</para>
+  /// <para>Used by: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TChartSeg = record
@@ -130,7 +130,7 @@ type
     /// <returns>The segment.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+3 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -208,8 +208,8 @@ type
   /// <remarks>
   /// The caller frees Manifest.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.Build (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TraceChart (DRagLint.Charts.Trace.Chart.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Chart</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.Build (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TraceChart (DRagLint.Charts.Trace.Chart.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Trace.Chart</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTraceChart = record
@@ -244,7 +244,7 @@ function ChartBreaks(const pText: string; pWidth: Integer): TArray<Integer>;
 /// <remarks>
 /// Port of ConvertTo-ChartCellHtml.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildCondCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildFacetCell (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.HeaderHtml (DRagLint.Charts.Trace.Chart.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Charts.Text.XmlText, DRagLint.Charts.Trace.Chart.ChartBreaks, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Clear, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
@@ -262,7 +262,7 @@ function ChartCellHtml(const pSegs: TArray<TChartSeg>; pWidth: Integer = CHART_W
 /// <remarks>
 /// Port of Format-ChartNumbers.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.Fold (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.FoldSummary (DRagLint.Charts.Trace.Chart.pas)</para>
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.Fold (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.FoldSummary (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.AlsoEdgeLines (DRagLint.Charts.Trace.DataFlow.pas), DRagLint.Charts.Trace.DataFlow.NumberOf (DRagLint.Charts.Trace.DataFlow.pas), DRagLint.Charts.Trace.DataFlow.NumbersOf (DRagLint.Charts.Trace.DataFlow.pas)</para>
 /// <para>Calls: Copy, DRagLint.Charts.Trace.Chart.Two, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: string.Join(', ', Parts.ToArray)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.Two"/>
@@ -284,7 +284,7 @@ function FormatChartNumbers(const pNums: TArray<Integer>): string;
 /// EChartsTrace (R19, raised by the builder this calls) for: no TIERS header, a tier with no lane style, an unknown
 /// section, an actor outside the TIERS, an unnumbered item, a trace with no steps, or a dot that is not 7-bit ASCII.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas)</para>
 /// <para>Calls: DRagLint.Charts.Trace.Chart.TChartBuilder.Build, DRagLint.Charts.Trace.Chart.TChartBuilder.Create</para>
 /// <para>Returns: Builder.Build</para>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.TChartBuilder.Build"/>
@@ -301,12 +301,13 @@ function TraceChart(pTrace: TTrace; pAnchorPaths: TDictionary<string, string>; c
 /// <exception cref="EChartsTrace">The section has no lane rule, or the lane is not in the TIERS header (R19).</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.WalkSteps (DRagLint.Charts.Trace.Chart.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Chart.ChartSqlAnchor, DRagLint.Charts.Trace.Chart.Two</para>
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.WalkSteps (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.TDataFlow.Place (DRagLint.Charts.Trace.DataFlow.pas), DRagLint.Charts.Trace.DataFlow.TDataFlow.Walk (DRagLint.Charts.Trace.DataFlow.pas)</para>
+/// <para>Calls: DRagLint.Charts.Trace.Chart.ChartSqlAnchor, DRagLint.Charts.Trace.Chart.Two, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: if X then LANE_PIPE; LANE_CLIENT</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 27 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.ChartSqlAnchor"/>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.Two"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TraceChartLane(const pSection: string; pItem: TTraceItem; const pLanes: TArray<string>): string;
@@ -316,7 +317,7 @@ function TraceChartLane(const pSection: string; pItem: TTraceItem; const pLanes:
 /// <returns>X, or '' when none.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.AlsoTarget (DRagLint.Charts.Trace.Chart.pas)</para>
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.AlsoTarget (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.TDataFlow.AddAlsoEdges (DRagLint.Charts.Trace.DataFlow.pas)</para>
 /// <para>Returns: if M.Success then M.Groups[1].Value</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -328,7 +329,7 @@ function TraceChartTarget(const pText: string): string;
 /// <returns>'[09] SERVER CALLS X @file:1 -- note'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas)</para>
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.BuildStepCells (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.FlowEdgeLine (DRagLint.Charts.Trace.DataFlow.pas), DRagLint.Charts.Trace.DataFlow.HrefAttr (DRagLint.Charts.Trace.DataFlow.pas)</para>
 /// <para>Calls: DRagLint.Charts.Trace.Chart.TraceChartItemHead, DRagLint.Charts.Trace.FormA.FormatTraceNote</para>
 /// <para>Returns: pNums + ' ' + (if pItem.Actor &lt;&gt; '' then pItem.Actor + ' ' else '') + TraceChartItemHead(pItem) + ' @' + pItem.Anchor</para>
 /// <seealso cref="DRagLint.Charts.Trace.Chart.TraceChartItemHead"/>
@@ -341,26 +342,62 @@ function FormatTraceChartTip(pItem: TTraceItem; const pNums: string): string;
 /// <param name="pTrace">The trace.</param>
 /// <returns>At least one lane, each with an ink (TraceChartLaneInk).</returns>
 /// <exception cref="EChartsTrace">No TIERS header, or a tier without a lane style.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.Build (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.TDataFlow.Create (DRagLint.Charts.Trace.DataFlow.pas)</para>
+/// <para>Calls: DRagLint.Charts.Trace.Chart.TraceChartLaneInk, System.SysUtils.Exception.Create/1, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
+/// <seealso cref="DRagLint.Charts.Trace.Chart.TraceChartLaneInk"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.UpperCase"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TraceChartLanes(pTrace: TTrace): TArray<string>;
 
 /// <summary>The inks of a lane.</summary>
 /// <param name="pLane">CLIENT, PIPE, SERVER or DATABASE.</param>
 /// <returns>Border, fill and header colour; empty for another word.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.EmitLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.NodeAttr (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.NodeHtml (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TraceChartLanes (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.NodeHtml (DRagLint.Charts.Trace.DataFlow.pas) (+1 more)</para>
+/// <para>Returns: [LANE_INK_CLIENT[0], LANE_INK_CLIENT[1], LANE_INK_CLIENT[2]]; [LANE_INK_PIPE[0], LANE_INK_PIPE[1], LANE_INK_PIPE[2]]; [LANE_INK_SERVER[0], LANE_INK_SERVER[1], LANE_INK_SERVER[2]]; [LANE_INK_DATABASE[0], LANE_INK_DATABASE[1], LANE_INK_DATABASE[2]]; nil</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TraceChartLaneInk(const pLane: string): TArray<string>;
 
 /// <summary>Whether a step is anchored in a SQL script, which makes it a database column.</summary>
 /// <param name="pAnchor">The step's anchor, file:line.</param>
 /// <returns>True for a .sql file.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.ClassifyStep (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.Chart.TraceChartLane (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.TDataFlow.Place (DRagLint.Charts.Trace.DataFlow.pas)</para>
+/// <para>Returns: TRegEx.IsMatch(pAnchor, RE_SQL_ANCHOR, [roIgnoreCase])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ChartSqlAnchor(const pAnchor: string): Boolean;
 
 /// <summary>What a step is about: the word after its verb.</summary>
 /// <param name="pText">The step text, e.g. READS OPERAT.NAME.</param>
 /// <returns>OPERAT.NAME; the whole text when it is one word.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.TChartBuilder.ClassifyStep (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.TDataFlow.Place (DRagLint.Charts.Trace.DataFlow.pas)</para>
+/// <para>Returns: if M.Success then M.Groups[1].Value</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TraceChartSubject(const pText: string): string;
 
 /// <summary>A step's words as the charts print them: CROSSES / STOPS spelled out, the grade in brackets.</summary>
 /// <param name="pItem">The step.</param>
 /// <returns>The text without number, actor, anchor and note.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Trace.Chart.FormatTraceChartTip (DRagLint.Charts.Trace.Chart.pas), DRagLint.Charts.Trace.DataFlow.NodeHtml (DRagLint.Charts.Trace.DataFlow.pas)</para>
+/// <para>Returns: 'CROSSES ' + pItem.Text; 'STOPS ' + pItem.Text; pItem.Text + (if pItem.Grade &lt;&gt; '' then ' [' + pItem.Grade + ']' else '')</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TraceChartItemHead(pItem: TTraceItem): string;
 
 implementation

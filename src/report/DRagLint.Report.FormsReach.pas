@@ -198,7 +198,6 @@ uses
   System.IOUtils,
   System.Math,
   System.RegularExpressions,
-  Data.DB,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
   DRagLint.Core.Encoding;

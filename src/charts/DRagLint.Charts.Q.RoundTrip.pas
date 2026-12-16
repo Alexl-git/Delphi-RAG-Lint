@@ -847,7 +847,7 @@ begin
     begin
       var Flow:= TDataFlow.Create(Reread);
       try
-        pNodes:= Flow.Nodes.Count;
+        pNodes:= Integer(Flow.Nodes.Count); // the nodes of one chart, far below 2^31
         pFields:= [TMetaField.Str('View', VIEW_DATA_FLOW), TMetaField.Int('FlowEdges', Flow.Edges.Count),
           TMetaField.Int('RowsOnEdges', Flow.RowsOnEdges)];
         Exit(Flow.Dot(pPaths));

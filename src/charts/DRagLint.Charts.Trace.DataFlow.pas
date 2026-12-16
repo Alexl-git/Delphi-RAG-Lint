@@ -31,7 +31,7 @@ type
     FTitle: string;
     FRows: TList<TTraceItem>;
   public
-    /// <summary>Creates an empty node.</summary>
+    /// <summary>Constructor: an empty node.</summary>
     constructor Create;
     /// <summary>Frees the row list, not the rows.</summary>
     destructor Destroy; override;

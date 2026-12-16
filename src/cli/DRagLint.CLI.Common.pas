@@ -666,7 +666,7 @@ procedure WriteStdoutDocument(const ADoc: string); overload;
 /// <param name="ASource">The complete document, line breaks included; run once.</param>
 /// <exception cref="EInOutError">stdout cannot take the bytes (closed reader, full disk); the run then ends with a
 /// non-zero exit code, which is what marks the bytes already written as incomplete.</exception>
-procedure WriteStdoutDocument(const ASource: TTextSource); overload;
+procedure WriteStdoutDocument(const ASource: TTextSource); overload;  // dl:ok doc-drift@bd59 -- REVIEWED 2026-12-16 v169 INT-ROLL9: raised by the RTL Write / Flush (I/O checks on), which the rule does not follow; documented on purpose
 
 /// <summary>The version limb of a stored fingerprint whose FIRST limb is `&lt;APrefix&gt;&lt;ver&gt;`, or ''.</summary>
 /// <param name="AFingerprint">The stored stamp, e.g. `v=1.39.0-alpha;...`.</param>

@@ -46,7 +46,7 @@ type
 
   /// <summary>Reads and compares declaration bodies, each declaration and each file once.</summary>
   /// <remarks>Run-scoped, single-threaded; borrows the store. Never raises for an unreadable source file.</remarks>
-  TDeclBodyReader = class
+  TDeclBodyReader = class  // dl:ok high-response@6f2b -- REVIEWED 2026-12-16 v169 INT-ROLL9: 52 of 50: one small run-scoped class that reads a declaration body and compares two of them; a split would only move the calls
   strict private
     FStore : ISymbolStore;
     FLines : TDictionary<Int64, TArray<string>>;
@@ -135,7 +135,7 @@ begin
       if CharInSet(Ch, SPACE_CHARS) and not InText then Gap:= True
       else
       begin
-        if Gap and (SB.Length > 0) and CharInSet(SB.Chars[SB.Length - 1], WORD_CHARS) and CharInSet(Ch, WORD_CHARS) then SB.Append(' ');
+        if Gap and (SB.Length > 0) and CharInSet(SB[SB.Length - 1], WORD_CHARS) and CharInSet(Ch, WORD_CHARS) then SB.Append(' ');
         Gap:= False;
         if InText then SB.Append(Ch) else SB.Append(LowerCase(Ch));
         if Ch = '''' then InText:= not InText;
