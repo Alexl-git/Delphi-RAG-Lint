@@ -887,7 +887,7 @@ begin
   FCurrent.Add(Key, Result);
 end;
 
-procedure TNarrowPlanner.Decide(const pR: TRoutineRow; const pParam: TParamRow);  // dl:ok cyclomatic-complexity@211a, too-many-exit-points@92e5 -- one branch per named refusal, documented on the public function (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
+procedure TNarrowPlanner.Decide(const pR: TRoutineRow; const pParam: TParamRow);  // dl:ok cyclomatic-complexity@d649, too-many-exit-points@92e5 -- one branch per named refusal, documented on the public function (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged); REVIEWED 2026-12-15 v169 INT-ROLL7: one condition replaced by FileCurrent; shape and reason unchanged
 var
   V: TVerdict;
 begin

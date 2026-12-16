@@ -242,7 +242,7 @@ begin
   Result:= 0;
 end; // function
 
-function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@da65 -- REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@f8f3 -- REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: grew by the stop-now --all refusal and the status-reply timeout; still one verb routine, deferral stands
 const
   CONNECT_TIMEOUT_MS = 2000; { WaitNamedPipe: the engine serves one connection at a time }
   KILL_WAIT_MS       = 5000; { after TerminateProcess, how long to wait for the handle to signal }

@@ -1136,7 +1136,7 @@ var
   end;
 
   { Walk the entire AST once; emit findings for each rule whose prefix is set. }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@676b, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@0d99, cognitive-complexity@b3c9 -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour ; REVIEWED 2026-12-01 FP-DOC.1b: +4 lines (class-field capture at declClass), same deferral; REVIEWED 2026-12-02 FP165: +5 lines (interface-method capture at declClass for param-name-prefix), same deferral
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@2efb, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@0d99, cognitive-complexity@b3c9 -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour ; REVIEWED 2026-12-01 FP-DOC.1b: +4 lines (class-field capture at declClass), same deferral; REVIEWED 2026-12-02 FP165: +5 lines (interface-method capture at declClass for param-name-prefix), same deferral; REVIEWED 2026-12-15 v169 INT-ROLL7: only a DECIDE-167 comment was added; deferral stands
   var
     I        : Integer;
     NameNode : TTSNode;

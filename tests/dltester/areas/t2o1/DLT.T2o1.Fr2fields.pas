@@ -134,7 +134,7 @@ begin
   Result:= pFx.P(pName);
 end;
 
-procedure TDLT2o1Fr2fieldsTest.SetupFixture;  // dl:ok cyclomatic-complexity@62b8 -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
+procedure TDLT2o1Fr2fieldsTest.SetupFixture;  // dl:ok cyclomatic-complexity@7364 -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state; REVIEWED 2026-12-15 v169 INT-ROLL7: fixture rewrites follow repository schema 10; still one check per FRec.Add
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2ofr2fields');

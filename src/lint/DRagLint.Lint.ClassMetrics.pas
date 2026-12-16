@@ -182,7 +182,7 @@ begin
     if Trim(Parts[I]) <> '' then Result:= Result + [Trim(Parts[I])];
 end;
 
-class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@98ea -- REVIEWED 2026-11-21 SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@b8ac -- REVIEWED 2026-11-21 SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: the single-file fan-in filter (PERF3.1) was added; deferral stands
   const ARuleId: string; const AOnlyFileId: Int64;
   const ARuleKept: TFunc<string, Boolean>): TArray<TLintFinding>;
 var

@@ -22667,7 +22667,7 @@ begin
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
             Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
-        ScanMark(35);  // dl:ok magic-literal, large-magic-number -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity
+        ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then
           for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
@@ -22699,7 +22699,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_LIFETIME_SHAPE) then
           for F in TLifetimeShapeChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath),
               (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
-        ScanMark(36);  // dl:ok magic-literal, large-magic-number -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity
+        ScanMark(36);  // dl:ok magic-literal@e974, large-magic-number@e974 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if V151Wanted then
           for var V151Nr: string in V151Runs do
@@ -22709,7 +22709,7 @@ begin
             for F in TV151Dispatch.CheckFile(FileCtx) do
               if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
           end;
-        ScanMark(37);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
+        ScanMark(37);  // dl:ok magic-literal@96e9, large-magic-number@96e9 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
       except
         on E: Exception do Writeln(ErrOutput, Format('lint-all: skip %s (%s: %s)', [ExtractFileName(PasPath), E.ClassName, E.Message]));
       end; // try

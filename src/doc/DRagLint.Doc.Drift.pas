@@ -1146,7 +1146,7 @@ begin
   Result:= Analyze(AStore, ASym, ADoc, TDocFactsRenderOptions.Defaults);
 end;
 
-class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@2479, cyclomatic-complexity@0fd9, method-too-long@75fd -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 611 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@a32e, cyclomatic-complexity@47ce, method-too-long@545f -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 611 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: ReconcileWiring (Q21) and the inheritdoc exemption added; deferral stands
   const ADoc: TParsedDoc; const AOpts: TDocFactsRenderOptions): TArray<TDocDriftFinding>;
 var
   Findings  : TList<TDocDriftFinding>;

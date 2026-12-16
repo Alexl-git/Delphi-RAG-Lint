@@ -871,7 +871,7 @@ begin
     Result := Result + [pTag + ': lastVerified.build ''' + lBuild + ''' is not a CHANGELOG version'];
 end;
 
-function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@a84b, cognitive-complexity@abb8 -- REVIEWED 2026-10-26 (re-stamped: the shipped-entry stamp now reads verified OR lastVerified): one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@b82e, cognitive-complexity@dc6e -- REVIEWED 2026-10-26 (re-stamped: the shipped-entry stamp now reads verified OR lastVerified): one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
   pSinceOverride: Boolean): TArray<string>;
 var
   lP: TList<string>;
@@ -1806,7 +1806,7 @@ begin
   end;
 end;
 
-procedure TChecker.CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);  // dl:ok too-many-locals@b464, cyclomatic-complexity@3615, cognitive-complexity@c86e -- REVIEWED 2026-10-23 (FG-M: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like
+procedure TChecker.CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);  // dl:ok too-many-locals@b464, cyclomatic-complexity@03e9, cognitive-complexity@8229 -- REVIEWED 2026-10-23 (FG-M: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
 var
   lAll: TArray<TJSONObject>;
   lE: TJSONObject;

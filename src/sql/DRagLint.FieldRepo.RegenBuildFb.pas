@@ -728,7 +728,7 @@ begin
     TFile.AppendAllText(FJournal, VLine + CRLF, TEncoding.ASCII);
 end;
 
-function TBuild.Refusal: string;  // dl:ok too-many-exit-points@2f88 -- REVIEWED 2026-12-02 v165 RG-B: a refusal chain: each guard returns its own printable reason, in the order the owner reads them
+function TBuild.Refusal: string;  // dl:ok too-many-exit-points@f224 -- REVIEWED 2026-12-02 v165 RG-B: a refusal chain: each guard returns its own printable reason, in the order the owner reads them; REVIEWED 2026-12-15 v169 INT-ROLL7: +1 guard (--via-modules without the module exe) with its own reason
 var
   VHasSeed: Boolean;
 begin

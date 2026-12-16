@@ -353,7 +353,7 @@ var
   end;
 
   {$OVERFLOWCHECKS OFF} { rolling hash relies on natural UInt64 wraparound (mod 2^64) }  // dl:ok checks-disabled-directive@25bd -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  procedure Match;  // dl:ok cyclomatic-complexity@3d23 -- REVIEWED 2026-11-21 SLZ-S04: measured 41 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Match;  // dl:ok cyclomatic-complexity@73c6 -- REVIEWED 2026-11-21 SLZ-S04: measured 41 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: the over-cap bucket is streamed instead of skipped (NOISEFIX-167 / REDFIX2-167); still one pairing pass, deferral stands
   var
     N, i, Start, a, b, p, q, L, MaxBucket, CvA, CvB, k, PMax: Integer;
     CodeEnd, CodeSemi: Integer; { interned codes of `end` / `;`; 0 (matches no token) when absent }

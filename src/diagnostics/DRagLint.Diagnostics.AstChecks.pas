@@ -1058,7 +1058,7 @@ implementation
 
 uses
   TreeSitterLib,
-  DRagLint.Diagnostics.ParseCache,
+  DRagLint.Diagnostics.ParseCache,  // dl:ok circular-uses@0099 -- REVIEWED 2026-12-15 v169 INT-ROLL7 (moved from Parser.Delphi13, the cycle is reported here since 1.69): implementation-section uses, compiles; the edge to cut is Parser.Delphi13 -> Doc.SymbolFacts (HarvestJoinedSqlTexts, HarvestNameRefArgs), an extractor-surface refactor, not a freeze-day edit
   System.Math,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
@@ -3392,7 +3392,7 @@ var
     else if OperandType(N, T) then Result:= (CatOf(T) = tcString);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@0bc2, deep-nesting@77c1, cyclomatic-complexity@7dc1, cognitive-complexity@a641 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@5395, cognitive-complexity@4d65 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands
   var
     I     : Integer    ;
     Op    : TTSNode    ;

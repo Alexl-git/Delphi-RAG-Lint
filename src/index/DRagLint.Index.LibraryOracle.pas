@@ -2468,7 +2468,7 @@ begin
     Result:= Result and CandProvesAbsent(C, AMember, AProjectStore);
 end;
 
-function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;  // dl:ok too-many-exit-points@b009 -- 1.63 F5: one decline per step that cannot be proved (no member, generic parameter, no default property, no type)
+function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;  // dl:ok too-many-exit-points@0d5a -- 1.63 F5: one decline per step that cannot be proved (no member, generic parameter, no default property, no type); REVIEWED 2026-12-15 v169 INT-ROLL7: subscript marks carry their arity (EXT165-RES X5); each exit is still one step that cannot be proved
   const AHelperUses: TArray<string>; out AReason: string): Boolean;
 const
   MARK_OPEN  = '[';
