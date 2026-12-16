@@ -109,7 +109,12 @@ type
       /// <remarks>
       /// Recognizes the RAD Studio msbuild dcc wrapper format
       /// (path(line[,col]): severity code: message) and the native dcc64 format
-      /// (path(line) Severity: code message).
+      /// (path(line) Severity: code message). COMPILE-TRUNC (1.69): dcc32 / dcc64 cut the
+      /// `path(line) ` prefix of a message at 128 characters, leaving
+      /// `<cut path>Error: E2003 text`; such a line is recognised too (a path-like prefix of
+      /// 100+ characters, then the severity word and a code), severity and code intact.
+      /// RawPath and LineNo are set only when the cut left them whole; otherwise they are
+      /// '' and 0, and Message says what is unknown and quotes the cut text.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.DccMessages (DRagLint.Refactor.CompileGate.pas)</para>
       /// <para>Calls: Default, DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode, System.SysUtils.StrToIntDef, System.SysUtils.Trim</para>
@@ -224,6 +229,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SeverityFromCode(const ACode, AFallbackWord: string): string;
+      /// <summary>Makes a failed compile visible: when the compiler exited non-zero and no Error or
+      /// Fatal finding was parsed, appends one Error finding (code DLX0001, no file, line 0) saying so.</summary>
+      /// <param name="AExitCode">The compiler's exit code.</param>
+      /// <param name="AFindings">The parsed findings; the synthetic one is appended.</param>
+      /// <remarks>A non-zero exit is never clean, whatever the output looked like (truncated or
+      /// foreign message text). File and line are left empty / 0: they are unknown. Used by Run and
+      /// RunCommand, so every caller sees the failure.</remarks>
+      class procedure ExposeUnparsedFailure(AExitCode: Integer; var AFindings: TArray<TCompilerFinding>);
   end;
 
 implementation
@@ -437,6 +450,21 @@ begin
   end; // try
 end; // function
 
+class procedure TCompileChecker.ExposeUnparsedFailure(AExitCode: Integer; var AFindings: TArray<TCompilerFinding>);
+var
+  F: TCompilerFinding;
+begin
+  if AExitCode = 0 then Exit;
+  for F in AFindings do
+    if SameText(F.Severity, 'Error') or SameText(F.Severity, 'Fatal') then Exit;
+  F:= Default(TCompilerFinding);
+  F.FileId  := -1;
+  F.Severity:= 'Error';
+  F.Code    := 'DLX0001';
+  F.Message := Format('the compiler exited with code %d but no error message could be read from its output (file and line unknown)', [AExitCode]);
+  AFindings:= AFindings + [F];
+end;
+
 class function TCompileChecker.ParseLine(const ALine: string; out AFinding: TCompilerFinding): Boolean;
 const
   // dcc64 native: path(line) Severity: [Code] message
@@ -459,6 +487,16 @@ const
   // So: tolerate leading whitespace, an optional leading severity word, and an
   // optional column.
   MSB_PATTERN = '^\s*(.+?\.(?:pas|dpr|dpk))\((\d+)(?:,(\d+))?\):\s+' + '(?:(?:hint|warning|error|fatal|information)\s+)?(error|warning|hint|fatal|information)\s+([HWEF]\d+):\s+(.*)$';
+
+  // dcc32 / dcc64 cut the `path(line) ` prefix at 128 characters (measured on 37.0), so a long
+  // path loses its tail and the severity word follows the cut text directly:
+  //   C:\...\very\long\pathError: E2003 Undeclared identifier: 'X'
+  // (dcc prints the path as given, absolute or relative to its cwd.) Only a prefix of 100..160
+  // characters holding a path separator, followed by the severity word and a code, is taken,
+  // so ordinary tool chatter containing "Error:" is not read as a finding.
+  CUT_PATTERN = '^\s*(?=.{0,160}[\\/])(\S.{99,159}?)(Hint|Warning|Error|Fatal|Information):\s*([HWEF]\d+)\s+(.*)$';
+  // what the cut left whole: the file name up to its extension, and the line only with its `)`
+  CUT_FILE_PATTERN = '^(.+\.(?:pas|dpr|dpk))(?:\((\d*)\)?)?$';
 var
   M: TMatch;
 begin
@@ -495,6 +533,27 @@ begin
     AFinding.Code    := Trim             (M.Groups[4].Value);
     AFinding.Message := Trim             (M.Groups[5].Value);
     AFinding.FileId:= -1;
+    Exit(True);
+  end;
+
+  // dcc64 with the path(line) prefix cut short (COMPILE-TRUNC): severity, code and text survive.
+  M:= TRegEx.Match(ALine, CUT_PATTERN, [roIgnoreCase]);
+  if M.Success then
+  begin
+    var CutText: string:= TrimRight(M.Groups[1].Value);
+    AFinding.Severity:= NormalizeSeverity(M.Groups[2].Value);
+    AFinding.Code    := M.Groups[3].Value;
+    AFinding.Message := Trim(M.Groups[4].Value);
+    AFinding.FileId  := -1;
+    var CutFile: TMatch:= TRegEx.Match(CutText, CUT_FILE_PATTERN, [roIgnoreCase]);
+    if CutFile.Success then
+    begin
+      AFinding.RawPath:= CutFile.Groups[1].Value;
+      if CutText.EndsWith(')') then AFinding.LineNo:= StrToIntDef(CutFile.Groups[2].Value, 0); // the number is whole
+    end;
+    if AFinding.LineNo = 0 then
+      AFinding.Message:= AFinding.Message + Format(' (%s unknown: the compiler cut its message after "%s")',
+        [if AFinding.RawPath = '' then 'file and line' else 'line', CutText]);
     Exit(True);
   end;
 end; // function
@@ -595,6 +654,7 @@ begin
     for Line in Lines do
       if ParseLine(Line, F) then Findings.Add(F);
     Result.Findings:= Findings.ToArray;
+    ExposeUnparsedFailure(Result.ExitCode, Result.Findings);
   finally
     Lines.Free;
     Findings.Free;
@@ -620,6 +680,7 @@ begin
     for Line in Lines do
       if ParseLine(Line, F) then Findings.Add(F);
     Result.Findings:= Findings.ToArray;
+    ExposeUnparsedFailure(Result.ExitCode, Result.Findings);
   finally
     Lines.Free;
     Findings.Free;
