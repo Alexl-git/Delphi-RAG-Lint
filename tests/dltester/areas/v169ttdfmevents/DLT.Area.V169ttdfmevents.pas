@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
+  DLT.V169ttdfmevents.ViewWrite,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V169ttdfmevents.ViewRead,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V169ttdfmevents.Regions;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-15 TT-DFM-EVENTS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 

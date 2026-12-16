@@ -50,7 +50,7 @@ repository schema 11 (`repo migrate --apply`; on an older one a warning says so 
 * `repo check` reports `view-event-unknown`, `view-event-empty` (ERROR) and `view-event-orphan` (WARN: the repository holds
   no column of that view).
 
-`repo read-dfm` does not read view events.
+`repo gen-events` writes the stored events into a view that lacks them. `repo read-dfm` does not read view events.
 
 **Unbound columns.** A column with no field, or with a field its dataset does not have (the dataset's persistent
 fields in the DFM; a dataset without persistent fields asks the repository's fields of the table), shows no data
