@@ -13,7 +13,7 @@
     src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe
                                              run_lsp_switch_params_guard (msbuild)
     src\tools\uri-handler\Win64\Debug\drag-lint-open.exe
-                                             run_uri_handler / run_protocol_verb (STAGED copy)
+                                             run_uri_handler / run_protocol_verb (msbuild)
     tests\fixtures\T2..T7 *.exe              run_v021_doctests.bat (dcc64)
     src\cli\_D-RAG\drag-lint.sqlite          self-index several guards query
         = engine `index --project src\cli\drag-lint.dproj` (slow: minutes)
@@ -110,11 +110,11 @@ if ((-not $Only) -or ($Only -contains 'switch')) { Need $sw 'drag-lint-switch.ex
 if (-not $Only) {
 
 # --- drag-lint-open.exe (X-06) ---------------------------------------------
-# Staged (copied from the main checkout / dll-win64), never built here; the same helper the
-# run_uri_handler / run_protocol_verb guards use, so a fresh worktree battery starts GREEN on them.
-. (Join-Path $PSScriptRoot 'lib\UriHandlerExe.ps1')
+# Built from THIS tree (1.69): it used to be copied from the main checkout, i.e. another tree's binary.
 $openExe = Join-Path $root 'src\tools\uri-handler\Win64\Debug\drag-lint-open.exe'
-Need $openExe 'drag-lint-open.exe' { [void](Initialize-UriHandlerExe -Path $openExe) }
+Need $openExe 'drag-lint-open.exe' {
+  $null = Invoke-Wrapped 'open' 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal src\tools\uri-handler\drag-lint-open.dproj'
+}
 
 # --- T2..T7 doctest fixtures -----------------------------------------------
 $fx = Join-Path $root 'tests\fixtures'

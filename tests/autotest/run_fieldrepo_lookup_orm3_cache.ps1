@@ -41,7 +41,7 @@ try {
   Write-Host '== v162 LOOKUP-ORM3-S.2: ORM3 server cache run test on the generated unit ==' -ForegroundColor Cyan
   $bin = Join-Path $Repo 'tests\fieldrepo\LookupOrm3Tests.exe'
   Invoke-Bat 'build-gen' @('@echo off', ('call "' + (Join-Path $Repo 'build\_build_fieldrepo_lookuporm3_tests_local.bat') + '"'))
-  foreach ($dllDir in @((Join-Path $Repo 'third_party\dll-win64'), 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64')) {
+  foreach ($dllDir in @(Join-Path $Repo 'third_party\dll-win64')) {  # this tree's tracked DLLs, never the main checkout's
     if (Test-Path -LiteralPath (Join-Path $dllDir 'sqlite3.dll')) {
       foreach ($d in 'sqlite3.dll','tree-sitter.dll','tree-sitter-delphi13.dll','tree-sitter-dfm.dll') { Copy-Item -LiteralPath (Join-Path $dllDir $d) -Destination (Split-Path $bin) -Force }
       break

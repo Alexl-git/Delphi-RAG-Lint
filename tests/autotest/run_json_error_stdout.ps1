@@ -11,16 +11,18 @@
   Each verb tests only the output flags it documents (ReportNotFoundFor), so run_flag_verb_map stays honest.
   Controls: (1) the JSON test rejects a planted plain-text line; (2) without --json the same
   diagnostic still reaches stdout (the stream split is keyed on --json, not removed).
-  Needs a DB: -DbPath (default: the main engine DB beside the repo; read-only verbs only).
+  Needs a DB: -DbPath (default: this tree's src\cli\_D-RAG\drag-lint.sqlite; read-only verbs only).
   Run with pwsh 7.
 #>
 [CmdletBinding()]
 param([string]$Exe = '',
-      [string]$DbPath = 'C:\Projects\Delphi-RAG-lint\src\cli\_D-RAG\drag-lint.sqlite',
-      [string]$SrcDir = 'C:\Projects\Delphi-RAG-lint\src\cli')
+      [string]$DbPath = '',
+      [string]$SrcDir = '')
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
+if (-not $DbPath) { $DbPath = [IO.Path]::GetFullPath("$PSScriptRoot\..\..\src\cli\_D-RAG\drag-lint.sqlite") }   # this tree's self-index (prepare_battery), never the main checkout's
+if (-not $SrcDir) { $SrcDir = [IO.Path]::GetFullPath("$PSScriptRoot\..\..\src\cli") }
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 function Check($n, $ok, $d = '') {

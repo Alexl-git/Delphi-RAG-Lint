@@ -40,8 +40,8 @@ try {
     }
   }
   if (-not (Test-Path -LiteralPath $bin)) { Write-Host "FIELDREPO LOOKUP LAYER: FAIL -- test exe not found: $bin" -ForegroundColor Red; exit 1 }
-  # the exe links the index units: sqlite + tree-sitter DLLs sit beside it (this checkout's dll-win64, else the main tree's)
-  foreach ($dllDir in @((Join-Path $Repo 'third_party\dll-win64'), 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64')) {
+  # the exe links the index units: sqlite + tree-sitter DLLs sit beside it (this checkout's dll-win64)
+  foreach ($dllDir in @(Join-Path $Repo 'third_party\dll-win64')) {  # this tree's tracked DLLs, never the main checkout's
     if (Test-Path -LiteralPath (Join-Path $dllDir 'sqlite3.dll')) {
       foreach ($d in 'sqlite3.dll','tree-sitter.dll','tree-sitter-delphi13.dll','tree-sitter-dfm.dll') { Copy-Item -LiteralPath (Join-Path $dllDir $d) -Destination (Split-Path $bin) -Force }
       break
