@@ -16,5 +16,5 @@ run_readonly_then_writer_same_process.ps1 -> DLT.T4cs4.ReadonlyThenWriterSamePro
 run_redcast_dpr.ps1 -> DLT.T4cs4.RedcastDpr   (10 tests; twin (10 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 10)
 run_redcast_library_identity.ps1 -> DLT.T4cs4.RedcastLibraryIdentity   (9 tests; twin (9 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 9)
 run_regen_verify_exit_codes.ps1 -> DLT.T4cs4.RegenVerifyExitCodes   (7 tests; twin (7 tests, 1:1))   AGREE
-run_release_ships_wiki_guide_guard.ps1 -> DLT.T4cs4.ReleaseShipsWikiGuideGuard   (5 tests; twin (5 tests, 1:1))   AGREE KEPT 1.69 TEST-CONV5 audit: stub run cannot fail the twin (parity P6)
+run_release_ships_wiki_guide_guard.ps1 -> DLT.T4cs4.ReleaseShipsWikiGuideGuard   (5 tests; twin (5 tests, 1:1))   DELETED 1.69.1 TESTCONV6 (AGREE PASS/PASS; RED: 3 of 5 cases under 1 product mutation(s), same cases as the runner)
 run_rename_dfm_skipped.ps1 -> DLT.T4cs4.RenameDfmSkipped   (23 tests; twin (23 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 23)

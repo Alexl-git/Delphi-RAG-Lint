@@ -134,3 +134,11 @@ autotest__run_cyclefix_b3	d1 still refused: signature-in-cycle	TDLT4bs1CyclefixB
 autotest__run_cyclefix_b3	e0 the declaration was found	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
 autotest__run_cyclefix_b3	e1 indexed	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
 autotest__run_cyclefix_b3	e2 refused: unsupported-directive naming R1TitleLen	TDLT4bs1CyclefixB3Test.T1CyclefixB3Check	exe	check-for-check
+autotest__run_cyclefix_timeouts	T1 the engine and plugin constants parse	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T2 the engine's default build limit is 0 (none)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T3 the plugin CYCLE_FIX_TIMEOUT_MS is 0 (none)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T4 ProcRun reads a limit <= 0 as no deadline	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T5 the plugin cancel grace is above the engine's CChildStandDownMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T5b positive control: an equal grace is NOT above	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_timeouts	T7 ChildApplyLimitMs: INFINITE when unbounded, else 3 builds + CReindexSteps + CKillMarginMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check

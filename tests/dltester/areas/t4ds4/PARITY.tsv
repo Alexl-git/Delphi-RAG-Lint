@@ -201,3 +201,7 @@ autotest__run_signed_literal_type_guard	3. `= - 1.5` infers Extended	TDLT4ds4Sig
 autotest__run_signed_literal_type_guard	4. POSITIVE CONTROL: `= - $1E5` is Integer, not Extended	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
 autotest__run_signed_literal_type_guard	5. POSITIVE CONTROL: `not True` stays untyped	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
 autotest__run_signed_literal_type_guard	6. POSITIVE CONTROL: `1 + 1` stays untyped	TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck	exe	check-for-check
+autotest__run_scratch_dirs_are_per_run	every planted fixed shape is flagged	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	none	check-for-check
+autotest__run_scratch_dirs_are_per_run	no planted safe shape is flagged	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	none	check-for-check
+autotest__run_scratch_dirs_are_per_run	the runner scan found runners at all (vacuity)	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	none	check-for-check
+autotest__run_scratch_dirs_are_per_run	no run_*.ps1 names a fixed scratch path under a temp root	TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck	none	check-for-check

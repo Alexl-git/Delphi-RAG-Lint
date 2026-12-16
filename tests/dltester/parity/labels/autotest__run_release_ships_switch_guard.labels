@@ -1,0 +1,12 @@
+bat builds the switch dproj	runtime	1	
+control: bat builds the switch dproj fails when the line is removed	runtime	1	
+bat stages it via stage-engine	runtime	1	
+control: bat stages it via stage-engine fails when the line is removed	runtime	1	
+pack builds the switch dproj	runtime	1	
+control: pack builds the switch dproj fails when the line is removed	runtime	1	
+pack stages it via stage-engine	runtime	1	
+control: pack stages it via stage-engine fails when the line is removed	runtime	1	
+pack copies it into the zip	runtime	1	
+control: pack copies it into the zip fails when the line is removed	runtime	1	
+pack verifies it in the win64 zip	runtime	1	
+control: pack verifies it in the win64 zip fails when the line is removed	runtime	1	

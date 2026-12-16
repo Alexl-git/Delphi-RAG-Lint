@@ -146,3 +146,5 @@ autotest__run_v163_X1_kept_update	T2 refs in-place = fresh (all columns)	TDLT3s2
 autotest__run_v163_X1_kept_update	T2 call_edges in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
 autotest__run_v163_X1_kept_update	T2 symbol_extras in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
 autotest__run_v163_X1_kept_update	T2 call_literal_args in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
+autotest__run_v163_P1_guard_drift	case A (positive control): unmodified copy PASSes the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
+autotest__run_v163_P1_guard_drift	case B: an unlisted PutV163Foo writer FAILs the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check

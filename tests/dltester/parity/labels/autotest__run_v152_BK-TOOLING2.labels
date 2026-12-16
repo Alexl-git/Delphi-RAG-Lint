@@ -1,0 +1,8 @@
+B26 WriteVerbReference found in the generated unit	static+runtime	1	
+B26 one verb-reference line for '<*>'	static+runtime	5	
+B26 '<*>' no longer in DuplicateHelpOnPurpose	static+runtime	5	
+B25 control: IsImplementedSub lists the repo sub-verbs	static+runtime	1	
+B25 every repo sub-verb has a cli surface with sub	static+runtime	1	
+B25 rules disable + enable have cli surfaces with sub	static+runtime	1	
+B25 FeatureGenTests runs the sub-parameter harvest test	static+runtime	1	
+B25 featuregen check full: no subcommand failure	static	1	SKIP-ARM not printed in the seed run

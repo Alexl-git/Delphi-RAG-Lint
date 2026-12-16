@@ -362,3 +362,12 @@ autotest__run_lint_file_class_metrics_parity	M3b CONTROL: fan-in itself is still
 autotest__run_lint_file_discarded_effect_free	c1 lint <file> --db reports discarded-effect-free-result once at line 121 (got 1: 121)	TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck	exe	check-for-check
 autotest__run_lint_file_discarded_effect_free	c2 control: lint-all reports discarded-effect-free-result once (got 1)	TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck	exe	check-for-check
 autotest__run_lint_file_discarded_effect_free	c3 --disable discarded-effect-free-result silences it (got 0, other findings 11)	TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck	exe	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.SymbolSearchForm	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.SearchForm	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.UsagesForm	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.LintOptionsFrame	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.UsesDepsFrame	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.Reports	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.Diagnose	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.StructureForm	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
+autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.Editor	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check

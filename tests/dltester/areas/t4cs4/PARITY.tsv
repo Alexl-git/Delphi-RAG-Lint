@@ -173,3 +173,8 @@ autotest__run_rename_dfm_skipped	CONTROL Helper rename: no note	TDLT4cs4RenameDf
 autotest__run_rename_dfm_skipped	--apply refuses (lane 144: a form that no longer loads is no compile error), exit 2, naming [dfm-not-rewritten]	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
 autotest__run_rename_dfm_skipped	--apply leaves Unit4.dfm (unindexed) as it was	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
 autotest__run_rename_dfm_skipped	--apply wrote nothing: Unit6.dfm as it was	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
+autotest__run_release_ships_wiki_guide_guard	source docs\wiki\Wiki-Blocks-Authoring.md exists	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
+autotest__run_release_ships_wiki_guide_guard	pack copies the guide into the zip	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
+autotest__run_release_ships_wiki_guide_guard	control: pack copies the guide into the zip fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
+autotest__run_release_ships_wiki_guide_guard	installer ships the guide	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check
+autotest__run_release_ships_wiki_guide_guard	control: installer ships the guide fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	none	check-for-check

@@ -285,3 +285,11 @@ autotest__run_v152_INT14_allow_moved_reason	R2 control: the 400-day stamp is rep
 autotest__run_v152_INT14_allow_moved_reason	R2 current marker re-stamped (hash kept, reason replaced)	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
 autotest__run_v152_INT14_allow_moved_reason	R2 after the re-stamp: no unreviewed, stale or concat finding	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
 autotest__run_v152_INT14_allow_moved_reason	R3 re-running the same --reason leaves the file byte-identical	TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING2	B26 WriteVerbReference found in the generated unit	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B26 one verb-reference line for '<*>'	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B26 '<*>' no longer in DuplicateHelpOnPurpose	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 control: IsImplementedSub lists the repo sub-verbs	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 every repo sub-verb has a cli surface with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 rules disable + enable have cli surfaces with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 FeatureGenTests runs the sub-parameter harvest test	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v152_BK-TOOLING2	B25 featuregen check full: no subcommand failure	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
