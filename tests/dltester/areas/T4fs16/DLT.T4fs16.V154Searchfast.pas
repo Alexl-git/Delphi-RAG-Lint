@@ -214,11 +214,12 @@ begin
       SetEnvironmentVariable('DRAGLINT_TEST_SEARCH_HOLD_MS', nil);
       var Line: string;
       var Deadline: UInt64:= GetTickCount64 + StartTimeoutMs;
-      while (GetTickCount64 < Deadline) and Pipe.ReadLine(ReadMs, Line) do
-        if M(Line, 'stage: search -- started') then
-          Break;
+      // ReadLine answers False on every quiet ReadMs, not only at the end: keep waiting, or a loaded machine is killed before its fill
+      var Started: Boolean:= False;
+      while (not Started) and (GetTickCount64 < Deadline) and not Pipe.WaitExit(0) do
+        Started:= Pipe.ReadLine(ReadMs, Line) and M(Line, 'stage: search -- started');
       Sleep(SettleMs);
-      Held:= not Pipe.WaitExit(0);
+      Held:= Started and not Pipe.WaitExit(0);
       FRec.Add('S2a the fill is held complete but uncommitted', Held);
       C0:= Counts(Db);
       FRec.Add('S2b a reader beside it sees no half index (all rows with their FTS5 entry, or none)', TRegEx.IsMatch(C0, '^(0 0|12\d\d 12\d\d) 1200$'), C0);

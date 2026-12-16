@@ -57,9 +57,12 @@ begin
   Result:= TEncoding.UTF8.GetString(pB);
 end;
 
-function Same(const pA, pB: TBytes): Boolean;
+{ The text without elapsed_ms, which is measured per run; a BOM or any other extra byte stays visible. }
+function NoElapsed(const pB: TBytes): string;
+const
+  ElapsedRx = '"elapsed_ms":\s*\d+';
 begin
-  Result:= (Length(pA) = Length(pB)) and ((Length(pA) = 0) or CompareMem(@pA[0], @pB[0], Length(pA)));
+  Result:= TRegEx.Replace(Utf8(pB), ElapsedRx, '');
 end;
 
 function HexOf(const pB: TBytes): string;
@@ -159,7 +162,7 @@ begin
     FRec.Add('the escape is \uXXXX, surrogate pair for U+1F600', Ascii(R.StdOut).Contains(EscOdd));
     FRec.Add('the JSON decodes back to the exact path', Row0(R.StdOut, TEncoding.ASCII) = UnitPath);
     var RA: TT4RawResult:= TT4Raw.Run(Eng, Q + ['--output-encoding', 'ascii'], Work);
-    FRec.Add('--output-encoding ascii is byte-identical to the default', Same(RA.StdOut, R.StdOut));
+    FRec.Add('--output-encoding ascii is byte-identical to the default', (Length(R.StdOut) > 0) and (NoElapsed(RA.StdOut) = NoElapsed(R.StdOut)));
 
     // Default (ascii): text (stdout) and stderr
     R:= TT4Raw.Run(Eng, ['lint', UnitPath, '--db', Db], Work);
@@ -210,7 +213,9 @@ begin
     var QA: TArray<string>:= ['sql', '--query', 'select ''plain ascii'' as v', '--db', Db, '--json'];
     var A1: TT4RawResult:= TT4Raw.Run(Eng, QA, Work);
     var A2: TT4RawResult:= TT4Raw.Run(Eng, QA + ['--output-encoding', 'utf8'], Work);
-    FRec.Add('ascii == utf8 byte for byte on ASCII content', Same(A1.StdOut, A2.StdOut));
+    var T1: string:= NoElapsed(A1.StdOut);
+    var T2: string:= NoElapsed(A2.StdOut);
+    FRec.Add('ascii == utf8 byte for byte on ASCII content', T1.Contains('plain ascii') and (T1 = T2), T1 + ' <> ' + T2);
 
     // Configuration and refusal
     R:= TT4Raw.Run(Eng, ['sql', '--query', 'select 1', '--db', Db, '--output-encoding', 'latin1'], Work);
