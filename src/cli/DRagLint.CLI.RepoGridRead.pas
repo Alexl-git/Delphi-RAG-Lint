@@ -90,6 +90,8 @@ uses
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridRead,
+  DRagLint.FieldRepo.GridViewEvents,
+  DRagLint.FieldRepo.GridViewEventRead,
   DRagLint.FieldRepo.DfmReadPlan;
 
 const
@@ -105,6 +107,7 @@ const
 type
   TRunOptions = record
     DfmFile: string;
+    UnitFile: string;
     ViewName: string;
     SelectFile: string;
     Write: Boolean;
@@ -148,6 +151,7 @@ begin
   Result := Default(TRunOptions);
   Result.Json := pJson;
   Result.DfmFile := CommandLineValue('--dfm');
+  Result.UnitFile := CommandLineValue('--unit');
   Result.ViewName := CommandLineValue('--from');
   Result.SelectFile := CommandLineValue('--select');
   Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
@@ -239,6 +243,16 @@ begin
   Result.AddPair('properties', pContainer.Properties);
 end;
 
+function ViewEventJson(const pEvent: TFrViewEvent): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('view', pEvent.ViewName);
+  Result.AddPair('event', pEvent.Event);
+  Result.AddPair('table', pEvent.TableName);
+  Result.AddPair('code', pEvent.Code);
+  Result.AddPair('names', pEvent.Names);
+end;
+
 function ViewsJson(const pForm: TFrGridReadForm): TJSONArray;
 var
   VView: TFrGridReadView;
@@ -270,8 +284,9 @@ end;
 procedure PrintJson(const pPlan: TFrGridReadPlan; const pOptions: TRunOptions; pApplied: Integer; const pBackup: string);
 var
   VRoot: TJSONObject;
-  VBackups, VWarnings: TJSONArray;
+  VBackups, VWarnings, VEvents: TJSONArray;
   VLine: string;
+  VEvent: TFrViewEvent;
 begin
   VRoot := TJSONObject.Create;
   try
@@ -281,6 +296,10 @@ begin
     VRoot.AddPair('form', pPlan.Form.FormName);
     VRoot.AddPair('dfm', pPlan.Form.DfmFile);
     VRoot.AddPair('views', ViewsJson(pPlan.Form));
+    VEvents := TJSONArray.Create;
+    VRoot.AddPair('viewEvents', VEvents);
+    for VEvent in pPlan.Form.ViewEvents do
+      VEvents.AddElement(ViewEventJson(VEvent));
     VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(pPlan.ChangeSet)));
     VRoot.AddPair('applied', TJSONNumber.Create(pApplied));
     VRoot.AddPair('written', TJSONBool.Create(pApplied > 0));
@@ -302,6 +321,7 @@ procedure PrintText(const pPlan: TFrGridReadPlan; const pOptions: TRunOptions; p
 var
   VView: TFrGridReadView;
   VColumn: TFrGridColumnInfo;
+  VEvent: TFrViewEvent;
   VLine: string;
 begin
   for VView in pPlan.Form.Views do
@@ -313,6 +333,9 @@ begin
       Writeln(Format('  [%d] %s field %s%s', [VColumn.Column.ColumnIndex, VColumn.Column.ColumnName,
         if VColumn.Column.FieldName = '' then '(none)' else VColumn.Column.FieldName,
         if VColumn.IsUnbound then ' (unbound ' + FrUnboundKindName(VColumn.UnboundKind) + ')' else '']));
+    for VEvent in pPlan.Form.ViewEvents do
+      if SameText(VEvent.ViewName, VView.ViewName) then
+        Writeln(Format('  view event %s: %d lines', [VEvent.Event, Length(VEvent.Code.Split([#10]))]));
   end;
   Writeln('# plan ', pPlan.PlanId);
   for VLine in RenderChangeSetText(pPlan.ChangeSet) do
@@ -345,6 +368,9 @@ begin
   if not TFile.Exists(VDfm) then
     raise EFrGridReadError.Create('the DFM does not exist: ' + VDfm);
   VForm := ReadGridForm(TFile.ReadAllBytes(VDfm), VDfm, pOptions.ViewName);
+  if (pOptions.UnitFile <> '') and not TFile.Exists(pOptions.UnitFile) then
+    raise EFrGridReadError.Create('the unit does not exist: ' + pOptions.UnitFile);
+  ReadViewEventCode(VForm, if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(VDfm, '.pas'));
   VApplied := 0;
   VBackup := '';
   VRepo := OpenRepository(pPath, not pOptions.Write);

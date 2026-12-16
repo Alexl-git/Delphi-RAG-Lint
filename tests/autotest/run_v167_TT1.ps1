@@ -1,7 +1,7 @@
 #Requires -Version 7.3
 <#
   run_v167_TT1.ps1 -- lane TT-1 (1.67): fields of datasets with no Firebird table get a DATASET HOME in the field
-  repository (spec lanes\v166\TT-SPEC\SPEC-TT-R1-dfm-fields.md, owner "TT-SPEC OK" 2026-12-04; repository schema 10:
+  repository (spec lanes\v166\TT-SPEC\SPEC-TT-R1-dfm-fields.md, owner "TT-SPEC OK" 2026-12-04; repository schema 11:
   DL_DATASET_HOMES + TABLE_NAME '@<Form>.<Dataset>'), plus part B (owner addition 2026-12-04): every other stated
   property of a DATA field (Required, EditMask, ReadOnly, Precision, Size of a non-string field ...) goes to FIELD_PROPS.
 
@@ -12,7 +12,7 @@
     T1  memX is a home, not unresolved: rows under @frmTt1.memX with FIELD_KIND 1, 2, 3, 4, 5 and the DL_DATASET_HOMES row
     T2  control: the qryItems rows are the 1.65 change set lines, byte for byte; memCopy stays ITEMS (via CopyDataSet)
     T3  a home name over 68 characters is BLOCKED with the reason, never truncated
-    T4  a schema-8 repository: migrate 8 -> 10 creates DL_DATASET_HOMES and DL_FIELD_PROVENANCE only, row counts unchanged; #DLREPO 10 round trip
+    T4  a schema-8 repository: migrate 8 -> 11 creates DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS only, row counts unchanged; #DLREPO 11 round trip
     T5  a schema-8 repository + read-dfm: no home row, ONE warning, the datasets unresolved as in 1.65
     T6  write-dfm: a home field removed from the DFM is added back to that memtable only; the DFM loads
     T7  gen-calc on the memtable: the volatile region, DOUBLED before TOTAL (dependency order), the form compiles
@@ -39,7 +39,7 @@ function Check($n, $ok, $d = '') {
   Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int][bool]$ok]), $n, $(if ($ok) { '' } else { $d })) -ForegroundColor (@('Red','Green')[[int][bool]$ok])
   if ($ok) { $script:Pass++ } else { $script:Fail++; $script:Failed = $true }
 }
-Write-Host '== v167 TT-1: dataset homes (schema 10) and data-field properties ==' -ForegroundColor Cyan
+Write-Host '== v167 TT-1: dataset homes (schema 11) and data-field properties ==' -ForegroundColor Cyan
 if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $work = Join-Path ([IO.Path]::GetTempPath()) ('dl-tt1-' + [guid]::NewGuid().ToString('N'))
@@ -68,7 +68,7 @@ function BlockOf($t, $name) { $m = [regex]::Match($t, '(?ms)^( *)object ' + [reg
 function Schema8($from, $to) {
   $f = Join-Path $work ('s8-' + [guid]::NewGuid().ToString('N') + '.sql')
   $null = Run @('repo', 'backup', '--repo', $from, '--format', 'sql', '--output', $f)
-  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 10', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '' -replace '(?m)^-- end DL_FIELD_PROVENANCE 0\r?\n', '' -replace "VALUES \('schema_version', '10'\)", "VALUES ('schema_version', '8')"
+  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 11', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '' -replace '(?m)^-- end DL_FIELD_PROVENANCE 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_GRID_VIEW_EVENTS"[^\n]*\n', '' -replace '(?m)^-- end DL_GRID_VIEW_EVENTS 0\r?\n', '' -replace "VALUES \('schema_version', '11'\)", "VALUES ('schema_version', '8')"
   [IO.File]::WriteAllText($f, $t)
   Run @('repo', 'restore', '--repo', $to, '--in', $f, '--format', 'sql')
 }
@@ -124,14 +124,14 @@ try {
   $m0 = Run @('repo', 'migrate', '--repo', $s8)
   $m1 = Run @('repo', 'migrate', '--repo', $s8, '--apply')
   $after = Backup $s8
-  $same = ($before -replace '(?m)^#DLREPO 8', '#DLREPO 10' -replace '(?m)^META_VALUE=8(\r?)$', 'META_VALUE=10$1') + "#end DL_DATASET_HOMES 0`r`n#end DL_FIELD_PROVENANCE 0`r`n"
-  Check 'T4a migrate 8 -> 10 dry run: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, nothing else' (($m0.Code -eq 0) -and ($m0.Out -match 'v8 -> v10: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, ALIGNMENT -2 to NULL in 0 rows, user_version 10')) $m0.Out
-  Check 'T4b migrate --apply: schema 10, every row kept (the backup differs by the version and the new empty table only)' (($m1.Code -eq 0) -and ((Run @('repo', 'info', '--repo', $s8)).Out -match 'schema_version: 10') -and ($after -ceq $same)) "$($m1.Out)`n---`n$after"
+  $same = ($before -replace '(?m)^#DLREPO 8', '#DLREPO 11' -replace '(?m)^META_VALUE=8(\r?)$', 'META_VALUE=11$1') + "#end DL_DATASET_HOMES 0`r`n#end DL_FIELD_PROVENANCE 0`r`n#end DL_GRID_VIEW_EVENTS 0`r`n"
+  Check 'T4a migrate 8 -> 11 dry run: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, nothing else' (($m0.Code -eq 0) -and ($m0.Out -match 'v8 -> v11: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, ALIGNMENT -2 to NULL in 0 rows, user_version 11')) $m0.Out
+  Check 'T4b migrate --apply: schema 11, every row kept (the backup differs by the version and the new empty table only)' (($m1.Code -eq 0) -and ((Run @('repo', 'info', '--repo', $s8)).Out -match 'schema_version: 11') -and ($after -ceq $same)) "$($m1.Out)`n---`n$after"
   $rt = Join-Path $f1 'rt.dlrepo'
   $bkf = Join-Path $work 'rt.txt'
   [IO.File]::WriteAllText($bkf, (Backup $x))
   $null = Run @('repo', 'restore', '--repo', $rt, '--in', $bkf)
-  Check 'T4c #DLREPO 10 backup with homes restores and backs up byte-equal' (((Text $bkf).StartsWith('#DLREPO 10')) -and ((Text $bkf).Contains('[DL_DATASET_HOMES @frmTt1.memX]')) -and ((Backup $rt) -ceq (Text $bkf))) (Text $bkf)
+  Check 'T4c #DLREPO 11 backup with homes restores and backs up byte-equal' (((Text $bkf).StartsWith('#DLREPO 11')) -and ((Text $bkf).Contains('[DL_DATASET_HOMES @frmTt1.memX]')) -and ((Backup $rt) -ceq (Text $bkf))) (Text $bkf)
 
   # ---- write-dfm ----
   $w6 = Forms 'w6'

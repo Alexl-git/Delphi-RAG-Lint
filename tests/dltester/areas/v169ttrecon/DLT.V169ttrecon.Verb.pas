@@ -3,7 +3,7 @@ unit DLT.V169ttrecon.Verb;
 /// <summary>1.69 TT-RECON-ENG: `repo reconcile` end to end on tests\fixtures\v169\tt-recon (3 forms, 2 grid views over
 /// table T, fields A..J; spec SPEC-TT-RECON section 7 rule table R1-R14, contract
 /// lanes\v169\TT-RECON-ENG\CONTRACT.md).</summary>
-/// <remarks>The fixture repository repo4.txt (schema 4) is restored and migrated to schema 10 once; every writing test
+/// <remarks>The fixture repository repo4.txt (schema 4) is restored and migrated to schema 11 once; every writing test
 /// works on its own copy. Engine calls go through TDLEngine.Run (inproc, or exe with DLTESTER_ENGINE_MODE=exe).
 /// Positive controls: P1 (a fixture with no disagreement reports 0 conflict / 0 tie), R13b (the re-run after apply
 /// is agree, so the stale-plan refusal is not a refusal of everything). Category v169ttrecon.</remarks>
@@ -37,7 +37,7 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the report, drops the work folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>S1: migrate 4 -> 10 creates DL_FIELD_PROVENANCE (repo info lists it) and the report says schema 10.</summary>
+    /// <summary>S1: migrate 4 -> 11 creates DL_FIELD_PROVENANCE (repo info lists it) and the report says schema 11.</summary>
     [Test] procedure S1_Schema10;
     /// <summary>R1 A: Alpha x2, Alfa x1 -> conflict, preselect Alpha.</summary>
     [Test] procedure R1_Majority;
@@ -189,7 +189,7 @@ procedure TDLV169TtReconVerbTest.S1_Schema10;
 var
   VR: TDLRunResult;
 begin
-  Assert.AreEqual<Integer>(10, FReport.GetValue<Integer>('repositorySchema'));
+  Assert.AreEqual<Integer>(11, FReport.GetValue<Integer>('repositorySchema'));
   Assert.AreEqual('reconcile/1', FReport.GetValue<string>('schema'));
   VR := Run(['repo', 'info', '--repo', FRepo]);
   Assert.Contains(VR.StdOut, 'DL_FIELD_PROVENANCE: 0 rows', VR.StdOut);

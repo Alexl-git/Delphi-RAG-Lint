@@ -54,9 +54,9 @@ const
     'B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named',
     'B7 repo check --json lists both codes',
     'B8 a #DLREPO 3 backup into a missing file creates schema 3',
-    'B9 v3 -> v10 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed',
-    'B10 v3 -> v10 apply: schema 10, the backup is the schema-3 text, check clean',
-    'B11 a second migrate says already at schema 10',
+    'B9 v3 -> v11 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed',
+    'B10 v3 -> v11 apply: schema 11, the backup is the schema-3 text, check clean',
+    'B11 a second migrate says already at schema 11',
     'C0 RelationGraphTests build',
     'C1 RelationGraphTests SUMMARY fail=0',
     'D1 two paths IPCHART -> MSCLIST: listed with aliases MSCLIST / MSCLIST_2, ambiguous, exit 0',
@@ -218,7 +218,7 @@ begin
   var X: string:= TPath.Combine(GWork, 'x.dlrepo');
   var R: TDLProcResult:= Eng(['repo', 'init', '--repo', X]);
   var Info: string:= Eng(['repo', 'info', '--repo', X]).StdOut;
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Info, 'schema_version: 10') and TT4e3.Rx(Info, 'DL_RELATIONS: 0 rows') and TT4e3.Rx(Info, 'DL_RELATION_COLUMNS: 0 rows')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Info, 'schema_version: 11') and TT4e3.Rx(Info, 'DL_RELATIONS: 0 rows') and TT4e3.Rx(Info, 'DL_RELATION_COLUMNS: 0 rows')
     and TT4e3.Rx(Info, 'DL_FIELD_INPUTS: 0 rows'), Info);
   R:= Eng(['repo', 'restore', '--repo', X, '--in', Clean]);
   pSeq.Add(R.ExitCode = 0, R.StdOut);
@@ -227,8 +227,8 @@ begin
   var Bk: string:= TPath.Combine(GWork, 'x.txt');
   R:= Eng(['repo', 'backup', '--repo', X, '--output', Bk]);
   var CleanText: string:= TFile.ReadAllText(Clean, TEncoding.UTF8);
-  var Want: string:= CleanText.Replace('#DLREPO 4', '#DLREPO 10').Replace('META_VALUE=4', 'META_VALUE=10') + '#end DL_GRID_CONTAINERS 0'#13#10 +
-    '#end DL_TABLES_INFO 0'#13#10'#end DL_INDICES 0'#13#10'#end DL_INDEX_SEGMENTS 0'#13#10'#end DL_ENUM_TYPES 0'#13#10'#end DL_DATASET_HOMES 0'#13#10'#end DL_FIELD_PROVENANCE 0'#13#10;
+  var Want: string:= CleanText.Replace('#DLREPO 4', '#DLREPO 11').Replace('META_VALUE=4', 'META_VALUE=11') + '#end DL_GRID_CONTAINERS 0'#13#10 +
+    '#end DL_TABLES_INFO 0'#13#10'#end DL_INDICES 0'#13#10'#end DL_INDEX_SEGMENTS 0'#13#10'#end DL_ENUM_TYPES 0'#13#10'#end DL_DATASET_HOMES 0'#13#10'#end DL_FIELD_PROVENANCE 0'#13#10 + '#end DL_GRID_VIEW_EVENTS 0'#13#10;
   pSeq.Add((R.ExitCode = 0) and TFile.Exists(Bk) and (TFile.ReadAllText(Bk, TEncoding.UTF8) = Want) and CleanText.StartsWith('#DLREPO 4'), R.StdOut);
   var Planted: string:= CleanText.Replace('PATH=FK_IPCHART_INSP>FK_INSP_MSC', 'PATH=FK_INSP_MSC').Replace('{{MSC.DECIMALS}}', '{{X.DECIMALS}}');
   pSeq.Add(Planted <> CleanText);
@@ -253,21 +253,21 @@ begin
   var H3: string:= TT4e3.HashOf(V3);
   R:= Eng(['repo', 'migrate', '--repo', V3]);
   pSeq.Add((R.ExitCode = 0) and (H3 = TT4e3.HashOf(V3)) and TT4e3.Rx(R.StdOut,
-    'v3 -> v10: add DL_FIELDS_INFO\.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, FIELD_POSITION, ' +
+    'v3 -> v11: add DL_FIELDS_INFO\.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, FIELD_POSITION, ' +
     'DEFAULT_SOURCE, COMPUTED_SOURCE, IDENTITY_TYPE, IDENTITY_START, IDENTITY_INCREMENT, FIELD_PRECISION, CHARSET, COLLATION, ' +
     'DB_DESCRIPTION, FIB_VERSION, add DL_DATASETS_INFO\.FIB_VERSION, add DL_ENUMVALUES\.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, ' +
     'add DL_ERROR_MESSAGES\.FIB_VERSION, add DL_DOMAINS\.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS\.CHECK_SOURCE, INDEX_NAME, ' +
     'INDEX_DESCENDING, add DL_GENERATORS\.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, add DL_GRID_COLUMNS\.PROPERTIES_CLASS_NAME, ' +
     'PROPERTIES, VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, ' +
     'DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, ' +
-    'DL_FIELD_PROVENANCE, ALIGNMENT -2 to NULL in 0 rows, user_version 10'), R.StdOut);
+    'DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, ALIGNMENT -2 to NULL in 0 rows, user_version 11'), R.StdOut);
   R:= Eng(['repo', 'migrate', '--repo', V3, '--apply']);
   var B3: TArray<string>:= TDirectory.GetFiles(GWork, 'v3.dlrepo.before-migrate-*.txt');
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Eng(['repo', 'info', '--repo', V3]).StdOut, 'schema_version: 10') and (Length(B3) = 1)
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Eng(['repo', 'info', '--repo', V3]).StdOut, 'schema_version: 11') and (Length(B3) = 1)
     and (TFile.ReadAllText(B3[0], TEncoding.UTF8) = TFile.ReadAllText(GoldenV3, TEncoding.UTF8))
     and TT4e3.Rx(Eng(['repo', 'check', '--repo', V3]).StdOut, 'check: clean'), R.StdOut);
   R:= Eng(['repo', 'migrate', '--repo', V3, '--apply']);
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'already at schema 10'), R.StdOut);
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'already at schema 11'), R.StdOut);
 end;
 
 procedure SectionD(pSeq: TT4e3Seq; const pFix: string);

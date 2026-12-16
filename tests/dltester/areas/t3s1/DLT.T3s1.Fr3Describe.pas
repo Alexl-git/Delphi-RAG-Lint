@@ -201,12 +201,12 @@ begin
       if C4Rx(L, '^REMARK no grid rows for form NoForm view noView on table FOLDERS') then
         HasRemark:= True;
     end;
-    FRec.Add('E6 text mode: TABLE line, FIELD lines, REMARK line', (T.ExitCode = 0) and (Length(Tl) > 0) and C4Rx(Tl[0], '^TABLE FOLDERS schema 10 repo ') and HasField and HasRemark, T.StdOut);
+    FRec.Add('E6 text mode: TABLE line, FIELD lines, REMARK line', (T.ExitCode = 0) and (Length(Tl) > 0) and C4Rx(Tl[0], '^TABLE FOLDERS schema 11 repo ') and HasField and HasRemark, T.StdOut);
 
     var P7: TJSONValue:= Doc(7, Args[0]);  // dl:ok magic-literal@8f12 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-    FRec.Add('B3a schema-7 backup restores to schema 10 (describe says 10)', (P7 <> nil) and (C4Int(P7, 'schema') = 10), 'schema=' + (if P7 = nil then '?' else IntToStr(C4Int(P7, 'schema'))));  // dl:ok magic-literal@cff3 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('B3a schema-7 backup restores to schema 11 (describe says 11)', (P7 <> nil) and (C4Int(P7, 'schema') = 11), 'schema=' + (if P7 = nil then '?' else IntToStr(C4Int(P7, 'schema'))));  // dl:ok magic-literal@a3ae -- REVIEWED 2026-12-15 TT-DFM-EVENTS: expected repository schema number, copied from the runner check
     var Info: TDLProcResult:= TT3.Go(Fx, ['repo', 'info', '--repo', Repos[7]]);
-    FRec.Add('B3b info reports schema 10 and the 7 -> 10 data is intact (11 field rows, 8 described FOLDERS fields)', C4Rx(Info.StdOut, '(?m)^schema_version: 10') and
+    FRec.Add('B3b info reports schema 11 and the 7 -> 11 data is intact (11 field rows, 8 described FOLDERS fields)', C4Rx(Info.StdOut, '(?m)^schema_version: 11') and
       C4Rx(Info.StdOut, '(?m)^DL_FIELDS_INFO: 11 rows') and (FieldCount(P7) = 8), Info.StdOut + ' fields=' + IntToStr(FieldCount(P7)));  // dl:ok magic-literal@c10b -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var P6: TJSONValue:= Doc(6, Args[0]);  // dl:ok magic-literal@fa02 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('B3c control: the schema-6 fixture is not migrated by a restore', (P6 <> nil) and (C4Int(P6, 'schema') = 6));  // dl:ok magic-literal@544d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
@@ -253,7 +253,7 @@ initialization
     'C6 schema 4: no BADGE (no UNBOUND_KIND column), schema number 4', 'C7 table matched case-insensitively, printed as stored',
     'E1 unknown table: exit 2, nearest names, stderr line, --json error object', 'E2 no --table: exit 2', 'E3 --form without --view: exit 2',
     'E4 unknown --kinds word: exit 2', 'E5 missing repository: exit 1, error object', 'E6 text mode: TABLE line, FIELD lines, REMARK line',
-    'B3a schema-7 backup restores to schema 10 (describe says 10)', 'B3b info reports schema 10 and the 7 -> 10 data is intact (11 field rows, 8 described FOLDERS fields)',
+    'B3a schema-7 backup restores to schema 11 (describe says 11)', 'B3b info reports schema 11 and the 7 -> 11 data is intact (11 field rows, 8 described FOLDERS fields)',
     'B3c control: the schema-6 fixture is not migrated by a restore', 'B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)',
     'B1b describe --json emits LF, never CR, inside PROPERTIES'];
   TC4Registry.Add('T1Fr3DescribeCheck', Ids);

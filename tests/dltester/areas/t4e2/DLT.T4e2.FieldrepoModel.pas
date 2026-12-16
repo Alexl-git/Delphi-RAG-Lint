@@ -45,10 +45,10 @@ const
     'B1 repo init creates a schema-10 file', 'B2 restore model_kinds.txt', 'B3 repo check exits 1 with the planted lines',
     'B3b repo check --json is valid, 6 findings', 'B4 repo backup carries the layout-event rows and the exception',
     'B5 restore of a #DLREPO 1 backup into a missing file creates a schema-1 file', 'B6 migrate dry run prints the plan and changes no byte',
-    'B7 a #DLREPO 2 backup into a schema-1 file is refused (exit 2)', 'B8 migrate --apply writes the before-migrate backup and reaches schema 10',
-    'B9 a second migrate says already at schema 10', 'B10 the migrated golden checks clean',
+    'B7 a #DLREPO 2 backup into a schema-1 file is refused (exit 2)', 'B8 migrate --apply writes the before-migrate backup and reaches schema 11',
+    'B9 a second migrate says already at schema 11', 'B10 the migrated golden checks clean',
     'B11 restore of a #DLREPO 2 backup into a missing file creates schema 2', 'B13 a schema-2 file still backs up as #DLREPO 2, byte for byte',
-    'B14 v2 -> v10 dry run: plan, no byte changed', 'B15 v2 -> v10 apply: schema 10, the backup is the schema-2 text',
+    'B14 v2 -> v11 dry run: plan, no byte changed', 'B15 v2 -> v11 apply: schema 11, the backup is the schema-2 text',
     'B16 restore of a #DLREPO 3 backup into a missing file creates schema 3',
     'B12 the unknown-sub-verb message lists migrate and check');
 
@@ -63,7 +63,7 @@ begin
   var X: string:= TPath.Combine(pWork, 'x.dlrepo');
   var R: TDLProcResult:= TT4e2.Eng(['repo', 'init', '--repo', X], pWork);
   var I: string:= Info(X, pWork);
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(I, 'schema_version: 10') and TT4e2.Rx(I, 'DL_LAYOUT_EVENTS: 0 rows') and TT4e2.Rx(I, 'DL_GRID_COLUMNS: 0 rows'), R.StdOut + I);
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(I, 'schema_version: 11') and TT4e2.Rx(I, 'DL_LAYOUT_EVENTS: 0 rows') and TT4e2.Rx(I, 'DL_GRID_COLUMNS: 0 rows'), R.StdOut + I);
   R:= TT4e2.Eng(['repo', 'restore', '--repo', X, '--in', TPath.Combine(Fix, 'model_kinds.txt')], pWork);
   pSeq.Add(R.ExitCode = 0, R.StdOut);
   R:= TT4e2.Eng(['repo', 'check', '--repo', X], pWork);
@@ -85,27 +85,27 @@ begin
   var Txt: string:= '';
   if TFile.Exists(Bk) then
     Txt:= TFile.ReadAllText(Bk);
-  pSeq.Add((R.ExitCode = 0) and Txt.StartsWith('#DLREPO 10') and Txt.Contains('[DL_LAYOUT_EVENTS ORDERS|PIC|TcxGridDBBandedTableView|OnCustomDrawCell]')
+  pSeq.Add((R.ExitCode = 0) and Txt.StartsWith('#DLREPO 11') and Txt.Contains('[DL_LAYOUT_EVENTS ORDERS|PIC|TcxGridDBBandedTableView|OnCustomDrawCell]')
     and Txt.Contains('[DL_EXCEPTIONS r1||ORDERS|PIC|DisplayWidth]'), 'exit=' + IntToStr(R.ExitCode));
   var V1: string:= TPath.Combine(pWork, 'v1.dlrepo');
   R:= TT4e2.Eng(['repo', 'restore', '--repo', V1, '--in', TPath.Combine(Fix, 'golden.dlrepo.txt')], pWork);
   pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(Info(V1, pWork), 'schema_version: 1'), R.StdOut);
   var H1: string:= TT4e2.HashOf(V1);
   R:= TT4e2.Eng(['repo', 'migrate', '--repo', V1], pWork);
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'v1 -> v10: add DL_FIELDS_INFO.CALC_BODY, DOMAIN_NAME, CHAR_LENGTH, ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, '
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'v1 -> v11: add DL_FIELDS_INFO.CALC_BODY, DOMAIN_NAME, CHAR_LENGTH, ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, '
     + 'ONCHANGE_BODY, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, FIELD_POSITION, '
     + 'DEFAULT_SOURCE, COMPUTED_SOURCE, IDENTITY_TYPE, IDENTITY_START, IDENTITY_INCREMENT, FIELD_PRECISION, CHARSET, COLLATION, DB_DESCRIPTION, FIB_VERSION, '
     + 'add DL_DATASETS_INFO.FIB_VERSION, add DL_ENUMVALUES.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES.FIB_VERSION, create DL_LAYOUT_EVENTS, '
     + 'DL_EXCEPTIONS, DL_DOMAINS, DL_CONSTRAINTS, DL_CONSTRAINT_COLUMNS, DL_GENERATORS, DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, '
-    + 'DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, DL_FIELD_PROVENANCE, FIELD_KIND 2 for 0 ISCALCULATED rows, '
-    + 'ALIGNMENT -2 to NULL in 0 rows, user_version 10') and (H1 = TT4e2.HashOf(V1)), R.StdOut);
+    + 'DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, FIELD_KIND 2 for 0 ISCALCULATED rows, '
+    + 'ALIGNMENT -2 to NULL in 0 rows, user_version 11') and (H1 = TT4e2.HashOf(V1)), R.StdOut);
   R:= TT4e2.Eng(['repo', 'restore', '--repo', V1, '--in', TPath.Combine(Fix, 'golden_v2.txt'), '--replace'], pWork);
   pSeq.Add((R.ExitCode = 2) and TT4e2.Rx(R.StdOut, 'migrate first'), Format('exit=%d %s', [R.ExitCode, R.StdOut]));
   R:= TT4e2.Eng(['repo', 'migrate', '--repo', V1, '--apply'], pWork);
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'before-migrate backup: ') and TT4e2.Rx(Info(V1, pWork), 'schema_version: 10')
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'before-migrate backup: ') and TT4e2.Rx(Info(V1, pWork), 'schema_version: 11')
     and (Length(TDirectory.GetFiles(pWork, 'v1.dlrepo.before-migrate-*.txt')) = 1), R.StdOut);
   R:= TT4e2.Eng(['repo', 'migrate', '--repo', V1, '--apply'], pWork);
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'already at schema 10'), R.StdOut);
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'already at schema 11'), R.StdOut);
   R:= TT4e2.Eng(['repo', 'check', '--repo', V1], pWork);
   pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'check: clean'), Format('exit=%d %s', [R.ExitCode, R.StdOut]));
   var N2: string:= TPath.Combine(pWork, 'new2.dlrepo');
@@ -116,12 +116,12 @@ begin
   pSeq.Add(TFile.Exists(O2) and (TFile.ReadAllText(O2) = TFile.ReadAllText(TPath.Combine(Fix, 'golden_v2.txt'))), 'backup differs from golden_v2.txt');
   var H2: string:= TT4e2.HashOf(N2);
   R:= TT4e2.Eng(['repo', 'migrate', '--repo', N2], pWork);
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'v2 -> v10: add DL_FIELDS_INFO\.ONGETTEXT_BODY, .* create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, '
-    + 'DL_FIELD_INPUTS, DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, DL_FIELD_PROVENANCE, ALIGNMENT -2 to NULL in 0 rows, '
-    + 'move 0 Field events into columns, user_version 10') and (H2 = TT4e2.HashOf(N2)), R.StdOut);
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(R.StdOut, 'v2 -> v11: add DL_FIELDS_INFO\.ONGETTEXT_BODY, .* create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, '
+    + 'DL_FIELD_INPUTS, DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, ALIGNMENT -2 to NULL in 0 rows, '
+    + 'move 0 Field events into columns, user_version 11') and (H2 = TT4e2.HashOf(N2)), R.StdOut);
   R:= TT4e2.Eng(['repo', 'migrate', '--repo', N2, '--apply'], pWork);
   var B2: TArray<string>:= TDirectory.GetFiles(pWork, 'new2.dlrepo.before-migrate-*.txt');
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(Info(N2, pWork), 'schema_version: 10') and (Length(B2) = 1)
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(Info(N2, pWork), 'schema_version: 11') and (Length(B2) = 1)
     and (TFile.ReadAllText(B2[0]) = TFile.ReadAllText(TPath.Combine(Fix, 'golden_v2.txt'))), R.StdOut);
   var N3: string:= TPath.Combine(pWork, 'new3.dlrepo');
   R:= TT4e2.Eng(['repo', 'restore', '--repo', N3, '--in', TPath.Combine(Fix, 'golden_v3.txt')], pWork);

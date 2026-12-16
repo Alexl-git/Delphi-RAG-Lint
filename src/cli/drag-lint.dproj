@@ -525,6 +525,8 @@
         <DCCReference Include="DRagLint.CLI.RepoCalcGen.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoEventGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CalcGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridViewEvents.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridViewEventRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridEventRegion.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTier.pas"/>

@@ -41,7 +41,9 @@ type
     /// index-segment-orphan (WARN), index-no-segments, identity-incomplete, computed-with-default, relation-kind-invalid,
     /// external-file-mismatch, check-source-missing (WARN, only once DL_META schema_facts_version is set); schema 9:
     /// dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset); schema 10:
-    /// provenance-orphan (WARN: a DL_FIELD_PROVENANCE row whose field row is gone).</summary>
+    /// provenance-orphan (WARN: a DL_FIELD_PROVENANCE row whose field row is gone); schema 11: view-event-unknown (ERROR: a
+    /// DL_GRID_VIEW_EVENTS event without a known handler signature), view-event-empty (ERROR: no code), view-event-orphan
+    /// (WARN: DL_GRID_COLUMNS holds no column of the view).</summary>
     Code: string;
     /// <summary>Where: `TABLE.FIELD`, `TABLE.FIELD COLUMN` for an event body, `layout TYPE TABLE.FIELD EVENT` for a
     /// layout-event row, `grid FORM.VIEW.COLUMN` for a grid column row, `input TABLE.FIELD [BINDING] ALIAS` for an input row,
@@ -124,6 +126,7 @@ uses
   Data.DB,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DatasetHome,
+  DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- fr_event_columns is the event column list the kinds unit owns; Check reads nothing else of it
   DRagLint.FieldRepo.CrossTable;
 
@@ -137,6 +140,10 @@ const
   CODE_PATH_BROKEN = 'input-path-broken';
   CODE_HOME_MISSING = 'dataset-home-missing';
   CODE_PROVENANCE_ORPHAN = 'provenance-orphan';
+  CODE_VIEW_EVENT_UNKNOWN = 'view-event-unknown';
+  CODE_VIEW_EVENT_EMPTY = 'view-event-empty';
+  CODE_VIEW_EVENT_ORPHAN = 'view-event-orphan';
+  SQL_VIEW_COLUMNS = 'SELECT COUNT(*) FROM "DL_GRID_COLUMNS" WHERE UPPER("FORM_NAME") = UPPER(:F) AND UPPER("VIEW_NAME") = UPPER(:V)';
   SQL_PROVENANCE_KEYS = 'SELECT "TABLE_NAME", "FIELD_NAME", "PROPERTY" FROM "DL_FIELD_PROVENANCE"';
   BINARY_DFM_SIGNATURE = 'TPF0';
   BINARY_DFM_RESOURCE = $FF; // first byte of the resource header a binary DFM may start with
@@ -1018,6 +1025,26 @@ begin
   end;
 end;
 
+{ Schema 11 (1.69 TT-DFM-EVENTS): a view event DL cannot write (ERROR), without code (ERROR), of a view the repository holds no
+  columns of (WARN: the form was renamed or never read). The code is not checked for macros: it has none. }
+procedure CheckViewEvents(pConn: TFDConnection; var pOut: TArray<TFrCheckFinding>);
+var
+  VEvent: TFrViewEvent;
+  VType: TFrViewEventType;
+  VWhere: string;
+begin
+  for VEvent in LoadViewEvents(pConn, '', '') do
+  begin
+    VWhere := 'view ' + VEvent.FormName + '.' + VEvent.ViewName + ' ' + VEvent.Event;
+    if not FindViewEventType(VEvent.Event, VType) then
+      Add(pOut, fcsError, CODE_VIEW_EVENT_UNKNOWN, VWhere, 'no handler signature is known for this view event');
+    if Trim(VEvent.Code) = '' then
+      Add(pOut, fcsError, CODE_VIEW_EVENT_EMPTY, VWhere, 'the row holds no code');
+    if pConn.ExecSQLScalar(SQL_VIEW_COLUMNS, [VEvent.FormName, VEvent.ViewName]) = 0 then
+      Add(pOut, fcsWarn, CODE_VIEW_EVENT_ORPHAN, VWhere, 'DL_GRID_COLUMNS holds no column of this view');
+  end;
+end;
+
 function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
 var
   VVersion: Integer;
@@ -1089,6 +1116,8 @@ begin
       CheckHomes(pConn, Result);
     if VVersion >= REPO_SCHEMA_VERSION_PROVENANCE then
       CheckProvenance(pConn, VFields, Result);
+    if VVersion >= REPO_SCHEMA_VERSION_VIEW_EVENTS then
+      CheckViewEvents(pConn, Result);
   finally
     VConstraints.Free;
     VRelations.Free;

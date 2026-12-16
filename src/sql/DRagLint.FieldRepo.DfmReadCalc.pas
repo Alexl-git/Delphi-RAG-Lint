@@ -85,6 +85,18 @@ type
     FieldsUsed: TArray<string>;
   end;
 
+  /// <summary>The whole body of a handler, word for word (1.69, grid view events).</summary>
+  TDfmrWholeBody = record
+    /// <summary>The statements between begin and end (CRLF between lines), local variables and constants the code uses as
+    /// inline declarations in front; no macros; '' = nothing read.</summary>
+    Text: string;
+    /// <summary>Why the body cannot be read; '' = it was read (an empty handler has Text '' too).</summary>
+    Blocked: string;
+    /// <summary>The names the code uses from outside: no parameter, no local variable, no member behind a dot (except behind
+    /// Self and a cast to the form class).</summary>
+    Names: TArray<string>;
+  end;
+
   /// <summary>The handlers of one form unit.</summary>
   /// <remarks>
   /// Read only; not thread-safe. Holds the parse tree until freed.
@@ -277,6 +289,18 @@ type
     /// </remarks>
     function EventBody(const pContext: TDfmrCodeContext; const pHandler: string;
       const pParams: TArray<string>): TDfmrBody;
+    /// <summary>The body of any event handler as it stands: no field macros, nothing left out (1.69).</summary>
+    /// <param name="pFormClass">Form class.</param>
+    /// <param name="pHandler">Handler method name.</param>
+    /// <param name="pParams">Parameter names of the event type, in order; a handler that names one otherwise is rewritten.</param>
+    /// <returns>The body; blocked: no such method, a DLFR region in it, compiler directives, a nested routine or local type,
+    /// code that does not parse, the characters of a macro.</returns>
+    function WholeBody(const pFormClass, pHandler: string; const pParams: TArray<string>): TDfmrWholeBody;
+    /// <summary>The names the unit declares (1.69): types, constants, variables, enum values and routines of the unit, and
+    /// the fields, methods and properties of one class.</summary>
+    /// <param name="pFormClass">The class whose members count.</param>
+    /// <returns>The names in source order; members of other classes and records are left out.</returns>
+    function DeclaredNames(const pFormClass: string): TArray<string>;
   end;
 
 implementation
@@ -342,6 +366,7 @@ type
     FFormNames: TStringList;
     FReads: TArray<string>; // calculated fields the scanned statement reads (or writes in an assignment kept whole)
     FUsed: TArray<string>;  // every dataset field the kept code names, lower case
+    FInline: TArray<string>; // names inline declarations make (WholeBody)
     FDead: TList<TByteRange>; // conditions of an if whose branches are all cut: their fields compute nothing kept
     procedure ReadHeader;
     procedure ReadLocals(const pNode: TTSNode; const pKeyword: string);
@@ -391,6 +416,8 @@ type
     procedure CheckLocals;
     procedure CheckLaterWrites(pIndex: Integer; const pField: string);
     procedure CheckBraces;
+    procedure TakeInlineNames(const pNode: TTSNode);
+    procedure TakeOutsideNames(const pNode: TTSNode; var pNames: TArray<string>);
     function Finish(const pText: string): TDfmrBody;
   public
     constructor Create(const pSource: TBytes; const pNode: TTSNode; const pContext: TDfmrCodeContext;
@@ -399,6 +426,7 @@ type
     procedure RefuseDirectives(const pRaw: TBytes);
     function CalcBody(const pField: string): TDfmrBody;
     function EventBody: TDfmrBody;
+    function WholeBody: TDfmrWholeBody;
   end;
 
 const
@@ -418,6 +446,11 @@ const
   N_SUBSCRIPT = 'exprSubscript';
   N_STRING = 'literalString';
   N_COMMENT = 'comment';
+  N_ENUM_VALUE = 'declEnumValue';
+  N_DECL_CLASS = 'declClass';
+  N_DECL_TYPE = 'declType';
+  N_DECL_PROC = 'declProc';
+  NAME_SELF = 'Self';
   N_VAR_DEF = 'varAssignDef';
   N_INHERITED = 'inherited';
   N_WITH = 'with';
@@ -1328,6 +1361,77 @@ begin
   Result := Finish(Render(False));
 end;
 
+{ The names an inline declaration or an on E: ... of the node makes (FInline). }
+procedure THandler.TakeInlineNames(const pNode: TTSNode);
+var
+  VI: Integer;
+  VNames: TArray<string>;
+begin
+  if MatchStr(pNode.NodeType, ['varDef', N_VAR_DEF, 'constInline', 'exceptionHandler']) then
+  begin
+    VNames := DRagLint.FieldRepo.DfmReadCalc.DeclaredNames(FSource, pNode);
+    if (Length(VNames) > 1) and (pNode.NodeType = 'constInline') then
+      SetLength(VNames, 1); // its value may be a name too
+    FInline := FInline + VNames;
+  end;
+  for VI := 0 to Integer(pNode.NamedChildCount) - 1 do
+    TakeInlineNames(pNode.NamedChild(VI));
+end;
+
+{ Every name of a node that comes from outside the handler, in its first spelling; a parameter under another name than the
+  event type gives it is renamed (an edit). The member behind a dot belongs to what stands before it: it counts behind Self
+  and behind a cast to the form class only. }
+procedure THandler.TakeOutsideNames(const pNode: TTSNode; var pNames: TArray<string>);
+var
+  VI, VParam, VLast: Integer;
+  VName, VOwner: string;
+begin
+  if pNode.NodeType = N_IDENT then
+  begin
+    VName := NodeText(FSource, pNode);
+    VParam := IndexText(VName, FParams);
+    if (VParam >= 0) and (VParam < Length(FStdParams)) and not SameText(VName, FStdParams[VParam]) then
+      AddEdit(pNode, FStdParams[VParam]);
+    if (VParam < 0) and not IsLocal(VName) and not MatchText(VName, FInline) and not MatchText(VName, pNames) then
+      pNames := pNames + [VName];
+    Exit;
+  end;
+  VLast := Integer(pNode.NamedChildCount) - 1;
+  if (pNode.NodeType = N_DOT) and (VLast > 0) and (pNode.NamedChild(VLast).NodeType = N_IDENT) then
+  begin
+    VOwner := NodeText(FSource, pNode.NamedChild(0)).Replace(' ', '');
+    if not SameText(VOwner, NAME_SELF) and not StartsText(FContext.FormClass + '(', VOwner) then
+      Dec(VLast);
+  end;
+  for VI := 0 to VLast do
+    TakeOutsideNames(pNode.NamedChild(VI), pNames);
+end;
+
+function THandler.WholeBody: TDfmrWholeBody;
+var
+  VI: Integer;
+  VDecl: TLocalDecl;
+  VName: string;
+begin
+  Result := Default(TDfmrWholeBody);
+  for VI := 0 to High(FStatements) do
+    TakeInlineNames(FStatements[VI].Node);
+  for VI := 0 to High(FStatements) do
+  begin
+    FStatements[VI].Kept := True;
+    TakeOutsideNames(FStatements[VI].Node, Result.Names);
+  end;
+  for VDecl in FLocals do
+    for VName in VDecl.Mentions do
+      if not IsLocal(VName) and not MatchText(VName, Result.Names) then
+        Result.Names := Result.Names + [VName];
+  if FNode.HasError then
+    Problem('the handler does not parse');
+  CheckBraces;
+  Result.Text := if Length(FStatements) = 0 then '' else Render(False);
+  Result.Blocked := string.Join('; ', FProblems.ToStringArray);
+end;
+
 { TDfmrUnit }
 
 constructor TDfmrUnit.Create(const pFile: string);
@@ -1482,6 +1586,69 @@ begin
   finally
     VHandler.Free;
   end;
+end;
+
+function TDfmrUnit.WholeBody(const pFormClass, pHandler: string; const pParams: TArray<string>): TDfmrWholeBody;
+var
+  VContext: TDfmrCodeContext;
+  VHandler: THandler;
+  VNode: TTSNode;
+begin
+  Result := Default(TDfmrWholeBody);
+  VContext := Default(TDfmrCodeContext);
+  VContext.FormClass := pFormClass;
+  Result.Blocked := FindHandler(VContext, pHandler, '', VNode);
+  if Result.Blocked <> '' then
+    Exit;
+  VHandler := THandler.Create(FSource, VNode, VContext, pParams);
+  try
+    VHandler.RefuseDirectives(FRaw);
+    Result := VHandler.WholeBody;
+  finally
+    VHandler.Free;
+  end;
+end;
+
+{ The names a declaration node adds; the members of a class count when pMembers says it is the form class. }
+procedure CollectDeclared(const pSource: TBytes; const pNode: TTSNode; const pFormClass: string; pMembers: Boolean;
+  var pNames: TArray<string>);
+var
+  VI: Integer;
+  VHead: TTSNode;
+  VNames: TArray<string>;
+  VType: string;
+  VMembers: Boolean;
+begin
+  VType := pNode.NodeType;
+  VMembers := pMembers;
+  if VType = N_PROC then
+  begin
+    { an implementation: a routine of the unit has a plain name, a method a qualified one; nothing inside counts }
+    if FirstNamed(pNode, N_DECL_PROC, VHead) then
+      CollectDeclared(pSource, VHead, pFormClass, False, pNames);
+    Exit;
+  end;
+  if MatchStr(VType, [N_DECL_TYPE, N_ENUM_VALUE, 'declField', 'declVar', 'declConst', N_DECL_PROC, 'declProp']) then
+  begin
+    VNames := DRagLint.FieldRepo.DfmReadCalc.DeclaredNames(pSource, pNode);
+    if (Length(VNames) > 1) and MatchStr(VType, [N_DECL_TYPE, N_DECL_PROC, 'declProp']) then
+      SetLength(VNames, 1); // the getter of a property and the like follow the name
+    pNames := pNames + VNames;
+    if MatchStr(VType, [N_DECL_PROC, 'declProp']) then
+      Exit;
+    if VType = N_DECL_TYPE then
+      VMembers := (Length(VNames) > 0) and SameText(VNames[0], pFormClass);
+  end
+  else if MatchStr(VType, [N_DECL_CLASS, 'declIntf', 'declHelper']) and not pMembers then
+    Exit;
+  for VI := 0 to Integer(pNode.NamedChildCount) - 1 do
+    CollectDeclared(pSource, pNode.NamedChild(VI), pFormClass, VMembers, pNames);
+end;
+
+function TDfmrUnit.DeclaredNames(const pFormClass: string): TArray<string>;
+begin
+  Result := nil;
+  CollectDeclared(FSource, FTree.RootNode, pFormClass, False, Result);
 end;
 
 end.

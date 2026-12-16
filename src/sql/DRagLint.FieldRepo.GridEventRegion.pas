@@ -35,6 +35,11 @@ type
 function GridEventJob(const pFormClass, pHandler, pComponent, pEvent, pParams: string;
   const pFields: TArray<TFrhField>): TFrhJob;
 
+/// <summary>The parameter names of an event's parameter list.</summary>
+/// <param name="pParams">The list without parentheses, e.g. `Sender: TObject; var AText: string`.</param>
+/// <returns>The names in order.</returns>
+function EventParamNames(const pParams: string): TArray<string>;
+
 /// <summary>Compares the region of a job with the stored code; nothing is changed.</summary>
 /// <param name="pUnitBytes">The form unit.</param>
 /// <param name="pUnitFile">Its path (what the preprocessor sees).</param>
@@ -72,7 +77,7 @@ begin
     Result[VI + 1] := Char(pBytes[VI]);
 end;
 
-function ParamNames(const pParams: string): TArray<string>;
+function EventParamNames(const pParams: string): TArray<string>;
 var
   VGroup, VName: string;
 begin
@@ -90,7 +95,7 @@ begin
   Result := Default(TFrhJob);
   Result.RegionId := pComponent + '.' + pEvent;
   Result.Method := pFormClass + '.' + pHandler;
-  Result.StdParams := ParamNames(pParams);
+  Result.StdParams := EventParamNames(pParams);
   Result.Volatile := True;
   for VField in pFields do
     Result.Components := Result.Components + [VField.CompName];

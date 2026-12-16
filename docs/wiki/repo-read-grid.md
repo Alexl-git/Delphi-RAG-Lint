@@ -30,8 +30,27 @@ Per column the repository keeps (table `DL_GRID_COLUMNS`, repository schema 6):
 | EVENT_NAMES | `Event=Handler` per line: `OnGetDisplayText`, `OnCustomDrawCell`, `Properties.OnChange`, ... | none |
 | VIEW_CLASS, COLUMN_INDEX, TABLE_NAME | the view class, the DFM order, the table of the view's dataset | same |
 
-Only the event NAMES are read; the handler code stays in the unit (code bodies are 1.61). `--unit` is accepted and
-not read.
+Of a column's events only the NAMES are read here; their code is read by `repo read-dfm`.
+
+**The events of the view itself (1.69).** A view often has ONE `OnCustomDrawCell` that draws the cells of every column. Its
+code is stored whole, as one `DL_GRID_VIEW_EVENTS` row per form, view and event. It is not split per column. Needs
+repository schema 11 (`repo migrate --apply`; on an older one a warning says so and the columns are read as before).
+
+* Read: `OnCustomDrawCell`, `OnFocusedRecordChanged`, `OnMouseDown`, `OnCellDblClick`, `OnDragDrop`, `OnDragOver`,
+  `OnStartDrag`, `OnGetDragDropText`. Any other view event is named in a warning and not stored.
+* The code comes from `--unit`, by default the `.pas` beside the DFM. `EVENT_CODE` holds the statements between `begin` and
+  `end` word for word, comments included, with the local variables and constants the code uses as inline declarations in
+  front. There are no field macros: the code belongs to its form. A parameter the handler names in its own way gets the name of the
+  event type.
+* `FORM_NAMES` holds the names the code uses that the form or its unit declares (components, fields, methods, types,
+  constants, routines).
+* Not stored, with a warning: a handler the unit does not have, one with compiler directives or a nested routine, an empty one, and
+  one that holds a `DLFR` region (DL generated it from the repository). A stored row of such an event is kept.
+* Changes: insert, update per cell, and an UNCHECKED delete for a stored event the view no longer assigns.
+* `repo check` reports `view-event-unknown`, `view-event-empty` (ERROR) and `view-event-orphan` (WARN: the repository holds
+  no column of that view).
+
+`repo read-dfm` does not read view events.
 
 **Unbound columns.** A column with no field, or with a field its dataset does not have (the dataset's persistent
 fields in the DFM; a dataset without persistent fields asks the repository's fields of the table), shows no data
@@ -56,12 +75,13 @@ one id per line or `all`; no plan line, another plan, an unknown or blocked id i
 **Schema.** The repository must be schema 6; an older one is exit 1 with "run repo migrate --apply".
 
 Exit codes: 0 ok (a dry run and "no changes" included); 1 a missing repository or DFM, a DFM that cannot be read, a
-`--from` view that is missing or not a TcxGridDBTableView / TDBGrid, schema below 6, a failed write; 2 usage (no
+`--from` view that is missing or not a TcxGridDBTableView / TDBGrid, a `--unit` that does not exist, schema below 6, a failed write; 2 usage (no
 `--dfm`) or a bad `--select` file.
 
 `--json` prints ONE object: `verb`, `mode` (`dry-run` / `apply` / `select`), `plan`, `form`, `dfm`, `views[]`
 (`view`, `class`, `dataset`, `table`, `columns[]` with `column`, `index`, `field`, `caption`, `width`,
-`propertiesClass`, `properties`, `events[] {event, handler}`, `unbound` = `""` / `graphic` / `text`), `changeSet`
+`propertiesClass`, `properties`, `events[] {event, handler}`, `unbound` = `""` / `graphic` / `text`), `viewEvents[]`
+(`view`, `event`, `table`, `code`, `names`), `changeSet`
 (as every repository change set), `applied`, `written`, `backups[]`, `warnings[]`.
 
 Example:
