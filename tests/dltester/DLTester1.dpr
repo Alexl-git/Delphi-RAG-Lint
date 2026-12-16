@@ -265,6 +265,7 @@ uses
   DLT.Area.V169rulestail in 'areas\v169rulestail\DLT.Area.V169rulestail.pas',
   DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas',
   DLT.Area.V169sqlcrash in 'areas\v169sqlcrash\DLT.Area.V169sqlcrash.pas',
+  DLT.Area.V1691outstream in 'areas\v1691outstream\DLT.Area.V1691outstream.pas',
   DLT.Area.V169checkunit in 'areas\v169checkunit\DLT.Area.V169checkunit.pas',
   DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas';
 

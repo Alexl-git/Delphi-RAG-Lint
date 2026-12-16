@@ -59,11 +59,16 @@ const
   OUTPUT_ENCODING_VALUES = 'ascii|utf8|utf16';
   /// <summary>The most characters a document writer converts and writes at once.</summary>
   TEXT_BLOCK_CHARS = 1 shl 20;
+  /// <summary>Test hook: an environment variable with the longest piece (in characters) a document source may emit.
+  /// A test sets it low to stand in for the string limit of the RTL, so "this verb builds its whole answer as one
+  /// string" shows without gigabytes. Not set, or not a positive number = no check.</summary>
+  TEXT_PIECE_LIMIT_ENV = 'DRAGLINT_TEST_MAX_PIECE_CHARS';
 
 /// <summary>Runs pSource and hands its text to pSink in blocks of at most pBlockChars characters.</summary>
 /// <param name="pSource">The document; run once.</param>
 /// <param name="pSink">Receives the blocks in order, never an empty one.</param>
 /// <param name="pBlockChars">Block size, at least 2.</param>
+/// <exception cref="EInvalidOpException">A piece is longer than TEXT_PIECE_LIMIT_ENV allows (tests only).</exception>
 /// <remarks>
 /// Why blocks: the RTL's string helpers count in 32 bits -- concatenation overflows past 2^30 characters,
 /// TStringBuilder past 2^31; a document has no such limit. A surrogate pair is never split between two blocks, so each block converts to
@@ -519,6 +524,7 @@ type
     FSink: TTextEmit;
     FBlock: TCharArray;
     FUsed: Integer;
+    FMaxPiece: Integer;
     procedure Flush(pLast: Boolean);
   public
     constructor Create(const pSink: TTextEmit; pBlockChars: Integer);
@@ -532,6 +538,7 @@ begin
   Assert(pBlockChars > 1, 'a block must hold a surrogate pair');
   FSink:= pSink;
   SetLength(FBlock, pBlockChars);
+  FMaxPiece:= StrToIntDef(System.SysUtils.GetEnvironmentVariable(TEXT_PIECE_LIMIT_ENV), 0);
 end;
 
 procedure TTextBlocks.Flush(pLast: Boolean);
@@ -558,6 +565,8 @@ procedure TTextBlocks.Add(const pPiece: string);
 var
   Done, Part: Integer;
 begin
+  if (FMaxPiece > 0) and (Length(pPiece) > FMaxPiece) then
+    raise EInvalidOpException.CreateFmt('a document piece of %d characters is over the limit of %d', [Length(pPiece), FMaxPiece]);
   Done:= 0;
   while Done < Length(pPiece) do
   begin
