@@ -1,0 +1,18 @@
+shape: the edge map is populated	static+runtime	1	
+<*> -- refs.symbol_id earned	static+runtime	13	
+<*> -- no refs.symbol_id	static+runtime	1	
+CONTROL: sibling interfaces stay ambiguous	static+runtime	1	
+OVERRIDE: own override beats the ancestor got certain uChain.TMid.M	runtime	1	
+OVERRIDE: inherited nearest override wins got certain uChain.TMid.M	runtime	1	
+REINTRODUCE: hides the ancestor got certain uChain.TMid.R	runtime	1	
+OVERLOAD-OVERRIDE: the overridden twin is gone got certain uChain.TMid.Ov	runtime	1	
+INTERFACE-CHAIN: redeclared on the descendant got certain uChain.IDerI.Q	runtime	1	
+PARENLESS: a dotted function read got certain uChain.TMid.FnP	runtime	1	
+PARENLESS: a bare call inside the class got certain uChain.TMid.M	runtime	1	
+OVERRIDE-NO-OVERLOAD: the sibling stays reachable got certain uChain.TBase.Sib	runtime	1	
+OVERRIDE-NO-OVERLOAD: the int call takes the override got certain uChain.TMid.Sib	runtime	1	
+CONTROL: a base receiver binds the base got certain uChain.TBase.M	runtime	1	
+CONTROL: the sibling overload stays reachable got certain uChain.TBase.Ov	runtime	1	
+CONTROL: nearest does not fit, arity decides got certain uChain.TBase.Hid	runtime	1	
+CONTROL: a same-level overload tie stays ambiguous got ambiguous uChain.TTie.Tie	runtime	1	
+RENAMED-PARAM: the override renaming a parameter wins got certain uChain.TMid.Ren	runtime	1	

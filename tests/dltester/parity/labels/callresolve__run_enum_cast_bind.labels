@@ -1,0 +1,6 @@
+<*> <*> binds <*> to <*>	static+runtime	8	
+<*> <*> writes no call edge	static+runtime	8	
+<*> <*> <*> binds the class, no call edge	static+runtime	2	
+index exits 0	static+runtime	1	
+calls-stage enum-casts: line present	static+runtime	1	
+incremental index exits 0	static+runtime	1	

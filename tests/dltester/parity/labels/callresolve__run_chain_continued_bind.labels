@@ -1,0 +1,11 @@
+index exits 0	static+runtime	1	
+fixture statements located	static+runtime	1	
+C1 continued chain .MCall stays unbound (not uCcG.MCall)	static+runtime	1	
+C2 continued chain paren-less .MOne stays unbound (not uCcG.MOne)	static+runtime	1	
+C3 dot at the end of the line above: unbound	static+runtime	1	
+PC1 bare MCall -> uCcG.MCall (ref + edge)	static+runtime	1	
+PC2 after a comment ending in a period -> uCcG.MCall	static+runtime	1	
+PC3 with B do MCall -> uCcP.TBox.MCall	static+runtime	1	
+PC4 short continued chain (receiver_text stored) is not uCcG.MCall	static+runtime	1	
+PC5 after an apostrophe in a brace comment before // ...x. -> uCcG.MCall	static+runtime	1	
+PC4 the short chain carries its parse-time receiver_text	static+runtime	1	

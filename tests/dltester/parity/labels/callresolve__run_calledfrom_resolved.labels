@@ -1,0 +1,6 @@
+apply: .bak written	static+runtime	1	
+Called from: line present	static+runtime	1	
+INCLUDES CallsAlpha (resolved certain to TAlpha.Run)	static+runtime	1	
+CallsAlpha is PLAIN (no trailing ?)	static+runtime	1	
+EXCLUDES CallsBeta (resolved certain to TBeta.Run -- the bug fix)	static+runtime	1	
+INCLUDES CallsUnknown WITH trailing ? (untypable receiver)	static+runtime	1	

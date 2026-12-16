@@ -1,0 +1,9 @@
+apply: .bak written	static+runtime	1	
+Calls: line present	static+runtime	1	
+INCLUDES resolved qualified callee callsfacts.TWorker.Run	static+runtime	1	
+EXCLUDES bare Run as a separate entry (no double-listing)	static+runtime	1	
+STILL INCLUDES ExternalHelper (unresolved, body-scan fallback)	static+runtime	1	
+EXCLUDES SetLength (a compiler intrinsic, not a callee)	static+runtime	1	
+INCLUDES resolved qualified callee callsfacts.TOther.Run	static+runtime	1	
+EXCLUDES bare Run even with two distinct qualified Run targets	static+runtime	1	
+idempotent: second apply is byte-identical	static+runtime	1	
