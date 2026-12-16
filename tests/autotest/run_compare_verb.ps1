@@ -215,7 +215,7 @@ try {
   Copy-Item (Join-Path $Fix 'graph\who-writes-b.dot') (Join-Path $hb 'graph.dot')
   Copy-Item (Join-Path $Fix 'graph\hostile.svg') (Join-Path $hb 'graph.svg')
   $withheld = 'chart image withheld: the SVG contains content that is not allowed ('
-  $csp = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:">'
+  $csp = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:; form-action ''none''; base-uri ''none''">'
   $hpage = Join-Path $Work 'hostile.html'
   $r = Invoke-Compare @('compare','--old',$ha,'--new',$hb,'--format','html','--output',$hpage)
   $spage = Join-Path $Work 'hostile-show.html'
