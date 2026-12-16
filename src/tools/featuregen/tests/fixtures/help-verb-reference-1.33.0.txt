@@ -1,5 +1,5 @@
   drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]
-                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.
+                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.
                                A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,
                                because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the
                                cross-DB rung runs last), so adding a library can never change an edge that already existed.
