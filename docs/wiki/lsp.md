@@ -219,6 +219,11 @@ drag-lint lsp --db C:\Projects\MyApp\_D-RAG\MyApp.sqlite
 This is the same command the plugin runs in the background to serve the
 editor's language features for `MyApp`.
 
+## Switching RAD Studio to the proxy and back
+
+`drag-lint-switch --delphi --status|--on|--off [--profile <name>]` registers drag-lint as a language server of
+RAD Studio 37.0 and selects it for Pascal, or restores the previous server. Off by default. The steps, the two
+registry places and a known completion limit: [lsp-proxy-merge](lsp-proxy-merge.md).
 ## Switching VS Code's Delphi MCP entry off and on
 
 `drag-lint-switch --vscode --status|--on|--off [--workspace <dir>]` toggles

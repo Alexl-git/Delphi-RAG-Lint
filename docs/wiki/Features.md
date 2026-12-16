@@ -506,6 +506,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [Register the MCP server (Claude Code, VS Code, Cursor)](Register-MCP-Server) | `mcp-config` |  |
 | [serve](serve) | `serve` |  |
 | [Setup installer](Setup-Installer) | procedure: `docs\wiki\Setup-Installer.md` | experimental |
+| [Switch RAD Studio to the drag-lint proxy](lsp-proxy-merge) | `drag-lint-switch.exe` (drag-lint-switch --delphi --status) |  |
 | [Switch VS Code Delphi MCP entry](lsp-proxy-merge) | `drag-lint-switch.exe` (drag-lint-switch --vscode --off) |  |
 | [VS Code extension: Problems stay current](vscode-extension) | `lsp draglint/refreshDiagnostics`; `lsp workspace/didChangeWatchedFiles` |  |
 | [workspace add](workspace-add) | `workspace add` |  |
