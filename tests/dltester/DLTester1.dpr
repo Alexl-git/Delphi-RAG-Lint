@@ -255,7 +255,8 @@ uses
   DLT.Area.V169parambyname in 'areas\v169parambyname\DLT.Area.V169parambyname.pas',
   DLT.Area.V169fpormb in 'areas\v169fpormb\DLT.Area.V169fpormb.pas',
   DLT.Area.V169rulesfollow in 'areas\v169rulesfollow\DLT.Area.V169rulesfollow.pas',
-  DLT.Area.V169extresolve in 'areas\v169extresolve\DLT.Area.V169extresolve.pas';
+  DLT.Area.V169extresolve in 'areas\v169extresolve\DLT.Area.V169extresolve.pas',
+  DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas';
 
 const
   EXIT_FAILED = 1;

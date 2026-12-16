@@ -40,11 +40,12 @@ const
   REACH_NOTE = 'drag-lint: note: the index is older than 2 file(s) it covers -- reindex for an exact plan' + sLineBreak + CLEAN;
   REFUSED = 'drag-lint: note: C:\p\B.pas:40:7: refused [shadowed-at-site]: R here is TOther.R' + sLineBreak +
             'drag-lint: note: C:\p\C.pas: refused [binary-dfm]: the form is binary' + sLineBreak + CLEAN;
-  TYPEAT = '{"token":"Foo","resolved":"U.Foo"}';
+  TYPEAT = '{"token":"Foo","rename_target":"U.Foo"}';
   BANNER = '(loaded defaults from C:\Projects\.drag-lint.json)';
 
 var
   Tok: string;
+  Why: string;
 
 begin
   GPass:= 0;
@@ -60,12 +61,12 @@ begin
     "(loaded defaults from ...)" banner, a note). Parsing from the first '{' to the END of the
     output hands ParseJSONValue trailing text; cut at the last '}' like BookmarksCore.JsonFrom.
     3a is the positive control: the bare object must still resolve. *)
-  Check('3a typeat: the bare object resolves', DLParseTypeAtResolved(TYPEAT, Tok) = 'U.Foo', Tok);
-  Check('3b typeat: a banner BEFORE the object is ignored', DLParseTypeAtResolved(BANNER + TYPEAT, Tok) = 'U.Foo');
-  Check('3c typeat: a note AFTER the object is ignored', DLParseTypeAtResolved(TYPEAT + sLineBreak + BANNER, Tok) = 'U.Foo',
+  Check('3a typeat: the bare object resolves', DLParseRenameTarget(TYPEAT, Tok, Why) = 'U.Foo', Tok);
+  Check('3b typeat: a banner BEFORE the object is ignored', DLParseRenameTarget(BANNER + TYPEAT, Tok, Why) = 'U.Foo');
+  Check('3c typeat: a note AFTER the object is ignored', DLParseRenameTarget(TYPEAT + sLineBreak + BANNER, Tok, Why) = 'U.Foo',
         'token=' + Tok);
   Check('3d typeat: the token comes back with it', Tok = 'Foo', Tok);
-  Check('3e typeat: no JSON answers empty', DLParseTypeAtResolved(BANNER, Tok) = '');
+  Check('3e typeat: no JSON answers empty', DLParseRenameTarget(BANNER, Tok, Why) = '');
   Writeln;
   Writeln(Format('%d passed, %d failed', [GPass, GFail]));
   if GFail > 0 then Halt(1);

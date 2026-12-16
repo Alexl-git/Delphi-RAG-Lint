@@ -19038,6 +19038,16 @@ begin
   if Fmt = 'json' then
   begin
     var Json: string:= TTypeAtResolver.RenderJson(TAResult);
+    { 1.69 RENAME-FIX: `resolved` may be a TYPE (hover wants one) or a lookup by name; Rename reads this pair instead. }
+    var ForRename: TRenameTargetAt:= TTypeAtResolver.ResolveRenameTarget(Stores, FilePart, Line, Col);
+    var JTarget: TJSONString:= TJSONString.Create(ForRename.Target.QualifiedName);
+    var JReason: TJSONString:= TJSONString.Create(ForRename.Reason);
+    try
+      Json:= Json.Substring(0, Json.LastIndexOf('}')) + ',"rename_target":' + JTarget.ToJSON + ',"rename_refusal":' + JReason.ToJSON + '}';
+    finally
+      JTarget.Free;
+      JReason.Free;
+    end;
     if HasStatic then
     begin
       var JType: TJSONString:= TJSONString.Create(StaticType);

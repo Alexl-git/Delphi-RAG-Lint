@@ -23,6 +23,13 @@ may be an inherited `TBase.Create` while the static type is `TThing`. An older
 index has no such table and gets the rest of the answer unchanged. See
 [schema](schema).
 
+`Resolved:` answers the hover question, so for a parameter in a file the index
+does not hold it is the parameter's TYPE. A tool that edits needs the symbol
+itself: JSON carries `rename_target`, the qualified name of the one symbol the
+position certainly names, and `rename_refusal`, the reason when there is none
+(1.69). Exactly one of the two is empty. [Rename Symbol](Rename-Symbol.md) uses
+this pair and never `resolved`.
+
 ## What it needs
 The `--db` flag is optional -- drag-lint auto-resolves the index when
 omitted. An index must still exist.

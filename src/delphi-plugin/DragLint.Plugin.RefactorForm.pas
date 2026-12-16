@@ -59,13 +59,15 @@ procedure RunRefactorCliAsync(const ACmdLine: string; const ADone: TRefactorRunD
 
 /// <summary>Shows the drag-lint Rename Symbol preview dialog (modal).</summary>
 /// <param name="ASuggestedQName">Initial symbol qname (the Symbol field). The
-/// rename verb needs the QUALIFIED name; callers pass the typeat-resolved name
-/// of the symbol under the caret, or '' to let the user type it.</param>
+/// rename verb needs the QUALIFIED name; callers pass DLRenamePrefill's answer
+/// for the symbol under the caret, or '' to let the user type it.</param>
 /// <param name="AProjectDb">Project database ('' = the exe's default resolution).</param>
 /// <param name="AExePath">Path to drag-lint.exe.</param>
 /// <param name="ASuggestedNewName">Initial text of the New name field ('' = empty);
 /// the caller passes the bare identifier under the caret so the user edits it.</param>
 /// <param name="AFromFile">File the symbol was picked from ('' = unknown); passed to the rename verb as --in so a not-found answer ranks candidates from that file first.</param>
+/// <param name="ALibraryDb">The platform library index ('' = none); passed as --library-db, without which Apply refuses every symbol that is not local to a routine.</param>
+/// <param name="ANotice">Shown in the output box when the dialog opens ('' = nothing): why the Symbol field is not filled in.</param>
 /// <remarks>
 /// Main thread only. Preview / Apply run the CLI off the main thread.
 /// <!-- drag-lint:auto BEGIN -->
@@ -75,7 +77,8 @@ procedure RunRefactorCliAsync(const ACmdLine: string; const ADone: TRefactorRunD
 /// <seealso cref="DragLint.Plugin.RefactorForm.TRefactorHandler.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string = ''; const AFromFile: string = '');
+procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string = ''; const AFromFile: string = '';
+  const ALibraryDb: string = ''; const ANotice: string = '');
 
 /// <summary>Builds the rename command line the dialog runs.</summary>
 /// <param name="AExePath">drag-lint.exe.</param>
@@ -85,6 +88,8 @@ procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: st
 /// <param name="AFromFile">Active file ('' = omit --in).</param>
 /// <param name="ADryRun">Append --dry-run.</param>
 /// <param name="ABackup">False appends --no-backup.</param>
+/// <param name="ALibraryDb">Platform library index ('' = omit --library-db). Passed to the dry run and the apply
+/// alike: the engine reads a library for a WRITE only when it is named.</param>
 /// <returns>The full command line.</returns>
 /// <remarks>
 /// Pure.
@@ -93,7 +98,7 @@ procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: st
 /// <para>Calls: Format</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: string; ADryRun, ABackup: Boolean): string;  // dl:ok unused-public-symbol@c8e6 -- public as the test seam: LspNonBlockingTests T8/T9 drive it (not in the plugin index)
+function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: string; ADryRun, ABackup: Boolean; const ALibraryDb: string = ''): string;  // dl:ok unused-public-symbol@c0c4 -- public as the test seam: LspNonBlockingTests T8/T9 drive it (not in the plugin index)
 
 /// <summary>Counts the occurrences a rename dry run could NOT prove.</summary>
 /// <param name="AOutput">The dry run's stdout and stderr, interleaved.</param>
@@ -109,22 +114,24 @@ function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: strin
 /// </remarks>
 function DLRenamePreviewRefusals(const AOutput: string): Integer;  // dl:ok unused-public-symbol@6a7e -- public as the test seam: tests\RenamePreviewTests.dpr (outside the plugin project) drives it
 
-/// <summary>Reads the symbol the typeat verb resolved from its JSON answer.</summary>
+/// <summary>Reads what typeat says Rename may act on from its JSON answer.</summary>
 /// <param name="AOutput">Captured text of `typeat ... --format json` (stderr may
 /// be merged in, so text before the first `{` and after the last `}` is ignored).</param>
 /// <param name="AToken">Receives the bare identifier under the caret ('' when absent).</param>
-/// <returns>The `resolved` qualified name, or '' when the output is not JSON, the
-/// token did not resolve, or `resolved` is missing / empty.</returns>
-/// <remarks>
-/// Pure; never raises.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.InvokeRename (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: Copy, Pos, TJSONObject</para>
-/// <para>Returns: ''; TJSONObject(Obj).GetValue&lt;string&gt;('resolved', '')</para>
-/// <para>Mutates: AToken (out)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function DLParseTypeAtResolved(const AOutput: string; out AToken: string): string;
+/// <param name="AReason">Receives why there is no certain target ('' when there is one, or when the engine gave no reason).</param>
+/// <returns>The `rename_target` qualified name, or '' when the output is not JSON or
+/// names no target. Never `resolved`: that may be the TYPE of a parameter, or a lookup by name.</returns>
+/// <remarks>Pure; never raises.</remarks>
+function DLParseRenameTarget(const AOutput: string; out AToken, AReason: string): string;  // dl:ok unused-public-symbol@6c8a -- public as the test seam: RenamePreviewTests / LspNonBlockingTests and their DLTester twins drive it
+
+/// <summary>What the Rename dialog's Symbol field opens with.</summary>
+/// <param name="AOutput">Captured text of `typeat ... --format json`; '' when there was no run.</param>
+/// <param name="ABare">The identifier under the caret in the editor ('' = unknown).</param>
+/// <param name="ANotice">Receives '' when the returned name is certain; else one text saying why not and what to type.</param>
+/// <returns>The certain qualified name, else ABare: the rename verb finds nothing under a bare name and lists the
+/// candidates, so it never renames a guess.</returns>
+/// <remarks>Pure. A target whose token differs from ABare is refused: typeat reads the saved file, the editor holds another text.</remarks>
+function DLRenamePrefill(const AOutput, ABare: string; out ANotice: string): string;
 
 /// <summary>Shows the drag-lint Extract Method preview dialog for a fixed
 /// source range [AFromLine..AToLine] in AFilePath. Prompts for the new
@@ -259,11 +266,12 @@ type
       FExePath  : string   ;
       FProjectDb: string   ;
       FFromFile : string   ;
+      FLibraryDb: string   ;
       FPreviewOk: Boolean  ;
       function RenameCmdLine(ADryRun: Boolean): string;
     public
       constructor Create(
-        AOwner: TComponent; AForm: TForm; AEdQName, AEdNewName: TEdit; ACbBackup: TCheckBox; AMemo: TMemo; ABtnApply, ABtnClose: TButton; const AExePath, AProjectDb, AFromFile: string
+        AOwner: TComponent; AForm: TForm; AEdQName, AEdNewName: TEdit; ACbBackup: TCheckBox; AMemo: TMemo; ABtnApply, ABtnClose: TButton; const AExePath, AProjectDb, AFromFile, ALibraryDb: string
       ); reintroduce;
       procedure DoPreview(Sender: TObject);
       procedure DoApply  (Sender: TObject);
@@ -271,7 +279,7 @@ type
   end;
 
 constructor TRefactorHandler.Create(
-  AOwner: TComponent; AForm: TForm; AEdQName, AEdNewName: TEdit; ACbBackup: TCheckBox; AMemo: TMemo; ABtnApply, ABtnClose: TButton; const AExePath, AProjectDb, AFromFile: string);
+  AOwner: TComponent; AForm: TForm; AEdQName, AEdNewName: TEdit; ACbBackup: TCheckBox; AMemo: TMemo; ABtnApply, ABtnClose: TButton; const AExePath, AProjectDb, AFromFile, ALibraryDb: string);
 begin
   inherited Create(AOwner);
   FForm     := AForm;
@@ -284,14 +292,16 @@ begin
   FExePath  := AExePath;
   FProjectDb:= AProjectDb;
   FFromFile := AFromFile;
+  FLibraryDb:= ALibraryDb;
   FPreviewOk:= False;
 end;
 
-function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: string; ADryRun, ABackup: Boolean): string;
+function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: string; ADryRun, ABackup: Boolean; const ALibraryDb: string): string;  // dl:ok too-many-parameters@b5d7 -- REVIEWED 2026-12-15 RENAME-FIX: one parameter per optional part of one command line; pure builder, the call reads as the line it makes
 begin
   Result:= Format('"%s" rename --qname "%s" --to "%s"', [AExePath, AQName, ANewName]);
   if ADb <> '' then Result:= Result + Format(' --db "%s"', [ADb]);
   if AFromFile <> '' then Result:= Result + Format(' --in "%s"', [AFromFile]);
+  if ALibraryDb <> '' then Result:= Result + Format(' --library-db "%s"', [ALibraryDb]);
   if ADryRun then Result:= Result + ' --dry-run';
   if not ABackup then Result:= Result + ' --no-backup';
 end;
@@ -308,7 +318,7 @@ end;
 
 function TRefactorHandler.RenameCmdLine(ADryRun: Boolean): string;
 begin
-  Result:= DLRenameCmdLine(FExePath, FEdQName.Text, FEdNewName.Text, FProjectDb, FFromFile, ADryRun, FCbBackup.Checked);
+  Result:= DLRenameCmdLine(FExePath, FEdQName.Text, FEdNewName.Text, FProjectDb, FFromFile, ADryRun, FCbBackup.Checked, FLibraryDb);
 end;
 
 procedure TRefactorHandler.DoPreview(Sender: TObject);
@@ -371,7 +381,7 @@ begin
 end;
 { ---- ShowRefactorDialog ---- }
 
-function DLParseTypeAtResolved(const AOutput: string; out AToken: string): string;
+function DLParseRenameTarget(const AOutput: string; out AToken, AReason: string): string;
 var
   Start : Integer;
   Finish: Integer;
@@ -379,6 +389,7 @@ var
 begin
   Result:= '';
   AToken:= '';
+  AReason:= '';
   Start := Pos('{', AOutput);
   Finish:= AOutput.LastIndexOf('}') + 1; { 1-based; 0 when absent. Stderr merged AFTER the object must not reach the parser (as BookmarksCore.JsonFrom) }
   if (Start = 0) or (Finish < Start) then Exit;
@@ -387,13 +398,33 @@ begin
   try
     if Obj is not TJSONObject then Exit;
     AToken:= TJSONObject(Obj).GetValue<string>('token', '');
-    Result:= TJSONObject(Obj).GetValue<string>('resolved', '');
+    AReason:= TJSONObject(Obj).GetValue<string>('rename_refusal', '');
+    Result:= TJSONObject(Obj).GetValue<string>('rename_target', '');
   finally
     Obj.Free;
   end;
 end;
 
-procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string; const AFromFile: string);
+function DLRenamePrefill(const AOutput, ABare: string; out ANotice: string): string;
+const
+  NOTICE_FMT = 'The symbol under the caret is not certain: %s.' + sLineBreak +
+    'Type its qualified name in "Symbol qname", for example UnitName.TClassName.MemberName.' + sLineBreak +
+    'Preview with the bare name lists the candidates and changes nothing.';
+var
+  Token : string;
+  Reason: string;
+begin
+  ANotice:= '';
+  Result:= DLParseRenameTarget(AOutput, Token, Reason);
+  if (Result <> '') and ((ABare = '') or SameText(ABare, Token)) then Exit;
+  if Result <> '' then Reason:= Format('the saved file has "%s" at this position; save the file and retry', [Token])
+  else if Reason = '' then Reason:= 'the index gave no answer for this position';
+  ANotice:= Format(NOTICE_FMT, [Reason]);
+  Result:= if ABare <> '' then ABare else Token;
+end;
+
+procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string; const AFromFile: string;
+  const ALibraryDb: string; const ANotice: string);
 var
   Form      : TForm           ;
   Handler   : TRefactorHandler;
@@ -517,7 +548,8 @@ begin
     btnClose.Cancel:= True;
 
     { Wire handler (owned by Form, freed with it) }
-    Handler:= TRefactorHandler.Create(Form, Form, edQName, edNewName, cbBackup, memOutput, btnApply, btnClose, AExePath, AProjectDb, AFromFile);
+    Handler:= TRefactorHandler.Create(Form, Form, edQName, edNewName, cbBackup, memOutput, btnApply, btnClose, AExePath, AProjectDb, AFromFile, ALibraryDb);
+    memOutput.Lines.Text:= ANotice;
 
     btnPreview.OnClick:= Handler.DoPreview;
     btnApply  .OnClick:= Handler.DoApply;

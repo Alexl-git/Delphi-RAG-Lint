@@ -2972,23 +2972,25 @@ end;
 /// symbol under the caret already filled in.</summary>
 /// <param name="Sender">Menu item (unused).</param>
 /// <remarks>The rename verb needs a QUALIFIED name, so the Symbol field gets the
-/// `resolved` name from `typeat "file:row:col" --format json` (one bounded
-/// synchronous spawn). typeat reads the file ON DISK, so an unsaved buffer can
-/// resolve stale or not at all; then the Symbol field falls back to the bare
-/// IdentifierAtCursor (or stays empty) and the user qualifies it. The New name
-/// field is pre-filled with the bare identifier. Main thread only.</remarks>
+/// `rename_target` from `typeat "file:row:col" --format json` (one bounded
+/// spawn). typeat reads the file ON DISK, so an unsaved buffer can answer for
+/// another identifier or not at all; then, and whenever the target is not certain,
+/// the Symbol field gets the bare IdentifierAtCursor and the dialog says why
+/// (DLRenamePrefill). The New name field is pre-filled with the bare identifier.
+/// The platform library goes along: Apply refuses without it. Main thread only.</remarks>
 procedure InvokeRename(Sender: TObject);
 const
   TYPEAT_TIMEOUT_MS = 10000;
 var
-  Uri     : string ;
-  Line    : Integer;
-  Col     : Integer;
-  ProjDb  : string ;
-  ExePath : string ;
-  Bare    : string ;
-  FileName: string ;
-  ESS     : IOTAEditorServices;
+  Uri      : string ;
+  Line     : Integer;
+  Col      : Integer;
+  ProjDb   : string ;
+  LibraryDb: string ;
+  ExePath  : string ;
+  Bare     : string ;
+  FileName : string ;
+  ESS      : IOTAEditorServices;
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
@@ -2996,8 +2998,10 @@ begin
     Exit;
   end;
 
-  { Resolve project DB and exe path }
+  { Resolve project DB, library DB and exe path }
   ProjDb:= ResolvePrimaryIndexDb;
+  LibraryDb:= DLLibraryDb;
+  if not FileExists(LibraryDb) then LibraryDb:= '';
   ExePath:= DLExe64;
 
   Bare:= IdentifierAtCursor;
@@ -3006,31 +3010,23 @@ begin
     FileName:= ESS.TopView.Buffer.FileName;
   if (ProjDb = '') or (FileName = '') then
   begin
-    ShowRefactorDialog(Bare, ProjDb, ExePath, Bare, FileName);
+    ShowRefactorDialog(Bare, ProjDb, ExePath, Bare, FileName, LibraryDb);
     Exit;
   end;
 
-  { Resolve the symbol under the caret to its qualified name (typeat, 1-based
-    row/col as InvokeTypeAtCursor passes them). Any failure leaves QName = ''
-    and the dialog opens with the bare identifier instead.
+  { Ask which symbol is under the caret (typeat, 1-based row/col as
+    InvokeTypeAtCursor passes them). typeat exits 1 when hover has no answer
+    either; its JSON still says why, so the exit code is not asked.
     IDE-MAINTHREAD-CLI: off the main thread; the dialog opens when typeat answers. }
   GEditorCommandRun.Start(Format('"%s" typeat "%s:%d:%d" --db "%s" --format json',
       [ExePath, FileName, Line + 1, Col + 1, ProjDb]), TYPEAT_TIMEOUT_MS,
     procedure(AExitCode: Integer; const AOutput: string)
     var
-      QName: string;
-      Token: string;
-      Shown: string;
+      QName : string;
+      Notice: string;
     begin
-      QName:= '';
-      Shown:= Bare;
-      if AExitCode = 0 then
-      begin
-        QName:= DLParseTypeAtResolved(AOutput, Token);
-        if (Shown = '') and (Token <> '') then Shown:= Token;
-      end;
-      if QName = '' then QName:= Shown;
-      ShowRefactorDialog(QName, ProjDb, ExePath, Shown, FileName);
+      QName:= DLRenamePrefill(AOutput, Bare, Notice);
+      ShowRefactorDialog(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice);
     end);
 end; // procedure
 
