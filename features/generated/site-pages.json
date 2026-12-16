@@ -960,7 +960,7 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-gen-events.md": {
-    "hash": "13d07af495de21bc3347a3c053dba3408d71ac6d9dfcf6c06106f6ad48378895",
+    "hash": "0056c7dad551449195f8fcf44065be630a880319e40a8ac9996e84034c9fadb5",
     "version": "1.68.3-alpha"
   },
   "features/repo-gen-fib-consumer.md": {
@@ -980,15 +980,15 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-read-dfm-ancestor.md": {
-    "hash": "459ceca7b052f782ed43007eca733948954ec55415fa286e912bd7cf221ef804",
-    "version": "1.66.0-alpha"
+    "hash": "ff072ca26326195713cbad5a7c080e787d53cd10ceb3a037e8f537a229f9f80c",
+    "version": "1.68.3-alpha"
   },
   "features/repo-read-dfm.md": {
-    "hash": "14398dee26e29904effb3a0238e776b52b72ae76c189d49e30f744b6ac58fc6b",
+    "hash": "11186b56a8bb9523c9682055731f478d34e66638933acfb232ad7d1c52bd7982",
     "version": "1.68.3-alpha"
   },
   "features/repo-read-grid.md": {
-    "hash": "a200519a4ceba736d4f419c0a578e00f66a172d2f2774701264bfba98e8e5d41",
+    "hash": "599587732a09009a8d85e57a07563c578493a2bc1e829d3020baf952c1abaabb",
     "version": "1.68.3-alpha"
   },
   "features/repo-regen-db.md": {
@@ -1172,7 +1172,7 @@
     "version": "1.68.3-alpha"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "e558badadd68c9c6d12dc2cba33523e1e202470360d17065c60528e9bb533c22",
+    "hash": "1a34a9610301aeb7cfec43764224f9559a19f9de5fc55979445275bafbb5f419",
     "version": "1.68.3-alpha"
   },
   "features/type-at-cursor.md": {
