@@ -49,6 +49,8 @@ type
     /// <param name="pRoot">FakeTree result.</param>
     /// <param name="pArgs">Arguments after -Tester.</param>
     /// <returns>The process result.</returns>
+    /// <remarks>The child gets no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: a nested full run deletes the file it is told to
+    /// write, and in an exe-mode battery that is the OUTER run's P4 evidence (1.69 battery: 12424 false P4 rows).</remarks>
     function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
   end;
 
@@ -66,6 +68,8 @@ const
   RUNNER_TIMEOUT_MS = 180000;
   EXIT_NO_XML = 2; { run_dltester.ps1: the exe is missing / crashed / wrote no XML }
   ENGINE_VAR = 'DLTESTER_ENGINE_EXE';
+  P4_VAR = 'DLTESTER_P4_RESULTS';
+  RESULTS_VAR = 'DLTESTER_RESULTS';
   DEAD_SHARDS: array[0..2] of string = ('fa', 'fb', 'uncategorised');
 
 function THygShardDeathTests.FakeTree(const pTag: string; const pCategories: array of string): string;
@@ -91,7 +95,16 @@ begin
   var A: TArray<string>:= ['-NoProfile', '-File', TPath.Combine(pRoot, 'tests\dltester\run_dltester.ps1'), '-Tester', FAKE_TESTER];
   for var S: string in pArgs do
     A:= A + [S];
-  Result:= TDLProcess.Run('pwsh.exe', A, pRoot, RUNNER_TIMEOUT_MS);
+  var SavedP4: string:= GetEnvironmentVariable(P4_VAR);
+  var SavedResults: string:= GetEnvironmentVariable(RESULTS_VAR);
+  SetEnvironmentVariable(PChar(P4_VAR), nil);
+  SetEnvironmentVariable(PChar(RESULTS_VAR), nil);
+  try
+    Result:= TDLProcess.Run('pwsh.exe', A, pRoot, RUNNER_TIMEOUT_MS);
+  finally
+    SetEnvironmentVariable(PChar(P4_VAR), if SavedP4 = '' then nil else PChar(SavedP4));
+    SetEnvironmentVariable(PChar(RESULTS_VAR), if SavedResults = '' then nil else PChar(SavedResults));
+  end;
 end;
 
 procedure THygShardDeathTests.FullRunIsExeModeWithParityLast;
@@ -107,12 +120,22 @@ begin
   var InProc: string:= RunFake(Root, ['-PlanOnly', '-EngineMode', 'inproc']).Both;
   Assert.IsTrue(InProc.Contains(' mode=inproc'), 'control: -EngineMode inproc; ' + InProc);
   Assert.IsTrue(InProc.IndexOf('PLAN shard=parity') < InProc.IndexOf('PLAN shard=fa'), 'control: without P4 the order is by fixture count; ' + InProc);
-  var Text: string:= RunFake(Root, ['-NoBuild', '-ShardJobs', '4', '-EngineMode', 'exe']).Both;
+  // the outer run's evidence file, as an exe-mode battery hands it down
+  var Outer: string:= TPath.Combine(Root, 'outer-results.tsv');
+  TFile.WriteAllText(Outer, 'outer evidence', TEncoding.ASCII);
+  var Saved: string:= GetEnvironmentVariable(P4_VAR);
+  var Text: string;
+  SetEnvironmentVariable(PChar(P4_VAR), PChar(Outer));
+  try
+    Text:= RunFake(Root, ['-NoBuild', '-ShardJobs', '4', '-EngineMode', 'exe']).Both;
+  finally
+    SetEnvironmentVariable(PChar(P4_VAR), if Saved = '' then nil else PChar(Saved));
+  end;
+  Assert.IsTrue(TFile.Exists(Outer), 'a nested run leaves the outer run''s evidence alone; ' + Text);
   Assert.IsTrue(Text.Contains(EVIDENCE), 'the run names its P4 evidence file; ' + Text);
   for var S: string in DEAD_SHARDS do
     Assert.IsTrue(Text.IndexOf(PARITY_FAIL) > Text.IndexOf('[FAIL] ' + FAKE_TESTER + ' shard=' + S + ' '), 'parity ends after ' + S + '; ' + Text);
-  Assert.IsTrue(Text.Contains('results and failures.log of this run: ') or (GetEnvironmentVariable('DLTESTER_P4_RESULTS') <> ''),
-    'a red run keeps its results; ' + Text);
+  Assert.IsTrue(Text.Contains('results and failures.log of this run: '), 'a red run keeps its results; ' + Text);
 end;
 
 procedure THygShardDeathTests.DeadShardCountsAsFailedTest;
