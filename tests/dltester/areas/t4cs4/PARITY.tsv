@@ -5,11 +5,6 @@ autotest__run_overwrite_before_read_try_handler	the same, for a second local in 
 autotest__run_overwrite_before_read_try_handler	CONTROL: the no-branch shape stays silent (it was never broken)	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
 autotest__run_overwrite_before_read_try_handler	POSITIVE CONTROL: a genuine dead store in a try body IS still reported	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
 autotest__run_overwrite_before_read_try_handler	REGRESSION CONTROL: no phantom double-free from the inlined finally	TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck	exe	check-for-check
-autotest__run_pack_release_www_dependency	A1 missing index.json: exit 1	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
-autotest__run_pack_release_www_dependency	A2 refuses and names the full path	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
-autotest__run_pack_release_www_dependency	A3 refuses before the featuregen gate	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
-autotest__run_pack_release_www_dependency	B1 control: with index.json the WWW check passes	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
-autotest__run_pack_release_www_dependency	B2 control: the run reaches the next step (featuregen gate)	TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck	exe	check-for-check
 autotest__run_parenless_chain_bind	index ran	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
 autotest__run_parenless_chain_bind	rows read	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
 autotest__run_parenless_chain_bind	<*> binds <*>.<*>	TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck	exe	check-for-check
@@ -165,11 +160,6 @@ autotest__run_regen_verify_exit_codes	missing databases: exit 2	TDLT4cs4RegenVer
 autotest__run_regen_verify_exit_codes	missing databases: a reason, no FATAL	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
 autotest__run_regen_verify_exit_codes	missing source and target named alike: exit 2, no FATAL	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
 autotest__run_regen_verify_exit_codes	control: a stale plan directory is exit 2 with its own reason	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
-autotest__run_release_ships_wiki_guide_guard	source docs\wiki\Wiki-Blocks-Authoring.md exists	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
-autotest__run_release_ships_wiki_guide_guard	pack copies the guide into the zip	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
-autotest__run_release_ships_wiki_guide_guard	control: pack copies the guide into the zip fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
-autotest__run_release_ships_wiki_guide_guard	installer ships the guide	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
-autotest__run_release_ships_wiki_guide_guard	control: installer ships the guide fails when the line is removed	TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck	exe	check-for-check
 autotest__run_rename_dfm_skipped	index exits 0	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
 autotest__run_rename_dfm_skipped	<*> exits 0	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check
 autotest__run_rename_dfm_skipped	<*> notes Unit3.dfm (binary descendant form)	TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck	exe	check-for-check

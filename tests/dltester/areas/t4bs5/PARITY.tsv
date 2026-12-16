@@ -10,14 +10,6 @@ autotest__run_v152_BK-TOOLING	B46 run_resolver_version_guard accepts -Exe	TDLT4b
 autotest__run_v152_BK-TOOLING	B46 run_check_init_handlers -Exe has a non-empty default	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B28 CONTROL engine without the key loads the local defaults file	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B28 engine with settings.ignoreLocalConfig loads NO local defaults file	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B26 WriteVerbReference found in the generated unit	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B26 one verb-reference line for '<*>'	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B26 '<*>' no longer in DuplicateHelpOnPurpose	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B25 control: IsImplementedSub lists the repo sub-verbs	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B25 every repo sub-verb has a cli surface with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B25 rules disable + enable have cli surfaces with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B25 FeatureGenTests runs the sub-parameter harvest test	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
-autotest__run_v152_BK-TOOLING2	B25 featuregen check full: no subcommand failure	TDLT4bs5BkTooling2Test.T1BkTooling2Check	exe	check-for-check
 autotest__run_v152_BK-TTFINISH	help lists repo <*>	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
 autotest__run_v152_BK-TTFINISH	help: update-orm carries --save-form	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check
 autotest__run_v152_BK-TTFINISH	help: gen-param-array carries --prepare-queries	TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck	exe	check-for-check

@@ -1,5 +1,5 @@
 run_v152_BK-TOOLING.ps1 -> DLT.T4bs5.BkTooling   (11 tests, PARTIAL (B27 runner-red, not twinned))
-run_v152_BK-TOOLING2.ps1 -> DLT.T4bs5.BkTooling2   (15 tests, twin (-Engine arm not run, as the runner)) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 0 of 15)
+run_v152_BK-TOOLING2.ps1 -> DLT.T4bs5.BkTooling2   (15 tests, twin (-Engine arm not run, as the runner)) KEPT 1.69 TEST-CONV5 audit: stub run cannot fail the twin (parity P6)
 run_v152_BK-TTFINISH.ps1 -> DLT.T4bs5.BkTtfinish   (15 tests, PARTIAL (IDE arm + U6 sub-runner not twinned))
 run_v152_BK-USEEDGES_used_in_args.ps1 -> DLT.T4bs5.BkUseedgesUsedInArgs   (9 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 9)
 run_v152_BK-VERIFY.ps1 -> DLT.T4bs5.BkVerify   (5 tests, twin) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 5)

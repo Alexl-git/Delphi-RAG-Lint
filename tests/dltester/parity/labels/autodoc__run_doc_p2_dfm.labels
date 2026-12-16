@@ -1,0 +1,6 @@
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+Button1Click has a managed block (AUTO_BEGIN)	static+runtime	1	
+Button1Click Handles is exactly Button1.OnClick	static+runtime	1	
+Unwired has NO Handles fact (absence over a guessed fact)	static+runtime	1	
+idempotent: Handles value unchanged after reindex + 2nd apply	static+runtime	1	

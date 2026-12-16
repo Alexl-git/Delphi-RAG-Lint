@@ -1,0 +1,26 @@
+index exits 0	static+runtime	1	
+dry-run exits 0	static+runtime	1	
+Font.Name is carried into the T block (nobody typed it)	static+runtime	1	
+Font.Size lands too (explicit leaf link)	static+runtime	1	
+Font.Color does NOT land (explicit #ignore wins over the carry)	static+runtime	1	
+Glyph.Kind does NOT land (TPicX <> TGlyphY: different types carry nothing)	static+runtime	1	
+ReemitNotes says Font.Name was carried, citing the parent #link line 2 and TFontX	static+runtime	1	
+ReemitNotes does NOT call Font.Size carried (explicit is not implicit)	static+runtime	1	
+ReemitNotes reports Glyph.Kind DROPPED	static+runtime	1	
+no Font leaf is reported dropped	static+runtime	1	
+no Font.Name in the unlinked warning	static+runtime	1	
+the unlinked warning names TOldBtn.Glyph.Kind	static+runtime	1	
+no defaults-may-diverge note (containers and dotted leaves are not absent)	static+runtime	1	
+json parses	static+runtime	1	
+exactly ONE sub-leaf-carried item	static+runtime	1	
+its path is Font.Name (structured, not parsed from prose)	static+runtime	1	
+its rule_line is 2 (the parent #link)	static+runtime	1	
+its field is reemit_notes (info, not remainder)	static+runtime	1	
+unmapped-property items are exactly [Glyph.Kind]	static+runtime	1	
+items.length = sum of the six arrays	static+runtime	1	
+convert-reemit json parses	static+runtime	1	
+report.carried has one entry	static+runtime	1	
+carried[0] = {Font.Name -> Font.Name, ruleLine 2, type TFontX}	static+runtime	1	
+report.dropped = [Glyph.Kind]	static+runtime	1	
+report.ignored = [Font.Color]	static+runtime	1	
+emitted dfm has Font.Name = 'Tahoma' as a DOTTED line (no classless object block)	static+runtime	1	

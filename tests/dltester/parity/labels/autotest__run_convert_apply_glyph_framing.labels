@@ -1,0 +1,20 @@
+V0 the decode checker builds (RAD Studio + DevExpress dcus)	static+runtime	1	
+V1 the three fixture indexes were built	static+runtime	1	
+D0 POSITIVE CONTROL the hand-built TPicture payloads decode in the VCL (bmp 64x16, png 48x16)	static+runtime	1	
+P1 the fixture converts all five instances	static+runtime	1	
+P2 the bmp and png payloads are carried to the target	static+runtime	1	
+P3 an ico payload is REFUSED -- ico is not in the compat list -- with the cast todo	static+runtime	1	
+P4 an UNKNOWN graphic class in the TPicture wrapper is reported by name, not carried	static+runtime	1	
+P5 a TBitmap size field that does not match its bytes is reported, not carried	static+runtime	1	
+N1 an unknown TARGET filer format refuses to carry and names the dfmdata key	static+runtime	1	
+W0 --apply exits 0 and wrote the target type	static+runtime	1	
+W1 the converted .dfm parses (DfmLoadCheck)	static+runtime	1	
+W2 the carried bmp is the BARE file: no class name, no size field -- it starts BM	static+runtime	1	
+W3 the carried png is the bare PNG file	static+runtime	1	
+W4 the refused payloads are written NOWHERE	static+runtime	1	
+W5 the converted bmp glyph DECODES in TdxSmartGlyph, original size and NumGlyphs	static+runtime	1	
+W6 the converted png glyph DECODES in TdxSmartGlyph, original size	static+runtime	1	
+W7 no glyph on the converted form fails to decode	static+runtime	1	
+PC POSITIVE CONTROL the 1.25.2 wrapped bytes FAIL the decode (Unsupported image format)	static+runtime	1	
+R1 a root streaming ClientHeight/ClientWidth loads as a FORM (whatever its name)	static+runtime	1	
+R2 a root named Frm* with no ClientHeight of its own loads as a DATA MODULE	static+runtime	1	

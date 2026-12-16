@@ -1,10 +1,3 @@
-autotest__run_thirdparty_head_guard	clean tree exits 0	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
-autotest__run_thirdparty_head_guard	drifted BPL is ignored	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
-autotest__run_thirdparty_head_guard	POSITIVE CONTROL: drifted DLL exits 1	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
-autotest__run_thirdparty_head_guard	drift names the file and both sizes	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
-autotest__run_thirdparty_head_guard	override exits 0 with WARNING	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
-autotest__run_thirdparty_head_guard	deleted DLL exits 1	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
-autotest__run_thirdparty_head_guard	not a work tree exits 2	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
 autotest__run_typeat_generic_member	index lib exits 0	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
 autotest__run_typeat_generic_member	index prj exits 0	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check
 autotest__run_typeat_generic_member	located ATokens line	TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck	exe	check-for-check

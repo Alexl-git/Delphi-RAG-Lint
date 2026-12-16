@@ -1,0 +1,14 @@
+index exits 0	static+runtime	1	
+FIX 1: constructor draws NO "no <returns> tag" finding	static+runtime	1	
+FIX 2: interface method draws NO "body never raises it" finding	static+runtime	1	
+CONTROL: a real function with no <returns> is STILL reported	static+runtime	1	
+CONTROL: a routine WITH a body that never raises its documented cref is STILL reported	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+SETUP: found the constructor declaration	static+runtime	1	
+the constructor has a doc block	static+runtime	1	
+and that block identifies it as a constructor	static+runtime	1	
+CONTROL: a plain function gets NO constructor marker	static+runtime	1	
+the interface method keeps its hand-written <exception cref> verbatim	static+runtime	1	
+IDEMPOTENT: reindex + a second --apply is byte-identical	static+runtime	1	
+constructor is still clean after a second apply	static+runtime	1	
+every emitted /// line is 7-bit ASCII	static+runtime	1	

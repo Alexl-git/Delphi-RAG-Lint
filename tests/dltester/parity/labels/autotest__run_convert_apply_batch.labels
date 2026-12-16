@@ -1,0 +1,24 @@
+V the fixture index was built	static+runtime	1	
+C1 info --json: capabilities.batch_units is JSON true	static+runtime	1	
+S1 single --unit still emits a bare apply/1 (exit 0)	static+runtime	1	
+S2 single control for the second unit (exit 0, apply/1)	static+runtime	1	
+B1 batch json: exit 0, ONE document, schema apply-batch/1	static+runtime	1	
+B2 wrapper keys: mode dry-run, units_count 2, ok true, exit_code 0, ok/refused/failed 2/0/0	static+runtime	1	
+B3 units[] are apply/1 objects in --unit order	static+runtime	1	
+B4 units[0] equals the single run of MixForm.pas (classes_built included)	static+runtime	1	
+B5 units[1] equals the single run of R26Form.pas (classes_built included)	static+runtime	1	
+B6 the book's classes are resolved ONCE: batch classes_built = one unit's, not the sum	static+runtime	1	
+R1 mixed batch --apply: exit 2 (the missing unit is the worst), ok=false	static+runtime	1	
+R2 counts: ok 1, refused 1, failed 1	static+runtime	1	
+R3 units[1] is the Ifdef refusal (refused=true, reason names the conditional region)	static+runtime	1	
+R4 units[2] is the missing unit (ok=false, refused=false, error names it)	static+runtime	1	
+R5 SwapIntf.pas WAS converted (the refusal after it did not undo or block it)	static+runtime	1	
+R6 Ifdef.pas is byte-identical	static+runtime	1	
+T1 text batch: exit 1 (worst = the refusal)	static+runtime	1	
+T2 one section header per unit, in order	static+runtime	1	
+T3 the refusal sits in unit 2's section as its REFUSED line	static+runtime	1	
+T4 summary line: 2 unit(s) -- 1 ok, 1 refused, 0 failed; exit 1	static+runtime	1	
+W1 read-only unit 2: exit 2 (worst), ONE apply-batch/1 with 3 units: ok 2, refused 0, failed 1	static+runtime	1	
+W2 units[1]: ok=false, refused=false, error names the file and read-only	static+runtime	1	
+W3 R26Form.pas and .dfm byte-identical, no R26Form backup written	static+runtime	1	
+W4 units 1 and 3 converted and written (MixForm, R26Other retyped)	static+runtime	1	

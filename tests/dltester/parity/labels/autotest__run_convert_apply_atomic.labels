@@ -1,0 +1,24 @@
+V the fixture index was built	static+runtime	1	
+A1 NestDM dry run: exit 0, ok, all five instances converted	static+runtime	1	
+A2 --apply: exit 0 and no refused edit set	static+runtime	1	
+A3 the .dfm holds each block once, each with its To type	static+runtime	1	
+A4 the children stay nested in their parents, each written by its OWN re-emit (Flag2 = True resolved from TSrcField.Flag's default -- the parent's copy cannot resolve it)	static+runtime	1	
+A5 the .pas: every field retyped, LibB added ONCE, each access site rewritten ONCE (two blocks share #link Title <- Caption)	static+runtime	1	
+A6 three levels: tbl > fld > sub each converted once, the grandchild still inside the child, written by its own re-emit	static+runtime	1	
+A7 the mixed parent keeps its plain child verbatim beside the converted one; the .pas agrees	static+runtime	1	
+A8 twelve ADJACENT converted blocks: each lands in its own place, intact, in order (insert-after-L before delete-ending-at-L)	static+runtime	1	
+E1 a write failing after the first file: exit 2, "rolled back, unit not changed"	static+runtime	1	
+E2 ... both files byte-identical to the originals (restored from the .BCK backups)	static+runtime	1	
+E3 ... the .BCK backups exist and equal the originals	static+runtime	1	
+E4 --no-backup: rolled back from the bytes read before the write, both files byte-identical, exit 2	static+runtime	1	
+E5 a rollback that itself fails: exit 2, "rollback FAILED for <the written file>", "PARTLY converted", the .BCK pointer	static+runtime	1	
+D1 --only tbl: only_matched [tbl], only_included [{tblID,tbl},{tblName,tbl}], 3 instances converted	static+runtime	1	
+D2 text mode names each included child	static+runtime	1	
+D3 --apply --only tbl: .dfm AND .pas agree -- tbl, tblID, tblName converted; tbl2, tbl2ID untouched	static+runtime	1	
+B1 dry run of a refused edit set: exit 1, ok=false, error names the refusal	static+runtime	1	
+B2 --apply: exit 1, an ERROR line naming the refusal	static+runtime	1	
+B3 --apply wrote NOTHING: .pas and .dfm byte-identical	static+runtime	1	
+B4 --apply with backups: still nothing written, no .BCK, no recovery record added	static+runtime	1	
+B5 batch: only DupForm fails (exit 1), PlainDM is converted	static+runtime	1	
+C1 the converted NestDM and Nest3DM compile with dcc64	static+runtime	1	
+LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	static+runtime	1	

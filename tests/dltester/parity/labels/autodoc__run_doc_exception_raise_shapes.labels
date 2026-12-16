@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+1. `raise Self.FErr` does not emit cref="Self"	static+runtime	1	
+2. BoomSelf: `raise Self.FErr` emits NO <exception> at all	static+runtime	1	
+3. BoomField: `raise GHolder.FErr` emits NO <exception> (not cref="GHolder")	static+runtime	1	
+4. BoomFactory: `raise MakeError(42)` emits NO <exception> (not cref="MakeError")	static+runtime	1	
+...and cref="MakeError" appears nowhere in the file	static+runtime	1	
+5. CONTROL: `raise Exception(AcquireExceptionObject)` (name unknown to this index) KEEPS cref="Exception"	static+runtime	1	
+6. CONTROL: `raise EMine(AcquireExceptionObject)` (a TYPE this index knows) KEEPS cref="EMine"	static+runtime	1	
+7. BoomWrappedHandler: `on E:` wrapped onto the next line -> cref="Exception"	static+runtime	1	
+...and never cref="E"	static+runtime	1	
+8. CONTROL: PlainCtor keeps cref="EPlainThing" WITH its mined message	static+runtime	1	
+9. IDEMPOTENT: reindex + a second --apply is byte-identical	static+runtime	1	
+10. every emitted /// line is 7-bit ASCII	static+runtime	1	
+11. INVERSE: strip(apply(original)) is byte-identical to the original	static+runtime	1	

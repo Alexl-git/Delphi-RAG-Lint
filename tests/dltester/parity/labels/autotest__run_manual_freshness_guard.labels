@@ -1,8 +1,0 @@
-builder script present	static+runtime	1	
-wiki directory present	static+runtime	1	
-wiki pages located	static+runtime	1	
-<*> exists	static	1	SKIP-ARM not printed in the seed run
-<*> is not older than the wiki	static	1	SKIP-ARM not printed in the seed run
-positive control: a page newer than the manual is detected as stale	static+runtime	1	
-drag-lint-manual.docx not built -- generate with: pwsh -File tools\build-manual.ps1	runtime	1	SKIP-ARM skipped in the seed run
-drag-lint-manual.pdf not built -- generate with: pwsh -File tools\build-manual.ps1	runtime	1	SKIP-ARM skipped in the seed run

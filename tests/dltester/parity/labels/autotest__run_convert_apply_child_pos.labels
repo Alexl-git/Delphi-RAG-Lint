@@ -1,0 +1,10 @@
+V the fixture index was built	static+runtime	1	
+V the chain loader is available (lib\DfmChainLoad.ps1)	static+runtime	1	
+A1 CPBase (ancestor) converted: exit 0, object tbl: TFDTable	static+runtime	1	
+A2 CPChild --apply: exit 0, tbl retyped (inherited tbl: TFDTable)	static+runtime	1	
+P1 the retyped table keeps its nested markers: object tblN ... [0], inherited tblB ... [1]	static+runtime	1	
+P2 an own instance re-emitted in the descendant keeps its marker: object own2: TFDTable [0]	static+runtime	1	
+P3 inline frame: its retyped child keeps [0], the frame header line is untouched	static+runtime	1	
+P4 real VCL load: the converted chain's tbl.Fields come up in the ORIGINAL order	static+runtime	1	
+P5 positive control: the same .dfm with its markers stripped loads in a DIFFERENT order	static+runtime	1	
+LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	static+runtime	1	

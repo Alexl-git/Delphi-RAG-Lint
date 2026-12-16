@@ -1,0 +1,12 @@
+dry-run: json action = created	static+runtime	1	
+dry-run: json applied = false	static+runtime	1	
+dry-run: file NOT modified	static+runtime	1	
+apply: reports created + edits applied	static+runtime	1	
+apply: .bak written	static+runtime	1	
+comment: NO <summary> tag (nothing to say)	static+runtime	1	
+comment: no "TODO" text anywhere in the file	static+runtime	1	
+comment: <param name="A"> IS emitted -- structure, with an empty body	static+runtime	1	
+comment: <param name="B"> IS emitted -- structure, with an empty body	static+runtime	1	
+comment: <returns> present (mined A + B case survives)	static+runtime	1	
+comment: <remarks> fenced block present	static+runtime	1	
+comment: Called from: doc_generate.UseAdd present	static+runtime	1	

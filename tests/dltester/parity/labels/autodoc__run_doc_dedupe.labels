@@ -1,0 +1,4 @@
+apply: .bak written	static+runtime	1	
+Called from: line present	static+runtime	1	
+Called from: names CallsTwice exactly once (got {0})	static	1	SKIP-ARM not printed in the seed run
+Called from: names CallsTwice exactly once (got 1)	runtime	1	

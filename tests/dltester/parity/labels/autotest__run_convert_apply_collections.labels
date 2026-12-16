@@ -1,0 +1,9 @@
+V the fixture index was built	static+runtime	1	
+A1 dry run: exit 0, a reemit note says Defs is carried with its items	static+runtime	1	
+A2 no dropped / unlinked report for Defs	static+runtime	1	
+A3 --apply: the TDstSet block carries Defs with all 3 items, values intact	static+runtime	1	
+A4 the real book's shape (item links AND #ignore Defs): the item links win -- carried, 3 items	static+runtime	1	
+B1 dropped Defs is a reemit note, a warning with the N of M count, and unlinked[]	static+runtime	1	
+C1 Idx (TMyDefs -> TOtherDefs): not carried, and a reemit note names Idx, the two types and the item count	static+runtime	1	
+C2 ... and COUNTED although the block says #ignore Idx: dropped note, N of M warning, unlinked[]	static+runtime	1	
+LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	static+runtime	1	

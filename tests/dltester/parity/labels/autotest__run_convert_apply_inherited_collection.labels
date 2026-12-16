@@ -1,0 +1,13 @@
+V the fixture index was built	static+runtime	1	
+Q1 dry run: exit 0, ok	static+runtime	1	
+Q2 ... Q and F retyped (ancestor CvBase, converted)	static+runtime	1	
+Q3 ... one reemit note: collection ParamData carried, 1 item	static+runtime	1	
+Q4 --apply exits 0	static+runtime	1	
+Q5 root header kept: inherited CvChild: TCvChild	static+runtime	1	
+Q6 inherited Q retyped, keyword kept: inherited Q: TNewQuery	static+runtime	1	
+Q7 order-only entry retyped, [5] kept: inherited F: TNewField [5]	static+runtime	1	
+Q8 ParamData item carried: Name kept, DataType -> ParamType	static+runtime	1	
+Q9 the child F keeps its own Size = 8	static+runtime	1	
+Q10 file-scope #migrate renamed the child code: C: TScreenCursorNew; C:= scnWait;	static+runtime	1	
+C1 CONTROL unconverted ancestor: Q and F skipped, ancestor_state unconverted	static+runtime	1	
+C2 CONTROL ... --apply leaves the child .dfm byte-unchanged	static+runtime	1	

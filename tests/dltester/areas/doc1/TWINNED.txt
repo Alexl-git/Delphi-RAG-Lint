@@ -1,27 +1,27 @@
-run_called_from_type_filter.ps1 -> DLT.Doc1.CalledFromTypeFilter
-run_doc_covered_by_dispatch.ps1 -> DLT.Doc1.CoveredByDispatch
-run_doc_ctor_bodyless.ps1 -> DLT.Doc1.CtorBodyless
+run_called_from_type_filter.ps1 -> DLT.Doc1.CalledFromTypeFilter DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 6)
+run_doc_covered_by_dispatch.ps1 -> DLT.Doc1.CoveredByDispatch DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 18)
+run_doc_ctor_bodyless.ps1 -> DLT.Doc1.CtorBodyless DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 14)
 run_doc_deprecated.ps1 -> DLT.Doc1.Deprecated
 run_doc_cap.ps1 -> DLT.Doc1.DocCap
-run_doc_dedupe.ps1 -> DLT.Doc1.DocDedupe
-run_doc_drift_engine.ps1 -> DLT.Doc1.DriftEngine
-run_doc_drift_fix_overloads.ps1 -> DLT.Doc1.DriftFixOverloads
-run_doc_drift_input_only.ps1 -> DLT.Doc1.DriftInputOnly
-run_doc_drift_private_member.ps1 -> DLT.Doc1.DriftPrivateMember
-run_doc_exception_raise_shapes.ps1 -> DLT.Doc1.ExceptionRaiseShapes
+run_doc_dedupe.ps1 -> DLT.Doc1.DocDedupe DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 3)
+run_doc_drift_engine.ps1 -> DLT.Doc1.DriftEngine DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 11)
+run_doc_drift_fix_overloads.ps1 -> DLT.Doc1.DriftFixOverloads DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 11)
+run_doc_drift_input_only.ps1 -> DLT.Doc1.DriftInputOnly DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 8)
+run_doc_drift_private_member.ps1 -> DLT.Doc1.DriftPrivateMember DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 9)
+run_doc_exception_raise_shapes.ps1 -> DLT.Doc1.ExceptionRaiseShapes DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 15)
 run_doc_exception_reraise_var.ps1 -> DLT.Doc1.ExceptionReraiseVar
-run_doc_exception_transitive_caught.ps1 -> DLT.Doc1.ExceptionTransitiveCaught
-run_doc_generate.ps1 -> DLT.Doc1.Generate
+run_doc_exception_transitive_caught.ps1 -> DLT.Doc1.ExceptionTransitiveCaught KEPT 1.69 TEST-CONV5 audit: parity P1 - a label printed several times maps to ONE twin test (not check-for-check) (parity P6)
+run_doc_generate.ps1 -> DLT.Doc1.Generate DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 12)
 run_doc_idempotent.ps1 -> DLT.Doc1.Idempotent
-run_doc_idempotent_unit.ps1 -> DLT.Doc1.IdempotentUnit
-run_doc_intrinsics_not_calls.ps1 -> DLT.Doc1.IntrinsicsNotCalls
-run_doc_leafname_localvar_collision.ps1 -> DLT.Doc1.LeafnameLocalvarCollision
-run_doc_legacy_pure_untouched.ps1 -> DLT.Doc1.LegacyPureUntouched
+run_doc_idempotent_unit.ps1 -> DLT.Doc1.IdempotentUnit DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 4)
+run_doc_intrinsics_not_calls.ps1 -> DLT.Doc1.IntrinsicsNotCalls KEPT 1.69 TEST-CONV5 audit: parity P1 - a label printed several times maps to ONE twin test (not check-for-check) (parity P6)
+run_doc_leafname_localvar_collision.ps1 -> DLT.Doc1.LeafnameLocalvarCollision DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 10)
+run_doc_legacy_pure_untouched.ps1 -> DLT.Doc1.LegacyPureUntouched KEPT 1.69 TEST-CONV5 audit: parity P1 - a label printed several times maps to ONE twin test (not check-for-check) (parity P6)
 run_doc_malformed_region_holds.ps1 -> DLT.Doc1.MalformedRegionHolds
-run_doc_multiline.ps1 -> DLT.Doc1.Multiline
-run_doc_no_fabricated_callers.ps1 -> DLT.Doc1.NoFabricatedCallers
+run_doc_multiline.ps1 -> DLT.Doc1.Multiline KEPT 1.69 TEST-CONV5 audit: parity P1 - a label printed several times maps to ONE twin test (not check-for-check) (parity P6)
+run_doc_no_fabricated_callers.ps1 -> DLT.Doc1.NoFabricatedCallers DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 7)
 run_doc_p2_complexity.ps1 -> DLT.Doc1.P2Complexity
-run_doc_p2_dfm.ps1 -> DLT.Doc1.P2Dfm
+run_doc_p2_dfm.ps1 -> DLT.Doc1.P2Dfm DELETED 1.69 TEST-CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 6)
 
 HELPER: DLT.Doc1.Util (TD1: staging, spawned engine calls, PowerShell -match semantics, doc-block / doc-drift / lint-all helpers); shared DLT.FX.
 

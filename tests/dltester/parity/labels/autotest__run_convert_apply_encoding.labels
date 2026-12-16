@@ -1,0 +1,30 @@
+CAP info --json: capabilities.convert_encoding_guard is JSON true	static+runtime	1	
+E1a ansi .pas --apply: exit 1, ok false, refused true, refusal_kind encoding_refused	static+runtime	1	
+E1b encoding_refused: file, file_encoding ansi, raise_to utf8-bom, chars_total 2	static+runtime	1	
+E1c chars[]: U+0413 and U+0414 (the e-acute that fits is NOT listed), text + 1-based line	static+runtime	1	
+E1d reason names the count, the file, the encoding and the way out	static+runtime	1	
+E1e refusal writes nothing: every file byte-identical, no .BCK backup	static+runtime	1	
+E1f dry run (no --apply) reports the same refusal, exit 1, nothing written	static+runtime	1	
+E1g text mode prints REFUSED: encoding: ...	static+runtime	1	
+NC1 e-acute unit name in an ANSI file (fits): exit 0, applied, no refusal key, file still ANSI (E9, no BOM)	static+runtime	1	
+NC2 BOM-less UTF-8 .pas + .dfm with U+0413 U+0414: never refuses, exit 0, applied, still no BOM	static+runtime	1	
+NC3 UTF-8 + BOM .pas/.dfm, value U+0413 U+0414 in the .dfm: never refuses, exit 0, raw characters (no #codes), BOM kept	static+runtime	1	
+E2a --raise-encoding .pas + .dfm: exit 0, both files written UTF-8 + BOM, the new unit name is in the .pas	static+runtime	1	
+E2b the raise keeps the editor backup: a .BCK file exists	static+runtime	1	
+E2c raise when every value would have fitted: still honoured (UTF-8 + BOM), e-acute intact	static+runtime	1	
+E2d raising a file that is already UTF-8 + BOM: exit 0, exactly one BOM (idempotent)	static+runtime	1	
+E2e raise without --apply writes nothing	static+runtime	1	
+E2f raise of a file that is not a file of this run: exit 2, "is not a file of this run", nothing written	static+runtime	1	
+E2g any level other than utf8-bom: exit 2, nothing written	static+runtime	1	
+E2h an entry without =<level>: exit 2, nothing written	static+runtime	1	
+E3a ANSI text .dfm, value U+0413 U+0414: exit 0, never refuses, the .dfm holds #1043#1044, no ? corruption, still ANSI	static+runtime	1	
+E3b negative control: a value the ANSI .dfm holds (e-acute) is written as is, no #code	static+runtime	1	
+E3e ANSI text .dfm, bare IDENTIFIER value ab+U+0414 (no #code possible): exit 1, refused, encoding_refused names the .dfm, chars_total 1, nothing written (was: silently written as ab?)	static+runtime	1	
+E3f the same identifier with --raise-encoding on the .dfm: exit 0, .dfm UTF-8 + BOM, raw identifier written	static+runtime	1	
+U1 UTF-8 + BOM .pas + #use: exit 0, applied (was: refused "not a unit"), UnitBom in the uses, exactly one BOM	static+runtime	1	
+L1a BOM-less UTF-8 .pas, non-ASCII comment BEFORE the field on its line: the retype lands on the type token (was: column drift)	static+runtime	1	
+L1c UTF-16 LE + BOM .pas with a non-ASCII comment before the field: retyped on the token, still UTF-16 + BOM	static+runtime	1	
+L1b BOM-less UTF-8 .dfm, non-ASCII caption in the converted block: re-emitted intact (was: mojibake), still no BOM	static+runtime	1	
+L1d UTF-8 + BOM .dfm, non-ASCII caption in the converted block: re-emitted intact, one BOM	static+runtime	1	
+E3c binary (TPF0) .dfm: never compared and never rewritten -- no refusal key, nothing written even with --raise-encoding on it (the planner skips a binary .dfm: ok false, no convertible instance)	static+runtime	1	
+E3d --raise-encoding naming the binary .dfm: not rewritten (bytes identical, still TPF0)	static+runtime	1	

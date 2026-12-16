@@ -1,0 +1,11 @@
+A: two Query declarations after document	static+runtime	1	
+A: overload 1 has its own managed block	static+runtime	1	
+A: overload 2 has its own managed block	static+runtime	1	
+B: doc-engine-refresh reports stale blocks	static+runtime	1	
+C: --fix left every non-/// line intact and in order	static+runtime	1	
+C: both overload declarations survive	static+runtime	1	
+D: block 1 says Overload 1 of 2 and calls Gamma	static+runtime	1	
+D: block 2 says Overload 2 of 2 and calls Delta	static+runtime	1	
+D: hand prose kept -- overload 2 still documents ACode	static+runtime	1	
+D: exactly one managed block above each declaration	static+runtime	1	
+E: a second lint-all reports no doc-drift / doc-engine-refresh	static+runtime	1	

@@ -1,0 +1,11 @@
+F: emits at least one finding	static+runtime	1	
+F: ddParamRenamedOrRemoved present, NOT fixable	static+runtime	1	
+v(ADP3 T3): F: ddParamMissing present, report-only (no longer FIXABLE)	static+runtime	1	
+F: no ddReturnsButNoValue (function has a real <returns>)	static+runtime	1	
+F: no ddValueButNoReturns (function HAS a <returns>)	static+runtime	1	
+P: ddReturnsButNoValue present, NOT fixable	static+runtime	1	
+P: no ddValueButNoReturns	static+runtime	1	
+Lookup: ddExceptionNotRaised present, NOT fixable	static+runtime	1	
+Lookup: ddValueButNoReturns present, FIXABLE (fn, no <returns>)	static+runtime	1	
+Lookup: no ddParamMissing (Key IS documented)	static+runtime	1	
+Lookup: no ddParamRenamedOrRemoved (Key matches)	static+runtime	1	

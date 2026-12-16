@@ -1,0 +1,12 @@
+report.dry.json	static+runtime	1	
+report.units.in.cmd.order	static+runtime	1	
+apply.json	static+runtime	1	
+report.apply.units.in.cmd.order	static+runtime	1	
+order.child.inherited.retyped	static+runtime	1	
+order.inline.frame.child.retyped	static+runtime	1	
+order.child.dfm.Q	static+runtime	1	
+order.child.dfm.F.keeps.index	static+runtime	1	
+order.form.dfm.inline.Q	static+runtime	1	
+order.ancestors.converted	static+runtime	1	
+text.ordered.list.no.note	static+runtime	1	
+text.reordered.note	static+runtime	1	
