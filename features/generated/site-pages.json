@@ -748,7 +748,7 @@
     "version": "1.51.1-alpha"
   },
   "features/mcp-server.md": {
-    "hash": "d2fe70af0e4606f72a4218e09c9ee667341c29c807130067cb1a1a4de8524403",
+    "hash": "9b53aada6c2cc8a9493f5dd7c0189aa95976a2e4f9470df6e4229ca9f41bf5fe",
     "version": "1.68.3-alpha"
   },
   "features/mcp-shortest-path.md": {
@@ -892,8 +892,8 @@
     "version": "1.68.3-alpha"
   },
   "features/read-never-assigned.md": {
-    "hash": "ca39968b4843282fc5b3f715e0a68eea5b0c4be14f6888a3fc027a4d16a0cedb",
-    "version": "1.66.0-alpha"
+    "hash": "560a6efa02da3ec70bbd101100b9dd70b47c05bb90de28bcddec3d4ab728b92d",
+    "version": "1.68.3-alpha"
   },
   "features/rebuild-index-for-this-project.md": {
     "hash": "738b150f6265bcac1716a839eae500f786cf6373c26c8d7d3828689a3e3c2230",
@@ -1124,8 +1124,8 @@
     "version": "1.66.0-alpha"
   },
   "features/sql.md": {
-    "hash": "3a50df3a8349c6545db87520cded321eb5cfa6b148bf44fa9e482d412ee7dc45",
-    "version": "1.66.0-alpha"
+    "hash": "cb52d85331cc90c1ade93f13991494214d3fd88f8423419ee91a2f6d280b492d",
+    "version": "1.68.3-alpha"
   },
   "features/stream-buffer-after-free.md": {
     "hash": "7ad545e9a9d47fb0ca333549ea533f0784311684f108b40537c8a8a1c280bfe7",
