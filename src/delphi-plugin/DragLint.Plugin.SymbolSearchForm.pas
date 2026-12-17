@@ -73,27 +73,13 @@ const
   MODE_BOX_W   = 130;
   MODE_BOX_GAP = 4;
 
-{ The first --db "<path>" of a ' --db "a" --db "b"' argument tail (the project index); '' when there is none.
-  1.70: the box runs `drag-lint sql` against ONE database (the project's); the library index is not searched. }
-function FirstDbOf(const pDbArgs: string): string;
-const
-  DB_OPEN = '--db "';
-var
-  LAt: Integer;
-  LEnd: Integer;
-begin
-  LAt:= Pos(DB_OPEN, pDbArgs);
-  if LAt = 0 then Exit('');
-  Inc(LAt, Length(DB_OPEN));
-  LEnd:= PosEx('"', pDbArgs, LAt);
-  Result:= if LEnd = 0 then '' else Copy(pDbArgs, LAt, LEnd - LAt);
-end;
 type
   TSymbolItem = record
     QName   : string ;
     Kind    : string ;
     FilePath: string ;
     Line    : Integer;
+    DbLabel : string ; { which index the hit is from }
   end;
 
   TSymbolSearchHandler = class(TComponent)
@@ -106,6 +92,9 @@ type
       FExePath  : string              ;
       FDbPath   : string              ;
       FQueryText: string              ;
+      FGen      : Integer             ; { latest search; a run of an older one is ignored }
+      FShown    : Integer             ; { rows listed so far for this search }
+      FCut      : Boolean             ; { some database had more rows than were shown }
       FMode     : TComboBox           ; { 1.70: where the typed letters must sit in the name }
       FDbArgs   : string              ; { v0.42: full ' --db "..." --db "..."' (multi-DB) }
       FEmbedded : Boolean             ; { v0.42: tab mode -> open source instead of modal }
@@ -116,11 +105,13 @@ type
       procedure EditChange  (Sender: TObject);
       procedure ModeChanged (Sender: TObject);
       procedure BuildModeBox;
+      procedure RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql: string);
+      procedure AddRows(const ADbLabel: string; const ARows: TArray<TSymbolRow>);
       procedure ListDblClick(Sender: TObject);
       procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
       procedure Accept;
       procedure RunSearch(const AText: string);
-      procedure ShowResult(AExitCode: Integer; const AOutput: string);
+
     public
       constructor Create(AOwner: TComponent; AForm: TForm; AEdit: TEdit; AList: TListView; ALblStatus: TLabel; const AExePath, ADbPath: string); reintroduce;
       destructor Destroy; override;
@@ -226,7 +217,7 @@ end;
 
 procedure TSymbolSearchHandler.RunSearch(const AText: string);
 var
-  LDb: string;
+  LDbs: TArray<string>;
 begin
   { v0.49: defensive -- the timer can fire after the form/controls are gone, and
     the IDE's VCL Styles (TStyleManager.GetStyle) can AV during a styled repaint
@@ -248,67 +239,86 @@ begin
   { IDE-MAINTHREAD-CLI: this ran on the main thread off a 300 ms timer, so every
     pause in typing froze the IDE for the length of a query. }
   FQueryText:= Trim(AText);
-  LDb:= FirstDbOf(FDbArgs);
-  if LDb = '' then
+  LDbs:= SplitSearchDbs(FDbArgs);
+  if Length(LDbs) = 0 then
   begin
     try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;
     Exit;
   end;
-  FRun.Start(Format('"%s" sql --query "%s" --db "%s" --json', [FExePath, BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex)), LDb]),
-    SYMBOL_SEARCH_STALL_MS, ShowResult);
-end; // procedure
+  { 1.70: every database the old `query --name` call searched, one `sql` run each, project first and the slow
+    library last; each answer is listed as soon as it arrives. FRun.Start cancels the run in flight, and FGen makes a
+    superseded chain drop its late answers, so the latest search wins over all of them. }
+  Inc(FGen);
+  FShown:= 0;
+  FCut:= False;
+  FList.Items.Clear;
+  SetLength(FItems, 0);
+  RunDbAt(FGen, LDbs, 0, BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex)));end; // procedure
 
-procedure TSymbolSearchHandler.ShowResult(AExitCode: Integer; const AOutput: string);
+procedure TSymbolSearchHandler.RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql: string);
 var
-  i       : Integer       ;
-  Count   : Integer       ;
-  Item    : TListItem     ;
-  Rows    : TArray<TSymbolRow>;
-const
-  RESULT_CAP = SYMBOL_RESULT_CAP;
+  LDbs: TArray<string>;
+  LSql: string;
+  LDb : string;
+begin
+  LDbs:= ADbs;
+  LSql:= ASql;
+  LDb := ADbs[AIndex];
+  FRun.Start(Format('"%s" sql --query "%s" --db "%s" --json', [FExePath, ASql, LDb]), SYMBOL_SEARCH_STALL_MS,
+    procedure(AExitCode: Integer; const AOutput: string)
+    var
+      LRows: TArray<TSymbolRow>;
+    begin
+      if (AGen <> FGen) or (FList = nil) then Exit;
+      if AExitCode < 0 then
+      begin
+        try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;
+        Exit;
+      end;
+      if ParseSymbolSqlRows(AOutput, LRows) then AddRows(SearchDbLabel(LDb), LRows);
+      if AIndex < High(LDbs) then
+      begin
+        try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;
+        RunDbAt(AGen, LDbs, AIndex + 1, LSql);
+      end
+      else if FCut then
+        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end
+      else
+        try FLblStatus.Caption:= Format('%d result(s)', [FShown]); except end;
+    end);
+end;
+
+{ Lists the rows of one database after those already shown, up to SYMBOL_RESULT_CAP in all. }
+procedure TSymbolSearchHandler.AddRows(const ADbLabel: string; const ARows: TArray<TSymbolRow>);
+var
+  I   : Integer;
+  Item: TListItem;
 begin
   FList.Items.BeginUpdate;
   try
-    FList.Items.Clear;
-    SetLength(FItems, 0);
-
-    if AExitCode < 0 then
+    for I:= 0 to High(ARows) do
     begin
-      try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;
-      Exit;
-    end;
-
-      { 1.70: the SQL already ranked and limited the rows (BuildSymbolSql); an answer that is no sql/1 document is an error. }
-      if not ParseSymbolSqlRows(AOutput, Rows) then
+      if FShown >= SYMBOL_RESULT_CAP then
       begin
-        try FLblStatus.Caption:= 'drag-lint sql gave no answer'; except end;
-        Exit;
+        FCut:= True;
+        Break;
       end;
-
-      Count:= 0;
-      for i:= 0 to Length(Rows) - 1 do
-      begin
-        if Count >= RESULT_CAP then Break;
-        SetLength(FItems, Count + 1);
-        FItems[Count].QName   := Rows[i].QName;
-        FItems[Count].Kind    := Rows[i].Kind;
-        FItems[Count].FilePath:= Rows[i].FilePath;
-        FItems[Count].Line    := Rows[i].Line;
-
-        Item:= FList.Items.Add;
-        Item.Caption:= FItems[Count].QName;
-        Item.SubItems.Add(FItems[Count].Kind);
-        Item.SubItems.Add(Format('%s:%d', [ExtractFileName(FItems[Count].FilePath), FItems[Count].Line]));
-        Inc(Count);
-      end; // for
-
-      if Length(Rows) > Count then
-        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [Count]); except end
-      else
-        try FLblStatus.Caption:= Format('%d result(s)', [Count]); except end;
+      SetLength(FItems, FShown + 1);
+      FItems[FShown].QName   := ARows[I].QName;
+      FItems[FShown].Kind    := ARows[I].Kind;
+      FItems[FShown].FilePath:= ARows[I].FilePath;
+      FItems[FShown].Line    := ARows[I].Line;
+      FItems[FShown].DbLabel := ADbLabel;
+      Item:= FList.Items.Add;
+      Item.Caption:= ARows[I].QName;
+      Item.SubItems.Add(ARows[I].Kind);
+      Item.SubItems.Add(Format('%s:%d', [ExtractFileName(ARows[I].FilePath), ARows[I].Line]));
+      Item.SubItems.Add(ADbLabel);
+      Inc(FShown);
+    end;
   finally
     FList.Items.EndUpdate;
-  end; // try
+  end;
 end; // procedure
 
 procedure TSymbolSearchHandler.Accept;
@@ -407,7 +417,11 @@ begin
 
     Col:= List.Columns.Add;
     Col.Caption:= 'Location';
-    Col.Width  := 260;
+    Col.Width  := 200;
+
+    Col:= List.Columns.Add;
+    Col.Caption:= 'Index';
+    Col.Width  := 110;
 
     LblStatus:= TLabel.Create(Form);
     LblStatus.Parent:= Form;
@@ -459,7 +473,8 @@ begin
 
   Col:= List.Columns.Add; Col.Caption:= 'Qualified Name'; Col.Width:= 240;
   Col:= List.Columns.Add; Col.Caption:= 'Kind'          ; Col.Width:= 80;
-  Col:= List.Columns.Add; Col.Caption:= 'Location'      ; Col.Width:= 260;
+  Col:= List.Columns.Add; Col.Caption:= 'Location'      ; Col.Width:= 200;
+  Col:= List.Columns.Add; Col.Caption:= 'Index'         ; Col.Width:= 110;
 
   { Owner = AOwner so the handler lives as long as the dock frame. FForm = nil
     (no modal host); double-click opens the source via OpenSourceAt. }

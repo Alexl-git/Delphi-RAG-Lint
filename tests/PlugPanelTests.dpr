@@ -98,7 +98,14 @@ begin
   Check('allow: rule of the finding on line 13', RuleAtLineFromLintJson('[{"rule":"empty-procedure-body","start_line":13},{"rule":"other","start_line":20}]', 13) = 'empty-procedure-body');
   Check('allow: second finding, line 20', RuleAtLineFromLintJson('[{"rule":"a","start_line":13},{"rule":"other","start_line":20}]', 20) = 'other');
   Check('allow: no finding on the line -> empty', RuleAtLineFromLintJson('[{"rule":"a","start_line":13}]', 14) = '');
-  Check('allow: not JSON -> empty', RuleAtLineFromLintJson('nothing', 1) = '');  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
+  Check('allow: not JSON -> empty', RuleAtLineFromLintJson('nothing', 1) = '');  { 1.70 regression: the box searches every database the old query passed, project first, library last. }
+  var Dbs: TArray<string>;
+  Dbs:= SplitSearchDbs(' --db "C:\p\App.sqlite" --db "C:\x\library-Win64-D13.sqlite" --db "C:\p\Other.sqlite"');
+  Check('dbs: all three kept', Length(Dbs) = 3);
+  Check('dbs: project databases first in their order, library last',
+    (Dbs[0] = 'C:\p\App.sqlite') and (Dbs[1] = 'C:\p\Other.sqlite') and (Dbs[2] = 'C:\x\library-Win64-D13.sqlite'));
+  Check('dbs: no --db -> none', Length(SplitSearchDbs('')) = 0);
+  Check('dbs: label is the file name without extension', SearchDbLabel('C:\p\App.sqlite') = 'App');  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
   Check('sql: anywhere pattern is %a%b%c%', Pos('LIKE ''%a%b%c%'' ESCAPE', BuildSymbolSql('ABC', smmAnywhere)) > 0);
   Check('sql: contains pattern is %abc%', Pos('LIKE ''%abc%'' ESCAPE', BuildSymbolSql('ABC', smmContains)) > 0);
   Check('sql: starts pattern is abc%', Pos('LIKE ''abc%'' ESCAPE', BuildSymbolSql('ABC', smmStarts)) > 0);

@@ -68,6 +68,15 @@ function ParseUniqueQName(const pOutput: string): string;
 /// <returns>The `rule` of the first finding whose start_line is pLine; an empty string when there is none.</returns>
 /// <remarks>Pure. 1.70 ALLOW-PREFILL: the fallback when the editor's diagnostic cache holds no finding for the caret line.</remarks>
 function RuleAtLineFromLintJson(const pOutput: string; pLine: Integer): string;
+/// <summary>Every database named in a ` --db "a" --db "b"` argument tail, project databases first, library last.</summary>
+/// <param name="pDbArgs">The argument tail the Symbol Search box was given.</param>
+/// <returns>The paths in the order they are searched: the non-library databases in their given order, then the
+/// platform libraries (file name starting `library`), which are slow and shown late. Empty when there is no --db.</returns>
+/// <remarks>Pure. 1.70: the box searches every database the old `query --name` call passed, one `sql` run each.</remarks>
+function SplitSearchDbs(const pDbArgs: string): TArray<string>;
+
+/// <summary>The short label shown in the Index column for a database path (its file name without extension).</summary>
+function SearchDbLabel(const pDbPath: string): string;
 implementation
 
 uses
@@ -253,5 +262,35 @@ begin
   finally
     LDoc.Free;
   end;
+end;
+function SearchDbLabel(const pDbPath: string): string;
+begin
+  Result:= ChangeFileExt(ExtractFileName(pDbPath), '');
+end;
+
+function SplitSearchDbs(const pDbArgs: string): TArray<string>;
+const
+  DB_OPEN = '--db "';
+var
+  LAt   : Integer;
+  LEnd  : Integer;
+  LPath : string;
+  LLibs : TArray<string>;
+begin
+  SetLength(Result, 0);
+  SetLength(LLibs, 0);
+  LAt:= Pos(DB_OPEN, pDbArgs);
+  while LAt > 0 do
+  begin
+    Inc(LAt, Length(DB_OPEN));
+    LEnd:= PosEx('"', pDbArgs, LAt);
+    if LEnd = 0 then Break;
+    LPath:= Copy(pDbArgs, LAt, LEnd - LAt);
+    if LPath <> '' then
+      if StartsText('library', SearchDbLabel(LPath)) then LLibs:= LLibs + [LPath]
+      else Result:= Result + [LPath];
+    LAt:= PosEx(DB_OPEN, pDbArgs, LEnd);
+  end;
+  Result:= Result + LLibs;
 end;
 end.
