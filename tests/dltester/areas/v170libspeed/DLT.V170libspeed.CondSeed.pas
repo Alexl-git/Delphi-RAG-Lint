@@ -21,6 +21,7 @@ type
     FRoot     : string;
     FLib      : string;
     FOldLocal : string;
+    FOldReg   : string;
     function Index(const pProj, pTag: string; pSeed: Boolean; out pDb: string): string;
     procedure SameRows(const pWith, pWithout: string);
   public
@@ -61,6 +62,7 @@ uses
 const
   LocalEnv = 'LOCALAPPDATA';
   SeedEnv  = 'DRAGLINT_COND_SEED';
+  RegEnv   = 'DRAGLINT_TEST_BDS_REGISTRY';
   FromSeed = 'cond-seed: the copies'' rows come from';
   { every table a copy has rows in, the derived ones included; files without its two clocks }
   Dumps: array[0..24] of string = ('SELECT id, path, mtime_unix, sha256, language, size, framework FROM files ORDER BY id',
@@ -87,6 +89,13 @@ begin
   var Local: string:= TPath.Combine(FFx.Work, 'local');
   TDirectory.CreateDirectory(Local);
   SetEnvironmentVariable(LocalEnv, PChar(Local));
+  { lib\ is the Studio's library path: its units are a library's, not the project's }
+  FOldReg:= GetEnvironmentVariable(RegEnv);
+  var Reg    : string:= TPath.Combine(FFx.Work, 'bds-registry.json');
+  var LibPath: string:= '{"Search Path":"' + TPath.Combine(FRoot, 'lib').Replace('\', '\\') + '","Browsing Path":""}';
+  TFile.WriteAllText(Reg, '{"37.0":{"RootDir":"C:\\NoStudio","Library":{"Win32":' + LibPath + ',"Win64":' + LibPath +
+    '},"Environment Variables":{}}}', TEncoding.ASCII);
+  SetEnvironmentVariable(RegEnv, PChar(Reg));
   FLib:= TPath.Combine(FFx.Work, 'library.sqlite');
   var R: TDLProcResult:= TT4S10.Eng(['index', TPath.Combine(FRoot, 'lib'), '--db', TT4fDb.Guard(FLib), '--platform', 'Win32'], FRoot);
   Assert.AreEqual(0, R.ExitCode, R.Both);
@@ -96,6 +105,7 @@ end;
 procedure TDLV170CondSeedTest.TearDownFixture;
 begin
   SetEnvironmentVariable(LocalEnv, if FOldLocal = '' then nil else PChar(FOldLocal));
+  SetEnvironmentVariable(RegEnv, if FOldReg = '' then nil else PChar(FOldReg));
   FFx.Free;
 end;
 
@@ -103,7 +113,7 @@ end;
 function TDLV170CondSeedTest.Index(const pProj, pTag: string; pSeed: Boolean; out pDb: string): string;
 begin
   pDb:= TPath.Combine(FFx.Work, pProj + '-' + pTag + '.sqlite');
-  SetEnvironmentVariable(SeedEnv, if pSeed then nil else '0');
+  SetEnvironmentVariable(SeedEnv, if pSeed then nil else PChar('0'));
   try
     var R: TDLProcResult:= TT4S10.Eng(['index', '--project', TPath.Combine(FRoot, pProj + '\' + pProj.ToUpper + '.dproj'),
       '--db', TT4fDb.Guard(pDb), '--library-db', FLib], FRoot);
