@@ -36,7 +36,7 @@ look thin or stale, see [Maintenance](Maintenance).
 | **Show Completion** *(index)* | Index-backed completion list at the caret. |
 | **Show Signature Help** *(index)* | Parameter help for the call being typed. |
 | **Find Usages...** *(index)* | All references to the symbol under the caret. |
-| **Symbol Search...** *(index)* | Search symbols by name across the indexed projects. |
+| **Symbol Search...** *(index)* | Search symbols by part of their name across the indexed projects: anywhere in order, contains or starts with. |
 | **Show Structure** | Structural outline of the current unit. |
 | **Format with YADF** | Formats the current unit with YADF. |
 | **Format Whole Project with YADF...** | Formats every unit in the project. |
@@ -105,7 +105,7 @@ What a click does:
 3. **Answers twice.** Charts open in your browser. The text answer is turned
    into a DocInsight `/// <remarks>` block -- 7-bit ASCII, wrapped under 100
    columns, `File.pas:line` anchors in parentheses, "+N more ... not shown" kept
-   -- copied to the clipboard and shown in a small window with a *Copy* button.
+   -- shown in a small window with a *Copy* button (nothing is copied until you click it).
    Paste it above the declaration it describes: it carries no autodoc marker,
    so Auto Doc leaves it alone.
 

@@ -18,7 +18,7 @@ matched against the symbol name (not the unit or path); the last one is remember
 
 Order of the list: exact name, starts with, contains, letters at word starts (`OT` finds `OrderTotal`), then the rest;
 shorter names first inside a group. The ranking happens before the list is cut at 100 rows; the status line says when it was cut.
-The search runs on the project index (`drag-lint sql`), not on the library index.
+Every index the box was given is searched (`drag-lint sql`, one run each): the project indexes first, shown at once, then the slow platform library, added when it answers. The Index column names the index a hit is from.
 
 ## Running it from the CLI
 ```

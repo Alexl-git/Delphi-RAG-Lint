@@ -28,8 +28,8 @@
     "version": "1.50.0-alpha"
   },
   "features/ask.md": {
-    "hash": "af93f9b8ed01e1cba10edd4d9c21368224464f4fb3dbf0d07f8d57c95f8eecae",
-    "version": "1.68.3-alpha"
+    "hash": "484a6c5086fb73896a8a27c03b38476247a13755c60a9dcd8ba472dc8ebe6e48",
+    "version": "1.69.1-alpha"
   },
   "features/auto-document-whole-project.md": {
     "hash": "02365ba15ecc39834dc621dfe632bba3540b72c3b3b3dd03c26c9088e9923daa",
@@ -84,8 +84,8 @@
     "version": "1.43.0-alpha"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "4f0f3cb2af1760a39b042cb05c1be6a6ff2a64e3092eabfecf24e39327e431b4",
-    "version": "1.68.3-alpha"
+    "hash": "808bc66ab707f01c730aa3ace6a7f500b1115d1e4b4842b8701f527ee65bb017",
+    "version": "1.69.1-alpha"
   },
   "features/check-init.md": {
     "hash": "a16bd0a9844884889fba842172bfb92483c2ecabcd1eda6ea157b4117194cbcd",
@@ -592,8 +592,8 @@
     "version": "1.51.1-alpha"
   },
   "features/ide-menu-reference.md": {
-    "hash": "eb72f874005d23a03c29c51b52f20a248750a5ab2ac5db58eefa45dd87e1677a",
-    "version": "1.68.3-alpha"
+    "hash": "c346e672a69747b43b28c6c8b7dfaf95ca2ac7e31b8890a4e728ed5c5840d128",
+    "version": "1.69.1-alpha"
   },
   "features/ide-release.md": {
     "hash": "7403c8e3e3ec5d4543dcb306c2f7d69639d06eee0027ee3418f5ac71eac83f7b",
@@ -1144,8 +1144,8 @@
     "version": "1.66.0-alpha"
   },
   "features/symbol-search.md": {
-    "hash": "6dd9b2ceb3c6fd3378ef857079845712fb70c54e09d39df9aa79c1db14a2c3a8",
-    "version": "1.65.0-alpha"
+    "hash": "e386fca2dd263c30520ed6b1cad5b0ffd2db99394f33d7c4ea5c5d2f239ebc5d",
+    "version": "1.69.1-alpha"
   },
   "features/symbol-slice.md": {
     "hash": "da36cc66b5760c8c5a8f7d3822b0d2b760038698611285ce507082db8329a117",
