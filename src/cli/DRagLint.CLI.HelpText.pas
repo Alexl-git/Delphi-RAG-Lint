@@ -30,10 +30,10 @@ begin
   Writeln('                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text');
   Writeln('                               records the type). Without the flag, a manifest section opts in with "libraryResolve": true (default false):');
   Writeln('                               index --all / index --project then open the platform library for the resolve pass only.');
-  Writeln('                               WALK SCOPING (any index run): [--exclude-under <dir>]... [--include-only <glob>]...');
+  Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
   Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
-  Writeln('                               --exclude-under and --include-only are repeatable and prune the walk;');
-  Writeln('                               under --project, --exclude-under never drops a compile-closure unit (it names one it kept).');
+  Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
+  Writeln('                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.');
   Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
   Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
   Writeln('                               Done line ('', N skipped over the size limit (K KB)'') and kept in schema_meta oversize_skipped, so outline /');
@@ -958,10 +958,10 @@ begin
     Writeln('                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text');
     Writeln('                               records the type). Without the flag, a manifest section opts in with "libraryResolve": true (default false):');
     Writeln('                               index --all / index --project then open the platform library for the resolve pass only.');
-    Writeln('                               WALK SCOPING (any index run): [--exclude-under <dir>]... [--include-only <glob>]...');
+    Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
     Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
-    Writeln('                               --exclude-under and --include-only are repeatable and prune the walk;');
-    Writeln('                               under --project, --exclude-under never drops a compile-closure unit (it names one it kept).');
+    Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
+    Writeln('                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.');
     Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
     Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
     Writeln('                               Done line ('', N skipped over the size limit (K KB)'') and kept in schema_meta oversize_skipped, so outline /');

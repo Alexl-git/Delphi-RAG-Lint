@@ -90,6 +90,7 @@ uses
   DRagLint.Parser.DFMProps in '..\parser\DRagLint.Parser.DFMProps.pas',
   DRagLint.Parser.Sql in '..\parser\DRagLint.Parser.Sql.pas',
   DRagLint.Parser.Markdown in '..\parser\DRagLint.Parser.Markdown.pas',
+  DRagLint.Parser.SecretMask in '..\parser\DRagLint.Parser.SecretMask.pas',
   DRagLint.Parser.TextDoc in '..\parser\DRagLint.Parser.TextDoc.pas',
   DRagLint.Query.TextNodes in '..\query\DRagLint.Query.TextNodes.pas',
   DRagLint.Sql.FbSnapshot in '..\sql\DRagLint.Sql.FbSnapshot.pas',

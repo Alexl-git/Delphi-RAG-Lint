@@ -2986,6 +2986,36 @@ begin
   end; // try
 end; // function
 
+/// <summary>Drops the documents beside a project file (.md, .sql, .ini, .json, .pdf) that an exclude glob names.</summary>
+/// <param name="AScope">The result of ExpandProjectScope.</param>
+/// <param name="AExclude">--exclude plus the manifest's global and section `exclude`; matched, like a folder walk
+/// does, against the file name, and also against the full path.</param>
+/// <returns>AScope without the named documents, order kept.</returns>
+/// <remarks>MASK-169. A compile-closure unit is never dropped: an exclude glob only marks it stale (owner OQ4). An already
+/// indexed document that is dropped here leaves the index through the out-of-scope eviction of the same run.</remarks>
+function DropExcludedDocs(const AScope, AExclude: TArray<string>): TArray<string>;
+begin
+  if Length(AExclude) = 0 then Exit(AScope);
+  Result:= [];
+  for var F: string in AScope do
+  begin
+    var IsDoc: Boolean:= IsTextDocExt(ExtractFileExt(F)) or SameText(ExtractFileExt(F), '.sql');
+    if not (IsDoc and (TGlob.MatchesAny(ExtractFileName(F), AExclude) or TGlob.MatchesAny(F, AExclude))) then Result:= Result + [F];
+  end;
+end;
+
+/// <summary>The exclude globs the manifest gives a database: the global ones plus those of the section that owns it.</summary>
+/// <param name="AManifest">The manifest the run loaded.</param>
+/// <param name="ADb">The DB the run writes.</param>
+/// <returns>The global globs alone for a DB no section owns.</returns>
+function ManifestExcludesFor(const AManifest: TIndexManifest; const ADb: string): TArray<string>;
+begin
+  Result:= AManifest.GlobalExclude;
+  for var Sec: TIndexSection in AManifest.Sections do
+    if (Sec.Source <> 'registry-libraries') and SameText(ExpandFileName(ExpandSectionDb(AManifest, Sec)), ExpandFileName(ADb)) then
+      Result:= Result + Sec.Exclude;
+end;
+
 /// <summary>True when an expanded project scope holds at least one file the
 /// indexer can actually parse, i.e. anything other than the bare .dproj
 /// anchor.</summary>
@@ -4475,7 +4505,7 @@ begin
               { Same scope expansion as `index --project` (sibling .dfm + the
                 project file). Before this, closure sections indexed .pas/.inc
                 only: Loader.sqlite held 84 files, dfm 0, dpr 0. }
-              Scope:= ExpandProjectScope(F, CR.Files);
+              Scope:= DropExcludedDocs(ExpandProjectScope(F, CR.Files), ExcludePatterns);
               { The same fail-loudly rule the standalone `index --project` arm
                 applies (DoIndex), unified here so the two arms agree about
                 FAILURE as well as about scope. Tested on the EXPANDED SCOPE, not
@@ -7013,7 +7043,7 @@ begin
           { The closure is .pas/.inc only; ExpandProjectScope adds each unit's
             sibling .dfm and the project file(s). See its remarks for why both are
             load-bearing. }
-          Folders:= ExpandProjectScope(AArgs.ProjectPath, CR.Files);
+          Folders:= DropExcludedDocs(ExpandProjectScope(AArgs.ProjectPath, CR.Files), AArgs.ExcludeGlobs + ManifestExcludesFor(TargetManifest, ResolvedDb));
           { v151 EXCL (owner OQ4): a project index never drops a closure unit. --exclude-under prunes
             library (folder) walks only; a closure unit under such a root stays and is named here. }
           var KeptUnder: TArray<string>:= PathsUnderExcludeRoots(Folders, AArgs.ExcludeUnder);
