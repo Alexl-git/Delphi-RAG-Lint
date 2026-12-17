@@ -188,6 +188,26 @@ if errorlevel 1 (
 )
 echo OK: staged drag-lint-view.exe + WebView2Loader.dll
 
+REM v170 CONSOLE-S2D: the stand-alone DL Console (dl-console.exe) and its command data (console-commands.json, which the
+REM console reads BESIDE the engine) ship beside the engine. Staged like the viewer host: the exe through stage-engine.ps1,
+REM the generated json (tracked, kept current by featuregen) by a plain copy. Guard: tests\autotest\run_release_pack_payload_guard.ps1.
+call "%HERE%build_dl_console.bat"
+if errorlevel 1 (
+  echo ERROR: build_dl_console.bat failed
+  exit /b 1
+)
+pwsh -NoProfile -File "%ROOT%\build\stage-engine.ps1" -FreshExe "%ROOT%\src\tools\dl-console\Win64\Debug\dl-console.exe" -Target "%ROOT%\third_party\dll-win64\dl-console.exe"
+if errorlevel 1 (
+  echo ERROR: failed to stage %ROOT%\third_party\dll-win64\dl-console.exe
+  exit /b 1
+)
+copy /Y "%ROOT%\features\generated\console-commands.json" "%ROOT%\third_party\dll-win64\" >NUL
+if errorlevel 1 (
+  echo ERROR: failed to stage console-commands.json
+  exit /b 1
+)
+echo OK: staged dl-console.exe + console-commands.json
+
 REM The draglint:// protocol handler ships beside the engine: Build-Installer
 REM throws without drag-lint-open.exe, so every engine build also builds it.
 call "%HERE%build_uri_handler.bat"

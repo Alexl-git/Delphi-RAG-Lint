@@ -26,6 +26,9 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>The exe carries its manifest: themed controls, hint texts in empty boxes, sharp text on every screen.</summary>
     [Test] procedure Exe_HasManifest;
+    /// <summary>The exe carries version info (CompanyName, FileDescription, ProductName) and its FileVersion and
+    /// ProductVersion are DRAGLINT_VERSION: the .res is the one build\make_console_res.ps1 wrote, not msbuild's own.</summary>
+    [Test] procedure Exe_HasVersionInfo;
     /// <summary>Opening a project fills the database box, and the command list comes from the engine.</summary>
     [Test] procedure Gui_ProjectFillsDbAndList;
     /// <summary>Picking a command shows its fields; the command line follows them; Run shows answer and exit code.</summary>
@@ -93,6 +96,46 @@ begin
   Assert.AreEqual(0, R.ExitCode, R.Both);
 end;
 
+function VersionString(const pExe, pName: string): string;
+var
+  Size, Ignored, Len: Cardinal;
+  Data: TBytes;
+  Value: Pointer;
+begin
+  Result := '';
+  Size := GetFileVersionInfoSize(PChar(pExe), Ignored);
+  if Size = 0 then
+    Exit;
+  SetLength(Data, Size);
+  if GetFileVersionInfo(PChar(pExe), 0, Size, Data) and VerQueryValue(Data, PChar('\StringFileInfo\040904B0\' + pName), Value, Len) then
+    Result := PChar(Value);
+end;
+
+function ProductVersion: string;
+var
+  Line: string;
+  P, Q: Integer;
+begin
+  Result := '';
+  for Line in TFile.ReadAllLines(TDLPaths.Repo('src\core\DRagLint.Core.Model.pas')) do
+    if Line.TrimLeft.StartsWith('DRAGLINT_VERSION') and not Line.Contains('EXTRACTOR') then
+    begin
+      P := Line.IndexOf('''');
+      Q := Line.IndexOf('''', P + 1);
+      Result := Line.Substring(P + 1, Q - P - 1);
+      Exit;
+    end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Exe_HasVersionInfo;
+begin
+  Assert.AreNotEqual('', ProductVersion, 'DRAGLINT_VERSION is found');
+  Assert.AreEqual(ProductVersion, VersionString(FExe, 'FileVersion'), 'FileVersion');
+  Assert.AreEqual(ProductVersion, VersionString(FExe, 'ProductVersion'), 'ProductVersion');
+  Assert.AreEqual('drag-lint DL Console', VersionString(FExe, 'FileDescription'), 'FileDescription');
+  Assert.AreEqual('drag-lint', VersionString(FExe, 'ProductName'), 'ProductName');
+  Assert.AreEqual('dl-console.exe', VersionString(FExe, 'OriginalFilename'), 'OriginalFilename');
+end;
 procedure TDLTV170ConsoleGuiTest.Exe_HasManifest;
 var
   Image: HMODULE;

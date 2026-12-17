@@ -117,6 +117,7 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 [Components]
 Name: "core";      Description: "drag-lint engine, rules and chart scripts"; Types: full custom; Flags: fixed
 Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full
+Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full
 Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full
 Name: "graphviz";  Description: "Graphviz dot (needed by the charts)";        Types: full
 Name: "plugin32";  Description: "IDE plugin for RAD Studio 13 (32-bit IDE)";  Types: full
@@ -177,6 +178,9 @@ Source: "{#EngineDir}\drag-lint-open.exe"; DestDir: "{app}\bin"; Components: cor
 Source: "{#EngineDir}\drag-lint-view.exe"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\WebView2Loader.dll"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\ConvRulesEditor.exe";  DestDir: "{app}\bin"; Components: convrules; Flags: ignoreversion
+; v170 CONSOLE-S2D: the DL Console and the command data it reads beside the engine (Start menu entry in [Icons])
+Source: "{#EngineDir}\dl-console.exe";           DestDir: "{app}\bin"; Components: console; Flags: ignoreversion
+Source: "{#EngineDir}\console-commands.json";    DestDir: "{app}\bin"; Components: console; Flags: ignoreversion
 Source: "{#ToolsDir}\dl-field-repo.exe";     DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#ToolsDir}\dl-field-repo-std.exe"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\drag_lint_graph.exe";  DestDir: "{app}\bin"; Components: graph; Flags: ignoreversion
@@ -208,6 +212,10 @@ Source: "{#YadfDir}\Demo\Sample.pas"; DestDir: "{app}\yadf\x64\Demo"; Components
 ; ---- licences ---------------------------------------------------------------
 Source: "{#RepoRoot}\installer\licenses\*.txt"; DestDir: "{app}\licenses"; Components: core; Flags: ignoreversion
 Source: "{#YadfDir}\LICENSE"; DestDir: "{app}\licenses"; DestName: "YADF-LICENSE.txt"; Components: yadf; Flags: ignoreversion
+
+[Icons]
+; Start menu: Start > drag-lint > DL Console (DefaultGroupName; the group is removed with the last entry on uninstall)
+Name: "{group}\DL Console"; Filename: "{app}\bin\dl-console.exe"; WorkingDir: "{userdocs}"; Comment: "A window for every drag-lint command"; Components: console
 
 [Registry]
 #ifdef LayoutV2

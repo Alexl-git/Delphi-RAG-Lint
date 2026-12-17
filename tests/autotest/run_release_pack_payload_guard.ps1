@@ -156,6 +156,53 @@ Check 'uninstall calls ReleaseBooks before the files go' ((Get-IssHits $iss 'Cur
 $cut = @($iss | Where-Object { $_ -notmatch $setup[0][1] })
 Check 'control: without its line the castlib check fails' ((Get-IssHits $cut $setup[0][1]) -eq 0 -and $cut.Count -eq $iss.Count - 1) 'the check cannot fail'
 Write-Host ''
+Write-Host 'check 6 -- the DL Console (dl-console.exe + console-commands.json) ships in the zip and the setup, and a missing file stops both'
+
+# v170 CONSOLE-S2D. The console reads its command data BESIDE the engine, so the pair travels together: zip root, {app}\bin.
+$bi    = [IO.File]::ReadAllText((Join-Path $repo 'installer\Build-Installer.ps1'))
+$stage = [IO.File]::ReadAllText((Join-Path $repo 'build\stage-installer-engine.ps1'))
+$norm  = [IO.File]::ReadAllText((Join-Path $repo 'build\build_draglint_win64.bat'))
+Check 'pack builds the console Release'                  ($text.Contains('build_dl_console.bat') -and $text -match 'build_dl_console\.bat[^\r\n]*" Release') 'no Release build of dl-console'
+Check 'pack stages dl-console.exe beside the engine'     ($text -match 'stage-engine\.ps1[^\r\n]*dl-console\.exe[^\r\n]*dll-win64\\dl-console\.exe') 'dll-win64\dl-console.exe is not staged'
+Check 'pack copies dl-console.exe into the zip'          ($text.Contains('"third_party\dll-win64\dl-console.exe") $stg')) 'not copied'
+Check 'pack copies console-commands.json into the zip'   ($text.Contains('"features\generated\console-commands.json") $stg')) 'not copied'
+Check 'pack REQUIRES dl-console.exe in the finished zip' ($text -match "foreach \(\`$need in '[^)]*'dl-console\.exe'") 'the exe is not in the required list'
+Check 'pack REQUIRES console-commands.json in the zip'   ($text -match "foreach \(\`$data in 'console-commands\.json'\)") 'the data file is not in the required list'
+Check 'normal build stages dl-console.exe + the json'    ($norm.Contains('build_dl_console.bat') -and $norm.Contains('dll-win64\dl-console.exe') -and $norm.Contains('console-commands.json')) 'build_draglint_win64.bat does not stage them'
+$consoleSetup = @(
+  @('dl-console.exe',          '^Source: "\{#EngineDir\}\\dl-console\.exe";\s+DestDir: "\{app\}\\bin";\s+Components: console;'),
+  @('console-commands.json',   '^Source: "\{#EngineDir\}\\console-commands\.json";\s+DestDir: "\{app\}\\bin";\s+Components: console;'),
+  @('the console component',   '^Name: "console";\s+Description: "DL Console'),
+  @('a Start menu entry',      '^Name: "\{group\}\\DL Console";\s+Filename: "\{app\}\\bin\\dl-console\.exe";.*Components: console')
+)
+foreach ($s in $consoleSetup) { Check "setup has $($s[0])" ((Get-IssHits $iss $s[1]) -eq 1) "no .iss line matches $($s[1])" }
+Check 'the Start menu line sits in an [Icons] section'   ((Get-IssHits $iss '^\[Icons\]') -eq 1) 'no [Icons] section'
+Check 'Build-Installer needs dl-console.exe + the json'  ($bi.Contains('"$EngineDir\dl-console.exe"') -and $bi.Contains('"$EngineDir\console-commands.json"')) 'a missing console file would not stop the setup'
+Check 'Build-Installer checks dl-console.exe imports'    ($bi.Contains("'dl-console.exe'")) 'its C runtime imports are not checked'
+Check 'stage-installer-engine copies both'               ($stage.Contains("'dl-console.exe'") -and $stage.Contains("'console-commands.json'")) 'the staged engine folder would lack them'
+$cutIcons = @($iss | Where-Object { $_ -notmatch $consoleSetup[3][1] })
+Check 'control: without its line the Start menu check fails' ((Get-IssHits $cutIcons $consoleSetup[3][1]) -eq 0 -and $cutIcons.Count -eq $iss.Count - 1) 'the check cannot fail'
+
+# Runtime: the staging step refuses a source folder that lacks either file, and names it. The fixture holds every file the
+# script copies as an empty file; the script stops at the first missing one, long before it opens any of them.
+$listM = [regex]::Match($stage, '(?s)\$files\s*=\s*@\((.*?)\)\s*\r?\n')
+$names = @([regex]::Matches($listM.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+Check 'the staging script lists the console files'         ($names -contains 'dl-console.exe' -and $names -contains 'console-commands.json' -and $names.Count -ge 14) ("names=" + $names.Count)
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('dl-ship-guard-' + [Guid]::NewGuid().ToString('N'))
+try {
+  foreach ($omit in @('dl-console.exe', 'console-commands.json', '')) {
+    $src = Join-Path $scratch ("src-" + $(if ($omit) { $omit } else { 'all' }))
+    [IO.Directory]::CreateDirectory($src) | Out-Null
+    foreach ($n in $names) { if ($n -ne $omit) { [IO.File]::WriteAllBytes((Join-Path $src $n), [byte[]]@()) } }
+    $fake = Join-Path $scratch 'drag-lint.exe'
+    [IO.File]::WriteAllBytes($fake, [byte[]]@())
+    $out = & pwsh -NoProfile -File (Join-Path $repo 'build\stage-installer-engine.ps1') -OutDir (Join-Path $scratch ("out-" + [IO.Path]::GetFileName($src))) -SourceDir $src -EngineExe $fake 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    if ($omit) { Check "staging without $omit fails and names it" (($code -eq 1) -and $out.Contains($omit)) "exit=$code out=$($out.Trim())" }
+    else       { Check 'control: with both files staging gets past the file list' (($code -eq 1) -and $out -match 'source folder missing' -and -not ($out -match 'source file missing')) "exit=$code out=$($out.Trim())" }
+  }
+} finally { if (Test-Path -LiteralPath $scratch) { [IO.Directory]::Delete($scratch, $true) } }
+Write-Host ''
 if ($script:Failed) { Write-Host 'RELEASE PACK PAYLOAD GUARD: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'RELEASE PACK PAYLOAD GUARD: PASS' -ForegroundColor Green
 exit 0
