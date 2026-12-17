@@ -18,6 +18,7 @@ type
     [Test] procedure RecentreKeepsTheQuestionWithinAFamily;
     [Test] procedure RecentreFallsBackToTheFamilyDefault;
     [Test] procedure NodesJsonIsScriptSafe;
+    [Test] procedure EdgeLabelsFollowTheInkOnTheDarkTheme;
   end;
 
 implementation
@@ -90,4 +91,10 @@ begin
   Assert.IsTrue(J.Contains('"qname": "", "kind": "", "file": "v.pas", "line": 3, "recentre": null'), J);
 end;
 
+procedure TViewerTests.EdgeLabelsFollowTheInkOnTheDarkTheme;
+begin
+  { CHART-LABELS (1.70): Graphviz writes a default-black edge label without a fill attribute ("escapes to depth N" on the
+    exception-paths chart); on the dark panel it was black on dark. A label that carries its own fill keeps it. }
+  Assert.IsTrue(VIEWER_CSS.Contains('.edge text:not([fill]){fill:var(--ink)}'), 'unfilled edge labels take the ink colour');
+end;
 end.
