@@ -1499,6 +1499,10 @@
     "hash": "19a4128e236bf199fd669eb81761c5df7b91d02b2e2ecd4c0c2adb7411e42d13",
     "version": "1.68.3-alpha"
   },
+  "features/verify-edit.md": {
+    "hash": "e87365fa5a1f03dd1ae95674d6c5e69919a4fac347701f57fb08b44beda8d2b3",
+    "version": "1.69.0-alpha"
+  },
   "features/vscode-extension.md": {
     "hash": "49d434344248e1981041d1d36958ea3a74db50a1068d331b454c64812e7296a7",
     "version": "1.69.0-alpha"

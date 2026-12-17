@@ -2784,6 +2784,31 @@ drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-exter
 
 Described in [Uses Report (CSV)](../../docs/wiki/Uses-Report-CSV.md).
 
+### verify-edit
+
+Compile errors of an edited unit and of the units that depend on it, from DelphiLSP, before anybody trusts the edit.
+
+```text
+drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--buffer` | `<file>` |  |  |
+| `--stdin` |  |  |  |
+| `--project` | `<x.dproj>` |  |  |
+| `--delphi-lsp-config` | `<file>` |  |  |
+| `--db` | `PATH` |  |  |
+| `--max-dependants` | `<n>` |  |  |
+| `--timeout-ms` | `<n>` |  |  |
+| `--delphi-lsp` | `<exe>` |  |  |
+| `--delphi-lsp-bits` | `32\|64` |  |  |
+| `--trace` | `<file>` |  |  |
+| `--json` |  |  |  |
+| `--format` | `json\|text` |  |  |
+
+Described in [verify-edit](../../docs/wiki/verify-edit.md).
+
 ### warm-rule-cache
 
 Fills the lint rule cache for a project index; index runs warm it, or start it in the background (--rule-cache-warm).

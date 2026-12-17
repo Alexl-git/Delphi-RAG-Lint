@@ -42,7 +42,7 @@ They are checked in this order until `--max-dependants` is reached. A call the i
 
 ## Settings
 
-DelphiLSP needs the project's `<Project>.delphilsp.json`. RAD Studio writes it when the Code Insight option **Generate LSP Config** is on and the project is opened. The file is found as [lsp --proxy](lsp-proxy-merge) finds it: the project that lists the unit, else the nearest folder upwards with a usable file. `--project <x.dproj>` or `--delphi-lsp-config <file>` names it. A file older than the `.dproj` is used, with a note.
+DelphiLSP needs the project's `<Project>.delphilsp.json`. RAD Studio writes it when the Code Insight option **Generate LSP Config** is on and the project is opened. The file is found as [lsp --proxy](lsp-proxy-merge) finds it: in the folder of the unit and the folders above it, the project that lists the unit first, else the nearest. A project in another folder (`src\app` for a unit in `src\lib`) is not found that way: name it with `--project <x.dproj>` or `--delphi-lsp-config <file>`. A file older than the `.dproj` is used, with a note.
 
 ## Options
 
@@ -63,6 +63,13 @@ DelphiLSP needs the project's `<Project>.delphilsp.json`. RAD Studio writes it w
 
 Starting DelphiLSP and reading the project is the slow part. `--stdin` keeps one DelphiLSP: write one request per line, `<unit>` or `<unit><TAB><buffer file>`, and read one JSON line per answer. Files that changed on disk between two requests are read again. Another project, or a missed answer, starts a new DelphiLSP; `warm` in the answer says which it was. The end of the input ends it.
 
-MEASURED_TABLE
+Measured 2026-12-16 on a busy machine, all times in ms:
+
+| project | start of DelphiLSP | unit, cold | unit, warm | dependants, warm | whole request, cold / warm |
+|---|---|---|---|---|---|
+| 4 sources, 3 dependants | 220 - 340 | 1340 - 1520 | 530 | 530 - 580 | 2300 - 3000 / about 1100 |
+| drag-lint (700 files), 2 dependants | 235 - 280 | 7500 - 9000 | 590 - 750 | 4250 - 4940 | 15600 - 18300 / about 6900 |
+
+A unit that nearly every other unit uses (236 dependants) took 30 s for the first 40 of them.
 
 Guard: `tests\dltester\areas\v170verifyedit`.

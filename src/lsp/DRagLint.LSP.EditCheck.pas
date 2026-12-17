@@ -90,12 +90,6 @@ type
     function Usable: Boolean;
   end;
 
-/// <summary>Reads the errors of a textDocument/publishDiagnostics message.</summary>
-/// <param name="pParams">The params of the notification.</param>
-/// <param name="pPath">The document's local path; '' when the message names none.</param>
-/// <returns>The entries of severity 1, and those without a severity.</returns>
-function PublishedErrors(pParams: TJSONValue; out pPath: string): TArray<TEditError>;
-
 implementation
 
 uses
@@ -109,6 +103,7 @@ const
   SEVERITY_ERROR = 1;
   PUMP_MS        = 20;
 
+{ The errors of one publishDiagnostics message (severity 1, or none given) and the document they belong to. }
 function PublishedErrors(pParams: TJSONValue; out pPath: string): TArray<TEditError>;
 var
   Uri  : string;

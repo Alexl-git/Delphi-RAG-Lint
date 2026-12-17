@@ -35,7 +35,7 @@ type
     /// <summary>The `settings` object as JSON text; '' when the file is not usable.</summary>
     Settings: string;  // dl:ok public-field@6468 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's units as the file writes their paths, the main source first.</summary>
-    Units: TArray<string>;  // dl:ok public-field -- REVIEWED 2026-12-16 LSPV4: a plain data holder, filled once by ReadConfig in this unit
+    Units: TArray<string>;  // dl:ok public-field@0cf6 -- REVIEWED 2026-12-16 LSPV4: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>Why the file is not usable; '' when it is.</summary>
     Problem: string;  // dl:ok public-field@cc02 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>True when the project's .dproj was written after the file. Such a file is still used.</summary>
@@ -214,7 +214,7 @@ var
   Text    : string;
   DprojAge: TDateTime;
 begin
-  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfig.Path, TEncoding.UTF8));
+  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfig.Path, TEncoding.UTF8));  // dl:ok taint-path-traversal@07d2 -- REVIEWED 2026-12-16 LSPV4: a local command line tool reads the files its own user or the project settings name; nothing is written and no privilege is crossed
   try
     if (Root = nil) or not Root.TryGetValue<TJSONObject>('settings', Settings) then
     begin

@@ -438,6 +438,12 @@ begin
   Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)');
   Writeln('                               Safe to run any time: prints "nothing pending." when there is nothing to do.');
   Writeln('  drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--shadow <dir>] [--resolve-uses] [--db PATH] [--format json|text]');
+  Writeln('  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]');
+  Writeln('                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.');
+  Writeln('                               Needs the project''s .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks');
+  Writeln('                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,');
+  Writeln('                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was');
+  Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects.');
   Writeln('  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc ' +
     'rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc''s message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\TEMP\draglint_cyclefix_<pid>\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the ' +
     'project (msbuild /p:Config=Debug for --platform, default the project''s active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: ' +
@@ -1629,6 +1635,16 @@ begin
   if pVerb = 'check-unit' then
   begin
     Writeln('  drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--shadow <dir>] [--resolve-uses] [--db PATH] [--format json|text]');
+    Exit;
+  end;
+  if pVerb = 'verify-edit' then
+  begin
+    Writeln('  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]');
+    Writeln('                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.');
+    Writeln('                               Needs the project''s .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks');
+    Writeln('                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,');
+    Writeln('                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was');
+    Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects.');
     Exit;
   end;
   if pVerb = 'cycles' then

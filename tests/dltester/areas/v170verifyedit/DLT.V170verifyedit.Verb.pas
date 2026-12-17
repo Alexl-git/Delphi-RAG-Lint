@@ -2,7 +2,7 @@ unit DLT.V170verifyedit.Verb;
 
 /// <summary>1.70 LSPV-4: `verify-edit` asks the real DelphiLSP for the compile errors of an edited unit and of the units
 /// that depend on it, and never says ok for something it did not check.</summary>
-/// <remarks>Each test spawns the engine, which starts and stops Studio 37.0 bin64\DelphiLSP.exe, on a private project:
+/// <remarks>Each test runs the verb, which starts and stops Studio 37.0 bin64\DelphiLSP.exe, on a private project:
 /// Demo.dpr and DemoUser use DemoBase; DemoFar uses only DemoUser but calls a method of a DemoBase class (an indirect
 /// dependant, which only the index knows). Category v170verifyedit.</remarks>
 
@@ -19,7 +19,7 @@ type
   TDLV170VerifyEditTest = class
   strict private
     FFx: TC4Fx;
-    function Base(const pOld, pNew: string): string;
+    class function Base(const pOld, pNew: string): string; static;
     function Verify(const pUnit: string; const pExtra: TArray<string>): TC4Res;
     function Session(const pSteps: TArray<string>; const pBefore: TArray<string>): TArray<string>;
   public
@@ -45,6 +45,8 @@ type
     [Test] procedure V8_MoreDependantsThanTheLimit;
     /// <summary>--buffer: the text of another file is checked as the unit, also by the dependants; the unit is not written.</summary>
     [Test] procedure V9_BufferBeforeTheWrite;
+    /// <summary>A dependant the .dproj lists and an old settings file does not: checked all the same.</summary>
+    [Test] procedure V10_SettingsOlderThanTheProject;
     /// <summary>--stdin: one DelphiLSP for several requests; the second and third answer follow the file on disk.</summary>
     [Test] procedure W1_WarmSession;
     /// <summary>--stdin: a unit changed on disk between two requests is seen although no request names it.</summary>
@@ -65,9 +67,10 @@ uses
   DLT.Paths;
 
 const
-  STUDIO = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';
+  STUDIO = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  // dl:ok hardcoded-absolute-path@ad8c -- REVIEWED 2026-12-16 LSPV4: the default Studio 37.0 folder, as in area v170proxyset
   LF = #10;
   ANSWER_MS = 90000;
+  EXIT_INCOMPLETE = 3;
   CFG = 'Demo.delphilsp.json';
   UNIT_BASE = 'DemoBase.pas';
   TWICE_OLD = 'Twice(X: Integer)';
@@ -139,7 +142,7 @@ begin
 end;
 
 { DemoBase with every pOld replaced; the replacement must hit. }
-function TDLV170VerifyEditTest.Base(const pOld, pNew: string): string;
+class function TDLV170VerifyEditTest.Base(const pOld, pNew: string): string;
 begin
   Result:= SRC_BASE.Replace(pOld, pNew);
   Assert.IsTrue(Result <> SRC_BASE, 'premise: the edit changes the unit');
@@ -198,7 +201,7 @@ begin
   FFx.Put(UNIT_BASE, Base(VAL_OLD, VAL_NEW));
   var R: TC4Res:= Verify(UNIT_BASE, nil);
   Assert.AreEqual('incomplete', Str(R.J, 'verdict'), R.Out);
-  Assert.AreEqual(3, R.Code, R.Out);
+  Assert.AreEqual(EXIT_INCOMPLETE, R.Code, R.Out);
   Assert.IsTrue(R.Out.Contains('no index'), R.Out);
   Assert.IsTrue(Names(R.J, 'checked').Contains('DemoUser.pas'), 'the direct users need no index; ' + R.Out);
 end;
@@ -226,7 +229,7 @@ procedure TDLV170VerifyEditTest.V8_MoreDependantsThanTheLimit;
 begin
   var R: TC4Res:= Verify(UNIT_BASE, ['--max-dependants', '1']);
   Assert.AreEqual('incomplete', Str(R.J, 'verdict'), R.Out);
-  Assert.AreEqual(3, R.Code, R.Out);
+  Assert.AreEqual(EXIT_INCOMPLETE, R.Code, R.Out);
   Assert.AreEqual<Integer>(2, Length(Names(R.J, 'notChecked').Split([' '], TStringSplitOptions.ExcludeEmpty)), R.Out);
   Assert.IsTrue(R.Out.Contains('--max-dependants 1'), R.Out);
 end;
@@ -241,6 +244,16 @@ begin
   Assert.AreEqual(0, Verify(UNIT_BASE, nil).Code, 'control: the unit on disk is clean');
 end;
 
+procedure TDLV170VerifyEditTest.V10_SettingsOlderThanTheProject;
+begin
+  TFile.Delete(FFx.P('_D-RAG\Demo.sqlite')); { the index must not be what finds it }
+  FFx.Put(CFG, FFx.Text(CFG).Replace('DemoUser', 'DemoGone'));
+  FFx.Put('Demo.dproj', '<Project><ItemGroup><DCCReference Include="DemoUser.pas"/></ItemGroup></Project>' + LF);
+  FFx.Put(UNIT_BASE, Base(TWICE_OLD, TWICE_NEW));
+  var R: TC4Res:= Verify(UNIT_BASE, nil);
+  Assert.IsTrue(Errors(R.J).Contains('DemoUser.pas(13) E2035;'), R.Out);
+end;
+
 { Runs --stdin: before request k the text pBefore[k] ('' = none) is written to DemoBase.pas; returns the answers. }
 function TDLV170VerifyEditTest.Session(const pSteps, pBefore: TArray<string>): TArray<string>;
 begin
@@ -249,7 +262,7 @@ begin
   try
     for var K: Integer:= 0 to High(pSteps) do
     begin
-      if pBefore[K] <> '' then FFx.Put(UNIT_BASE, pBefore[K]);
+      if (K <= High(pBefore)) and (pBefore[K] <> '') then FFx.Put(UNIT_BASE, pBefore[K]);
       var Line: string:= '';
       Pipe.SendLine(FFx.P(pSteps[K]));
       Assert.IsTrue(Pipe.ReadLine(ANSWER_MS, Line), 'an answer to request ' + IntToStr(K + 1) + '; ' + Pipe.StdErr);

@@ -14,28 +14,55 @@
       "verb": "verify-edit",
       "usage": "drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]",
       "flags": [
-        { "name": "--buffer", "arg": "<file>" },
-        { "name": "--stdin" },
-        { "name": "--project", "arg": "<x.dproj>" },
-        { "name": "--delphi-lsp-config", "arg": "<file>" },
-        { "name": "--db", "arg": "PATH" },
-        { "name": "--max-dependants", "arg": "<n>" },
-        { "name": "--timeout-ms", "arg": "<n>" },
-        { "name": "--delphi-lsp", "arg": "<exe>" },
-        { "name": "--delphi-lsp-bits", "arg": "32|64" },
-        { "name": "--trace", "arg": "<file>" },
-        { "name": "--json" },
-        { "name": "--format", "arg": "json|text" }
+        {
+          "name": "--buffer",
+          "arg": "<file>"
+        },
+        {
+          "name": "--stdin"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH"
+        },
+        {
+          "name": "--max-dependants",
+          "arg": "<n>"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64"
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format",
+          "arg": "json|text"
+        }
       ],
       "helpOrder": 76,
-      "help": [
-        "  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]",
-        "                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.",
-        "                               Needs the project's .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks",
-        "                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,",
-        "                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was",
-        "                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects."
-      ]
+      "help": ["  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]", "                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.", "                               Needs the project's .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks", "                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,", "                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was", "                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects."]
     }
   ],
   "audience": "both",
@@ -54,5 +81,11 @@
   "accessReviewed": {
     "date": "2026-12-16",
     "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-16",
+    "by": "ENGINE",
+    "build": "1.69.0-alpha",
+    "surfaceHash": "9c472f75d810235e8ed96a54b1813c2600a565da2f2c349c3c7c68a56769b643"
   }
 }

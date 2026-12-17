@@ -25,14 +25,6 @@ const
   /// <summary>Longest wait without an answer, in milliseconds, when --timeout-ms is absent.</summary>
   VERIFY_EDIT_TIMEOUT_MS = 60000;
 
-type
-  /// <summary>The outcome of one check.</summary>
-  TEditVerdict = (
-    evOk,          { everything checked, no error }
-    evErrors,      { at least one compile error }
-    evNotChecked,  { the edited unit itself got no answer }
-    evIncomplete); { no error found, but something was not checked }
-
 /// <summary>Runs `verify-edit`.</summary>
 /// <param name="pArgs">Target = the unit; GhostBuffer, ProjectPath, DbPaths, TimeoutMs, LspDelphiExe, LspDelphiBits,
 /// LspTraceFile, AsJson and Format as parsed. --delphi-lsp-config, --max-dependants and --stdin are read from ParamStr.</param>
@@ -40,11 +32,6 @@ type
 /// highest code of all answers.</returns>
 /// <remarks>Read-only: sources, settings and index are never written. DelphiLSP ends with the verb.</remarks>
 function RunVerifyEditVerb(const pArgs: TArgs): Integer;
-
-/// <summary>The exit code of a verdict.</summary>
-/// <param name="pVerdict">The verdict.</param>
-/// <returns>0 ok, 1 errors, 2 not checked, 3 incomplete.</returns>
-function VerdictExitCode(pVerdict: TEditVerdict): Integer;
 
 implementation
 
@@ -66,6 +53,13 @@ uses
   , DRagLint.LSP.Proxy.Settings
   ;
 
+type
+  TEditVerdict = (
+    evOk,          { everything checked, no error }
+    evErrors,      { at least one compile error }
+    evNotChecked,  { the edited unit itself got no answer }
+    evIncomplete); { no error found, but something was not checked }
+
 const
   VERB            = 'verify-edit';
   START_MS        = 30000; { the least time DelphiLSP gets to start, whatever --timeout-ms says }
@@ -78,7 +72,7 @@ const
   VERDICT_TEXT: array[TEditVerdict] of string = ('OK', 'ERRORS', 'NOT CHECKED', 'INCOMPLETE');
   SCOPE_TEXT = 'DelphiLSP''s error check of the units listed as checked, one project and one configuration; not a build: ' +
     'no linking, resources, warnings, forms or other projects';
-  HOW_TO_GET_SETTINGS = '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on and the project is opened';
+  HOW_TO_GET_SETTINGS = '. A project in another folder is named with --project <x.dproj>. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on and the project is opened';
 
 type
   TOptions = record
@@ -130,6 +124,7 @@ type
     function FindConfig(const pFile: string; out pWhyNot: string): TProxyProjectConfig;
     function Ready(pConfig: TProxyProjectConfig; pReport: TReport): Boolean;
     procedure CheckDependants(pConfig: TProxyProjectConfig; pReport: TReport);
+    function Prepare(const pSource: string; pReport: TReport): TProxyProjectConfig;
     procedure CheckAll(const pBuffer: string; pReport: TReport);
   public
     constructor Create(const pOpts: TOptions);
@@ -217,19 +212,30 @@ begin
   end;
 end;
 
+{ The units of the project: those of the settings file, and those of the .dproj that a settings file written earlier misses. }
+function ProjectUnits(pConfig: TProxyProjectConfig): TArray<string>;
+begin
+  Result:= pConfig.Units;
+  for var Member in ReadDCCReferences(ChangeFileExt(pConfig.ProjectFile, '.dproj')) do
+  begin
+    var Path: string:= ExpandFileName(TPath.Combine(ExtractFilePath(pConfig.ProjectFile), Member));
+    if not pConfig.Lists(Path) then Result:= Result + [Path];
+  end;
+end;
+
 { 1: the project units whose uses clauses name the unit. An unreadable one is a candidate: nobody knows. }
-function DirectUsers(pConfig: TProxyProjectConfig; const pFile: string): TArray<string>;
+function DirectUsers(pConfig: TProxyProjectConfig; const pUnits: TArray<string>; const pFile: string): TArray<string>;
 var
   Line: Integer;
 begin
   Result:= nil;
   var Names: TArray<string>:= UsesNamesOf(TPath.GetFileNameWithoutExtension(pFile), pConfig.Settings);
-  for var Path in pConfig.Units do
+  for var Path in pUnits do
   begin
     if SameText(Path, pFile) or not TFile.Exists(Path) then Continue;
     var Hit: Boolean:= False;
     try
-      var Source: string:= TFile.ReadAllText(Path);
+      var Source: string:= TFile.ReadAllText(Path);  // dl:ok taint-path-traversal@b563 -- REVIEWED 2026-12-16 LSPV4: a local command line tool reads the files its own user or the project settings name; nothing is written and no privilege is crossed
       if ContainsText(Source, Names[High(Names)]) then
         for var Used in ParseUsesFromContent(Source, Line) do Hit:= Hit or MatchText(Used, Names);
     except
@@ -265,7 +271,7 @@ begin
 end;
 
 { 3: project units that are not in the index, or changed since it read them. }
-function UnitsTheIndexMissed(pIndex: TChartsIndex; pConfig: TProxyProjectConfig): TArray<string>;
+function UnitsTheIndexMissed(pIndex: TChartsIndex; const pUnits: TArray<string>): TArray<string>;
 var
   OnDisk: Int64;
 begin
@@ -274,7 +280,7 @@ begin
   var Rows: TObjectList<TIndexRow>:= pIndex.Query('SELECT path, mtime_unix FROM files');
   try
     for var R in Rows do Known.AddOrSetValue(NormPath(R.S('path')), R.S('mtime_unix'));
-    for var Path in pConfig.Units do
+    for var Path in pUnits do
     begin
       var Stamp: string:= '';
       if not TryGetFileMTimeUnix(Path, OnDisk) then Continue;
@@ -315,7 +321,8 @@ const
   INDIRECT = '; units that reach it only through other units were not looked for';
 begin
   Found:= nil;
-  Add(DirectUsers(pConfig, pReport.FileName));
+  var Units: TArray<string>:= ProjectUnits(pConfig);
+  Add(DirectUsers(pConfig, Units, pReport.FileName));
   try
     var Db: string:= IndexOf(pOpts, pConfig);
     if Db = '' then
@@ -330,7 +337,7 @@ begin
       if Mine = nil then pReport.Reasons.Add('the index ' + Db + ' does not hold the unit' + INDIRECT);
       for var F in Column(Index, IndexUsersSql(pReport.FileName), 'path') do
         if MatchText(ExtractFileExt(F), ['.pas', '.dpr', '.dpk']) then Add([F]);
-      Add(UnitsTheIndexMissed(Index, pConfig));
+      Add(UnitsTheIndexMissed(Index, Units));
     finally
       Index.Free;
     end;
@@ -412,17 +419,18 @@ begin
   pReport.DependMs:= Int64(GetTickCount64 - T0);
 end;
 
-procedure TVerifier.CheckAll(const pBuffer: string; pReport: TReport);
+{ The settings to check with, once everything a check needs is there and DelphiLSP runs; nil with the reason in the report. }
+function TVerifier.Prepare(const pSource: string; pReport: TReport): TProxyProjectConfig;
 begin
+  Result:= nil;
   if not MatchText(ExtractFileExt(pReport.FileName), ['.pas', '.dpr', '.dpk']) then
   begin
     pReport.NotChecked('not a Delphi source (.pas, .dpr, .dpk)');
     Exit;
   end;
-  var Source: string:= if pBuffer = '' then pReport.FileName else ExpandFileName(pBuffer);
-  if not TFile.Exists(Source) then
+  if not TFile.Exists(pSource) then
   begin
-    pReport.NotChecked('file not found: ' + Source);
+    pReport.NotChecked('file not found: ' + pSource);
     Exit;
   end;
   var WhyNot: string;
@@ -435,16 +443,23 @@ begin
   pReport.Project:= Config.ProjectFile;
   pReport.Settings:= Config.Path;
   if Config.OlderThanProject then pReport.Notes.Add('the settings file is older than the .dproj: recent project options may be missing');
-  if not Config.Lists(pReport.FileName) then pReport.Notes.Add('the project does not list the unit; it was checked with the options of ' + Config.ProjectFile);
+  if not Config.Lists(pReport.FileName) then pReport.Notes.Add('the settings file does not list the unit; it was checked with the options of ' + Config.ProjectFile);
   if not TFile.Exists(FOpts.LspExe) then
   begin
     pReport.NotChecked('DelphiLSP.exe not found: ' + FOpts.LspExe);
     Exit;
   end;
-  if not Ready(Config, pReport) then Exit;
+  if Ready(Config, pReport) then Result:= Config;
+end;
+
+procedure TVerifier.CheckAll(const pBuffer: string; pReport: TReport);
+begin
+  var Source: string:= if pBuffer = '' then pReport.FileName else ExpandFileName(pBuffer);
+  var Config: TProxyProjectConfig:= Prepare(Source, pReport);
+  if Config = nil then Exit;
   var Edited: TEditText;
   Edited.FileName:= pReport.FileName;
-  Edited.Text:= TFile.ReadAllText(Source);
+  Edited.Text:= TFile.ReadAllText(Source);  // dl:ok taint-path-traversal@7fdb -- REVIEWED 2026-12-16 LSPV4: a local command line tool reads the files its own user or the project settings name; nothing is written and no privilege is crossed
   var T0: UInt64:= GetTickCount64;
   var Answer: TEditResult:= FSession.Check([Edited], FOpts.TimeoutMs)[0];
   pReport.UnitMs:= Int64(GetTickCount64 - T0);
@@ -545,16 +560,17 @@ begin
     end;
     for var Reason in Order do
     begin
-      var Names: string:= '';
+      var Names: TArray<string>:= nil;
       var Shown: Integer:= 0;
       for var U in pReport.Unchecked do
       begin
         if U.Reason <> Reason then Continue;
         Inc(Shown);
-        if Shown <= NAMES_SHOWN then Names:= Names + (if Names = '' then '' else ', ') + ExtractFileName(U.FileName);
+        if Shown <= NAMES_SHOWN then Names:= Names + [ExtractFileName(U.FileName)];
       end;
-      if Shown > NAMES_SHOWN then Names:= Names + Format(' and %d more (--json lists all)', [Shown - NAMES_SHOWN]);
-      Writeln(Format('not checked: %d dependant(s), %s: %s', [ByReason[Reason], Reason, Names]));
+      var More: string:= '';
+      if Shown > NAMES_SHOWN then More:= Format(' and %d more (--json lists all)', [Shown - NAMES_SHOWN]);
+      Writeln(Format('not checked: %d dependant(s), %s: %s', [ByReason[Reason], Reason, string.Join(', ', Names) + More]));
     end;
   finally
     Order.Free;
