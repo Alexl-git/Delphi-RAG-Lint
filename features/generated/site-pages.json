@@ -620,8 +620,8 @@
     "version": "1.65.0-alpha"
   },
   "features/index-db-schema.md": {
-    "hash": "8f557a1e7afb3f6af064998b72e2ca5d24bf6adc618dc7d1bbbea9daea0d76e3",
-    "version": "1.66.0-alpha"
+    "hash": "1116aba343219cb04f79f044b78d28d5e5071cc057ed29f03f9f128c72fb31c5",
+    "version": "1.69.0-alpha"
   },
   "features/info.md": {
     "hash": "ba4fc83453c8d680e78ae264a2c39f1157cc214f545f8c41e08c9aa981416ebc",
@@ -896,8 +896,8 @@
     "version": "1.68.3-alpha"
   },
   "features/rebuild-index-for-this-project.md": {
-    "hash": "738b150f6265bcac1716a839eae500f786cf6373c26c8d7d3828689a3e3c2230",
-    "version": "1.67.0-alpha"
+    "hash": "c8c73ec3a0e00fced8639f55d20086735bb7bc55868e9542e59291a538367fae",
+    "version": "1.69.0-alpha"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
     "hash": "309b743a13a3a7afa772353b11b1ef2583f0051df0ba9f182327a88e57f1c691",
@@ -1320,8 +1320,8 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "fcb7de9f69039b69863ebf94cec23b6482b09cb43b0a19e59821b7d94523a587",
-    "version": "1.67.0-alpha"
+    "hash": "706bbedb71ed4be0670920af11e0ab5bd8a9f9ef3e354bf780fe975e9447f8e4",
+    "version": "1.69.0-alpha"
   },
   "features/v152-attrrules.md": {
     "hash": "e795ee0051d2697ec3c0277cc98992eb99d96afaad7cb4d0fdb2d27bb7a1ab9d",
