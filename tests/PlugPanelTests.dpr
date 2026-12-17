@@ -248,6 +248,22 @@ begin
   Check('engine: one letter is starts-with', SymbolNames(pExe, pDb, 'c', smmAnywhere) = 'CodeX', SymbolNames(pExe, pDb, 'c', smmAnywhere));
   Check('engine: the unit or path is not matched', SymbolNames(pExe, pDb, 'fx', smmContains) = '', SymbolNames(pExe, pDb, 'fx', smmContains));
 end;
+procedure SourceGuardCases(const pPluginDir: string);
+{ REPORTS-CLIPBOARD (1.70, owner 2026-12-17): no Reports command writes the clipboard by itself; only the Copy button of
+  the report window does. A source guard, because the handler is VCL/IDE code the plain tests cannot run. }
+var
+  Src: string;
+  A  : Integer;
+  B  : Integer;
+begin
+  Src:= TFile.ReadAllText(TPath.Combine(pPluginDir, 'DragLint.Plugin.Reports.pas'));
+  A:= Pos('procedure HandleReportDone', Src);
+  B:= Pos('procedure StartReport', Src);
+  Check('reports: HandleReportDone is found', (A > 0) and (B > A));
+  Check('reports: HandleReportDone does not touch the clipboard', Pos('Clipboard', Copy(Src, A, B - A)) = 0);
+  Check('reports: the window caption does not claim a copy', Pos('copied to the clipboard', Copy(Src, A, B - A)) = 0);
+  Check('reports: the Copy button still copies', Pos('Clipboard.AsText:= FMemo.Lines.Text', Src) > 0);
+end;
 procedure PureCases;
 var
   Rows: TArray<TRoutineMetric>;
@@ -323,8 +339,9 @@ begin
   GFail:= 0;
   try
     PureCases;
+    if (ParamCount >= 2) and (ParamStr(1) = '--srcguard') then SourceGuardCases(ParamStr(2));
     if (ParamCount >= 3) and (ParamStr(1) = '--symsql') then SymbolSqlEngineCases(ParamStr(2), ParamStr(3));
-    if (ParamCount >= 1) and (ParamStr(1) = '--symsql') then // engine cases above
+    if (ParamCount >= 1) and ((ParamStr(1) = '--symsql') or (ParamStr(1) = '--srcguard')) then // engine / source cases above
     else if ParamCount >= 5 then EngineCases(ParamStr(1), ParamStr(2), ParamStr(3), ParamStr(4), StrToInt(ParamStr(5)))
     else Check('engine inputs passed', False, 'usage: PlugPanelTests <fixture> <baseline> <metrics> <rule> <line>');
   except
