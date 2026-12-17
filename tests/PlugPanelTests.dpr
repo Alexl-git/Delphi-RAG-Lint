@@ -111,7 +111,8 @@ begin
   Check('sql: starts pattern is abc%', Pos('LIKE ''abc%'' ESCAPE', BuildSymbolSql('ABC', smmStarts)) > 0);
   Check('sql: one letter is always starts-with', Pos('LIKE ''a%'' ESCAPE', BuildSymbolSql('a', smmAnywhere)) > 0);
   Check('sql: _ and % in the text are escaped', Pos('LIKE ''%a!_b!%%'' ESCAPE', BuildSymbolSql('a_b%', smmContains)) > 0);
-  Check('sql: no double quote survives', Pos('"', BuildSymbolSql('a"b', smmContains)) = 0);
+  Check('sql: single quotes in the text come out doubled (even count)', Odd(Length(BuildSymbolSql('a''b''''c', smmContains)) - Length(StringReplace(BuildSymbolSql('a''b''''c', smmContains), '''', '', [rfReplaceAll]))) = False);
+  Check('sql: a backslash never precedes a quote it could escape on the command line', Pos('\''', BuildSymbolSql('a\', smmContains)) > 0);  Check('sql: no double quote survives', Pos('"', BuildSymbolSql('a"b', smmContains)) = 0);
   Check('sql: ranked before the limit', (Pos('ORDER BY CASE', BuildSymbolSql('abc', smmAnywhere)) > 0) and
     (Pos('LIMIT 101', BuildSymbolSql('abc', smmAnywhere)) > Pos('ORDER BY', BuildSymbolSql('abc', smmAnywhere))));
   Check('sql: word-start glob for OT', Pos('GLOB ''*O*T*''', BuildSymbolSql('ot', smmAnywhere)) > 0);
@@ -263,7 +264,19 @@ begin
   Check('engine: _ in the text, anywhere mode, same', SymbolNames(pExe, pDb, 'a_b', smmAnywhere) = 'Xa_bY', SymbolNames(pExe, pDb, 'a_b', smmAnywhere));
   Check('engine: one letter is starts-with', SymbolNames(pExe, pDb, 'c', smmAnywhere) = 'CodeX', SymbolNames(pExe, pDb, 'c', smmAnywhere));
   Check('engine: the unit or path is not matched', SymbolNames(pExe, pDb, 'fx', smmContains) = '', SymbolNames(pExe, pDb, 'fx', smmContains));
-end;
+  { typed text goes into SQL and a command line: none of these may break either; a statement that failed would give no sql/1 answer }
+  Check('engine: single quote in the text', SymbolNames(pExe, pDb, 'o''d', smmContains) = '', SymbolNames(pExe, pDb, 'o''d', smmContains));
+  Check('engine: double quote in the text', SymbolNames(pExe, pDb, 'o"d', smmContains) = 'Od,OddJob,CodeX', SymbolNames(pExe, pDb, 'o"d', smmContains));
+  Check('engine: % matches only a real percent sign', SymbolNames(pExe, pDb, '%', smmContains) = '', SymbolNames(pExe, pDb, '%', smmContains));
+  Check('engine: a lone _ is starts-with and matches no wildcard', SymbolNames(pExe, pDb, '_', smmContains) = '', SymbolNames(pExe, pDb, '_', smmContains));
+  Check('engine: _b matches only a real underscore', SymbolNames(pExe, pDb, '_b', smmContains) = 'Xa_bY', SymbolNames(pExe, pDb, '_b', smmContains));
+  Check('engine: backslash in the text', SymbolNames(pExe, pDb, '\', smmContains) = '', SymbolNames(pExe, pDb, '\', smmContains));
+  Check('engine: backslash before a letter', SymbolNames(pExe, pDb, '\od', smmAnywhere) = '', SymbolNames(pExe, pDb, '\od', smmAnywhere));
+  Check('engine: semicolon in the text', SymbolNames(pExe, pDb, ';', smmContains) = '', SymbolNames(pExe, pDb, ';', smmContains));
+  Check('engine: ! (the escape character) in the text', SymbolNames(pExe, pDb, '!', smmContains) = '', SymbolNames(pExe, pDb, '!', smmContains));
+  Check('engine: an injection attempt is only a name that matches nothing',
+    SymbolNames(pExe, pDb, 'x''; DROP TABLE symbols; --', smmContains) = '', SymbolNames(pExe, pDb, 'x''; DROP TABLE symbols; --', smmContains));
+  Check('engine: the index is intact after all of them', SymbolNames(pExe, pDb, 'od', smmContains) = 'Od,OddJob,CodeX');end;
 procedure SourceGuardCases(const pPluginDir: string);
 { REPORTS-CLIPBOARD (1.70, owner 2026-12-17): no Reports command writes the clipboard by itself; only the Copy button of
   the report window does. A source guard, because the handler is VCL/IDE code the plain tests cannot run. }
