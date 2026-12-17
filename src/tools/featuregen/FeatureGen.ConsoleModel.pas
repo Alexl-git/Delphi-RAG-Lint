@@ -609,6 +609,17 @@ begin
   Result.Writes := WritesAtOnce(Result);
 end;
 
+{ A line that wraps the sentence before it: not blank, not the next flag. }
+function ContinuesHelp(const pLine: string): Boolean;
+begin
+  Result := (pLine.Trim <> '') and not pLine.TrimLeft.StartsWith('--');
+end;
+
+function EndsSentence(const pText: string): Boolean;
+begin
+  Result := pText.EndsWith('.') or pText.EndsWith('?');
+end;
+
 function ParamHelpOf(const pProse, pFlag: string): string;
 const
   MAX_WRAPPED = 3;  // lines after the first that may still belong to the sentence
@@ -628,8 +639,7 @@ begin
     begin
       Result := lLines[lI].Trim;
       lJ := lI + 1;
-      while (lJ <= High(lLines)) and (lJ <= lI + MAX_WRAPPED) and not Result.EndsWith('.') and not Result.EndsWith('?')
-        and (lLines[lJ].Trim <> '') and not lLines[lJ].TrimLeft.StartsWith('--') do
+      while (lJ <= High(lLines)) and (lJ <= lI + MAX_WRAPPED) and not EndsSentence(Result) and ContinuesHelp(lLines[lJ]) do
       begin
         Result := Result + ' ' + lLines[lJ].Trim;
         Inc(lJ);
