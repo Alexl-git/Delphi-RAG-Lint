@@ -13,6 +13,7 @@ program PlugPanelTests;
 uses
   System.SysUtils,
   System.IOUtils,
+  Winapi.Windows,
   DRagLint.Core.Model,
   DRagLint.Lint.Baseline,
   DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
@@ -86,28 +87,23 @@ begin
   Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));  // dl:ok magic-literal@d3b0 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   Check('row: summary is not a row', not ParseSymbolRow('1 match(es)', Row));
   Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
-  { SYMSEARCH-EXACT (1.70): the box finds a symbol by PART of its name. >= 3 characters run the engine's
-    `query --name-like` (substring, case-insensitive); shorter text stays the exact `--name`. }
-  Check('query: 3+ chars use --name-like', Pos('--name-like "Total"', BuildSymbolQueryArgs('Total')) > 0);
-  Check('query: 3+ chars carry a limit', Pos('--limit ', BuildSymbolQueryArgs('Total')) > 0);
-  Check('query: text is trimmed', Pos('--name-like "Tot"', BuildSymbolQueryArgs('  Tot ')) > 0);
-  Check('query: 2 chars stay exact --name', (Pos('--name "Id"', BuildSymbolQueryArgs('Id')) > 0) and
-    (Pos('--name-like', BuildSymbolQueryArgs('Id')) = 0));
-  Check('query: 1 char stays exact --name', Pos('--name "T"', BuildSymbolQueryArgs('T')) > 0);
-  Check('query: empty text builds nothing', BuildSymbolQueryArgs('   ') = '');
-  Check('rank: exact name is 0', SymbolMatchRank('PlugFix.TOrder.Total', 'total') = 0);
-  Check('rank: prefix is 1', SymbolMatchRank('PlugFix.TOrder.TotalCost', 'TOTAL') = 1);
-  Check('rank: substring is 2', SymbolMatchRank('PlugFix.TOrder.OrderTotal', 'total') = 2);
-  Check('rank: no match is 3', SymbolMatchRank('PlugFix.TOrder.Other', 'total') = 3);
-  var Rows: TArray<TSymbolRow>;
-  SetLength(Rows, 4);
-  Rows[0].QName:= 'U.OrderTotal';  Rows[1].QName:= 'U.TotalCost';
-  Rows[2].QName:= 'U.Total';       Rows[3].QName:= 'U.AnotherTotal';
-  SortSymbolRows(Rows, 'total');
-  Check('sort: exact, prefix, then substring in engine order',
-    (Rows[0].QName = 'U.Total') and (Rows[1].QName = 'U.TotalCost') and (Rows[2].QName = 'U.OrderTotal') and
-    (Rows[3].QName = 'U.AnotherTotal'), Rows[0].QName + ' ' + Rows[1].QName + ' ' + Rows[2].QName + ' ' + Rows[3].QName);
-end;
+  { SYMSEARCH-EXACT (1.70): the box finds a symbol by PART of its name; three positions. The SQL is checked in text here
+    and run on the real engine below (EngineSymbolSql). }
+  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
+  Check('sql: anywhere pattern is %a%b%c%', Pos('LIKE ''%a%b%c%'' ESCAPE', BuildSymbolSql('ABC', smmAnywhere)) > 0);
+  Check('sql: contains pattern is %abc%', Pos('LIKE ''%abc%'' ESCAPE', BuildSymbolSql('ABC', smmContains)) > 0);
+  Check('sql: starts pattern is abc%', Pos('LIKE ''abc%'' ESCAPE', BuildSymbolSql('ABC', smmStarts)) > 0);
+  Check('sql: one letter is always starts-with', Pos('LIKE ''a%'' ESCAPE', BuildSymbolSql('a', smmAnywhere)) > 0);
+  Check('sql: _ and % in the text are escaped', Pos('LIKE ''%a!_b!%%'' ESCAPE', BuildSymbolSql('a_b%', smmContains)) > 0);
+  Check('sql: no double quote survives', Pos('"', BuildSymbolSql('a"b', smmContains)) = 0);
+  Check('sql: ranked before the limit', (Pos('ORDER BY CASE', BuildSymbolSql('abc', smmAnywhere)) > 0) and
+    (Pos('LIMIT 101', BuildSymbolSql('abc', smmAnywhere)) > Pos('ORDER BY', BuildSymbolSql('abc', smmAnywhere))));
+  Check('sql: word-start glob for OT', Pos('GLOB ''*O*T*''', BuildSymbolSql('ot', smmAnywhere)) > 0);
+  var SqlRows: TArray<TSymbolRow>;
+  Check('sql json: rows parsed', ParseSymbolSqlRows('{"schema":"sql/1","rows":[["method","Total","P.T.Total","C:\\a\\P.pas",6]]}', SqlRows) and
+    (Length(SqlRows) = 1) and (SqlRows[0].QName = 'P.T.Total') and (SqlRows[0].FilePath = 'C:\a\P.pas') and (SqlRows[0].Line = 6));
+  Check('sql json: no rows is still an answer', ParseSymbolSqlRows('{"schema":"sql/1","rows":[]}', SqlRows) and (Length(SqlRows) = 0));
+  Check('sql json: garbage is no answer', not ParseSymbolSqlRows('not json', SqlRows));end;
 
 procedure CacheCases;
 { v158 SMALL item 3: the parsed baseline is cached by path + mtime. The proof is black-box: swap the file's CONTENT
@@ -203,6 +199,55 @@ begin
   end;
 end;
 
+function RunToText(const pCmd: string): string;
+{ Runs one command line through cmd.exe with stdout in a temp file (TEMP of the caller) and returns the text. }
+var
+  SI : TStartupInfo;
+  PI : TProcessInformation;
+  Out: string;
+  Cl : string;
+begin
+  Out:= TPath.Combine(TPath.GetTempPath, 'plugpanel-symsql.txt');
+  Cl := 'cmd.exe /c "' + pCmd + ' > "' + Out + '" 2>&1"';
+  FillChar(SI, SizeOf(SI), 0);
+  SI.cb:= SizeOf(SI);
+  Result:= '';
+  if CreateProcess(nil, PChar(Cl), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI) then
+  begin
+    WaitForSingleObject(PI.hProcess, 60000);  // dl:ok magic-literal -- REVIEWED 2026-12-17 NITS: test timeout in ms
+    CloseHandle(PI.hProcess);
+    CloseHandle(PI.hThread);
+    Result:= TFile.ReadAllText(Out);
+    TFile.Delete(Out);
+  end;
+end;
+
+{ The names the box would list for a typed text and mode, from the REAL engine, in list order. }
+function SymbolNames(const pExe, pDb, pText: string; pMode: TSymbolMatchMode): string;
+var
+  Rows: TArray<TSymbolRow>;
+  Json: string;
+  I   : Integer;
+begin
+  Json:= RunToText(Format('"%s" sql --query "%s" --db "%s" --json', [pExe, BuildSymbolSql(pText, pMode), pDb]));
+  Result:= '';
+  if not ParseSymbolSqlRows(Json, Rows) then Exit('<no sql/1 answer: ' + Copy(Json, 1, 120) + '>');  // dl:ok magic-literal -- REVIEWED 2026-12-17 NITS: test diagnostic excerpt length
+  for I:= 0 to High(Rows) do
+    Result:= Result + (if I > 0 then ',' else '') + Copy(Rows[I].QName, LastDelimiter('.', Rows[I].QName) + 1, MaxInt);
+end;
+
+procedure SymbolSqlEngineCases(const pExe, pDb: string);
+begin
+  Check('engine: contains (ranked)', SymbolNames(pExe, pDb, 'od', smmContains) = 'Od,OddJob,CodeX', SymbolNames(pExe, pDb, 'od', smmContains));
+  Check('engine: starts with', SymbolNames(pExe, pDb, 'od', smmStarts) = 'Od,OddJob', SymbolNames(pExe, pDb, 'od', smmStarts));
+  Check('engine: anywhere in order, ranked exact/starts/contains/word starts/rest',
+    SymbolNames(pExe, pDb, 'od', smmAnywhere) = 'Od,OddJob,CodeX,OrderDone,ObjectDefault,Oxd', SymbolNames(pExe, pDb, 'od', smmAnywhere));
+  Check('engine: letters in the wrong order do not match', SymbolNames(pExe, pDb, 'lat', smmAnywhere) = '', SymbolNames(pExe, pDb, 'lat', smmAnywhere));
+  Check('engine: _ in the text matches only a real underscore', SymbolNames(pExe, pDb, 'a_b', smmContains) = 'Xa_bY', SymbolNames(pExe, pDb, 'a_b', smmContains));
+  Check('engine: _ in the text, anywhere mode, same', SymbolNames(pExe, pDb, 'a_b', smmAnywhere) = 'Xa_bY', SymbolNames(pExe, pDb, 'a_b', smmAnywhere));
+  Check('engine: one letter is starts-with', SymbolNames(pExe, pDb, 'c', smmAnywhere) = 'CodeX', SymbolNames(pExe, pDb, 'c', smmAnywhere));
+  Check('engine: the unit or path is not matched', SymbolNames(pExe, pDb, 'fx', smmContains) = '', SymbolNames(pExe, pDb, 'fx', smmContains));
+end;
 procedure PureCases;
 var
   Rows: TArray<TRoutineMetric>;
@@ -278,7 +323,9 @@ begin
   GFail:= 0;
   try
     PureCases;
-    if ParamCount >= 5 then EngineCases(ParamStr(1), ParamStr(2), ParamStr(3), ParamStr(4), StrToInt(ParamStr(5)))
+    if (ParamCount >= 3) and (ParamStr(1) = '--symsql') then SymbolSqlEngineCases(ParamStr(2), ParamStr(3));
+    if (ParamCount >= 1) and (ParamStr(1) = '--symsql') then // engine cases above
+    else if ParamCount >= 5 then EngineCases(ParamStr(1), ParamStr(2), ParamStr(3), ParamStr(4), StrToInt(ParamStr(5)))
     else Check('engine inputs passed', False, 'usage: PlugPanelTests <fixture> <baseline> <metrics> <rule> <line>');
   except
     on E: Exception do Check('no exception', False, E.ClassName + ': ' + E.Message);

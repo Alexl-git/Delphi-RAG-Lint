@@ -52,6 +52,8 @@ implementation
 
 uses
   System.SysUtils
+  , System.StrUtils
+  , System.Math
   , DragLint.Plugin.SymbolRow
   , Vcl.Forms
   , Vcl.ComCtrls
@@ -61,13 +63,31 @@ uses
   , ToolsAPI
   , DragLint.Plugin.HoverForm
   , DragLint.Plugin.CliAsync
+  , DragLint.Plugin.Settings
   ; { OpenSourceAt }
 
 { ---- TSymbolSearchForm ---- }
 
 const
   SYMBOL_SEARCH_STALL_MS = 15000;
+  MODE_BOX_W   = 130;
+  MODE_BOX_GAP = 4;
 
+{ The first --db "<path>" of a ' --db "a" --db "b"' argument tail (the project index); '' when there is none.
+  1.70: the box runs `drag-lint sql` against ONE database (the project's); the library index is not searched. }
+function FirstDbOf(const pDbArgs: string): string;
+const
+  DB_OPEN = '--db "';
+var
+  LAt: Integer;
+  LEnd: Integer;
+begin
+  LAt:= Pos(DB_OPEN, pDbArgs);
+  if LAt = 0 then Exit('');
+  Inc(LAt, Length(DB_OPEN));
+  LEnd:= PosEx('"', pDbArgs, LAt);
+  Result:= if LEnd = 0 then '' else Copy(pDbArgs, LAt, LEnd - LAt);
+end;
 type
   TSymbolItem = record
     QName   : string ;
@@ -86,6 +106,7 @@ type
       FExePath  : string              ;
       FDbPath   : string              ;
       FQueryText: string              ;
+      FMode     : TComboBox           ; { 1.70: where the typed letters must sit in the name }
       FDbArgs   : string              ; { v0.42: full ' --db "..." --db "..."' (multi-DB) }
       FEmbedded : Boolean             ; { v0.42: tab mode -> open source instead of modal }
       FResult   : string              ;
@@ -93,6 +114,8 @@ type
       FRun      : TCliRunSlot         ; { the search in flight; a newer one supersedes it }
       procedure TimerFired  (Sender: TObject);
       procedure EditChange  (Sender: TObject);
+      procedure ModeChanged (Sender: TObject);
+      procedure BuildModeBox;
       procedure ListDblClick(Sender: TObject);
       procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
       procedure Accept;
@@ -127,6 +150,7 @@ begin
   FTimer.OnTimer := TimerFired;
 
   FEdit.OnChange  := EditChange;
+  BuildModeBox;
   FList.OnDblClick:= ListDblClick;
   if FForm <> nil then FForm.OnKeyDown:= FormKeyDown;
 
@@ -153,6 +177,41 @@ begin
   Result:= FResult;
 end;
 
+procedure TSymbolSearchHandler.BuildModeBox;
+begin
+  FMode:= TComboBox.Create(Self);
+  FMode.Parent:= FEdit.Parent;
+  FMode.Style := csDropDownList;
+  FMode.Items.Add('Anywhere in order');
+  FMode.Items.Add('Contains');
+  FMode.Items.Add('Starts with');
+  FMode.Hint:= 'Where the typed letters must sit in the symbol name';
+  FMode.ShowHint:= True;
+  FMode.ItemIndex:= EnsureRange(LoadSettings.SymbolSearchMode, 0, FMode.Items.Count - 1);
+  if FEdit.Align = alTop then
+  begin
+    FMode.Align:= alTop;
+    FMode.Top  := FEdit.Top + FEdit.Height;
+  end
+  else
+  begin
+    FEdit.Width:= FEdit.Width - MODE_BOX_W - MODE_BOX_GAP;
+    FMode.SetBounds(FEdit.Left + FEdit.Width + MODE_BOX_GAP, FEdit.Top, MODE_BOX_W, FEdit.Height);
+    FMode.Anchors:= [akTop, akRight];
+  end;
+  FMode.OnChange:= ModeChanged;
+end;
+
+procedure TSymbolSearchHandler.ModeChanged(Sender: TObject);
+var
+  LSet: TDragLintSettings;
+begin
+  LSet:= LoadSettings;
+  LSet.SymbolSearchMode:= FMode.ItemIndex;
+  SaveSettings(LSet);
+  FTimer.Enabled:= False;
+  RunSearch(FEdit.Text);
+end;
 procedure TSymbolSearchHandler.EditChange(Sender: TObject);
 begin
   FTimer.Enabled:= False;
@@ -166,6 +225,8 @@ begin
 end;
 
 procedure TSymbolSearchHandler.RunSearch(const AText: string);
+var
+  LDb: string;
 begin
   { v0.49: defensive -- the timer can fire after the form/controls are gone, and
     the IDE's VCL Styles (TStyleManager.GetStyle) can AV during a styled repaint
@@ -187,20 +248,24 @@ begin
   { IDE-MAINTHREAD-CLI: this ran on the main thread off a 300 ms timer, so every
     pause in typing froze the IDE for the length of a query. }
   FQueryText:= Trim(AText);
-  FRun.Start(Format('"%s" %s', [FExePath, BuildSymbolQueryArgs(AText)]) + FDbArgs, SYMBOL_SEARCH_STALL_MS, ShowResult);
+  LDb:= FirstDbOf(FDbArgs);
+  if LDb = '' then
+  begin
+    try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;
+    Exit;
+  end;
+  FRun.Start(Format('"%s" sql --query "%s" --db "%s" --json', [FExePath, BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex)), LDb]),
+    SYMBOL_SEARCH_STALL_MS, ShowResult);
 end; // procedure
 
 procedure TSymbolSearchHandler.ShowResult(AExitCode: Integer; const AOutput: string);
 var
-  Lines   : TStringList   ;
   i       : Integer       ;
   Count   : Integer       ;
-  Line    : string        ;
-  Row     : TSymbolRow    ;
   Item    : TListItem     ;
   Rows    : TArray<TSymbolRow>;
 const
-  RESULT_CAP = 30;
+  RESULT_CAP = SYMBOL_RESULT_CAP;
 begin
   FList.Items.BeginUpdate;
   try
@@ -213,24 +278,12 @@ begin
       Exit;
     end;
 
-    Lines:= TStringList.Create;
-    try
-      Lines.Text:= AOutput;
-      { 1.70 SYMSEARCH-EXACT: the engine answers a substring search shortest-name-first; rank exact, then
-        prefix, then substring before the first RESULT_CAP rows are shown. }
-      SetLength(Rows, 0);
-      for i:= 0 to Lines.Count - 1 do
+      { 1.70: the SQL already ranked and limited the rows (BuildSymbolSql); an answer that is no sql/1 document is an error. }
+      if not ParseSymbolSqlRows(AOutput, Rows) then
       begin
-        Line:= Trim(Lines[i]);
-        if Line = '' then Continue;
-
-        { The engine prints <kind> <name> <qname + signature>  (<file>:<line>) then tags and place=<p>: the
-          location is not the last field, see DragLint.Plugin.SymbolRow. Header / summary lines are no rows. }
-        if not ParseSymbolRow(Line, Row) then Continue;
-        SetLength(Rows, Length(Rows) + 1);
-        Rows[High(Rows)]:= Row;
-      end; // for
-      SortSymbolRows(Rows, FQueryText);
+        try FLblStatus.Caption:= 'drag-lint sql gave no answer'; except end;
+        Exit;
+      end;
 
       Count:= 0;
       for i:= 0 to Length(Rows) - 1 do
@@ -249,10 +302,10 @@ begin
         Inc(Count);
       end; // for
 
-      try FLblStatus.Caption:= Format('%d result(s)', [Count]); except end;
-    finally
-      Lines.Free;
-    end; // try
+      if Length(Rows) > Count then
+        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [Count]); except end
+      else
+        try FLblStatus.Caption:= Format('%d result(s)', [Count]); except end;
   finally
     FList.Items.EndUpdate;
   end; // try

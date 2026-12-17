@@ -31,34 +31,35 @@ type
 /// (`[impl a-b]`, `forward at line N`, `place=<p>`) sit after it.</remarks>
 function ParseSymbolRow(const pLine: string; out pRow: TSymbolRow): Boolean;
 
+type
+  /// <summary>Where the typed letters must sit in a symbol name (Symbol Search selector, 1.70).</summary>
+  /// <remarks>smmAnywhere = *A*B*C* (the letters in this order, anything between; the default),
+  /// smmContains = *ABC*, smmStarts = ABC*. All case-insensitive; the name is matched, never the unit or path.</remarks>
+  TSymbolMatchMode = (smmAnywhere, smmContains, smmStarts);
+
 const
-  /// <summary>Shortest text that runs the substring search; shorter text stays the exact `--name`
-  /// (the engine's `--name-like` scans every row below three characters and would flood the list).</summary>
-  SYMBOL_LIKE_MIN_CHARS = 3;
-  /// <summary>Row cap asked of the engine for a substring search; the panel ranks these and shows the first few.</summary>
-  SYMBOL_LIKE_POOL = 200;
+  /// <summary>Rows the Symbol Search list shows; the query asks for one more to know the list was cut.</summary>
+  SYMBOL_RESULT_CAP = 100;
 
-/// <summary>Builds the `query` arguments of the Symbol Search box (without exe path and --db).</summary>
-/// <param name="pText">What the user typed; trimmed here.</param>
-/// <returns>`query --name-like "<text>" --limit N` for 3 or more characters (part of a name, case-insensitive),
-/// `query --name "<text>"` for 1 or 2 characters (exact), an empty string for blank text.</returns>
-/// <remarks>Pure. 1.70 SYMSEARCH-EXACT: the box used the exact `--name` for every length.</remarks>
-function BuildSymbolQueryArgs(const pText: string): string;
+/// <summary>Builds the read-only SQL the Symbol Search box runs (`drag-lint sql --query ... --json`).</summary>
+/// <param name="pText">What the user typed; trimmed, quotes dropped. Blank gives an empty string.</param>
+/// <param name="pMode">Match position; one typed letter always means smmStarts.</param>
+/// <returns>One SELECT of kind, name, qualified_name, path, start_line over the symbols whose NAME matches, ranked
+/// BEFORE the limit: exact name, starts with, contains, letters at word starts (OT finds OrderTotal), the rest;
+/// shorter names first inside a group; LIMIT SYMBOL_RESULT_CAP + 1.</returns>
+/// <remarks>Pure. The LIKE wildcards % and _ in the text are escaped (escape character !), so they match themselves.
+/// The SQL has no double quote, so it survives a quoted command-line argument.</remarks>
+function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
 
-/// <summary>How well the simple name of a symbol matches the typed text.</summary>
-/// <param name="pQName">Qualified name of a result row; only the part after the last dot is compared.</param>
-/// <param name="pText">Typed text; compared case-insensitively.</param>
-/// <returns>0 exact, 1 prefix, 2 substring, 3 no match.</returns>
-function SymbolMatchRank(const pQName, pText: string): Integer;
-
-/// <summary>Orders rows exact first, then prefix, then substring; rows of one rank keep the engine's order.</summary>
-/// <param name="pRows">Rows to order in place.</param>
-/// <param name="pText">Typed text.</param>
-procedure SortSymbolRows(var pRows: TArray<TSymbolRow>; const pText: string);
+/// <summary>Reads the rows of a `drag-lint sql --json` answer built by BuildSymbolSql.</summary>
+/// <param name="pJson">The engine's sql/1 document.</param>
+/// <param name="pRows">The parsed rows, in the engine's (ranked) order.</param>
+/// <returns>True when pJson is a sql/1 document (also with zero rows); False otherwise.</returns>
+function ParseSymbolSqlRows(const pJson: string; out pRows: TArray<TSymbolRow>): Boolean;
 implementation
 
 uses
-  System.SysUtils, System.StrUtils;
+  System.SysUtils, System.StrUtils, System.JSON;
 
 function ParseSymbolRow(const pLine: string; out pRow: TSymbolRow): Boolean;
 const
@@ -107,47 +108,82 @@ begin
   end;
 end;
 
-function BuildSymbolQueryArgs(const pText: string): string;
-var
-  LText: string;
+{ Escapes one typed character for a LIKE pattern with ESCAPE '!'; a single quote is doubled for the SQL literal. }
+function LikeChar(pCh: Char): string;
 begin
-  LText:= Trim(pText);
+  if CharInSet(pCh, ['%', '_', '!']) then Result:= '!' + pCh
+  else if pCh = '''' then Result:= ''''''
+  else Result:= pCh;
+end;
+
+function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
+const
+  LIMIT_ONE_MORE = SYMBOL_RESULT_CAP + 1;
+var
+  LText   : string;
+  LLike   : string;
+  LRaw    : string;
+  LGlob   : string;
+  LAnywhere: string;
+  LCh     : Char;
+  LPattern: string;
+begin
+  LText:= LowerCase(Trim(StringReplace(pText, '"', '', [rfReplaceAll])));
   if LText = '' then Exit('');
-  if Length(LText) >= SYMBOL_LIKE_MIN_CHARS then
-    Result:= Format('query --name-like "%s" --limit %d', [LText, SYMBOL_LIKE_POOL])
+  if Length(LText) = 1 then pMode:= smmStarts;
+  LLike:= '';
+  LRaw:= StringReplace(LText, '''', '''''', [rfReplaceAll]);
+  LAnywhere:= '%';
+  LGlob:= '*';
+  for LCh in LText do
+  begin
+    LLike:= LLike + LikeChar(LCh);
+    LAnywhere:= LAnywhere + LikeChar(LCh) + '%';
+    if CharInSet(LCh, ['a'..'z']) then LGlob:= LGlob + UpperCase(LCh) + '*'
+    else LGlob:= LGlob + '[' + (if LCh = '''' then '''''' else LCh) + ']*';
+  end;
+  case pMode of
+    smmStarts  : LPattern:= LLike + '%';
+    smmContains: LPattern:= '%' + LLike + '%';
   else
-    Result:= Format('query --name "%s"', [LText]);
+    LPattern:= LAnywhere;
+  end;
+  Result:= 'SELECT s.kind, s.name, s.qualified_name, f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id'
+    + ' WHERE lower(s.name) LIKE ''' + LPattern + ''' ESCAPE ''!'''
+    + ' ORDER BY CASE WHEN lower(s.name) = ''' + LRaw + ''' THEN 0'
+    + ' WHEN lower(s.name) LIKE ''' + LLike + '%'' ESCAPE ''!'' THEN 1'
+    + ' WHEN lower(s.name) LIKE ''%' + LLike + '%'' ESCAPE ''!'' THEN 2'
+    + ' WHEN s.name GLOB ''' + LGlob + ''' THEN 3 ELSE 4 END, length(s.name), s.name'
+    + ' LIMIT ' + IntToStr(LIMIT_ONE_MORE);
 end;
 
-function SymbolMatchRank(const pQName, pText: string): Integer;
+function ParseSymbolSqlRows(const pJson: string; out pRows: TArray<TSymbolRow>): Boolean;
 var
-  LName: string;
-  LText: string;
-begin
-  LText:= Trim(pText);
-  LName:= Copy(pQName, LastDelimiter('.', pQName) + 1, MaxInt);
-  if SameText(LName, LText) then Exit(0);
-  if StartsText(LText, LName) then Exit(1);
-  if ContainsText(LName, LText) then Exit(2);
-  Result:= 3;
-end;
-
-procedure SortSymbolRows(var pRows: TArray<TSymbolRow>; const pText: string);
-var
-  LOut : TArray<TSymbolRow>;
-  LRank: Integer;
+  LDoc : TJSONValue;
+  LRows: TJSONArray;
+  LRow : TJSONArray;
   I    : Integer;
-  N    : Integer;
 begin
-  SetLength(LOut, Length(pRows));
-  N:= 0;
-  for LRank:= 0 to 3 do
-    for I:= 0 to High(pRows) do
-      if SymbolMatchRank(pRows[I].QName, pText) = LRank then
-      begin
-        LOut[N]:= pRows[I];
-        Inc(N);
-      end;
-  pRows:= LOut;
+  SetLength(pRows, 0);
+  Result:= False;
+  LDoc:= TJSONObject.ParseJSONValue(pJson);
+  try
+    if not (LDoc is TJSONObject) then Exit;
+    if not TJSONObject(LDoc).TryGetValue<TJSONArray>('rows', LRows) then Exit;
+    Result:= True;
+    for I:= 0 to LRows.Count - 1 do
+    begin
+      if not (LRows.Items[I] is TJSONArray) then Continue;
+      LRow:= TJSONArray(LRows.Items[I]);
+      if LRow.Count < 5 then Continue;
+      SetLength(pRows, Length(pRows) + 1);
+      pRows[High(pRows)].Kind    := LRow.Items[0].Value;
+      pRows[High(pRows)].QName   := LRow.Items[2].Value;
+      pRows[High(pRows)].FilePath:= LRow.Items[3].Value;
+      pRows[High(pRows)].Line    := StrToIntDef(LRow.Items[4].Value, 0);
+    end;
+  finally
+    LDoc.Free;
+  end;
 end;
 end.
