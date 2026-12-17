@@ -24,6 +24,9 @@ baseline holds the same rule id, the same file and the same trimmed line text
 (occurrence by occurrence). Moving a line keeps it old; editing the line makes
 it new.
 
+A circular-unit finding is recorded for every unit of the cycle (since 1.70), although the lint-all report names the
+cycle once. A baseline written by an older version holds only the cycle's first unit: write it again.
+
 When the file does not exist the root reads `Diagnostics (9, no baseline)` and
 every finding is shown.
 
