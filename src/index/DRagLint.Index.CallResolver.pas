@@ -1647,7 +1647,18 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LibraryFunctionResultText(const ASite: TReference; const AName: string): string;    /// <summary>1.43 (recv2): whether a routine enclosing ASite declares AName itself.</summary>
+    function LibraryFunctionResultText(const ASite: TReference; const AName: string): string;
+    /// <summary>1.70 L-OPAQUE-a2: the type text of `AHead.AMember` / `AHead.AMember(..)` where AHead is a value
+    /// declared with a LIBRARY or built-in type (`pText.Trim`, `pMaker.Build`).</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AHead">The value's bare name.</param>
+    /// <param name="AMember">The member read or called.</param>
+    /// <param name="AElement">True for the element a for-in over the result yields.</param>
+    /// <returns>TLibraryOracle.MemberResultText's answer; empty when AHead is a with member or no such value, its
+    /// type is generic, a project type or not the same type at the site, or a project helper in scope declares
+    /// AMember.</returns>
+    function LibraryMemberResultText(const ASite: TReference; const AHead, AMember: string; AElement: Boolean): string;
+    /// <summary>1.43 (recv2): whether a routine enclosing ASite declares AName itself.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
     /// <param name="AName">The identifier.</param>
     /// <returns>True for a local, parameter, local const or type, or nested routine of the name.</returns>
@@ -2112,6 +2123,8 @@ type
     /// (IsSystemBuiltinTypeName: Pointer, Integer, Cardinal, ...) never answers a GENERIC type of that
     /// name -- Spring4D's `Pointer&lt;T&gt;` is not the built-in Pointer; Delphi tells them apart by arity.
     /// With no non-generic candidate left the text answers 0, like any built-in.
+    /// 1.70 K2: a built-in no visible unit redeclares answers System's own declaration or 0, never the one type
+    /// of that name in a unit ADeclFileId does not use.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas) (+25 more)</para>
     /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward (+16 more)</para>
@@ -2126,6 +2139,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean = False): Int64;
+    /// <summary>1.70 K2: True when the symbol is a top-level declaration of the unit System, which every unit uses
+    /// without naming it.</summary>
+    /// <param name="AId">A symbol id of this index.</param>
+    /// <returns>False for a nested declaration and for any other unit.</returns>
+    function InSystemUnit(AId: Int64): Boolean;
+    /// <summary>1.70 K3: the type a hard cast PInt64(X) names, when the calling unit can see it.</summary>
+    /// <param name="ACallRef">The bare call ref; FileId and NameText are consulted.</param>
+    /// <returns>ResolveTypeNameToSymbol's answer when that type is declared in the calling unit, in a unit it
+    /// uses or in System; 0 otherwise.</returns>
+    /// <remarks>A cast writes the type's name at the site, so the one global match ResolveTypeNameToSymbol falls
+    /// back to is always wrong here: PInt64(X) in System.Variants bound Spring.PInt64 and wrote a false
+    /// init_deps row.</remarks>
+    function VisibleCastType(const ACallRef: TReference): Int64;
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -6528,15 +6554,40 @@ end;
   one IS a System generic. }
 function IsSystemBuiltinTypeName(const ALowerName: string): Boolean;
 const
-  SYSTEM_TYPES: array[0..59] of string = ('pointer', 'integer', 'cardinal', 'shortint', 'smallint', 'longint',
+  SYSTEM_TYPES: array[0..104] of string = ('pointer', 'integer', 'cardinal', 'shortint', 'smallint', 'longint',
     'int64', 'uint64', 'byte', 'word', 'longword', 'fixedint', 'fixeduint', 'nativeint', 'nativeuint', 'int8',
     'int16', 'int32', 'uint8', 'uint16', 'uint32', 'intptr', 'uintptr', 'boolean', 'bytebool', 'wordbool',
     'longbool', 'char', 'ansichar', 'widechar', 'ucs2char', 'ucs4char', 'string', 'ansistring', 'widestring',
     'unicodestring', 'shortstring', 'rawbytestring', 'utf8string', 'real', 'real48', 'single', 'double',
     'extended', 'currency', 'comp', 'variant', 'olevariant', 'pchar', 'pansichar', 'pwidechar', 'tobject',
-    'tclass', 'iinterface', 'iunknown', 'idispatch', 'tguid', 'tdatetime', 'hresult', 'text');
+    'tclass', 'iinterface', 'iunknown', 'idispatch', 'tguid', 'tdatetime', 'hresult', 'text',
+    { 1.70 K2 / K3: the pointer types System declares }
+    'pansistring', 'pboolean', 'pbyte', 'pcardinal', 'pcurrency', 'pdate', 'pdatetime', 'pdouble', 'pextended',
+    'pfixedint', 'pfixeduint', 'pguid', 'pint16', 'pint32', 'pint64', 'pinteger', 'pinterface', 'pintptr',
+    'plongbool', 'plongint', 'plongword', 'pnativeint', 'pnativeuint', 'polevariant', 'ppansichar', 'ppchar',
+    'ppointer', 'ppwidechar', 'prawbytestring', 'pshortint', 'pshortstring', 'psingle', 'psmallint', 'pstring',
+    'puint16', 'puint32', 'puint64', 'puintptr', 'punicodestring', 'punknown', 'putf8string', 'pvariant',
+    'pwidestring', 'pword', 'pwordbool');
 begin
   Result:= IndexStr(ALowerName, SYSTEM_TYPES) >= 0;
+end;
+
+const
+  SYSTEM_UNIT = 'System'; { used implicitly by every unit, so never in a uses clause }
+
+function TCallResolver.InSystemUnit(AId: Int64): Boolean;
+begin
+  var S: TSymbol:= SymbolById(AId);
+  Result:= SameText(S.QualifiedName, SYSTEM_UNIT + '.' + S.Name);
+end;
+
+function TCallResolver.VisibleCastType(const ACallRef: TReference): Int64;
+begin
+  Result:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
+  if Result <= 0 then Exit;
+  var DeclFile: Int64:= SymbolById(Result).FileId;
+  if not (DeclInRefUnit(DeclFile, ACallRef.FileId) or CandInScope(ACallRef.FileId, DeclFile) or InSystemUnit(Result)) then
+    Result:= 0;
 end;
 
 function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside
@@ -6708,6 +6759,21 @@ begin
       Inc(InScopeCount);
       if InScopeIdx < 0 then InScopeIdx:= ci;
     end;
+  { 1.70 K2: a System built-in no visible unit redeclares is the built-in -- never the one type of that name in a
+    unit this file does not use (AdISapi.LongWord). System is used implicitly, so its own declaration still answers. }
+  if (InScopeCount = 0) and (LtPos = 0) and not AGenericHead and ((Qual = '') or SameText(Qual, SYSTEM_UNIT))
+     and IsSystemBuiltinTypeName(LowerCase(N)) then
+  begin
+    var SysDecls: Integer:= 0;
+    for var C: TSymbol in Cands do
+      if InSystemUnit(C.Id) then
+      begin
+        Inc(SysDecls);
+        Result:= C.Id;
+      end;
+    if SysDecls <> 1 then Result:= 0;
+    Exit;
+  end;
   // Resolve only when unambiguous (mirrors ResolveAncestry's FP policy):
   //   exactly one in-scope candidate, OR (none in scope) a single global def.
   if InScopeCount = 1 then
@@ -11707,7 +11773,7 @@ begin
   if RoutineDeclaresName(ACallRef, ACallRef.NameText) then Exit;
   if EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
   if WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) <> wvNone then Exit;
-  var TypeId: Int64:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
+  var TypeId: Int64:= VisibleCastType(ACallRef);
   if TypeId <= 0 then Exit;
   var TypeSym: TSymbol:= SymbolById(TypeId);
   { Another routine's local type is out of scope here (LocalCastTypeAt owns the in-scope ones). }
@@ -13300,12 +13366,14 @@ var
   FromScope: Int64  ;
 
   { True when AText, a declared result read at FromFile / FromScope, may type the var: it names the same type at
-    the var and that type is a PROJECT type or a collection (FACTS-REF-3 gate, shared by the call forms). }
+    the var and that type is a PROJECT type or a collection (FACTS-REF-3 gate, shared by the call forms), or
+    (1.70 L-OPAQUE-a2) one library type both units see. }
   function ProjectResultTypes(const AText: string): Boolean;
   begin
     Result:= (AText <> '') and TypeTextSameAt(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
              and ((ResolveTypeNameToSymbol(AText, ADecl.FileId) > 0)
-                  or (CollectionElementOfText(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> ''));
+                  or (CollectionElementOfText(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '')
+                  or FOracle.NamesSameType(AText, FileUsesUnits(FromFile), FileUsesUnits(ADecl.FileId)));
   end;
 
   { 1.69 L-OPAQUE-REST (a1): `for var G in FooList do` -- with no value of the name in scope, AName is a PARENLESS
@@ -13316,7 +13384,7 @@ var
   begin
     Result:= '';
     ValueDeclaredText(ASite, AName, False, ColDecl);
-    var ColText: string:= if ColDecl.Id = 0 then InitBareResultText(ASite, AName, FromFile, FromScope) else '';
+    var ColText: string:= if (ColDecl.Id = 0) or (ColDecl.Kind in METHOD_KINDS) then InitBareResultText(ASite, AName, FromFile, FromScope) else '';
     if ColText <> '' then Result:= CollectionElementOfText(ColText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId);
   end;
 
@@ -13343,7 +13411,9 @@ begin
       Site.StartLine:= Init.Line;
       Site.StartCol := Init.Col;
       var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
-      if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId);
+      if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
+      else if (Init.Member <> '') and SameText(Init.TypeText, Init.Head) then
+        Result:= LibraryMemberResultText(Site, Init.Head, Init.Member, True);
     end;
     Exit;
   end;
@@ -13387,8 +13457,8 @@ begin
         Exit(ValText);
       { 1.69 L-OPAQUE-REST (a1): `var F := MakeFoo;` -- no value of the name, so a PARENLESS project function /
         method call; its declared result types the var under the same gate as `MakeFoo()` below (a project
-        type or a collection, named the same at the var). A library result by name stays declined (t5as4 N3). }
-      var BareText: string:= if ValDecl.Id = 0 then InitBareResultText(Site, Lone, FromFile, FromScope) else '';
+        type, a collection, or 1.70 one library type both units see, named the same at the var). }
+      var BareText: string:= if (ValDecl.Id = 0) or (ValDecl.Kind in METHOD_KINDS) then InitBareResultText(Site, Lone, FromFile, FromScope) else '';
       if ProjectResultTypes(BareText) then Exit(BareText);
       Result:= LibraryFunctionResultText(Site, Lone);
     end;
@@ -13415,8 +13485,10 @@ begin
     var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
     { 1.69 EXT169-RES-A (FACTS-REF-3): a declared result naming a PROJECT type, not only a collection (RECV2's
       slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
-      A library result by name (`F(..): TObject`) stays declined: no member of it is decidable here. }
-    if ProjectResultTypes(Text) then Result:= Text;
+      1.70 L-OPAQUE-a2: a library result (`F(..): TJObj`) too, when both units see the one library type. }
+    if ProjectResultTypes(Text) then Result:= Text
+    else if (Text = '') and (Init.Member <> '') and SameText(Init.TypeText, Init.Head) then
+      Result:= LibraryMemberResultText(Site, Init.Head, Init.Member, False);
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
     bare initializer: a library function's declared result, by name. }
@@ -14826,7 +14898,7 @@ begin
   begin
     { 149-RB1 (145 gaps b): inside `with U do TBox(1)` the name may be U's member, which the compiler reads
       before the type; only a with scope that proves no layer declares it (wvNone) lets the cast stand. }
-    AType.TypeSymbolId:= ResolveTypeNameToSymbol(ARef.NameText, ARef.FileId);
+    AType.TypeSymbolId:= VisibleCastType(ARef);
     if AType.TypeSymbolId > 0 then
     begin
       AType.TypeQName:= SymbolById(AType.TypeSymbolId).QualifiedName;
@@ -15288,6 +15360,27 @@ begin
     LibraryScopeType(ASite.EnclosingSymbolId), FileOwnUses(ASite.FileId));
   { A generic result (`TList<TFoo>`) would lose its arguments as a leaf name: declined. }
   if not Text.Contains('<') then Result:= NormalizeTypeLeaf(Text);
+end;
+
+function TCallResolver.LibraryMemberResultText(const ASite: TReference; const AHead, AMember: string; AElement: Boolean): string;
+var
+  Decl   : TSymbol;
+  Handled: Boolean;
+  Conf   : string ;
+begin
+  Result:= '';
+  if Length(FExtraStores) = 0 then Exit;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  TypeReceiverThroughWith(ASite, AHead, Handled);
+  FWith.Stats:= Saved;
+  if Handled then Exit;
+  var Text: string:= ValueDeclaredText(ASite, AHead, True, Decl);
+  if (Decl.Id <= 0) or not IsValidIdent(Text, True) or (ResolveTypeNameToSymbol(Text, Decl.FileId) > 0)
+     or not TypeTextSameAt(Text, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId) then Exit;
+  var Member: TReference:= ASite;
+  Member.NameText:= AMember;
+  if LookupLibraryTypeHelper(Member, Text, 0, False, Conf) > 0 then Exit;
+  Result:= FOracle.MemberResultText(Text, AMember, FileUsesUnits(Decl.FileId), FileUsesUnits(ASite.FileId), AElement);
 end;
 
 function TCallResolver.ResolveLibraryRead(const ARef: TReference; out AExternalKind: string): string;

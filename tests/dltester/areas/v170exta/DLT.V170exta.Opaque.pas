@@ -43,6 +43,8 @@ type
     [Test] procedure A2_X12_CallWithParens;
     /// <summary>X13: `var B := pMaker.Build;` (method of a library class).</summary>
     [Test] procedure A2_X13_LibraryMethod;
+    /// <summary>X14: `for var E in Docs do` (parenless own method, array of a library class).</summary>
+    [Test] procedure A2_X14_OwnMethodElement;
     /// <summary>N1: overloads of a library method that disagree on the result type leave the var untyped.</summary>
     [Test] procedure A2_N1_OverloadsDisagree;
     /// <summary>N2: the result type's name means LibA.TDup where the function is declared and LibB.TDup at the var: untyped.</summary>
@@ -130,6 +132,11 @@ procedure TDLV170OpaqueTest.A2_X13_LibraryMethod;
 begin
   Assert.AreEqual(T_DOC_ADD, Target(FA2Rows, 'A'));
   Assert.AreEqual(T_DOC_ADD, Target(FA2Rows, 'B'));
+end;
+
+procedure TDLV170OpaqueTest.A2_X14_OwnMethodElement;
+begin
+  Assert.AreEqual(T_DOC_ADD, Target(FA2Rows, 'E'));
 end;
 
 procedure TDLV170OpaqueTest.A2_N1_OverloadsDisagree;

@@ -105,6 +105,7 @@ type
     [TestCase('I8 an element type outside the project', 'I8,Foo,string')]
     [TestCase('I9 an element type outside the project', 'I9,Add,TNotHere')]
     [TestCase('R12 an element type outside the project', 'R12,Foo,string')]
+    [TestCase('NF14 a method of the class shadows the unit var: its own element type, which has no Bar', 'NF14,Bar,TInner')]
     procedure TextOnly(const pMarker, pName, pText: string);
     /// <summary>The call stays unbound: no edge and no receiver type text (a wrong receiver is worse than none).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
@@ -121,7 +122,6 @@ type
     [TestCase('NF11 the element name means another type at the loop than at the alias', 'NF11,Bar')]
     [TestCase('NF12 a library ancestor may declare the name', 'NF12,Bar')]
     [TestCase('NF13 a local const shadows the unit var', 'NF13,Bar')]
-    [TestCase('NF14 a method of the class shadows the unit var', 'NF14,Bar')]
     [TestCase('NF15 a used unit declares a routine of the name', 'NF15,Bar')]
     [TestCase('NF16 for var I := 0 to n is no for-in', 'NF16,Bar')]
     [TestCase('NF16B an array constructor is not a bare identifier', 'NF16B,Bar')]

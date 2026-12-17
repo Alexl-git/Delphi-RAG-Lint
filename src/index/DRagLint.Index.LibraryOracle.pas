@@ -1309,6 +1309,25 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemberProvablyAbsent(const ATypeText, AMember: string; const AProjectStore: ISymbolStore): Boolean;
+    /// <summary>1.70 L-OPAQUE-a2: True when the plain type name AText means the same LIBRARY type read from two
+    /// units: a built-in number or string type, or one declaration visible from both.</summary>
+    /// <param name="AText">A type name without arguments; anything else answers False.</param>
+    /// <param name="ADeclUses">The lower-cased uses of the unit the text is written in (System is added).</param>
+    /// <param name="ASiteUses">The same for the unit that reads it.</param>
+    /// <returns>False with no store open, and when either side sees no such type or cannot pick one.</returns>
+    function NamesSameType(const AText: string; const ADeclUses, ASiteUses: TArray<string>): Boolean;
+    /// <summary>1.70 L-OPAQUE-a2: the type text a member of a library type or of its visible helper yields at the
+    /// site (`pText.Trim` with pText: string -> string; AElement: what `for .. in pText.Split(..)` runs over).</summary>
+    /// <param name="ATypeText">The receiver's declared type, a name without type arguments.</param>
+    /// <param name="AMember">A function, field or property of that type.</param>
+    /// <param name="ATypeUses">The lower-cased uses of the unit that wrote ATypeText.</param>
+    /// <param name="ASiteUses">The lower-cased uses of the calling unit: helpers are looked up there.</param>
+    /// <param name="AElement">True for the element type of an array result (directly or through one alias).</param>
+    /// <returns>The text, which names the same type at the site (NamesSameType); empty when the type or member is
+    /// not exactly one, overloads of the member disagree on the result, or the result names an owner's generic
+    /// parameter.</returns>
+    function MemberResultText(const ATypeText, AMember: string; const ATypeUses, ASiteUses: TArray<string>;
+      AElement: Boolean): string;
     /// <summary>Outcome counters since Create.</summary>
     property Stats: TOracleStats read FStats;
     /// <summary>149 RB2 item 3: the calling file's OWN uses (lower-cased, both sections), set by
@@ -3332,6 +3351,48 @@ end;
   every candidate's template; True when every library type NAME the templates write (not a generic parameter,
   not a built-in) is the same declaration from the site's uses as from the declaring unit's, so the substituted
   text read at the site means what the library meant. TArray is the compiler's. }
+function TLibraryOracle.NamesSameType(const AText: string; const ADeclUses, ASiteUses: TArray<string>): Boolean;
+begin
+  Result:= False;
+  if (Length(FStores) = 0) or not IsValidIdent(AText, True) then Exit;
+  if CharInSet(TypeFamily(AText), ['n', 's']) then Exit(True);
+  var Declared: string:= BindTypeName(AText, 0, ADeclUses, nil);
+  Result:= (Declared <> '') and SameText(Declared, BindTypeName(AText, 0, ASiteUses, nil));
+end;
+
+function TLibraryOracle.MemberResultText(const ATypeText, AMember: string; const ATypeUses, ASiteUses: TArray<string>;
+  AElement: Boolean): string;
+var
+  C       : TLibCand;
+  Hit     : TSymbol ;
+  HitStore: Integer ;
+  Why     : string  ;
+  Left    : Integer ;
+begin
+  Result:= '';
+  if (Length(FStores) = 0) or not PickTypeOrHelper(ATypeText, ATypeUses + [IMPLICIT_ROOT_UNIT, 'sysinit'],
+     ASiteUses + [IMPLICIT_ROOT_UNIT, 'sysinit'], C, Why) then Exit;
+  if not DeclaringMember(C, AMember, Hit, HitStore) or (Hit.Kind not in STEP_KINDS) then Exit;
+  var Text: string:= MemberTypeText(Hit);
+  for var Twin: TSymbol in Kids(HitStore, Hit.ParentId) do
+    if SameText(Twin.Name, AMember) and not SameText(MemberTypeText(Twin), Text) then Exit;
+  if NamesOwnerGeneric(HitStore, Hit, Text) then Exit;
+  var TextUses: TArray<string>:= LibraryUses(HitStore, Hit.FileId);
+  if AElement then
+  begin
+    Left:= 1;
+    if not StepArrayDims(Text, Left) then
+    begin
+      var Aliases: TArray<TLibCand>:= InQualifier(Text, VisibleOf(Cached(FAliases, NormalizeTypeLeaf(Text), [skTypeAlias], False), TextUses));
+      if Length(Aliases) <> 1 then Exit;
+      Text    := Aliases[0].Sig;
+      TextUses:= LibraryUses(Aliases[0].Store, Aliases[0].FileId);
+      if not StepArrayDims(Text, Left) then Exit;
+    end;
+  end;
+  if NamesSameType(Text, TextUses, ASiteUses) then Result:= Text;
+end;
+
 function TLibraryOracle.TemplateNamesVisible(const ACands: TArray<TSymbol>; const AParams, ASiteUses,
   ADeclUses: TArray<string>): Boolean;
 var
