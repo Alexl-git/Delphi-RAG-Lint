@@ -11,7 +11,8 @@
     * every file the .iss names from the engine folder exists,
     * the data-module layout is valid (Test-PipeModLayout -RequireAll),
     * drag-lint.exe --version equals DRAGLINT_VERSION (an old Release build is refused),
-    * the exe is not a Debug build by size (-MaxExeMB, default 100).
+    * the exe is not a Debug build by size (-MaxExeMB, default 100),
+    * the staged engine indexes, queries and lints a small demo on a bare PATH (build\smoke-engine.ps1).
   Nothing under third_party\ is touched; the only output is the new folder (printed as ENGINEDIR=<path>).
 
   Usage:
@@ -76,6 +77,20 @@ $mb = (Get-Item -LiteralPath $exe).Length / 1MB
 if ($mb -gt $MaxExeMB) { Stop-Stage 1 ("drag-lint.exe is {0:N0} MB (> {1} MB): that is the Debug build, pass the Release exe with -EngineExe" -f $mb, $MaxExeMB) }
 $pm = @(Test-PipeModLayout -EngineDir $full -RequireAll)
 if ($pm.Count) { Stop-Stage 1 ('data module layout: ' + ($pm -join '; ')) }
+
+# The setup ships vcruntime140.dll from the Visual Studio redist folder, not from here: lend it to the smoke run only.
+. (Join-Path $repo 'build\VcRuntime.ps1')
+$smokeDir = Join-Path ([IO.Path]::GetTempPath()) "dl-stage-smoke-$PID"
+[IO.Directory]::CreateDirectory($smokeDir) | Out-Null
+try {
+  Copy-Item -LiteralPath $exe -Destination $smokeDir
+  foreach ($f in 'sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll') { Copy-Item -LiteralPath (Join-Path $full $f) -Destination $smokeDir }
+  Copy-Item -LiteralPath (Join-Path $full 'rules') -Destination $smokeDir -Recurse
+  [void](Add-VcRuntime -Stage $smokeDir -Arch 'x64')
+  & (Join-Path $repo 'build\smoke-engine.ps1') -EngineDir $smokeDir
+  $smokeExit = $LASTEXITCODE
+} finally { [IO.Directory]::Delete($smokeDir, $true) }
+if ($smokeExit -ne 0) { Stop-Stage 1 'the staged engine does not work (SMOKE FAIL lines above)' }
 
 Write-Host ("STAGE-ENGINE: OK version={0} exe={1:N1} MB files={2}" -f $version, $mb, @(Get-ChildItem -LiteralPath $full -Recurse -File).Count)
 Write-Host "ENGINEDIR=$full"
