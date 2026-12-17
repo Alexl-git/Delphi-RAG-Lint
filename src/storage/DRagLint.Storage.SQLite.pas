@@ -7830,9 +7830,15 @@ end;
 
 procedure TSQLiteSymbolStore.LinkDfmObjects;
 const
-  { the root object: the class its class_name names, the .dfm's sibling .pas first }
+  { the root object: the class its class_name names, the .dfm's sibling .pas first. 1.70 EXT170-B: never a forward
+    line `TForm1 = class;` when the same unit declares the class in full further down -- the stub of
+    DRagLint.Core.ForwardStub (no heritage, no children, a later twin in the file). It has no fields, so every
+    child of the form would stay unlinked. }
   SQL_ROOT = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT s.id FROM symbols s JOIN files sf ON sf.id = s.file_id ' +
     'JOIN files df ON df.id = dfm_objects.file_id WHERE s.kind = ''class'' AND s.name = dfm_objects.class_name COLLATE NOCASE ' +
+    'AND NOT (COALESCE(s.heritage, '''') = '''' AND NOT EXISTS (SELECT 1 FROM symbols k WHERE k.parent_id = s.id) ' +
+    'AND EXISTS (SELECT 1 FROM symbols w WHERE w.file_id = s.file_id AND w.kind = ''class'' AND w.start_line > s.start_line ' +
+    'AND w.qualified_name = s.qualified_name COLLATE NOCASE)) ' +
     'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, s.id LIMIT 1) ' +
     'WHERE depth = 0';
   { a child: the field of its name on the root class, else on the nearest resolved ancestor }
