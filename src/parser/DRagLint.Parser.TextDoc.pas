@@ -21,6 +21,12 @@ unit DRagLint.Parser.TextDoc;
                                         = the piece's 1-based ordinal in the file
                                         (a PDF has no lines)
 
+   SECRETS (MASK-169): a value that may be a credential -- by the name of its key,
+   section or path, by its own shape, or by a sibling that names one -- is stored as
+   '<masked>' (DRagLint.Parser.SecretMask), its key is kept. The clear text never
+   leaves this unit. A ; or # line of an .ini, a // or /* */ comment and malformed
+   text of a .json yield nothing.
+
    The link to code is made at query time by DRagLint.Query.TextNodes (graph
    --format json|html). Nothing is resolved here.
 
@@ -92,6 +98,7 @@ uses
   , System.ZLib
   , System.Generics.Collections
   , DRagLint.Core.Model
+  , DRagLint.Parser.SecretMask
   ;
 
 const
@@ -169,17 +176,110 @@ end;
 
 { ---- .ini ---- }
 
-procedure ParseIni(const AText: string; ALits: TList<TStringLiteral>);
+type
+  { What masking one group of nodes (an ini section, a json object or array) needs to know. }
+  TNodeInfo = record
+    Key   : string ;   { as stored; '' for an array element }
+    Naming: Boolean;   { its value is the NAME of a secret: kept, and it masks its siblings }
+  end;
+
+{ Masks the value of every node from AFrom on, when one of them names a secret. A name counts for its own
+  group only: the group is done here, so the object around it keeps its values. }
+procedure MaskSiblings(ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AFrom: Integer);
+begin
+  var Found: Boolean:= False;
+  for var K: Integer:= AFrom to AInfo.Count - 1 do
+    if AInfo[K].Naming then Found:= True;
+  if not Found then Exit;
+  for var K: Integer:= AFrom to AInfo.Count - 1 do
+  begin
+    var Info: TNodeInfo:= AInfo[K];
+    if not Info.Naming then
+    begin
+      var Lit: TStringLiteral:= ALits[K];
+      Lit.Text:= if Info.Key <> '' then Info.Key + '=' + MASKED_VALUE else MASKED_VALUE;
+      ALits[K]:= Lit;
+    end;
+    Info.Naming:= False;
+    AInfo[K]:= Info;
+  end;
+end;
+
+{ True for a key whose value NAMES something: "name": "DB_PASSWORD" beside "value": "..". }
+function IsNamingKey(const AKey: string): Boolean;
+begin
+  Result:= EndsText('name', AKey) or MatchText(AKey, ['key', 'id', 'type', 'field', 'kind', 'variable', 'var', 'param',
+    'parameter', 'setting', 'option', 'property', 'header', 'env', 'k', 'n', 'label', 'title']);
+end;
+
+{ A list of accounts: its keys are user names, its values their passwords. }
+function IsAccountList(const AName: string): Boolean;
+begin
+  Result:= MatchText(AName, ['users', 'logins', 'accounts']);
+end;
+
+{ The text of one node, its value masked when it may be a secret; AInfo gets the node. }
+procedure AddMasked(ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask; const AKind, AOwner, AKey, AValue: string;
+  ASecretGroup: Boolean; ALine, ACol, AEndCol: Integer);
 var
-  Lines  : TArray<string>;
-  Line   : string;
-  Body   : string;
-  Section: string;
-  I      : Integer;
-  Col    : Integer;
-  EqAt   : Integer;
+  Info : TNodeInfo;
+  Value: string;
+begin
+  Value:= Trim(AValue);
+  Info.Key:= AMask.MaskKey(AKey);
+  Info.Naming:= ((AKey = '') or IsNamingKey(AKey)) and AMask.IsSecretName(Value) and not AMask.IsSecretValue(Value);
+  if (Value <> '') and (ASecretGroup or (Info.Key <> AKey) or AMask.IsSecretKey(AKey) or AMask.IsSecretValue(Value)) then
+  begin
+    Value:= MASKED_VALUE;
+    Info.Naming:= False;
+  end;
+  var Before: Integer:= ALits.Count;
+  AddLit(ALits, AKind, AOwner, if AKey <> '' then Info.Key + '=' + Value else Value, ALine, ACol, AEndCol);
+  if ALits.Count > Before then AInfo.Add(Info);
+end;
+
+{ The entry part of one .ini line. AInPem: inside a PEM block that a previous line opened. }
+procedure ParseIniEntry(const ABody: string; AMask: TSecretMask; var AInPem, APrevMasked: Boolean; out AKey, AValue: string);
+var
+  EqAt: Integer;
+begin
+  AKey:= '';
+  AValue:= '';
+  if AInPem then
+  begin
+    AInPem:= Pos('-----END', ABody) = 0;
+    Exit;
+  end;
+  AInPem:= (Pos('-----BEGIN', ABody) > 0) and (Pos('-----END', ABody) = 0);
+  { the base64 tail of a value that was wrapped onto this line }
+  if EndsStr('==', ABody) and (Pos(' ', ABody) = 0) or (APrevMasked and EndsStr('=', ABody) and (Pos('=', ABody) = Length(ABody))) then Exit;
+  EqAt:= Pos('=', ABody);
+  if EqAt < 2 then Exit;   { no key }
+  AKey  := Trim(Copy(ABody, 1, EqAt - 1));
+  AValue:= Trim(Copy(ABody, EqAt + 1, MaxInt));
+  APrevMasked:= AMask.IsSecretKey(AKey) or AMask.IsSecretValue(AValue);
+end;
+
+procedure ParseIni(const AText: string; ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask);
+var
+  Lines     : TArray<string>;
+  Line      : string;
+  Body      : string;
+  Section   : string;
+  Key       : string;
+  Value     : string;
+  I         : Integer;
+  Col       : Integer;
+  From      : Integer;
+  Secret    : Boolean;
+  InPem     : Boolean;
+  PrevMasked: Boolean;
 begin
   Section:= '';
+  From:= 0;
+  Secret:= False;
+  InPem:= False;
+  PrevMasked:= False;
   Lines:= AText.Split([#10]);
   for I:= 0 to High(Lines) do
   begin
@@ -188,17 +288,25 @@ begin
     Body:= Trim(Line);
     if (Body = '') or CharInSet(Body[1], [';', '#']) then Continue;
     Col:= Length(Line) - Length(TrimLeft(Line)) + 1;
-    if StartsStr('[', Body) and EndsStr(']', Body) then
+    if not InPem and StartsStr('[', Body) and EndsStr(']', Body) then
     begin
+      MaskSiblings(ALits, AInfo, From);
       Section:= Trim(Copy(Body, 2, Length(Body) - 2));
-      AddLit(ALits, KIND_INI_SECTION, '', Section, I + 1, Col, Length(Line) + 1);
+      Secret:= AMask.IsSecretKey(Section) or IsAccountList(Section);
+      Section:= AMask.MaskKey(Section);
+      PrevMasked:= False;
+      if Section <> '' then
+      begin
+        AddLit(ALits, KIND_INI_SECTION, '', Section, I + 1, Col, Length(Line) + 1);
+        while AInfo.Count < ALits.Count do AInfo.Add(Default(TNodeInfo));
+      end;
+      From:= AInfo.Count;
       Continue;
     end;
-    EqAt:= Pos('=', Body);
-    if EqAt < 2 then Continue;   { no key }
-    AddLit(ALits, KIND_INI_ENTRY, Section,
-      Trim(Copy(Body, 1, EqAt - 1)) + '=' + Trim(Copy(Body, EqAt + 1, MaxInt)), I + 1, Col, Length(Line) + 1);
+    ParseIniEntry(Body, AMask, InPem, PrevMasked, Key, Value);
+    if Key <> '' then AddMasked(ALits, AInfo, AMask, KIND_INI_ENTRY, Section, Key, Value, Secret, I + 1, Col, Length(Line) + 1);
   end;
+  MaskSiblings(ALits, AInfo, From);
 end;
 
 { ---- .json ---- }
@@ -207,32 +315,43 @@ type
   TJsonFrame = record
     IsObject: Boolean;
     Key     : string ;
+    Secret  : Boolean;   { every value below is a secret's }
+    From    : Integer;   { the first node of the frame }
   end;
 
   TJsonScan = class
     Text     : string;
     Lits     : TList<TStringLiteral>;
+    Info     : TList<TNodeInfo>;
+    Mask     : TSecretMask;
     Stack    : TList<TJsonFrame>;
     I        : Integer;
     Line     : Integer;
     LineStart: Integer;
     ExpectKey: Boolean;
     Pending  : string;
-    constructor Create(const AText: string; ALits: TList<TStringLiteral>);
+    constructor Create(const AText: string; ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask);
     destructor Destroy; override;
     function Path: string;
     function InObject: Boolean;
     function ReadString(out AValue: string): Boolean;
     procedure Value(const AValue: string; ALine, ACol: Integer);
     procedure Open(AIsObject: Boolean);
+    procedure Close;
+    function AtColon: Boolean;
+    procedure SkipTo(const AEnd: string);
+    procedure BareWord(ALine, ACol: Integer);
+    procedure Scan;
     procedure Run;
   end;
 
-constructor TJsonScan.Create(const AText: string; ALits: TList<TStringLiteral>);
+constructor TJsonScan.Create(const AText: string; ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask);
 begin
   inherited Create;
   Text:= AText;
   Lits:= ALits;
+  Info:= AInfo;
+  Mask:= AMask;
   Stack:= TList<TJsonFrame>.Create;
   I:= 1;
   Line:= 1;
@@ -308,11 +427,10 @@ begin
 end;
 
 procedure TJsonScan.Value(const AValue: string; ALine, ACol: Integer);
-var
-  Shown: string;
 begin
-  Shown:= if InObject and (Pending <> '') then Pending + '=' + AValue else AValue;
-  AddLit(Lits, KIND_JSON_VALUE, Path, Shown, ALine, ACol, I - LineStart + 1);
+  if InObject and (Pending = '') then Exit;   { malformed: a value without its key may be anything }
+  AddMasked(Lits, Info, Mask, KIND_JSON_VALUE, Path, if InObject then Pending else '', AValue,
+    (Stack.Count > 0) and (Stack.Last.Secret or IsAccountList(Stack.Last.Key)), ALine, ACol, I - LineStart + 1);
   if InObject then Pending:= '';
 end;
 
@@ -321,19 +439,70 @@ var
   F: TJsonFrame;
 begin
   F.IsObject:= AIsObject;
-  F.Key:= if InObject then Pending else '';
+  F.Secret:= (Stack.Count > 0) and Stack.Last.Secret or (InObject and Mask.IsSecretKey(Pending));
+  F.Key:= if InObject then Mask.MaskKey(Pending) else '';
+  F.From:= Info.Count;
   Stack.Add(F);
   Pending:= '';
   ExpectKey:= AIsObject;
   Inc(I);
 end;
 
-procedure TJsonScan.Run;
+{ Leaves the innermost object or array; what one of its values names is now known. }
+procedure TJsonScan.Close;
+begin
+  if Stack.Count = 0 then Exit;
+  MaskSiblings(Lits, Info, Stack.Last.From);
+  Stack.Delete(Stack.Count - 1);
+end;
+
+{ True when the next character that is not white space is a colon. }
+function TJsonScan.AtColon: Boolean;
+begin
+  var K: Integer:= I;
+  while (K <= Length(Text)) and (Text[K] <= ' ') do Inc(K);
+  Result:= (K <= Length(Text)) and (Text[K] = ':');
+end;
+
+{ Skips to behind AEnd, counting lines; a #10 AEnd itself is left to the scan. }
+procedure TJsonScan.SkipTo(const AEnd: string);
+begin
+  var Stop: Integer:= Pos(AEnd, Text, I);
+  if Stop = 0 then Stop:= Length(Text) + 1
+  else if AEnd <> #10 then Inc(Stop, Length(AEnd));
+  while I < Stop do
+  begin
+    if (I <= Length(Text)) and (Text[I] = #10) then
+    begin
+      Inc(Line);
+      LineStart:= I + 1;
+    end;
+    Inc(I);
+  end;
+end;
+
+{ A run of letters and digits: a number, true, false or null is a value, anything else is malformed. }
+procedure TJsonScan.BareWord(ALine, ACol: Integer);
 var
-  Ch   : Char;
-  S    : string;
-  L, C : Integer;
-  Start: Integer;
+  Num: Double;
+begin
+  var Start: Integer:= I;
+  while (I <= Length(Text)) and (Text[I].IsLetterOrDigit or CharInSet(Text[I], ['+', '-', '.', '_', '$', '@', '#', '!'])) do Inc(I);
+  var Word: string:= Copy(Text, Start, I - Start);
+  if MatchStr(Word, ['true', 'false', 'null']) or TryStrToFloat(Word, Num, TFormatSettings.Invariant) then Value(Word, ALine, ACol);
+end;
+
+procedure TJsonScan.Run;
+begin
+  Scan;
+  while Stack.Count > 0 do Close;   { a truncated file: its open frames are judged as they are }
+end;
+
+procedure TJsonScan.Scan;
+var
+  Ch  : Char;
+  S   : string;
+  L, C: Integer;
 begin
   while I <= Length(Text) do
   begin
@@ -351,7 +520,7 @@ begin
       '[': Open(False);
       '}', ']':
         begin
-          if Stack.Count > 0 then Stack.Delete(Stack.Count - 1);
+          Close;
           Pending:= '';
           ExpectKey:= False;
           Inc(I);
@@ -367,28 +536,32 @@ begin
           if not ReadString(S) then Exit;
           if InObject and ExpectKey then
           begin
-            Pending:= S;
+            Pending:= if AtColon then S else '';
             ExpectKey:= False;
           end
           else Value(S, L, C);
         end;
+      '''', '`': { no JSON string: its text is not read }
+        begin
+          repeat Inc(I) until (I > Length(Text)) or CharInSet(Text[I], [Ch, #10]);
+          if (I <= Length(Text)) and (Text[I] = Ch) then Inc(I);
+        end;
+      '/':
+        if Copy(Text, I, 2) = '//' then SkipTo(#10)
+        else if Copy(Text, I, 2) = '/*' then SkipTo('*/')
+        else Inc(I);
     else
-      if CharInSet(Ch, ['0'..'9', '-', 't', 'f', 'n']) then
-      begin
-        Start:= I;
-        while (I <= Length(Text)) and CharInSet(Text[I], ['0'..'9', 'a'..'z', 'A'..'Z', '+', '-', '.']) do Inc(I);
-        Value(Copy(Text, Start, I - Start), L, C);
-      end
+      if Ch.IsLetterOrDigit or (Ch = '-') then BareWord(L, C)
       else Inc(I);   { ':', whitespace, anything malformed }
     end;
   end;
 end;
 
-procedure ParseJson(const AText: string; ALits: TList<TStringLiteral>);
+procedure ParseJson(const AText: string; ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask);
 var
   Scan: TJsonScan;
 begin
-  Scan:= TJsonScan.Create(AText, ALits);
+  Scan:= TJsonScan.Create(AText, ALits, AInfo, AMask);
   try
     Scan.Run;
   finally
@@ -647,7 +820,7 @@ begin
   if Result and ContainsStr(ADict, '/Filter') and not AFlate then Result:= False;
 end;
 
-procedure ParsePdf(const AData: TBytes; ALits: TList<TStringLiteral>);
+procedure ParsePdf(const AData: TBytes; ALits: TList<TStringLiteral>; AMask: TSecretMask);
 var
   P, S, B, E: Integer;
   Dict      : string;
@@ -691,7 +864,7 @@ begin
     Text:= Collapse(ContentText(Latin1(Plain, 0, Length(Plain))), MaxInt);
     if not LooksLikeText(Text) then Continue;
     Inc(StreamNo);
-    AddPdfPieces(ALits, Text, StreamNo, Ordinal);
+    AddPdfPieces(ALits, AMask.MaskText(Text), StreamNo, Ordinal);
   end;
 end;
 
@@ -720,17 +893,23 @@ end;
 function TTextDocParser.Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
 var
   Lits: TList<TStringLiteral>;
+  Info: TList<TNodeInfo>;
+  Mask: TSecretMask;
   Ext : string;
 begin
   Result:= Default(TParseResult);
   Ext:= ExtractFileExt(AFilePath);
   Lits:= TList<TStringLiteral>.Create;
+  Info:= TList<TNodeInfo>.Create;
+  Mask:= TSecretMask.Create;
   try
-    if SameText(Ext, '.ini') then ParseIni(Utf8Text(ASource), Lits)
-    else if SameText(Ext, '.json') then ParseJson(Utf8Text(ASource), Lits)
-    else if SameText(Ext, '.pdf') then ParsePdf(ASource, Lits);
+    if SameText(Ext, '.ini') then ParseIni(Utf8Text(ASource), Lits, Info, Mask)
+    else if SameText(Ext, '.json') then ParseJson(Utf8Text(ASource), Lits, Info, Mask)
+    else if SameText(Ext, '.pdf') then ParsePdf(ASource, Lits, Mask);
     Result.Literals:= Lits.ToArray;
   finally
+    Mask.Free;
+    Info.Free;
     Lits.Free;
   end;
 end;
