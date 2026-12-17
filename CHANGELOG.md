@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.69.1-alpha (unreleased)
+## v1.69.1-alpha -- 2026-12-17
 
 - FIX (CHECKUNIT): `check-unit` (and every verb that compiles through it: `uses-fix`, `ghost-check`, `lint-tree`) works in its own `%TEMP%\draglint_checkunit_<pid>_<guid>` folder, removed when the run ends, so parallel runs no longer overwrite each other's `dcc.cfg` and DCUs. The folder a killed run left behind is removed by the next run once its process is gone.
 - FIX (CHECKUNIT): a compiler error located in an `.inc` file is reported at that file and line instead of the generic `DLX0001`.
@@ -17,6 +17,9 @@ breaking changes** until v2.0.
 - FIX (DOCS-HOUSE2, tooling): `tools\reparse-libraries.ps1 -Fresh` refuses (exit 5, the summary names the file) when a `<db>.before-fresh` left by an earlier re-parse exists, instead of silently re-parsing in place; a re-run with the same `-OutDir` still resumes; new `-ResumeFresh` adopts a leftover as the run's own.
 - FIX (SHOWGRAPH-R3): `cycles --format dot` and Show as Graph mark "fix breaks this" on exactly the edges the default `cycles --plan` / `--fix` removes: all edges recipe R3 cuts where R3 breaks the group (before: only the planner's one edge); `--no-hub-surface` marks the planner's.
 - FIX (SHOWGRAPH-R3, INT): a `--library-db` that is a folder is refused with exit 2 by every verb, and a missing file by `index`, `lint`, `cycles`, `implementors`, `warm-rule-cache`, `find-callees` and `context` too (before: skipped without a word, or a SQLite error). `lint-all`, `cycles --plan` / `--fix` and `sbom` keep their own refusal; `cycles --causes --format json` still names the missing library in its fix objects.
+- FIX (WIN32-SQLITE): the Win32 archive works again. Its `sqlite3.dll` was the x86 file of RAD Studio, SQLite of 2015 without FTS5, so `index` ended with exit 3 (`no such module: fts5`, then `near "(": syntax error`); 1.68.3 and earlier have the fault, 1.69.0 was released without a Win32 archive. The archive now holds SQLite 3.45.3 (x86, from sqlite.org), the version of the Win64 archive.
+- FIX (WIN32-SQLITE): `lint` and `lint-all` of the 32-bit engine no longer hang or stop with `EAggregateException`. The parallel compile of the lint rules started some 26 threads with a 64 MB stack reserve each and filled the 2 GB address space; a 32-bit process now compiles the rules one after another. The 64-bit engine is unchanged.
+- CHANGE (WIN32-SQLITE, build tooling): `build\pack-lint-release.ps1` runs every engine it packs (`build\smoke-engine.ps1`: index, query, text search, cycles, lint on a small demo with a bare PATH) and compares the Win32 counts with the Win64 ones before it writes the zip; `build\stage-installer-engine.ps1` runs the same check on the installer's engine. A failure refuses the pack.
 - TESTS (TESTCONV6): a Delphi test that checked nothing on this machine reads `[SKIP] <name>  <reason>` and is counted apart (`skip=<n>`) in run_dltester.ps1 and DLBattery; it read `[PASS]` before. A twin whose engine never started (0xC000007B / 0xC0000135) says so. Two load flakes fixed (t4fs12 proptree budgets use CPU time, t4e10 viewer clean-up repeats its sweep). 105 PowerShell runners retired into proven Delphi twins.
 
 ## v1.69.0-alpha -- 2026-12-16
