@@ -86,6 +86,27 @@ begin
   Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));  // dl:ok magic-literal@d3b0 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   Check('row: summary is not a row', not ParseSymbolRow('1 match(es)', Row));
   Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
+  { SYMSEARCH-EXACT (1.70): the box finds a symbol by PART of its name. >= 3 characters run the engine's
+    `query --name-like` (substring, case-insensitive); shorter text stays the exact `--name`. }
+  Check('query: 3+ chars use --name-like', Pos('--name-like "Total"', BuildSymbolQueryArgs('Total')) > 0);
+  Check('query: 3+ chars carry a limit', Pos('--limit ', BuildSymbolQueryArgs('Total')) > 0);
+  Check('query: text is trimmed', Pos('--name-like "Tot"', BuildSymbolQueryArgs('  Tot ')) > 0);
+  Check('query: 2 chars stay exact --name', (Pos('--name "Id"', BuildSymbolQueryArgs('Id')) > 0) and
+    (Pos('--name-like', BuildSymbolQueryArgs('Id')) = 0));
+  Check('query: 1 char stays exact --name', Pos('--name "T"', BuildSymbolQueryArgs('T')) > 0);
+  Check('query: empty text builds nothing', BuildSymbolQueryArgs('   ') = '');
+  Check('rank: exact name is 0', SymbolMatchRank('PlugFix.TOrder.Total', 'total') = 0);
+  Check('rank: prefix is 1', SymbolMatchRank('PlugFix.TOrder.TotalCost', 'TOTAL') = 1);
+  Check('rank: substring is 2', SymbolMatchRank('PlugFix.TOrder.OrderTotal', 'total') = 2);
+  Check('rank: no match is 3', SymbolMatchRank('PlugFix.TOrder.Other', 'total') = 3);
+  var Rows: TArray<TSymbolRow>;
+  SetLength(Rows, 4);
+  Rows[0].QName:= 'U.OrderTotal';  Rows[1].QName:= 'U.TotalCost';
+  Rows[2].QName:= 'U.Total';       Rows[3].QName:= 'U.AnotherTotal';
+  SortSymbolRows(Rows, 'total');
+  Check('sort: exact, prefix, then substring in engine order',
+    (Rows[0].QName = 'U.Total') and (Rows[1].QName = 'U.TotalCost') and (Rows[2].QName = 'U.OrderTotal') and
+    (Rows[3].QName = 'U.AnotherTotal'), Rows[0].QName + ' ' + Rows[1].QName + ' ' + Rows[2].QName + ' ' + Rows[3].QName);
 end;
 
 procedure CacheCases;

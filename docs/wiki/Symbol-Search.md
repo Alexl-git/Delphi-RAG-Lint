@@ -9,6 +9,10 @@ drag-lint > Symbol Search...
 
 Keyboard shortcut: Ctrl+Alt+T.
 
+The box finds a symbol by PART of its name, case-insensitive (1.70): from three characters on it runs
+drag-lint query --name-like, and lists exact name matches first, then names that start with your text, then
+the rest. One or two characters stay an exact-name lookup so the list is not flooded.
+
 ## Running it from the CLI
 ```
 drag-lint query --name <symbol-name> [--db <file.sqlite>] [--json] [--case-sensitive] [--exact]

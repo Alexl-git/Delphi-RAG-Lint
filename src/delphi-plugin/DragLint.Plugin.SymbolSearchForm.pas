@@ -85,6 +85,7 @@ type
       FTimer    : TTimer              ;
       FExePath  : string              ;
       FDbPath   : string              ;
+      FQueryText: string              ;
       FDbArgs   : string              ; { v0.42: full ' --db "..." --db "..."' (multi-DB) }
       FEmbedded : Boolean             ; { v0.42: tab mode -> open source instead of modal }
       FResult   : string              ;
@@ -185,7 +186,8 @@ begin
 
   { IDE-MAINTHREAD-CLI: this ran on the main thread off a 300 ms timer, so every
     pause in typing froze the IDE for the length of a query. }
-  FRun.Start(Format('"%s" query --name "%s"', [FExePath, Trim(AText)]) + FDbArgs, SYMBOL_SEARCH_STALL_MS, ShowResult);
+  FQueryText:= Trim(AText);
+  FRun.Start(Format('"%s" %s', [FExePath, BuildSymbolQueryArgs(AText)]) + FDbArgs, SYMBOL_SEARCH_STALL_MS, ShowResult);
 end; // procedure
 
 procedure TSymbolSearchHandler.ShowResult(AExitCode: Integer; const AOutput: string);
@@ -196,6 +198,9 @@ var
   Line    : string        ;
   Row     : TSymbolRow    ;
   Item    : TListItem     ;
+  Rows    : TArray<TSymbolRow>;
+const
+  RESULT_CAP = 30;
 begin
   FList.Items.BeginUpdate;
   try
@@ -211,22 +216,31 @@ begin
     Lines:= TStringList.Create;
     try
       Lines.Text:= AOutput;
-      Count:= 0;
+      { 1.70 SYMSEARCH-EXACT: the engine answers a substring search shortest-name-first; rank exact, then
+        prefix, then substring before the first RESULT_CAP rows are shown. }
+      SetLength(Rows, 0);
       for i:= 0 to Lines.Count - 1 do
       begin
-        if Count >= 30 then Break;
         Line:= Trim(Lines[i]);
         if Line = '' then Continue;
 
         { The engine prints <kind> <name> <qname + signature>  (<file>:<line>) then tags and place=<p>: the
           location is not the last field, see DragLint.Plugin.SymbolRow. Header / summary lines are no rows. }
         if not ParseSymbolRow(Line, Row) then Continue;
+        SetLength(Rows, Length(Rows) + 1);
+        Rows[High(Rows)]:= Row;
+      end; // for
+      SortSymbolRows(Rows, FQueryText);
 
+      Count:= 0;
+      for i:= 0 to Length(Rows) - 1 do
+      begin
+        if Count >= RESULT_CAP then Break;
         SetLength(FItems, Count + 1);
-        FItems[Count].QName   := Row.QName;
-        FItems[Count].Kind    := Row.Kind;
-        FItems[Count].FilePath:= Row.FilePath;
-        FItems[Count].Line    := Row.Line;
+        FItems[Count].QName   := Rows[i].QName;
+        FItems[Count].Kind    := Rows[i].Kind;
+        FItems[Count].FilePath:= Rows[i].FilePath;
+        FItems[Count].Line    := Rows[i].Line;
 
         Item:= FList.Items.Add;
         Item.Caption:= FItems[Count].QName;
