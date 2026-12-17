@@ -56,6 +56,12 @@ function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
 /// <param name="pRows">The parsed rows, in the engine's (ranked) order.</param>
 /// <returns>True when pJson is a sql/1 document (also with zero rows); False otherwise.</returns>
 function ParseSymbolSqlRows(const pJson: string; out pRows: TArray<TSymbolRow>): Boolean;
+/// <summary>The qualified name of the one symbol a `query --name <x> --exact --json` answer lists.</summary>
+/// <param name="pOutput">Standard output of the verb; text around the JSON array (notes) is ignored.</param>
+/// <returns>The qualified_name when every row carries the same one; an empty string for no row, several different
+/// qualified names (ambiguous: the caller keeps the bare name) or output that is no JSON array.</returns>
+/// <remarks>Pure. 1.70 SAFEDELETE-PREFILL: Safe Delete and Enum Helper prefill this instead of the bare identifier.</remarks>
+function ParseUniqueQName(const pOutput: string): string;
 implementation
 
 uses
@@ -181,6 +187,35 @@ begin
       pRows[High(pRows)].QName   := LRow.Items[2].Value;
       pRows[High(pRows)].FilePath:= LRow.Items[3].Value;
       pRows[High(pRows)].Line    := StrToIntDef(LRow.Items[4].Value, 0);
+    end;
+  finally
+    LDoc.Free;
+  end;
+end;
+function ParseUniqueQName(const pOutput: string): string;
+var
+  LFrom: Integer;
+  LTo  : Integer;
+  LDoc : TJSONValue;
+  LArr : TJSONArray;
+  LName: string;
+  I    : Integer;
+begin
+  Result:= '';
+  LFrom:= Pos('[', pOutput);
+  LTo:= LastDelimiter(']', pOutput);
+  if (LFrom = 0) or (LTo <= LFrom) then Exit;
+  LDoc:= TJSONObject.ParseJSONValue(Copy(pOutput, LFrom, LTo - LFrom + 1));
+  try
+    if not (LDoc is TJSONArray) then Exit;
+    LArr:= TJSONArray(LDoc);
+    for I:= 0 to LArr.Count - 1 do
+    begin
+      if not (LArr.Items[I] is TJSONObject) then Exit('');
+      LName:= TJSONObject(LArr.Items[I]).GetValue<string>('qualified_name', '');
+      if LName = '' then Exit('');
+      if Result = '' then Result:= LName
+      else if not SameText(Result, LName) then Exit('');
     end;
   finally
     LDoc.Free;

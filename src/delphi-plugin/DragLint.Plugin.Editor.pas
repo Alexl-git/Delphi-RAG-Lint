@@ -809,6 +809,7 @@ uses
   , DragLint.Plugin.ApplyReload
   , DragLint.Plugin.ModuleReload
   , DragLint.Plugin.CliAsync
+  , DragLint.Plugin.SymbolRow
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.ReportProgress
@@ -5149,9 +5150,9 @@ begin
 end;
 
 { Prompt for a qualified name, pre-filled with the identifier at the cursor. }
-function DLAskQName(out AQ: string): Boolean;
+function DLAskQNameFrom(const ADefault: string; out AQ: string): Boolean;
 begin
-  AQ:= IdentifierAtCursor;
+  AQ:= ADefault;
   Result:= InputQuery('drag-lint', 'Qualified name (Unit.Type.Member):', AQ) and (Trim(AQ) <> '');
   { v0.46 review (security/robustness): a double-quote would break the
     "%s"-quoted engine argument. Reject it rather than mis-parse the command. }
@@ -5160,6 +5161,36 @@ begin
     ShowMessage('drag-lint: the name must not contain a double-quote (").');
     Result:= False;
   end;
+end;
+
+function DLAskQName(out AQ: string): Boolean;
+begin
+  Result:= DLAskQNameFrom(IdentifierAtCursor, AQ);
+end;
+
+{ 1.70 SAFEDELETE-PREFILL: the box opens with the QUALIFIED name of the identifier at the caret, so the engine finds it
+  (a bare name made Safe Delete answer "symbol not found"). One `query --name <id> --exact --json` off the main
+  thread (IDE-MAINTHREAD-CLI); ANext gets the qualified name when the name resolves to exactly one symbol, else the
+  bare identifier (ambiguous or unknown: the user edits it). }
+procedure DLQNamePrefillThen(const ADb: string; const ANext: TProc<string>);
+const
+  PREFILL_STALL_MS = 15000;
+begin
+  var Ident: string:= IdentifierAtCursor;
+  if (Ident = '') or (ADb = '') or not FileExists(ADb) then
+  begin
+    ANext(Ident);
+    Exit;
+  end;
+  var Next: TProc<string>:= ANext;
+  GEditorCommandRun.Start(Format('"%s" query --name "%s" --exact --json --db "%s"', [DLExe64, Ident, ADb]), PREFILL_STALL_MS,
+    procedure(AExitCode: Integer; const AOutput: string)
+    var
+      Q: string;
+    begin
+      Q:= ParseUniqueQName(AOutput);
+      Next(if Q <> '' then Q else Ident);
+    end);
 end;
 
 function DLUriToPath(const AUri: string): string;
@@ -7207,16 +7238,23 @@ end;
 /// (safe-delete); preview by default, apply on explicit confirmation.</summary>
 procedure InvokeSafeDelete(Sender: TObject);
 var
-  Q, Db: string;
-  Apply: Boolean;
+  Db: string;
 begin
   if not DLNeedDb(Db) then Exit;
-  if not DLAskQName(Q) then Exit;
-  if not DLAskApply('Delete "' + Q + '" if and only if it has no references?', Apply) then Exit;
-  DLSaveAllIfApply(Apply);
-  DLRunReport(Format('safe-delete --name "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
-    'drag-lint-safe-delete.txt');
+  DLQNamePrefillThen(Db,
+    procedure(ADefault: string)
+    var
+      Q: string;
+      Apply: Boolean;
+    begin
+      if not DLAskQNameFrom(ADefault, Q) then Exit;
+      if not DLAskApply('Delete "' + Q + '" if and only if it has no references?', Apply) then Exit;
+      DLSaveAllIfApply(Apply);
+      DLRunReport(Format('safe-delete --name "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
+        'drag-lint-safe-delete.txt');
+    end);
 end;
+
 
 /// <summary>Opens the Extract Method dialog for the current selection. The
 /// implementation lives in DragLint.Plugin.Keyboard (it needs the key-binding
@@ -7231,16 +7269,23 @@ end;
 /// (create-enum-helper); preview by default.</summary>
 procedure InvokeCreateEnumHelper(Sender: TObject);
 var
-  Q, Db: string;
-  Apply: Boolean;
+  Db: string;
 begin
   if not DLNeedDb(Db) then Exit;
-  if not DLAskQName(Q) then Exit;
-  if not DLAskApply('Generate a record helper for enum "' + Q + '"?', Apply) then Exit;
-  DLSaveAllIfApply(Apply);
-  DLRunReport(Format('create-enum-helper --qname "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
-    'drag-lint-enum-helper.txt');
+  DLQNamePrefillThen(Db,
+    procedure(ADefault: string)
+    var
+      Q: string;
+      Apply: Boolean;
+    begin
+      if not DLAskQNameFrom(ADefault, Q) then Exit;
+      if not DLAskApply('Generate a record helper for enum "' + Q + '"?', Apply) then Exit;
+      DLSaveAllIfApply(Apply);
+      DLRunReport(Format('create-enum-helper --qname "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
+        'drag-lint-enum-helper.txt');
+    end);
 end;
+
 
 /// <summary>Lists the record/class helpers that target a type (helpers-of).</summary>
 procedure InvokeHelpersOf(Sender: TObject);

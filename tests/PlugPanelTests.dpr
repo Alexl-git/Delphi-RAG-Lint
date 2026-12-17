@@ -89,7 +89,12 @@ begin
   Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
   { SYMSEARCH-EXACT (1.70): the box finds a symbol by PART of its name; three positions. The SQL is checked in text here
     and run on the real engine below (EngineSymbolSql). }
-  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
+  { SAFEDELETE-PREFILL (1.70): the qualified name of the one symbol the bare name resolves to. }
+  Check('qname: one row -> its qualified name', ParseUniqueQName('note' + sLineBreak + '[{"qualified_name":"U.TFoo.Bar","name":"Bar"}]' + sLineBreak + 'library: x') = 'U.TFoo.Bar');
+  Check('qname: forward + impl rows of ONE symbol -> that name', ParseUniqueQName('[{"qualified_name":"U.TFoo"},{"qualified_name":"U.TFoo"}]') = 'U.TFoo');
+  Check('qname: two different symbols -> empty (ambiguous)', ParseUniqueQName('[{"qualified_name":"U.A.Bar"},{"qualified_name":"U.B.Bar"}]') = '');
+  Check('qname: no row -> empty', ParseUniqueQName('[]') = '');
+  Check('qname: not JSON -> empty', ParseUniqueQName('no match') = '');  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
   Check('sql: anywhere pattern is %a%b%c%', Pos('LIKE ''%a%b%c%'' ESCAPE', BuildSymbolSql('ABC', smmAnywhere)) > 0);
   Check('sql: contains pattern is %abc%', Pos('LIKE ''%abc%'' ESCAPE', BuildSymbolSql('ABC', smmContains)) > 0);
   Check('sql: starts pattern is abc%', Pos('LIKE ''abc%'' ESCAPE', BuildSymbolSql('ABC', smmStarts)) > 0);
