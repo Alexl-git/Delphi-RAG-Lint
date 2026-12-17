@@ -183,6 +183,18 @@ type
     Naming: Boolean;   { its value is the NAME of a secret: kept, and it masks its siblings }
   end;
 
+{ One entry as read: its value may still be a secret. }
+  TRawNode = record
+    Kind  : string ;
+    Owner : string ;
+    Key   : string ;   { '' for an array element }
+    Value : string ;
+    Secret: Boolean;   { its section or an enclosing key names a secret }
+    Line  : Integer;
+    Col   : Integer;
+    EndCol: Integer;
+  end;
+
 { Masks the value of every node from AFrom on, when one of them names a secret. A name counts for its own
   group only: the group is done here, so the object around it keeps its values. }
 procedure MaskSiblings(ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AFrom: Integer);
@@ -219,22 +231,21 @@ begin
 end;
 
 { The text of one node, its value masked when it may be a secret; AInfo gets the node. }
-procedure AddMasked(ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask; const AKind, AOwner, AKey, AValue: string;
-  ASecretGroup: Boolean; ALine, ACol, AEndCol: Integer);
+procedure AddMasked(ALits: TList<TStringLiteral>; AInfo: TList<TNodeInfo>; AMask: TSecretMask; const ANode: TRawNode);
 var
   Info : TNodeInfo;
   Value: string;
 begin
-  Value:= Trim(AValue);
-  Info.Key:= AMask.MaskKey(AKey);
-  Info.Naming:= ((AKey = '') or IsNamingKey(AKey)) and AMask.IsSecretName(Value) and not AMask.IsSecretValue(Value);
-  if (Value <> '') and (ASecretGroup or (Info.Key <> AKey) or AMask.IsSecretKey(AKey) or AMask.IsSecretValue(Value)) then
+  Value:= Trim(ANode.Value);
+  Info.Key:= AMask.MaskKey(ANode.Key);
+  Info.Naming:= ((ANode.Key = '') or IsNamingKey(ANode.Key)) and AMask.IsSecretName(Value) and not AMask.IsSecretValue(Value);
+  if (Value <> '') and (ANode.Secret or (Info.Key <> ANode.Key) or AMask.IsSecretKey(ANode.Key) or AMask.IsSecretValue(Value)) then
   begin
     Value:= MASKED_VALUE;
     Info.Naming:= False;
   end;
   var Before: Integer:= ALits.Count;
-  AddLit(ALits, AKind, AOwner, if AKey <> '' then Info.Key + '=' + Value else Value, ALine, ACol, AEndCol);
+  AddLit(ALits, ANode.Kind, ANode.Owner, if ANode.Key <> '' then Info.Key + '=' + Value else Value, ANode.Line, ANode.Col, ANode.EndCol);
   if ALits.Count > Before then AInfo.Add(Info);
 end;
 
@@ -247,12 +258,12 @@ begin
   AValue:= '';
   if AInPem then
   begin
-    AInPem:= Pos('-----END', ABody) = 0;
+    AInPem:= not ABody.Contains('-----END');
     Exit;
   end;
-  AInPem:= (Pos('-----BEGIN', ABody) > 0) and (Pos('-----END', ABody) = 0);
+  AInPem:= ABody.Contains('-----BEGIN') and not ABody.Contains('-----END');
   { the base64 tail of a value that was wrapped onto this line }
-  if EndsStr('==', ABody) and (Pos(' ', ABody) = 0) or (APrevMasked and EndsStr('=', ABody) and (Pos('=', ABody) = Length(ABody))) then Exit;
+  if EndsStr('==', ABody) and not ABody.Contains(' ') or (APrevMasked and EndsStr('=', ABody) and (Pos('=', ABody) = Length(ABody))) then Exit;
   EqAt:= Pos('=', ABody);
   if EqAt < 2 then Exit;   { no key }
   AKey  := Trim(Copy(ABody, 1, EqAt - 1));
@@ -266,18 +277,16 @@ var
   Line      : string;
   Body      : string;
   Section   : string;
-  Key       : string;
-  Value     : string;
+  Node      : TRawNode;
   I         : Integer;
   Col       : Integer;
   From      : Integer;
-  Secret    : Boolean;
   InPem     : Boolean;
   PrevMasked: Boolean;
 begin
-  Section:= '';
   From:= 0;
-  Secret:= False;
+  Node:= Default(TRawNode);
+  Node.Kind:= KIND_INI_ENTRY;
   InPem:= False;
   PrevMasked:= False;
   Lines:= AText.Split([#10]);
@@ -292,8 +301,9 @@ begin
     begin
       MaskSiblings(ALits, AInfo, From);
       Section:= Trim(Copy(Body, 2, Length(Body) - 2));
-      Secret:= AMask.IsSecretKey(Section) or IsAccountList(Section);
+      Node.Secret:= AMask.IsSecretKey(Section) or IsAccountList(Section);
       Section:= AMask.MaskKey(Section);
+      Node.Owner:= Section;
       PrevMasked:= False;
       if Section <> '' then
       begin
@@ -303,8 +313,12 @@ begin
       From:= AInfo.Count;
       Continue;
     end;
-    ParseIniEntry(Body, AMask, InPem, PrevMasked, Key, Value);
-    if Key <> '' then AddMasked(ALits, AInfo, AMask, KIND_INI_ENTRY, Section, Key, Value, Secret, I + 1, Col, Length(Line) + 1);
+    ParseIniEntry(Body, AMask, InPem, PrevMasked, Node.Key, Node.Value);
+    if Node.Key = '' then Continue;
+    Node.Line  := I + 1;
+    Node.Col   := Col;
+    Node.EndCol:= Length(Line) + 1;
+    AddMasked(ALits, AInfo, AMask, Node);
   end;
   MaskSiblings(ALits, AInfo, From);
 end;
@@ -427,10 +441,19 @@ begin
 end;
 
 procedure TJsonScan.Value(const AValue: string; ALine, ACol: Integer);
+var
+  Node: TRawNode;
 begin
   if InObject and (Pending = '') then Exit;   { malformed: a value without its key may be anything }
-  AddMasked(Lits, Info, Mask, KIND_JSON_VALUE, Path, if InObject then Pending else '', AValue,
-    (Stack.Count > 0) and (Stack.Last.Secret or IsAccountList(Stack.Last.Key)), ALine, ACol, I - LineStart + 1);
+  Node.Kind  := KIND_JSON_VALUE;
+  Node.Owner := Path;
+  Node.Key   := if InObject then Pending else '';
+  Node.Value := AValue;
+  Node.Secret:= (Stack.Count > 0) and (Stack.Last.Secret or IsAccountList(Stack.Last.Key));
+  Node.Line  := ALine;
+  Node.Col   := ACol;
+  Node.EndCol:= I - LineStart + 1;
+  AddMasked(Lits, Info, Mask, Node);
   if InObject then Pending:= '';
 end;
 

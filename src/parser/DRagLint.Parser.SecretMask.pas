@@ -47,11 +47,11 @@ type
       /// <param name="AKey">The name; case, separators and trailing digits do not matter.</param>
       /// <returns>True for password, pwd, secret, token, apiKey, ConnectionString and the like, and
       /// for MASKED_VALUE itself.</returns>
-      function IsSecretKey(const AKey: string): Boolean;
+      class function IsSecretKey(const AKey: string): Boolean; static;
       /// <summary>True when a VALUE is the name of a secret, as in { "name": "DB_PASSWORD", "value": ".." }.</summary>
       /// <param name="AValue">A scalar value.</param>
       /// <returns>True for one word (leading dashes allowed) that IsSecretKey accepts.</returns>
-      function IsSecretName(const AValue: string): Boolean;
+      class function IsSecretName(const AValue: string): Boolean; static;
       /// <summary>True when a value may carry a secret whatever its key is called.</summary>
       /// <param name="AValue">The value of one entry.</param>
       /// <returns>False for an empty value.</returns>
@@ -132,10 +132,7 @@ end;
 { Lower case, letters and digits only, trailing digits dropped: 'DB_Password2' -> 'dbpassword'. }
 function NormalName(const AKey: string): string;
 begin
-  Result:= '';
-  for var Ch: Char in AKey.ToLower do
-    if Ch.IsLetterOrDigit then Result:= Result + Ch;
-  while (Result <> '') and Result[Length(Result)].IsDigit do SetLength(Result, Length(Result) - 1);
+  Result:= TRegEx.Replace(AKey.ToLower, '[^\p{L}\p{N}]+', '').TrimRight(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 end;
 
 { True when AWord is the last word of AKey, words being split at separators and capitals. }
@@ -148,7 +145,7 @@ begin
     or (Key[At + 1].IsUpper and Key[At].IsLower);
 end;
 
-function TSecretMask.IsSecretKey(const AKey: string): Boolean;
+class function TSecretMask.IsSecretKey(const AKey: string): Boolean;
 begin
   var Norm: string:= NormalName(AKey);
   if Norm = '' then Exit(False);
@@ -162,11 +159,13 @@ begin
   Result:= False;
 end;
 
-function TSecretMask.IsSecretName(const AValue: string): Boolean;
+class function TSecretMask.IsSecretName(const AValue: string): Boolean;
 begin
   var Name: string:= Trim(AValue);
-  if (Name = '') or (Length(Name) > MAX_NAME) or (Pos(' ', Name) > 0) then Exit(False);
-  Result:= IsSecretKey(Name.TrimLeft(['-', '/']));
+  if (Name = '') or (Length(Name) > MAX_NAME) or Name.Contains(' ') then Exit(False);
+  Name:= Name.TrimLeft(['-', '/']);
+  if Name.IndexOfAny(['/', '\', '%', '(', '<', ',']) >= 0 then Exit(False);   { a path or an expression, not a name }
+  Result:= IsSecretKey(Name);
 end;
 
 { A run of letters with at most one short group of digits that reads like a word or an identifier. }
@@ -207,7 +206,7 @@ begin
     if Ch.IsDigit then HasDigit:= True;
   end;
   if IsHex and HasDigit then Exit(True);
-  if EndsStr('=', ARun) or (Pos('+', ARun) > 0) then Exit(True);
+  if EndsStr('=', ARun) or ARun.Contains('+') then Exit(True);
   for var Seg: string in ARun.Split(['-', '_', '/', '=']) do
     if not IsWordLike(Seg) then Exit(True);
   Result:= False;

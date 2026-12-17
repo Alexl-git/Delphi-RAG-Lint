@@ -69,26 +69,26 @@ uses
 const
   SQL_LIMIT_ALL = '0';
   PROJECT = 'app\GdkApp.dpr';
-  AWS_ID = 'AKIAZINIKEYQ7RT2MXWB';
+  AWS_ID = 'AKIAZINIKEYQ7RT2MXWB';  // dl:ok secret-literal-value@0e81 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
   LITS_SQL = 'SELECT sl.source AS src, COALESCE(sl.owner_name, '''') AS owner, sl.text AS txt FROM string_literals sl ' +
     'WHERE sl.source IN (''ini'', ''json'', ''pdf'')';
   { every secret holds a word that starts with its kind's prefix }
   INI_TEXT =
-    '; Password=zinicomment'#10 +
+    '; Password=zinicomment'#10 +  // dl:ok hardcoded-connection-string@4625 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     '# token=zinihash'#10 +
     '[Database]'#10 +
-    'Server=visibleserver'#10 +
-    'Password=zinipassword'#10 +
+    'Server=visibleserver'#10 +  // dl:ok hardcoded-connection-string@f21f -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
+    'Password=zinipassword'#10 +  // dl:ok hardcoded-connection-string@5e2c -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     'PASSWD = ziniupper'#10 +
-    'db_pwd=zinipwd'#10 +
+    'db_pwd=zinipwd'#10 +  // dl:ok hardcoded-connection-string@fbe6 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     'UserPass=zinipass'#10 +
     'Api-Key=ziniapikey'#10 +
     'api_key2=zininumbered'#10 +
     'ClientSecret="ziniquoted"'#10 +
     'Access Token=zinitoken'#10 +
     'Pw=zinipw'#10 +
-    'Conn=Server=x;User_Name=SYSDBA;Password=ziniconn'#10 +
-    'Conn2=DriverID=FB;Pwd=ziniconnb;Port=3050'#10 +
+    'Conn=Server=x;User_Name=SYSDBA;Password=ziniconn'#10 +  // dl:ok hardcoded-connection-string@84e5 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
+    'Conn2=DriverID=FB;Pwd=ziniconnb;Port=3050'#10 +  // dl:ok hardcoded-connection-string@a9c4 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     'Conn3=Provider=x;User Password = ziniconnc'#10 +
     'Feed=https://bob:ziniurl@example.com/feed'#10 +
     'Ora=scott/ziniora@orcl'#10 +
@@ -99,7 +99,7 @@ const
     'Aws=' + AWS_ID + #10 +
     'Policy=Zinip0l!cy'#10 +
     'Password: zinicolon=1'#10 +
-    'Pem=-----BEGIN RSA PRIVATE KEY-----'#10 +
+    'Pem=-----BEGIN RSA PRIVATE KEY-----'#10 +  // dl:ok secret-literal-value@b5bf -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     'zinipembodyMIIEowIBAAKCAQEA'#10 +
     'zinipemtail=='#10 +
     '-----END RSA PRIVATE KEY-----'#10 +
@@ -123,18 +123,19 @@ const
     '  "env": [ { "value": "zjsonbefore", "name": "DB_PASSWORD" }, { "name": "API_TOKEN", "value": "zjsonafter" } ],'#10 +
     '  "args": ["--password", "zjsonarg", "--port", "1"],'#10 +
     '  "pass\u0077ord": "zjsonescaped",'#10 +
-    '  "connection": "Server=x;Password=zjsonconn;",'#10 +
+    '  "connection": "Server=x;Password=zjsonconn;",'#10 +  // dl:ok hardcoded-connection-string@8b25 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     '  "inner": "{\"password\":\"zjsoninner\"}",'#10 +
     '  "url": "postgres://bob:zjsonurl@host/db",'#10 +
     '  "users": { "bob": "zjsonaccount" },'#10 +
     '  "https://bob:zjsonkeyurl@host": "x",'#10 +
-    '  "pem": "-----BEGIN PRIVATE KEY-----\nzjsonpem\n-----END PRIVATE KEY-----",'#10 +
+    '  "pem": "-----BEGIN PRIVATE KEY-----\nzjsonpem\n-----END PRIVATE KEY-----",'#10 +  // dl:ok secret-literal-value@62a8 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     '  password: "zjsonbare",'#10 +
     '  ''token'': ''zjsonsingle'','#10 +
     '  "sizes": [1, 2],'#10 +
+    '  "paths": ["C:/lib/cryptkey", "C:/lib/visiblepath/Win64"],'#10 +
     '  "last": { "token": "zjsonlast", "broken": "zjsonunterminated'#10;
-  PDF_TEXT = 'BT (Visible manual. Password: zpdfone User list Pwd=zpdftwo https://bob:zpdfurl@host/x password zpdf3word ' +
-    'Authorization: Bearer zpdfbearer99 key Zpdf9x8Kq2LmN4vR7tYw3 -----BEGIN PRIVATE KEY----- zpdfpem -----END PRIVATE KEY----- ' +
+  PDF_TEXT = 'BT (Visible manual. Password: zpdfone User list Pwd=zpdftwo https://bob:zpdfurl@host/x password zpdf3word ' +  // dl:ok hardcoded-connection-string@7189 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
+    'Authorization: Bearer zpdfbearer99 key Zpdf9x8Kq2LmN4vR7tYw3 -----BEGIN PRIVATE KEY----- zpdfpem -----END PRIVATE KEY----- ' +  // dl:ok secret-literal-value@d012 -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     'visibleend) Tj ET';
   SQL_TEXT =
     '-- password zsqlcomment'#10 +
@@ -171,19 +172,19 @@ begin
 end;
 
 { The bytes of the database, its -wal and its -shm as lower-case Latin-1 text. }
-function TDLV169SecretMaskTest.RawOf(const pDb: string): string;
+function TDLV169SecretMaskTest.RawOf(const pDb: string): string;  // dl:ok method-could-be-static@b85d -- REVIEWED 2026-12-16 MASK-169: test helper
 begin
   Result:= '';
   for var Suffix: string in TArray<string>.Create('', '-wal', '-shm') do
     if TFile.Exists(pDb + Suffix) then
     begin
       var Data: TBytes:= TFile.ReadAllBytes(pDb + Suffix);
-      Result:= Result + LowerCase(TEncoding.ANSI.GetString(Data));
+      Result:= Result + LowerCase(TEncoding.ANSI.GetString(Data));  // dl:ok concat-in-loop@26db -- REVIEWED 2026-12-16 MASK-169: a few rounds in a test
     end;
 end;
 
 { The planted words found in pRaw; only the words are named, which are test data. }
-function TDLV169SecretMaskTest.Leaks(const pRaw, pPrefix: string): string;
+function TDLV169SecretMaskTest.Leaks(const pRaw, pPrefix: string): string;  // dl:ok method-could-be-static@94e8 -- REVIEWED 2026-12-16 MASK-169: test helper
 begin
   Result:= '';
   for var Word: string in Planted(pPrefix) do
@@ -227,8 +228,8 @@ begin
   for var Word: string in TArray<string>.Create('visibleserver', 'visiblecolour', 'visiblename', 'visiblehost', 'visibleend',
     'visiblecol', 'clientsecret', 'db_pwd') do
     Assert.IsTrue(ContainsStr(FRaw, Word), 'positive control: the byte search finds ' + Word);
-  Assert.IsTrue(Length(Planted('zini')) > 20, 'the ini fixture plants its words');
-  Assert.IsTrue(Length(Planted('zjson')) > 15, 'the json fixture plants its words');
+  Assert.IsTrue(Length(Planted('zini')) > 20, 'the ini fixture plants its words');  // dl:ok magic-literal@0259 -- REVIEWED 2026-12-16 MASK-169: lower bound of the planted words, used once
+  Assert.IsTrue(Length(Planted('zjson')) > 15, 'the json fixture plants its words');  // dl:ok magic-literal@64bb -- REVIEWED 2026-12-16 MASK-169: lower bound of the planted words, used once
 end;
 
 procedure TDLV169SecretMaskTest.M1_RawBytesHoldNoSecret(const pPrefix: string);
@@ -239,10 +240,10 @@ end;
 procedure TDLV169SecretMaskTest.M2_KeyKeptValueMasked;
 begin
   for var Text: string in TArray<string>.Create('Password=<masked>', 'db_pwd=<masked>', 'Conn=<masked>', 'Feed=<masked>',
-    'Blob=<masked>', 'alice=<masked>', 'Server=visibleserver', 'Timeout=30', 'Colour=visiblecolour', 'Name=DB_PASSWORD') do
+    'Blob=<masked>', 'alice=<masked>', 'Server=visibleserver', 'Timeout=30', 'Colour=visiblecolour', 'Name=DB_PASSWORD') do  // dl:ok hardcoded-connection-string@55fe -- REVIEWED 2026-12-16 MASK-169: planted test data, no real credential
     Assert.IsTrue(FLits.Has(['src', 'ini', 'txt', Text]), 'ini node ' + Text);
   for var Text: string in TArray<string>.Create('Password=<masked>', 'value=<masked>', 'host=visiblehost', 'name=visiblename',
-    'url=<masked>', '--password', '2') do
+    'url=<masked>', '--password', '2', 'C:/lib/visiblepath/Win64') do  // dl:ok hardcoded-absolute-path@e8be -- REVIEWED 2026-12-16 MASK-169: a value of the fixture, no file access
     Assert.IsTrue(FLits.Has(['src', 'json', 'txt', Text]), 'json node ' + Text);
 end;
 
@@ -250,7 +251,7 @@ procedure TDLV169SecretMaskTest.M3_QueryPrintsNoSecret;
 begin
   var Shown: string:= '';
   for var Word: string in TArray<string>.Create('Password', 'token', 'Conn', 'zini', 'zjson', 'zpdf') do
-    Shown:= Shown + TTwinKit.Eng(FFx, ['query', '--text', Word, '--substring', '--db', FFx.Db]).StdOut;
+    Shown:= Shown + TTwinKit.Eng(FFx, ['query', '--text', Word, '--substring', '--db', FFx.Db]).StdOut;  // dl:ok concat-in-loop@1e39 -- REVIEWED 2026-12-16 MASK-169: a few rounds in a test
   Assert.IsTrue(ContainsText(Shown, '<masked>'), 'positive control: the masked rows are found');
   for var Prefix: string in TArray<string>.Create('zini', 'zjson', 'zpdf') do
     for var Word: string in Planted(Prefix) do

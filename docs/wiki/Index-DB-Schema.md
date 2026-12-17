@@ -521,7 +521,8 @@ analysed; an index written before 1.56 has no such column and reads `''`.
 ### string_literals (+ string_fts, string_fts_tri)
 `id PK`, `file_id FK files (cascade)`, `symbol_id FK symbols (set null)`, `source TEXT`
 (`pas` | `dfm`), `kind TEXT` (`literal`, `const`, `format`, `comment`, `doc` for pas;
-`dfm-prop`, `dfm-type` for dfm), `owner_name TEXT`, `text TEXT`, span columns. Indexes:
+`dfm-prop`, `dfm-type` for dfm; since 1.69 sources `ini`, `json`, `pdf` with kinds `ini-section`, `ini-entry`, `json-value`,
+`pdf-text`, where a value that may be a secret is stored as `<masked>`), `owner_name TEXT`, `text TEXT`, span columns. Indexes:
 `file_id`, `symbol_id`, `source`. `string_fts` (unicode61) and `string_fts_tri` (trigram)
 are external-content FTS5 tables over `string_literals.text`, kept in sync by the triggers
 `string_literals_ai/_ad/_au`. A SQLite older than 3.34 has no trigram tokenizer: then only
