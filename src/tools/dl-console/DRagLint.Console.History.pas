@@ -4,13 +4,17 @@ unit DRagLint.Console.History;
 /// the last project, and a saved copy of an output.</summary>
 /// <remarks>Pure functions over JSON text and files: no VCL. The state is one small document, {"last":"<project>",
 /// "projects":{"<project>":["<command>", ...]}}; an unreadable document counts as empty, so a damaged file never
-/// stops the window. Slice S2-E: the project bar and the run panel call these; the window wiring is not done yet.</remarks>
+/// stops the window. Slice S2-E: the project bar and the run panel call these. A "recent" list (newest
+/// first, MAX_RECENT) sits beside "last".</remarks>
 
 interface
 
 const
   /// <summary>Commands kept per project.</summary>
   MAX_HISTORY = 20;
+
+  /// <summary>Projects kept in the recent list.</summary>
+  MAX_RECENT = 20;
 
 /// <summary>Where the console keeps its state.</summary>
 /// <returns>%LOCALAPPDATA%\DragLint\console-history.json.</returns>
@@ -39,16 +43,22 @@ function AddCommand(const pJson, pProject, pCommand: string): string;
 /// <returns>Most recent first; nil when there are none.</returns>
 function CommandsOf(const pJson, pProject: string): TArray<string>;
 
-/// <summary>Remembers the project the user chose last.</summary>
+/// <summary>Remembers the project the user chose last, and puts it first in the recent list.</summary>
 /// <param name="pJson">The state so far.</param>
 /// <param name="pProject">The project file.</param>
-/// <returns>The new state.</returns>
+/// <returns>The new state: the project is the last one and first of the recent ones (an earlier copy, case ignored,
+/// is gone; at most MAX_RECENT stay).</returns>
 function SetLastProject(const pJson, pProject: string): string;
 
 /// <summary>The project to open the window with.</summary>
 /// <param name="pJson">The state.</param>
 /// <returns>The last project; '' when none.</returns>
 function LastProject(const pJson: string): string;
+
+/// <summary>The projects the user opened, newest first.</summary>
+/// <param name="pJson">The state.</param>
+/// <returns>At most MAX_RECENT project files; nil when there are none.</returns>
+function RecentProjects(const pJson: string): TArray<string>;
 
 /// <summary>Saves an output as text.</summary>
 /// <param name="pFile">The target file; an existing file is replaced.</param>
@@ -58,6 +68,7 @@ procedure SaveOutput(const pFile, pText: string);
 implementation
 
 uses
+  System.Generics.Collections,
   System.IOUtils,
   System.JSON,
   System.SysUtils;
@@ -65,6 +76,7 @@ uses
 const
   KEY_LAST = 'last';
   KEY_PROJECTS = 'projects';
+  KEY_RECENT = 'recent';
 
 function HistoryFile: string;
 begin
@@ -191,14 +203,43 @@ begin
   end;
 end;
 
+function RecentProjects(const pJson: string): TArray<string>;
+var
+  State: TJSONObject;
+  Found: TJSONValue;
+  I: Integer;
+begin
+  Result := nil;
+  State := StateOf(pJson);
+  try
+    Found := MemberOf(State, KEY_RECENT);
+    if Found is TJSONArray then
+      for I := 0 to TJSONArray(Found).Count - 1 do
+        Result := Result + [TJSONArray(Found).Items[I].Value];
+  finally
+    State.Free;
+  end;
+end;
+
 function SetLastProject(const pJson, pProject: string): string;
 var
   State: TJSONObject;
+  Recent: TJSONArray;
+  Old: TArray<string>;
+  Line: string;
 begin
+  Old := RecentProjects(pJson);
   State := StateOf(pJson);
   try
     State.RemovePair(KEY_LAST).Free;
     State.AddPair(KEY_LAST, pProject);
+    State.RemovePair(KEY_RECENT).Free;
+    Recent := TJSONArray.Create;
+    State.AddPair(KEY_RECENT, Recent);
+    Recent.Add(pProject);
+    for Line in Old do
+      if (not SameText(Line, pProject)) and (Recent.Count < MAX_RECENT) then
+        Recent.Add(Line);
     Result := State.ToJSON;
   finally
     State.Free;

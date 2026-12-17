@@ -18,31 +18,31 @@ object DLConsoleForm: TDLConsoleForm
   TextHeight = 15
   object splCommands: TSplitter
     Left = 340
-    Top = 92
+    Top = 122
     Width = 5
-    Height = 566
+    Height = 536
   end
   inline ProjectBar: TDLProjectBar
     Left = 0
     Top = 0
     Width = 1064
-    Height = 92
+    Height = 122
     Align = alTop
     TabOrder = 0
   end
   inline CommandList: TDLCommandList
     Left = 0
-    Top = 92
+    Top = 122
     Width = 340
-    Height = 566
+    Height = 536
     Align = alLeft
     TabOrder = 1
   end
   object pnlWork: TPanel
     Left = 345
-    Top = 92
+    Top = 122
     Width = 719
-    Height = 566
+    Height = 536
     Align = alClient
     BevelOuter = bvNone
     TabOrder = 2

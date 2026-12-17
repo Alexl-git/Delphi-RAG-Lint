@@ -61,6 +61,17 @@ type
     /// <param name="pName">Control name.</param>
     /// <returns>LB_GETCOUNT.</returns>
     function ListCount(const pName: string): Integer;
+    /// <summary>Picks the line of a combo box that starts with pPrefix, as a click would.</summary>
+    /// <param name="pName">The combo box.</param>
+    /// <param name="pPrefix">Start of the line.</param>
+    procedure SelectCombo(const pName, pPrefix: string);
+    /// <returns>CB_GETCOUNT.</returns>
+    /// <param name="pName">The combo box.</param>
+    function ComboCount(const pName: string): Integer;
+    /// <summary>Looks once for a marked control.</summary>
+    /// <param name="pName">The mark.</param>
+    /// <returns>True when the window has it now.</returns>
+    function HasControl(const pName: string): Boolean;
     /// <summary>Whether a control is enabled.</summary>
     /// <param name="pName">Control name.</param>
     /// <returns>IsWindowEnabled.</returns>
@@ -313,6 +324,28 @@ begin
   Notify(H, LBN_SELCHANGE);
 end;
 
+procedure TDLGuiApp.SelectCombo(const pName, pPrefix: string);
+var
+  H: HWND;
+  Index: Integer;
+begin
+  H := Control(pName);
+  Index := SendMessage(H, CB_FINDSTRING, WPARAM(-1), LPARAM(PChar(pPrefix)));
+  if Index < 0 then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: %s has no line "%s"', [pName, pPrefix]);
+  SendMessage(H, CB_SETCURSEL, Index, 0);
+  Notify(H, CBN_SELCHANGE);
+end;
+
+function TDLGuiApp.HasControl(const pName: string): Boolean;
+begin
+  Result := (FindMarked(FForm, FPid, pName) <> 0) or (FindMarkedAnywhere(FPid, pName) <> 0);
+end;
+
+function TDLGuiApp.ComboCount(const pName: string): Integer;
+begin
+  Result := SendMessage(Control(pName), CB_GETCOUNT, 0, 0);
+end;
 function TDLGuiApp.ListCount(const pName: string): Integer;
 begin
   Result := SendMessage(Control(pName), LB_GETCOUNT, 0, 0);

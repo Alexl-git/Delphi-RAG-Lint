@@ -30,6 +30,9 @@ type
     Repeatable: Boolean;
     /// <summary>True when giving this parameter is what makes the command write (console-commands.json only).</summary>
     Writes: Boolean;
+    /// <summary>What the flag does (console-commands.json "help"); '' when no text exists. Only a parameter with text
+    /// gets a "?" button.</summary>
+    Help: string;
     /// <summary>The label of the field.</summary>
     /// <returns>The flag, or the argument text of a positional; followed by ' *' when the command needs it.</returns>
     function Caption: string;

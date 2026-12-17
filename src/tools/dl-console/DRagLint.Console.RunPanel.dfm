@@ -9,13 +9,13 @@ object DLRunPanel: TDLRunPanel
     Left = 0
     Top = 0
     Width = 719
-    Height = 58
+    Height = 104
     Align = alTop
     BevelOuter = bvNone
     TabOrder = 0
     DesignSize = (
       719
-      58)
+      104)
     object lblCommand: TLabel
       Left = 8
       Top = 3
@@ -71,12 +71,44 @@ object DLRunPanel: TDLRunPanel
       TabOrder = 3
       OnClick = btnCancelClick
     end
+    object lblHistory: TLabel
+      Left = 8
+      Top = 54
+      Width = 200
+      Height = 15
+      Caption = '&History (earlier commands of this project)'
+      FocusControl = cboHistory
+    end
+    object cboHistory: TComboBox
+      Left = 8
+      Top = 72
+      Width = 427
+      Height = 23
+      Style = csDropDownList
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 4
+      OnChange = cboHistoryChange
+    end
+    object btnSave: TButton
+      Left = 441
+      Top = 71
+      Width = 178
+      Height = 25
+      Hint = 'Save the output shown below as a text file'
+      Anchors = [akTop, akRight]
+      Caption = 'Sa&ve output...'
+      Enabled = False
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 5
+      OnClick = btnSaveClick
+    end
   end
   object memOutput: TMemo
     Left = 0
-    Top = 58
+    Top = 104
     Width = 719
-    Height = 233
+    Height = 187
     Align = alClient
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText

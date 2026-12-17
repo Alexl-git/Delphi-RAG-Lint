@@ -18,6 +18,10 @@ type
   TDLParamForm = class(TFrame)
     memHelp: TMemo;
     sbxParams: TScrollBox;
+    btnHelp: TButton;
+    /// <summary>Opens the help page of the command: its wiki page, else the website's feature list.</summary>
+    /// <param name="Sender">The "?" button.</param>
+    procedure btnHelpClick(Sender: TObject);
   strict private
     FForm: TDLCommandForm;
     FActive: Boolean;
@@ -33,6 +37,8 @@ type
     function FieldValue(pIndex: Integer): string;
     procedure FieldChange(Sender: TObject);
     procedure PickClick(Sender: TObject);
+    procedure FieldHelpClick(Sender: TObject);
+    function HelpHeader: string;
     function Values: TArray<string>;
     procedure ApplyExclusive;
   public
@@ -65,6 +71,7 @@ implementation
 uses
   System.SysUtils,
   Vcl.ExtCtrls,
+  DRagLint.Console.Help,
   DRagLint.Console.Writes,
   DRagLint.Console.Ui;
 
@@ -76,7 +83,8 @@ const
   LABEL_WIDTH = 190;
   LABEL_DROP = 4;
   FIELD_LEFT = 204;
-  FIELD_MARGIN = 44;
+  FIELD_MARGIN = 76;
+  HELP_PREFIX = 'hlp';
   PICK_WIDTH = 28;
   PICK_GAP = 4;
   PICKED_KINDS = [pkFile, pkFolder, pkDb];
@@ -89,8 +97,8 @@ begin
   FActive := True;
   FProject := pProject;
   FDb := pDb;
-  memHelp.Text := pForm.Title + sLineBreak + (if pForm.About <> '' then pForm.About + sLineBreak else '')
-    + (if pForm.WikiPage <> '' then 'Wiki page: ' + pForm.WikiPage + sLineBreak else '') + pForm.Help;
+  memHelp.Text := HelpHeader + pForm.Help;
+  btnHelp.Enabled := True;
   FBuilding := True;
   sbxParams.DisableAlign;
   try
@@ -106,6 +114,26 @@ begin
     FBuilding := False;
   end;
   ApplyExclusive;
+end;
+
+function TDLParamForm.HelpHeader: string;
+begin
+  Result := FForm.Title + sLineBreak + (if FForm.About <> '' then FForm.About + sLineBreak else '')
+    + (if FForm.WikiPage <> '' then 'Wiki page: ' + FForm.WikiPage + sLineBreak else '');
+end;
+
+procedure TDLParamForm.btnHelpClick(Sender: TObject);
+begin
+  if FActive then
+    OpenUrl(CommandHelpUrl(FForm));
+end;
+
+procedure TDLParamForm.FieldHelpClick(Sender: TObject);
+var
+  P: TDLParam;
+begin
+  P := FForm.Params[TButton(Sender).Tag];
+  memHelp.Text := HelpHeader + (if P.Flag <> '' then P.Flag else P.Arg) + ': ' + P.Help + sLineBreak + sLineBreak + FForm.Help;
 end;
 
 procedure TDLParamForm.ClearFields;
@@ -145,7 +173,7 @@ var
   P: TDLParam;
   Field: TWinControl;
   Caption: TLabel;
-  Pick: TButton;
+  Pick, Qm: TButton;
   Right: Integer;
 begin
   P := FForm.Params[pIndex];
@@ -179,6 +207,17 @@ begin
     Pick.SetBounds(Right + ScaleValue(PICK_GAP), pTop, ScaleValue(PICK_WIDTH), Field.Height);
     Pick.Anchors := [akTop, akRight];
     Pick.OnClick := PickClick;
+  end;
+  if P.Help <> '' then
+  begin
+    Qm := TButton.Create(sbxParams);
+    Qm.Parent := sbxParams;
+    Qm.Caption := '?';
+    Qm.Tag := pIndex;
+    Qm.SetBounds(Right + ScaleValue(PICK_GAP + PICK_WIDTH + PICK_GAP), pTop, ScaleValue(PICK_WIDTH), Field.Height);
+    Qm.Anchors := [akTop, akRight];
+    Qm.OnClick := FieldHelpClick;
+    MarkForTest(Qm, HELP_PREFIX + (if P.Flag <> '' then P.Flag else pIndex.ToString));
   end;
   Inc(pTop, ScaleValue(ROW_HEIGHT));
 end;

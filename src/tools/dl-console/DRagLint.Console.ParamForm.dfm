@@ -16,6 +16,20 @@ object DLParamForm: TDLParamForm
     ScrollBars = ssVertical
     TabOrder = 0
   end
+  object btnHelp: TButton
+    Left = 685
+    Top = 2
+    Width = 28
+    Height = 25
+    Hint = 'Open the help page of this command'
+    Anchors = [akTop, akRight]
+    Caption = '?'
+    Enabled = False
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 2
+    OnClick = btnHelpClick
+  end
   object sbxParams: TScrollBox
     Left = 0
     Top = 90

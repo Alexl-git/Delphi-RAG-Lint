@@ -106,6 +106,7 @@ begin
   Result.Alternative := BoolOf(pObj, 'alternative');
   Result.Repeatable := BoolOf(pObj, 'repeatable');
   Result.Writes := BoolOf(pObj, 'writes');
+  Result.Help := StrOf(pObj, 'help');
   if pObj.TryGetValue<TJSONArray>('values', Values) then
     for I := 0 to Values.Count - 1 do
       Result.Choices := Result.Choices + [Values.Items[I].Value];

@@ -15,6 +15,7 @@ uses
   DLT.V170console.Catalog,
   DLT.V170console.Gui,
   DLT.V170console.Join,
-  DLT.V170console.History;
+  DLT.V170console.History,
+  DLT.V170console.S2ce;
 
 end.

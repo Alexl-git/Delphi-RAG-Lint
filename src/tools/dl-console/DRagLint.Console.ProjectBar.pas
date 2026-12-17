@@ -20,12 +20,17 @@ type
     lblProject: TLabel;
     lblDb: TLabel;
     lblEngine: TStaticText;
+    lblRecent: TLabel;
+    cboRecent: TComboBox;
     edtProject: TEdit;
     edtDb: TEdit;
     btnProject: TButton;
     btnDb: TButton;
     btnOpen: TButton;
     btnEngine: TButton;
+    /// <summary>Opens the recent project the user picked.</summary>
+    /// <param name="Sender">The recent projects box.</param>
+    procedure cboRecentChange(Sender: TObject);
     /// <summary>Picks a project file and opens it.</summary>
     /// <param name="Sender">The button.</param>
     procedure btnProjectClick(Sender: TObject);
@@ -57,7 +62,10 @@ type
     procedure SetDb(const pValue: string);
     function GetEngineText: string;
     procedure SetEngineText(const pValue: string);
+    procedure SetRecent(const pValue: TArray<string>);
   public
+    /// <summary>The projects the box offers, newest first; picking one opens it (OnOpenProject).</summary>
+    property Recent: TArray<string> write SetRecent;
     /// <summary>The project file in the box.</summary>
     property Project: string read GetProject write SetProject;
     /// <summary>The index database in the box.</summary>
@@ -108,6 +116,27 @@ procedure TDLProjectBar.edtDbChange(Sender: TObject);
 begin
   if Assigned(FOnDbChange) then
     FOnDbChange(Self);
+end;
+
+procedure TDLProjectBar.SetRecent(const pValue: TArray<string>);
+begin
+  cboRecent.Items.BeginUpdate;
+  try
+    cboRecent.Items.Clear;
+    cboRecent.Items.AddStrings(pValue);
+  finally
+    cboRecent.Items.EndUpdate;
+  end;
+  cboRecent.ItemIndex := -1;
+end;
+
+procedure TDLProjectBar.cboRecentChange(Sender: TObject);
+begin
+  if cboRecent.ItemIndex < 0 then
+    Exit;
+  edtProject.Text := cboRecent.Items[cboRecent.ItemIndex];
+  if Assigned(FOnOpenProject) then
+    FOnOpenProject(Self);
 end;
 
 procedure TDLProjectBar.btnEngineClick(Sender: TObject);

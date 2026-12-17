@@ -42,6 +42,12 @@ type
     [Test] procedure Gui_WriteAsksAndCancelRunsNothing;
     /// <summary>After the owner says yes the writing command runs; a reading command never asks.</summary>
     [Test] procedure Gui_WriteConfirmedRuns;
+    /// <summary>The window remembers the project, lists recent projects, and keeps the commands per project.</summary>
+    [Test] procedure Gui_RemembersProjectAndCommands;
+    /// <summary>Save output is off without output, then writes the answer as the window shows it.</summary>
+    [Test] procedure Gui_SaveOutputWritesFile;
+    /// <summary>The "?" of a command opens its wiki page; the "?" of a field shows its text; none without text.</summary>
+    [Test] procedure Gui_HelpButtons;
   end;
 
 implementation
@@ -275,6 +281,104 @@ begin
     App.Free;
   end;
 end;
+
+function WaitFileText(const pFile, pPart: string): Boolean;
+var
+  Tries: Integer;
+begin
+  for Tries := 1 to 100 do
+  begin
+    if TFile.Exists(pFile) and TFile.ReadAllText(pFile).Contains(pPart) then
+      Exit(True);
+    Sleep(100);
+  end;
+  Result := False;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_RemembersProjectAndCommands;
+var
+  App: TDLGuiApp;
+  State: string;
+begin
+  State := Scratch('state.json');
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', State, '--project', FProject]);
+  try
+    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    App.SetText('edtCommand', 'drag-lint --version');
+    App.Click('btnRun');
+    Assert.IsTrue(App.WaitText('lblStatus', 'exit 0'), App.Text('lblStatus'));
+  finally
+    App.Free;
+  end;
+  Assert.IsTrue(WaitFileText(State, 'drag-lint --version'), 'the command is in the state file');
+  { second start: no --project, the last one comes back }
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', State]);
+  try
+    Assert.IsTrue(App.WaitText('edtProject', 'Small.dpr'), 'remembered: ' + App.Text('edtProject'));
+    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), 'it opened: ' + App.Text('lblStatus'));
+    Assert.AreEqual(1, App.ComboCount('cboRecent'), 'recent projects');
+    Assert.AreEqual(1, App.ComboCount('cboHistory'), 'commands of the project');
+    App.SelectCombo('cboHistory', 'drag-lint --version');
+    Assert.AreEqual('drag-lint --version', App.Text('edtCommand'), 'a pick fills the command line');
+    App.SetText('edtProject', '');
+    App.SelectCombo('cboRecent', FProject);
+    Assert.IsTrue(App.WaitText('edtProject', 'Small.dpr'), 'a recent project is opened');
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_SaveOutputWritesFile;
+var
+  App: TDLGuiApp;
+  Target: string;
+begin
+  Target := Scratch('saved.txt');
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('state2.json'),
+    '--save-to', Target]);
+  try
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    Assert.IsFalse(App.Enabled('btnSave'), 'Save output is off while there is no output');
+    App.SetText('edtCommand', 'drag-lint --version');
+    App.Click('btnRun');
+    Assert.IsTrue(App.WaitText('memOutput', 'drag-lint 1.'), App.Text('memOutput'));
+    Assert.IsTrue(App.WaitText('lblStatus', 'exit 0'), App.Text('lblStatus'));
+    Assert.IsTrue(App.Enabled('btnSave'), 'Save output is on');
+    App.Click('btnSave');
+    Assert.IsTrue(WaitFileText(Target, 'drag-lint 1.'), 'the file holds the output');
+    Assert.IsTrue(App.WaitText('lblStatus', 'saved'), App.Text('lblStatus'));
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV170ConsoleGuiTest.Gui_HelpButtons;
+var
+  App: TDLGuiApp;
+  Commands, UrlLog: string;
+begin
+  Commands := Scratch('cmds.json');
+  UrlLog := Scratch('urls.txt');
+  TFile.WriteAllText(Commands, '{"verbs":[{"verb":"query find-callers","usage":"query find-callers --name <Bar> [--json]",'
+    + '"summary":"x","wikiPage":"Find-Callers","params":[{"name":"--name","arg":"<Bar>","kind":"value","required":true,'
+    + '"help":"The bare member name."},{"name":"--json","kind":"switch"}]}]}');
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('state3.json'),
+    '--commands', Commands, '--url-log', UrlLog]);
+  try
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+    App.SelectTreeItem('trvCommands', 'query find-callers');
+    Assert.IsTrue(App.WaitControl('hlp--name'), 'a field with text has a "?"');
+    App.Click('hlp--name');
+    Assert.Contains(App.Text('memHelp'), 'The bare member name.');
+    App.Click('btnHelp');
+    Assert.IsTrue(WaitFileText(UrlLog, 'https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Find-Callers'), 'the wiki page');
+    Assert.IsFalse(App.HasControl('hlp--json'), 'a field without text has no "?"');
+  finally
+    App.Free;
+  end;
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TDLTV170ConsoleGuiTest);
 

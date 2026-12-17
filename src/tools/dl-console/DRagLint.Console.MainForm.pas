@@ -69,9 +69,17 @@ type
     FEngineHint: string;
     FEngine: string;
     FTestNames: Boolean;
+    FStateFile: string;
+    FState: string;
+    FCommandsFile: string;
+    FSaveTo: string;
     FForms: TArray<TDLCommandForm>;
     FQuestions: TObjectList<TDLQuestion>;
     procedure ReadSwitches;
+    procedure LoadState;
+    procedure SaveState;
+    procedure RememberProject(const pProject: string);
+    procedure CommandRun(const pText: string);
     procedure LoadEngine;
     procedure Ask(const pArgs: string; const pOnAnswer: TProc<Integer, string>);
     procedure OpenProject;
@@ -97,12 +105,18 @@ uses
   Winapi.Windows,
   DRagLint.Console.Catalog,
   DRagLint.Console.Engine,
+  DRagLint.Console.Help,
+  DRagLint.Console.History,
   DRagLint.Console.Ui;
 
 const
   SWITCH_ENGINE = '--engine';
   SWITCH_PROJECT = '--project';
   SWITCH_TEST_NAMES = '--test-names';
+  SWITCH_STATE = '--state';
+  SWITCH_SAVE_TO = '--save-to';
+  SWITCH_COMMANDS = '--commands';
+  SWITCH_URL_LOG = '--url-log';
   PROP_MAIN = 'MainForm';
 
 { TDLQuestion }
@@ -139,7 +153,10 @@ begin
   CommandList.OnPick := CommandPicked;
   ParamForm.OnChange := FieldsChanged;
   RunPanel.OnStatus := RunStatus;
+  RunPanel.OnCommandRun := CommandRun;
   ReadSwitches;
+  LoadState;
+  RunPanel.SaveTarget := FSaveTo;
   SetTestNames(FTestNames);
   if FTestNames then
     MarkTree(Self);
@@ -166,7 +183,60 @@ begin
     else if SameText(ParamStr(I - 1), SWITCH_ENGINE) then
       FEngineHint := ParamStr(I)
     else if SameText(ParamStr(I - 1), SWITCH_PROJECT) then
-      ProjectBar.Project := ParamStr(I);
+      ProjectBar.Project := ParamStr(I)
+    else if SameText(ParamStr(I - 1), SWITCH_STATE) then
+      FStateFile := ParamStr(I)
+    else if SameText(ParamStr(I - 1), SWITCH_SAVE_TO) then
+      FSaveTo := ParamStr(I)
+    else if SameText(ParamStr(I - 1), SWITCH_COMMANDS) then
+      FCommandsFile := ParamStr(I)
+    else if SameText(ParamStr(I - 1), SWITCH_URL_LOG) then
+      SetUrlLog(ParamStr(I));
+end;
+
+{ What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,
+  so the GUI tests never touch the owner's history. The last project comes back when its file still exists. }
+procedure TDLConsoleForm.LoadState;
+begin
+  if FStateFile = '' then
+    FStateFile := if FTestNames then '' else HistoryFile;
+  if FStateFile = '' then
+    Exit;
+  FState := LoadHistory(FStateFile);
+  ProjectBar.Recent := RecentProjects(FState);
+  if (ProjectBar.Project = '') and TFile.Exists(LastProject(FState)) then
+    ProjectBar.Project := LastProject(FState);
+end;
+
+procedure TDLConsoleForm.SaveState;
+begin
+  if FStateFile = '' then
+    Exit;
+  try
+    SaveHistory(FStateFile, FState);
+  except
+    on E: Exception do  { a locked or full disk must not stop the window }
+      lblStatus.Caption := 'history not saved: ' + E.Message;
+  end;
+end;
+
+procedure TDLConsoleForm.RememberProject(const pProject: string);
+begin
+  if FStateFile = '' then
+    Exit;
+  FState := SetLastProject(FState, pProject);
+  SaveState;
+  ProjectBar.Recent := RecentProjects(FState);
+  RunPanel.History := CommandsOf(FState, pProject);
+end;
+
+procedure TDLConsoleForm.CommandRun(const pText: string);
+begin
+  if (FStateFile = '') or (Trim(ProjectBar.Project) = '') then
+    Exit;
+  FState := AddCommand(FState, ProjectBar.Project, pText);
+  SaveState;
+  RunPanel.History := CommandsOf(FState, ProjectBar.Project);
 end;
 
 procedure TDLConsoleForm.LoadEngine;
@@ -190,7 +260,10 @@ begin
           ProjectBar.EngineText := pText.Trim + '   ' + FEngine;
         end);
       { console-commands.json beside the engine, else the engine's own --help }
-      FForms := LoadForms(FEngine, '');
+      if FCommandsFile <> '' then
+        FForms := ParseCommandsJson(TFile.ReadAllText(FCommandsFile))
+      else
+        FForms := LoadForms(FEngine, '');
       if FForms <> nil then
         CommandList.SetForms(FForms)
       else
@@ -245,6 +318,7 @@ begin
       if Db = '' then
         Db := ConventionDb(Project);  // a project the manifest does not name
       ProjectBar.Db := Db;
+      RememberProject(Project);
       lblStatus.Caption := if TFile.Exists(Db) then 'project opened'
         else 'project opened; its index does not exist yet: run index --project';
     end);

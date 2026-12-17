@@ -2,20 +2,20 @@ object DLProjectBar: TDLProjectBar
   Left = 0
   Top = 0
   Width = 1064
-  Height = 92
+  Height = 122
   Align = alTop
   TabOrder = 0
   object pnlProject: TPanel
     Left = 0
     Top = 0
     Width = 1064
-    Height = 92
+    Height = 122
     Align = alClient
     BevelOuter = bvNone
     TabOrder = 0
     DesignSize = (
       1064
-      92)
+      122)
     object lblProject: TLabel
       Left = 8
       Top = 11
@@ -31,6 +31,14 @@ object DLProjectBar: TDLProjectBar
       Height = 15
       Caption = '&Database'
       FocusControl = edtDb
+    end
+    object lblRecent: TLabel
+      Left = 8
+      Top = 69
+      Width = 39
+      Height = 15
+      Caption = 'Rece&nt'
+      FocusControl = cboRecent
     end
     object edtProject: TEdit
       Left = 76
@@ -83,6 +91,16 @@ object DLProjectBar: TDLProjectBar
       TabOrder = 4
       OnClick = btnDbClick
     end
+    object cboRecent: TComboBox
+      Left = 76
+      Top = 66
+      Width = 800
+      Height = 23
+      Style = csDropDownList
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 7
+      OnChange = cboRecentChange
+    end
     object btnEngine: TButton
       Left = 972
       Top = 36
@@ -98,7 +116,7 @@ object DLProjectBar: TDLProjectBar
     end
     object lblEngine: TStaticText
       Left = 76
-      Top = 67
+      Top = 98
       Width = 980
       Height = 19
       Anchors = [akLeft, akTop, akRight]
