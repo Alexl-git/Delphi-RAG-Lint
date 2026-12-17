@@ -27,9 +27,6 @@ type
     [Test] procedure P4NoSpawnFails;
     /// <summary>P4: a provider test's cases share the fixture-setup spawn (booked to the first case); the spawns are summed over the test's lines, all-zero still fails once.</summary>
     [Test] procedure P4ProviderCasesSumSpawns;
-    /// <summary>P4: a test that only reads what [SetupFixture] produced counts the setup spawn, booked to the fixture's first test;
-    /// RED: a fixture whose first test spawned nothing, or another fixture's spawn, is no evidence.</summary>
-    [Test] procedure P4SetupFixtureSpawnCounts;
     /// <summary>P4 RED: an exe row with no exe-mode line fails; an in-process run's lines are no evidence.</summary>
     [Test] procedure P4MissingEvidenceFails;
     /// <summary>P4: mode none is exempt; an unknown mode fails.</summary>
@@ -132,24 +129,6 @@ begin
     ResultsLine(RUN_EXE, TEST_A + '.CaseTwo', '0', '0')]);
   Assert.AreEqual(1, Integer(Length(V)), Joined(V));
   Assert.Contains(V[0], 'engine_spawns=0');
-end;
-
-procedure TParityP4P5Tests.P4SetupFixtureSpawnCounts;
-const
-  TEST_B = 'DLT.X.TFix.TestB';
-  ROW_B: TArray<string> = ['run_x.ps1', 'label b', 'TFix.TestB', 'exe', 'auto'];
-begin
-  var Start: string:= StartLine(RUN_EXE, 'exe');
-  var Ok: TArray<string>:= P4([ROW_B], [Start, ResultsLine(RUN_EXE, TEST_A, '2', '0'), ResultsLine(RUN_EXE, TEST_B, '0', '0')]);
-  Assert.AreEqual(0, Integer(Length(Ok)), Joined(Ok));
-  // RED: the first test shows no spawn, so the setup ran no engine; a later test's own spawn proves nothing for TestB
-  var V: TArray<string>:= P4([ROW_B], [Start, ResultsLine(RUN_EXE, TEST_A, '0', '0'), ResultsLine(RUN_EXE, TEST_B, '0', '0'),
-    ResultsLine(RUN_EXE, 'DLT.X.TFix.TestC', '4', '0')]);
-  Assert.AreEqual(1, Integer(Length(V)), Joined(V));
-  Assert.Contains(V[0], 'engine_spawns=0');
-  // RED: the spawn of another fixture
-  V:= P4([ROW_B], [Start, ResultsLine(RUN_EXE, 'DLT.X.TFixTwo.TestA', '2', '0'), ResultsLine(RUN_EXE, TEST_B, '0', '0')]);
-  Assert.AreEqual(1, Integer(Length(V)), Joined(V));
 end;
 
 procedure TParityP4P5Tests.P4MissingEvidenceFails;
