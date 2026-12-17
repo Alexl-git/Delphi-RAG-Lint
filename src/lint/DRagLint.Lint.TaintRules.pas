@@ -2292,9 +2292,8 @@ begin
         and (Sym(STORE_PROJECT, A.ParentId).Kind in [skClass, skRecord, skInterface]));
   if not Result then
   begin
-    var Levels: Integer:= StrToIntDef(GetEnvironmentVariable('DL_SHARE'), SHARE_LEVELS);
-    var UpR: TArray<Int64>:= CallersWithin(R, Levels);
-    for var Id: Int64 in CallersWithin(W, Levels) do Result:= Result or InInt64s(Id, UpR);
+    var UpR: TArray<Int64>:= CallersWithin(R, SHARE_LEVELS);
+    for var Id: Int64 in CallersWithin(W, SHARE_LEVELS) do Result:= Result or InInt64s(Id, UpR);
   end;
   FRelated.Add(KeyW + '|' + KeyR, Result);
 end;
