@@ -436,7 +436,7 @@ const
   TC_END = 5;
   SQL_TYPES = 'SELECT id, file_id, kind, qualified_name, start_line, end_line FROM symbols ' +
     'WHERE kind IN (''class'', ''interface'', ''record'') ORDER BY id';
-  SQL_PARAMS = 'SELECT parent_id, name, signature FROM symbols WHERE kind = ''param'' ORDER BY parent_id, id';
+  SQL_PARAMS = 'SELECT parent_id, name, signature FROM symbols WHERE kind = ''param'' ORDER BY parent_id, start_line, start_col, id';
   SQL_CALL_PAIRS = 'SELECT r.enclosing_symbol_id AS caller, e.target_symbol_id AS callee ' +
     'FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +
     'WHERE e.confidence = ''certain'' AND r.enclosing_symbol_id IS NOT NULL AND %s ' +

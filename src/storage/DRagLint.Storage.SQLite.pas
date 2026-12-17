@@ -12678,7 +12678,7 @@ begin
   // SQLite LIKE is case-insensitive for ASCII by default.
   FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name LIMIT :lim');
 
-  FQFindAllChildren:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line');
+  FQFindAllChildren:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id');
 
   // v0.25: dead-code finder - symbols with no entry in refs.name_text
   FQFindNoCallers:= NewQuery(
@@ -13029,7 +13029,14 @@ const
     '''hi'',''lo'',''swap'',''paramstr'',''paramcount'',''integer'',''cardinal'',''boolean'',''byte'',''word'',' +
     '''longint'',''longword'',''shortint'',''smallint'',''int64'',''uint64'',''nativeint'',''nativeuint'',' +
     '''char'',''ansichar'',''widechar'',''string'',''ansistring'',''widestring'',''unicodestring'',' +
-    '''pointer'',''pchar'',''double'',''single'',''extended'',''currency'',''dword'')';
+    '''pointer'',''pchar'',''double'',''single'',''extended'',''currency'',''dword'',' +
+    { 1.70 K3: the pointer types System declares -- a cast to one is no activity }
+    '''pansichar'',''pwidechar'',''pansistring'',''pboolean'',''pbyte'',''pcardinal'',''pcurrency'',''pdate'',''pdatetime'',' +
+    '''pdouble'',''pextended'',''pfixedint'',''pfixeduint'',''pguid'',''pint16'',''pint32'',''pint64'',''pinteger'',' +
+    '''pinterface'',''pintptr'',''plongbool'',''plongint'',''plongword'',''pnativeint'',''pnativeuint'',''polevariant'',' +
+    '''ppansichar'',''ppchar'',''ppointer'',''ppwidechar'',''prawbytestring'',''pshortint'',''pshortstring'',''psingle'',' +
+    '''psmallint'',''pstring'',''puint16'',''puint32'',''puint64'',''puintptr'',''punicodestring'',''punknown'',' +
+    '''putf8string'',''pvariant'',''pwidestring'',''pword'',''pwordbool'')';
 
 function TSQLiteSymbolStore.GetInitDeps(const AUnitSymbolId: Int64; out ATargets: TArray<string>): Boolean;
 var
@@ -22368,7 +22375,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line';
+    Q.SQL.Text:= 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';
     Q.ParamByName('pid').AsLargeInt:= AParentId;
     Q.Open;
     while not Q.Eof do

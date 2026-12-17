@@ -546,7 +546,7 @@ type
 implementation
 
 uses
-  System.Generics.Defaults, { 1.69 CLASSREF-LIB: TComparer -- library params in id order }
+  System.Generics.Defaults, { 1.69 CLASSREF-LIB: TComparer -- library params in declaration order }
   DRagLint.Core.FileTime,
   System.IOUtils,
   System.Hash,
@@ -1310,13 +1310,13 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { Params of every routine some call edge targets, in declaration order --
-      the parser emits one param row per name, in source order, so id order is
-      argument order. }
+    { Params of every routine some call edge targets, in declaration order: the
+      parser emits one param row per name at its own position. Never id order: an
+      in-place re-parse keeps old ids (1.70 K1). }
     Q.SQL.Text:=
       'SELECT p.id, p.parent_id, p.signature FROM symbols p ' +
       'WHERE p.kind = ''param'' AND p.parent_id IN (SELECT DISTINCT target_symbol_id FROM call_edges) ' +
-      'ORDER BY p.parent_id, p.id';
+      'ORDER BY p.parent_id, p.start_line, p.start_col, p.id';
     Q.Open;
     FldId := Q.FieldByName('id');
     FldPar:= Q.FieldByName('parent_id');
@@ -1442,7 +1442,7 @@ var
           TArray.Sort<TSymbol>(Kids, TComparer<TSymbol>.Construct(
             function(const L, R: TSymbol): Integer
             begin
-              Result:= if L.Id < R.Id then -1 else if L.Id > R.Id then 1 else 0;
+              Result:= if L.StartLine <> R.StartLine then L.StartLine - R.StartLine else L.StartCol - R.StartCol;
             end));
           var Idx:= 0;
           for var K in Kids do
