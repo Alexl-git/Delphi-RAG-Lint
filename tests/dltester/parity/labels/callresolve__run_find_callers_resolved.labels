@@ -1,0 +1,13 @@
+without --resolved: still returns caller(s) (name-based, unchanged)	static+runtime	1	
+without --resolved: no target_qname grouping marker	static+runtime	1	
+without --resolved: no confidence tagging	static+runtime	1	
+--resolved --json: parses as JSON array	static+runtime	1	
+--resolved --json: at least 4 resolved callers (Field/Param/Local/Self+bare)	static+runtime	1	
+TAlpha.Run has >= 2 resolved callers (field + param sites)	static+runtime	1	
+TBeta.Run has >= 1 resolved caller (typed-local site)	static+runtime	1	
+TCaller.Run has >= 1 resolved caller (Self/bare site)	static+runtime	1	
+ViaField lands under TAlpha.Run (not TBeta/TCaller)	static+runtime	1	
+ViaParam lands under TAlpha.Run (not TBeta/TCaller)	static+runtime	1	
+ViaLocal lands under TBeta.Run (not TAlpha/TCaller)	static+runtime	1	
+every resolved caller tagged certain|ambiguous	static+runtime	1	
+every row has caller_qname/file/confidence/target_qname	static+runtime	1	

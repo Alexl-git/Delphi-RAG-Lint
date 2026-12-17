@@ -1,0 +1,18 @@
+index exits 0	static+runtime	1	
+POS-WRITE Result.Streaming := binds TJob.Streaming, mode write	static+runtime	1	
+POS-READ if Result.Streaming binds TJob.Streaming, mode read	static+runtime	1	
+POS-CALL Result.Start() has a call edge to TJob.Start	static+runtime	1	
+NEG-LOCAL a local Result: TOtherJob binds TOtherJob.Streaming, never TJob's	static+runtime	1	
+NEG-ANON Result inside an anonymous function never binds TJob.Streaming	static+runtime	1	
+POS-AFTER-ANON Result after the anonymous method closes still binds TJob.Streaming	static+runtime	1	
+RCV-DUP-FIRST J (first inline var, TJob) binds TJob.Streaming	static+runtime	1	
+RCV-DUP-SECOND J (second inline var, TOtherJob) binds TOtherJob.Streaming	static+runtime	1	
+RCV-LATE GPeer before the inline GPeer is declared never binds TOtherJob.Streaming	static+runtime	1	
+RCV-INNER-LATE the inline GPeer: TOtherJob binds TOtherJob.Streaming	static+runtime	1	
+PV-ANON-CALL Result := GetNum inside an anonymous function: Integer is a call edge to GetNum	static+runtime	1	
+PV-OUTER-ADDR Result := GetNum in a function returning TNumFn is no call edge (address)	static+runtime	1	
+POS-ANON-SAME Result inside an anonymous function: TJob in a TJob function binds TJob.Streaming	static+runtime	1	
+PV-ANON-SAME-ADDR Result := GetNum inside an anonymous function: TNumFn is no call edge (address)	static+runtime	1	
+QUAL-POS-ANON Result inside function: uResRecv.TJob in a TJob function binds TJob.Streaming	static+runtime	1	
+QUAL-PV-ANON-ADDR Result := GetNum inside function: TNumFn in a uResRecv.TNumFn function is no call edge (address)	static+runtime	1	
+QUAL-NEG-ANON Result inside function: uResRecv.TOtherJob in a TJob function never binds TJob.Streaming	static+runtime	1	

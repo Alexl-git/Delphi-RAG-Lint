@@ -350,7 +350,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..110] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..111] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -437,6 +437,7 @@ const
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
     (Name: 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';       Purpose: 'test hook: delay per indexed file'),
     (Name: 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';        Purpose: 'test hook: delay per linted file'),
+    (Name: 'DRAGLINT_TEST_MAX_PIECE_CHARS';           Purpose: 'test hook: longest piece of text (characters) a document writer may emit at once'),
     (Name: 'DRAGLINT_TEST_METRIC_ALGO_BUMP';          Purpose: 'test hook: bumps the routine-metric marker hash version'),
     (Name: 'DRAGLINT_TEST_REINDEX_TIMEOUT_MS';       Purpose: 'test hook: reindex timeout'),
     (Name: 'DRAGLINT_TEST_CC_STAMP_ONLY';             Purpose: 'test hook: a stored closure scan is validated by the unit stamp only, not its include files (an unsound key)'),
@@ -2986,6 +2987,36 @@ begin
   end; // try
 end; // function
 
+/// <summary>Drops the documents beside a project file (.md, .sql, .ini, .json, .pdf) that an exclude glob names.</summary>
+/// <param name="AScope">The result of ExpandProjectScope.</param>
+/// <param name="AExclude">--exclude plus the manifest's global and section `exclude`; matched, like a folder walk
+/// does, against the file name, and also against the full path.</param>
+/// <returns>AScope without the named documents, order kept.</returns>
+/// <remarks>MASK-169. A compile-closure unit is never dropped: an exclude glob only marks it stale (owner OQ4). An already
+/// indexed document that is dropped here leaves the index through the out-of-scope eviction of the same run.</remarks>
+function DropExcludedDocs(const AScope, AExclude: TArray<string>): TArray<string>;
+begin
+  if Length(AExclude) = 0 then Exit(AScope);
+  Result:= [];
+  for var F: string in AScope do
+  begin
+    var IsDoc: Boolean:= IsTextDocExt(ExtractFileExt(F)) or SameText(ExtractFileExt(F), '.sql');
+    if not (IsDoc and (TGlob.MatchesAny(ExtractFileName(F), AExclude) or TGlob.MatchesAny(F, AExclude))) then Result:= Result + [F];
+  end;
+end;
+
+/// <summary>The exclude globs the manifest gives a database: the global ones plus those of the section that owns it.</summary>
+/// <param name="AManifest">The manifest the run loaded.</param>
+/// <param name="ADb">The DB the run writes.</param>
+/// <returns>The global globs alone for a DB no section owns.</returns>
+function ManifestExcludesFor(const AManifest: TIndexManifest; const ADb: string): TArray<string>;
+begin
+  Result:= AManifest.GlobalExclude;
+  for var Sec: TIndexSection in AManifest.Sections do
+    if (Sec.Source <> 'registry-libraries') and SameText(ExpandFileName(ExpandSectionDb(AManifest, Sec)), ExpandFileName(ADb)) then
+      Result:= Result + Sec.Exclude;
+end;
+
 /// <summary>True when an expanded project scope holds at least one file the
 /// indexer can actually parse, i.e. anything other than the bare .dproj
 /// anchor.</summary>
@@ -4475,7 +4506,7 @@ begin
               { Same scope expansion as `index --project` (sibling .dfm + the
                 project file). Before this, closure sections indexed .pas/.inc
                 only: Loader.sqlite held 84 files, dfm 0, dpr 0. }
-              Scope:= ExpandProjectScope(F, CR.Files);
+              Scope:= DropExcludedDocs(ExpandProjectScope(F, CR.Files), ExcludePatterns);
               { The same fail-loudly rule the standalone `index --project` arm
                 applies (DoIndex), unified here so the two arms agree about
                 FAILURE as well as about scope. Tested on the EXPANDED SCOPE, not
@@ -7013,7 +7044,7 @@ begin
           { The closure is .pas/.inc only; ExpandProjectScope adds each unit's
             sibling .dfm and the project file(s). See its remarks for why both are
             load-bearing. }
-          Folders:= ExpandProjectScope(AArgs.ProjectPath, CR.Files);
+          Folders:= DropExcludedDocs(ExpandProjectScope(AArgs.ProjectPath, CR.Files), AArgs.ExcludeGlobs + ManifestExcludesFor(TargetManifest, ResolvedDb));
           { v151 EXCL (owner OQ4): a project index never drops a closure unit. --exclude-under prunes
             library (folder) walks only; a closure unit under such a root stays and is named here. }
           var KeptUnder: TArray<string>:= PathsUnderExcludeRoots(Folders, AArgs.ExcludeUnder);
@@ -7770,6 +7801,113 @@ begin
   if ASym.ImplStartLine > 0 then
     Result:= Result + System.SysUtils.Format('  [impl %d-%d]', [ASym.ImplStartLine, ASym.ImplEndLine]);
 end;
+
+{ One symbol as its --json object; the caller owns it. AFile and APlace are left out when empty. }
+function SymbolToJson(const ASym: TSymbol; AFuzzy: Boolean; const AMatchKind, AFile, APlace: string): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('id', TJSONNumber.Create(ASym.Id));
+  { 'exact' | 'fuzzy' -- see the AFuzzy param. A consumer that wants only
+    real hits must reject 'fuzzy'; the row is a SUGGESTION, and the name
+    it carries is NOT the name that was asked for. }
+  { AMatchKind exists because `exact` is a CLAIM ABOUT THE NAME, not a
+    statement that the lookup succeeded: it tells a consumer "this symbol
+    IS what you asked for". A --name-like row is neither exact nor fuzzy
+    -- `qlitesymbol` matched TSQLiteSymbolStore as a SUBSTRING, and
+    labelling that `exact` asserts something false in precisely the way
+    this field was added to prevent. Callers with a third kind of match
+    pass its name; every existing caller is unchanged. }
+  if AMatchKind <> '' then Result.AddPair('match_kind', AMatchKind)
+  else Result.AddPair('match_kind', (if AFuzzy then 'fuzzy' else 'exact'));
+  Result.AddPair('kind', ASym.Kind.ToText);
+  Result.AddPair('name'          , ASym.Name         );
+  Result.AddPair('qualified_name', ASym.QualifiedName);
+  Result.AddPair('signature'     , ASym.Signature    );
+  Result.AddPair('modifiers'     , ASym.Modifiers    );
+  Result.AddPair('section'       , ASym.Section      );
+  { v22: emitted UNCONDITIONALLY, unlike heritage just below, and that is
+    the point rather than an inconsistency. An omitted-when-empty field
+    cannot express "this routine has no directives" -- it is
+    indistinguishable from an engine that does not know the column at all,
+    so the negative control could not be written. '' means none; the field
+    being absent means the engine predates v22. }
+  Result.AddPair('directives'    , ASym.Directives   );
+  Result.AddPair('vis_explicit'  , TJSONBool.Create(ASym.VisExplicit));
+  { v23 (spec G1/G8): the generic parameter list as written ('T: class',
+    'K, V'); '' for a non-generic symbol. `name` stays BARE -- the
+    display form is name<generic_params>, see TSymbol.DisplayName. }
+  Result.AddPair('generic_params', ASym.GenericParams);
+  { v22: is_virtual was never in this JSON. It is added here because a
+    guard asserting the v12 bit is UNCHANGED by the directives work had no
+    way to observe it -- and an assertion whose subject is absent from the
+    output reads an absent field as False and passes for the wrong reason.
+    Measured exactly that way while writing run_directives_in_index.ps1. }
+  Result.AddPair('is_virtual'    , TJSONBool.Create(ASym.IsVirtual));
+  { 1.40 (CLASSCTOR-KIND): declared with `class`. Always present, so a
+    consumer can tell False from an engine that predates the column. }
+  Result.AddPair('is_class_method', TJSONBool.Create(ASym.IsClassMethod));
+  { v11 (M1): class/interface ancestor list; omitted when empty. }
+  if ASym.Heritage <> '' then Result.AddPair('heritage', ASym.Heritage);
+  { interface-section symbols (and members of interface-section types) are
+    callable from another unit; implementation-only ones are not. }
+  Result.AddPair('usable_from_other_units', TJSONBool.Create(ASym.Section <> 'implementation'));
+  Result.AddPair('file_id', TJSONNumber.Create(ASym.FileId));
+  { v8: resolved absolute path (the index has it in files.path; the JSON
+    used to drop it, leaving only the internal file_id). Per-symbol so a
+    multi-db query reports each symbol's own store path. }
+  if AFile <> '' then Result.AddPair('file', AFile);
+  Result.AddPair('start_line', TJSONNumber.Create(ASym.StartLine));
+  Result.AddPair('start_col' , TJSONNumber.Create(ASym.StartCol ));
+  Result.AddPair('end_line'  , TJSONNumber.Create(ASym.EndLine  ));
+  Result.AddPair('end_col'   , TJSONNumber.Create(ASym.EndCol   ));
+  { v9: the routine's implementation BODY span (header..final 'end');
+    0 when the symbol has no body. start_line/end_line stay the decl. }
+  Result.AddPair('impl_start_line', TJSONNumber.Create(ASym.ImplStartLine));
+  Result.AddPair('impl_end_line'  , TJSONNumber.Create(ASym.ImplEndLine  ));
+  { C2.5: the line of the forward declaration this row was folded from
+    (`TFoo = class;` earlier in the same unit). OMITTED when there is none,
+    like heritage: the field's presence IS the statement "a stub was folded". }
+  if ASym.ForwardLine > 0 then Result.AddPair('forward_line', TJSONNumber.Create(ASym.ForwardLine));
+  if APlace <> '' then Result.AddPair('place', APlace); { v156 TS-N: where the entity lives }
+end;
+
+{ The --json array of PrintSymbols, row by row (JsonRowsSource): the array of a whole library index does not fit one
+  string. The repository rows go in front of symbol ARepoAt, at the end when it is past the last one; -1 = none. }
+function SymbolsJsonSource(const ASymbols: TArray<TSymbol>; const AFilePaths: TArray<string>; AFuzzy: Boolean;
+  const AMatchKind: string; const APlaces: TArray<string>; const ARepoRows: TArray<TRepoNameRow>; ARepoAt: Integer): TTextSource;
+var
+  Symbols: TArray<TSymbol>;
+  Files, Places: TArray<string>;
+  RepoRows: TArray<TRepoNameRow>;
+  MatchKind: string;
+  RepoFrom, RepoCount: Integer;
+  Envelope: TJSONArray;
+begin
+  Symbols:= ASymbols;
+  Files:= AFilePaths;
+  Places:= APlaces;
+  RepoRows:= ARepoRows;
+  MatchKind:= AMatchKind;
+  RepoCount:= if ARepoAt < 0 then 0 else Integer(Length(RepoRows));
+  RepoFrom:= Min(ARepoAt, Integer(Length(Symbols)));
+  Envelope:= TJSONArray.Create;
+  try
+    Result:= JsonRowsSource(Envelope, Envelope, 1, Integer(Length(Symbols)) + RepoCount,
+      function(ARow: Integer): TJSONValue
+      var
+        i: Integer;
+      begin
+        { v156 TS-N: the repository rows sit between project and library rows }
+        if (RepoCount > 0) and (ARow >= RepoFrom) and (ARow < RepoFrom + RepoCount) then Exit(RepoNameRowJson(RepoRows[ARow - RepoFrom]));
+        i:= if (RepoCount > 0) and (ARow >= RepoFrom) then ARow - RepoCount else ARow;
+        Result:= SymbolToJson(Symbols[i], AFuzzy, MatchKind, (if i <= High(Files) then Files[i] else ''),
+          (if i <= High(Places) then Places[i] else ''));
+      end);
+  finally
+    Envelope.Free;
+  end;
+end;
+
 /// <param name="AFuzzy">True when these rows came from the FUZZY FALLBACK (the
 ///  trigram + Levenshtein path taken only after an exact lookup returned zero
 ///  rows), not from an exact match. Emits <c>"match_kind"</c> in the JSON.</param>
@@ -7789,91 +7927,13 @@ procedure PrintSymbols(const ASymbols: TArray<TSymbol>; AsJson: Boolean; const A
   AFuzzy: Boolean = False; const AMatchKind: string = ''; const APlaces: TArray<string> = nil;
   const ARepoRows: TArray<TRepoNameRow> = nil; ARepoAt: Integer = -1);
 var
-  JArr: TJSONArray ;
-  JObj: TJSONObject;
   Sym : TSymbol    ;
   Line: string     ;
   i   : Integer    ;
 begin
   if AsJson then
   begin
-    JArr:= TJSONArray.Create;
-    try
-      for i:= 0 to High(ASymbols) do
-      begin
-        if i = ARepoAt then AppendRepoRowsJson(JArr, ARepoRows); { v156 TS-N: the repository rows sit between project and library rows }
-        Sym:= ASymbols[i];
-        JObj:= TJSONObject.Create;
-        JObj.AddPair('id', TJSONNumber.Create(Sym.Id));
-        { 'exact' | 'fuzzy' -- see the AFuzzy param. A consumer that wants only
-          real hits must reject 'fuzzy'; the row is a SUGGESTION, and the name
-          it carries is NOT the name that was asked for. }
-        { AMatchKind exists because `exact` is a CLAIM ABOUT THE NAME, not a
-          statement that the lookup succeeded: it tells a consumer "this symbol
-          IS what you asked for". A --name-like row is neither exact nor fuzzy
-          -- `qlitesymbol` matched TSQLiteSymbolStore as a SUBSTRING, and
-          labelling that `exact` asserts something false in precisely the way
-          this field was added to prevent. Callers with a third kind of match
-          pass its name; every existing caller is unchanged. }
-        if AMatchKind <> '' then JObj.AddPair('match_kind', AMatchKind)
-        else JObj.AddPair('match_kind', (if AFuzzy then 'fuzzy' else 'exact'));
-        JObj.AddPair('kind', Sym.Kind.ToText);
-        JObj.AddPair('name'          , Sym.Name         );
-        JObj.AddPair('qualified_name', Sym.QualifiedName);
-        JObj.AddPair('signature'     , Sym.Signature    );
-        JObj.AddPair('modifiers'     , Sym.Modifiers    );
-        JObj.AddPair('section'       , Sym.Section      );
-        { v22: emitted UNCONDITIONALLY, unlike heritage just below, and that is
-          the point rather than an inconsistency. An omitted-when-empty field
-          cannot express "this routine has no directives" -- it is
-          indistinguishable from an engine that does not know the column at all,
-          so the negative control could not be written. '' means none; the field
-          being absent means the engine predates v22. }
-        JObj.AddPair('directives'    , Sym.Directives   );
-        JObj.AddPair('vis_explicit'  , TJSONBool.Create(Sym.VisExplicit));
-        { v23 (spec G1/G8): the generic parameter list as written ('T: class',
-          'K, V'); '' for a non-generic symbol. `name` stays BARE -- the
-          display form is name<generic_params>, see TSymbol.DisplayName. }
-        JObj.AddPair('generic_params', Sym.GenericParams);
-        { v22: is_virtual was never in this JSON. It is added here because a
-          guard asserting the v12 bit is UNCHANGED by the directives work had no
-          way to observe it -- and an assertion whose subject is absent from the
-          output reads an absent field as False and passes for the wrong reason.
-          Measured exactly that way while writing run_directives_in_index.ps1. }
-        JObj.AddPair('is_virtual'    , TJSONBool.Create(Sym.IsVirtual));
-        { 1.40 (CLASSCTOR-KIND): declared with `class`. Always present, so a
-          consumer can tell False from an engine that predates the column. }
-        JObj.AddPair('is_class_method', TJSONBool.Create(Sym.IsClassMethod));
-        { v11 (M1): class/interface ancestor list; omitted when empty. }
-        if Sym.Heritage <> '' then JObj.AddPair('heritage', Sym.Heritage);
-        { interface-section symbols (and members of interface-section types) are
-          callable from another unit; implementation-only ones are not. }
-        JObj.AddPair('usable_from_other_units', TJSONBool.Create(Sym.Section <> 'implementation'));
-        JObj.AddPair('file_id', TJSONNumber.Create(Sym.FileId));
-        { v8: resolved absolute path (the index has it in files.path; the JSON
-          used to drop it, leaving only the internal file_id). Per-symbol so a
-          multi-db query reports each symbol's own store path. }
-        if (i <= High(AFilePaths)) and (AFilePaths[i] <> '') then JObj.AddPair('file', AFilePaths[i]);
-        JObj.AddPair('start_line', TJSONNumber.Create(Sym.StartLine));
-        JObj.AddPair('start_col' , TJSONNumber.Create(Sym.StartCol ));
-        JObj.AddPair('end_line'  , TJSONNumber.Create(Sym.EndLine  ));
-        JObj.AddPair('end_col'   , TJSONNumber.Create(Sym.EndCol   ));
-        { v9: the routine's implementation BODY span (header..final 'end');
-          0 when the symbol has no body. start_line/end_line stay the decl. }
-        JObj.AddPair('impl_start_line', TJSONNumber.Create(Sym.ImplStartLine));
-        JObj.AddPair('impl_end_line'  , TJSONNumber.Create(Sym.ImplEndLine  ));
-        { C2.5: the line of the forward declaration this row was folded from
-          (`TFoo = class;` earlier in the same unit). OMITTED when there is none,
-          like heritage: the field's presence IS the statement "a stub was folded". }
-        if Sym.ForwardLine > 0 then JObj.AddPair('forward_line', TJSONNumber.Create(Sym.ForwardLine));
-        if (i <= High(APlaces)) and (APlaces[i] <> '') then JObj.AddPair('place', APlaces[i]); { v156 TS-N: where the entity lives }
-        JArr.AddElement(JObj);
-      end; // for
-      if ARepoAt >= Length(ASymbols) then AppendRepoRowsJson(JArr, ARepoRows);
-      WriteStdoutDocument(JArr.Format(2) + sLineBreak); // after every stderr byte (T2i R18)
-    finally
-      JArr.Free;
-    end; // try
+    WriteStdoutDocument(WithLineEnd(SymbolsJsonSource(ASymbols, AFilePaths, AFuzzy, AMatchKind, APlaces, ARepoRows, ARepoAt))); // after every stderr byte (T2i R18)
   end // if
   else
   begin
@@ -15733,7 +15793,8 @@ begin
     Exit;
   end;
   var CmdArgs: string:= 'warm-rule-cache --detached --db "' + AProjectDb + '"';
-  if ALibraryDb <> '' then CmdArgs:= CmdArgs + ' --library-db "' + ALibraryDb + '"';
+  { the manifest may name a library that is not built yet; the child refuses a missing --library-db }
+  if SameText(ALibraryDb, 'none') or TFile.Exists(ALibraryDb) then CmdArgs:= CmdArgs + ' --library-db "' + ALibraryDb + '"';
   var Pid: Cardinal;
   if StartDetachedSelf(CmdArgs, Pid) then
     Writeln(Format('rule-cache: warming in the background (pid %d); until it finishes the next lint fills it', [Pid]))
@@ -15972,8 +16033,10 @@ var
   { The dead-owner sweep runs once per process, not once per lint. }
   GStandInSwept: Boolean = False;
 
-{ Removes every `<ATempRoot>\drag-lint-standin-<pid>` directory whose owning
-  process no longer exists.
+{ Removes every `<ATempRoot>\<APrefix><pid>` and `<APrefix><pid>_<anything>`
+  directory whose owning process no longer exists. Two callers: the stand-in
+  directories (drag-lint-standin-<pid>) and, since 1.69.1, the dcc work folders
+  of check-unit (draglint_checkunit_<pid>_<guid>).
 
   THE LEAK (TH-2, 2026-09-28). The stand-in directory is per-PROCESS by design
   -- the same buffer reuses one path, two engines cannot collide -- and nothing
@@ -15986,20 +16049,20 @@ var
   (ERROR_INVALID_PARAMETER). A live process of any user -- access denied
   included -- keeps its directory, so a concurrent engine is never touched.
   Best-effort: a directory that cannot be removed is left for the next sweep.
-  Pinned by tests\autotest\run_lint_stand_in_for.ps1 B8/B9. }
-procedure SweepDeadStandInDirs(const ATempRoot: string);
+  Pinned by DLTester units DLT.T4ds3.LintStandInFor (B8/B9) and
+  DLT.V1691checkunit.Fixes (DeadOwnerFoldersAreSwept). }
+procedure SweepDeadOwnerDirs(const ATempRoot, APrefix: string);
 var
   Dir : string ;
   Tail: string ;
   Pid : Integer;
   H   : THandle;
 begin
-  if GStandInSwept then Exit;
-  GStandInSwept:= True;
   try
-    for Dir in TDirectory.GetDirectories(ATempRoot, STANDIN_DIR_PREFIX + '*') do
+    for Dir in TDirectory.GetDirectories(ATempRoot, APrefix + '*') do
     begin
-      Tail:= Copy(ExtractFileName(Dir), Length(STANDIN_DIR_PREFIX) + 1, MaxInt);
+      Tail:= Copy(ExtractFileName(Dir), Length(APrefix) + 1, MaxInt);
+      if Tail.Contains('_') then Tail:= Tail.Substring(0, Tail.IndexOf('_'));
       if (not TryStrToInt(Tail, Pid)) or (Pid <= 0) or (Cardinal(Pid) = GetCurrentProcessId) then Continue;
       H:= OpenProcess(SYNCHRONIZE, False, DWORD(Pid));
       if H <> 0 then
@@ -16011,13 +16074,21 @@ begin
       try
         TDirectory.Delete(Dir, True);
       except
-        on E: Exception do TraceLintChecker('stand-in sweep kept ' + Dir + ': ' + E.Message);
+        on E: Exception do TraceLintChecker('dead-owner sweep kept ' + Dir + ': ' + E.Message);
       end;
     end;
   except
-    { The sweep is housekeeping: it must never fail the lint it runs inside. }
-    on E: Exception do TraceLintChecker('stand-in sweep skipped: ' + E.Message);
+    { The sweep is housekeeping: it must never fail the verb it runs inside. }
+    on E: Exception do TraceLintChecker('dead-owner sweep skipped: ' + E.Message);
   end;
+end;
+
+{ The stand-in directories of dead processes, once per process. }
+procedure SweepDeadStandInDirs(const ATempRoot: string);
+begin
+  if GStandInSwept then Exit;
+  GStandInSwept:= True;
+  SweepDeadOwnerDirs(ATempRoot, STANDIN_DIR_PREFIX);
 end;
 
 /// <summary>Holds each unused-unit-in-uses finding to the uses clause of the
@@ -20531,60 +20602,95 @@ end; // function
 /// menu enablement predicate (Task 8). Note: the enum-helper generator's own
 /// existing-helper guard uses the symbol-identity-scoped
 /// FindHelpersOfTypeSymbol (Task 9b), not this bare-name verb.</summary>
-/// <param name="AArgs">Consumes Name (positional &lt;T&gt; or --name), DbPath
-/// (--db), AsJson.</param>
+/// <param name="AArgs">Consumes Name (positional &lt;T&gt; or --name), DbPaths
+/// (every --db is read; a helper listed twice is one row), AsJson.</param>
 /// <returns>0 always (zero edges is a valid, non-error result -- "no helper
 /// exists yet" is exactly what the IDE enablement check wants to see); 2 on a
 /// usage/db error.</returns>
 function DoHelpersOf(const AArgs: TArgs): Integer;
+type
+  THelperRow = record
+    Helper: string;
+    Target: string;
+    UnitPath: string;
+  end;
 var
-  Store: ISymbolStore     ;
-  Ok   : Boolean          ;
-  Edges: TArray<THelperEdge>;
-  E    : THelperEdge      ;
-  TargetName: string      ;
-  HelperSym : TSymbol     ;
-  UnitPath  : string      ;
+  Store     : ISymbolStore       ;
+  Ok        : Boolean            ;
+  Edges     : TArray<THelperEdge>;
+  E         : THelperEdge        ;
+  Rows      : TList<THelperRow>  ;
+  Seen      : TDictionary<string, Boolean>;
+  Row       : THelperRow         ;
+  TargetName: string             ;
+  HelperSym : TSymbol            ;
+  Dbs       : TArray<string>     ;
+  Db        : string             ;
 begin
   TargetName:= AArgs.Name;
   if TargetName = '' then TargetName:= AArgs.Path; // positional <T> falls into Path (no --name given)
-  if TargetName = '' then begin Writeln(ErrOutput, 'Usage: drag-lint helpers-of <T> [--json] --db <db>'); Exit(2); end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(ErrOutput, Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
-  Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
-  if not Ok then Exit(2);
-
-  Edges:= Store.FindHelpersOfType(TargetName);
-
-  if AArgs.AsJson then
+  if TargetName = '' then
   begin
-    var Arr: TJSONArray:= TJSONArray.Create;
-    try
+    Writeln(ErrOutput, 'Usage: drag-lint helpers-of <T> [--json] --db <db> [--db <library-db>]');
+    Exit(2);
+  end;
+  { 1.69.1 CHECKUNIT: EVERY --db is read (the project index first, then e.g. the platform library), so a helper declared
+    in a later db is found; a helper listed by two dbs, or the same db given twice, is one row. }
+  Dbs:= AArgs.DbPaths;
+  if Length(Dbs) = 0 then Dbs:= TArray<string>.Create(AArgs.DbPath);
+  for Db in Dbs do
+    if not FileExists(Db) then
+    begin
+      Writeln(ErrOutput, Format('Database not found: %s', [Db]));
+      Exit(2);
+    end;
+
+  Rows:= TList<THelperRow>.Create;
+  Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for Db in Dbs do
+    begin
+      Store:= OpenReadOnlyStore(Db, Ok);
+      if not Ok then Exit(2);
+      Edges:= Store.FindHelpersOfType(TargetName);
       for E in Edges do
       begin
         HelperSym:= Store.GetSymbolById(E.HelperSymbolId);
-        UnitPath := Store.GetFilePath(HelperSym.FileId);
-        var O: TJSONObject:= TJSONObject.Create;
-        O.AddPair('helper', HelperSym.Name);
-        O.AddPair('target', E.TargetName  );
-        O.AddPair('unit'  , UnitPath       );
-        Arr.AddElement(O);
+        Row.Helper  := HelperSym.Name;
+        Row.Target  := E.TargetName;
+        Row.UnitPath:= Store.GetFilePath(HelperSym.FileId);
+        if Seen.TryAdd(LowerCase(Row.Helper + '|' + Row.Target + '|' + Row.UnitPath), True) then Rows.Add(Row);
       end;
-      Writeln(Arr.ToJson);
-    finally
-      Arr.Free;
-    end; // try
-    Exit(0);
-  end; // if
-
-  if Length(Edges) = 0 then Writeln(Format('helpers-of %s: no helper found', [TargetName]))
-  else
-    for E in Edges do
-    begin
-      HelperSym:= Store.GetSymbolById(E.HelperSymbolId);
-      UnitPath := Store.GetFilePath(HelperSym.FileId);
-      Writeln(Format('%s helper for %s in %s', [HelperSym.Name, E.TargetName, UnitPath]));
     end;
-  Result:= 0;
+
+    if AArgs.AsJson then
+    begin
+      var Arr: TJSONArray:= TJSONArray.Create;
+      try
+        for Row in Rows do
+        begin
+          var O: TJSONObject:= TJSONObject.Create;
+          O.AddPair('helper', Row.Helper);
+          O.AddPair('target', Row.Target);
+          O.AddPair('unit'  , Row.UnitPath);
+          Arr.AddElement(O);
+        end;
+        Writeln(Arr.ToJson);
+      finally
+        Arr.Free;
+      end; // try
+      Exit(0);
+    end; // if
+
+    if Rows.Count = 0 then Writeln(Format('helpers-of %s: no helper found', [TargetName]))
+    else
+      for Row in Rows do
+        Writeln(Format('%s helper for %s in %s', [Row.Helper, Row.Target, Row.UnitPath]));
+    Result:= 0;
+  finally
+    Seen.Free;
+    Rows.Free;
+  end;
 end; // function
 
 /// <summary>1.62 OWED-FIX: writes the edits of a text fixer verb (find-unit, safe-delete) through the compile gate, as
@@ -22013,6 +22119,30 @@ begin
   finally
     Paths.Free;
     Pending.Free;
+  end;
+end;
+
+{ 1.69.1: a --library-db that names no library file. A folder can never be one: refused for every verb (index and
+  lint skipped it and answered without a library, find-callees and context died in SQLite). `index` refuses a missing
+  file too -- it STORES what the library answers, so a skipped library is a wrong index with exit 0 -- and so do
+  find-callees and context, which died in SQLite on one, and lint, cycles, implementors and warm-rule-cache, which
+  answered without the library they were given. The other verbs keep their own refusal of a missing file (lint-all,
+  sbom, cycles --plan and --fix: --fix --format json answers with its own document; cycles --causes --format json says
+  "library unavailable" in its fix objects). 'none' = no library. AMissingToo = refuse a missing file, not only a folder: the
+  check before dispatch passes the verb list, DoCycles asks for itself. True = refused (the message is on stderr); the
+  caller exits 2. }
+function LibraryDbArgRefused(const AArgs: TArgs; AMissingToo: Boolean): Boolean;
+begin
+  Result:= False;
+  for var Lib: string in AArgs.LibraryDbs do
+  begin
+    if SameText(Lib, 'none') or TFile.Exists(Lib) then Continue;
+    var IsFolder:= TDirectory.Exists(Lib);
+    if not IsFolder and not AMissingToo then Continue;
+    Writeln(ErrOutput, Format('ERROR: %s: --library-db %s: %s. Nothing was done. Pass a library index file (<lib.sqlite>; ' +
+      'resolve-dbs --platform win32|win64 prints the configured one), or --library-db none for no library.',
+      [AArgs.Command, (if IsFolder then 'is a folder, not a file' else 'does not exist'), Lib]));
+    Exit(True);
   end;
 end;
 
@@ -25222,6 +25352,44 @@ end; // function
 
 // v0.43: drag-lint check-unit <unit.pas> [--project <dproj>] [--shadow <dir>]
 //        [--resolve-uses] [--db <sqlite>] [--format json|text]
+var
+  GCheckUnitDir: string; { this process's dcc work folder (cfg + dcu), '' = none yet }
+
+const
+  CHECKUNIT_GUID_CHARS = 8; { hex chars of the GUID kept in the work folder name }
+  CHECKUNIT_DIR_PREFIX = 'draglint_checkunit_';
+
+/// <summary>1.69.1 CHECKUNIT: the dcc work folder (cfg + DCU cache) of THIS process.</summary>
+/// <returns>%TEMP%\draglint_checkunit_&lt;pid&gt;_&lt;guid&gt;, created on first use and reused by every compile of this
+/// process (tier 3 compiles hundreds of units and relies on the DCUs the earlier ones left).</returns>
+/// <remarks>Per process, not the one fixed %TEMP%\draglint_checkunit of 1.69.0: two parallel check-unit runs overwrote each
+/// other's dcc.cfg and DCUs. Removed by DropCheckUnitWorkDir; a killed run cannot do that, so the first use also removes the folders
+/// whose process no longer exists. Not thread-safe; the CLI compiles from one thread.</remarks>
+function CheckUnitWorkDir: string;
+begin
+  if GCheckUnitDir = '' then
+  begin
+    SweepDeadOwnerDirs(TPath.GetTempPath, CHECKUNIT_DIR_PREFIX);
+    GCheckUnitDir:= TPath.Combine(TPath.GetTempPath, Format(CHECKUNIT_DIR_PREFIX + '%d_%s', [GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, CHECKUNIT_GUID_CHARS)]));
+  end;
+  Result:= GCheckUnitDir;
+end;
+
+/// <summary>Removes this process's dcc work folder, best effort.</summary>
+/// <remarks>Called when check-unit ends (also on failure) and at process exit for every other caller of
+/// CompileUnitInContext. A file dcc still holds leaves the folder behind; it never raises.</remarks>
+procedure DropCheckUnitWorkDir;
+begin
+  if GCheckUnitDir = '' then Exit;
+  var Dir: string:= GCheckUnitDir;
+  GCheckUnitDir:= '';
+  try
+    if TDirectory.Exists(Dir) then TDirectory.Delete(Dir, True);
+  except
+    { Cleanup must not fail the verb; the next run sweeps a folder left behind. }
+    on E: Exception do TraceLintChecker('check-unit work folder kept ' + Dir + ': ' + E.Message);
+  end;
+end;
 // Compiles ONE unit in full project context (single-unit dcc, deps from DCUs)
 // and reports findings FOR THAT UNIT. With --shadow, the unit is read from the
 // shadow dir (an overlay of the unsaved editor buffer) so errors reflect edits
@@ -25265,7 +25433,11 @@ begin
 
     check-unit now calls the same function tier 3 does. Everything below -- the
     findings filter, the JSON, the exit code -- is unchanged. }
-  Res:= CompileUnitInContext(AArgs.Target, AArgs.ProjectPath, AArgs.CheckPlatform, AArgs.Shadow);
+  try
+    Res:= CompileUnitInContext(AArgs.Target, AArgs.ProjectPath, AArgs.CheckPlatform, AArgs.Shadow);
+  finally
+    DropCheckUnitWorkDir; { the run's own folder goes with the run, a failed compile's included }
+  end;
 
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then
   begin
@@ -25630,6 +25802,8 @@ var
 begin
   FixCode:= -1;
   if NoDbResolved(AArgs.DbPath, 'cycles') then Exit(2);
+  var OwnLibAnswer: Boolean:= AArgs.Plan or AArgs.Fix or (AArgs.Causes and SameText(AArgs.Format, 'json'));
+  if LibraryDbArgRefused(AArgs, {AMissingToo=}not OwnLibAnswer) then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
@@ -25782,17 +25956,32 @@ begin
     else if SameText(AArgs.Format, 'dot') or (AArgs.RenderDir <> '') then
     begin
       { 1.69 SHOW-GRAPH: each cycle is a ring (a cluster). Owner 2026-12-13 (Q1): ONLY the edge(s) the fix plan breaks
-        are red and labelled "fix breaks this" -- the planner's cut edge of an implementation-only group (Part B,
-        View.Edge), or the interface uses entries Part A moves or removes; every other cycle edge is plain. }
+        are red and labelled "fix breaks this"; every other cycle edge is plain. 1.69.1 SHOWGRAPH-R3: "the fix plan" is
+        what --plan / --fix take by default -- every edge recipe R3 removes in a group R3 breaks (HubSurfaceCutEdges);
+        in any other group, and everywhere under --no-hub-surface, the planner's: the cut edge of an
+        implementation-only group (Part B, View.Edge), or the interface uses entries Part A moves or removes. }
+      var PlanLibFailed: Boolean;
+      var PlanLibMessage: string;
+      var PlanLib: ISymbolStore:= OpenPlanLibrary(PlanLibFailed, PlanLibMessage);
+      if PlanLibFailed then
+      begin
+        Writeln(ErrOutput, 'ERROR: ', PlanLibMessage);
+        Exit(2);
+      end;
+      var AskR3:= not AArgs.NoHubSurface;
       var Chosen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       var G: TDotGraph:= TDotGraph.Create('DragLintCycles');
       try
-        var PlanLibFailed: Boolean;
-        var PlanLibMessage: string;
         var PlanGraph: TCycleGraph:= CycGraph;
-        VisitCyclePlans(Store, AArgs.DbPath, Sccs, PlanGraph, OpenPlanLibrary(PlanLibFailed, PlanLibMessage),
+        VisitCyclePlans(Store, AArgs.DbPath, Sccs, PlanGraph, PlanLib,
           function(const pView: TCyclePlanView; const pRender: TFunc<TArray<string>>): Boolean
           begin
+            if AskR3 then
+            begin
+              var R3Edges:= HubSurfaceCutEdges(Store, PlanLib, Sccs[pView.CycleIndex - 1], pView.CycleIndex, PlanGraph);
+              for var R3Edge in R3Edges do Chosen.AddOrSetValue(R3Edge, True);
+              if Length(R3Edges) > 0 then Exit(True);
+            end;
             if pView.Edge <> '' then Chosen.AddOrSetValue(LowerCase(pView.Edge), True);
             for var U in pView.UseDecisions do
               if SameText(U.Section, 'interface') and (SameText(U.Action, 'move') or SameText(U.Action, 'remove')) then
@@ -26242,11 +26431,12 @@ begin
   end;
   Namespaces:= ReadDccNamespaces(ProjFull);
 
-  TmpRoot:= TPath.Combine(TPath.GetTempPath, 'draglint_checkunit');
+  TmpRoot:= CheckUnitWorkDir;
   CfgDir:= TPath.Combine(TmpRoot, 'cfg');
   DcuDir:= TPath.Combine(TmpRoot, 'dcu');
   TDirectory.CreateDirectory(CfgDir);
   TDirectory.CreateDirectory(DcuDir);
+  if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then Writeln(ErrOutput, '[check-unit] WORKDIR: ' + TmpRoot);
   { DcuDir was on -NU (output) only, so each of the 207 per-dependent runs wrote
     DCUs the next one could not see. Last on the path: after the shadow and
     after the project's own DCUs, so neither is displaced. }
@@ -31776,6 +31966,8 @@ begin
       Args.Rule   := '';
     end;
 
+    if LibraryDbArgRefused(Args, MatchText(Args.Command, ['index', 'find-callees', 'context', 'lint', 'implementors', 'warm-rule-cache'])) then Exit(2);
+
     { THE DEFAULT SCHEME: a project's own index + the platform library index.
       Owner ruling, 2026-08-13 -- "by default and maybe always", overridable only
       where a user says otherwise, which is exactly three places: an explicit
@@ -32325,6 +32517,7 @@ end;
 initialization
 
 finalization
+  DropCheckUnitWorkDir; { the dcc work folder of a verb that compiled through CompileUnitInContext (uses-fix, ghost-check, lint tree) }
   { This process's stand-in directory (TH-2). Best-effort: a file another
     process still holds leaves the directory for the next run's sweep. }
   if GStandInDir <> '' then

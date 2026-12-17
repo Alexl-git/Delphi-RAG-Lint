@@ -321,7 +321,7 @@ begin
         '$_.IPAddress -notlike ''127.*'' -and $_.IPAddress -ne ''0.0.0.0'' } | Select-Object -ExpandProperty IPAddress -Unique) ' +
         '-join '',''');
       if Lan = '' then
-        FRec.Add(C_E, True, 'B3.5 SKIPPED -- this machine has no non-loopback IPv4 address')
+        FRec.Add(C_E, True, 'SKIP B3.5 -- this machine has no non-loopback IPv4 address')
       else
       begin
         var Reach: string:= '';

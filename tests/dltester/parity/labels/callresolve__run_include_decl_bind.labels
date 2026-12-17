@@ -1,0 +1,24 @@
+the fixture produced the 23 candidate refs	static+runtime	1	
+B: TFoo (type_use) binds to the include declaration	static+runtime	1	
+B: TFoo (read, TFoo.Create) binds to the include declaration	static+runtime	1	
+B: P (call) binds to the include declaration	static+runtime	1	
+B: P has a call edge to the include declaration	static+runtime	1	
+B: cIncLimit (read) binds to the include declaration	static+runtime	1	
+A: TFoo (the TFoo.Run header in the host) binds to the include declaration	static+runtime	1	
+control: TBar (type_use) still binds to IncDeclA.pas	static+runtime	1	
+control: TBar (read) still binds to IncDeclA.pas	static+runtime	1	
+control: Q (call) still binds to IncDeclA.pas	static+runtime	1	
+control: cImplOnly (an implementation include) stays unbound from B	static+runtime	1	
+control: C (no uses) does not bind TFoo	static+runtime	1	
+control: C (no uses) does not bind P	static+runtime	1	
+control: C (no uses) does not bind cIncLimit	static+runtime	1	
+(a) IncDeclD_decls.inc declares R (a routine after a type section), line 5	static+runtime	1	
+(a) E: R (call) binds to the include declaration	static+runtime	1	
+(a) control: E: TBaz (type_use) binds to the include declaration	static+runtime	1	
+(a) control: F (no uses) does not bind R	static+runtime	1	
+(b) D: cImplD (read) binds to its implementation include	static+runtime	1	
+(b) D: THiddenD (type_use) binds to its implementation include	static+runtime	1	
+(b) D: ImplR (call) binds to its implementation include	static+runtime	1	
+(b) control: E (uses D) does not see cImplD	static+runtime	1	
+(b) control: E (uses D) does not see THiddenD	static+runtime	1	
+(b) control: E (uses D) does not see ImplR	static+runtime	1	

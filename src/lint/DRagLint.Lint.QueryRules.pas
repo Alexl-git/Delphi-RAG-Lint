@@ -2948,7 +2948,7 @@ begin
     SetLength(Shared, Length(Todo));
     SetLength(LoadErrs, Length(Todo));
     SetLength(Ticks, Length(Todo));
-    TParallel.For(0, High(Todo),
+    var CompileOne: TProc<Integer>:=
       procedure(AIdx: Integer)
       begin
         var T0: Int64:= TStopwatch.GetTimeStamp;
@@ -2971,7 +2971,14 @@ begin
           on E: Exception do LoadErrs[AIdx]:= E.Message;
         end;
         Ticks[AIdx]:= TStopwatch.GetTimeStamp - T0;
-      end);
+      end;
+    {$IFDEF CPU32BITS}
+    { One by one in a 32-bit process: every pool thread reserves the exe's 64 MB stack (MAXSTACKSIZE in drag-lint.dpr),
+      so some 26 workers fill the 2 GB address space, thread creation fails, and lint died with EAggregateException or hung. }
+    for var Idx: Integer:= 0 to High(Todo) do CompileOne(Idx);
+    {$ELSE}
+    TParallel.For(0, High(Todo), CompileOne);
+    {$ENDIF}
     SumTicks:= 0;
     for var I:= 0 to High(Todo) do
     begin

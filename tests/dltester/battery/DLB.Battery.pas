@@ -154,6 +154,7 @@ uses
 const
   SLICE_MS = 500;
   EXIT_SKIP = 77;
+  SKIP_PREFIX = 'DLT.Skip: ';  { DLT.RunLogger.DLT_SKIP_PREFIX, kept here: DLBattery does not link the tester units }
   EXIT_GREEN = 0;
   EXIT_RED = 1;
   EXIT_REFUSED = 2;
@@ -360,6 +361,12 @@ procedure TDLBattery.ReapShard(pJob: TDLBJob);
 begin
   pJob.ShardPass:= 0;
   pJob.ShardFail:= 0;
+  { DLT.RunLogger names every test that passed without checking anything on stderr (the NUnit XML shows a plain Success) }
+  var Skipped: TArray<string>:= nil;
+  if TFile.Exists(pJob.LogFile + '.err') then
+    for var E: string in TFile.ReadAllLines(pJob.LogFile + '.err') do
+      if E.StartsWith(SKIP_PREFIX) then
+        Skipped:= Skipped + [E.Substring(Length(SKIP_PREFIX)).Replace(#9, '  ')];
   var Failed: TArray<string>:= nil;
   if TFile.Exists(pJob.XmlPath) then
     for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(pJob.XmlPath), '<test-case\b([^>]*)>') do
@@ -374,8 +381,10 @@ begin
         Failed:= Failed + [TRegEx.Match(Attrs, '\bname="([^"]*)"').Groups[1].Value];
       end;
     end;
-  var Line: string:= Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s', [FOpt.Tester, pJob.ShardName,
-    pJob.ShardPass + pJob.ShardFail, pJob.ShardPass, pJob.ShardFail, TDLBReport.N1(pJob.Seconds)]);
+  var Total: Integer:= pJob.ShardPass + pJob.ShardFail;
+  Dec(pJob.ShardPass, Length(Skipped));
+  var Line: string:= Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, pJob.ShardName,
+    Total, pJob.ShardPass, pJob.ShardFail, TDLBReport.N1(pJob.Seconds), Length(Skipped)]);
   if pJob.State = 'TIMEOUT' then Exit;
   if not TFile.Exists(pJob.XmlPath) then
   begin
@@ -384,6 +393,7 @@ begin
     Exit;
   end;
   for var F: string in Failed do TDLBReport.Say(Format('[FAIL] %s  (shard %s; detail in %s)', [F, pJob.ShardName, pJob.LogFile]));
+  for var S: string in Skipped do TDLBReport.Say('[SKIP] ' + S);
   TDLBReport.Say(Line);
   TFile.AppendAllText(pJob.LogFile, Line + sLineBreak);
   if (pJob.ShardFail > 0) or (pJob.ExitCode <> '0') then pJob.State:= 'FAIL' else pJob.State:= 'PASS';

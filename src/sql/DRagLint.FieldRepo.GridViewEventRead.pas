@@ -41,7 +41,6 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.Generics.Collections,
-  DRagLint.FieldRepo.GridEventRegion,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridViewEvents;
 
@@ -86,8 +85,14 @@ var
   VRow: TFrViewEvent;
   VDeclared: TArray<string>;
   VWhy: string;
+  VAny: Boolean;
 begin
   pForm.ViewEvents := nil;
+  VAny := False;
+  for VView in pForm.Views do
+    VAny := VAny or (Length(VView.Events) > 0);
+  if not VAny then // nothing to read: the unit is not parsed
+    Exit;
   VUnit := if TFile.Exists(pUnitFile) then TDfmrUnit.Create(pUnitFile) else nil;
   try
     VDeclared := FormDeclaredNames(VUnit, pForm.FormClass, pForm.Components);

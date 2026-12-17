@@ -93,7 +93,7 @@ begin
   var RepoSrc: string:= TT5.Text('src\cli\DRagLint.CLI.Repo.pas');
   var Im: TMatch:= TRegEx.Match(RepoSrc, 'function IsImplementedSub\(.*?MatchText\(pSub, \[(.*?)\]\)', [roSingleLine, roIgnoreCase]);
   var Want: TArray<string>:= nil;
-  for var G: TMatch in TRegEx.Matches(Im.Groups[1].Value, '''([a-z0-9-]+)''', [roIgnoreCase]) do
+  for var G: TMatch in TRegEx.Matches((if Im.Success then Im.Groups[1].Value else ''), '''([a-z0-9-]+)''', [roIgnoreCase]) do
     Want:= Want + [G.Groups[1].Value];
   Want:= Want + ['gen-param-array'];
   FRec.Add('B25 control: IsImplementedSub lists the repo sub-verbs', Length(Want) >= 10, '(' + IntToStr(Length(Want)) + ')');  // dl:ok magic-literal@cbab -- REVIEWED 2026-12-06 DTEST4B: expected fixture line / count / literal copied from the runner check

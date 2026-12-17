@@ -10,7 +10,7 @@ run_review_marker_placeholder_hash.ps1 -> DLT.T4as3.ReviewMarkerPlaceholderHash 
 run_review_marker_reason_unreviewed.ps1 -> DLT.T4as3.ReviewMarkerReasonUnreviewed   (16 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 16)
 run_review_marker_stale_all_rules.ps1 -> DLT.T4as3.ReviewMarkerStaleAllRules   (4 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
 run_review_marker_two_comments.ps1 -> DLT.T4as3.ReviewMarkerTwoComments   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 6)
-run_schema.ps1 -> DLT.T4as3.Schema   (20 tests)
+run_schema.ps1 -> DLT.T4as3.Schema   (20 tests) DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 20 of 20)
 run_self_member_receiver.ps1 -> DLT.T4as3.SelfMemberReceiver   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 6)
 run_stage_beat_survives_guard.ps1 -> DLT.T4as3.StageBeatSurvivesGuard   (4 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
 run_stage_progress_guard.ps1 -> DLT.T4as3.StageProgressGuard   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 6)

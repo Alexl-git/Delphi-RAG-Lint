@@ -1,0 +1,12 @@
+V the fixture index was built	static+runtime	1	
+E <*> / <*> : exit 1, says the file holds no rules, not the #convert sentence	static+runtime	4	
+P <*> / no .dfm : exit 1, the parse error is named, not the .dfm	static+runtime	3	
+S #migrate T -> T, no site, no .dfm : exit 1, "no #migrate line", the unit named	static+runtime	1	
+S #migrate T -> T, no site, .dfm : exit 1, "no #migrate line"	static+runtime	1	
+S identity #migrate T -> T, no .dfm : exit 1, "no #migrate line"	static+runtime	1	
+N only #note and raw lines : exit 1, "no #convert block"	static+runtime	1	
+J JSON, no .dfm, single unit: a document, ok false, refused false, the sentence in error	static+runtime	1	
+J batch: both units carry the sentence	static+runtime	1	
+C1 CONTROL #convert book, no .dfm : the old refusal, exit 1	static+runtime	1	
+C2 CONTROL #convert book, .dfm, no match : the old refusal, exit 1	static+runtime	1	
+C3 CONTROL #migrate T -> T with a site: exit 0, the bytes changed	static+runtime	1	

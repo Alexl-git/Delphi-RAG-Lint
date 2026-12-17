@@ -1,0 +1,6 @@
+V the fixture index was built	static+runtime	1	
+C1 F().L (implicit deref): bound to uD.TRec.L (positive control)	static+runtime	1	
+D1 F()^.M: bound to uD.TRec.M	static+runtime	1	
+D2 G(1, 2)^.N: bound to uD.TRec.N	static+runtime	1	
+D3 PRec(P)^.K: bound to uD.TRec.K	static+runtime	1	
+N1 Q()^.M (Q: Pointer): stays unbound (negative control)	static+runtime	1	

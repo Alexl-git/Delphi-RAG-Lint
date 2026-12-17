@@ -661,6 +661,24 @@ const
 /// </remarks>
 procedure WriteStdoutDocument(const ADoc: string); overload;
 
+/// <summary>A JSON document with one large array, as a source that formats the rows of that array one at a time.</summary>
+/// <param name="AEnvelope">The document (or the array itself) without the rows; only read during this call.</param>
+/// <param name="AArray">The empty array the rows belong to: AEnvelope or a value inside it. Left changed (it
+/// holds a place mark); free the envelope afterwards.</param>
+/// <param name="ALevel">How deep one row sits in the document: 1 = AEnvelope is the array, 2 = a member of it.</param>
+/// <param name="ACount">Number of rows.</param>
+/// <param name="ARow">Makes row 0 .. ACount - 1; the source frees it. Called again when the source runs again.</param>
+/// <returns>A source with the bytes AEnvelope.Format(2) has when the rows are in AArray.</returns>
+/// <remarks>The whole document is never one string and the rows are never all JSON objects at once: one string breaks
+/// past 2^30 characters. Pinned by DLTester area v1691outstream.</remarks>
+function JsonRowsSource(AEnvelope: TJSONValue; AArray: TJSONArray; ALevel, ACount: Integer;
+  const ARow: TFunc<Integer, TJSONValue>): TTextSource;
+
+/// <summary>ASource with one line break at its end, as Writeln ends a document.</summary>
+/// <param name="ASource">The document.</param>
+/// <returns>The longer source.</returns>
+function WithLineEnd(const ASource: TTextSource): TTextSource;
+
 /// <summary>WriteStdoutDocument for a document of any size: same bytes and the same stream order, written block by
 /// block (EmitInBlocks), so it is never one string.</summary>
 /// <param name="ASource">The complete document, line breaks included; run once.</param>
@@ -1298,6 +1316,61 @@ uses
 const
   STDOUT_DOCUMENT_BUFFER = 1 shl 20; // 1 MiB: TFDQuery depth 5 (37 MB) is ~36 WriteFile calls, not ~290,000
   STDOUT_CONSOLE_CHUNK   = 32 shl 10; // 32 KiB: a 1 MiB WriteFile to a CONSOLE handle can fail on older Windows
+
+function JsonRowsSource(AEnvelope: TJSONValue; AArray: TJSONArray; ALevel, ACount: Integer;
+  const ARow: TFunc<Integer, TJSONValue>): TTextSource;
+const
+  JSON_INDENT = 2;
+var
+  Before, After, Mark, Indent: string;
+  MakeRow: TFunc<Integer, TJSONValue>;
+  At: Integer;
+begin
+  MakeRow:= ARow;
+  Indent:= sLineBreak + StringOfChar(' ', ALevel * JSON_INDENT);
+  After:= '';
+  if ACount > 0 then
+  begin
+    { a mark no value can equal holds the place of the rows }
+    Mark:= TGUID.NewGuid.ToString;
+    AArray.Add(Mark);
+    Mark:= '"' + Mark + '"';
+    Before:= AEnvelope.Format(JSON_INDENT);
+    At:= Pos(Mark, Before);
+    Assert(At > 0, 'the rows mark is missing from the JSON envelope');
+    After:= Copy(Before, At + Length(Mark), MaxInt);
+    SetLength(Before, At - 1);
+  end
+  else Before:= AEnvelope.Format(JSON_INDENT);
+  Result:= procedure(const pEmit: TTextEmit)
+    begin
+      pEmit(Before);
+      for var i: Integer:= 0 to ACount - 1 do
+      begin
+        if i > 0 then pEmit(',' + Indent);
+        var Row: TJSONValue:= MakeRow(i);
+        try
+          { a line break INSIDE a value is escaped, so every sLineBreak here is the formatter's own }
+          pEmit(Row.Format(JSON_INDENT).Replace(sLineBreak, Indent));
+        finally
+          Row.Free;
+        end;
+      end;
+      pEmit(After);
+    end;
+end;
+
+function WithLineEnd(const ASource: TTextSource): TTextSource;
+var
+  Source: TTextSource;
+begin
+  Source:= ASource;
+  Result:= procedure(const pEmit: TTextEmit)
+    begin
+      Source(pEmit);
+      pEmit(sLineBreak);
+    end;
+end;
 
 procedure WriteStdoutDocument(const ADoc: string);
 var

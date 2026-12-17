@@ -1,0 +1,8 @@
+Go.L is local_var, type = TWorker	static+runtime	1	
+Go.N is local_var, type = Integer	static+runtime	1	
+Go.X is local_var, type contains TWorker	static+runtime	1	
+Go.Y is local_var, type contains TWorker	static+runtime	1	
+grouped X,Y share the same type text	static+runtime	1	
+both Combine overloads emit their own Tmp (2 rows, same qname)	static+runtime	1	
+Combine(A: Integer) overload: its Tmp is local_var, type = Integer	static+runtime	1	
+Combine(A: TWorker) overload: its Tmp is local_var, type = TWorker	static+runtime	1	

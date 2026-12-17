@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v1.69.0-alpha';
+  PLUGIN_VERSION = 'v1.69.1-alpha';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -806,6 +806,8 @@ uses
     DragLint.Plugin.DbResolver
   , DRagLint.Index.Manifest   { TProjectDbMatch: pdmUnique / pdmAmbiguous / pdmNone }
   , DragLint.Plugin.ProcRun
+  , DragLint.Plugin.ApplyReload
+  , DragLint.Plugin.ModuleReload
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
@@ -1111,7 +1113,7 @@ begin
     { The note is what stops a mute IDE being a mystery. Set here rather than on
       a timer means it appears exactly when the user next asks for something --
       which is precisely when they would otherwise wonder why nothing happened. }
-    SetDragLintNote(Format('drag-lint: engine released for a rebuild (%ds left)', [HoldLeft]));
+    SetDragLintNote(EngineHoldNote(HoldLeft));
     Exit(nil);
   end;
 
@@ -2977,6 +2979,14 @@ begin
   end;
 end;
 
+{ The rename dialog (modal), then every open file its Apply changed is reloaded -- the dialog never did (1.69.1). }
+procedure RenameDialog(const pQName, pDb, pExe, pBare, pFile, pLibraryDb: string; const pNotice: string);
+begin
+  var Before: TDiskStamps:= OpenFileStamps([pFile]);
+  ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice);
+  ReloadAfterRun(Before);
+end;
+
 /// <summary>Menu handler for Rename Symbol: opens the preview dialog with the
 /// symbol under the caret already filled in.</summary>
 /// <param name="Sender">Menu item (unused).</param>
@@ -3019,7 +3029,7 @@ begin
     FileName:= ESS.TopView.Buffer.FileName;
   if (ProjDb = '') or (FileName = '') then
   begin
-    ShowRefactorDialog(Bare, ProjDb, ExePath, Bare, FileName, LibraryDb);
+    RenameDialog(Bare, ProjDb, ExePath, Bare, FileName, LibraryDb, '');
     Exit;
   end;
 
@@ -3034,7 +3044,7 @@ begin
       Notice: string;
     begin
       QName:= DLRenamePrefill(AOutput, Bare, Notice);
-      ShowRefactorDialog(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice);
+      RenameDialog(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice);
     end);
 end; // procedure
 
@@ -3067,14 +3077,19 @@ begin
   { Resolve drag-lint.exe }
   ExePath:= DLExe64;
 
-  { For v0.27: do not auto-save; spawn YADF against the current on-disk file.
-    The user should save the file before invoking this command. }
+  { No auto-save: YADF rewrites the file on disk, so unsaved changes would be lost or would overwrite its result. }
+  if BufferIsModified(FilePath) then
+  begin
+    ShowMessage('drag-lint: ' + ExtractFileName(FilePath) + ' has unsaved changes -- save it first.');
+    Exit;
+  end;
+  var Before: TDiskStamps:= OpenFileStamps([FilePath]);
   CmdLine:= Format('"%s" format "%s"', [ExePath, FilePath]);
   { IDE-MAINTHREAD-CLI: formatting a large unit took seconds with the IDE frozen. }
   RunCliAsync(CmdLine,
     procedure(ExitCode: Integer; const Output: string)
     begin
-
+      ReloadAfterRun(Before);
       if ExitCode = -1 then
       begin
         ShowMessage( 'drag-lint: failed to spawn format command.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
@@ -3086,7 +3101,6 @@ begin
         Exit;
       end;
 
-      { The IDE will auto-detect the file change on next focus switch. }
       ShowMessage( Format('drag-lint Format with YADF:'#13#10 + '%s', [Trim(Output)]));
     end, FORMAT_STALL_MS);
 end; // procedure
@@ -3295,6 +3309,7 @@ begin
   FJob.CoalesceKey:= 'yadfproject:' + LowerCase(Proj);
   FJob.CmdLine    := Format('cmd.exe /c "%s"', [BatPath]);
   FJob.TimeoutMs  := 600000;
+  var Before: TDiskStamps:= OpenFileStamps;
   FJob.OnPreRun   :=
     procedure
     begin
@@ -3306,6 +3321,7 @@ begin
     procedure(AExit: Integer; AOut: string)
     var S: string;
     begin
+      ReloadAfterRun(Before);
       S:= AOut;
       if Trim(S) = '' then S:= '(no output)';
       try TFile.WriteAllText(OutPath, S); except end;
@@ -5095,6 +5111,9 @@ begin
   Cmd:= Format('"%s" %s', [DLExe64, ACmdTail]);
   OutPath:= TPath.Combine(TPath.GetTempPath, ABaseName);
   DLT('menu', 'run(async): ' + Cmd);
+  { find-unit, safe-delete, allow, document-all ... with --apply write source files }
+  var Before: TDiskStamps:= nil;
+  if ACmdTail.Contains(' --apply') then Before:= OpenFileStamps;
   CreateOwnedAnonymousThread(
     procedure
     var Output: string;
@@ -5107,7 +5126,12 @@ begin
       end;
       if Trim(Output) = '' then Output:= '(no output -- the command produced nothing)';
       try TFile.WriteAllText(OutPath, Output); except end;
-      QueueOwned(procedure begin DLOpenInEditor(OutPath); end);
+      QueueOwned(
+        procedure
+        begin
+          ReloadAfterRun(Before);
+          DLOpenInEditor(OutPath);
+        end);
     end).Start;
 end; // procedure
 
@@ -6598,6 +6622,7 @@ begin
   DLT('menu', 'enqueue(autodoc: reindex->document->reindex): ' + BatPath);
   var Job: TDragLintJob:= TDragLintJob.Create;
   Job.Kind       := jkReindex;
+  var Before: TDiskStamps:= OpenFileStamps;
   Job.Title      := 'Auto-Document ' + ChangeFileExt(ExtractFileName(Proj), '');
   Job.CoalesceKey:= 'autodoc:' + LowerCase(Db);
   Job.CmdLine    := Format('cmd.exe /c "%s"', [BatPath]);
@@ -6611,6 +6636,7 @@ begin
     procedure(AExit: Integer; AOut: string)
     var S: string;
     begin
+      ReloadAfterRun(Before);
       S:= AOut;
       if Trim(S) = '' then S:= '(no output)';
       if AExit <> 0 then S:= Format('[auto-document exited %d]'#13#10, [AExit]) + S;
@@ -7223,7 +7249,7 @@ var
 begin
   if not DLNeedDb(Db) then Exit;
   if not DLAskText('Type name (helpers that target it):', IdentifierAtCursor, T) then Exit;
-  DLRunReport(Format('helpers-of "%s" --db "%s"', [T, Db]), 'drag-lint-helpers-of.txt');
+  DLRunReport(HelpersOfCmdTail(T, Db, DLExistingLibraryDb), 'drag-lint-helpers-of.txt');
 end;
 
 /// <summary>Records a dl:ok review of one finding on the caret's line (allow): the other

@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+TR1 TTrStore.Create receiver read -> TTrStore	static+runtime	1	
+TR2 TTrStore.Kind receiver read -> TTrStore	static+runtime	1	
+TR3 class-reference value read -> TTrStore	static+runtime	1	
+USG usages of the qualified class reports reads: 3	static+runtime	1	
+PC Create call still edges TTrStore.Create	static+runtime	1	
+PC value read S still binds the local	static+runtime	1	
+NOEDGE no call_edges row targets the type	static+runtime	1	

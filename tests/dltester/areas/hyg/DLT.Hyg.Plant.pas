@@ -43,15 +43,15 @@ procedure SleepIfAsked;
 begin
   var Ms: Integer:= StrToIntDef(GetEnvironmentVariable('DLTESTER_HYG_SLOW_MS'), 0);
   if Ms > 0 then Sleep(Ms);
-  Assert.Pass('slept ' + IntToStr(Ms) + ' ms');
+  Assert.Pass;
 end;
 
 procedure THygPlantTests.PlantedLeak;
 begin
-  if GetEnvironmentVariable('DLTESTER_PLANT_LEAK') <> '1' then Assert.Pass('plant off');
+  if GetEnvironmentVariable('DLTESTER_PLANT_LEAK') <> '1' then Assert.Pass('SKIP: plant off');
   var Leak: string:= TPath.Combine(TDLTemp.OriginalTemp, Format('dltester-plant-leak-%d.txt', [GetCurrentProcessId]));
   TFile.WriteAllText(Leak, 'planted by DLT.Hyg.Plant (DLTESTER_PLANT_LEAK=1); the temp-growth guard must report it');
-  Assert.Pass('planted ' + Leak);
+  Assert.Pass;
 end;
 
 procedure THygPlantTests.Slow1;

@@ -42,6 +42,9 @@
   redist folder at pack time (signature and bitness checked) and packed beside the exe; a machine
   without that folder cannot pack. -VcRedistX64 / -VcRedistX86 name the folder explicitly.
 
+  EVERY engine it packs is RUN before its zip is written (build\smoke-engine.ps1: index, query, cycles, lint on a
+  small demo, the same counts from win64 and win32); a failure refuses the pack.
+
   REQUIRES <repo>\WWW\help\dl\index.json (the IDE help line's offline feature list, shipped
   as help\dl\index.json beside the exe). WWW is NOT in this git repo (owner 2026-11-20: it is
   its own local repo, ignored here), so a fresh clone does not have it: `featuregen build --all`
@@ -178,6 +181,7 @@ Write-Host "data modules: built + staged (firebird, csv Win64; paradox Win32)"
 $rel = if ($OutDir -ne "") { $OutDir } else { "C:\TEMP\rel-$Version" }
 if (Test-Path $rel) { Remove-Item $rel -Recurse -Force }
 $zips = @()
+$engines = @()
 foreach ($plat in 'win64','win32') {
   if ($plat -eq 'win64') { $exe = "src\cli\Win64\Release\drag-lint.exe"; $dll = "third_party\dll-win64" }
   else                   { $exe = "src\cli\Win32\Release\drag-lint.exe"; $dll = "third_party\dll-win32" }
@@ -193,8 +197,9 @@ foreach ($plat in 'win64','win32') {
   }
   foreach ($d in 'tree-sitter-delphi13.dll','tree-sitter-dfm.dll','tree-sitter.dll') { Copy-Item (Join-Path $repo "$dll\$d") $stg }
   # sqlite3.dll: the engine loads it dynamically; without it a clean machine gets FTS5=False
-  # and "-314 Cannot load vendor library". Match the zip's bitness (bin64 = x64, bin = x86).
-  $sqliteSrc = if ($plat -eq 'win64') { 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll' } else { 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\sqlite3.dll' }
+  # and "-314 Cannot load vendor library". x64: Studio's bin64 (3.45.3). x86: the repo's own copy of the same
+  # version from sqlite.org (build\README.md) -- Studio's x86 file is SQLite of 2015 without FTS5, `index` dies on it.
+  $sqliteSrc = if ($plat -eq 'win64') { 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll' } else { Join-Path $repo 'third_party\dll-win32\sqlite3.dll' }
   if (-not (Test-Path -LiteralPath $sqliteSrc)) { Write-Host "PACK FAILED: $sqliteSrc missing"; exit 1 }
   Copy-Item $sqliteSrc $stg
   # VCRUNTIME140.dll (+ whatever else of the C runtime the engine and the parser DLLs import).
@@ -274,6 +279,11 @@ foreach ($plat in 'win64','win32') {
     Write-Host "  note: drag-lint-switch.exe is Win64-only (no Win32 platform in its .dproj) -- omitted from the win32 archive" -ForegroundColor Yellow
     Write-Host "  note: the data modules (modules\) belong to the Win64 engine -- omitted from the win32 archive" -ForegroundColor Yellow
   }
+  # Run what is about to be zipped: index + query + cycles + lint a small demo on a bare PATH, and give the same
+  # counts as every engine staged before it (win64 is the first). A failure refuses the pack, no zip is written.
+  $engines += $stg
+  & (Join-Path $PSScriptRoot "smoke-engine.ps1") -EngineDir $engines
+  if ($LASTEXITCODE -ne 0) { Write-Host "PACK REFUSED: the $plat engine does not work (SMOKE FAIL lines above)" -ForegroundColor Red; exit 1 }
   $z = Join-Path $rel "drag-lint-v$Version-$plat.zip"
   Compress-Archive -Path $stg -DestinationPath $z
   Write-Host ("{0} -> {1:N0} bytes" -f $plat, (Get-Item $z).Length)

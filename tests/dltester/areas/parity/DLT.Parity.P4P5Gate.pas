@@ -185,7 +185,7 @@ begin
     if (Length(R) > PAR_MODE) and not SameText(R[PAR_MODE].Trim, DLT_P4_MODE_NONE) then Inc(ExeRows);
   if ExeRows = 0 then
   begin
-    Assert.Pass(Format('P4: %d PARITY row(s), none in exe mode', [Length(Rows)]));
+    Assert.Pass(Format('SKIP: P4 has %d PARITY row(s), none in exe mode', [Length(Rows)]));
     Exit;
   end;
   var Path: string:= GetEnvironmentVariable('DLTESTER_P4_RESULTS');

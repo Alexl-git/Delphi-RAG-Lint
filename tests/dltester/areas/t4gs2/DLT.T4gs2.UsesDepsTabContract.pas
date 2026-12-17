@@ -48,10 +48,13 @@ begin
   FRec:= TC4Rec.Create;
   var Src: string:= ReadPlugin('DragLint.Plugin.UsesDepsFrame.pas');
   var Dock: string:= ReadPlugin('DragLint.Plugin.DockForm.pas');
+  var Reload: string:= ReadPlugin('DragLint.Plugin.ModuleReload.pas'); { 1.69.1: the one reload of every writing command }
   var Dpk: string:= ReadPlugin('dclDragLintWizard.dpk');
   var Dproj: string:= ReadPlugin('dclDragLintWizard.dproj');
 
   FRec.Add('0 the frame unit exists', Src <> '', 'DragLint.Plugin.UsesDepsFrame.pas');
+  if Src = '' then
+    Exit;  // the runner stops here
   FRec.Add('1a the unit is in the .dpk contains clause', TT4g.Rx(Dpk, 'DragLint\.Plugin\.UsesDepsFrame\s+in\s+'),
     'without it the unit is not compiled into the BPL and the tab is simply absent');
   FRec.Add('1b the unit has a <DCCReference> in the .dproj', TT4g.Rx(Dproj, 'DCCReference\s+Include="DragLint\.Plugin\.UsesDepsFrame\.pas"'),
@@ -80,11 +83,11 @@ begin
     TT4g.Rx(Src, 'Readable') and TT4g.Rx(Src, 'may or may not have been written'),
     'the engine may have written before whatever spoiled the document; silence there loses a change');
 
-  FRec.Add('5a a successful apply reloads the affected modules', TT4g.Rx(Src, 'if Outcome\.Readable and Outcome\.Applied then[\s\S]{0,200}ReloadModules'),
+  FRec.Add('5a a successful apply reloads the affected modules', TT4g.Rx(Src, 'OpenFileStamps\(\[Scope\.Pas, Scope\.Proj\]\)[\s\S]{0,600}ReloadAfterRun\(Before,'),
     'a stale IDE buffer silently overwrites the fix on the next save');
-  FRec.Add('5b the reload is deferred with ForceQueue, not called inline', TT4g.Rx(Src, '\b(TThread\.ForceQueue|ForceQueueOwned)\('),
+  FRec.Add('5b the reload is deferred with ForceQueue, not called inline', TT4g.Rx(Reload, '\b(TThread\.ForceQueue|ForceQueueOwned)\('),
     'refreshing a module from inside a control''s own dispatch left a dangling TEditSource');
-  FRec.Add('5c the project section reloads exactly the files the engine says it edited', TT4g.Rx(Src, 'ReloadModules\(Outcome\.Edited\)'),
+  FRec.Add('5c the project section reloads exactly the files the engine says it edited', TT4g.Rx(Src, 'ReloadAfterRun\(Before, ReadOutcome\(AOutput\)\.Edited\)'),
     'reloading a guessed set disturbs modules that did not change');
 
   FRec.Add('6a the dock builds the tab as the sixth tab', TT4g.Rx(Dock, 'AddTab\(''Uses & Deps'''), 'the tab is not constructed at all');

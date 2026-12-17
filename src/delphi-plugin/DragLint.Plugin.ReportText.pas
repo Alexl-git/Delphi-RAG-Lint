@@ -272,6 +272,14 @@ function AncestorsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
 /// <remarks>The engine merges the names of every --db and drops repeats, so a project type lists the same rows with or without the library.</remarks>
 function DescendantsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
 
+/// <summary>The `helpers-of` command (without the exe) of Helpers of Type.</summary>
+/// <param name="pType">The helped type name.</param>
+/// <param name="pProjDb">The project index.</param>
+/// <param name="pLibraryDb">The platform library index ('' = none); an RTL / VCL type has helpers declared there.</param>
+/// <returns>`helpers-of ..` plus the --db arguments of DbArgsWithLibrary.</returns>
+/// <remarks>The engine reads every --db and drops a helper listed twice, so a project type lists the same rows with or without the library.</remarks>
+function HelpersOfCmdTail(const pType, pProjDb, pLibraryDb: string): string;
+
 /// <summary>Parses the first line of a text DFM ('object frmX: TfrmX').</summary>
 /// <param name="pFirstLine">The line; 'object', 'inherited' and 'inline' are
 /// accepted.</param>
@@ -565,6 +573,11 @@ end;
 function DescendantsCmdTail(const pType, pProjDb, pLibraryDb: string): string;
 begin
   Result:= Format('query descendants --of "%s"%s', [pType, DbArgsWithLibrary(pProjDb, pLibraryDb)]);
+end;
+
+function HelpersOfCmdTail(const pType, pProjDb, pLibraryDb: string): string;
+begin
+  Result:= Format('helpers-of "%s"%s', [pType, DbArgsWithLibrary(pProjDb, pLibraryDb)]);
 end;
 
 function ParseDfmRootObject(const pFirstLine: string; out pName, pClass: string): Boolean;

@@ -114,7 +114,7 @@ begin
   if pId = IdSkip then
   begin
     if not FSkip then
-      Assert.Pass('inputs given: the skip arm is not taken');
+      Assert.Pass('SKIP: inputs given: the skip arm is not taken');
     FRec.AssertCheck(pId);
     Exit;
   end;

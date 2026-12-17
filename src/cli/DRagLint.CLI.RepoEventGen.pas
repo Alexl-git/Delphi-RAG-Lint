@@ -60,11 +60,14 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.IOUtils,
   System.JSON,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.DfmRead,
+  DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.EventGen,
@@ -76,8 +79,11 @@ const
   EXIT_FAIL = 1;
   EXIT_USAGE = 2;
   SUB_NAME = 'gen-events';
+  OBJECT_WORD = 'object';       // how a text DFM starts
+  INHERITED_WORD = 'inherited';
   PLAN_MARK = '# plan ';
   FROM_PARTS = 2; // FORM.VIEW
+  CHAIN_LEVELS = 32; // ancestor forms followed; more is a cycle
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
 
 type
@@ -150,6 +156,29 @@ begin
     pError := 'the --select file does not exist: ' + Result.SelectFile;
 end;
 
+{ 1.69.1: the text DFMs of the ancestor forms, nearest first (found as repo read-dfm finds them); up to the first that is not
+  found or is binary. }
+function AncestorDfms(const pDfmFile: string): TArray<TBytes>;
+var
+  VAncestry: IDfmrAncestry;
+  VFile: string;
+  VBytes: TBytes;
+  VKind: string;
+begin
+  Result := nil;
+  VAncestry := NewDfmrAncestry(LoadDfmForm, NewDfmrModuleFinder);
+  VFile := VAncestry.AncestorFile(pDfmFile);
+  while (VFile <> '') and (Length(Result) < CHAIN_LEVELS) do
+  begin
+    VBytes := TFile.ReadAllBytes(VFile);
+    VKind := TEncoding.ANSI.GetString(VBytes, 0, Min(Length(VBytes), Length(INHERITED_WORD)));
+    if not (StartsText(OBJECT_WORD, VKind) or SameText(VKind, INHERITED_WORD)) then
+      Exit;
+    Result := Result + [VBytes];
+    VFile := VAncestry.AncestorFile(VFile);
+  end;
+end;
+
 function LoadForm(const pOptions: TRunOptions): TGridCopyForm;
 var
   VUnit: string;
@@ -159,6 +188,7 @@ begin
   Result := Default(TGridCopyForm);
   Result.DfmFile := ExpandFileName(pOptions.DfmFile);
   Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  Result.AncestorDfms := AncestorDfms(Result.DfmFile);
   VUnit := if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(Result.DfmFile, '.pas');
   if TFile.Exists(VUnit) then
   begin

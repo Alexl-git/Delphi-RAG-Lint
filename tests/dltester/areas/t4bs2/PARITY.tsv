@@ -166,3 +166,30 @@ autotest__run_qcli_142_guard	4 no position is listed twice	TDLT4bs2Qcli142GuardT
 autotest__run_qcli_142_guard	4 POSITIVE CONTROL two calls on one line (line <*>) stay two usages	TDLT4bs2Qcli142GuardTest.T1Qcli142GuardCheck	exe	check-for-check
 autotest__run_qcli_142_guard	4 POSITIVE CONTROL a plain property read still counts	TDLT4bs2Qcli142GuardTest.T1Qcli142GuardCheck	exe	check-for-check
 autotest__run_qcli_142_guard	4 CONTROL the store still holds BOTH refs at the qualified site (read-time fix, no store change)	TDLT4bs2Qcli142GuardTest.T1Qcli142GuardCheck	exe	check-for-check
+autotest__run_manifest_parity	{0} manifest present	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	{0} manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	{0} manifest exposes indexes.sections as an array	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win32 and win64 manifests are byte-identical (SHA256)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win32 manifest present third_party\dll-win32\drag-lint.json	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win64 manifest present third_party\dll-win64\drag-lint.json	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win32 manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win32 manifest exposes indexes.sections as an array (38 sections)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win64 manifest parses as valid JSON	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_manifest_parity	win64 manifest exposes indexes.sections as an array (38 sections)	TDLT4bs2ManifestParityTest.T1ManifestParityCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: the plant actually changed the copy	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted CreateProcessW fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted StrPCopy fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted SpawnIndexerFile call fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: removing the enqueue fails the queue check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	POSITIVE CONTROL: a planted fixed WideChar buffer fails its check	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	AfterSave exists (guard anchored to something real)	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	QueueFileReindexJob exists	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	no CreateProcessW anywhere in the unit	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	no DETACHED_PROCESS anywhere in the unit	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	no StrPCopy anywhere in the unit	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	no fixed WideChar command buffer	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	the old name SpawnIndexerFile is gone	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	the AfterSave fallback calls QueueFileReindexJob	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	the fallback builds the shared file job	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	the fallback enqueues onto the job queue	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_plugin_savenotifier_queued	the fallback reads the exit code in OnDone	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check

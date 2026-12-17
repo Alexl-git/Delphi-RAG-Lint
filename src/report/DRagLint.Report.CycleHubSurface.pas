@@ -207,6 +207,20 @@ function HubSurfaceFixJson(const pStore, pLibrary: ISymbolStore; const pGroup: T
 function HubSurfaceRewrite(const pStore, pLibrary: ISymbolStore; const pGroup: TArray<string>; pIndex: Integer;
   const pGraph: TCycleGraph): THubSurfaceRewrite;
 
+/// <summary>The uses edges recipe R3 removes from ONE group, when R3 is what the default takes there (1.69.1
+/// SHOWGRAPH-R3: the edges `cycles --format dot` marks "fix breaks this").</summary>
+/// <param name="pStore">The index; read only.</param>
+/// <param name="pLibrary">The platform library or nil (ancestor members).</param>
+/// <param name="pGroup">The group's lower-case unit stems.</param>
+/// <param name="pIndex">1-based group number.</param>
+/// <param name="pGraph">The uses graph.</param>
+/// <returns>One `spoke-&gt;hub` key per cut edge, lower-case stems; nil when R3 does not plan the group or predicts
+/// that it stays -- the planner's plan then applies.</returns>
+/// <remarks>The same plan and the same test as the default of `cycles --plan` / `--fix`. Reads the sources; writes
+/// nothing.</remarks>
+function HubSurfaceCutEdges(const pStore, pLibrary: ISymbolStore; const pGroup: TArray<string>; pIndex: Integer;
+  const pGraph: TCycleGraph): TArray<string>;
+
 implementation
 
 uses
@@ -1847,6 +1861,21 @@ begin
         Edges.AddElement(E);
       end;
     pFix.AddPair('reason', if Plan.Breaks then '' else Format('the group stays -- %d spoke->hub edges remain', [Plan.EdgesLeft]));
+  finally
+    Planner.Free;
+  end;
+end;
+
+function HubSurfaceCutEdges(const pStore, pLibrary: ISymbolStore; const pGroup: TArray<string>; pIndex: Integer;
+  const pGraph: TCycleGraph): TArray<string>;
+begin
+  Result:= nil;
+  var Planner:= THubSurfacePlanner.Create(pStore, pLibrary, pGraph);
+  try
+    var Plan:= Planner.PlanGroup(pGroup, pIndex);
+    if (Plan.Refusal <> '') or not Plan.Breaks then Exit;
+    for var S in Plan.Spokes do
+      if (S.Refusal = '') and (Length(S.Keepers) = 0) then Result:= Result + [S.Stem + '->' + Plan.HubStem];
   finally
     Planner.Free;
   end;

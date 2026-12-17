@@ -279,3 +279,6 @@ autotest__run_v1523_ALLOWREASON	A2 neighbour reason kept, new reason appended	TD
 autotest__run_v1523_ALLOWREASON	A2 this rule re-hashed	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
 autotest__run_v1523_ALLOWREASON	A3 sole-rule marker reason replaced	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
 autotest__run_v1523_ALLOWREASON	A4 same --reason again leaves the file byte-identical	TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_no_bare_temp	2340 unit(s): no bare TEMP write	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	none	check-for-check
+autotest__run_v166_DTEST_HYG_no_bare_temp	control RED: all 4 planted shapes found, the comment and the exemption ignored	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	none	check-for-check
+autotest__run_v166_DTEST_HYG_no_bare_temp	(2 checks: tree clean, control RED)	TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck	none	check-for-check

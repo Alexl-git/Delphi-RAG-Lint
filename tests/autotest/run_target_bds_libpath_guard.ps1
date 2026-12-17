@@ -6,7 +6,7 @@
   Runs on a machine with one Studio: DRAGLINT_TEST_BDS_REGISTRY names a JSON file
   that replaces the whole HKCU/HKLM BDS tree for this process. The real registry
   is never written, and no real project or library DB is touched: every run passes
-  --db into this guard's own temp folder, with --library-db naming an absent file.
+  --db into this guard's own temp folder, with --library-db none.
 
   What a second real Studio would prove and this cannot: see the wiki page
   docs\wiki\target-bds-library-path.md, "Not tested here".
@@ -92,7 +92,7 @@ $p103 = Join-Path $Scratch 'P103'; WriteProject $p103 '18.8'
 $p13 = Join-Path $Scratch 'P13'; WriteProject $p13 '20.5'
 $pNone = Join-Path $Scratch 'PNone'; WriteProject $pNone ''
 $pOld = Join-Path $Scratch 'POld'; WriteProject $pOld '14.4'
-$noLib = Join-Path $Scratch 'no-library.sqlite'
+$noLib = 'none'
 
 Write-Host '[1] the issue repro: a 10.3 project, a library-only unit'
 $db = Join-Path $Scratch 'p103.sqlite'

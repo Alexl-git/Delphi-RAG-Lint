@@ -30,7 +30,7 @@ type
   /// <summary>One repository row of `query --name`: a field (repo-field) or a table (repo-table) of the repository copy.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.AppendRepoRowsJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas), [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowText (DRagLint.Query.PlaceRows.pas) ?</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SymbolsJsonSource (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas), [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowText (DRagLint.Query.PlaceRows.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Query.PlaceRows</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -165,7 +165,7 @@ function RepoTextRows(const pDbs: TArray<string>; const pPhrase, pMode, pSource,
 /// <returns>A new object; the caller owns it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.PlaceRows.AppendRepoRowsJson (DRagLint.Query.PlaceRows.pas)</para>
+/// <para>Called from: DRagLint.CLI.SymbolsJsonSource (DRagLint.CLI.pas)</para>
 /// <para>Calls: System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -174,7 +174,7 @@ function RepoTextRows(const pDbs: TArray<string>; const pPhrase, pMode, pSource,
 /// <seealso cref="System.JSON.TJSONObject.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RepoNameRowJson(const pRow: TRepoNameRow): TJSONObject; // dl:ok unused-public-symbol@1790 -- LINTFIX-A: the documented row renderer, kept public beside AppendRepoRowsJson / PrintRepoRowsText; callers outside this unit use those two
+function RepoNameRowJson(const pRow: TRepoNameRow): TJSONObject;
 
 /// <summary>The text line of a repository `--name` row, without the place token.</summary>
 /// <param name="pRow">One repository row.</param>
@@ -186,20 +186,7 @@ function RepoNameRowJson(const pRow: TRepoNameRow): TJSONObject; // dl:ok unused
 /// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RepoNameRowText(const pRow: TRepoNameRow): string; // dl:ok unused-public-symbol@0c31 -- LINTFIX-A: the documented row renderer, kept public beside AppendRepoRowsJson / PrintRepoRowsText; callers outside this unit use those two
-
-/// <summary>Appends the JSON objects of repository `--name` rows to a result array.</summary>
-/// <param name="pArr">The result array; the objects are added to it and it owns them.</param>
-/// <param name="pRows">The rows to append.</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Query.PlaceRows.RepoNameRowJson, System.JSON.TJSONArray.AddElement</para>
-/// <seealso cref="DRagLint.Query.PlaceRows.RepoNameRowJson"/>
-/// <seealso cref="System.JSON.TJSONArray.AddElement"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure AppendRepoRowsJson(pArr: TJSONArray; const pRows: TArray<TRepoNameRow>);
+function RepoNameRowText(const pRow: TRepoNameRow): string; // dl:ok unused-public-symbol@0c31 -- LINTFIX-A: the documented row renderer, kept public beside RepoNameRowJson / PrintRepoRowsText
 
 /// <summary>Prints repository `--name` rows as text lines, each ending in the token place=repository.</summary>
 /// <param name="pRows">The rows to print.</param>
@@ -533,13 +520,6 @@ begin
   if pRow.TypeText <> '' then Result:= Result + ' : ' + pRow.TypeText;
   if pRow.RepoPath <> '' then Result:= Result + Format('  (%s:0)', [pRow.RepoPath]);
 end; // function
-
-procedure AppendRepoRowsJson(pArr: TJSONArray; const pRows: TArray<TRepoNameRow>);
-var
-  Row: TRepoNameRow;
-begin
-  for Row in pRows do pArr.AddElement(RepoNameRowJson(Row));
-end; // procedure
 
 procedure PrintRepoRowsText(const pRows: TArray<TRepoNameRow>);
 var

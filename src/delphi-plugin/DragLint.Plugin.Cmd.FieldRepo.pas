@@ -137,6 +137,8 @@ uses
   System.DateUtils,
   Vcl.FileCtrl,
   ToolsAPI,
+  DragLint.Plugin.ApplyReload,
+  DragLint.Plugin.ModuleReload,
   DragLint.Plugin.Telemetry,
   DragLint.Plugin.Theme,
   DragLint.Plugin.FieldSelectModel,
@@ -344,9 +346,11 @@ begin
       end;
       if MessageDlg(pTitle + ' -- dry run' + sLineBreak + sLineBreak + FieldRepoRunSummary(pOutput, SUMMARY_LINES) +
         sLineBreak + sLineBreak + pAsk, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+      var Before: TDiskStamps:= OpenFileStamps;
       RunCliAsync(pBaseCmd + ' ' + pApplyArgs,
         procedure(pApplyExit: Integer; const pApplyOutput: string)
         begin
+          ReloadAfterRun(Before);
           ShowRunResult(pTitle, pApplyExit, FieldRepoRunSummary(pApplyOutput, SUMMARY_LINES));
         end, REPO_STALL_MS);
     end, REPO_STALL_MS);

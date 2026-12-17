@@ -14,11 +14,14 @@ program drag_lint_switch;
   * --delphi   the IDE's custom LSP registration. Task D0 (2026-08-18) settled
                the schema by diffing HKCU\Software\Embarcadero\BDS\37.0 across
                creating one entry through the New LSP Server Integration dialog.
-               The diff was PURELY ADDITIVE -- 0 lines removed, 0 modified --
-               which answered the blocking question in an unexpected way:
-               THERE IS NO "SELECTED MANAGER" VALUE. The EXISTENCE of the
-               subkey LSP\UserDefined\<Name> is the enabled state, so on/off is
-               a subkey create/delete rather than a value rewrite.
+               The diff was purely additive, and this header used to conclude
+               that there is no "selected manager" value. THERE IS ONE (found
+               2026-12-16, 1.69.1): the subkey LSP\UserDefined\<Name> only
+               REGISTERS a server; the one the IDE uses for .pas is named by the
+               value "Insight Manager" of Editor\Source Options\
+               Borland.EditOptions.Pascal (stock: Borland.CodeInsight.LSP.Pascal).
+               So --on writes both and remembers the value it replaced, and --off
+               puts exactly that value back.
 
   * --kill-orphans  reaps stray DelphiLSP.exe / DelphiLSPMCPServer.exe. Not a
                nicety: on 2026-08-18, with bds.exe NOT RUNNING, 32 such
@@ -41,9 +44,18 @@ uses
 
 const
   BDS_VER      = '37.0';
-  REG_LSP_ROOT = 'Software\Embarcadero\BDS\' + BDS_VER + '\LSP\UserDefined';
-  REG_CI_ROOT  = 'Software\Embarcadero\BDS\' + BDS_VER + '\Code Insight';
+  REG_EMBT     = 'Software\Embarcadero\';
+  REG_LSP_SUB  = '\LSP\UserDefined';
+  REG_LSP_ROOT = REG_EMBT + 'BDS\' + BDS_VER + REG_LSP_SUB;
   ENTRY_NAME   = 'drag-lint';
+
+  { Which server RAD Studio asks for Pascal: the Name of a registered entry, or a built-in manager. }
+  REG_PASCAL_SUB = '\Editor\Source Options\Borland.EditOptions.Pascal';
+  VAL_MANAGER    = 'Insight Manager';
+  STOCK_MANAGER  = 'Borland.CodeInsight.LSP.Pascal';
+  { What --on replaced, for --off. A key of our own under the profile: the IDE owns and may rewrite the others. }
+  REG_MEMORY_SUB = '\drag-lint-switch';
+  VAL_PREVIOUS   = 'Previous Insight Manager';   { the key without this value: there was no manager }
 
   EXIT_OK        = 0;
   EXIT_ALREADY   = 1;
@@ -76,14 +88,14 @@ var
   GAssumeRunning : Boolean = False;
   GAssumeStopped : Boolean = False;
 
-{ True only when we are about to touch the key RAD Studio itself owns. The
+{ True only when we are about to touch a key RAD Studio itself owns (any profile). The
   bds.exe refusal exists because the IDE flushes THAT key on exit and would undo
   an external change; a scratch --reg-root is not flushed by anything, so
   refusing there only made the guard depend on whether the owner had the IDE
   open. }
 function IsLiveRegRoot: Boolean;
 begin
-  Result:= SameText(GRegLspRoot, REG_LSP_ROOT);
+  Result:= GRegLspRoot.StartsWith(REG_EMBT, True);
 end;
 
 { ---------------------------------------------------------------- process -- }
@@ -166,6 +178,120 @@ begin
   end;
 end;
 
+{ The profile key (Software\Embarcadero\BDS\37.0), or '' for a --reg-root that is not
+  <profile>\LSP\UserDefined: then there are no editor options to look at. }
+function ProfileRoot: string;  // dl:ok dpr-declares-routine@84ca -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+begin
+  Result:= if GRegLspRoot.EndsWith(REG_LSP_SUB, True)
+    then GRegLspRoot.Substring(0, GRegLspRoot.Length - Length(REG_LSP_SUB)) else '';
+end;
+
+{ False when the key or the value is absent; AValue is '' then. }
+function ReadText(const AKey, AName: string; out AValue: string): Boolean;  // dl:ok dpr-declares-routine@2068 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+var
+  R: TRegistry;
+begin
+  AValue:= '';
+  R:= TRegistry.Create(KEY_READ);
+  try
+    R.RootKey:= HKEY_CURRENT_USER;
+    Result:= R.OpenKeyReadOnly(AKey) and R.ValueExists(AName);
+    if Result then AValue:= R.ReadString(AName);
+  finally
+    R.Free;
+  end;
+end;
+
+function PascalManager(out AValue: string): Boolean;  // dl:ok dpr-declares-routine@3695 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+begin
+  Result:= ReadText(ProfileRoot + REG_PASCAL_SUB, VAL_MANAGER, AValue);
+end;
+
+{ The IDE asks our entry for Pascal. }
+function IsSelected: Boolean;  // dl:ok dpr-declares-routine@0534 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+var
+  Manager: string;
+begin
+  Result:= (ProfileRoot <> '') and PascalManager(Manager) and SameText(Manager, ENTRY_NAME);
+end;
+
+function HasEditorOptions: Boolean;  // dl:ok dpr-declares-routine@9285 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+var
+  R: TRegistry;
+begin
+  R:= TRegistry.Create(KEY_READ);
+  try
+    R.RootKey:= HKEY_CURRENT_USER;
+    Result:= R.KeyExists(ProfileRoot + REG_PASCAL_SUB);
+  finally
+    R.Free;
+  end;
+end;
+
+{ Remembers the current manager, then selects ours. Never remembers ours as the previous one. }
+procedure SelectManager;  // dl:ok dpr-declares-routine@7989 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+var
+  R       : TRegistry;
+  Previous: string   ;
+  Had     : Boolean  ;
+begin
+  if IsSelected then Exit;
+  Had:= PascalManager(Previous);
+  R:= TRegistry.Create(KEY_ALL_ACCESS);
+  try
+    R.RootKey:= HKEY_CURRENT_USER;
+    if not R.OpenKey(ProfileRoot + REG_MEMORY_SUB, True) then
+      raise ERegistryException.Create('cannot write HKCU\' + ProfileRoot + REG_MEMORY_SUB);
+    if Had then R.WriteString(VAL_PREVIOUS, Previous)
+    else if R.ValueExists(VAL_PREVIOUS) then R.DeleteValue(VAL_PREVIOUS);
+    R.CloseKey;
+    if not R.OpenKey(ProfileRoot + REG_PASCAL_SUB, False) then
+      raise ERegistryException.Create('cannot write HKCU\' + ProfileRoot + REG_PASCAL_SUB);
+    R.WriteString(VAL_MANAGER, ENTRY_NAME);
+  finally
+    R.Free;
+  end;
+end;
+
+{ Puts the remembered manager back and forgets it. A manager that is no longer ours was chosen
+  after --on and is left alone. Returns the line to print. }
+function RestoreManager: string;  // dl:ok dpr-declares-routine@9f8c -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+var
+  R       : TRegistry;
+  Memory  : string   ;
+  Previous: string   ;
+  Had     : Boolean  ;
+begin
+  Memory:= ProfileRoot + REG_MEMORY_SUB;
+  R:= TRegistry.Create(KEY_ALL_ACCESS);
+  try
+    R.RootKey:= HKEY_CURRENT_USER;
+    if IsSelected then
+    begin
+      Had:= ReadText(Memory, VAL_PREVIOUS, Previous);
+      if (not Had) and (not R.KeyExists(Memory)) then
+      begin
+        Had     := True;
+        Previous:= STOCK_MANAGER;   { drag-lint was selected by hand: nothing remembered }
+      end;
+      if not R.OpenKey(ProfileRoot + REG_PASCAL_SUB, False) then
+        raise ERegistryException.Create('cannot write HKCU\' + ProfileRoot + REG_PASCAL_SUB);
+      if Had then
+        R.WriteString(VAL_MANAGER, Previous)
+      else if not R.DeleteValue(VAL_MANAGER) then
+        raise ERegistryException.Create('cannot delete the value "' + VAL_MANAGER + '"');
+      R.CloseKey;
+      Result:= if Had then '"' + VAL_MANAGER + '" for Pascal is "' + Previous + '" again'
+        else '"' + VAL_MANAGER + '" for Pascal is absent again';
+    end
+    else
+      Result:= '"' + VAL_MANAGER + '" for Pascal was not drag-lint; left as it is';
+    if R.KeyExists(Memory) then R.DeleteKey(Memory);
+  finally
+    R.Free;
+  end;
+end;
+
 function ListEntries: TArray<string>;
 var
   R : TRegistry;
@@ -203,11 +329,7 @@ end;
   character -- and it is the same trap the header of drag-lint.dpr warns about.) }
 function BackupEntry(const APath: string): Boolean;
 var
-  R   : TRegistry ;
-  SL  : TStringList;
-  Vals: TStringList;
-  I   : Integer   ;
-  Key : string    ;
+  SL: TStringList;
 
   function HexSz(const AText: string): string;
   var
@@ -223,35 +345,53 @@ var
     Result:= string.Join(',', Parts);
   end;
 
+  { One key with all its values, or only AOnly. False when the key is absent. }
+  function AddKey(const AKey: string; const AOnly: string = ''): Boolean;
+  var
+    R   : TRegistry  ;
+    Vals: TStringList;
+  begin
+    R   := TRegistry.Create(KEY_READ);
+    Vals:= TStringList.Create;
+    try
+      R.RootKey:= HKEY_CURRENT_USER;
+      Result:= R.OpenKeyReadOnly(AKey);
+      if not Result then Exit;
+      SL.Add('[HKEY_CURRENT_USER\' + AKey + ']');
+      R.GetValueNames(Vals);
+      for var Name in Vals do
+        if (AOnly = '') or SameText(AOnly, Name) then
+          case R.GetDataType(Name) of
+            rdInteger:
+              SL.Add(Format('"%s"=dword:%s', [Name, LowerCase(IntToHex(R.ReadInteger(Name), DWORD_HEX_DIGITS))]));
+            rdString, rdExpandString:
+              SL.Add(Format('"%s"=hex(1):%s', [Name, HexSz(R.ReadString(Name))]));
+          end;
+      SL.Add('');
+    finally
+      Vals.Free;
+      R.Free;
+    end;
+  end;
+
 begin
   Result:= False;
-  Key:= GRegLspRoot + '\' + ENTRY_NAME;
-  R   := TRegistry.Create(KEY_READ);
-  SL  := TStringList.Create;
-  Vals:= TStringList.Create;
+  SL:= TStringList.Create;
   try
-    R.RootKey:= HKEY_CURRENT_USER;
-    if not R.OpenKeyReadOnly(Key) then Exit;
     SL.Add('Windows Registry Editor Version 5.00');
     SL.Add('');
-    SL.Add('[HKEY_CURRENT_USER\' + Key + ']');
-    R.GetValueNames(Vals);
-    for I:= 0 to Vals.Count - 1 do
-      case R.GetDataType(Vals[I]) of
-        rdInteger:
-          SL.Add(Format('"%s"=dword:%s', [Vals[I], LowerCase(IntToHex(R.ReadInteger(Vals[I]), DWORD_HEX_DIGITS))]));
-        rdString, rdExpandString:
-          SL.Add(Format('"%s"=hex(1):%s', [Vals[I], HexSz(R.ReadString(Vals[I]))]));
-      end;
-    SL.Add('');
+    if (not AddKey(GRegLspRoot + '\' + ENTRY_NAME)) and (not IsSelected) then Exit;
+    if IsSelected then
+    begin
+      AddKey(ProfileRoot + REG_PASCAL_SUB, VAL_MANAGER);
+      AddKey(ProfileRoot + REG_MEMORY_SUB);
+    end;
     { UTF-16LE with BOM: what regedit writes, and what it expects for the
       "Version 5.00" header. An ANSI file here imports as mojibake. }
     SL.SaveToFile(APath, TEncoding.Unicode);
     Result:= True;
   finally
-    Vals.Free;
     SL.Free;
-    R.Free;
   end;
 end;
 
@@ -298,11 +438,14 @@ begin
   Writeln('drag-lint-switch -- turn language-server integrations on and off');
   Writeln('');
   Writeln('  drag-lint-switch [--status]                   report both targets (default; never changes anything)');
-  Writeln('  drag-lint-switch --delphi --status|--on|--off  the IDE''s custom Code Insight LSP entry');
+  Writeln('  drag-lint-switch --delphi --status|--on|--off  the server RAD Studio uses for Pascal: --on registers');
+  Writeln('                    drag-lint and selects it ("Insight Manager" of the Pascal editor options),');
+  Writeln('                    --off restores the previous server; takes effect at the next IDE start');
   Writeln('  drag-lint-switch --vscode --status|--on|--off  servers["delphi-lsp"] in <workspace>\.vscode\mcp.json');
   Writeln('  drag-lint-switch --kill-orphans                kill stray DelphiLSP / DelphiLSPMCPServer processes');
   Writeln('');
-  Writeln('  --exe <path>      with --delphi --on: the server executable to register');
+  Writeln('  --profile <name>  with --delphi: the RAD Studio registry profile (bds -r <name>; default BDS)');
+  Writeln('  --exe <path>      with --delphi --on: the server executable to register (not needed when one is)');
   Writeln('  --params <args>   with --delphi --on: the command line the IDE launches it with');
   Writeln('                    (e.g. "lsp --proxy"); default empty');
   Writeln('  --backup-dir <d>  where --off writes its .reg backup (default: %TEMP%)');
@@ -316,8 +459,14 @@ end;
 
 procedure ReportDelphi;
 var
-  Names: TArray<string>;
-  I    : Integer       ;
+  Names     : TArray<string>;
+  I         : Integer       ;
+  Key       : string        ;
+  Exe       : string        ;
+  Params    : string        ;
+  Manager   : string        ;
+  HasManager: Boolean       ;
+  Bytes     : UInt64        ;
 begin
   Writeln('--delphi  (HKCU\' + GRegLspRoot + ')');
   Names:= ListEntries;
@@ -327,6 +476,30 @@ begin
     for I:= 0 to High(Names) do
       Writeln('    entry: ' + Names[I] + (if SameText(Names[I], ENTRY_NAME) then '   <-- ours' else ''));
   Writeln('    drag-lint registered: ' + (if EntryExists then 'YES' else 'no'));
+  Key:= GRegLspRoot + '\' + ENTRY_NAME;
+  ReadText(Key, 'FileName', Exe);
+  if EntryExists then
+  begin
+    ReadText(Key, 'Parameters', Params);
+    Writeln('    registered command  : ' + Exe + ' ' + Params);
+  end;
+  if ProfileRoot = '' then
+    Writeln('    active for Pascal: unknown (--reg-root is not a <profile>' + REG_LSP_SUB + ' key)')
+  else
+  begin
+    HasManager:= PascalManager(Manager);
+    Writeln('    "' + VAL_MANAGER + '" for Pascal: ' + (if HasManager then '"' + Manager + '"' else 'absent'));
+    if not IsSelected then
+      Writeln('    active for Pascal: no (RAD Studio uses the server named above)')
+    else if not EntryExists then
+      Writeln('    active for Pascal: no (drag-lint is selected but not registered)')
+    else if not TFile.Exists(Exe) then
+      Writeln('    active for Pascal: no (the registered executable is missing)')
+    else
+      Writeln('    active for Pascal: YES');
+    if IsLiveRegRoot and (ProcessCount(['bds.exe'], Bytes) > 0) then
+      Writeln('    note: RAD Studio is running; it uses what was selected when it started');
+  end;
 end;
 
 { ---------------------------------------------------------- vscode mcp.json -- }
@@ -622,6 +795,11 @@ begin
         Inc(I);
         GRegLspRoot:= ParamStr(I);
       end
+      else if (A = '--profile') and (I < ParamCount) then
+      begin
+        Inc(I);
+        GRegLspRoot:= REG_EMBT + ParamStr(I) + '\' + BDS_VER + REG_LSP_SUB;
+      end
       else if (A = '--help') or (A = '-h') or (A = '/?') then
       begin
         Banner;
@@ -698,7 +876,7 @@ begin
             Writeln('         settings on exit and would undo this change.');
             Halt(EXIT_BLOCKED);
           end;
-          if not EntryExists then
+          if not (EntryExists or IsSelected) then
           begin
             Writeln('already off: no "' + ENTRY_NAME + '" entry registered');
             Halt(EXIT_ALREADY);
@@ -712,6 +890,8 @@ begin
             Halt(EXIT_FAILED);
           end;
           Writeln('backup: ' + BackupPath);
+          { First the selection, then the entry: the IDE is never left asking for a server that is gone. }
+          if ProfileRoot <> '' then Writeln(RestoreManager);
           if not DeleteEntry then
           begin
             Writeln('ERROR: backup written but the delete failed');
@@ -736,10 +916,22 @@ begin
             Writeln('BLOCKED: bds.exe is running. Close RAD Studio first.');
             Halt(EXIT_BLOCKED);
           end;
-          if EntryExists then
+          if EntryExists and (IsSelected or (ProfileRoot = '')) then
           begin
-            Writeln('already on: "' + ENTRY_NAME + '" is registered');
+            Writeln('already on: "' + ENTRY_NAME + '" is registered' + (if IsSelected then ' and selected for Pascal' else ''));
             Halt(EXIT_ALREADY);
+          end;
+          if (ProfileRoot <> '') and (not HasEditorOptions) then
+          begin
+            Writeln('ERROR: no HKCU\' + ProfileRoot + REG_PASCAL_SUB);
+            Writeln('       RAD Studio has not saved its editor options in this profile; start and close it once.');
+            Halt(EXIT_FAILED);
+          end;
+          { Registered, not selected (what 1.69.0 and older left): without --exe keep that registration. }
+          if (ExePath = '') and EntryExists then
+          begin
+            ReadText(GRegLspRoot + '\' + ENTRY_NAME, 'FileName', ExePath);
+            if Params = '' then ReadText(GRegLspRoot + '\' + ENTRY_NAME, 'Parameters', Params);
           end;
           if ExePath = '' then
           begin
@@ -767,7 +959,8 @@ begin
             Writeln('ERROR: could not write the registry entry');
             Halt(EXIT_FAILED);
           end;
-          Writeln('on: "' + ENTRY_NAME + '" -> ' + ExePath);
+          if ProfileRoot <> '' then SelectManager;
+          Writeln('on: "' + ENTRY_NAME + '" -> ' + ExePath + (if IsSelected then ', selected for Pascal; starts with the next RAD Studio' else ''));
           Halt(EXIT_OK);
         end;
     end;

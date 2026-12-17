@@ -1,0 +1,4 @@
+run_battery.ps1 invokes autotest\prepare_battery.ps1	static+runtime	1	
+the call is skipped only by -SkipPrepare / a nested run, never by default	static+runtime	1	
+calls.sqlite + LspStubServer.exe rows present and named by their guards	static+runtime	1	
+the missing row is detected	static+runtime	1	

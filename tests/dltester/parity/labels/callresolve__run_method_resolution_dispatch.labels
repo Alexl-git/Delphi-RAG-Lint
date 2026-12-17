@@ -1,0 +1,10 @@
+index exits 0	static+runtime	1	
+ROW clause stored as IJob.Execute / = RunJob / resolution	static+runtime	1	
+ROW TJob has exactly one member named Execute (no phantom)	static+runtime	1	
+MR1 IJob.Execute -> TJob.RunJob certain, only	static+runtime	1	
+MR2 IJob.Name -> TJob.JobName certain, only	static+runtime	1	
+MR3 no edge IJob.Execute -> TJob.Execute	static+runtime	1	
+MR5 inherited target IJob.Execute -> TBaseJob.BaseRun certain	static+runtime	1	
+MR5 inherited target IJob.Name -> TBaseJob.BaseName certain	static+runtime	1	
+PC no clause: IJob.Execute -> TPlainJob.Execute certain	static+runtime	1	
+RB5 J.Execute (J: IJob) binds IJob.Execute certain	static+runtime	1	

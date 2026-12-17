@@ -157,3 +157,6 @@ autotest__run_lintall_nolibrary_warning	--json --quiet warns	TDLT4as1LintallNoli
 autotest__run_lintall_nolibrary_warning	control: --library-db none stays silent (--json --quiet)	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
 autotest__run_lintall_nolibrary_warning	the warning names what still fires (dataset-open-without-close), not that every finding is dropped	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
 autotest__run_lintall_nolibrary_warning	unknown receiver type: dataset-open-without-close still fires without a library	TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check	exe	check-for-check
+autotest__run_dpr_messagebox_gate_guard	dpr.has.messagebox (1)	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	none	check-for-check
+autotest__run_dpr_messagebox_gate_guard	dpr.messagebox.gated	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	none	check-for-check
+autotest__run_dpr_messagebox_gate_guard	control.old.code.fails	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	none	check-for-check

@@ -1,0 +1,4 @@
+every planted fixed shape is flagged	static+runtime	1	
+no planted safe shape is flagged	static+runtime	1	
+the runner scan found runners at all (vacuity)	static+runtime	1	
+no run_*.ps1 names a fixed scratch path under a temp root	static+runtime	1	

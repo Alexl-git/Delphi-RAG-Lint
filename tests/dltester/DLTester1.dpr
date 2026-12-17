@@ -85,6 +85,7 @@ uses
   DLT.Area.Fp1682 in 'areas\fp1682\DLT.Area.Fp1682.pas',
   DLT.Area.V169read169rules in 'areas\v169read169rules\DLT.Area.V169read169rules.pas',
   DLT.Area.V169allowfix in 'areas\v169allowfix\DLT.Area.V169allowfix.pas',
+  DLT.Area.V1691reparse in 'areas\v1691reparse\DLT.Area.V1691reparse.pas',
   DLT.Area.V169sonar2 in 'areas\v169sonar2\DLT.Area.V169sonar2.pas',
   DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas',
   DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas',
@@ -266,8 +267,16 @@ uses
   DLT.Area.V169rulestail in 'areas\v169rulestail\DLT.Area.V169rulestail.pas',
   DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas',
   DLT.Area.V169sqlcrash in 'areas\v169sqlcrash\DLT.Area.V169sqlcrash.pas',
+  DLT.Area.V1691outstream in 'areas\v1691outstream\DLT.Area.V1691outstream.pas',
   DLT.Area.V169checkunit in 'areas\v169checkunit\DLT.Area.V169checkunit.pas',
-  DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas';
+  DLT.Area.V1691checkunit in 'areas\v1691checkunit\DLT.Area.V1691checkunit.pas',
+  DragLint.Plugin.DiagnosticCache in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
+  DragLint.Plugin.DiagList in '..\..\src\delphi-plugin\DragLint.Plugin.DiagList.pas',
+  DragLint.Plugin.ApplyReload in '..\..\src\delphi-plugin\DragLint.Plugin.ApplyReload.pas',
+  DLT.Area.V1691cycapply in 'areas\v1691cycapply\DLT.Area.V1691cycapply.pas',
+  DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas',
+  DLT.Area.V1691mergeproxy in 'areas\v1691mergeproxy\DLT.Area.V1691mergeproxy.pas',
+  DLT.Area.V1691win32sql in 'areas\v1691win32sql\DLT.Area.V1691win32sql.pas';
 
 const
   EXIT_FAILED = 1;

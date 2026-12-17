@@ -52,7 +52,7 @@
         {
           "name": "--library-db",
           "arg": "<lib.sqlite>",
-          "summary": "consult another index for calls THIS one cannot resolve."
+          "summary": "consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library."
         },
         {
           "name": "--max-file-kb",

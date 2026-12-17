@@ -107,7 +107,7 @@ type
     ReindexMs: Int64;
     /// <summary>What `cycles` printed on the re-indexed DB; '' when it did not run.</summary>
     Actual: string;
-    /// <summary>True when Actual equals the prediction, order-insensitively on groups.</summary>
+    /// <summary>True when Actual equals the prediction (SameCyclesOutput).</summary>
     Verified: Boolean;
     /// <summary>'' when verified; else `not re-indexed`, `re-index failed` or `the cycles output differs from the prediction`.</summary>
     Reason: string;
@@ -141,6 +141,15 @@ type
 /// </remarks>
 function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: string; pNoBackup: Boolean;
   out pTx: TApplyTransaction): Boolean;
+
+/// <summary>Compares two `cycles` outputs the way the scorer does (Task 2 rule).</summary>
+/// <param name="pPredicted">The plan's prediction.</param>
+/// <param name="pActual">What `cycles` printed.</param>
+/// <returns>True when they are equal after dropping blank and informational lines (the note that library-bound edges are
+/// pending among them: it is about calls into the library, not about the uses graph) and sorting the units inside each group
+/// line and the group lines themselves (a SET of groups).</returns>
+/// <remarks>Pure. Any other NOTE still differs: an index that is incomplete cannot confirm a fix.</remarks>
+function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok unused-public-symbol@7cdf -- REVIEWED 2026-12-16 v1691 INT: public for DLTester DLT.V1691cycapply.Engine, which calls it directly
 
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>
 /// <param name="pOpts">The flags.</param>
@@ -258,6 +267,7 @@ uses
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
+  DRagLint.CLI.LibraryMarker,   // IsLibraryPendingNote: the note the verification does not compare
   DRagLint.CLI.LibraryReady,    // PlatformOfDproj: the project's active Platform (ruling a3)
   DRagLint.Core.ControlChannel, // lane X-BT: the stand-down request (Cancel) the run listens for
   DRagLint.Core.Model,          // DRAGLINT_VERSION / DRAGLINT_EXTRACTOR_VERSION, what the channel's `status` reports
@@ -1084,24 +1094,13 @@ begin
   end;
 end;
 
-/// <summary>Compares two `cycles` outputs the way the scorer does (Task 2 rule).</summary>
-/// <param name="pPredicted">The plan's prediction.</param>
-/// <param name="pActual">What `cycles` printed.</param>
-/// <returns>True when they are equal after dropping blank and informational lines and sorting the
-/// units inside each group line and the group lines themselves (a SET of groups).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas)</para>
-/// <para>Calls: CyclesLines, DRagLint.CLI.CycleFix.SameCyclesOutput.Normalized</para>
-/// <para>Returns: Normalized(pPredicted) = Normalized(pActual)</para>
-/// <seealso cref="DRagLint.CLI.CycleFix.SameCyclesOutput.Normalized"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function SameCyclesOutput(const pPredicted, pActual: string): Boolean;
 
   function Normalized(const pText: string): string;
   begin
-    var Lines:= CyclesLines(pText);
+    var Lines: TArray<string>:= nil;
+    for var L in CyclesLines(pText) do
+      if not IsLibraryPendingNote(L) then Lines:= Lines + [L];
     var Groups: TArray<string>:= nil;
     var Slots : TArray<Integer>:= nil;
     for var I:= 0 to High(Lines) do
@@ -1480,8 +1479,17 @@ begin
   Result.AddPair('reason', pR.Reason);
 end;
 
-function CycleToJson(const pView: TCyclePlanView; const pRefusals: TArray<TRefusal>;
-  const pGraph: TCycleGraph; const pGate: TGateReport; const pApply: TApplyReport): TJSONObject;
+const
+  CKindRewrite = 'rewrite'; // edits[].kind of a file rewritten as a whole; first and last are 0
+
+function HasEditOf(const pView: TCyclePlanView; const pPath: string): Boolean;
+begin
+  Result:= False;
+  for var E in pView.Edits do
+    if SameText(E.FilePath, pPath) then Exit(True);
+end;
+
+function CycleToJson(const pView: TCyclePlanView; const pRefusals: TArray<TRefusal>;  const pGraph: TCycleGraph; const pGate: TGateReport; const pApply: TApplyReport): TJSONObject;
 var
   Arr: TJSONArray;
   O  : TJSONObject;
@@ -1539,6 +1547,18 @@ begin
     O.AddPair('kind', E.Kind);
     O.AddPair('first', TJSONNumber.Create(E.First));
     O.AddPair('last', TJSONNumber.Create(E.Last));
+    Arr.AddElement(O);
+  end;
+  { edits[] names EVERY existing file the apply writes (TouchedPaths is what WriteAll takes): a recipe that rewrites whole
+    files (hub-surface) has no line edits, and an empty list told the IDE that no file changes }
+  for var P in pView.TouchedPaths do
+  begin
+    if HasEditOf(pView, P) then Continue;
+    O:= TJSONObject.Create;
+    O.AddPair('file', P);
+    O.AddPair('kind', CKindRewrite);
+    O.AddPair('first', TJSONNumber.Create(0));
+    O.AddPair('last', TJSONNumber.Create(0));
     Arr.AddElement(O);
   end;
   Result.AddPair('edits', Arr);
@@ -1953,6 +1973,8 @@ begin
   if pApply.Verify.Verified then
   begin
     pOut.Add('Verified: the re-indexed `cycles` output matches the prediction');
+    for var L in pApply.Verify.Actual.Split([#10]) do
+      if IsLibraryPendingNote(L) then pOut.Add(L);
     Exit;
   end;
   pOut.Add('Not verified: ' + pApply.Verify.Reason);

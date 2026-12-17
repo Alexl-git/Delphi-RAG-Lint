@@ -49,6 +49,9 @@ type
     /// <summary>The unit's bytes; nil = no unit. Without a unit no column can be added (it needs its declaration)
     /// and no handler body is checked.</summary>
     UnitBytes: TBytes;
+    /// <summary>1.69.1: the DFMs of the ancestor forms of a form whose root is `inherited`, nearest first; nil = none or not
+    /// found. Only gen-events (DRagLint.FieldRepo.EventGen) reads them; they are never written.</summary>
+    AncestorDfms: TArray<TBytes>;
   end;
 
   /// <summary>What to copy.</summary>

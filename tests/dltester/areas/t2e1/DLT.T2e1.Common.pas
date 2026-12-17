@@ -91,6 +91,8 @@ begin
   if not (FOk.TryGetValue(pName, Ok) and FWhy.TryGetValue(pName, Why)) then
     Assert.Fail('outcome "' + pName + '" was never recorded');
   Assert.IsTrue(Ok, pName + ' :: ' + Why);
+  if Why.StartsWith('SKIP') then
+    Assert.Pass(Why);  // not run on this machine: DLT.RunLogger books a pass with a message as SKIP
 end;
 
 class function TT2e.Eng(const pArgs: array of string; const pCwd: string): TDLRunResult;

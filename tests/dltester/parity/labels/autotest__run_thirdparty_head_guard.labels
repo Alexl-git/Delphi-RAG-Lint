@@ -1,0 +1,7 @@
+clean tree exits 0	static+runtime	1	
+drifted BPL is ignored	static+runtime	1	
+POSITIVE CONTROL: drifted DLL exits 1	static+runtime	1	
+drift names the file and both sizes	static+runtime	1	
+override exits 0 with WARNING	static+runtime	1	
+deleted DLL exits 1	static+runtime	1	
+not a work tree exits 2	static+runtime	1	

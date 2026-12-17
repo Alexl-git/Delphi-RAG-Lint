@@ -1,0 +1,16 @@
+0 the frame unit exists	static+runtime	1	
+1a the unit is in the .dpk contains clause	static+runtime	1	
+1b the unit has a <DCCReference> in the .dproj	static+runtime	1	
+2 the frame writes no source file itself (the engine owns the edit)	static+runtime	1	
+2b BOTH apply command lines pass the ticked names as --only	static+runtime	1	
+3a the factory IMPLEMENTATION body was found	static+runtime	1	
+3b the factory runs no query	static+runtime	1	
+4a the outcome is read from the document's `applied` field	static+runtime	1	
+4b a revert is offered only when a backup path came back	static+runtime	1	
+4c an unreadable document is NOT reported as "nothing was written"	static+runtime	1	
+5a a successful apply reloads the affected modules	static+runtime	1	
+5b the reload is deferred with ForceQueue, not called inline	static+runtime	1	
+5c the project section reloads exactly the files the engine says it edited	static+runtime	1	
+6a the dock builds the tab as the sixth tab	static+runtime	1	
+6b the embed is wrapped in its own try/except	static+runtime	1	
+6c the dead FTabGraph field is gone	static+runtime	1	

@@ -5,11 +5,10 @@ unit DLT.T2c3.InheritedChainBytes;
 /// reversed) or one process per unit (with or without a reindex between); a descendant that
 /// redeclares the ancestor's field is retyped with the To unit in the interface uses; with the
 /// ancestor unconverted the inherited blocks are skipped and left byte-unchanged.</summary>
-/// <remarks>Twin of tests\autotest\run_convert_apply_inherited_chain_bytes.ps1 (V, 4 x (apply + 9
-/// converted-bytes checks), RD x 5 + control, CN x 2, CR x 1 = 50 checks -> 50 tests (the
-/// converted-bytes checks are one parametrised test per check and chain order). NOT twinned: the
-/// dcc64 compile + run checks of every case (CompileRun) and the two CR compile checks; see
-/// TWINNED.txt. Fixtures areas\t2c3\fixtures\inherited_chain_bytes. Category t2c3.</remarks>
+/// <remarks>Twin of tests\autotest\run_convert_apply_inherited_chain_bytes.ps1: V, 4 x (apply + 9 converted-bytes checks + compile + run),
+/// RD x 6 + control, CN x 2, CR x 3 = 61 checks -> 61 tests (one parametrised test per check and chain order). The compile + run checks
+/// (1.69.1) build the runner's probe with dcc64 through TT4eDcc and SKIP without RAD Studio.
+/// Fixtures areas\t2c3\fixtures\inherited_chain_bytes. Category t2c3.</remarks>
 
 interface
 
@@ -27,11 +26,17 @@ type
     FWork: string;
     FR: TCARuns;
     FDirs: TDictionary<string, string>;
+    FErrors: TDictionary<string, string>;
+    FProbe: TDictionary<string, string>;
     FBefore: string;
     function NewCase(const pName: string): string;
     procedure Apply(const pKey, pDir: string; const pUnits: array of string; const pExtra: array of string);
     function Txt(const pCase, pFile: string): string;
     function RunsOk(const pCase: string; out pWhy: string): Boolean;
+    procedure Drop(const pCase, pFile, pFrom, pTo: string);
+    procedure CompileRun(const pCase, pProbe: string);
+    procedure AssertCompiled(const pTag, pCase: string);
+    function ProbeOut(const pCase: string): string;
   public
     /// <summary>Stages every case folder, indexes and runs every scenario once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -42,18 +47,21 @@ type
     /// <summary>Batch root-first / reversed --apply exits 0.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     procedure BatchApplyExit0(const pTag, pCase: string);
     /// <summary>One process per unit: every run exits 0 (RS no reindex, RI with reindex).</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure PerUnitApplyExit0(const pTag, pCase: string);
     /// <summary>No From type, From property or old unit is left in any unit.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -62,6 +70,7 @@ type
     /// <summary>Leaf: inherited Q1 retyped, keyword kept, override converted.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -70,6 +79,7 @@ type
     /// <summary>Leaf: order-only [1] kept on the retype.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -78,6 +88,7 @@ type
     /// <summary>Leaf: own instance is an object block.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -86,6 +97,7 @@ type
     /// <summary>Leaf: a property the block does not stream stays inherited.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -94,6 +106,7 @@ type
     /// <summary>Host: inline frame child retyped, keyword kept.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -102,6 +115,7 @@ type
     /// <summary>Root: To unit in the INTERFACE uses, implementation uses untouched.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -110,6 +124,7 @@ type
     /// <summary>Leaf: To unit in the INTERFACE uses, once.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
@@ -118,11 +133,30 @@ type
     /// <summary>Leaf: code sites rewritten.</summary>
     /// <param name="pTag">Case tag.</param>
     /// <param name="pCase">Case key.</param>
+    [Test]
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_LeafCodeSites(const pTag, pCase: string);
+    /// <summary>The converted chain compiles with dcc64.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
+    [Test]
+    [TestCase('RF', 'RF,rf')]
+    [TestCase('RV', 'RV,rv')]
+    [TestCase('RS', 'RS,rs')]
+    [TestCase('RI', 'RI,ri')]
+    procedure Chain_Compiles(const pTag, pCase: string);
+    /// <summary>Run time: Delphi streams every written .dfm; the leaf overrides the root, the root's Size is inherited.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
+    [Test]
+    [TestCase('RF', 'RF,rf')]
+    [TestCase('RV', 'RV,rv')]
+    [TestCase('RS', 'RS,rs')]
+    [TestCase('RI', 'RI,ri')]
+    procedure Chain_Streams(const pTag, pCase: string);
     /// <summary>RD: redeclared field: --apply exits 0.</summary>
     [Test] procedure RD_ApplyExit0;
     /// <summary>RD: the root class's redeclared field is retyped.</summary>
@@ -133,6 +167,8 @@ type
     [Test] procedure RD_InterfaceUses;
     /// <summary>RD: the .dfm block is retyped, keyword kept.</summary>
     [Test] procedure RD_DfmRetyped;
+    /// <summary>RD: it compiles with dcc64 and streams: f1=44.</summary>
+    [Test] procedure RD_CompilesAndStreams;
     /// <summary>RD control: a descendant with no redeclaration gets no field edit.</summary>
     [Test] procedure RD_PlainNoFieldEdit;
     /// <summary>CN control: ancestor unconverted: Q1 skipped, state unconverted.</summary>
@@ -141,6 +177,10 @@ type
     [Test] procedure CN_ApplyUnchanged;
     /// <summary>CR control: root alone --apply exits 0.</summary>
     [Test] procedure CR_RootApplyExit0;
+    /// <summary>CR control: the unconverted leaf compiles under the converted root.</summary>
+    [Test] procedure CR_LeafCompiles;
+    /// <summary>CR control: ... and dies at load: Delphi reads the From property on the converted component.</summary>
+    [Test] procedure CR_LeafDiesAtLoad;
   end;
 
 implementation
@@ -150,14 +190,40 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  DLT.Process,
+  DLT.T4e.Dcc,
   DLT.WorkDir;
 
 const
   SET_NAME = 'inherited_chain_bytes';
   CRLF = #13#10;
+  NO_DCC = 'SKIP: RAD Studio is not installed, the converted chain cannot be compiled';
 
-function UsesOf(const pPas, pSection: string): TArray<string>;
+/// <summary>The runner's probe program: the converted names.</summary>
+function ProbeNew: string;
 begin
+  Result:= string.Join(CRLF, ['program ChProbe;', '', '{$APPTYPE CONSOLE}', '', 'uses', '  System.SysUtils, ChLeaf, ChHost;', '', 'var', '  L: TChLeaf;', '  H: TChHost;',
+    'begin', '  try', '    L:= TChLeaf.Create(nil);', '    H:= TChHost.Create(nil);',
+    '    Writeln(''leaf='', L.Q1.Statement, '' size='', L.Q1.Size, '' f1='', L.F1.DataLen, '' f2='', L.F2.DataLen, '' own='', L.Q2.Statement, '' mid='', L.Qm.Statement);',
+    '    Writeln(''read='', L.Read);', '    Writeln(''hosted='', H.Fr.Qf.Statement);', '    Writeln(''PROBE_OK'');', '  except', '    on E: Exception do',
+    '      Writeln(''PROBE_DIED '', E.ClassName, '': '', E.Message);', '  end;', 'end.', '']);
+end;
+
+/// <summary>The root-only control's probe: the root's instances by their new names, the unconverted leaf's own by the old ones.</summary>
+function ProbeRootOnly: string;
+begin
+  Result:= ProbeNew.Replace('L.Q2.Statement', 'L.Q2.SqlText').Replace('L.Qm.Statement', 'L.Qm.SqlText').Replace('H.Fr.Qf.Statement', 'H.Fr.Qf.SqlText');
+end;
+
+/// <summary>The redeclared-field probe.</summary>
+function ProbeShadow: string;
+begin
+  Result:= string.Join(CRLF, ['program ChProbe;', '', '{$APPTYPE CONSOLE}', '', 'uses', '  System.SysUtils, ChShadow;', '', 'var', '  S: TChShadow;', 'begin', '  try',
+    '    S:= TChShadow.Create(nil);', '    Writeln(''f1='', S.F1.DataLen);', '  except',
+    '    on E: Exception do Writeln(''PROBE_DIED '', E.ClassName, '': '', E.Message);', '  end;', 'end.', '']);
+end;
+
+function UsesOf(const pPas, pSection: string): TArray<string>;begin
   Result:= nil;
   var I: Integer:= pPas.IndexOf(CRLF + pSection + CRLF);
   if I < 0 then
@@ -227,11 +293,50 @@ begin
     end;
 end;
 
-procedure TDLT2c3InheritedChainBytesTest.SetupFixture;
+procedure TDLT2c3InheritedChainBytesTest.Drop(const pCase, pFile, pFrom, pTo: string);
 begin
+  TFile.WriteAllText(TPath.Combine(FDirs[pCase], pFile), Txt(pCase, pFile).Replace(pFrom, pTo), TEncoding.ASCII);  // dl:ok dictionary-get-without-check@f505 -- REVIEWED 2026-12-16 TESTCONV6: key was recorded in SetupFixture; a missing key is a test bug and must raise
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.CompileRun(const pCase, pProbe: string);
+begin
+  if not TT4eDcc.Available then
+    Exit;
+  var Dir: string:= FDirs[pCase];  // dl:ok dictionary-get-without-check@ac0b -- REVIEWED 2026-12-16 TESTCONV6: key was recorded in SetupFixture; a missing key is a test bug and must raise
+  TFile.WriteAllText(TPath.Combine(Dir, 'ChProbe.dpr'), pProbe, TEncoding.ASCII);
+  var B: TDLProcResult:= TT4eDcc.Dcc64(Dir, 'ChProbe.dpr', '-NSSystem;Vcl;Winapi;System.Win;Data');
+  if not TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], 'Error|Fatal') then
+  begin
+    FErrors.Add(pCase, B.Both);
+    Exit;
+  end;
+  FErrors.Add(pCase, '');
+  FProbe.Add(pCase, TDLProcess.Run(TPath.Combine(Dir, 'bin\ChProbe.exe'), [], Dir).Both.Replace(CRLF, #10).Trim);
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.AssertCompiled(const pTag, pCase: string);
+begin
+  if not TT4eDcc.Available then
+    Assert.Pass(NO_DCC);
+  var Errors: string;
+  Assert.IsTrue(FErrors.TryGetValue(pCase, Errors), pCase + ' was never compiled');
+  Assert.AreEqual('', Errors, pTag + ' compile');
+end;
+
+function TDLT2c3InheritedChainBytesTest.ProbeOut(const pCase: string): string;
+begin
+  if not TT4eDcc.Available then
+    Assert.Pass(NO_DCC);
+  if not FProbe.TryGetValue(pCase, Result) then
+    Result:= '<the probe did not run>';
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.SetupFixture;begin
   FWork:= TDLWorkDir.New('t2c3-chainbytes');
   FR:= TCARuns.Create;
   FDirs:= TDictionary<string, string>.Create;
+  FErrors:= TDictionary<string, string>.Create;
+  FProbe:= TDictionary<string, string>.Create;
   var Order: TArray<string>:= ['ChRoot.pas', 'ChMid.pas', 'ChMid2.pas', 'ChLeaf.pas', 'ChFrame.pas', 'ChHost.pas'];
   var Rev: TArray<string>:= ['ChHost.pas', 'ChFrame.pas', 'ChLeaf.pas', 'ChMid2.pas', 'ChMid.pas', 'ChRoot.pas'];
   var D: string:= NewCase('rf');
@@ -257,10 +362,24 @@ begin
   Apply('cn', D, ['ChLeaf.pas'], ['--apply', '--no-backup']);
   D:= NewCase('cr');
   Apply('cr', D, ['ChRoot.pas'], ['--apply', '--no-backup']);
+  for var C: string in ['rf', 'rv', 'rs', 'ri'] do
+    CompileRun(C, ProbeNew);
+  // the unrelated TChOther keeps the old type, so it goes for the compile (in a copy: the RD checks read the converted unit)
+  D:= TPath.Combine(FWork, 'rdc');
+  TDirectory.Copy(FDirs['rd'], D);  // dl:ok dictionary-get-without-check@3f5b -- REVIEWED 2026-12-16 TESTCONV6: key was recorded in SetupFixture; a missing key is a test bug and must raise
+  FDirs.Add('rdc', D);
+  Drop('rdc', 'ChShadow.pas', '  TChOther = class(TObject)' + CRLF + '    F1: TOldF;' + CRLF + '  end;' + CRLF, '');
+  CompileRun('rdc', ProbeShadow);
+  // the leaf's code is taken out of the way, so the failure is the LOAD, not the compile
+  Drop('cr', 'ChLeaf.pas', '  Q1.SqlText:= Q1.SqlText + Stamp;' + CRLF, '');
+  Drop('cr', 'ChLeaf.pas', 'Q1.SqlText + ''/'' + Q2.SqlText', 'Q2.SqlText + Stamp');
+  CompileRun('cr', ProbeRootOnly);
 end;
 
 procedure TDLT2c3InheritedChainBytesTest.TearDownFixture;
 begin
+  FProbe.Free;
+  FErrors.Free;
   FDirs.Free;
   FR.Free;
   TDLWorkDir.Drop(FWork);
@@ -386,7 +505,32 @@ begin
   Assert.AreEqual(0, FR.Code('cr'), FR.Out('cr'));
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLT2c3InheritedChainBytesTest);
+procedure TDLT2c3InheritedChainBytesTest.Chain_Compiles(const pTag, pCase: string);
+begin
+  AssertCompiled(pTag, pCase);
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.Chain_Streams(const pTag, pCase: string);
+begin
+  Assert.AreEqual('leaf=leaf size=7 f1=11 f2=33 own=own mid=leafmid'#10'read=leafh/own'#10'hosted=hosted'#10'PROBE_OK', ProbeOut(pCase), pTag);
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.RD_CompilesAndStreams;
+begin
+  AssertCompiled('RD', 'rdc');
+  Assert.AreEqual('f1=44', ProbeOut('rdc'));
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.CR_LeafCompiles;
+begin
+  AssertCompiled('CR', 'cr');
+end;
+
+procedure TDLT2c3InheritedChainBytesTest.CR_LeafDiesAtLoad;
+begin
+  Assert.IsTrue(ProbeOut('cr').Contains('PROBE_DIED EReadError'), ProbeOut('cr'));
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLT2c3InheritedChainBytesTest);
 
 end.

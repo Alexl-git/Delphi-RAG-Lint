@@ -20,6 +20,20 @@ Readers of `dll\` (checked 2026-11-08): `deploy-staged.bat`, `build_draglint.bat
 themselves. `pack-lint-release.ps1`, `stage-engine.ps1`, `installer\` and the plugin/CLI
 `.dproj` files do not read it.
 
+## The x86 `sqlite3.dll` (`dll-win32\`)
+
+| | |
+|---|---|
+| Version | SQLite 3.45.3, the version of the x64 DLL (both: source id `2024-04-15 13:34:05 8653b758870e...`) |
+| Source | <https://www.sqlite.org/2024/sqlite-dll-win-x86-3450300.zip>, fetched 2026-12-16 |
+| SHA3-256 of the zip | `b5d01cccf1cea00b4250bc26d3941ba29b16eaaaa7ce9fe9f7776b8e4491ff2f` -- equals the value on sqlite.org's download page of 2024-04-30 (read from web.archive.org; the live page lists only the current version) |
+| SHA256 of `sqlite3.dll` | `71AF11756E50F98620802744A1AAAEEA16EED462F6B27A20EA3B57F4F8641700` (2,485,760 bytes, not signed) |
+| Licence | public domain |
+| Read by | `pack-lint-release.ps1` for the win32 archive, nothing else: the IDE plugin and the x86 data module do not use SQLite |
+
+Studio's own x86 file (`Studio\37.0\bin\sqlite3.dll`) is SQLite of 2015 without FTS5; `index` ends with exit 3 on
+it. The x64 DLL is Studio's (`bin64\`). `smoke-engine.ps1 -EngineDir <dir>[,<dir>]` runs engines on a small demo
+and compares their counts; the pack and `stage-installer-engine.ps1` refuse an engine that fails it.
 ## Grammar / runtime bats
 
 `_buildgrammar.bat [grammar-checkout] [output-dll]` (x64, tree-sitter CLI),

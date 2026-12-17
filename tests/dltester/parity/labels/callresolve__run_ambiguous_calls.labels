@@ -1,0 +1,11 @@
+--file --json: parses as JSON array	static+runtime	1	
+--file: at least 1 ambiguous/unverified site (CallsUnknown)	static+runtime	1	
+INCLUDES CallsUnknown (untypable receiver -> unverified)	static+runtime	1	
+EXCLUDES CallsAlpha (resolved certain)	static+runtime	1	
+EXCLUDES CallsBeta (resolved certain)	static+runtime	1	
+CallsUnknown tagged confidence=unverified	static+runtime	1	
+CallsUnknown row carries file	static+runtime	1	
+text mode: mentions CallsUnknown	static+runtime	1	
+text mode: does not mention CallsAlpha	static+runtime	1	
+fully-resolved scope --json: empty array	static+runtime	1	
+fully-resolved scope: exit code 0 (empty is a valid answer)	static+runtime	1	

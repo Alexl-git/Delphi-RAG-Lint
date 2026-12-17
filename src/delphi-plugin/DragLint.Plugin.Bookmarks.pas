@@ -90,6 +90,8 @@ uses
   , System.UITypes
   , Vcl.Dialogs
   , ToolsAPI
+  , DragLint.Plugin.ApplyReload
+  , DragLint.Plugin.ModuleReload
   , DragLint.Plugin.BookmarksCore
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.ExeResolver // dl:unit DragLint.Plugin.ExeResolver accepted -- ENGINE_NOT_FOUND_MSG is the text RequireEngine's refusal is reported with; it travels with the resolver
@@ -156,17 +158,6 @@ begin
   Result:= (Module <> nil) and ModuleIsDirty(Module);
   if Result then
     ShowMessage(ExtractFileName(pPath) + ' has unsaved changes -- save it first.');
-end;
-
-procedure ReloadFromDisk(const pPaths: TArray<string>);
-begin
-  for var P in pPaths do
-    try
-      var Module: IOTAModule:= FindModuleOf(P);
-      if Module <> nil then Module.Refresh(True);
-    except
-      on E: Exception do DLT(LOG_TOPIC, 'reload ' + P + ': ' + E.ClassName + ': ' + E.Message);
-    end;
 end;
 
 procedure Jump(const pRow: TBookmarkRow);
@@ -264,13 +255,14 @@ begin
       { The user may have typed into the unit while the dialog was up. }
       if RefusedForUnsaved(Pas) then Exit;
       TDirectory.CreateDirectory(SidecarFolder);
+      var Before: TDiskStamps:= OpenFileStamps([Pas]);
       RunCliAsync(BookmarksStripCmdLine(Exe, Pas, Side, True),
         procedure(AExit2: Integer; const AOut2: string)
         var
           C2: TBookmarkVerbCounts;
         begin
           DLT(LOG_TOPIC, Format('strip apply exit=%d', [AExit2]));
-          ReloadFromDisk([Pas]);
+          ReloadAfterRun(Before);
           if (AExit2 = EXIT_OK) and ParseBookmarkVerbCounts(AOut2, C2) then
             ShowMessage(Format('drag-lint: stripped %d bookmark(s) from %s.', [C2.Count, ExtractFileName(Pas)]))
           else
@@ -321,18 +313,19 @@ begin
                     mtConfirmation, [mbYes, mbCancel], 0) <> mrYes then Exit;
       for var F in C.Files do
         if RefusedForUnsaved(F) then Exit;
+      var Before: TDiskStamps:= OpenFileStamps(C.Files);
       RunCliAsync(BookmarksRestoreCmdLine(Exe, Side, True),
         procedure(AExit2: Integer; const AOut2: string)
         var
           C2: TBookmarkVerbCounts;
         begin
           DLT(LOG_TOPIC, Format('restore apply exit=%d', [AExit2]));
+          ReloadAfterRun(Before);
           if not ParseBookmarkVerbCounts(AOut2, C2) then
           begin
             ShowMessage('drag-lint: bookmarks-restore --apply failed (exit ' + IntToStr(AExit2) + '):' + sLineBreak + Trim(AOut2));
             Exit;
           end;
-          ReloadFromDisk(C2.Files);
           ShowMessage(Format('drag-lint: restored %d bookmark(s); %d already in place; %d not placed.',
                              [C2.Restored, C2.Already, C2.Unplaced]));
         end);

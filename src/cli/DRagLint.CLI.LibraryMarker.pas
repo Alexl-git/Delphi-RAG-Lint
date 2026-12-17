@@ -110,10 +110,21 @@ function DecideLibraryResolve(AWanted: Boolean; const AOldState: string; AHasBou
 /// </remarks>
 function LibraryPendingNote(const AMarker: TLibraryMarker; const ADb, ARemedy: string): string;
 
+/// <summary>Tells whether an output line is the LibraryPendingNote.</summary>
+/// <param name="ALine">One line of an engine run's output.</param>
+/// <returns>True for that note only; False for every other NOTE.</returns>
+/// <remarks>Pure. For a caller that compares two outputs: the note says which library the index was resolved with, it is
+/// not part of the answer.</remarks>
+function IsLibraryPendingNote(const ALine: string): Boolean;
+
 implementation
 
 uses
   System.SysUtils, System.DateUtils, System.JSON;
+
+const
+  NOTE_HEAD    = 'NOTE: ';
+  PENDING_TEXT = ': library-bound edges pending (';
 
 function LibraryMarkerToJson(const AMarker: TLibraryMarker): string;
 begin
@@ -178,8 +189,13 @@ begin
   var Since: string:= '';
   if AMarker.SinceUnix > 0 then
     Since:= ', since ' + FormatDateTime('yyyy-mm-dd hh:nn', UnixToDateTime(AMarker.SinceUnix, False));
-  Result:= Format('NOTE: %s: library-bound edges pending (%s%s) -- this answer is INCOMPLETE: callers/callees into the platform ' +
+  Result:= Format(NOTE_HEAD + '%s' + PENDING_TEXT + '%s%s) -- this answer is INCOMPLETE: callers/callees into the platform ' +
     'library may be missing; remedy: %s', [ADb, AMarker.Reason, Since, ARemedy]);
+end;
+
+function IsLibraryPendingNote(const ALine: string): Boolean;
+begin
+  Result:= ALine.StartsWith(NOTE_HEAD) and ALine.Contains(PENDING_TEXT);
 end;
 
 end.

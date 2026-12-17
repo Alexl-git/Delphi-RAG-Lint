@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+<*> -> <*>, certain	static+runtime	5	
+IMPL IStore.<*> -> <*>.<*> implements certain	static+runtime	4	
+NOLEAK IStore.<*> has no edge to TOtherStore	static+runtime	2	
+CTRL IOther.Get -> TOtherStore.Get only, certain	static+runtime	1	
+OVL fixture has 4 IReader overloads	static+runtime	1	
+OVL<*> IReader.<*><*> -> one certain edge, same types	static+runtime	4	

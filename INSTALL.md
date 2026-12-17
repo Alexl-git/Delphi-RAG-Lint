@@ -69,13 +69,12 @@ Contents:
    `casts.castlib` and the `convert-*` verbs, so the same rule books are authored
    and applied from the CLI there; only the GUI is absent.
 
-   **Known issue -- the win32 archive.** The release script
-   (`build\pack-lint-release.ps1`) still builds and zips a
-   `drag-lint-vX.Y.Z-win32.zip` beside the win64 one, although the Win64 engine
-   is the supported build. Whether the win32 archive keeps being published is an
-   open question. Use the win64 archive. (A 32-bit engine also refuses a
-   database larger than its size guard; see `--size-guard-mb` / `--force32` in
-   `drag-lint --help`.)
+   **The win32 archive** (`drag-lint-vX.Y.Z-win32.zip`) is for 32-bit Windows.
+   It works again since 1.69.1: up to 1.68.3 its `sqlite3.dll` had no FTS5, so
+   `index` ended with exit 3, and 1.69.0 was released without it. On 64-bit
+   Windows take the win64 archive: it is faster, and a 32-bit engine refuses a
+   database larger than its size guard (see `--size-guard-mb` / `--force32` in
+   `drag-lint --help`).
 
 3. (Optional) add the folder to your `PATH`, or call `drag-lint.exe` by full
    path -- and read the note on bare names in section 1a first.

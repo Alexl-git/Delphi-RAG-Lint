@@ -1,0 +1,13 @@
+fixture statements located	static+runtime	1	
+fixture indexed	static+runtime	1	
+refs query returned rows (the fixture is not vacuous)	static+runtime	1	
+exactly ONE ref for FFlag on the Self write line	static+runtime	1	
+its kind is write	static+runtime	1	
+it binds the FIELD uSelfW.TThing.FFlag	static+runtime	1	
+Result := Self.FFlag is still a READ	static+runtime	1	
+bare FFlag := True is still a WRITE of the field	static+runtime	1	
+the LHS is a write bound to the FIELD, not the local	static+runtime	1	
+the RHS read does NOT bind the FIELD (it is the local)	static+runtime	1	
+Self.FItems[0] := 1 has the same ref kinds as FItems[0] := 1	static+runtime	1	
+TThing.SetViaSelf appears with mode write	static+runtime	1	
+CONTROL: TThing.ReadViaSelf still appears, not as a write	static+runtime	1	

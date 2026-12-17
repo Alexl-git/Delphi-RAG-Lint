@@ -1,0 +1,1 @@
+TDLT2o1SiteSiteTest.O1SiteSiteCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	48 of 48 cases red; the runner stops after its first 8, all red; first: O1SiteSiteCheck.--max-pages 0: exit 2

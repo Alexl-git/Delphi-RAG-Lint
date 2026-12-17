@@ -56,3 +56,31 @@ function Move-LibraryAside {
     if ($owned) { & $Engine ide-release --resume --owner $owner 2>$null | Out-Null } else { & $Engine ide-release --resume 2>$null | Out-Null }
   }
 }
+
+# 1.69.1 DOCS-HOUSE2: a <db>.before-fresh is the rollback of ONE re-parse. A re-run with the same -OutDir
+# resumes that run; a file left by an EARLIER re-parse (2026-12-16: a 12-04 leftover made both libraries
+# re-parse in place) must not be mistaken for it. Move-LibraryAside's caller writes a marker in -OutDir
+# (the aside path + its LastWriteTimeUtc ticks, which a move keeps); no marker, or a marker for another
+# file, is a leftover.
+function Get-FreshMarkerPath([string]$Db, [string]$OutDir) {
+  Join-Path $OutDir ('fresh-' + (Split-Path -Leaf $Db) + '.marker')
+}
+
+function Write-FreshMarker([string]$Db, [string]$OutDir) {
+  $aside = "$Db.before-fresh"
+  $ticks = (Get-Item -LiteralPath $aside).LastWriteTimeUtc.Ticks
+  [IO.File]::WriteAllText((Get-FreshMarkerPath $Db $OutDir), "$aside`r`n$ticks`r`n", (New-Object Text.ASCIIEncoding))
+}
+
+# 'none' = no .before-fresh; 'resume' = this -OutDir's run moved it; 'leftover' = anything else.
+function Get-FreshAsideState([string]$Db, [string]$OutDir) {
+  $aside = "$Db.before-fresh"
+  if (-not (Test-Path -LiteralPath $aside)) { return 'none' }
+  $marker = Get-FreshMarkerPath $Db $OutDir
+  if (-not (Test-Path -LiteralPath $marker)) { return 'leftover' }
+  $lines = @([IO.File]::ReadAllLines($marker))
+  if ($lines.Count -lt 2) { return 'leftover' }
+  $ticks = (Get-Item -LiteralPath $aside).LastWriteTimeUtc.Ticks
+  if ($lines[0] -eq $aside -and $lines[1] -eq "$ticks") { return 'resume' }
+  return 'leftover'
+}

@@ -95,7 +95,8 @@ $fs.Dispose()
   Check '(c) held, ignored: refused' (-not $rc.Moved -and $rc.Error -ne '') $rc.Error
   Check '(c) nothing half-moved' ((Test-Path $c) -and (Test-Path "$c-wal") -and -not (Test-Path "$c.before-fresh") -and -not (Test-Path "$c.before-fresh-wal"))
   Check '(c) the hold was cleared' (-not (Test-Path $sentinel))
-  try { $hc.Kill() } catch { }
+  # Kill only asks: wait until the process is gone, or its file still blocks the clean-up below (left the work dir in the 1.69.1 battery)
+  try { $hc.Kill(); $hc.WaitForExit(10000) | Out-Null } catch { }
 
   # (d) reparse-libraries.ps1 -Fresh uses it (not its own one-shot move)
   $src = [IO.File]::ReadAllText("$PSScriptRoot\..\..\tools\reparse-libraries.ps1")

@@ -102,6 +102,49 @@ shutdown request (it crashed or was killed)`. Code `0xFFFFFFFF` (VS Code shows
 proxy tests killed every DelphiLSP on the machine, including the one under VS
 Code. Those tests now kill only DelphiLSP processes they started themselves.
 
+## RAD Studio switch (off by default)
+
+`drag-lint-switch.exe` makes RAD Studio 37.0 use the proxy for Pascal, and undoes it:
+
+```
+drag-lint-switch --delphi --status
+drag-lint-switch --delphi --on --exe "<engine folder>\drag-lint.exe" --params "lsp --proxy --merge-diagnostics --merge-completion --merge-hover --merge-definition"
+drag-lint-switch --delphi --off
+```
+
+Two registry places decide this, both under `HKCU\Software\Embarcadero\BDS\37.0`
+(`--profile <name>` for an IDE started with `bds -r <name>`):
+
+| place | meaning |
+|---|---|
+| `LSP\UserDefined\drag-lint` | the server is registered: executable, parameters, timeout |
+| `Editor\Source Options\Borland.EditOptions.Pascal`, value `Insight Manager` | the server RAD Studio really uses for Pascal; stock value `Borland.CodeInsight.LSP.Pascal` |
+
+* `drag-lint-switch --delphi --on` writes both and remembers the value it replaced. Until 1.69.0 it wrote only the first, so RAD Studio
+  kept its own server while the switch said `on`; the same command without a server path completes such a
+  registration.
+* `drag-lint-switch --delphi --off` puts the remembered value back exactly (also an empty or an absent one) and removes the registration. A
+  server you chose in the IDE later is left alone. Nothing remembered: the stock value. It
+  first writes a `.reg` backup; importing that file switches it on again.
+* `drag-lint-switch --delphi --status` prints the registered command, the selected server and `active for Pascal: YES` or `no` with the reason.
+* Close RAD Studio first (exit 2 otherwise): it reads these values when it starts and writes them when it
+  ends. A profile RAD Studio never saved has no editor options; switching on then fails (exit 3) and writes nothing.
+
+**Known limit: completion loses DelphiLSP's items for used units.** RAD Studio sends no
+`workspace/didChangeConfiguration` to a server registered this way, so the DelphiLSP behind the proxy never learns the
+project and its search path. Measured 2026-12-16 on one unit, completion after `Ta`, with both the 32-bit and the 64-bit
+DelphiLSP:
+
+| | no project settings | with project settings |
+|---|---|---|
+| DelphiLSP alone | 2 items (`nil`, `not`) | 1183 items |
+| `lsp --proxy`, no merge flag | 2 items | 1183 items |
+| `lsp --proxy --merge-completion` | the same 2 plus drag-lint's | 1183 plus drag-lint's |
+
+The merge removes nothing; DelphiLSP itself answers short without the settings. VS Code is not affected:
+the extension sends them (see above).
+
+Guard: `tests\dltester\areas\v1691mergeproxy`.
 ## VS Code switch
 
 `drag-lint-switch.exe` switches VS Code's Delphi MCP entry off and on
