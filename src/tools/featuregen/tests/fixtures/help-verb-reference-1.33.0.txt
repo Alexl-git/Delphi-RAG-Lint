@@ -4,9 +4,9 @@
                                because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the
                                cross-DB rung runs last), so adding a library can never change an edge that already existed.
                                Answers only when exactly ONE type and ONE member match; absence beats a guess.
-                               WALK SCOPING (any index run): [--exclude-under <dir>]... [--include-only <glob>]...
+                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...
                                [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]
-                               --exclude-under and --include-only are repeatable and prune the walk;
+                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;
                                --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the
                                Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /
                                query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the
