@@ -234,7 +234,7 @@ const
   begin
     Result:= '';
     for var S: TSymbol in pRows do
-      if S.Kind in pKinds then Result:= Result + Format('%d %s %s fwd=%d;', [S.Id, S.QualifiedName, S.Signature, S.ForwardLine]);
+      if S.Kind in pKinds then Result:= Result + Format('%d %s %s fwd=%d;', [S.Id, S.QualifiedName, S.Signature, S.ForwardLine]);  // dl:ok concat-in-loop@949e -- REVIEWED 2026-12-16 LIBSPEED: at most three rows per name
   end;
 
 begin

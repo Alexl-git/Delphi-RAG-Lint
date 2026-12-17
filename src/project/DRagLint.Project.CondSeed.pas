@@ -148,7 +148,7 @@ type
 
 function ScalarOf(AConn: TFDConnection; const ASql: string): Int64;
 begin
-  var V: Variant:= AConn.ExecSQLScalar(ASql);
+  var V: Variant:= AConn.ExecSQLScalar(ASql);  // dl:ok taint-sql-injection@074f -- REVIEWED 2026-12-16 LIBSPEED: callers pass constants and schema names only
   Result:= 0;
   if not VarIsNull(V) and not VarIsEmpty(V) then Result:= V;
 end;
@@ -284,7 +284,7 @@ end;
 
 function KeyPredicate(const ATab: TSeedTable; ARanges: TRanges): string;
 begin
-  var R: TIdRange:= ARanges[ATab.KeySpace];
+  var R: TIdRange:= ARanges[ATab.KeySpace];  // dl:ok dictionary-get-without-check@abef -- REVIEWED 2026-12-16 LIBSPEED: KeySpace is one of KEY_COLS' three spaces, all added by SaveCondSeed; a miss raises and means no seed
   Result:= Format('%s BETWEEN %d AND %d', [ATab.KeyCol, R.Lo, R.Hi]);
 end;
 
@@ -335,8 +335,8 @@ begin
       [T, AFiles.Lo, AFiles.Hi])) do
       Sources:= Sources + [R[0]];
   for var S: string in Sources do
-    AConn.ExecSQL(ADD_FILE, [S, ShaOf(S), if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths)]);
-  for var I: Integer:= 0 to High(APlan.CopyPaths) do AConn.ExecSQL(ADD_COPY, [I, APlan.CopyPaths[I]]);
+    AConn.ExecSQL(ADD_FILE, [S, ShaOf(S), if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths)]);  // dl:ok query-in-loop@1b35 -- REVIEWED 2026-12-16 LIBSPEED: one row per copied unit and include (1-200)
+  for var I: Integer:= 0 to High(APlan.CopyPaths) do AConn.ExecSQL(ADD_COPY, [I, APlan.CopyPaths[I]]);  // dl:ok query-in-loop@f3ba -- REVIEWED 2026-12-16 LIBSPEED: one row per copied unit (1-100)
   if ScalarOf(AConn, Format('SELECT COUNT(*) FROM seed.' + SEED_COPIES + ' WHERE id <> ordinal + %d', [AFiles.Lo])) > 0 then
     raise ESeedRefused.Create('the copies'' file ids are not in copy order');
 end;
@@ -362,9 +362,9 @@ procedure WriteSeedFile(AConn: TFDConnection; const ATmp: string; const APlan: T
   begin
     AConn.StartTransaction;
     try
-      WriteSeedHeader(AConn, APlan, ARanges['files']);
+      WriteSeedHeader(AConn, APlan, ARanges['files']);  // dl:ok dictionary-get-without-check@de5c -- REVIEWED 2026-12-16 LIBSPEED: SaveCondSeed, the one caller, added the key first
       for var T: TSeedTable in ATables do
-        AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT * FROM main.%0:s WHERE %s%s',
+        AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT * FROM main.%0:s WHERE %s%s',  // dl:ok query-in-loop@f241 -- REVIEWED 2026-12-16 LIBSPEED: one CREATE TABLE AS per table of the schema, each moving the whole set
           [T.Name, KeyPredicate(T, ARanges), IfThen(T.HasRowId, ' ORDER BY rowid', '')]));
       AConn.Commit;
     except
@@ -467,14 +467,14 @@ var
         (if (C.Space = '') or (IndexText(C.Space, ['pp_inc_variants']) >= 0) then C.Name
          else Format('CASE WHEN %s > 0 THEN %0:s + (%d) ELSE %0:s END', [C.Name, OffsetOf(C.Space)]));
     end;
-    Conn.ExecSQL(Format('INSERT INTO main.%s (%s) SELECT %s FROM seed.%0:s ORDER BY rowid', [ATab.Name, Cols, Vals]));
+    Conn.ExecSQL(Format('INSERT INTO main.%s (%s) SELECT %s FROM seed.%0:s ORDER BY rowid', [ATab.Name, Cols, Vals]));  // dl:ok sql-injection-format@eb73 -- REVIEWED 2026-12-16 LIBSPEED: table and column names read from this database's own schema, offsets are Int64
   end;
 
   procedure InsertAll(const ATables: TArray<TSeedTable>);
   begin
     Conn.StartTransaction;
     try
-      for var T: TSeedTable in ATables do CopyTable(T);
+      for var T: TSeedTable in ATables do CopyTable(T);  // dl:ok query-in-loop@7a71 -- REVIEWED 2026-12-16 LIBSPEED: one INSERT..SELECT per table of the schema (about 45), each moving the whole set
       Conn.ExecSQL(ADD_META);
       Conn.Commit;
     except
