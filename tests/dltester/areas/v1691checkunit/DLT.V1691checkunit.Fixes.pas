@@ -117,8 +117,8 @@ end;
 procedure UseTemp(const pDir: string; out pOldTemp, pOldTmp: string);
 begin
   TDirectory.CreateDirectory(pDir);
-  pOldTemp:= GetEnvironmentVariable('TEMP');
-  pOldTmp:= GetEnvironmentVariable('TMP');
+  pOldTemp:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok saved to restore it, nothing is written there
+  pOldTmp:= GetEnvironmentVariable('TMP');  // dl-hyg:ok saved to restore it, nothing is written there
   SetEnvironmentVariable('TEMP', PChar(pDir));
   SetEnvironmentVariable('TMP', PChar(pDir));
 end;
