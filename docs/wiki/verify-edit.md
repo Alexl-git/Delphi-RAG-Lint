@@ -14,7 +14,7 @@ Nothing is written: not the sources, not the settings, not the index. DelphiLSP 
 
 | verdict | exit | meaning |
 |---|---|---|
-| `OK` | 0 | the unit and every dependant found was checked; no error |
+| `OK for what was checked` (JSON `ok`) | 0 | the unit and every dependant found was checked; no error |
 | `ERRORS` | 1 | at least one compile error, listed as `file(line): Error code: message` |
 | `NOT CHECKED` | 2 | nothing is known about the unit; the line says why |
 | `INCOMPLETE` | 3 | no error found, but something was not checked; the lines `not checked:` say what |
@@ -30,6 +30,8 @@ Nothing is written: not the sources, not the settings, not the index. DelphiLSP 
 | no index of the project, or the unit is not in it | INCOMPLETE |
 | the edited unit has errors | ERRORS; its dependants are listed as not checked, because they would repeat those errors |
 
+The answer always says what was checked and what was not. The text line names the unit and `N of M dependant(s)`, then the unresolved name matches: uses, in units that are not dependants, of a name the edited unit declares, where the index does not know which symbol is meant. Such a use may or may not be a call of the edited unit, and nobody checked it. JSON has the same in `coverage`: `text`, `editedUnit`, `dependantsFound`, `dependantsChecked`, `unresolvedMatches`, `unresolvedUnits`. Without an index `unresolvedMatches` is `null` (unknown), not 0. A common name such as `Create` gives a high number; the count does not change the verdict.
+
 An `OK` is still not a build. DelphiLSP checks the listed units with one project and one configuration. Linking, resources, form files, warnings and other projects that use the unit are not checked.
 
 ## Which units are dependants
@@ -38,7 +40,7 @@ An `OK` is still not a build. DelphiLSP checks the listed units with one project
 2. From the project's index: units that refer to a symbol of the unit without using it, for example a method called through a field of another unit's class, and units with a descendant of one of its classes.
 3. Units of the project that are not in the index or changed since it was made. Whether they belong to group 2 is unknown, so they are checked. Many of them means that the index is old: run `drag-lint index --project <x.dproj>`.
 
-They are checked in this order until `--max-dependants` is reached. A call the index could not resolve, in a unit that does not use the edited one, is not found.
+They are checked in this order until `--max-dependants` is reached. A call the index could not resolve, in a unit that does not use the edited one, is not checked; the answer counts it as an unresolved name match.
 
 ## Settings
 
@@ -55,7 +57,7 @@ DelphiLSP needs the project's `<Project>.delphilsp.json`. RAD Studio writes it w
 | `--max-dependants <n>` | check at most n dependants (default 40; 0 = the unit only) |
 | `--timeout-ms <n>` | longest wait without an answer (default 60000); DelphiLSP always gets at least 30 s to start |
 | `--stdin` | answer many requests with one DelphiLSP, see below |
-| `--json` | one JSON object: `verdict`, `exitCode`, `reasons`, `errors`, `checked`, `notChecked`, `notes`, `warm`, times |
+| `--json` | one JSON object: `verdict`, `exitCode`, `coverage`, `reasons`, `errors`, `checked`, `notChecked`, `notes`, `warm`, times |
 | `--delphi-lsp <exe>`, `--delphi-lsp-bits 32\|64` | another DelphiLSP.exe |
 | `--trace <file>` | append every message |
 
@@ -71,5 +73,7 @@ Measured 2026-12-16 on a busy machine, all times in ms:
 | drag-lint (700 files), 2 dependants | 235 - 280 | 7500 - 9000 | 590 - 750 | 4250 - 4940 | 15600 - 18300 / about 6900 |
 
 A unit that nearly every other unit uses (236 dependants) took 30 s for the first 40 of them.
+
+`rename` and `lint --fix` can run the same check before they write: [--verify-edits](verify-before-write).
 
 Guard: `tests\dltester\areas\v170verifyedit`.

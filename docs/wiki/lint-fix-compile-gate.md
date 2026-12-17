@@ -59,3 +59,5 @@ every gate build forces `DCC_Hints=true`, a project that hides hints now sees th
 A rule fixes `Take(AWalk as TObject)` to `Take(AWalk)`. When `AWalk` is an interface that removes the only way to its
 instance and the unit no longer compiles (E2010). With `--no-compile-gate` `--apply` writes it. With the gate (the
 default with a `.dproj`) the run exits 1, names the error and leaves the file as it was. Guard: `tests\autotest\run_lintfix_compilegate.ps1`.
+
+A check without a build, before anything is written: [--verify-edits](verify-before-write).

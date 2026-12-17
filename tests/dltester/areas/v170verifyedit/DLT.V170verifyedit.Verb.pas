@@ -55,6 +55,10 @@ type
     [Test] procedure X1_ServerDies;
     /// <summary>The text output: the error line in compiler form, the verdict and what the check does not cover.</summary>
     [Test] procedure X2_TextOutput;
+    /// <summary>OK names what was checked and counts the calls of other units that the index could not resolve.</summary>
+    [Test] procedure Y1_OkSaysWhatWasNotChecked;
+    /// <summary>No such call: OK says that there is none; without an index the number is unknown, not 0.</summary>
+    [Test] procedure Y2_NoneAndUnknownAreDifferent;
   end;
 
 implementation
@@ -64,76 +68,21 @@ uses
   System.JSON,
   System.IOUtils,
   DLT.T4f.Common,
+  DLT.V170verifyedit.Demo,
   DLT.Paths;
 
 const
-  STUDIO = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  // dl:ok hardcoded-absolute-path@ad8c -- REVIEWED 2026-12-16 LSPV4: the default Studio 37.0 folder, as in area v170proxyset
-  LF = #10;
   ANSWER_MS = 90000;
   EXIT_INCOMPLETE = 3;
-  CFG = 'Demo.delphilsp.json';
-  UNIT_BASE = 'DemoBase.pas';
   TWICE_OLD = 'Twice(X: Integer)';
   TWICE_NEW = 'Twice(X, Y: Integer)';
   VAL_OLD = 'Val(X: Integer)';
   VAL_NEW = 'Val(X, Y: Integer)';
   BODY_OLD = 'X * 2';
-  SRC_BASE = 'unit DemoBase;' + LF + 'interface' + LF + 'type' + LF + '  TBase = class' + LF + '    function Val(X: Integer): Integer;' + LF +
-    '  end;' + LF + 'function Twice(X: Integer): Integer;' + LF + 'implementation' + LF + 'function TBase.Val(X: Integer): Integer;' + LF + 'begin' + LF +
-    '  Result:= X;' + LF + 'end;' + LF + 'function Twice(X: Integer): Integer;' + LF + 'begin' + LF + '  Result:= X * 2;' + LF + 'end;' + LF + 'end.' + LF;
-  SRC_USER = 'unit DemoUser;' + LF + 'interface' + LF + 'uses' + LF + '  DemoBase;' + LF + 'type' + LF + '  THolder = class' + LF + '    Item: TBase;' + LF +
-    '  end;' + LF + 'function UseIt: Integer;' + LF + 'implementation' + LF + 'function UseIt: Integer;' + LF + 'begin' + LF + '  Result:= Twice(3);' + LF +
-    'end;' + LF + 'end.' + LF;
-  SRC_FAR = 'unit DemoFar; { not a user of DemoBase }' + LF + 'interface' + LF + 'uses' + LF + '  DemoUser;' + LF + 'function Far: Integer;' + LF + 'implementation' + LF +
-    'function Far: Integer;' + LF + 'var' + LF + '  H: THolder;' + LF + 'begin' + LF + '  H:= THolder.Create;' + LF + '  Result:= H.Item.Val(1);' + LF +
-    'end;' + LF + 'end.' + LF;
-  SRC_DPR = 'program Demo;' + LF + 'uses' + LF + '  DemoBase in ''DemoBase.pas'',' + LF + '  DemoUser in ''DemoUser.pas'',' + LF +
-    '  DemoFar in ''DemoFar.pas'';' + LF + 'begin' + LF + '  Writeln(Twice(2) + UseIt + Far);' + LF + 'end.' + LF;
-
-{ The string at pPath of an answer, '' when absent. }
-function Str(pJ: TJSONValue; const pPath: string): string;
-begin
-  Result:= '';
-  if pJ <> nil then pJ.TryGetValue<string>(pPath, Result);
-end;
-
-{ 'file(line) code;' of each error, sorted as reported. }
-function Errors(pJ: TJSONValue): string;
-begin
-  Result:= '';
-  var A: TJSONArray:= nil;
-  if (pJ <> nil) and pJ.TryGetValue<TJSONArray>('errors', A) then
-    for var E in A do Result:= Result + Format('%s(%s) %s;', [ExtractFileName(Str(E, 'file')), Str(E, 'line'), Str(E, 'code')]);
-end;
-
-{ The names in an array of paths or of objects with a file, each followed by a blank. }
-function Names(pJ: TJSONValue; const pKey: string): string;
-begin
-  Result:= '';
-  var A: TJSONArray:= nil;
-  if (pJ <> nil) and pJ.TryGetValue<TJSONArray>(pKey, A) then
-    for var E in A do Result:= Result + ExtractFileName(if E is TJSONObject then Str(E, 'file') else E.Value) + ' ';
-end;
 
 procedure TDLV170VerifyEditTest.Setup;
 begin
-  FFx:= TC4Fx.Create('v170-verifyedit');
-  FFx.OutOnly:= True;
-  FFx.Put(UNIT_BASE, SRC_BASE);
-  FFx.Put('DemoUser.pas', SRC_USER);
-  FFx.Put('DemoFar.pas', SRC_FAR);
-  FFx.Put('Demo.dpr', SRC_DPR);
-  FFx.Put('Demo.dproj', '<Project/>' + LF);
-  var Units: string:= '';
-  for var N in ['DemoBase', 'DemoUser', 'DemoFar'] do
-    Units:= Units + (if Units = '' then '' else ',') + '{"name":"' + N + '","file":' + TT4fRpc.JStr(TT4fRpc.FileUri(FFx.P(N + '.pas'))) + '}';
-  var Lib: string:= '"' + STUDIO + '\lib\win64\release"';
-  FFx.Put(CFG, '{"settings":{"project":' + TT4fRpc.JStr(TT4fRpc.FileUri(FFx.P('Demo.dpr'))) + ',"dllname":"dcc64370.dll","dccOptions":' +
-    TT4fRpc.JStr('--no-config -NSWinapi;System.Win;Data;System;Vcl -U' + Lib + ' -I' + Lib + ' -CC') + ',"projectFiles":[' + Units +
-    '],"includeDCUsInUsesCompletion":true,"enableKeyWordCompletion":true,"browsingPaths":[]}}');
-  TDirectory.CreateDirectory(FFx.P('_D-RAG'));
-  var R: TC4Res:= FFx.Run(['index', '--project', FFx.P('Demo.dpr'), '--db', FFx.P('_D-RAG\Demo.sqlite'), '--library-db', 'none']);
-  Assert.AreEqual(0, R.Code, 'fixture index; ' + R.Out);
+  FFx:= NewDemo('v170-verifyedit');
 end;
 
 procedure TDLV170VerifyEditTest.TearDown;
@@ -197,7 +146,7 @@ end;
 
 procedure TDLV170VerifyEditTest.V5_NoIndexIsIncomplete;
 begin
-  TFile.Delete(FFx.P('_D-RAG\Demo.sqlite'));
+  TFile.Delete(FFx.P(DEMO_DB));
   FFx.Put(UNIT_BASE, Base(VAL_OLD, VAL_NEW));
   var R: TC4Res:= Verify(UNIT_BASE, nil);
   Assert.AreEqual('incomplete', Str(R.J, 'verdict'), R.Out);
@@ -246,7 +195,7 @@ end;
 
 procedure TDLV170VerifyEditTest.V10_SettingsOlderThanTheProject;
 begin
-  TFile.Delete(FFx.P('_D-RAG\Demo.sqlite')); { the index must not be what finds it }
+  TFile.Delete(FFx.P(DEMO_DB)); { the index must not be what finds it }
   FFx.Put(CFG, FFx.Text(CFG).Replace('DemoUser', 'DemoGone'));
   FFx.Put('Demo.dproj', '<Project><ItemGroup><DCCReference Include="DemoUser.pas"/></ItemGroup></Project>' + LF);
   FFx.Put(UNIT_BASE, Base(TWICE_OLD, TWICE_NEW));
@@ -320,6 +269,31 @@ begin
   R:= FFx.Run(['verify-edit', FFx.P(UNIT_BASE)]);
   Assert.AreEqual(2, R.Code, R.Out);
   Assert.IsTrue(R.Out.Contains('verify-edit: NOT CHECKED'), R.Out);
+end;
+
+procedure TDLV170VerifyEditTest.Y1_OkSaysWhatWasNotChecked;
+begin
+  AddUnresolvedCaller(FFx);
+  var R: TC4Res:= Verify(UNIT_BASE, nil);
+  Assert.AreEqual(0, R.Code, R.Out);
+  Assert.AreEqual('1', Str(R.J, 'coverage.unresolvedMatches'), R.Out);
+  Assert.AreEqual('DemoOdd.pas ', Names(R.J, 'coverage.unresolvedUnits'), R.Out);
+  Assert.AreEqual('3', Str(R.J, 'coverage.dependantsChecked'), R.Out);
+  R:= FFx.Run(['verify-edit', FFx.P(UNIT_BASE)]);
+  Assert.IsTrue(R.Out.Contains('OK for what was checked'), R.Out);
+  Assert.IsTrue(R.Out.Contains('DemoBase.pas and 3 of 3 dependant(s)'), R.Out);
+  Assert.IsTrue(R.Out.Contains('not checked: 1 unresolved name match(es) in 1 other unit(s): DemoOdd.pas'), R.Out);
+end;
+
+procedure TDLV170VerifyEditTest.Y2_NoneAndUnknownAreDifferent;
+begin
+  var R: TC4Res:= Verify(UNIT_BASE, nil);
+  Assert.AreEqual('0', Str(R.J, 'coverage.unresolvedMatches'), R.Out);
+  R:= FFx.Run(['verify-edit', FFx.P(UNIT_BASE)]);
+  Assert.IsTrue(R.Out.Contains('no unresolved name match in other units'), R.Out);
+  TFile.Delete(FFx.P(DEMO_DB));
+  R:= Verify(UNIT_BASE, nil);
+  Assert.IsTrue(R.Out.Contains('"unresolvedMatches":null'), R.Out);
 end;
 
 initialization

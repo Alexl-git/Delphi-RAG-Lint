@@ -57,9 +57,12 @@ type
     FAnswers : TDictionary<string, TArray<TEditError>>; { by lower-case path: documents answered since the last Open }
     FWaiting : THashSet<string>;                        { lower-case paths opened and not answered }
     FOpened  : TList<string>;                           { paths open in DelphiLSP }
+    FVersion : Integer;                                 { of the last text sent; only has to grow }
     FUsable  : Boolean;
     procedure Published(const pMethod: string; pParams: TJSONValue);
     procedure TellOpen(const pText: TEditText);
+    procedure TellAgain(const pText: TEditText);
+    function Answers(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
   public
     /// <summary>Creates a session that is not started.</summary>
     /// <param name="pExe">Full path of DelphiLSP.exe.</param>
@@ -79,6 +82,13 @@ type
     /// <returns>One result per text, in the same order.</returns>
     /// <remarks>An unanswered text makes the session unusable: its answer could still arrive and be taken for a later one.</remarks>
     function Check(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
+    /// <summary>Sends open texts again and waits for the answers.</summary>
+    /// <param name="pTexts">Texts an earlier Check opened.</param>
+    /// <param name="pTimeoutMs">The longest wait without any new answer.</param>
+    /// <returns>One result per text, in the same order.</returns>
+    /// <remarks>DelphiLSP checks a document when it arrives and not again when another one changes: of several edited units
+    /// the first was checked against the old text of the later ones. This second round is checked against all of them.</remarks>
+    function Recheck(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
     /// <summary>Why the last Check left a text unanswered.</summary>
     /// <param name="pTimeoutMs">The limit that Check had.</param>
     /// <returns>A sentence for the user: the time is over, or DelphiLSP ended.</returns>
@@ -180,7 +190,8 @@ begin
   var Doc: TJSONObject:= TJSONObject.Create;
   Doc.AddPair('uri', PathToUri(pText.FileName));
   Doc.AddPair('languageId', 'delphi');
-  Doc.AddPair('version', TJSONNumber.Create(1));
+  Inc(FVersion);
+  Doc.AddPair('version', TJSONNumber.Create(FVersion));
   Doc.AddPair('text', pText.Text);
   FAnswers.Remove(LowerCase(pText.FileName));
   FWaiting.Add(LowerCase(pText.FileName));
@@ -188,10 +199,35 @@ begin
   FClient.Notify('textDocument/didOpen', TJSONObject.Create(TJSONPair.Create('textDocument', Doc)));
 end;
 
+procedure TEditCheckSession.TellAgain(const pText: TEditText);
+begin
+  Inc(FVersion);
+  var Doc: TJSONObject:= TJSONObject.Create;
+  Doc.AddPair('uri', PathToUri(pText.FileName));
+  Doc.AddPair('version', TJSONNumber.Create(FVersion));
+  var Changes: TJSONArray:= TJSONArray.Create;
+  Changes.AddElement(TJSONObject.Create(TJSONPair.Create('text', pText.Text)));
+  FAnswers.Remove(LowerCase(pText.FileName));
+  FWaiting.Add(LowerCase(pText.FileName));
+  FClient.Notify('textDocument/didChange', TJSONObject.Create(TJSONPair.Create('textDocument', Doc)).AddPair('contentChanges', Changes));
+end;
+
 function TEditCheckSession.Check(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
 begin
-  Result:= nil;
   for var T in pTexts do TellOpen(T);
+  Result:= Answers(pTexts, pTimeoutMs);
+end;
+
+function TEditCheckSession.Recheck(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
+begin
+  for var T in pTexts do TellAgain(T);
+  Result:= Answers(pTexts, pTimeoutMs);
+end;
+
+{ Waits for the documents just sent. }
+function TEditCheckSession.Answers(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
+begin
+  Result:= nil;
   var Left: Integer:= FWaiting.Count;
   var Since: UInt64:= GetTickCount64;
   while (Left > 0) and FClient.Alive and (GetTickCount64 - Since < UInt64(pTimeoutMs)) do

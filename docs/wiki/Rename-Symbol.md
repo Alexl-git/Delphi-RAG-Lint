@@ -137,3 +137,5 @@ drag-lint rename --kind symbol --name CustomerOrder.TCustomerOrder.Total --to Gr
 ```
 This would rename `Total` to `GrandTotal` everywhere it is referenced in
 the index.
+
+A check without a build, before anything is written: [--verify-edits](verify-before-write).

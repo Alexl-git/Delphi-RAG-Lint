@@ -62,11 +62,11 @@
         }
       ],
       "helpOrder": 76,
-      "help": ["  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]", "                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.", "                               Needs the project's .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks", "                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,", "                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was", "                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects."]
+      "help": ["  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]", "                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.", "                               Needs the project's .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks", "                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,", "                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was", "                               missing, no answer in time, or more than --max-dependants, default 40). OK names what was checked and counts the", "                               unresolved name matches in other units, which nobody checked; it is not a build: no linking, forms or other projects."]
     }
   ],
   "audience": "both",
-  "related": ["add-missing-units-to-uses-whole-unit", "lsp-proxy-merge"],
+  "related": ["verify-before-write", "add-missing-units-to-uses-whole-unit", "lsp-proxy-merge"],
   "questions": [
     {
       "ask": "I edited a unit: does it still compile, and do the units that use it?",
