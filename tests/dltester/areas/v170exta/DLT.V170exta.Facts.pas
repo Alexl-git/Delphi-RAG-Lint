@@ -19,7 +19,8 @@ type
   TDLV170ParamOrderTest = class
   strict private
     FFx: TC4Fx;
-    FFirst: Integer;
+    FFirstIndirect: Integer;
+    FFirstClassRef: Integer;
     FSwapped: Integer;
     FRcAgain: Integer;
     function Indirect: Integer;
@@ -103,7 +104,10 @@ uses
 const
   FIXTURE_ROOT = 'tests\fixtures\v170\ext_a\';
   FIRST_PARAMS = 2;      { Take.pTag and Make.pTag }
-  ID_SHIFT     = '100000';
+  { moves the first parameters, and what points at them, behind every other id }
+  SQL_MOVE_REFS =
+    'UPDATE refs SET symbol_id = symbol_id + 100000 WHERE symbol_id IN (SELECT id FROM symbols WHERE kind = ''param'' AND name = ''pTag'')';
+  SQL_MOVE_PARAMS = 'UPDATE symbols SET id = id + 100000 WHERE kind = ''param'' AND name = ''pTag''';
   SRC_NAME     = 'K1U.pas';
   NO_LIBRARY   = 'none';
   NO_ROW       = '(no row)';
@@ -124,9 +128,8 @@ begin
     C.Params.Values['ForeignKeys']:= 'Off';
     C.LoginPrompt:= False;
     C.Open;
-    C.ExecSQL('UPDATE refs SET symbol_id = symbol_id + ' + ID_SHIFT +
-      ' WHERE symbol_id IN (SELECT id FROM symbols WHERE kind = ''param'' AND name = ''pTag'')');
-    Result:= C.ExecSQL('UPDATE symbols SET id = id + ' + ID_SHIFT + ' WHERE kind = ''param'' AND name = ''pTag''');
+    C.ExecSQL(SQL_MOVE_REFS);
+    Result:= C.ExecSQL(SQL_MOVE_PARAMS);
   finally
     C.Free;
   end;
@@ -139,7 +142,8 @@ begin
   FFx:= TC4Fx.Create('v170exta1');
   FFx.CopyFixture(FIXTURE_ROOT + 'k1', 'src');
   IndexDir(FFx, FFx.P('src'));
-  FFirst:= Indirect * 10 + ClassRef;
+  FFirstIndirect:= Indirect;
+  FFirstClassRef:= ClassRef;
   FSwapped:= MoveFirstParamIds(FFx.Db);
   var Path: string:= FFx.P('src\' + SRC_NAME);
   TFile.WriteAllText(Path, TFile.ReadAllText(Path, TEncoding.ASCII).Replace('procedure Go;'#13#10'var', '{ edited }'#13#10'procedure Go;'#13#10'var'),
@@ -169,7 +173,8 @@ end;
 
 procedure TDLV170ParamOrderTest.K1_P1_FreshEdges;
 begin
-  Assert.AreEqual(11, FFirst, 'fresh index: 10 x callback edges + class-ref arguments');
+  Assert.AreEqual(1, FFirstIndirect, 'fresh index: callback edge');
+  Assert.AreEqual(1, FFirstClassRef, 'fresh index: class-ref argument');
 end;
 
 procedure TDLV170ParamOrderTest.K1_P2_IdsOutOfOrder;

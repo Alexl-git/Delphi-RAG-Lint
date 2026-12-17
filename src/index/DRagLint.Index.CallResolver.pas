@@ -1652,12 +1652,13 @@ type
     /// declared with a LIBRARY or built-in type (`pText.Trim`, `pMaker.Build`).</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
     /// <param name="AHead">The value's bare name.</param>
-    /// <param name="AMember">The member read or called.</param>
+    /// <param name="AChain">Everything before the member, as written: only a one-name chain (AHead) is read.</param>
+    /// <param name="AMember">The member read or called; empty answers empty.</param>
     /// <param name="AElement">True for the element a for-in over the result yields.</param>
     /// <returns>TLibraryOracle.MemberResultText's answer; empty when AHead is a with member or no such value, its
     /// type is generic, a project type or not the same type at the site, or a project helper in scope declares
     /// AMember.</returns>
-    function LibraryMemberResultText(const ASite: TReference; const AHead, AMember: string; AElement: Boolean): string;
+    function LibraryMemberResultText(const ASite: TReference; const AHead, AChain, AMember: string; AElement: Boolean): string;
     /// <summary>1.43 (recv2): whether a routine enclosing ASite declares AName itself.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
     /// <param name="AName">The identifier.</param>
@@ -2144,6 +2145,10 @@ type
     /// <param name="AId">A symbol id of this index.</param>
     /// <returns>False for a nested declaration and for any other unit.</returns>
     function InSystemUnit(AId: Int64): Boolean;
+    /// <summary>1.70 K2: the one candidate the unit System declares.</summary>
+    /// <param name="ACands">The type candidates of one name; must not be nil.</param>
+    /// <returns>Its symbol id; 0 when System declares none of them or more than one.</returns>
+    function SystemDeclOf(ACands: TList<TSymbol>): Int64;
     /// <summary>1.70 K3: the type a hard cast PInt64(X) names, when the calling unit can see it.</summary>
     /// <param name="ACallRef">The bare call ref; FileId and NameText are consulted.</param>
     /// <returns>ResolveTypeNameToSymbol's answer when that type is declared in the calling unit, in a unit it
@@ -6581,6 +6586,19 @@ begin
   Result:= SameText(S.QualifiedName, SYSTEM_UNIT + '.' + S.Name);
 end;
 
+function TCallResolver.SystemDeclOf(ACands: TList<TSymbol>): Int64;
+begin
+  Result:= 0;
+  var Hits: Integer:= 0;
+  for var C: TSymbol in ACands do
+    if InSystemUnit(C.Id) then
+    begin
+      Inc(Hits);
+      Result:= C.Id;
+    end;
+  if Hits <> 1 then Result:= 0;
+end;
+
 function TCallResolver.VisibleCastType(const ACallRef: TReference): Int64;
 begin
   Result:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
@@ -6761,19 +6779,9 @@ begin
     end;
   { 1.70 K2: a System built-in no visible unit redeclares is the built-in -- never the one type of that name in a
     unit this file does not use (AdISapi.LongWord). System is used implicitly, so its own declaration still answers. }
-  if (InScopeCount = 0) and (LtPos = 0) and not AGenericHead and ((Qual = '') or SameText(Qual, SYSTEM_UNIT))
-     and IsSystemBuiltinTypeName(LowerCase(N)) then
-  begin
-    var SysDecls: Integer:= 0;
-    for var C: TSymbol in Cands do
-      if InSystemUnit(C.Id) then
-      begin
-        Inc(SysDecls);
-        Result:= C.Id;
-      end;
-    if SysDecls <> 1 then Result:= 0;
-    Exit;
-  end;
+  var SystemQual: Boolean:= (Qual = '') or SameText(Qual, SYSTEM_UNIT);
+  if (InScopeCount = 0) and (LtPos = 0) and SystemQual and not AGenericHead and IsSystemBuiltinTypeName(LowerCase(N)) then
+    Exit(SystemDeclOf(Cands));
   // Resolve only when unambiguous (mirrors ResolveAncestry's FP policy):
   //   exactly one in-scope candidate, OR (none in scope) a single global def.
   if InScopeCount = 1 then
@@ -13357,7 +13365,7 @@ begin
   end;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@b1a2 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form)
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@d8f0 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit)
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -13412,8 +13420,7 @@ begin
       Site.StartCol := Init.Col;
       var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
       if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
-      else if (Init.Member <> '') and SameText(Init.TypeText, Init.Head) then
-        Result:= LibraryMemberResultText(Site, Init.Head, Init.Member, True);
+      else Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, True);
     end;
     Exit;
   end;
@@ -13487,8 +13494,7 @@ begin
       slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
       1.70 L-OPAQUE-a2: a library result (`F(..): TJObj`) too, when both units see the one library type. }
     if ProjectResultTypes(Text) then Result:= Text
-    else if (Text = '') and (Init.Member <> '') and SameText(Init.TypeText, Init.Head) then
-      Result:= LibraryMemberResultText(Site, Init.Head, Init.Member, False);
+    else if Text = '' then Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, False);
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
     bare initializer: a library function's declared result, by name. }
@@ -15362,14 +15368,14 @@ begin
   if not Text.Contains('<') then Result:= NormalizeTypeLeaf(Text);
 end;
 
-function TCallResolver.LibraryMemberResultText(const ASite: TReference; const AHead, AMember: string; AElement: Boolean): string;
+function TCallResolver.LibraryMemberResultText(const ASite: TReference; const AHead, AChain, AMember: string; AElement: Boolean): string;
 var
   Decl   : TSymbol;
   Handled: Boolean;
   Conf   : string ;
 begin
   Result:= '';
-  if Length(FExtraStores) = 0 then Exit;
+  if (Length(FExtraStores) = 0) or (AMember = '') or not SameText(AChain, AHead) then Exit;
   var Saved: TWithScopeStats:= FWith.Stats;
   TypeReceiverThroughWith(ASite, AHead, Handled);
   FWith.Stats:= Saved;

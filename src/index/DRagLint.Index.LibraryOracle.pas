@@ -3371,8 +3371,8 @@ var
 begin
   Result:= '';
   if (Length(FStores) = 0) or not PickTypeOrHelper(ATypeText, ATypeUses + [IMPLICIT_ROOT_UNIT, 'sysinit'],
-     ASiteUses + [IMPLICIT_ROOT_UNIT, 'sysinit'], C, Why) then Exit;
-  if not DeclaringMember(C, AMember, Hit, HitStore) or (Hit.Kind not in STEP_KINDS) then Exit;
+     ASiteUses + [IMPLICIT_ROOT_UNIT, 'sysinit'], C, Why) or not DeclaringMember(C, AMember, Hit, HitStore)
+     or (Hit.Kind not in STEP_KINDS) then Exit;
   var Text: string:= MemberTypeText(Hit);
   for var Twin: TSymbol in Kids(HitStore, Hit.ParentId) do
     if SameText(Twin.Name, AMember) and not SameText(MemberTypeText(Twin), Text) then Exit;

@@ -23,7 +23,6 @@ type
     FA2: TC4Fx;
     FOpqRows: TTwinRows;
     FA2Rows: TTwinRows;
-    function Target(const pRows: TTwinRows; const pReceiver: string): string;
   public
     /// <summary>Indexes both fixtures (library, then project) and reads the external targets of the member calls.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -72,6 +71,13 @@ begin
     'WHERE r.kind = ''call'' AND r.receiver_text <> ''''', NO_LIMIT);
 end;
 
+{ The external target of the one member call on pReceiver; '(no single call)' when there is not exactly one. }
+function Target(const pRows: TTwinRows; const pReceiver: string): string;
+begin
+  var R: TArray<Integer>:= pRows.Idx(['rcv', pReceiver]);
+  Result:= if Length(R) = 1 then pRows.Cell(R[0], 'tgt') else '(no single call)';
+end;
+
 { TDLV170OpaqueTest }
 
 procedure TDLV170OpaqueTest.SetupFixture;
@@ -88,13 +94,6 @@ procedure TDLV170OpaqueTest.TearDownFixture;
 begin
   FreeAndNil(FOpq);
   FreeAndNil(FA2);
-end;
-
-{ The external target of the one member call on pReceiver; '(no single call)' when there is not exactly one. }
-function TDLV170OpaqueTest.Target(const pRows: TTwinRows; const pReceiver: string): string;
-begin
-  var R: TArray<Integer>:= pRows.Idx(['rcv', pReceiver]);
-  Result:= if Length(R) = 1 then pRows.Cell(R[0], 'tgt') else '(no single call)';
 end;
 
 procedure TDLV170OpaqueTest.A2_P1_DeclaredVars;
