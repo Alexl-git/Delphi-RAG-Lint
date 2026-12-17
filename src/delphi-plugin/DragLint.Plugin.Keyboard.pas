@@ -50,7 +50,8 @@ uses
   , DragLint.Plugin.RefactorForm
   , DragLint.Plugin.Telemetry
   , DragLint.Plugin.ExeResolver
-  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
+  , DragLint.Plugin.ApplyReload
+  , DragLint.Plugin.ModuleReload
   ;
 
 { Forward decl: ExtractMethodKey (declared below, before InvokeExtractMethod's
@@ -235,9 +236,9 @@ end;
 /// <summary>Ctrl+Alt+M handler. Reads the active IOTAEditView's non-empty
 /// selection block and file name, saves the active module (the CLI reads
 /// the file from disk), then opens the Extract Method preview dialog
-/// (name prompt -&gt; dry-run preview -&gt; apply). On a successful apply the
-/// module is closed and reopened so the IDE picks up the CLI's edits from
-/// disk instead of showing the stale in-memory buffer.</summary>
+/// (name prompt -&gt; dry-run preview -&gt; apply). Afterwards every open
+/// file that changed on disk is reloaded (ReloadAfterRun), so the editor does not
+/// keep the old text.</summary>
 /// <remarks>Shows a message and returns without opening the dialog if there
 /// is no active editor view or the selection is empty (mirrors InvokeRename's
 /// "no active editor view" guard in DragLint.Plugin.Editor). Call from the
@@ -252,7 +253,6 @@ var
   FromLine : Integer            ;
   ToLine   : Integer            ;
   ExePath  : string             ;
-  Applied  : Boolean            ;
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then
   begin
@@ -299,45 +299,17 @@ begin
     Exit;
   end;
 
-  Applied:= ShowExtractMethodDialog(FilePath, FromLine, ToLine, ExePath);
+  var Before: TDiskStamps:= OpenFileStamps([FilePath]);
+  ShowExtractMethodDialog(FilePath, FromLine, ToLine, ExePath);
+  { Whatever the dialog answered: an apply that ended with an error may have written. The reload is DEFERRED past
+    the key-binding unwind, via IOTAModule.Refresh (ModuleReload).
 
-  if Applied then
-  begin
-    { Reload from disk -- DEFERRED past the key-binding unwind, via the OTAPI
-      reload primitive IOTAModule.Refresh(ForceRefresh) ("Reloads the
-      file/project from disk" -- ToolsAPI.pas, IOTAModule).
-
-      Do NOT call CloseModule/OpenModule here: this procedure runs inside the
-      editor control's own key dispatch (TCustomEditControl.DoKeyDown is still
-      on the stack beneath us) and that dispatch still holds references into
-      the active module's edit buffer/edit source. Destroying the module's
-      buffers from this callback leaves a dangling TEditSource refcount and
-      closes the tab -- confirmed by a live-IDE crash during the manual smoke
-      ("Instance of Class TEditSource Has dangling reference count of 1",
-      stack: TCodeIDocModule.CloseModule <- InvokeExtractMethod <- ... <-
-      TCustomEditControl.DoKeyDown).
-
-      TThread.ForceQueue runs the refresh on the main thread AFTER the
-      keystroke has returned to the message loop. The closure captures ONLY
-      the FilePath string -- no OTAPI interface reference may outlive this
-      callback; the module is re-resolved inside the queued proc. Exceptions
-      are swallowed into the plugin log (a queued proc must never throw into
-      the IDE message loop). }
-    ForceQueueOwned(
-      procedure
-      var
-        QMS : IOTAModuleServices;
-        QMod: IOTAModule        ;
-      begin
-        try
-          if not Supports(BorlandIDEServices, IOTAModuleServices, QMS) then Exit;
-          QMod:= QMS.FindModule(FilePath);
-          if QMod <> nil then QMod.Refresh(True);
-        except
-          on E: Exception do DLT('extract-method', 'deferred Refresh failed: ' + E.ClassName + ': ' + E.Message);
-        end; // try
-      end);
-  end;
+    Do NOT call CloseModule/OpenModule here: this procedure runs inside the editor control's own key dispatch
+    (TCustomEditControl.DoKeyDown is still on the stack beneath us) and that dispatch still holds references into
+    the active module's edit buffer/edit source. Destroying the module's buffers from this callback leaves a
+    dangling TEditSource refcount and closes the tab -- confirmed by a live-IDE crash during the manual smoke
+    ("Instance of Class TEditSource Has dangling reference count of 1"). }
+  ReloadAfterRun(Before);
 end; // procedure
 
 { ---- register / unregister ---- }

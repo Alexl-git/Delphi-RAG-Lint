@@ -22,6 +22,8 @@ uses
   Vcl.Dialogs,
   ToolsAPI,
   DragLint.Plugin.Cmd152,
+  DragLint.Plugin.ApplyReload,
+  DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
@@ -124,9 +126,11 @@ begin
         'Constant name (every occurrence of the literal in the unit is replaced):', Name) then Exit;
       Name:= Trim(Name);
       if Name = '' then Exit;
+      var Before: TDiskStamps:= OpenFileStamps([FileName]);
       RunThen(ExtractCommandLine(Exe, FileName, Db, Name, Line, Col, True),
         procedure(pResult: string)
         begin
+          ReloadAfterRun(Before);
           ShowMessage(Copy(pResult, 1, OUTPUT_SHOW_MAX));
         end);
     end);

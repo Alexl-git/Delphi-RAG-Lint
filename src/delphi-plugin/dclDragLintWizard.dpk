@@ -59,6 +59,8 @@ contains
   DragLint.Plugin.RegistryColors in 'DragLint.Plugin.RegistryColors.pas',
   DragLint.Plugin.DiagnosticCache in 'DragLint.Plugin.DiagnosticCache.pas',
   DragLint.Plugin.DiagList in 'DragLint.Plugin.DiagList.pas',
+  DragLint.Plugin.ApplyReload in 'DragLint.Plugin.ApplyReload.pas',
+  DragLint.Plugin.ModuleReload in 'DragLint.Plugin.ModuleReload.pas',
   DragLint.Plugin.NewFindings in 'DragLint.Plugin.NewFindings.pas',
   DragLint.Plugin.SymbolRow in 'DragLint.Plugin.SymbolRow.pas',
   DragLint.Plugin.LiveMetrics in 'DragLint.Plugin.LiveMetrics.pas',

@@ -25,6 +25,8 @@ uses
   ToolsAPI,
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.DiagnosticCache,
+  DragLint.Plugin.ApplyReload,
+  DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DRagLint.Core.ThreadJoin;
@@ -152,6 +154,7 @@ begin
     if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll; { the engine edits the file on disk }
   end;
   var Cmd: string:= DisableCommandLine(Exe, Rule, Scope, FileName, Line0 + 1, Trim(Reason), ActiveProjectFile);
+  var Before: TDiskStamps:= OpenFileStamps([FileName]);
   { Off the main thread: the engine may take a second. The dialog runs back on the main thread
     (Synchronize, not Queue: nothing stays queued if the package unloads). }
   CreateOwnedAnonymousThread(
@@ -169,6 +172,7 @@ begin
       TThread.Synchronize(TThread.CurrentThread,
         procedure
         begin
+          ReloadAfterRun(Before);
           ShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
         end);
     end).Start;
