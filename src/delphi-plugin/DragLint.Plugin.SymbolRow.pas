@@ -180,12 +180,12 @@ begin
   Result:= False;
   LDoc:= TJSONObject.ParseJSONValue(pJson);
   try
-    if not (LDoc is TJSONObject) then Exit;
+    if LDoc is not TJSONObject then Exit;
     if not TJSONObject(LDoc).TryGetValue<TJSONArray>('rows', LRows) then Exit;
     Result:= True;
     for I:= 0 to LRows.Count - 1 do
     begin
-      if not (LRows.Items[I] is TJSONArray) then Continue;
+      if LRows.Items[I] is not TJSONArray then Continue;
       LRow:= TJSONArray(LRows.Items[I]);
       if LRow.Count < 5 then Continue;
       SetLength(pRows, Length(pRows) + 1);
@@ -213,11 +213,11 @@ begin
   if (LFrom = 0) or (LTo <= LFrom) then Exit;
   LDoc:= TJSONObject.ParseJSONValue(Copy(pOutput, LFrom, LTo - LFrom + 1));
   try
-    if not (LDoc is TJSONArray) then Exit;
+    if LDoc is not TJSONArray then Exit;
     LArr:= TJSONArray(LDoc);
     for I:= 0 to LArr.Count - 1 do
     begin
-      if not (LArr.Items[I] is TJSONObject) then Exit('');
+      if LArr.Items[I] is not TJSONObject then Exit('');
       LName:= TJSONObject(LArr.Items[I]).GetValue<string>('qualified_name', '');
       if LName = '' then Exit('');
       if Result = '' then Result:= LName
@@ -242,11 +242,11 @@ begin
   if (LFrom = 0) or (LTo <= LFrom) then Exit;
   LDoc:= TJSONObject.ParseJSONValue(Copy(pOutput, LFrom, LTo - LFrom + 1));
   try
-    if not (LDoc is TJSONArray) then Exit;
+    if LDoc is not TJSONArray then Exit;
     LArr:= TJSONArray(LDoc);
     for I:= 0 to LArr.Count - 1 do
     begin
-      if not (LArr.Items[I] is TJSONObject) then Continue;
+      if LArr.Items[I] is not TJSONObject then Continue;
       LObj:= TJSONObject(LArr.Items[I]);
       if LObj.GetValue<Integer>('start_line', 0) = pLine then Exit(LObj.GetValue<string>('rule', ''));
     end;

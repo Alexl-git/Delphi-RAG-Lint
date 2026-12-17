@@ -9,9 +9,16 @@ drag-lint > Symbol Search...
 
 Keyboard shortcut: Ctrl+Alt+T.
 
-The box finds a symbol by PART of its name, case-insensitive (1.70): from three characters on it runs
-drag-lint query --name-like, and lists exact name matches first, then names that start with your text, then
-the rest. One or two characters stay an exact-name lookup so the list is not flooded.
+The box finds a symbol by PART of its name (1.70). The selector beside the box has three positions, all case-insensitive,
+matched against the symbol name (not the unit or path); the last one is remembered:
+
+* **Anywhere in order** (default): the letters in this order with anything between (`ABC` = `*A*B*C*`).
+* **Contains**: `*ABC*`.
+* **Starts with**: `ABC*`. One typed letter always uses this.
+
+Order of the list: exact name, starts with, contains, letters at word starts (`OT` finds `OrderTotal`), then the rest;
+shorter names first inside a group. The ranking happens before the list is cut at 100 rows; the status line says when it was cut.
+The search runs on the project index (`drag-lint sql`), not on the library index.
 
 ## Running it from the CLI
 ```
