@@ -15749,7 +15749,7 @@ begin
       var OfNames: Int64:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfFiles;
       var OfChain: Int64:= 0;
       var OfUsers: Int64:= 0;
-      if (FSymIdFiles > 0) and (FScopeFollowRound = 0) and not TestScopeNoNames then
+      if ((FSymIdFiles > 0) or FScopeAdopted) and (FScopeFollowRound = 0) and not TestScopeNoNames then
       begin
         AddReceiverChainRefs;
         OfChain:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfNames - OfFiles;
@@ -23176,7 +23176,11 @@ begin
   FScopeWholeWhy    := '';
   FScopeMaxFiles    := MaxInt; { the share rule weighs a delta against its corpus; here the delta is all there is to do }
   FScopeAdopted     := True;
-  for var N: string in ANames do FScopeNames.AddOrSetValue(N, True);
+  for var N: string in ANames do
+  begin
+    FScopeNames.AddOrSetValue(N, True);
+    FScopeChain.AddOrSetValue(N, True); { and the refs whose receiver text names it }
+  end;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -23193,7 +23197,12 @@ begin
       var Nm: string:= Q.Fields[0].AsString;
       var Kd: string:= Q.Fields[1].AsString;
       if Nm <> '' then
-        if IsLocalScopedKind(Kd) then FScopeLocalNames.AddOrSetValue(Nm, True) else FScopeNames.AddOrSetValue(Nm, True);
+        if IsLocalScopedKind(Kd) then FScopeLocalNames.AddOrSetValue(Nm, True)
+        else
+        begin
+          FScopeNames.AddOrSetValue(Nm, True);
+          FScopeChain.AddOrSetValue(Nm, True);
+        end;
       if (Nm <> '') and IsTypeDeclaringKind(Kd) then
       begin
         FScopeTypesBefore.AddOrSetValue(Nm, True);

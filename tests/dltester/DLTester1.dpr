@@ -266,7 +266,8 @@ uses
   DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas',
   DLT.Area.V169sqlcrash in 'areas\v169sqlcrash\DLT.Area.V169sqlcrash.pas',
   DLT.Area.V169checkunit in 'areas\v169checkunit\DLT.Area.V169checkunit.pas',
-  DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas';
+  DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas',
+  DLT.Area.V170libspeed in 'areas\v170libspeed\DLT.Area.V170libspeed.pas';
 
 const
   EXIT_FAILED = 1;

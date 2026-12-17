@@ -6557,12 +6557,10 @@ end;
 /// <param name="AArgs">The run's arguments: the doc, size, filter and usage-ref options enter.</param>
 /// <param name="AFingerprint">The indexer and the resolver fingerprint of the run.</param>
 /// <param name="AProfileDigest">The digest of the project's active defines.</param>
-/// <param name="ASearchPaths">The include search path, in order.</param>
 /// <returns>The key text; '' for a run without a named library (--library-db).</returns>
 /// <remarks>The engine's own size and time are part of it, so two builds never share a seed, and so is every
 /// DRAGLINT_* variable but the profile switches: a test seam must never be answered from a seed.</remarks>
-function CondSeedKeyBase(const AArgs: TArgs; const AFingerprint, AProfileDigest: string;
-  const ASearchPaths: TArray<string>): string;
+function CondSeedKeyBase(const AArgs: TArgs; const AFingerprint, AProfileDigest: string): string;
 begin
   if Length(AArgs.LibraryDbs) = 0 then Exit('');
   for var D: string in AArgs.LibraryDbs do
@@ -6586,7 +6584,7 @@ begin
       DateTimeToUnix(TFile.GetLastWriteTimeUtc(ParamStr(0))).ToString, LoadedGrammarDllsIdentity, AFingerprint, AProfileDigest,
       BoolToStr(AArgs.Docs.CaptureLooseComments, True), AArgs.Docs.ImplPrecedence, AArgs.Docs.AllowBlankLineGap.ToString,
       BoolToStr(AArgs.DeepExplicit and not AArgs.Deep, True), string.Join(';', AArgs.ExcludeGlobs + AArgs.ExcludeUnder + AArgs.IncludeOnlyGlobs),
-      BoolToStr(AArgs.UseIgnore, True), AArgs.MaxFileKB.ToString, LowerCase(string.Join(';', ASearchPaths)), Env.Text]);
+      BoolToStr(AArgs.UseIgnore, True), AArgs.MaxFileKB.ToString, Env.Text]);
   finally
     Env.Free;
   end;
@@ -7336,7 +7334,7 @@ begin
       if DbWasEmpty and not AArgs.Watch and not AArgs.ForceReparse and not AArgs.Rebuild then
       begin
         CondIn.SeedKeyBase  := CondSeedKeyBase(AArgs, IndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb) + '|' + CurResolverFp,
-                                               IndexProfileDigest(IdxBuild), IdxSearchPaths);
+                                               IndexProfileDigest(IdxBuild));
         CondIn.SeedLibraries:= AArgs.LibraryDbs;
       end;
       CondRun:= RunCondSelectStage(Store, Indexer, CondIn);

@@ -9,14 +9,16 @@ unit DRagLint.Project.CondSeed;
 // from there and resolves its own files only.
 //
 // WHY THE ROWS ARE THE SAME
-//   * parse rows: a function of the source bytes, the defines, the include path and the engine. All of them
-//     are in the key (AKeyBase + the copies + the library) or re-checked against the disk (SeedFiles).
+//   * parse rows: a function of the source bytes, the includes they resolve to, the defines and the engine.
+//     All of them are in the key (AKeyBase + the copies + the library) or re-checked on the disk (VerifySeed:
+//     the bytes of every copy and include, and where the run's search path would find each include).
 //   * bindings: a copy's ref can depend on the project only through a NAME the project declares. Names that
 //     are no types: the adopted run is a SCOPED calls pass over every project file, whose name scope
 //     re-resolves each ref spelled like one of them (TSQLiteSymbolStore.AdoptResolvedRows) -- the rule every
 //     incremental run relies on when a file is added. Types and units: ProjectNamesClear (CondSelect) asks
 //     that no copy and no library unit the copies reach knows the name; otherwise the parse rows are used
 //     and the whole calls pass runs.
+//   * what the resolver shows every file -- the .dpr's uses and the unit scope names -- is in the key (ProgramView).
 //   * ids: the rows are inserted behind the project's, moved by one offset per id space, which is where a
 //     parse puts them.
 //
@@ -39,6 +41,9 @@ type
     Path     : string;
     /// <summary>The copies in index order: a seed holds exactly these, in this order.</summary>
     CopyPaths: TArray<string>;
+    /// <summary>The include search path of the run, in order: a seed is used only where each include its copies
+    /// name is found in the same places.</summary>
+    SearchPaths: TArray<string>;
     /// <summary>The rows came from the seed file (nothing to save).</summary>
     Loaded   : Boolean;
     /// <summary>No project type or unit name can reach a copy's bindings: they may be adopted, and saved.</summary>
@@ -49,7 +54,7 @@ type
 
 /// <summary>The seed file for a key, in the user's drag-lint cache folder.</summary>
 /// <param name="AKeyBase">Everything outside the copies that shapes their rows: engine, resolver, fingerprint,
-/// defines, include path, options. '' = no seed.</param>
+/// defines, options. '' = no seed.</param>
 /// <param name="ALibraryDbs">The library indexes the run binds against; each enters with its size and time.</param>
 /// <param name="ACopyPaths">The selected copies, in index order.</param>
 /// <returns>The path; '' when the cache is off or has no folder.</returns>
@@ -101,7 +106,7 @@ const
   KEEP_SEEDS    = 6;
   STALE_TMP_DAYS= 1;
   KEY_HEX_CHARS = 24;
-  SEED_FILES    = 'seed_files'; // path, sha: the copies and every include they name
+  SEED_FILES    = 'seed_files'; // path, sha, hits: the copies and every include they name
   SEED_NAMES    = 'seed_names'; // what the writing project declares
   SEED_COPIES   = 'seed_copies'; // ordinal, path, id
   SEED_META     = 'seed_meta'; // schema_meta rows: the per-file ones of the copies, and the purity stage's inputs
@@ -187,6 +192,22 @@ end;
 function ShaOf(const APath: string): string;
 begin
   Result:= if TFile.Exists(APath) then THashSHA2.GetHashStringFromFile(APath) else '-';
+end;
+
+// The files an include of that name could be taken from on this search path: the bare name and the name with its
+// folder (an {$I sub\x.inc} is stored resolved). No such file in both runs means the include came, and comes, from
+// the host's own folder, which is the copy's, not the project's.
+function IncludeHits(const AInclude: string; const ASearchPaths: TArray<string>): string;
+begin
+  Result:= '';
+  var Base: string:= ExtractFileName(AInclude);
+  var Sub : string:= TPath.Combine(ExtractFileName(ExtractFileDir(AInclude)), Base);
+  for var D: string in ASearchPaths do
+    for var N: string in [Base, Sub] do
+    begin
+      var P: string:= TPath.Combine(D, N);
+      if TFile.Exists(P) then Result:= Result + LowerCase(P) + ';';
+    end;
 end;
 
 function CondSeedPath(const AKeyBase: string; const ALibraryDbs, ACopyPaths: TArray<string>): string;
@@ -300,7 +321,7 @@ var
   Ins: TFDQuery;
 begin
   AConn.ExecSQL(Format('CREATE TABLE seed.%s (ordinal INTEGER PRIMARY KEY, path TEXT NOT NULL, id INTEGER NOT NULL)', [SEED_COPIES]));
-  AConn.ExecSQL(Format('CREATE TABLE seed.%s (path TEXT NOT NULL, sha TEXT NOT NULL)', [SEED_FILES]));
+  AConn.ExecSQL(Format('CREATE TABLE seed.%s (path TEXT NOT NULL, sha TEXT NOT NULL, hits TEXT NOT NULL)', [SEED_FILES]));
   AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT DISTINCT lower(name) AS name FROM main.symbols ' +
     'WHERE file_id NOT BETWEEN %d AND %d AND kind NOT IN (''local_var'', ''param'')', [SEED_NAMES, AFiles.Lo, AFiles.Hi]));
   { file_ancestors:<path>, file_includes:<path>; purity_inputs lets the purity stage keep the copies' verdicts
@@ -311,7 +332,7 @@ begin
   Ins:= TFDQuery.Create(nil);
   try
     Ins.Connection:= AConn;
-    Ins.SQL.Text:= Format('INSERT INTO seed.%s (path, sha) VALUES (:p, :s)', [SEED_FILES]);
+    Ins.SQL.Text:= Format('INSERT INTO seed.%s (path, sha, hits) VALUES (:p, :s, :h)', [SEED_FILES]);
     var Sources: TArray<string>:= APlan.CopyPaths;
     for var T: string in ['file_includes', 'file_includes_inactive'] do
       for var R: TArray<string> in TextRows(AConn, Format('SELECT DISTINCT inc_path FROM main.%s WHERE file_id BETWEEN %d AND %d',
@@ -321,6 +342,7 @@ begin
     begin
       Ins.ParamByName('p').AsString:= S;
       Ins.ParamByName('s').AsString:= ShaOf(S);
+      Ins.ParamByName('h').AsString:= if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths);
       Ins.ExecSQL;
     end;
     Ins.SQL.Text:= Format('INSERT INTO seed.%s (ordinal, path, id) VALUES (:o, :p, (SELECT id FROM main.files WHERE path = :p))', [SEED_COPIES]);
@@ -415,8 +437,12 @@ begin
   if Length(Copies) <> Length(APlan.CopyPaths) then raise ESeedRefused.Create('another copy set');
   for var I: Integer:= 0 to High(Copies) do
     if not SameText(Copies[I][0], APlan.CopyPaths[I]) then raise ESeedRefused.Create('another copy set');
-  for var R: TArray<string> in TextRows(AConn, 'SELECT path, sha FROM seed.' + SEED_FILES) do
+  for var R: TArray<string> in TextRows(AConn, 'SELECT path, sha, hits FROM seed.' + SEED_FILES) do
+  begin
     if ShaOf(R[0]) <> R[1] then raise ESeedRefused.CreateFmt('%s changed on disk', [R[0]]);
+    if not MatchText(R[0], APlan.CopyPaths) and (IncludeHits(R[0], APlan.SearchPaths) <> R[2]) then
+      raise ESeedRefused.CreateFmt('the search path finds %s elsewhere', [ExtractFileName(R[0])]);
+  end;
 end;
 
 function LoadCondSeed(const AStore: ISymbolStore; var APlan: TCondSeedPlan; out ANames: TArray<string>;

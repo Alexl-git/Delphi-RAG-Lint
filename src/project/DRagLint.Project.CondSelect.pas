@@ -831,6 +831,51 @@ begin
   end;
 end;
 
+// 1.70 LIBSPEED: what the calls pass adds to EVERY file's view, a copy's included (TCallResolver.FileUsesUnits):
+// the uses of the project's .dpr files, in order, and the project's unit scope names. A project unit no library
+// has a unit for can name no library unit and is left out, so two projects that differ in their own units only
+// have one view.
+function ProgramView(const AStore: ISymbolStore; ALibs: TObjectList<TLibDb>): string;
+var
+  Q  : TFDQuery;
+  Own: TDictionary<string, Boolean>;
+
+  function LibraryHas(const AName: string): Boolean;
+  begin
+    for var Lib: TLibDb in ALibs do
+      if (Length(Lib.IdsOf(AName)) > 0) or (Length(Lib.IdsOf(LastSegment(AName))) > 0) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= '';
+  Own:= TDictionary<string, Boolean>.Create;
+  Q  := TFDQuery.Create(nil);
+  try
+    Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
+    Q.Open('SELECT path FROM files WHERE lower(path) LIKE ''%.pas''');
+    while not Q.Eof do
+    begin
+      Own.AddOrSetValue(UnitKeyOf(Q.Fields[0].AsString), True);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.Open('SELECT lower(u.unit_name) FROM unit_uses u JOIN files f ON f.id = u.file_id WHERE lower(f.path) LIKE ''%.dpr'' ORDER BY u.id');
+    while not Q.Eof do
+    begin
+      var Nm: string:= Q.Fields[0].AsString;
+      if not Own.ContainsKey(Nm) or LibraryHas(Nm) then Result:= Result + Nm + ';';
+      Q.Next;
+    end;
+    Q.Close;
+    Result:= Result + '|';
+    for var V: string in AStore.GetProjectSettings('DCC_Namespace') do Result:= Result + LowerCase(V) + ';';
+  finally
+    Q.Free;
+    Own.Free;
+  end;
+end;
+
 // 1.70 LIBSPEED: True when no type and no unit the project declares can be what a copy's ref names. A copy
 // sees its own text and the library units its uses reach, nothing else, so the question is asked of exactly
 // those: the names written in the copies, the types the reached units declare, the units they use.
@@ -960,8 +1005,9 @@ var
     if (AInputs.SeedKeyBase = '') or (Length(Prev) > 0) then Exit;
     var Paths: TArray<string>:= nil;
     for var R: TProjectCopyRow in Sel.Rows do Paths:= Paths + [R.Path];
-    Result.Seed.CopyPaths:= Paths;
-    Result.Seed.Path     := CondSeedPath(AInputs.SeedKeyBase, AInputs.LibraryDbs + AInputs.SeedLibraries, Paths);
+    Result.Seed.CopyPaths  := Paths;
+    Result.Seed.SearchPaths:= AInputs.SearchPaths;
+    Result.Seed.Path     := CondSeedPath(AInputs.SeedKeyBase + '|' + ProgramView(AStore, Libs), AInputs.LibraryDbs + AInputs.SeedLibraries, Paths);
     if LoadCondSeed(AStore, Result.Seed, Names, First, Why) then
     begin
       Result.Seed.Clear  := ProjectNamesClear(AStore, Libs, Paths);
