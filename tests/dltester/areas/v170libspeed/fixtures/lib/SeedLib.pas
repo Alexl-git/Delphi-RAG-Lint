@@ -76,7 +76,7 @@ var
   X, Y: Integer;
 begin
   X:= Twice(A);
-  Y:= FOther.Twist(B);
+  Y:= FOther.Twist(ScaleOf(B));
   Swap2(X, Y);
   Result:= X + Y + MakeOther.Twist(X);
 end;

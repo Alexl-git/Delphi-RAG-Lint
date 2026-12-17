@@ -12,8 +12,14 @@ type
   end;
 
 function MakeOther: TSeedOther;
+function ScaleOf(A: Integer): Integer;
 
 implementation
+
+function ScaleOf(A: Integer): Integer;
+begin
+  Result:= A * 3;
+end;
 
 function TSeedOther.Twist(A: Integer): Integer;
 begin
