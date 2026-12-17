@@ -414,6 +414,7 @@ uses
   , DRagLint.Lint.Config
   , DRagLint.Lint.RefTypeRules
   , DRagLint.Storage.SQLite
+  , DRagLint.Report.Deps
   ;
 
 const
@@ -584,6 +585,13 @@ type
     FInstDone    : TDictionary<Int64, Boolean>;
     FInstRecv    : TDictionary<string, string>;
     FInstCalls   : TDictionary<string, Boolean>;
+    { TAINT-JSON-FLOOD 1.70: library file yes / no, by path; two routines may share an object, by routine pair }
+    FLibFiles    : TDictionary<string, Boolean>;
+    FRelated     : TDictionary<string, Boolean>;
+    function  IsLibFile(const APath: string): Boolean;
+    function  CallersWithin(const ASyms: TArray<TSymbol>; ALevels: Integer): TArray<Int64>;
+    function  MayShareObject(const AWriter, AReader: TLintLocation): Boolean;
+    function  CrossesInstances(const H: THit; const AHop: TLintLocation): Boolean;
     procedure LoadInstances(const X: TSymbol);
     function  FreshReceiverSet(const X: TSymbol; ALine, ACol: Integer; out ASet: string): Boolean;
     function  InstanceFiltered(const X, T: TSymbol; const ARow: TDataFlowRow; const ASub: TSummary): TSummary;
@@ -1137,6 +1145,8 @@ begin
   FInstDone    := TDictionary<Int64, Boolean>.Create;
   FInstRecv    := TDictionary<string, string>.Create;
   FInstCalls   := TDictionary<string, Boolean>.Create;
+  FLibFiles    := TDictionary<string, Boolean>.Create;
+  FRelated     := TDictionary<string, Boolean>.Create;
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
 end;
 
@@ -1177,6 +1187,8 @@ begin
   FInstDone.Free;
   FInstRecv.Free;
   FInstCalls.Free;
+  FLibFiles.Free;
+  FRelated.Free;
   FF1Query.Free;
   FTypeReader.Free;
   inherited Destroy;
@@ -2236,6 +2248,78 @@ begin
         (I <= High(AAdd.PVia)) and AAdd.PVia[I]);
 end;
 
+function TTaintWalker.IsLibFile(const APath: string): Boolean;
+begin
+  if FLibFiles.TryGetValue(APath, Result) then Exit;
+  Result:= DRagLint.Report.Deps.IsLibraryPath(APath);
+  FLibFiles.Add(APath, Result);
+end;
+
+{ The ids of ASyms and of every routine that calls one of them through at most ALevels resolved calls. }
+function TTaintWalker.CallersWithin(const ASyms: TArray<TSymbol>; ALevels: Integer): TArray<Int64>;
+begin
+  Result:= nil;
+  for var S: TSymbol in ASyms do Result:= Result + [S.Id];
+  var First: Integer:= 0;
+  for var Level: Integer:= 1 to ALevels do
+  begin
+    var Last: Integer:= High(Result);
+    for var I: Integer:= First to Last do
+      for var Caller: TResolvedCaller in ResolvedCallsOnly(ResolvedCallersOf(Result[I])) do
+        if (Caller.EnclosingSymbolId > 0) and not InInt64s(Caller.EnclosingSymbolId, Result) then
+          Result:= Result + [Caller.EnclosingSymbolId];
+    First:= Last + 1;
+  end;
+end;
+
+{ TAINT-JSON-FLOOD 1.70: True when one library object can plausibly travel from project routine AWriter to project
+  routine AReader: the same routine, two methods of one class, one calls the other, or one routine calls both
+  (SHARE_LEVELS calls up on either side). A routine the index cannot name answers True (the hit is kept). }
+function TTaintWalker.MayShareObject(const AWriter, AReader: TLintLocation): Boolean;
+const
+  SHARE_LEVELS = 1;
+var
+  W, R: TArray<TSymbol>;
+begin
+  var KeyW: string:= AWriter.Routine + '|' + AWriter.FilePath;
+  var KeyR: string:= AReader.Routine + '|' + AReader.FilePath;
+  if (KeyW = KeyR) or not FLocSyms.TryGetValue(KeyW, W) or not FLocSyms.TryGetValue(KeyR, R) then Exit(True);
+  if FRelated.TryGetValue(KeyW + '|' + KeyR, Result) then Exit;
+  Result:= False;
+  for var A: TSymbol in W do
+    for var B: TSymbol in R do
+      Result:= Result or ((A.ParentId > 0) and (A.ParentId = B.ParentId)
+        and (Sym(STORE_PROJECT, A.ParentId).Kind in [skClass, skRecord, skInterface]));
+  if not Result then
+  begin
+    var Levels: Integer:= StrToIntDef(GetEnvironmentVariable('DL_SHARE'), SHARE_LEVELS);
+    var UpR: TArray<Int64>:= CallersWithin(R, Levels);
+    for var Id: Int64 in CallersWithin(W, Levels) do Result:= Result or InInt64s(Id, UpR);
+  end;
+  FRelated.Add(KeyW + '|' + KeyR, Result);
+end;
+
+{ TAINT-JSON-FLOOD 1.70: H left project code, went through a FIELD of a library class and comes back into project
+  code at AHop. Such a field (TJSONString.FValue, TDictionary.FItems) is shared by every user of the class, and the
+  field walk does not tell instances apart, so one tainted string object used to taint every reader in the program.
+  The hit is kept only when the routine that handed the value to the library and the routine that reads it back may
+  hold the same object (MayShareObject). Fields of project classes keep the wide walk. }
+function TTaintWalker.CrossesInstances(const H: THit; const AHop: TLintLocation): Boolean;
+const
+  NOTE_FIELD = 'via field ';
+begin
+  Result:= False;
+  if IsLibFile(AHop.FilePath) then Exit;
+  var Field: Boolean:= False;
+  var I: Integer:= High(H.Path);
+  while (I >= 0) and IsLibFile(H.Path[I].FilePath) do
+  begin
+    Field:= Field or StartsText(NOTE_FIELD, H.Path[I].Note);
+    Dec(I);
+  end;
+  Result:= Field and (I >= 0) and not MayShareObject(H.Path[I], AHop);
+end;
+
 procedure TTaintWalker.MergeHop(var AAcc: TSummary; const AAdd: TSummary; const AHop: TLintLocation;
                                 AWeak: Boolean; AFieldInc: Integer);
 var
@@ -2244,6 +2328,7 @@ var
 begin
   for H in AAdd.Hits do
   begin
+    if CrossesInstances(H, AHop) then Continue;
     C:= H;
     C.Path  := Copy(H.Path) + [AHop];
     C.Weak  := H.Weak or AWeak;
