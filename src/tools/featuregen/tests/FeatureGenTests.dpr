@@ -2704,18 +2704,41 @@ begin
   Check('Console.CompleteLineIsClean', Length(HiddenSyntax('todos [<path>] [--json]   (TODO/NOTE scanner)')) = 0);
 end;
 
+{ 1.70 S2-D: the help of one flag is the prose line that explains it, verbatim; a line that only begins with the flag does not count. }
+procedure TestConsoleParamHelp;
+const
+  PROSE = '--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.'#10
+    + 'A hit is recorded by name.'#10
+    + '--wait-library <min>: when the platform library is NOT READY'#10
+    + '(waits up to <min> minutes); the next line is not a flag.'#10
+    + '--limit N keeps the first N rows of each group.'#10
+    + '--db = every row of that index. --db-extra: not this flag.'#10
+    + '--json prints []), 2 = usage error.'#10
+    + 'See also --in: a path'#10;
+begin
+  CheckText('Console.ParamHelpLine', '--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.', ParamHelpOf(PROSE, '--library-db'));
+  CheckText('Console.ParamHelpWraps', '--wait-library <min>: when the platform library is NOT READY (waits up to <min> minutes); the next line is not a flag.',
+    ParamHelpOf(PROSE, '--wait-library'));
+  CheckText('Console.ParamHelpNeedsTheColon', '', ParamHelpOf(PROSE, '--limit'));
+  CheckText('Console.ParamHelpNeedsTheWholeFlag', '', ParamHelpOf(PROSE, '--db'));
+  CheckText('Console.ParamHelpNotMidSentence', '', ParamHelpOf(PROSE, '--json'));
+  CheckText('Console.ParamHelpNotMidLine', '', ParamHelpOf(PROSE, '--in'));
+  CheckText('Console.ParamHelpOfPositional', '', ParamHelpOf(PROSE, ''));
+  CheckText('Console.ParamHelpOfNothing', '', ParamHelpOf('', '--db'));
+end;
 { The real registry: every help line is a command, nothing is hidden or unclassified, and the committed JSON is current
   and says the same as the records. }
 procedure TestConsoleCommands(const pRepo: string);
 const
   MIN_COMMANDS = 250;  // 1.69.0 has 261 usage lines
+  MIN_HELPED = 15;  // 1.70: flags whose prose line states "--flag ...: text" (20 with 1.69.0)
 var
   lReg: TRegistry;
   lCmds: TArray<TConsoleCommand>;
   lText, lDisk, lWords, lHelp: string;
   lRoot: TJSONValue;
   lList, lParams: TJSONArray;
-  lI, lJ, lBad, lNoGroup: Integer;
+  lI, lJ, lBad, lNoGroup, lHelped, lHelpBad, lJsonHelped: Integer;
 begin
   lReg := TRegistry.Create;
   try
@@ -2759,6 +2782,24 @@ begin
       end;
     Check('Console.JsonEqualsTheRecords', (lCmds <> nil) and (lBad = 0), IntToStr(lBad));
     Check('Console.EveryCommandHasAGroup', (lCmds <> nil) and (lNoGroup = 0), IntToStr(lNoGroup));
+    lHelped := 0;
+    lHelpBad := 0;
+    lJsonHelped := 0;
+    for var lCmd: TConsoleCommand in lCmds do
+      for var lPar: TDLParam in lCmd.Form.Params do
+        if lPar.Help <> '' then
+        begin
+          Inc(lHelped);
+          if not lCmd.Form.Help.Replace(#10, ' ').Contains(lPar.Help) then
+            Inc(lHelpBad);
+        end;
+    if lList <> nil then
+      for lI := 0 to lList.Count - 1 do
+        for lJ := 0 to lList.Items[lI].GetValue<TJSONArray>('params').Count - 1 do
+          if Prop(lList.Items[lI].GetValue<TJSONArray>('params').Items[lJ], 'help') <> '' then
+            Inc(lJsonHelped);
+    Check('Console.ParamHelpIsInTheJson', (lHelped >= MIN_HELPED) and (lHelpBad = 0) and (lJsonHelped = lHelped),
+      Format('helped=%d json=%d notVerbatim=%d', [lHelped, lJsonHelped, lHelpBad]));
   finally
     lRoot.Free;
   end;
@@ -4222,6 +4263,7 @@ begin
       TestConsoleUsage;
       TestConsoleWrites;
       TestConsoleHidden;
+      TestConsoleParamHelp;
       TestConsoleCommands(lRepo);
       TestConsoleGuardInCheck(lRepo);
       RunLiveTest('TestPlannedSkipsLive', lRepo, TestPlannedSkipsLive);

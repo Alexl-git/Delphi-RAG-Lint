@@ -104,6 +104,7 @@
         {
           "name": "--library-db",
           "arg": "<lib.sqlite>",
+          "help": "--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.",
           "kind": "db",
           "repeatable": true
         },
@@ -328,6 +329,7 @@
         {
           "name": "--wait-library",
           "arg": "<min>",
+          "help": "--wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.",
           "kind": "int"
         },
         {
@@ -379,6 +381,7 @@
         },
         {
           "name": "--fresh",
+          "help": "--fresh: one child engine per platform library, all IN PARALLEL (--sequential: one at a time; fewer when free RAM is short of ~3 GB per child, with a WARNING), each building <db>.fresh next to the live DB, which keeps answering; on success <db> becomes <db>.before-fresh (--no-keep deletes it) and <db>.fresh becomes <db>. A failed or killed child leaves the live DB untouched and its .fresh file for the re-run to resume per file. Refused (exit 2) when a DB is held open (run ide-release, then stop-now --db <db>), another index run writes it, or the disk cannot hold the new DB beside the old. A progress line per platform every --progress-sec seconds (default 60: files done / total, ETA), a summary line each; exit 1 when any platform failed, 4 on stop-now. --dry-run prints the plan and the preflight verdicts and writes nothing. --fresh-into <file> is the child's own flag (builds its one library section into <file>).",
           "kind": "switch",
           "required": true
         },
@@ -521,6 +524,7 @@
         {
           "name": "--source",
           "arg": "pas|dfm|sql|md",
+          "help": "--source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).",
           "kind": "enum",
           "values": ["pas", "dfm", "sql", "md"]
         },
@@ -694,6 +698,7 @@
         },
         {
           "name": "--json",
+          "help": "--json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\" a FIELD name also lists its write sites, each row tagged [read] or [write].",
           "kind": "switch"
         }
       ]
@@ -841,6 +846,7 @@
         {
           "name": "--scope",
           "arg": "symbol|project|group|everywhere",
+          "help": "--scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).",
           "kind": "enum",
           "values": ["symbol", "project", "group", "everywhere"]
         },
@@ -882,6 +888,7 @@
         },
         {
           "name": "--rw",
+          "help": "--rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).",
           "kind": "switch"
         },
         {
@@ -1045,15 +1052,18 @@
         {
           "name": "--map",
           "arg": "<file.map>",
+          "help": "--map: a dcc -GS/-GD map; in_map per unit, map_only = linked units no header reaches.",
           "kind": "path-file"
         },
         {
           "name": "--project",
           "arg": "<x.dproj>",
+          "help": "--project: the .dproj's DCC_UnitAlias + the Delphi targets' defaults (WinProcs=Winapi.Windows ...); a used alias is classified by its target.",
           "kind": "path-file"
         },
         {
           "name": "--apply",
+          "help": "--apply WRITES --db: one files row per recovered header (language hpp), its includes as interface unit_uses rows, then the uses pass binds the project's rows to them; idempotent. Without it: read-only.",
           "kind": "switch",
           "writes": true
         },
@@ -1083,6 +1093,7 @@
         {
           "name": "--command",
           "arg": "\"<id> --target T --project P ...\"",
+          "help": "--command is read in either style: \"<id> --target T --project P\" (1.56) or \"<id> -Target T -Project P\" (1.55 and earlier).",
           "kind": "value"
         },
         {
@@ -1653,6 +1664,7 @@
         },
         {
           "name": "--fix-naming",
+          "help": "--fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across every owning project) included, is ON by default; only \"autofix_off\": [...] in drag-lint-lint.json withholds one; with it the run still prints \"rename-local: <N>\" (stderr) for the single-project renames.",
           "kind": "switch"
         },
         {
@@ -1849,6 +1861,7 @@
         {
           "name": "--project",
           "arg": "<.dproj>",
+          "help": "--project <.dproj|.dpr>: report ONLY on the units that project compiles (its compile closure + their .dfm siblings). Use it when one folder holds several projects, or when the DB spans more than the project you are reviewing.",
           "kind": "path-file"
         },
         {
@@ -1859,6 +1872,7 @@
         {
           "name": "--rule",
           "arg": "<id>[,<id>...]",
+          "help": "--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in for the run (no --enable needed) -- the same contract as lint and lint-project.",
           "kind": "value"
         },
         {
@@ -1869,6 +1883,7 @@
         {
           "name": "--output",
           "arg": "<report.txt>",
+          "help": "--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).",
           "kind": "path-file"
         },
         {
@@ -1881,6 +1896,7 @@
         },
         {
           "name": "--quiet",
+          "help": "--quiet: suppress per-file progress lines written to stderr on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).",
           "kind": "switch"
         },
         {
@@ -2311,6 +2327,7 @@
         },
         {
           "name": "--detached",
+          "help": "--detached: the form index uses -- every line of output goes to NUL)",
           "kind": "switch"
         }
       ]
@@ -2636,6 +2653,7 @@
         },
         {
           "name": "--all-projects",
+          "help": "--all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one",
           "kind": "switch"
         },
         {
@@ -2657,6 +2675,7 @@
         {
           "name": "--format",
           "arg": "text|json",
+          "help": "--format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)",
           "kind": "enum",
           "values": ["text", "json"]
         }
@@ -8993,6 +9012,7 @@
         },
         {
           "name": "--trend",
+          "help": "--trend compares the last two snapshots: total deltas, and each unit added / removed / changed.",
           "kind": "switch"
         },
         {

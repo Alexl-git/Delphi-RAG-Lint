@@ -12,10 +12,10 @@ unit FeatureGen.ConsoleModel;
     verbs[]     verb (all its words), group (the title shown in the tree), usage (syntax only), summary (all the prose)
     params[]    name (the flag; '' for a positional), arg, kind (value|switch|enum|int|path-file|path-dir|db), values[],
                 required, alternative, repeatable
+    params[]    help (only when the prose states the flag on a line of its own: see ParamHelpOf), writes
   Keys beyond that contract, which the loader ignores today:
     groups[]    id, title, order
     verbs[]     groupId, entry, title, about (the entry's one-line summary), wikiPage, writes, exclusive[]
-    params[]    writes
     exclusive[] required, alternatives[][] -- parameter names (the flag, or the arg of a positional); the FIRST name of
                 each alternative excludes the first names of the others, the rest are fields of that alternative.
   A false or empty member is left out, except name. }
@@ -61,6 +61,14 @@ type
 /// (`drag-lint --version`). EntryIndex is -1.</returns>
 function CommandsOfUsage(const pUsage: string): TArray<TConsoleCommand>;
 
+/// <summary>The help the prose gives one flag: the line that explains it, as the --help prints it.</summary>
+/// <param name="pProse">The prose of a command (Form.Help), lines separated by #10.</param>
+/// <param name="pFlag">The flag with its dashes ('--library-db'); '' for a positional argument.</param>
+/// <returns>The first line that begins with the flag and states it within a few words ("--flag [placeholder]: text"), joined
+/// with the lines that wrap it up to the end of the sentence; '' when the prose has no such line. Never composed text.</returns>
+/// <remarks>A line that merely begins with the flag in the middle of a sentence ("--json prints []), 2 = usage error") is not
+/// help for it, and neither is --db-extra for --db.</remarks>
+function ParamHelpOf(const pProse, pFlag: string): string;
 /// <summary>Every command of the registry's verb reference, in --help order.</summary>
 /// <param name="pReg">Loaded registry.</param>
 /// <returns>One or more commands per usage line; the indented lines below a usage line go into its Help.</returns>
@@ -601,6 +609,34 @@ begin
   Result.Writes := WritesAtOnce(Result);
 end;
 
+function ParamHelpOf(const pProse, pFlag: string): string;
+const
+  MAX_WRAPPED = 3;  // lines after the first that may still belong to the sentence
+var
+  lLines: TArray<string>;
+  lRx: string;
+  lI, lJ: Integer;
+begin
+  Result := '';
+  if not pFlag.StartsWith('--') then
+    Exit;
+  { the flag as a whole word, at most 40 characters of placeholder, no sentence end before the colon }
+  lRx := '^' + TRegEx.Escape(pFlag) + '(?![A-Za-z0-9-])(?:(?!\.\s)[^:]){0,40}:\s+\S';
+  lLines := pProse.Replace(#13, '').Split([#10]);
+  for lI := 0 to High(lLines) do
+    if TRegEx.IsMatch(lLines[lI].Trim, lRx) then
+    begin
+      Result := lLines[lI].Trim;
+      lJ := lI + 1;
+      while (lJ <= High(lLines)) and (lJ <= lI + MAX_WRAPPED) and not Result.EndsWith('.') and not Result.EndsWith('?')
+        and (lLines[lJ].Trim <> '') and not lLines[lJ].TrimLeft.StartsWith('--') do
+      begin
+        Result := Result + ' ' + lLines[lJ].Trim;
+        Inc(lJ);
+      end;
+      Exit;
+    end;
+end;
 function CommandsOfUsage(const pUsage: string): TArray<TConsoleCommand>;
 var
   lSyntax, lProse: string;
@@ -635,6 +671,9 @@ begin
     else if lLine.Text.Trim <> '' then
       for lI := lFirst to High(Result) do
         Result[lI].Form.Help := Trim(Result[lI].Form.Help + #10 + lLine.Text.Trim);
+  for lI := 0 to High(Result) do
+    for var lP: Integer := 0 to High(Result[lI].Form.Params) do
+      Result[lI].Form.Params[lP].Help := ParamHelpOf(Result[lI].Form.Help, Result[lI].Form.Params[lP].Flag);
 end;
 
 { ---- JSON ---- }
@@ -663,6 +702,7 @@ begin
   Result := TJSONObject.Create;
   Result.AddPair('name', pParam.Flag);
   PutText(Result, 'arg', pParam.Arg);
+  PutText(Result, 'help', pParam.Help);
   Result.AddPair('kind', KIND_NAMES[pParam.Kind]);
   if pParam.Choices <> nil then
     Result.AddPair('values', StringArray(pParam.Choices));
