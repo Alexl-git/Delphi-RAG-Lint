@@ -883,6 +883,11 @@ function ProjectNamesClear(const AStore: ISymbolStore; ALibs: TObjectList<TLibDb
 const
   TYPE_NAME_KINDS: TSymbolKindFilter = [skClass, skInterface, skRecord, skEnum, skTypeAlias, skForm, skClassRef];
   IN_COPIES = '(SELECT file_id FROM temp.dl_seed_copies)';
+  OWN_TYPES = 'SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +
+              ' AND t.kind IN (''class'', ''interface'', ''record'', ''enum'', ''type'', ''form'', ''classref'')';
+  NAMED_IN_COPIES = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +
+                    ' UNION ALL SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES + ' LIMIT 1';
+  OWN_UNITS = 'SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''';
 var
   Q       : TFDQuery;
   Types   : TList<string>;
@@ -906,34 +911,29 @@ begin
   try
     Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
     Q.Connection.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_seed_copies (file_id INTEGER PRIMARY KEY)');
-    Q.Connection.ExecSQL('DELETE FROM temp.dl_seed_copies');  // dl:ok sql-update-delete-without-where -- this stage's scratch temp table
-    Q.SQL.Text:= 'INSERT OR IGNORE INTO temp.dl_seed_copies (file_id) SELECT id FROM files WHERE path = :p';
+    Q.Connection.ExecSQL('DELETE FROM temp.dl_seed_copies WHERE file_id > 0');
     for var P: string in ACopies do
-    begin
-      Q.ParamByName('p').AsString:= P;
-      Q.ExecSQL;
-    end;
+      Q.Connection.ExecSQL('INSERT OR IGNORE INTO temp.dl_seed_copies (file_id) SELECT id FROM files WHERE path = ?', [P]);
     { a project type the copies' text names, or share a name with }
-    Q.Open('SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +
-           ' AND t.kind IN (''class'', ''interface'', ''record'', ''enum'', ''type'', ''form'', ''classref'', ''class_ref'')');
+    Q.Open(OWN_TYPES);
     while not Q.Eof do
     begin
       Types.Add(Q.Fields[0].AsString);
       Q.Next;
     end;
     Q.Close;
-    Q.SQL.Text:= 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +
-                 ' UNION ALL SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES + ' LIMIT 1';
+    Q.SQL.Text:= NAMED_IN_COPIES;
+    var PName: TFDParam:= Q.ParamByName('n');
     for var T: string in Types do
     begin
-      Q.ParamByName('n').AsWideString:= T;
+      PName.AsWideString:= T;
       Q.Open;
       var Hit: Boolean:= not Q.IsEmpty;
       Q.Close;
       if Hit then Exit;
     end;
     { the units the copies reach, by the library's uses graph }
-    Q.Open('SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''');
+    Q.Open(OWN_UNITS);
     while not Q.Eof do
     begin
       var Key: string:= UnitKeyOf(Q.Fields[0].AsString);

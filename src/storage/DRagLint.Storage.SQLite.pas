@@ -18929,6 +18929,7 @@ type
     FKindEnum: TSymbolKind;
     function Text(ACol: Integer): string;
     function Int(ACol: Integer): Int64;
+    function Int32Of(ACol: Integer): Integer;
     function ReadRow: TSymbol;
   public
     constructor Create(ADb: TSQLiteDatabase; const ASql: string);
@@ -19000,6 +19001,12 @@ begin
   Result:= if ACol < 0 then 0 else FLib.Fsqlite3_column_int64(FStmt, ACol); { NULL reads 0, as AsInteger does }
 end;
 
+{ A line or a column: the schema's INTEGER, never near 2^31. }
+function TRawStatement.Int32Of(ACol: Integer): Integer;
+begin
+  Result:= Integer(Int(ACol));
+end;
+
 { ReadSymbolFromQuery over a statement: the same columns, the same defaults for an absent or a NULL one. }
 function TRawStatement.ReadRow: TSymbol;
   function IsNull(ACol: TRawSymbolCol): Boolean;
@@ -19031,19 +19038,19 @@ begin
   Result.VisExplicit  := IsNull(rcVisExplicit) or (Int(FCols[rcVisExplicit]) <> 0);
   Result.GenericParams:= Text(FCols[rcGenericParams]);
   Result.IsClassMethod:= Int(FCols[rcIsClassMethod]) <> 0;
-  Result.StartLine    := Int(FCols[rcStartLine]);
-  Result.StartCol     := Int(FCols[rcStartCol]);
-  Result.EndLine      := Int(FCols[rcEndLine]);
-  Result.EndCol       := Int(FCols[rcEndCol]);
-  Result.ImplStartLine:= Int(FCols[rcImplStart]);
-  Result.ImplEndLine  := Int(FCols[rcImplEnd]);
+  Result.StartLine    := Int32Of(FCols[rcStartLine]);
+  Result.StartCol     := Int32Of(FCols[rcStartCol]);
+  Result.EndLine      := Int32Of(FCols[rcEndLine]);
+  Result.EndCol       := Int32Of(FCols[rcEndCol]);
+  Result.ImplStartLine:= Int32Of(FCols[rcImplStart]);
+  Result.ImplEndLine  := Int32Of(FCols[rcImplEnd]);
   Result.ImplFileId   := Int(FCols[rcImplFile]);
 end;
 
 function TRawStatement.SymbolRows(ARows: TList<TSymbol>): Boolean;
 begin
   var Before: Integer:= ARows.Count;
-  var Code  : Integer:= SQLITE_ERROR;
+  var Code  : Integer;
   var FpExc : NativeUInt:= FDDisableFPExc; { as TSQLiteStatement does around a step }
   try
     repeat
@@ -19060,26 +19067,28 @@ end;
 
 { GetReferencesFromFile's row, column for column; a NULL id or text reads 0 / '' there too. }
 function TRawStatement.RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
+const
+  FIRST_ROWS = 64;
 begin
   ARows:= nil;
   var Count: Integer:= 0;
-  var Code : Integer:= SQLITE_ERROR;
+  var Code : Integer;
   var FpExc: NativeUInt:= FDDisableFPExc;
   try
     repeat
       Code:= FLib.Fsqlite3_step(FStmt);
       if Code <> SQLITE_ROW then Break;
-      if Count = Length(ARows) then SetLength(ARows, Max(64, 2 * Count));
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
       var R: ^TReference:= @ARows[Count];
       R.Id               := Int(FRefs[rrId]);
       R.SymbolId         := Int(FRefs[rrSymbol]);
       R.FileId           := AFileId;
       R.Kind             := Text(FRefs[rrKind]);
       R.NameText         := Text(FRefs[rrName]);
-      R.StartLine        := Int(FRefs[rrStartLine]);
-      R.StartCol         := Int(FRefs[rrStartCol]);
-      R.EndLine          := Int(FRefs[rrEndLine]);
-      R.EndCol           := Int(FRefs[rrEndCol]);
+      R.StartLine        := Int32Of(FRefs[rrStartLine]);
+      R.StartCol         := Int32Of(FRefs[rrStartCol]);
+      R.EndLine          := Int32Of(FRefs[rrEndLine]);
+      R.EndCol           := Int32Of(FRefs[rrEndCol]);
       R.EnclosingSymbolId:= Int(FRefs[rrEnclosing]);
       R.ReceiverText     := Text(FRefs[rrReceiver]);
       R.ExternalTarget   := Text(FRefs[rrExtTarget]);
@@ -19169,8 +19178,6 @@ function TSQLiteSymbolStore.FindSymbolsByNameOfKinds(const AName: string; const 
   AAnyCase: Boolean): TArray<TSymbol>;
 const
   SQL_NAME_EXISTS = 'SELECT 1 FROM symbols WHERE name = :name LIMIT 1';
-var
-  Rows: TList<TSymbol>;
 
   { The unfiltered reader, filtered here: a dotted or generic name has FindByName's two passes and arity rule,
     and a connection RawSymbolRows cannot use has its TFDQuery. }
@@ -19181,42 +19188,47 @@ var
       if R.Kind in AKinds then Result:= Result + [R];
   end;
 
+  { The NOCASE rows, the exact spelling first, each part in statement order: CollectAnyCase's rule. }
+  function AnyCaseRows(const ATail: string; ARows: TList<TSymbol>): Boolean;
+  begin
+    Result:= RawSymbolRows(SQL_FIND_BY_NAME_CI + ATail, AName, 0, True, ARows);
+    var Others: TArray<TSymbol>:= nil;
+    for var I: Integer:= ARows.Count - 1 downto 0 do
+      if ARows.List[I].Name <> AName then
+      begin
+        Others:= [ARows.List[I]] + Others;
+        ARows.Delete(I);
+      end;
+    ARows.AddRange(Others);
+  end;
+
+  { The exact rows; the other spellings only when NO row of any kind has the exact one. }
+  function ExactRows(const ATail: string; ARows: TList<TSymbol>): Boolean;
+  begin
+    Result:= RawSymbolRows(SQL_FIND_BY_NAME + ATail, AName, 0, True, ARows);
+    if not Result or (ARows.Count > 0) or CaseSensitiveLookups then Exit;
+    var St : TRawStatement:= RawStatement(FConn, FRawStmts, SQL_NAME_EXISTS);
+    var Any: string:= '';
+    Result:= (St <> nil) and St.Bind(AName, 0, True) and St.FirstText(Any);
+    if Result and (Any = '') then Result:= RawSymbolRows(SQL_FIND_BY_NAME_CI + ATail, AName, 0, True, ARows);
+  end;
+
 begin
   Result:= nil;
   if AKinds = [] then Exit;
-  if (AName.IndexOfAny(['.', '<', '>']) >= 0) or (Trim(AName) <> AName) or not HasNocaseNameIndex then Exit(Filtered);
   var KindIn: string:= '';
   for var K: TSymbolKind in AKinds do
     KindIn:= KindIn + (if KindIn = '' then '''' else ', ''') + K.ToText + '''';
   { +kind: never by the kind index, which would read every class of the library }
-  var Tail: string:= 'AND +kind IN (' + KindIn + ') ' + SQL_FIND_BY_NAME_ORDER;
-  Rows:= TList<TSymbol>.Create;
+  var Tail : string:= 'AND +kind IN (' + KindIn + ') ' + SQL_FIND_BY_NAME_ORDER;
+  var Plain: Boolean:= (AName.IndexOfAny(['.', '<', '>']) < 0) and (Trim(AName) = AName) and HasNocaseNameIndex;
+  var Rows : TList<TSymbol>:= TList<TSymbol>.Create;
   try
-    if AAnyCase then
-    begin
-      if not RawSymbolRows(SQL_FIND_BY_NAME_CI + Tail, AName, 0, True, Rows) then Exit(Filtered);
-      { the exact spelling first, each part in statement order: CollectAnyCase's rule }
-      for var R: TSymbol in Rows do if R.Name = AName then Result:= Result + [R];
-      for var R: TSymbol in Rows do if R.Name <> AName then Result:= Result + [R];
-    end
-    else
-    begin
-      if not RawSymbolRows(SQL_FIND_BY_NAME + Tail, AName, 0, True, Rows) then Exit(Filtered);
-      if (Rows.Count = 0) and not CaseSensitiveLookups then
-      begin
-        var St: TRawStatement:= RawStatement(FConn, FRawStmts, SQL_NAME_EXISTS);
-        var Any: string;
-        if (St = nil) or not St.Bind(AName, 0, True) or not St.FirstText(Any) then Exit(Filtered);
-        if (Any = '') and not RawSymbolRows(SQL_FIND_BY_NAME_CI + Tail, AName, 0, True, Rows) then Exit(Filtered);
-      end;
-      Result:= Rows.ToArray;
-    end;
+    Result:= if Plain and (if AAnyCase then AnyCaseRows(Tail, Rows) else ExactRows(Tail, Rows)) then FoldStubs(Rows.ToArray) else Filtered;
   finally
     Rows.Free;
   end;
-  Result:= FoldStubs(Result);
 end;
-
 function TSQLiteSymbolStore.FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
 var
   List: TList<TSymbol>;
@@ -26106,8 +26118,10 @@ var
 
   { 1.70 LIBSPEED: one integer per position; three formatted strings per ref were half of this pass }
   function PosKey(ALine, ACol: Integer): Int64;
+  const
+    LINE_SHIFT = 32;
   begin
-    Result:= (Int64(ALine) shl 32) or Cardinal(ACol);
+    Result:= (Int64(ALine) shl LINE_SHIFT) or Cardinal(ACol);
   end;
 
   function NameKeyOf(ALine: Integer; const ALowerName: string): string;

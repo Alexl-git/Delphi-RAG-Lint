@@ -129,8 +129,9 @@ procedure TDLV170CondSeedTest.SameRows(const pWith, pWithout: string);
 
   function Text(const pRows: TArray<TArray<string>>): string;
   begin
-    Result:= '';
-    for var R: TArray<string> in pRows do Result:= Result + string.Join('|', R) + #10;
+    var Lines: TArray<string>:= nil;
+    for var R: TArray<string> in pRows do Lines:= Lines + [string.Join('|', R)];
+    Result:= string.Join(#10, Lines);
   end;
 
 begin

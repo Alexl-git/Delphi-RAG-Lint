@@ -96,7 +96,6 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   FireDAC.Comp.Client,
-  DRagLint.Core.Model,
   DRagLint.Storage.SQLite;
 
 const
@@ -317,8 +316,9 @@ begin
 end;
 
 procedure WriteSeedHeader(AConn: TFDConnection; const APlan: TCondSeedPlan; const AFiles: TIdRange);
-var
-  Ins: TFDQuery;
+const
+  ADD_FILE = 'INSERT INTO seed.' + SEED_FILES + ' (path, sha, hits) VALUES (?, ?, ?)';
+  ADD_COPY = 'INSERT INTO seed.' + SEED_COPIES + ' (ordinal, path, id) SELECT ?, path, id FROM main.files WHERE path = ?';
 begin
   AConn.ExecSQL(Format('CREATE TABLE seed.%s (ordinal INTEGER PRIMARY KEY, path TEXT NOT NULL, id INTEGER NOT NULL)', [SEED_COPIES]));
   AConn.ExecSQL(Format('CREATE TABLE seed.%s (path TEXT NOT NULL, sha TEXT NOT NULL, hits TEXT NOT NULL)', [SEED_FILES]));
@@ -329,36 +329,17 @@ begin
   AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT m.key, m.value FROM main.schema_meta m WHERE m.key = ''%s'' OR EXISTS ' +
     '(SELECT 1 FROM main.files f WHERE f.id BETWEEN %d AND %d AND m.key LIKE ''file%%'' AND substr(m.key, instr(m.key, '':'') + 1) = lower(f.path))',
     [SEED_META, META_PURITY, AFiles.Lo, AFiles.Hi]));
-  Ins:= TFDQuery.Create(nil);
-  try
-    Ins.Connection:= AConn;
-    Ins.SQL.Text:= Format('INSERT INTO seed.%s (path, sha, hits) VALUES (:p, :s, :h)', [SEED_FILES]);
-    var Sources: TArray<string>:= APlan.CopyPaths;
-    for var T: string in ['file_includes', 'file_includes_inactive'] do
-      for var R: TArray<string> in TextRows(AConn, Format('SELECT DISTINCT inc_path FROM main.%s WHERE file_id BETWEEN %d AND %d',
-        [T, AFiles.Lo, AFiles.Hi])) do
-        Sources:= Sources + [R[0]];
-    for var S: string in Sources do
-    begin
-      Ins.ParamByName('p').AsString:= S;
-      Ins.ParamByName('s').AsString:= ShaOf(S);
-      Ins.ParamByName('h').AsString:= if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths);
-      Ins.ExecSQL;
-    end;
-    Ins.SQL.Text:= Format('INSERT INTO seed.%s (ordinal, path, id) VALUES (:o, :p, (SELECT id FROM main.files WHERE path = :p))', [SEED_COPIES]);
-    for var I: Integer:= 0 to High(APlan.CopyPaths) do
-    begin
-      Ins.ParamByName('o').AsInteger:= I;
-      Ins.ParamByName('p').AsString := APlan.CopyPaths[I];
-      Ins.ExecSQL;
-      if ScalarOf(AConn, Format('SELECT id FROM seed.%s WHERE ordinal = %d', [SEED_COPIES, I])) <> AFiles.Lo + I then
-        raise ESeedRefused.Create('the copies'' file ids are not in copy order');
-    end;
-  finally
-    Ins.Free;
-  end;
+  var Sources: TArray<string>:= APlan.CopyPaths;
+  for var T: string in ['file_includes', 'file_includes_inactive'] do
+    for var R: TArray<string> in TextRows(AConn, Format('SELECT DISTINCT inc_path FROM main.%s WHERE file_id BETWEEN %d AND %d',
+      [T, AFiles.Lo, AFiles.Hi])) do
+      Sources:= Sources + [R[0]];
+  for var S: string in Sources do
+    AConn.ExecSQL(ADD_FILE, [S, ShaOf(S), if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths)]);
+  for var I: Integer:= 0 to High(APlan.CopyPaths) do AConn.ExecSQL(ADD_COPY, [I, APlan.CopyPaths[I]]);
+  if ScalarOf(AConn, Format('SELECT COUNT(*) FROM seed.' + SEED_COPIES + ' WHERE id <> ordinal + %d', [AFiles.Lo])) > 0 then
+    raise ESeedRefused.Create('the copies'' file ids are not in copy order');
 end;
-
 // Drops all but the newest KEEP_SEEDS seeds, and what a killed writer left behind.
 procedure PruneSeeds(const AFolder: string);
 begin
@@ -371,6 +352,37 @@ begin
       Result:= CompareDateTime(TFile.GetLastWriteTimeUtc(R), TFile.GetLastWriteTimeUtc(L));
     end));
   for var I: Integer:= KEEP_SEEDS to High(Files) do System.SysUtils.DeleteFile(Files[I]); { in use by another run: stays }
+end;
+
+// Writes header and tables into ATmp, attached as `seed` for the length of the call.
+procedure WriteSeedFile(AConn: TFDConnection; const ATmp: string; const APlan: TCondSeedPlan; ARanges: TRanges;
+  const ATables: TArray<TSeedTable>);
+
+  procedure Fill;
+  begin
+    AConn.StartTransaction;
+    try
+      WriteSeedHeader(AConn, APlan, ARanges['files']);
+      for var T: TSeedTable in ATables do
+        AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT * FROM main.%0:s WHERE %s%s',
+          [T.Name, KeyPredicate(T, ARanges), IfThen(T.HasRowId, ' ORDER BY rowid', '')]));
+      AConn.Commit;
+    except
+      AConn.Rollback;
+      raise;
+    end;
+  end;
+
+begin
+  System.SysUtils.DeleteFile(ATmp); { a leftover of a killed run with this process id }
+  AConn.ExecSQL('ATTACH DATABASE ' + QuotedStr(ATmp) + ' AS seed');
+  try
+    TextRows(AConn, 'PRAGMA seed.journal_mode = OFF'); { a scratch file until it is renamed; this pragma answers a row }
+    AConn.ExecSQL('PRAGMA seed.synchronous = OFF');
+    Fill;
+  finally
+    AConn.ExecSQL('DETACH DATABASE seed');
+  end;
 end;
 
 function SaveCondSeed(const AStore: ISymbolStore; const APlan: TCondSeedPlan): string;
@@ -396,26 +408,8 @@ begin
       var Tables: TArray<TSeedTable>:= SeedTables(Conn);
       for var T: TSeedTable in Tables do RequireSelfContained(Conn, T, Ranges);
       TDirectory.CreateDirectory(ExtractFilePath(APlan.Path));
-      if TFile.Exists(Tmp) then TFile.Delete(Tmp);
-      Conn.ExecSQL('ATTACH DATABASE ' + QuotedStr(Tmp) + ' AS seed');
-      try
-        TextRows(Conn, 'PRAGMA seed.journal_mode = OFF'); { a scratch file until it is renamed; this pragma answers a row }
-        Conn.ExecSQL('PRAGMA seed.synchronous = OFF');
-        Conn.StartTransaction;
-        try
-          WriteSeedHeader(Conn, APlan, F);
-          for var T: TSeedTable in Tables do
-            Conn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT * FROM main.%0:s WHERE %s%s',
-              [T.Name, KeyPredicate(T, Ranges), IfThen(T.HasRowId, ' ORDER BY rowid', '')]));
-          Conn.Commit;
-        except
-          Conn.Rollback;
-          raise;
-        end;
-      finally
-        Conn.ExecSQL('DETACH DATABASE seed');
-      end;
-      if TFile.Exists(APlan.Path) then TFile.Delete(APlan.Path);
+      WriteSeedFile(Conn, Tmp, APlan, Ranges, Tables);
+      System.SysUtils.DeleteFile(APlan.Path); { the one just refused, if any }
       TFile.Move(Tmp, APlan.Path);
       PruneSeeds(ExtractFilePath(APlan.Path));
       Result:= Format('cond-seed: saved %d copy(ies), %d ref(s) for the next new index', [Length(APlan.CopyPaths), CopyRefs]);
@@ -447,6 +441,8 @@ end;
 
 function LoadCondSeed(const AStore: ISymbolStore; var APlan: TCondSeedPlan; out ANames: TArray<string>;
   out AFirstFileId: Int64; out AWhy: string): Boolean;
+const
+  ADD_META = 'INSERT OR REPLACE INTO main.schema_meta (key, value) SELECT key, value FROM seed.' + SEED_META;
 var
   Conn   : TFDConnection;
   Offsets: TDictionary<string, Int64>;
@@ -474,6 +470,19 @@ var
     Conn.ExecSQL(Format('INSERT INTO main.%s (%s) SELECT %s FROM seed.%0:s ORDER BY rowid', [ATab.Name, Cols, Vals]));
   end;
 
+  procedure InsertAll(const ATables: TArray<TSeedTable>);
+  begin
+    Conn.StartTransaction;
+    try
+      for var T: TSeedTable in ATables do CopyTable(T);
+      Conn.ExecSQL(ADD_META);
+      Conn.Commit;
+    except
+      Conn.Rollback;
+      raise;
+    end;
+  end;
+
 begin
   Result      := False;
   ANames      := nil;
@@ -487,16 +496,7 @@ begin
       Conn.ExecSQL('ATTACH DATABASE ' + QuotedStr(APlan.Path) + ' AS seed');
       try
         VerifySeed(Conn, APlan);
-        var Tables: TArray<TSeedTable>:= SeedTables(Conn);
-        Conn.StartTransaction;
-        try
-          for var T: TSeedTable in Tables do CopyTable(T);
-          Conn.ExecSQL(Format('INSERT OR REPLACE INTO main.schema_meta (key, value) SELECT key, value FROM seed.%s', [SEED_META]));
-          Conn.Commit;
-        except
-          Conn.Rollback;
-          raise;
-        end;
+        InsertAll(SeedTables(Conn));
         for var R: TArray<string> in TextRows(Conn, 'SELECT name FROM seed.' + SEED_NAMES) do ANames:= ANames + [R[0]];
         AFirstFileId:= ScalarOf(Conn, Format('SELECT id FROM seed.%s WHERE ordinal = 0', [SEED_COPIES])) + Offsets['files'];
       finally
