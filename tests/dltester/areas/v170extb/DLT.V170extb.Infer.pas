@@ -83,7 +83,9 @@ type
     [TestCase('L3 for-in over a library class function', 'L3,LibRx.TMt.Go')]
     [TestCase('L4 for-in over a class derived from TObjectList', 'L4,UseRx.TItem.Go')]
     [TestCase('L5 the same, dotted', 'L5,UseRx.TItem.Go')]
+    [TestCase('L6 for-in over a library class with its own enumerator', 'L6,LibRx.TMt.Go')]
     [TestCase('N1 library overloads that disagree', 'N1,')]
+    [TestCase('N3 for-in over a library class without an enumerator', 'N3,')]
     [TestCase('N2 the library unit is not used here', 'N2,')]
     procedure GoTarget(const pVar, pTarget: string);
   end;

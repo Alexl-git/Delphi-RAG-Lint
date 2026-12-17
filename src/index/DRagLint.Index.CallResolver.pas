@@ -13456,7 +13456,7 @@ begin
     if Depth < 0 then Exit;
     if InChain then Inc(I);
   end;
-  if InChain or (Depth <> 0) then Exit;
+  if InChain or (Depth <> 0) or (I > High(Toks)) then Exit;
   if not (if AForIn then Toks[I].Text = 'do' else INLINE_INIT_END.Contains('|' + Toks[I].Text + '|')) then Exit;
   for var Ln: Integer:= Toks[VALUE_TOK].Line to Toks[I].Line do
   begin
@@ -13499,10 +13499,8 @@ end;
 function TCallResolver.ChainValueType(const ASite: TReference; const AExpr: string; out AText: TRcvTypeText): Int64;
 begin
   var Dotted: Boolean:= AExpr.Contains('.') or AExpr.Contains('[') or AExpr.Contains('^');
-  if Dotted and not AExpr.Contains('(') and not AExpr.StartsWith('Self.', True) then
-    Result:= DerefPointerAlias(TypeOfSelectorChain(ASite, AExpr, AText))
-  else
-    Result:= TypeReceiver(ASite, AExpr, AText);
+  Result:= if Dotted and not AExpr.Contains('(') and not AExpr.StartsWith('Self.', True)
+           then DerefPointerAlias(TypeOfSelectorChain(ASite, AExpr, AText)) else TypeReceiver(ASite, AExpr, AText);
   if AText.Pending <> '' then Result:= 0;
 end;
 
@@ -13593,29 +13591,38 @@ var
   Txt   : TRcvTypeText;
 begin
   Result:= '';
+  Txt   := Default(TRcvTypeText);
   if (Length(FExtraStores) = 0) or not SplitLastSegment(AExpr, Prefix, Last) or Prefix.Contains('(')
      or not ReadMemberSegment(Last, Name, IsCall) then Exit;
   var Owner: string:= Prefix;
   var OwnerFile: Int64:= ASite.FileId;
   if InlineInitHeadIsValue(ASite, AHead) then
   begin
-    if not Prefix.Contains('.') or (ChainValueType(ASite, Prefix, Txt) > 0) then Exit; { one declared value: LibraryMemberResultText }
-    Owner    := Txt.RawText;
+    { one declared value without a dot is LibraryMemberResultText's; a project type and a generic parameter decline }
+    Owner    := if Prefix.Contains('.') and (ChainValueType(ASite, Prefix, Txt) <= 0) then Txt.RawText else '';
     OwnerFile:= Txt.RawFile;
-    if ScopeNamesGeneric(Txt.RawScope, LowerCase(Owner)) then Exit;
+    if ScopeNamesGeneric(Txt.RawScope, LowerCase(Owner)) then Owner:= '';
   end
   else
   begin
     { a type name (`TRegEx.Match(..)`): only one that reads as a type }
     var Leaf: string:= Prefix.Substring(Prefix.LastIndexOf('.') + 1);
-    if (Length(Leaf) < 2) or (Leaf[1] <> 'T') or not CharInSet(Leaf[2], ['A'..'Z']) then Exit;
+    if (Length(Leaf) < 2) or (Leaf[1] <> 'T') or not CharInSet(Leaf[2], ['A'..'Z']) then Owner:= '';
   end;
   if not IsValidIdent(Owner, True) or (ResolveTypeNameToSymbol(Owner, OwnerFile) > 0)
      or ProjectDeclaresTypeName(LowerCase(Owner.Substring(Owner.LastIndexOf('.') + 1))) then Exit;
   var Member: TReference:= ASite;
   Member.NameText:= Name;
   if LookupLibraryTypeHelper(Member, Owner, 0, False, Conf) > 0 then Exit;
-  Result:= FOracle.MemberResultText(Owner, Name, FileUsesUnits(OwnerFile), FileUsesUnits(ASite.FileId), AElement);
+  var SiteUses: TArray<string>:= FileUsesUnits(ASite.FileId);
+  Result:= FOracle.MemberResultText(Owner, Name, FileUsesUnits(OwnerFile), SiteUses, AElement);
+  if (Result <> '') or not AElement then Exit;
+  { no array: the Current of the result's own GetEnumerator (`for var M in TRegEx.Matches(S, P)`). Each text names
+    the same library type at the site, so the next step reads it there. }
+  var Step: string:= FOracle.MemberResultText(Owner, Name, FileUsesUnits(OwnerFile), SiteUses, False);
+  for var StepName: string in [FORIN_GET_ENUMERATOR, FORIN_CURRENT] do
+    if Step <> '' then Step:= FOracle.MemberResultText(Step, StepName, SiteUses, SiteUses, False);
+  Result:= Step;
 end;
 
 function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@d8f0 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit)

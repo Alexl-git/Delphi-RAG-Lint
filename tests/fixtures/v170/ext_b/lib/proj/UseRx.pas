@@ -47,6 +47,10 @@ begin
     L4.Go;
   for var L5 in pTop.List do
     L5.Go;
+  for var L6 in TRx.Many('a') do
+    L6.Go;
+  for var N3 in TRx.Match('a') do
+    N3.Go;
   var N1 := TRx.Over(1);
   N1.Go;
 end;
