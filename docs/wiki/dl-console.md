@@ -5,8 +5,10 @@ plugin and no AI: it starts `drag-lint.exe`, shows what it prints and can stop i
 users of IDE versions that cannot load the plugin, and as a worked example of how to call the engine
 from your own program.
 
-**State: 1.70, first slice.** The console is built from the source tree; it is not in the installer
-or the release zip yet. The settings pages, the MCP tools and the "?" buttons come in later slices.
+**State: 1.70.** The console ships: `dl-console.exe` and `console-commands.json` (the command data it reads
+beside the engine) are in the Win64 release zip and the installer (component **DL Console**, Start menu >
+drag-lint > DL Console). It also runs from the source tree (below). The settings pages and the MCP tools
+come in later slices.
 
 ## Start it
 
@@ -44,8 +46,9 @@ console runs the line as it is shown and asks nothing.
 
 ## Where the commands come from
 
-The list and the fields are read from the `--help` of the engine in use, so a newer engine brings its
-new commands along. `a|b|c` becomes a pick list, `<file>` and `<dir>` get a "..." button, a flag without
+The list and the fields are read from `console-commands.json` beside the engine (generated from the feature
+registry: groups, a help text per field where the `--help` states one, which commands write), else from the `--help` of
+the engine in use, so a newer engine brings its new commands along. `a|b|c` becomes a pick list, `<file>` and `<dir>` get a "..." button, a flag without
 a value becomes a check box. A parameter that may repeat takes several values separated by `;`.
 
 `index <path>` gets no database filled in, on purpose: indexing a folder into a project's database

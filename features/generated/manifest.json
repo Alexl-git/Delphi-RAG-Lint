@@ -16445,7 +16445,7 @@
         }
       ],
       "audience": "human",
-      "notes": "1.70 slice S1: built by build\\build_dl_console.bat; not in the installer or the release zip yet.",
+      "notes": "Built by build\\build_dl_console.bat; shipped in the win64 release zip and the installer (component console, Start menu entry) as of 1.70 (the entry's since stays at the last CHANGELOG heading until 1.70 has one), together with features\\generated\\console-commands.json.",
       "access": "standalone-app",
       "accessReviewed": {
         "date": "2026-12-16",
@@ -16454,7 +16454,8 @@
       "verified": {
         "date": "2026-12-16",
         "by": "ENGINE",
-        "build": "1.69.0-alpha"
+        "build": "1.69.0-alpha",
+        "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
       }
     },
     {
