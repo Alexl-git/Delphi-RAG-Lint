@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.69.0-alpha -- 2026-12-17
+## v1.69.0-alpha -- 2026-12-16
 
 - NEW (GDK-1 + MASK-169): the `.ini`, `.json`, `.sql` and `.pdf` files directly beside a project file are indexed with the project (`.sql` as SQL, the others as text rows for `query --text` and `graph`), as `.md` was. **Credentials are masked at extraction**: a value of an `.ini` / `.json` / `.pdf` that may be a secret -- by the name of its key, section or JSON path, or by its own shape (connection string, URL with user:password, PEM block, Bearer header, long random token) -- is stored as `<masked>`, its key is kept; when unsure it masks. `.md` and `.sql` text is indexed as written. `--exclude <glob>` and the manifest's `exclude` (global and section) now keep such a file, and `.md`, out of an `index --project` / `index --all` project index and evict it from one that holds it. `secret-in-config-file` still reads the files and prints no value. Wiki: Rebuild-Index-for-This-Project.
 - FIX (INT-ROLL9): a request to a running engine (`shutdown`, `ide-release`, the IDE plugin) no longer fails with "could not open the pipe: All pipe instances are busy" when another client takes the free pipe instance first; it waits again for what is left of its connect timeout.
