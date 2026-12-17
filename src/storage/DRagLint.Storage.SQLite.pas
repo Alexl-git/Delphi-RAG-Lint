@@ -7301,6 +7301,17 @@ const
     'file_id, start_line, id';
   SQL_ALL_CHILDREN       = 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line';
   SQL_SYMBOL_BY_ID       = 'SELECT * FROM symbols WHERE id = :id LIMIT 1';
+  SQL_FIND_BY_QNAME      = 'SELECT * FROM symbols WHERE qualified_name = :qname ';
+  SQL_FIND_BY_QNAME_CI   = 'SELECT * FROM symbols WHERE qualified_name = :qname COLLATE NOCASE ';
+  SQL_FIND_BY_QNAME_ORDER=
+    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
+    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
+    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
+    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
+    'file_id, start_line, id';
+  SQL_SYMBOLS_OF_FILE    = 'SELECT * FROM symbols WHERE file_id = :fid ORDER BY start_line, start_col';
+  SQL_SYMBOLS_BESIDE     = 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
+  SQL_REFS_OF_FILE       = 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
   SQL_FILE_PATH          = 'SELECT path FROM files WHERE id = :id';
 
 var
@@ -12560,18 +12571,8 @@ begin
   // duplicate when two files each hold a full definition: it only orders them
   // deterministically. Indexer-side path normalisation is the other half and is
   // not done here. Asserted by tests/autotest/run_qname_row_order.ps1.
-  FQFindByQNameCI       := NewQuery( 'SELECT * FROM symbols WHERE qualified_name = :qname COLLATE NOCASE ' +
-    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
-    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
-    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
-    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id');
-  FQFindByQName         := NewQuery( 'SELECT * FROM symbols WHERE qualified_name = :qname ' +
-    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
-    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
-    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
-    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id');
+  FQFindByQNameCI       := NewQuery(SQL_FIND_BY_QNAME_CI + SQL_FIND_BY_QNAME_ORDER);
+  FQFindByQName         := NewQuery(SQL_FIND_BY_QNAME + SQL_FIND_BY_QNAME_ORDER);
   FQCountSymbols        := NewQuery('SELECT COUNT(*) AS n FROM symbols'                                );
   FQCountFiles          := NewQuery('SELECT COUNT(*) AS n FROM files'                                  );
 
@@ -18915,11 +18916,15 @@ type
     rcIsVirtual, rcIsHelper, rcPropAccess, rcDirectives, rcVisExplicit, rcGenericParams, rcIsClassMethod, rcStartLine,
     rcStartCol, rcEndLine, rcEndCol, rcImplStart, rcImplEnd, rcImplFile);
 
+  TRawRefCol = (rrId, rrSymbol, rrKind, rrName, rrStartLine, rrStartCol, rrEndLine, rrEndCol, rrEnclosing, rrReceiver,
+    rrExtTarget, rrExtKind, rrRcvType);
+
   TRawStatement = class
   private
     FLib : TSQLiteLib;
     FStmt: psqlite3_stmt;
     FCols: array[TRawSymbolCol] of Integer;
+    FRefs: array[TRawRefCol] of Integer;
     FKind    : string;       { the last kind text mapped: rows come in runs of one kind }
     FKindEnum: TSymbolKind;
     function Text(ACol: Integer): string;
@@ -18930,6 +18935,7 @@ type
     destructor Destroy; override;
     function Bind(const AName: string; AId: Int64; ABindName: Boolean): Boolean;
     function SymbolRows(ARows: TList<TSymbol>): Boolean;
+    function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
 
@@ -18940,6 +18946,8 @@ const
     'signature', 'modifiers', 'section', 'heritage', 'is_virtual', 'is_helper', 'prop_access', 'directives', 'vis_explicit',
     'generic_params', 'is_class_method', 'start_line', 'start_col', 'end_line', 'end_col', 'impl_start_line',
     'impl_end_line', 'impl_file_id');
+  RAW_REF_COLS: array[TRawRefCol] of string = ('id', 'symbol_id', 'kind', 'name_text', 'start_line', 'start_col', 'end_line',
+    'end_col', 'enclosing_symbol_id', 'receiver_text', 'external_target', 'external_kind', 'receiver_type_text');
 
 constructor TRawStatement.Create(ADb: TSQLiteDatabase; const ASql: string);
 var
@@ -18955,11 +18963,14 @@ begin
     Exit;
   end;
   for var C:= Low(TRawSymbolCol) to High(TRawSymbolCol) do FCols[C]:= -1;
+  for var C:= Low(TRawRefCol) to High(TRawRefCol) do FRefs[C]:= -1;
   for var I:= 0 to FLib.Fsqlite3_column_count(FStmt) - 1 do
   begin
     var Nm: string:= PChar(FLib.Fsqlite3_column_name(FStmt, I));
     for var C:= Low(TRawSymbolCol) to High(TRawSymbolCol) do
       if SameText(RAW_SYMBOL_COLS[C], Nm) then FCols[C]:= I;
+    for var C:= Low(TRawRefCol) to High(TRawRefCol) do
+      if SameText(RAW_REF_COLS[C], Nm) then FRefs[C]:= I;
   end;
 end;
 
@@ -19045,6 +19056,43 @@ begin
   end;
   Result:= Code = SQLITE_DONE;
   if not Result then ARows.Count:= Before;
+end;
+
+{ GetReferencesFromFile's row, column for column; a NULL id or text reads 0 / '' there too. }
+function TRawStatement.RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer:= SQLITE_ERROR;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(64, 2 * Count));
+      var R: ^TReference:= @ARows[Count];
+      R.Id               := Int(FRefs[rrId]);
+      R.SymbolId         := Int(FRefs[rrSymbol]);
+      R.FileId           := AFileId;
+      R.Kind             := Text(FRefs[rrKind]);
+      R.NameText         := Text(FRefs[rrName]);
+      R.StartLine        := Int(FRefs[rrStartLine]);
+      R.StartCol         := Int(FRefs[rrStartCol]);
+      R.EndLine          := Int(FRefs[rrEndLine]);
+      R.EndCol           := Int(FRefs[rrEndCol]);
+      R.EnclosingSymbolId:= Int(FRefs[rrEnclosing]);
+      R.ReceiverText     := Text(FRefs[rrReceiver]);
+      R.ExternalTarget   := Text(FRefs[rrExtTarget]);
+      R.ExternalKind     := Text(FRefs[rrExtKind]);
+      R.ReceiverTypeText := Text(FRefs[rrRcvType]);
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
 end;
 
 function TRawStatement.FirstText(out AText: string): Boolean;
@@ -19333,19 +19381,24 @@ begin
   var HadList: Boolean:= SplitGenericName(LastTopLevelSegment(AQName), LastBare, InParams);
   List:= TList<TSymbol>.Create;
   try
-    if FQFindByQName.Active then FQFindByQName.Close;
-    FQFindByQName.ParamByName('qname').AsWideString:= BareName;
-    FQFindByQName.Open;
-    while not FQFindByQName.Eof do
+    if not RawSymbolRows(SQL_FIND_BY_QNAME + SQL_FIND_BY_QNAME_ORDER, BareName, 0, True, List) then
     begin
-      List.Add(ReadSymbolFromQuery(FQFindByQName));
-      FQFindByQName.Next;
+      if FQFindByQName.Active then FQFindByQName.Close;
+      FQFindByQName.ParamByName('qname').AsWideString:= BareName;
+      FQFindByQName.Open;
+      while not FQFindByQName.Eof do
+      begin
+        List.Add(ReadSymbolFromQuery(FQFindByQName));
+        FQFindByQName.Next;
+      end;
+      FQFindByQName.Close;
     end;
-    FQFindByQName.Close;
     { Same exact-then-NOCASE-retry shape as FindSymbolsByExactName. }
     if (List.Count = 0) and not CaseSensitiveLookups then
-    begin
       WarnIfNocaseIndexMissing;
+    if (List.Count = 0) and not CaseSensitiveLookups and
+       not RawSymbolRows(SQL_FIND_BY_QNAME_CI + SQL_FIND_BY_QNAME_ORDER, BareName, 0, True, List) then
+    begin
       if FQFindByQNameCI.Active then FQFindByQNameCI.Close;
       FQFindByQNameCI.ParamByName('qname').AsWideString:= BareName;
       FQFindByQNameCI.Open;
@@ -19446,10 +19499,10 @@ begin
     { Resolve the file id tolerantly (handles un-normalized stored paths),
       then pull every symbol on that file ordered by position. }
     FileId:= ResolveFileIdTolerant(APath);
-    if FileId >= 0 then
+    if (FileId >= 0) and not RawSymbolRows(SQL_SYMBOLS_OF_FILE, '', FileId, False, List) then
     begin
       Q.Connection:= FConn;
-      Q.SQL.Text:= 'SELECT * FROM symbols WHERE file_id = :fid ' + 'ORDER BY start_line, start_col';
+      Q.SQL.Text:= SQL_SYMBOLS_OF_FILE;
       Q.ParamByName('fid').AsLargeInt:= FileId;
       Q.Open;
       while not Q.Eof do
@@ -19542,11 +19595,13 @@ var
   List: TList<TReference>;
   R   : TReference       ;
 begin
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, SQL_REFS_OF_FILE);
+  if (St <> nil) and St.Bind('', AFileId, False) and St.RefRows(AFileId, Result) then Exit;
   List:= TList<TReference>.Create;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
+    Q.SQL.Text:= SQL_REFS_OF_FILE;
     Q.ParamByName('fid').AsLargeInt:= AFileId;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -21209,11 +21264,21 @@ var
 begin
   if FPassSymRows.TryGetValue(AId, ASymbol) then Exit(True);
   if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then FPassSymRows.Clear;
+  var Beside: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    if RawSymbolRows(SQL_SYMBOLS_BESIDE, '', AId, False, Beside) then
+    begin
+      for var I: Integer:= 0 to Beside.Count - 1 do FPassSymRows.AddOrSetValue(Beside.List[I].Id, Beside.List[I]);
+      Exit(FPassSymRows.TryGetValue(AId, ASymbol));
+    end;
+  finally
+    Beside.Free;
+  end;
   if FQSymFileBlock = nil then
   begin
     FQSymFileBlock:= TFDQuery.Create(nil);
     FQSymFileBlock.Connection:= FConn;
-    FQSymFileBlock.SQL.Text  := 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
+    FQSymFileBlock.SQL.Text  := SQL_SYMBOLS_BESIDE;
     FQSymFileBlock.ParamByName('id').DataType:= ftLargeint;
     FQSymFileBlock.Prepare;
   end;
@@ -26016,8 +26081,6 @@ procedure TSQLiteSymbolStore.ResolveRefReceivers(const AScopeWhere, AStaleWhere:
 const
   RR_UNIVERSE = 'refs.kind IN (''read'', ''write'', ''member-access'', ''call'')';
   RR_HAS_TEXT = ' AND refs.receiver_text IS NOT NULL AND refs.receiver_text <> ''''';
-  POS_KEY     = '%d:%d';
-  NAME_KEY    = '%d:%s';
 type
   TRcvCand = record
     Id   : Int64;
@@ -26028,12 +26091,23 @@ var
   Suffix : string;
   Q      : TFDQuery;
   Ins    : TFDQuery;
-  EndAt  : TDictionary<string, TRcvCand>;
-  StartAt: TDictionary<string, TRcvCand>;
+  EndAt  : TDictionary<Int64, TRcvCand>; { by PosKey }
+  StartAt: TDictionary<Int64, TRcvCand>;
   OnLine : TDictionary<string, TRcvCand>; { B12: line:lowercase name -> the one call ref so far (Id 0 = two or more) }
 
+  { 1.70 LIBSPEED: one integer per position; three formatted strings per ref were half of this pass }
+  function PosKey(ALine, ACol: Integer): Int64;
+  begin
+    Result:= (Int64(ALine) shl 32) or Cardinal(ACol);
+  end;
+
+  function NameKeyOf(ALine: Integer; const ALowerName: string): string;
+  begin
+    Result:= IntToStr(ALine) + ':' + ALowerName;
+  end;
+
   { The typed ref wins a position two rows share (a bare call and its member-access). }
-  procedure Offer(pMap: TDictionary<string, TRcvCand>; const pKey: string; const pCand: TRcvCand);
+  procedure Offer(pMap: TDictionary<Int64, TRcvCand>; pKey: Int64; const pCand: TRcvCand);
   var
     Have: TRcvCand;
   begin
@@ -26051,8 +26125,8 @@ begin
   else FConn.ExecSQL('DELETE FROM ref_receivers WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RR_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@3449 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
   Q      := TFDQuery.Create(nil);
   Ins    := TFDQuery.Create(nil);
-  EndAt  := TDictionary<string, TRcvCand>.Create;
-  StartAt:= TDictionary<string, TRcvCand>.Create;
+  EndAt  := TDictionary<Int64, TRcvCand>.Create;
+  StartAt:= TDictionary<Int64, TRcvCand>.Create;
   OnLine := TDictionary<string, TRcvCand>.Create;
   try
     Ins.Connection:= FConn;
@@ -26117,16 +26191,16 @@ begin
           end;
           var Head: string := Copy(Text, 1, Open - 1);
           var Dot : Integer:= Head.LastIndexOf('.');
-          if (Open > 1) and StartAt.TryGetValue(Format(POS_KEY, [Line, Col - 1 - FullLen + Dot + 1]), Cand) then
+          if (Open > 1) and StartAt.TryGetValue(PosKey(Line, Col - 1 - FullLen + Dot + 1), Cand) then
             Found:= SameText(Cand.Name, Head.Substring(Dot + 1));
           { B12: receiver_text is stored without blanks (`G(1,2)^` for `G(1, 2)^`), so the position
             above misses a call with spaced arguments. Fall back to the call head by NAME on the line,
             only when exactly one ref of that name precedes it there (never a guess between two). }
-          if (not Found) and (Open > 1) and OnLine.TryGetValue(Format(NAME_KEY, [Line, LowerCase(Head.Substring(Dot + 1))]), Cand)
+          if (not Found) and (Open > 1) and OnLine.TryGetValue(NameKeyOf(Line, LowerCase(Head.Substring(Dot + 1))), Cand)
             and (Cand.Id > 0) then
             Found:= True;
         end
-        else if EndAt.TryGetValue(Format(POS_KEY, [Line, Col - 1 - (FullLen - Length(Text))]), Cand) then
+        else if EndAt.TryGetValue(PosKey(Line, Col - 1 - (FullLen - Length(Text))), Cand) then
           Found:= SameText(Cand.Name, Text.Substring(Text.LastIndexOf('.') + 1));
         if Found then
         begin
@@ -26140,11 +26214,11 @@ begin
       Me.Id   := FId.AsLargeInt;
       Me.Name := FName.AsString;
       Me.Typed:= not FTyped.IsNull;
-      Offer(StartAt, Format(POS_KEY, [Line, Col]), Me);
-      if FEndL.AsInteger = Line then Offer(EndAt, Format(POS_KEY, [Line, FEndC.AsInteger]), Me);
+      Offer(StartAt, PosKey(Line, Col), Me);
+      if FEndL.AsInteger = Line then Offer(EndAt, PosKey(Line, FEndC.AsInteger), Me);
       if FKind.AsString = 'call' then
       begin
-        var NameKey: string:= Format(NAME_KEY, [Line, LowerCase(Me.Name)]);
+        var NameKey: string:= NameKeyOf(Line, LowerCase(Me.Name));
         if OnLine.ContainsKey(NameKey) then Me.Id:= 0; { a second call of that name: ambiguous }
         OnLine.AddOrSetValue(NameKey, Me);
       end;
