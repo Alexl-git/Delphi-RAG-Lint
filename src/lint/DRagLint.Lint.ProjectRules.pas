@@ -1908,9 +1908,8 @@ var
       LibUnit: string;
     begin
       Result:= nil;
-      for Sy in ALibStore.FindSymbolsByExactName(AName) do
+      for Sy in ALibStore.FindSymbolsByNameOfKinds(AName, CGlobalKinds, {AAnyCase=}False) do
       begin
-        if (Sy.Kind not in CGlobalKinds) then Continue;
         if not SameText(Sy.Section, 'interface') then Continue;
         LibUnit:= '';
         if Sy.ParentId <> 0 then

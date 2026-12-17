@@ -1137,7 +1137,7 @@ begin
   if not Result then
     for var X in FExtraStores do
     begin
-      for var S in X.FindSymbolsByNameAnyCase(LastSegment(Trim(ATypeText))) do
+      for var S in X.FindSymbolsByNameOfKinds(LastSegment(Trim(ATypeText)), [skClassRef, skTypeAlias]) do
         if (S.Kind = skClassRef) or ((S.Kind = skTypeAlias) and StartsText('class of ', S.Signature)) then
         begin
           Result:= True;
@@ -1216,7 +1216,7 @@ begin
     BestPos:= -1;
     Hits   := 0;
     for var X in FExtraStores do
-      for var S in X.FindSymbolsByNameAnyCase(AName) do
+      for var S in X.FindSymbolsByNameOfKinds(AName, [skClass]) do
       begin
         if (S.Kind <> skClass) or not SameText(S.Name, AName) then Continue;
         var UnitName:= LowerCase(Copy(S.QualifiedName, 1, Length(S.QualifiedName) - Length(S.Name) - 1));

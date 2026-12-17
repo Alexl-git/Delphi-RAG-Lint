@@ -726,6 +726,9 @@ type
     // Appended LAST so no stored ordinal or array[TSymbolKind] order shifts.
     skClassRef);
 
+  /// <summary>A set of symbol kinds: the filter of ISymbolStore.FindSymbolsByNameOfKinds.</summary>
+  TSymbolKindFilter = set of TSymbolKind;
+
   TSymbolKindHelper = record helper for TSymbolKind
     /// <returns><!-- drag-lint:auto -->string -- Observed: KindText[Self].</returns>
     /// <remarks>
