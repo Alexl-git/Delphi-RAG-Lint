@@ -396,6 +396,9 @@ begin
   Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
   Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
   Writeln('      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)');
+  Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
+  Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
+  Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
   Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
   Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
   Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
@@ -443,7 +446,8 @@ begin
   Writeln('                               Needs the project''s .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks');
   Writeln('                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,');
   Writeln('                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was');
-  Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects.');
+  Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK names what was checked and counts the');
+  Writeln('                               unresolved name matches in other units, which nobody checked; it is not a build: no linking, forms or other projects.');
   Writeln('  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc ' +
     'rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc''s message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\TEMP\draglint_cyclefix_<pid>\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the ' +
     'project (msbuild /p:Config=Debug for --platform, default the project''s active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: ' +
@@ -871,6 +875,8 @@ begin
   Writeln('       see wiki page: rule-time-budget');
   Writeln('  drag-lint lint <unit.pas> --db <db> --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide [--fix-line <n>] --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--library-db <lib>] [--no-backup]');
   Writeln('       see wiki page: v152-ptw');
+  Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
+  Writeln('       see wiki page: verify-before-write');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)');
   Writeln('       see wiki page: doc-engine-refresh');
   Writeln('  drag-lint lint-all --db <db> --changed-since <rev> (git or hg; only findings on lines changed since <rev>; unknown revision or no working copy: exit 2, nothing answered)');
@@ -1525,6 +1531,9 @@ begin
     Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
     Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
     Writeln('      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)');
+    Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
+    Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
+    Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
     Exit;
   end;
   if pVerb = 'generate-docs' then
@@ -1644,7 +1653,8 @@ begin
     Writeln('                               Needs the project''s .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks');
     Writeln('                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,');
     Writeln('                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was');
-    Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK is not a build: no linking, forms or other projects.');
+    Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK names what was checked and counts the');
+    Writeln('                               unresolved name matches in other units, which nobody checked; it is not a build: no linking, forms or other projects.');
     Exit;
   end;
   if pVerb = 'cycles' then

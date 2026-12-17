@@ -66,7 +66,7 @@
     }
   ],
   "audience": "both",
-  "related": ["verify-before-write", "add-missing-units-to-uses-whole-unit", "lsp-proxy-merge"],
+  "related": ["add-missing-units-to-uses-whole-unit", "lsp-proxy-merge", "verify-before-write"],
   "questions": [
     {
       "ask": "I edited a unit: does it still compile, and do the units that use it?",
@@ -86,6 +86,6 @@
     "date": "2026-12-16",
     "by": "ENGINE",
     "build": "1.69.0-alpha",
-    "surfaceHash": "9c472f75d810235e8ed96a54b1813c2600a565da2f2c349c3c7c68a56769b643"
+    "surfaceHash": "c818fec68d6407a39d45f10c646052b8ca8a12c97c72f770b2d7398988fbbe60"
   }
 }

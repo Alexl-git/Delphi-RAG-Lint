@@ -86,8 +86,9 @@ type
     /// <param name="pTexts">Texts an earlier Check opened.</param>
     /// <param name="pTimeoutMs">The longest wait without any new answer.</param>
     /// <returns>One result per text, in the same order.</returns>
-    /// <remarks>DelphiLSP checks a document when it arrives and not again when another one changes: of several edited units
-    /// the first was checked against the old text of the later ones. This second round is checked against all of them.</remarks>
+    /// <remarks>For several edited units. DelphiLSP does not check a document again when another one changes. Texts opened in
+    /// one go were judged together when measured (3 units, 2026-12-16), but nothing promises that: on a slow machine the first
+    /// could be checked before the last arrives. The answers of this second round are about all of them for certain.</remarks>
     function Recheck(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
     /// <summary>Why the last Check left a text unanswered.</summary>
     /// <param name="pTimeoutMs">The limit that Check had.</param>

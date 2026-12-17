@@ -676,8 +676,8 @@
     "version": "1.68.3-alpha"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "ae67dcfd2b7a42ce893e4d3e3aab6990bc19900ba5a017c100e03c4fa24a9ee7",
-    "version": "1.66.0-alpha"
+    "hash": "394b837040236395b9974e747e7fa5fd79b0b8e1706798793fd0f0fe69bc299d",
+    "version": "1.69.0-alpha"
   },
   "features/lint-project.md": {
     "hash": "ad69c7ed79eb7580c45180165e3a4b11a9d311d3b99b33923346d0c9740560ef",
@@ -924,8 +924,8 @@
     "version": "1.67.0-alpha"
   },
   "features/rename-symbol.md": {
-    "hash": "7c938a9e0ef7677fb7e8bd69b3ca5b2ffde78fc01842aff78c5a282f5a25437c",
-    "version": "1.68.3-alpha"
+    "hash": "c1e3ec29a0e3b3a7169d079619eac4b1a4dbaa1eb393ed3561f1793114766223",
+    "version": "1.69.0-alpha"
   },
   "features/repo-adopt-regions.md": {
     "hash": "ef3a79ff51ccb152350935f2af5ba83b74b42aeb8cd82d0a9f9966e0e155d4d6",
@@ -1499,8 +1499,12 @@
     "hash": "19a4128e236bf199fd669eb81761c5df7b91d02b2e2ecd4c0c2adb7411e42d13",
     "version": "1.68.3-alpha"
   },
+  "features/verify-before-write.md": {
+    "hash": "8eae6af9825b5bc300ac00620cbdc0bca5ab5dc33ee323924f19270b6064f2cc",
+    "version": "1.69.0-alpha"
+  },
   "features/verify-edit.md": {
-    "hash": "e87365fa5a1f03dd1ae95674d6c5e69919a4fac347701f57fb08b44beda8d2b3",
+    "hash": "7bc0ef08be538601a4337cbaad0831b52e80d00b8e9bdac030bfb94c8949b0c7",
     "version": "1.69.0-alpha"
   },
   "features/vscode-extension.md": {

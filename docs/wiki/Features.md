@@ -329,6 +329,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 
 | Feature | Surfaces | Status |
 |---|---|---|
+| [--verify-edits: compile check before a rename or fix is written](verify-before-write) | `rename`; `lint` |  |
 | [Allow this message](Allow-this-message) | Structure form: Allow this message; `allow` |  |
 | [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |

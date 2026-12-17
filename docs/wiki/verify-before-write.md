@@ -50,6 +50,13 @@ REFUSED (verify-edits): lint --fix: the edit brings 1 new compile error(s), list
 
 ## Time
 
-TIMETABLE
+Each call starts its own DelphiLSP, which is most of the time. Added time per rename, measured 2026-12-16 on a busy machine:
+
+| project | edited units + dependants | rename alone | added by the check |
+|---|---|---|---|
+| 4 sources | 3 + 1 | 0.15 - 0.2 s | 2.8 - 5.0 s |
+| drag-lint (700 files) | 2 + 2 | 1.4 s | 13 - 14 s |
+
+Rename alone is without the compile gate. Errors cost one more round, for the texts on disk.
 
 Guard: `tests\dltester\areas\v170verifywrite`.

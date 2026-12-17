@@ -14,7 +14,60 @@
       "verb": "rename",
       "example": "drag-lint rename --kind symbol --name <QName> --to <New> --db <db> --project <X.dproj> --apply --verify-edits",
       "usage": "drag-lint rename --kind symbol --name <QName> --to <New> --db <db> --project <X.dproj> --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]",
-      "flags": [{"name":"--kind"},{"name":"--name","arg":"<QName>"},{"name":"--to","arg":"<New>"},{"name":"--db","arg":"<db>"},{"name":"--project","arg":"<X.dproj>"},{"name":"--apply"},{"name":"--verify-edits"},{"name":"--verify-strict"},{"name":"--delphi-lsp-config","arg":"<file>"},{"name":"--max-dependants","arg":"<n>"},{"name":"--timeout-ms","arg":"<n>"},{"name":"--delphi-lsp","arg":"<exe>"},{"name":"--delphi-lsp-bits","arg":"32|64"},{"name":"--trace","arg":"<file>"}],
+      "flags": [
+        {
+          "name": "--kind"
+        },
+        {
+          "name": "--name",
+          "arg": "<QName>"
+        },
+        {
+          "name": "--to",
+          "arg": "<New>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--verify-edits"
+        },
+        {
+          "name": "--verify-strict"
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>"
+        },
+        {
+          "name": "--max-dependants",
+          "arg": "<n>"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64"
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>"
+        }
+      ],
       "helpOrder": 59,
       "help": ["  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]", "                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;", "                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2"]
     },
@@ -23,12 +76,57 @@
       "verb": "lint",
       "example": "drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply --verify-edits",
       "usage": "drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]",
-      "flags": [{"name":"--db","arg":"<db>"},{"name":"--project","arg":"<X.dproj>"},{"name":"--fix"},{"name":"--apply"},{"name":"--verify-edits"},{"name":"--verify-strict"},{"name":"--delphi-lsp-config","arg":"<file>"},{"name":"--max-dependants","arg":"<n>"},{"name":"--timeout-ms","arg":"<n>"},{"name":"--delphi-lsp","arg":"<exe>"},{"name":"--delphi-lsp-bits","arg":"32|64"},{"name":"--trace","arg":"<file>"}],
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--verify-edits"
+        },
+        {
+          "name": "--verify-strict"
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>"
+        },
+        {
+          "name": "--max-dependants",
+          "arg": "<n>"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64"
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>"
+        }
+      ],
       "help": ["  drag-lint lint <unit.pas> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]", "                               as for rename: DelphiLSP checks the fixed texts before they are written"]
     }
   ],
   "audience": "both",
-  "related": ["verify-edit", "rename-symbol", "lint-fix-compile-gate"],
+  "related": ["lint-fix-compile-gate", "rename-symbol", "verify-edit"],
   "questions": [
     {
       "ask": "How do I make a rename check that it compiles before it writes?",
@@ -43,5 +141,11 @@
   "accessReviewed": {
     "date": "2026-12-16",
     "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-16",
+    "by": "ENGINE",
+    "build": "1.69.0-alpha",
+    "surfaceHash": "c8bd7a674792511644a94cfe62851d7f26daf5154a0aaf80b0c21aaee634820f"
   }
 }

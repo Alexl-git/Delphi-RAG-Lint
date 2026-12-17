@@ -915,7 +915,7 @@ begin
 end;
 
 { The verify-edits: lines of a check before a write. }
-procedure PrintWriteReport(pReport: TReport; const pWhatNow: string);
+procedure PrintWriteReport(pReport: TReport; pTotalMs: Int64; const pWhatNow: string);
 begin
   var Shown: Integer:= 0;
   for var R in pReport.Checked do
@@ -936,7 +936,7 @@ begin
   if Why <> '' then Writeln(ErrOutput, 'not checked: ', Why);
   Writeln(ErrOutput, Format('%s: %s -- %d new compile error(s); checked %s; %s; %d ms%s',
     [WRITE_CHECK, (if pReport.Verdict = evIncomplete then 'NOT FULLY VERIFIED' else VERDICT_TEXT[pReport.Verdict]), pReport.ErrorCount,
-     CheckedText(pReport), UnresolvedText(pReport), pReport.StartMs + pReport.UnitMs + pReport.DependMs, pWhatNow]));
+     CheckedText(pReport), UnresolvedText(pReport), pTotalMs, pWhatNow]));
 end;
 
 function CheckBeforeWrite(const pArgs: TArgs; const pWrite: TPlannedWrite): TWriteCheck;
@@ -950,6 +950,7 @@ begin
     Result.Refusal:= '--max-dependants is not a number';
     Exit;
   end;
+  var T0: UInt64:= GetTickCount64;
   var Verifier: TVerifier:= TVerifier.Create(Opts);
   try
     var Report: TReport:= Verifier.VerifyWrite(pWrite);
@@ -967,7 +968,7 @@ begin
           Result.Refusal:= 'the edit could not be fully verified and --verify-strict was given; nothing written';
         end
         else WhatNow:= '; going on as without ' + '--' + WRITE_CHECK + ' (--verify-strict refuses instead)';
-      PrintWriteReport(Report, WhatNow);
+      PrintWriteReport(Report, Int64(GetTickCount64 - T0), WhatNow);
     finally
       Report.Free;
     end;

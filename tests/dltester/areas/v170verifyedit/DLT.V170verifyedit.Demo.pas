@@ -95,7 +95,6 @@ begin
     for var E in A do Result:= Result + ExtractFileName(if E is TJSONObject then Str(E, 'file') else E.Value) + ' ';
 end;
 
-
 procedure IndexDemo(pFx: TC4Fx);
 begin
   var R: TC4Res:= pFx.Run(['index', '--project', pFx.P('Demo.dpr'), '--db', pFx.P(DEMO_DB), '--library-db', 'none']);
@@ -118,12 +117,12 @@ begin
   Result.Put('DemoFar.pas', SRC_FAR);
   Result.Put('Demo.dpr', SRC_DPR);
   Result.Put('Demo.dproj', '<Project/>' + LF);
-  var Units: string:= '';
+  var Units: TArray<string>:= nil;
   for var N in ['DemoBase', 'DemoUser', 'DemoFar'] do
-    Units:= Units + (if Units = '' then '' else ',') + '{"name":"' + N + '","file":' + TT4fRpc.JStr(TT4fRpc.FileUri(Result.P(N + '.pas'))) + '}';
+    Units:= Units + ['{"name":"' + N + '","file":' + TT4fRpc.JStr(TT4fRpc.FileUri(Result.P(N + '.pas'))) + '}'];
   var Lib: string:= '"' + STUDIO + '\lib\win64\release"';
   Result.Put(CFG, '{"settings":{"project":' + TT4fRpc.JStr(TT4fRpc.FileUri(Result.P('Demo.dpr'))) + ',"dllname":"dcc64370.dll","dccOptions":' +
-    TT4fRpc.JStr('--no-config -NSWinapi;System.Win;Data;System;Vcl -U' + Lib + ' -I' + Lib + ' -CC') + ',"projectFiles":[' + Units +
+    TT4fRpc.JStr('--no-config -NSWinapi;System.Win;Data;System;Vcl -U' + Lib + ' -I' + Lib + ' -CC') + ',"projectFiles":[' + string.Join(',', Units) +
     '],"includeDCUsInUsesCompletion":true,"enableKeyWordCompletion":true,"browsingPaths":[]}}');
   TDirectory.CreateDirectory(Result.P('_D-RAG'));
   IndexDemo(Result);
