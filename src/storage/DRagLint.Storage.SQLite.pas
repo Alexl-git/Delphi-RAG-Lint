@@ -428,6 +428,7 @@ type
         the unscoped path, so every existing consumer keeps today's semantics
         and only the indexing path that wrote through THIS instance is scoped. }
       FScopeFiles            : TDictionary<Int64 , Boolean>;
+      FScopeAdopted          : Boolean; { 1.70 LIBSPEED: the files outside FScopeFiles came resolved -- see AdoptResolvedRows }
       FScopeNames            : TDictionary<string, Boolean>;
       { 1.52.1 INCR18 (GitHub #18): the names of the LOCALS and PARAMETERS this run removed or
         added, kept apart from FScopeNames. A local_var / param is reached only through the
@@ -6413,6 +6414,17 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetConnection: TFDConnection;
+      /// <summary>1.70 LIBSPEED: a new index just took the finished rows of its conditional library copies from a
+      /// seed (DRagLint.Project.CondSeed). Scopes the next calls pass to the other files, as if the copies had
+      /// been indexed by an earlier run and the project's files were added by this one.</summary>
+      /// <param name="ALoFileId">files.id of the first adopted file.</param>
+      /// <param name="AHiFileId">files.id of the last one; the adopted ids have no gap.</param>
+      /// <param name="ANames">Lower-cased names the seed's rows were resolved beside: the calls pass re-resolves
+      /// the refs spelled like one of them, as it does for the names of a removed file.</param>
+      /// <returns>False, and nothing changed, when this run is not the first one of an empty index.</returns>
+      /// <remarks>The caller has checked that no type or unit the project declares can reach an adopted row
+      /// (the name scope does not cover that channel). Reset with the rest of the scope after the pass.</remarks>
+      function AdoptResolvedRows(ALoFileId, AHiFileId: Int64; const ANames: TArray<string>): Boolean;
 
       /// <param name="ATag"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TSymbol&gt; -- Observed: Acc.ToArray.</returns>
@@ -15394,6 +15406,7 @@ begin
   if FScopeWhole then
     if FScopeWholeWhy <> '' then Exit(FScopeWholeWhy)
     else Exit('the whole-database latch was set (clear/prune/eviction, or the changed-file share)');
+  if FScopeAdopted and not CallEdgesNeedRebuild then Exit(''); { 1.70 LIBSPEED: neither the share rule nor the type-name sets apply }
   if FScopeFiles.Count = 0 then
     Exit(RESOLVE_REASON_NO_WRITES);
   { The coverage limit is enforced during accumulation (NoteScopeRemoval latches
@@ -15793,6 +15806,7 @@ begin
   FScopeFollowRound  := 0;
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_symid_typed');
   FScopeWhole        := False;
+  FScopeAdopted      := False;
   FScopeWholeWhy     := '';
   FScopeWholeByShare := False;
   FScopeMaxFiles     := -1;
@@ -23086,6 +23100,47 @@ begin
   Result:= Refs;
 end; // function
 
+function TSQLiteSymbolStore.AdoptResolvedRows(ALoFileId, AHiFileId: Int64; const ANames: TArray<string>): Boolean;
+var
+  Q: TFDQuery;
+begin
+  Result:= FScopeWhole and FScopeWholeByShare and (FScopeCorpusBefore = 0) and (FScopeRemovals = 0);
+  if not Result then Exit;
+  FScopeWhole       := False;
+  FScopeWholeByShare:= False;
+  FScopeWholeWhy    := '';
+  FScopeMaxFiles    := MaxInt; { the share rule weighs a delta against its corpus; here the delta is all there is to do }
+  FScopeAdopted     := True;
+  for var N: string in ANames do FScopeNames.AddOrSetValue(N, True);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open(Format('SELECT id FROM files WHERE id NOT BETWEEN %d AND %d', [ALoFileId, AHiFileId]));
+    while not Q.Eof do
+    begin
+      FScopeFiles.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.Open(Format('SELECT DISTINCT lower(name), kind FROM symbols WHERE file_id NOT BETWEEN %d AND %d', [ALoFileId, AHiFileId]));
+    while not Q.Eof do
+    begin
+      var Nm: string:= Q.Fields[0].AsString;
+      var Kd: string:= Q.Fields[1].AsString;
+      if Nm <> '' then
+        if IsLocalScopedKind(Kd) then FScopeLocalNames.AddOrSetValue(Nm, True) else FScopeNames.AddOrSetValue(Nm, True);
+      if (Nm <> '') and IsTypeDeclaringKind(Kd) then
+      begin
+        FScopeTypesBefore.AddOrSetValue(Nm, True);
+        FScopeTypesAfter .AddOrSetValue(Nm, True);
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 function TSQLiteSymbolStore.GetConnection: TFDConnection;
 begin
   Result:= FConn;
@@ -26555,6 +26610,8 @@ end;
 
 function TSQLiteSymbolStore.ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;
 begin
+  { 1.70 LIBSPEED: adopted rows were bound against the library of this run (the seed's key names it) }
+  if FScopeAdopted then Exit(ScopedResolveDeclineReason);
   { Order: the two library tests first, so the scoping predicate's own queries are not run
     when the library alone decides (the order the boolean this replaced had). }
   var Stored: string:= GetMetaValue('external_stores');

@@ -26,6 +26,7 @@ uses
   System.Generics.Collections,
   DRagLint.Preprocess.Types,
   DRagLint.Project.DefineProfile,
+  DRagLint.Project.CondSeed,
   DRagLint.Core.Interfaces;
 
 const
@@ -63,6 +64,7 @@ type
     CopyPaths : TArray<string>;
     Evicted   : TArray<string>;
     SetChanged: Boolean       ;
+    Seed      : TCondSeedPlan ; // 1.70 LIBSPEED: hand it to SaveCondSeed when the run is complete
   end;
 
   /// <summary>What one run of the stage compares, besides the index and its indexer.</summary>
@@ -82,6 +84,8 @@ type
     SearchPaths: TArray<string>;
     Scope      : TArray<string>;
     DryEvict   : Boolean       ;
+    SeedKeyBase: string        ; // 1.70 LIBSPEED: CondSeedPath's AKeyBase; '' = the run neither reads nor writes a seed
+    SeedLibraries: TArray<string>; // the library indexes the calls pass binds against (they join the seed's key)
   end;
 
 /// <summary>True for a symbol the compiler or the platform defines: any platform
@@ -827,6 +831,107 @@ begin
   end;
 end;
 
+// 1.70 LIBSPEED: True when no type and no unit the project declares can be what a copy's ref names. A copy
+// sees its own text and the library units its uses reach, nothing else, so the question is asked of exactly
+// those: the names written in the copies, the types the reached units declare, the units they use.
+function ProjectNamesClear(const AStore: ISymbolStore; ALibs: TObjectList<TLibDb>; const ACopies: TArray<string>): Boolean;
+const
+  TYPE_NAME_KINDS: TSymbolKindFilter = [skClass, skInterface, skRecord, skEnum, skTypeAlias, skForm, skClassRef];
+  IN_COPIES = '(SELECT file_id FROM temp.dl_seed_copies)';
+var
+  Q       : TFDQuery;
+  Types   : TList<string>;
+  Units   : TDictionary<string, Boolean>; // the project's unit keys and their last segments
+  Names   : TDictionary<string, Boolean>; // unit names still to look up / looked up
+  Queue   : TQueue<string>;
+
+  procedure Enqueue(const AName: string);
+  begin
+    if not Names.TryAdd(AName, True) then Exit;
+    Queue.Enqueue(AName);
+  end;
+
+begin
+  Result:= False;
+  Q    := TFDQuery.Create(nil);
+  Types:= TList<string>.Create;
+  Units:= TDictionary<string, Boolean>.Create;
+  Names:= TDictionary<string, Boolean>.Create;
+  Queue:= TQueue<string>.Create;
+  try
+    Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
+    Q.Connection.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_seed_copies (file_id INTEGER PRIMARY KEY)');
+    Q.Connection.ExecSQL('DELETE FROM temp.dl_seed_copies');  // dl:ok sql-update-delete-without-where -- this stage's scratch temp table
+    Q.SQL.Text:= 'INSERT OR IGNORE INTO temp.dl_seed_copies (file_id) SELECT id FROM files WHERE path = :p';
+    for var P: string in ACopies do
+    begin
+      Q.ParamByName('p').AsString:= P;
+      Q.ExecSQL;
+    end;
+    { a project type the copies' text names, or share a name with }
+    Q.Open('SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +
+           ' AND t.kind IN (''class'', ''interface'', ''record'', ''enum'', ''type'', ''form'', ''classref'', ''class_ref'')');
+    while not Q.Eof do
+    begin
+      Types.Add(Q.Fields[0].AsString);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.SQL.Text:= 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +
+                 ' UNION ALL SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES + ' LIMIT 1';
+    for var T: string in Types do
+    begin
+      Q.ParamByName('n').AsWideString:= T;
+      Q.Open;
+      var Hit: Boolean:= not Q.IsEmpty;
+      Q.Close;
+      if Hit then Exit;
+    end;
+    { the units the copies reach, by the library's uses graph }
+    Q.Open('SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''');
+    while not Q.Eof do
+    begin
+      var Key: string:= UnitKeyOf(Q.Fields[0].AsString);
+      Units.AddOrSetValue(Key, True);
+      Units.AddOrSetValue(LastSegment(Key), True);
+      Q.Next;
+    end;
+    for var P: string in ACopies do Enqueue(UnitKeyOf(P));
+    Enqueue('system');
+    Enqueue('sysinit');
+    var Reached: TArray<TIdSet>:= nil;
+    for var Lib: TLibDb in ALibs do Reached:= Reached + [TIdSet.Create];
+    try
+      while Queue.Count > 0 do
+      begin
+        var Nm: string:= Queue.Dequeue;
+        if Units.ContainsKey(Nm) then Exit; { the project declares a unit this closure uses }
+        for var I: Integer:= 0 to ALibs.Count - 1 do
+          for var Id: Int64 in ALibs[I].IdsOf(Nm) do
+          begin
+            if not Reached[I].TryAdd(Id, True) then Continue;
+            var Used: TList<string>;
+            if ALibs[I].UsesOf.TryGetValue(Id, Used) then
+              for var U: string in Used do Enqueue(U);
+          end;
+      end;
+      for var I: Integer:= 0 to ALibs.Count - 1 do
+        for var T: string in Types do
+          for var S: TSymbol in ALibs[I].Store.FindSymbolsByNameOfKinds(T, TYPE_NAME_KINDS) do
+            if Reached[I].ContainsKey(S.FileId) then Exit;
+    finally
+      for var R: TIdSet in Reached do R.Free;
+    end;
+    Result:= True;
+  finally
+    Queue.Free;
+    Names.Free;
+    Units.Free;
+    Types.Free;
+    Q.Free;
+  end;
+end;
+
 function RunCondSelectStage(const AStore: ISymbolStore; const AIndexer: IIndexer;
   const AInputs: TCondSelectInputs): TCondSelectRun;
 var
@@ -843,6 +948,29 @@ var
   procedure Say(const ALine: string);
   begin
     Result.Lines:= Result.Lines + [ALine];
+  end;
+
+  // 1.70 LIBSPEED: a new index takes the copies' rows from a seed instead of parsing them.
+  procedure TakeSeed;
+  var
+    Names: TArray<string>;
+    First: Int64;
+    Why  : string;
+  begin
+    if (AInputs.SeedKeyBase = '') or (Length(Prev) > 0) then Exit;
+    var Paths: TArray<string>:= nil;
+    for var R: TProjectCopyRow in Sel.Rows do Paths:= Paths + [R.Path];
+    Result.Seed.CopyPaths:= Paths;
+    Result.Seed.Path     := CondSeedPath(AInputs.SeedKeyBase, AInputs.LibraryDbs + AInputs.SeedLibraries, Paths);
+    if LoadCondSeed(AStore, Result.Seed, Names, First, Why) then
+    begin
+      Result.Seed.Clear  := ProjectNamesClear(AStore, Libs, Paths);
+      Result.Seed.Adopted:= Result.Seed.Clear and
+        (AStore as TSQLiteSymbolStore).AdoptResolvedRows(First, First + High(Paths), Names);
+      Say('cond-seed: the copies'' rows come from ' + Result.Seed.Path +
+        (if Result.Seed.Adopted then '' else ' (parse only: a project type or unit may reach them, every call is resolved again)'));
+    end
+    else if Why <> '' then Say('cond-seed: not used (' + Why + ')');
   end;
 
   // Opens the comparable libraries; the others are named in Skipped.
@@ -915,7 +1043,15 @@ begin
     end;
 
     // Index the selected copies like any project member (project profile, include context).
-    if Length(Sel.Rows) > 0 then
+    if Length(Sel.Rows) > 0 then TakeSeed;
+    if Result.Seed.Loaded then
+      for var R: TProjectCopyRow in Sel.Rows do
+      begin
+        Keep.AddOrSetValue(LowerCase(R.Path), True);
+        Result.CopyPaths:= Result.CopyPaths + [R.Path];
+        Rows:= Rows + [R];
+      end
+    else if Length(Sel.Rows) > 0 then
     begin
       AStore.BeginFileBatch;
       try
@@ -945,6 +1081,8 @@ begin
           Rows:= Rows + [R];
           Result.CopyPaths:= Result.CopyPaths + [R.Path];
         end;
+    if (Result.Seed.Path <> '') and not Result.Seed.Loaded then
+      Result.Seed.Clear:= (Length(Rows) = Length(Sel.Rows)) and ProjectNamesClear(AStore, Libs, Result.CopyPaths);
     AStore.PutProjectCopies(Rows);
     AStore.SetMetaValue(COND_SELECT_STAMP_KEY, Sel.Stamp);
     Result.SetChanged:= not SamePathSet(Prev, Rows);

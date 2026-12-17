@@ -666,6 +666,7 @@ uses
   DRagLint.Project.Facts in '..\project\DRagLint.Project.Facts.pas',
   DRagLint.Project.DefineProfile in '..\project\DRagLint.Project.DefineProfile.pas',
   DRagLint.Project.CondSelect in '..\project\DRagLint.Project.CondSelect.pas',
+  DRagLint.Project.CondSeed in '..\project\DRagLint.Project.CondSeed.pas',
   DRagLint.Charts.Diff in '..\charts\DRagLint.Charts.Diff.pas',
   DRagLint.Charts.ReportHeader in '..\charts\DRagLint.Charts.ReportHeader.pas',
   DRagLint.Charts.DocInsight in '..\charts\DRagLint.Charts.DocInsight.pas',

@@ -208,6 +208,7 @@ uses
   , DRagLint.Project.Facts
   , DRagLint.Project.DefineProfile
   , DRagLint.Project.CondSelect
+  , DRagLint.Project.CondSeed { 1.70 LIBSPEED: the finished rows of the conditional library copies, kept for the next new index }
   , DRagLint.MCP        .Server
   , DRagLint.LSP        .Server
   , DRagLint.LSP        .Proxy   // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP
@@ -350,10 +351,11 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..110] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..111] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
+    (Name: 'DRAGLINT_COND_SEED';                      Purpose: 'index: 0 switches off the seed cache of the conditional library copies (a new index then parses and resolves every copy itself)'),
     (Name: 'DRAGLINT_CONTEXT_DEFAULTS';               Purpose: 'test hook: path of the central context-defaults file'),
     (Name: 'DRAGLINT_CYCLEFIX_ALL_CHILD';             Purpose: 'test hook (project under TEMP): the exe the cycle-fix --part all children run'),
     (Name: 'DRAGLINT_CYCLEFIX_ALL_PLANT';             Purpose: 'test hook (project under TEMP): a file copied over each --part all child output'),
@@ -6550,6 +6552,46 @@ begin
   Result:= IsLibrarySectionDb(ALibraryDbs, ADb) or (StartsStr('library-', Nm) and EndsStr('.sqlite', Nm));
 end;
 
+/// <summary>1.70 LIBSPEED: everything of an index run that shapes the rows of its conditional library copies,
+/// apart from the copies and the library themselves (CondSeedPath adds those).</summary>
+/// <param name="AArgs">The run's arguments: the doc, size, filter and usage-ref options enter.</param>
+/// <param name="AFingerprint">The indexer and the resolver fingerprint of the run.</param>
+/// <param name="AProfileDigest">The digest of the project's active defines.</param>
+/// <param name="ASearchPaths">The include search path, in order.</param>
+/// <returns>The key text; '' for a run without a named library (--library-db).</returns>
+/// <remarks>The engine's own size and time are part of it, so two builds never share a seed, and so is every
+/// DRAGLINT_* variable but the profile switches: a test seam must never be answered from a seed.</remarks>
+function CondSeedKeyBase(const AArgs: TArgs; const AFingerprint, AProfileDigest: string;
+  const ASearchPaths: TArray<string>): string;
+begin
+  if Length(AArgs.LibraryDbs) = 0 then Exit('');
+  for var D: string in AArgs.LibraryDbs do
+    if not TFile.Exists(D) then Exit('');
+  var Env: TStringList:= TStringList.Create;
+  try
+    var Block: PChar:= GetEnvironmentStrings;
+    try
+      var P: PChar:= Block;
+      while P^ <> #0 do
+      begin
+        var V: string:= P;
+        if StartsText('DRAGLINT_', V) and not StartsText('DRAGLINT_PROFILE', V) then Env.Add(V);
+        Inc(P, Length(V) + 1);
+      end;
+    finally
+      FreeEnvironmentStrings(Block);
+    end;
+    Env.Sort;
+    Result:= string.Join('|', [DRAGLINT_VERSION, TFile.GetSize(ParamStr(0)).ToString,
+      DateTimeToUnix(TFile.GetLastWriteTimeUtc(ParamStr(0))).ToString, LoadedGrammarDllsIdentity, AFingerprint, AProfileDigest,
+      BoolToStr(AArgs.Docs.CaptureLooseComments, True), AArgs.Docs.ImplPrecedence, AArgs.Docs.AllowBlankLineGap.ToString,
+      BoolToStr(AArgs.DeepExplicit and not AArgs.Deep, True), string.Join(';', AArgs.ExcludeGlobs + AArgs.ExcludeUnder + AArgs.IncludeOnlyGlobs),
+      BoolToStr(AArgs.UseIgnore, True), AArgs.MaxFileKB.ToString, LowerCase(string.Join(';', ASearchPaths)), Env.Text]);
+  finally
+    Env.Free;
+  end;
+end;
+
 function DoIndex(const AArgs: TArgs): Integer;
 var
   IdxStudio: TTargetStudio                             ;
@@ -7290,6 +7332,13 @@ begin
       CondIn.SearchPaths:= IdxSearchPaths;
       CondIn.Scope      := Folders;
       CondIn.DryEvict   := AArgs.NoPrune;
+      { 1.70 LIBSPEED: a NEW index bound against named libraries may take the copies' finished rows from a seed }
+      if DbWasEmpty and not AArgs.Watch and not AArgs.ForceReparse and not AArgs.Rebuild then
+      begin
+        CondIn.SeedKeyBase  := CondSeedKeyBase(AArgs, IndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb) + '|' + CurResolverFp,
+                                               IndexProfileDigest(IdxBuild), IdxSearchPaths);
+        CondIn.SeedLibraries:= AArgs.LibraryDbs;
+      end;
       CondRun:= RunCondSelectStage(Store, Indexer, CondIn);
       for var CondLine: string in CondRun.Lines do Writeln(CondLine);
     end;
@@ -7556,6 +7605,8 @@ begin
         library run are KEPT (not refreshed); say so. }
       if (Length(RunLibs) = 0) and (Store.GetMetaValue('external_stores') <> '') then
         Writeln(ErrOutput, 'WARNING: index: no library store attached: library bindings are kept from the last library run, not refreshed; pass --library-db <library.sqlite>.');
+      { 1.70 LIBSPEED: adopted copies keep their bindings; the pass is scoped to the project's own files }
+      if CondRun.Seed.Adopted and (Length(RunLibs) > 0) then ClearEdgesInPass:= False;
       Stage('', 'calls', procedure begin ResolveCallsClearingFirst(Store, ClearEdgesInPass, RunLibs); end); { v14 (D5) + v21 cross-DB }
       Stage('', 'dispatch', procedure begin Store.ResolveDispatch(RunLibs); end); { 2026-10-26: libraries only recognise a library `class of` param type }
     end
@@ -7641,6 +7692,11 @@ begin
     var TickOversize: TArray<string>:= Copy(Indexer.OversizeSkipped, OversizeBeforeTick, MaxInt);
     if (not AArgs.ResolveOnly) and (IsProjectScopedTarget or TDirectory.Exists(AArgs.Path)) then
       Store.SetMetaValue(OVERSIZE_SKIPPED_META_KEY, string.Join(#10, TickOversize));
+    if (Length(RunLibs) > 0) and (Indexer.FailedFiles = FailedBeforeTick) then
+    begin
+      var SeedLine: string:= SaveCondSeed(Store, CondRun.Seed); { 1.70 LIBSPEED }
+      if SeedLine <> '' then Writeln(SeedLine);
+    end;
     Store.Checkpoint;
     Elapsed:= StartTime.Elapsed.TotalSeconds;
     { F1 (deep review 2026-10-25): a file whose store phase raised was rolled
