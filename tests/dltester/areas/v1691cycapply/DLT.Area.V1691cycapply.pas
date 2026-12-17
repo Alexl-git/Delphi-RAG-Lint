@@ -9,7 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V1691cycapply.Engine,
-  DLT.V1691cycapply.Plugin;
+  DLT.V1691cycapply.Engine,  // dl:ok unused-unit-in-uses@337f -- REVIEWED 2026-12-16 v1691 INT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V1691cycapply.Plugin;  // dl:ok unused-unit-in-uses@0bb3 -- REVIEWED 2026-12-16 v1691 INT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

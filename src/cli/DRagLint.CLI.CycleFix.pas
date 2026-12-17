@@ -149,7 +149,7 @@ function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: st
 /// pending among them: it is about calls into the library, not about the uses graph) and sorting the units inside each group
 /// line and the group lines themselves (a SET of groups).</returns>
 /// <remarks>Pure. Any other NOTE still differs: an index that is incomplete cannot confirm a fix.</remarks>
-function SameCyclesOutput(const pPredicted, pActual: string): Boolean;
+function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok unused-public-symbol@7cdf -- REVIEWED 2026-12-16 v1691 INT: public for DLTester DLT.V1691cycapply.Engine, which calls it directly
 
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>
 /// <param name="pOpts">The flags.</param>

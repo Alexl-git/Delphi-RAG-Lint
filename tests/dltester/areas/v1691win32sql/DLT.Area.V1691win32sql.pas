@@ -9,6 +9,6 @@ interface
 implementation
 
 uses
-  DLT.V1691win32sql.SmokeEngine;
+  DLT.V1691win32sql.SmokeEngine;  // dl:ok unused-unit-in-uses@c499 -- REVIEWED 2026-12-16 v1691 INT: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
