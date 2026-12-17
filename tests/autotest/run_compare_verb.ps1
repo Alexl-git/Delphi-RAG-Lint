@@ -65,6 +65,8 @@ $Proj0 = Join-Path $Repo 'tests\fixtures\compare-verb'
 if (-not (Test-Path (Join-Path $Proj0 'Cmp.dproj'))) { Check 'fixture tests\fixtures\compare-verb\Cmp.dproj present' $false; exit 1 }
 $Work = Join-Path ([IO.Path]::GetTempPath()) ('dl-compare-verb-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $Work | Out-Null
+# 1.69.1: compare puts its bundles below %TEMP%\drag-lint-reports by default; a TEMP inside the work dir goes with it (battery temp-growth guard).
+[void][IO.Directory]::CreateDirectory("$Work\temp"); $env:TEMP = "$Work\temp"; $env:TMP = $env:TEMP
 $PDir = Join-Path $Work 'proj'
 New-Item -ItemType Directory -Force -Path $PDir | Out-Null
 Copy-Item (Join-Path $Proj0 '*') $PDir
