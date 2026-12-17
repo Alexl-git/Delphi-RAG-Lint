@@ -40,6 +40,8 @@ type
 const
   /// <summary>Rows the Symbol Search list shows; the query asks for one more to know the list was cut.</summary>
   SYMBOL_RESULT_CAP = 100;
+  /// <summary>Columns BuildSymbolSql selects: kind, name, qualified_name, path, start_line.</summary>
+  SQL_ROW_COLUMNS = 5;
 
 /// <summary>Builds the read-only SQL the Symbol Search box runs (`drag-lint sql --query ... --json`).</summary>
 /// <param name="pText">What the user typed; trimmed, quotes dropped. Blank gives an empty string.</param>
@@ -158,10 +160,9 @@ begin
   LGlob:= '*';
   for LCh in LText do
   begin
-    LLike:= LLike + LikeChar(LCh);
+    LLike:= LLike + LikeChar(LCh);  // dl:ok concat-in-loop@f95b -- REVIEWED 2026-12-17 NITS: the loop runs over the typed text (a few characters), not over data
     LAnywhere:= LAnywhere + LikeChar(LCh) + '%';
-    if CharInSet(LCh, ['a'..'z']) then LGlob:= LGlob + UpperCase(LCh) + '*'
-    else LGlob:= LGlob + '[' + (if LCh = '''' then '''''' else LCh) + ']*';
+    LGlob:= LGlob + (if CharInSet(LCh, ['a'..'z']) then UpperCase(LCh) else '[' + (if LCh = '''' then '''''' else LCh) + ']') + '*';
   end;
   case pMode of
     smmStarts  : LPattern:= LLike + '%';
@@ -192,12 +193,12 @@ begin
     if LDoc is not TJSONObject then Exit;
     if not TJSONObject(LDoc).TryGetValue<TJSONArray>('rows', LRows) then Exit;
     Result:= True;
-    for I:= 0 to LRows.Count - 1 do
+    for I:= 0 to LRows.Count - 1 do  // dl:ok index-loop-to-for-in@3db8 -- REVIEWED 2026-12-17 NITS: the index is used to fill pRows[High]
     begin
       if LRows.Items[I] is not TJSONArray then Continue;
       LRow:= TJSONArray(LRows.Items[I]);
-      if LRow.Count < 5 then Continue;
-      SetLength(pRows, Length(pRows) + 1);
+      if LRow.Count < SQL_ROW_COLUMNS then Continue;
+      SetLength(pRows, Length(pRows) + 1);  // dl:ok setlength-in-loop@9178 -- REVIEWED 2026-12-17 NITS: one row per result, at most SYMBOL_RESULT_CAP + 1 rows
       pRows[High(pRows)].Kind    := LRow.Items[0].Value;
       pRows[High(pRows)].QName   := LRow.Items[2].Value;
       pRows[High(pRows)].FilePath:= LRow.Items[3].Value;
@@ -224,7 +225,7 @@ begin
   try
     if LDoc is not TJSONArray then Exit;
     LArr:= TJSONArray(LDoc);
-    for I:= 0 to LArr.Count - 1 do
+    for I:= 0 to LArr.Count - 1 do  // dl:ok index-loop-to-for-in@ebac -- REVIEWED 2026-12-17 NITS: the index is compared with the previous element
     begin
       if LArr.Items[I] is not TJSONObject then Exit('');
       LName:= TJSONObject(LArr.Items[I]).GetValue<string>('qualified_name', '');
@@ -253,7 +254,7 @@ begin
   try
     if LDoc is not TJSONArray then Exit;
     LArr:= TJSONArray(LDoc);
-    for I:= 0 to LArr.Count - 1 do
+    for I:= 0 to LArr.Count - 1 do  // dl:ok index-loop-to-for-in@ebac -- REVIEWED 2026-12-17 NITS: the index is the loop bound of a multi-position scan
     begin
       if LArr.Items[I] is not TJSONObject then Continue;
       LObj:= TJSONObject(LArr.Items[I]);
