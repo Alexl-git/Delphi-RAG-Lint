@@ -62,6 +62,32 @@ type
     procedure Declines(const pVar: string);
   end;
 
+  /// <summary>The same with a library index: results of library members, and a class derived from a library list.</summary>
+  [TestFixture]
+  [Category('v170extb')]
+  TDLV170InferLibraryTest = class
+  strict private
+    FFx: TC4Fx;
+    FRows: TTwinRows;
+  public
+    /// <summary>Indexes the library, then the project against it, and reads every Go call with its target.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Drops the scratch folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>The call on the variable has the given target; '' = none.</summary>
+    /// <param name="pVar">The variable of the fixture.</param>
+    /// <param name="pTarget">The qualified name of the target.</param>
+    [TestCase('L0 control: a written type', 'L0,LibRx.TMt.Go')]
+    [TestCase('L1 class function of a library type', 'L1,LibRx.TMt.Go')]
+    [TestCase('L2 member of a library value behind a dot', 'L2,LibRx.TMt.Go')]
+    [TestCase('L3 for-in over a library class function', 'L3,LibRx.TMt.Go')]
+    [TestCase('L4 for-in over a class derived from TObjectList', 'L4,UseRx.TItem.Go')]
+    [TestCase('L5 the same, dotted', 'L5,UseRx.TItem.Go')]
+    [TestCase('N1 library overloads that disagree', 'N1,')]
+    [TestCase('N2 the library unit is not used here', 'N2,')]
+    procedure GoTarget(const pVar, pTarget: string);
+  end;
+
   /// <summary>The object links of forms whose class is declared forward first.</summary>
   [TestFixture]
   [Category('v170extb')]
@@ -94,6 +120,10 @@ const
   NO_LIMIT     = '0';
   T_FOO_BAR    = 'InfDefs.TFoo.Bar';
   NOT_SINGLE   = '(no single row)';
+  LIB_DB       = 'lib.sqlite';
+  SQL_GOES = 'SELECT r.receiver_text AS rcv, COALESCE(t.qualified_name, r.external_target, '''') AS tgt FROM refs r ' +
+    'LEFT JOIN call_edges e ON e.ref_id = r.id LEFT JOIN symbols t ON t.id = e.target_symbol_id ' +
+    'WHERE r.kind = ''call'' AND r.name_text = ''Go''';
   { name of a linked symbol, marked when it is the forward line and not the class with the fields }
   SQL_LINKS = 'SELECT o.name AS obj, COALESCE(s.qualified_name || CASE WHEN s.kind = ''class'' AND NOT EXISTS ' +
     '(SELECT 1 FROM symbols k WHERE k.parent_id = s.id) THEN '' (forward)'' ELSE '''' END, '''') AS link ' +
@@ -139,6 +169,27 @@ begin
   Assert.AreEqual('', TargetOf(pVar));
 end;
 
+{ TDLV170InferLibraryTest }
+
+procedure TDLV170InferLibraryTest.SetupFixture;
+begin
+  FFx:= TC4Fx.Create('v170extb3');
+  FFx.CopyFixture(FIXTURE_ROOT + 'lib');
+  TTwinKit.Eng(FFx, ['index', FFx.P('lib'), '--db', FFx.P(LIB_DB), '--library-db', NO_LIBRARY]);
+  TTwinKit.Eng(FFx, ['index', FFx.P('proj'), '--db', FFx.Db, '--library-db', FFx.P(LIB_DB)]);
+  FRows:= TTwinKit.Sql(FFx, FFx.Db, SQL_GOES, NO_LIMIT);
+end;
+
+procedure TDLV170InferLibraryTest.TearDownFixture;
+begin
+  FreeAndNil(FFx);
+end;
+
+procedure TDLV170InferLibraryTest.GoTarget(const pVar, pTarget: string);
+begin
+  Assert.AreEqual(pTarget, CellOf(FRows, 'rcv', pVar, 'tgt'));
+end;
+
 { TDLV170DfmForwardTest }
 
 procedure TDLV170DfmForwardTest.SetupFixture;
@@ -179,6 +230,7 @@ end;
 
 initialization
   TDUnitX.RegisterTestFixture(TDLV170InferTest);
+  TDUnitX.RegisterTestFixture(TDLV170InferLibraryTest);
   TDUnitX.RegisterTestFixture(TDLV170DfmForwardTest);
 
 end.
