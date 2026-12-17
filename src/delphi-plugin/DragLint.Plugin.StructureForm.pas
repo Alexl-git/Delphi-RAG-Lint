@@ -167,6 +167,9 @@ uses
   , DragLint.Plugin.LiveMetrics
   , { 1.59 nit 7 (a): ActiveBufferSnapshot, the editor buffer's text for the 'new only' filter }
     DragLint.Plugin.LiveDiagnostics
+  , { the open editors after a run that wrote files, whatever its exit code }
+    DragLint.Plugin.ApplyReload
+  , DragLint.Plugin.ModuleReload
   , { CYCLE_FIX_TIMEOUT_MS: the one time limit of every IDE cycle-fix run }
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
@@ -1608,28 +1611,6 @@ begin
   end;
 end;
 
-{ Reload AFilePath from disk into its editor buffer, deferred until the
-  current callback unwinds. Only the path string is captured -- no OTAPI
-  interface may outlive the callback (see Keyboard.pas, Extract Method). }
-procedure ReloadModuleFromDisk(const AFilePath: string);
-begin
-  if AFilePath = '' then Exit;
-  ForceQueueOwned(
-    procedure
-    var
-      QMS : IOTAModuleServices;
-      QMod: IOTAModule        ;
-    begin
-      try
-        if not Supports(BorlandIDEServices, IOTAModuleServices, QMS) then Exit;
-        QMod:= QMS.FindModule(AFilePath);
-        if QMod <> nil then QMod.Refresh(True);
-      except
-        on E: Exception do DLT('autofix', 'deferred Refresh failed: ' + E.ClassName + ': ' + E.Message);
-      end;
-    end);
-end;
-
 { One autofix run, on the JOB QUEUE rather than the UI thread (owner report
   2026-10-13: Fix all took 10+ s with no sign of life, and afterwards gave no
   sign of what it had done). The status bar shows the job while it runs; on
@@ -1660,25 +1641,11 @@ begin
       on E: Exception do DLT('autofix', 'ShowActionNote failed: ' + E.ClassName + ': ' + E.Message);
     end;
 end;
-{ Does any editor of AFilePath hold unsaved changes? A fix rewrites the file
-  ON DISK and then reloads the buffer from disk, so running one over unsaved
-  edits would silently throw those edits away. }
-function BufferIsModified(const AFilePath: string): Boolean;
-var
-  QMS : IOTAModuleServices;
-  QMod: IOTAModule        ;
-  I   : Integer           ;
+{ What the note of a failed run must add: the run wrote files before it failed. '' otherwise. }
+function WrittenAnyway(AExit: Integer; const APlan: TReloadPlan): string;
 begin
-  Result:= False;
-  try
-    if not Supports(BorlandIDEServices, IOTAModuleServices, QMS) then Exit;
-    QMod:= QMS.FindModule(AFilePath);
-    if QMod = nil then Exit;
-    for I:= 0 to QMod.ModuleFileCount - 1 do
-      if QMod.ModuleFileEditors[I].Modified then Exit(True);
-  except
-    on E: Exception do DLT('autofix', 'BufferIsModified failed: ' + E.ClassName + ': ' + E.Message);
-  end;
+  Result:= if (AExit <> 0) and APlan.Any then ' -- files were changed on disk before it failed' else '';
+  if Length(APlan.Keep) > 0 then Result:= Result + ' -- ' + KeptNote(APlan.Keep);
 end;
 
 { The first non-blank line of a failed run's output -- usually the engine's
@@ -1740,12 +1707,16 @@ begin
   Title   := ATitle + ' -- ' + ExtractFileName(FilePath);
   Job:= NewFileRewriteJob(FilePath, Title, 'autofix:' + LowerCase(FilePath) + ':' + ATitle, ACmd, ATimeoutMs);
   if Job = nil then Exit;
+  var Before: TDiskStamps:= OpenFileStamps([FilePath]);
   Job.OnDone:=
     procedure(AExit: Integer; AOutput: string)
     var
       Summary: string;
+      Plan   : TReloadPlan;
     begin
       try
+        { before the exit code is looked at: a run that failed may have written }
+        Plan:= ReloadAfterRun(Before);
         Summary:= if UsesUnit <> '' then UsesFixSummary(AOutput, UsesUnit) else AutofixSummary(AOutput);
         DLT('autofix', Format('%s -> exit=%d summary=[%s]', [Title, AExit, Summary]));
         if AExit <> 0 then
@@ -1757,16 +1728,14 @@ begin
         var OptOut: string:= AutofixOptOutRules(AOutput);
         if (AExit = 0) and (OptOut <> '') then
           Summary:= Summary + ' -- naming fixes not opted in: ' + OptOut + ' (add them to "autofix" in drag-lint-lint.json)';
-        ShowFixResultInPanels(FilePath, Title + ': ' + Summary);
-        SetDragLintNote(Title + ': ' + Summary);
-        PostIdeMessage('drag-lint: ' + Title + ': ' + Summary);
+        var Extra: string:= WrittenAnyway(AExit, Plan);
+        ShowFixResultInPanels(FilePath, Title + ': ' + Summary + Extra);
+        SetDragLintNote(Title + ': ' + Summary + Extra);
+        PostIdeMessage('drag-lint: ' + Title + ': ' + Summary + Extra);
         { a rename refused AFTER other fixes on the line were written leaves the
           refusal as the summary, but the file on disk has still changed }
-        if (AExit = 0) and (AutofixApplied(Summary) or ((UsesUnit = '') and AutofixAppliedInOutput(AOutput))) then
-        begin
-          ReloadModuleFromDisk(FilePath);
+        if Plan.Any or ((AExit = 0) and (AutofixApplied(Summary) or ((UsesUnit = '') and AutofixAppliedInOutput(AOutput)))) then
           EnqueueReindexThenRelint('');
-        end;
       except
         on E: Exception do DLT('autofix', 'fix job OnDone failed: ' + E.ClassName + ': ' + E.Message);
       end;
@@ -1790,12 +1759,15 @@ begin
   Title   := ATitle + ' -- ' + ExtractFileName(FilePath);
   Job:= NewFileRewriteJob(FilePath, Title, 'verb:' + LowerCase(FilePath) + ':' + ATitle, ACmd, ATimeoutMs);
   if Job = nil then Exit;
+  var Before: TDiskStamps:= OpenFileStamps([FilePath]);
   Job.OnDone:=
     procedure(AExit: Integer; AOutput: string)
     var
       Summary: string;
+      Plan   : TReloadPlan;
     begin
       try
+        Plan:= ReloadAfterRun(Before);
         DLT('verbjob', Format('%s -> exit=%d', [Title, AExit]));
         if AExit = 0 then Summary:= 'done'
         else
@@ -1803,13 +1775,10 @@ begin
           DLT('verbjob', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
           Summary:= Format('FAILED (exit %d): %s', [AExit, FirstOutputLine(AOutput)]);
         end;
+        Summary:= Summary + WrittenAnyway(AExit, Plan);
         SetDragLintNote(Title + ': ' + Summary);
         PostIdeMessage('drag-lint: ' + Title + ': ' + Summary);
-        if AExit = 0 then
-        begin
-          ReloadModuleFromDisk(FilePath);
-          EnqueueReindexThenRelint('');
-        end;
+        if (AExit = 0) or Plan.Any then EnqueueReindexThenRelint('');
       except
         on E: Exception do DLT('verbjob', 'verb job OnDone failed: ' + E.ClassName + ': ' + E.Message);
       end;
@@ -1932,9 +1901,12 @@ begin
   PostIdeMessage('drag-lint: ' + ATitle + ': ' + ANote);
 end;
 
-{ The --apply run: on exit 0 every written[] file is reloaded from disk, the panels re-read their
-  diagnostics and the project is re-linted. OnDone captures no form. }
-procedure EnqueueCycleFixApply(const AFilePath, ATitle, AApplyCmd: string);
+{ The --apply run. Whatever its exit code, every file that changed on disk is reloaded: the engine ends with 1
+  when the fix is written but not verified, and a tab that kept the old text undid the fix on the next save
+  (1.69.1). ATargets = the dry run's files; they are compared with the disk, so the files of a run that was
+  killed without a document are found too. Then the panels re-read their diagnostics and the project is
+  re-linted. OnDone captures no form. }
+procedure EnqueueCycleFixApply(const AFilePath, ATitle, AApplyCmd: string; const ATargets: TArray<string>);
 var
   Job     : TDragLintJob;
   FilePath: string;
@@ -1947,6 +1919,7 @@ begin
   Job.Kind       := jkGeneric;
   Job.Busy       := True;
   Job.Title      := Title;
+  var Before: TDiskStamps:= OpenFileStamps(ATargets);
   Job.CoalesceKey:= 'cyclefix-apply:' + LowerCase(FilePath);
   Job.CmdLine    := AApplyCmd;
   Job.TimeoutMs  := CYCLE_FIX_TIMEOUT_MS; { DragLint.Plugin.CycleFix: none (owner ruling, lane X-BT); Cancel stops it }
@@ -1956,11 +1929,12 @@ begin
     procedure(AExit: Integer; AOutput: string)
     begin
       try
+        var Plan: TReloadPlan:= ReloadAfterRun(Before, CycleFixWrittenFiles(AOutput));
         var Note: string:= CycleFixNote(AExit, AOutput);
+        if Length(Plan.Keep) > 0 then Note:= Note + ' -- ' + KeptNote(Plan.Keep);
         DLT('cyclefix', Format('%s -> exit=%d note=[%s]', [Title, AExit, Note]));
         ReportCycleFix(FilePath, Title, Note);
-        if AExit <> 0 then Exit;
-        for var W in CycleFixWrittenFiles(AOutput) do ReloadModuleFromDisk(W);
+        if (AExit <> 0) and not Plan.Any then Exit;
         RefreshDiagnosticsInPanels;
         EnqueueReindexThenRelint('');
       except
@@ -2008,15 +1982,15 @@ begin
           ReportCycleFix(FilePath, Title, Note);
           Exit;
         end;
-        for var Edited in CycleFixEditedFiles(AOutput) do
-          if BufferIsModified(Edited) then
-          begin
-            ReportCycleFix(FilePath, Title, 'not run -- ' + ExtractFileName(Edited) +
-              ' has unsaved changes; save it first (the fix rewrites it on disk and reloads it)');
-            Exit;
-          end;
+        var Unsaved: string:= FirstUnsaved(CycleFixTargetFiles(AOutput), BufferIsModified);
+        if Unsaved <> '' then
+        begin
+          ReportCycleFix(FilePath, Title, 'not run -- ' + ExtractFileName(Unsaved) +
+            ' has unsaved changes; save it first (the fix rewrites it on disk and reloads it)');
+          Exit;
+        end;
         if MessageDlg(CycleFixConfirmText(AOutput), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes then
-          EnqueueCycleFixApply(FilePath, Title, DryCmd + ' --apply')
+          EnqueueCycleFixApply(FilePath, Title, DryCmd + ' --apply', CycleFixTargetFiles(AOutput))
         else ReportCycleFix(FilePath, Title, 'cancelled -- nothing written');
       except
         on E: Exception do DLT('cyclefix', 'dry run OnDone failed: ' + E.ClassName + ': ' + E.Message);
@@ -2314,9 +2288,8 @@ end; // procedure
     drag-lint document --project <activeDproj> --db <projDb> --apply
   The project path comes from GetActiveProjectFilePath (the true active .dproj,
   NOT ResolveDbForFile's file-owning-project walk); the --db is still the same
-  shared resolver every other spawn site uses. Only the CURRENT file's buffer is
-  reloaded (mirrors 'Fix all in project' -- other open files stay stale in their
-  editor buffers until reopened; documented in the smoke notes). }
+  shared resolver every other spawn site uses. Every open file the run changed is
+  reloaded (ReloadAfterRun). }
 procedure TDragLintStructureForm.DocumentProjectClick(Sender: TObject);
 var
   ProjFile: string ;
@@ -2380,9 +2353,7 @@ end; // procedure
 { 'Fix all in project' -- apply every fixable finding across the indexed project:
   drag-lint lint-all --db <projDb> --fix --apply, where <projDb> is resolved the
   same way the outline uses (ResolveDbForFile = first/highest-priority index DB).
-  Only the CURRENT file's buffer is reloaded here; OTHER edited files stay stale
-  in their editor buffers until re-opened (documented in the smoke notes) --
-  sweeping every open module is intentionally out of scope for this chunk. }
+  Every open file the run changed is reloaded (ReloadAfterRun). }
 procedure TDragLintStructureForm.FixAllInProjectClick(Sender: TObject);
 const
   CFixProjectTimeoutMs = 600000;

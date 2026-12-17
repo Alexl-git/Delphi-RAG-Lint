@@ -161,7 +161,8 @@ still exists after the run.
    sources byte for byte but not the DCUs the failed build wrote: **rebuild the project after a
    rollback** before you trust its output;
 4. the project is re-indexed (unless `--no-reindex`) and `cycles` re-run: the output must
-   equal the plan's prediction.
+   equal the plan's prediction. The note that library-bound edges are pending is reported but not
+   compared: it is about calls into the platform library, not about the uses graph.
 
 Exit codes with `--apply`: **0** written and verified (or written with `--no-reindex`);
 **1** refused, rolled back after a compile error or build timeout, or written but not
@@ -188,7 +189,8 @@ implements an `I<Class>Surface` interface declared in its leaf, and the consumer
 **JSON.** `--format json` prints one `cycle-fix/1` document: `mode`, `cycles[]` (per group:
 `n`, `units`, `part`, `verdict`, `recipe`, `edge`, `refusals[]`, `moves`, `uses`, `new_units`,
 `edits`, `compile`, `baseline`, `repairs`, `written`, `backups`, `reindex`, `predicted`,
-`actual`, `verified`), `shadow`, `shadow_kept`, `baseline`, `ok`, `exit_code`. An error that
+`actual`, `verified`; `edits` names every existing file `--apply` will write -- a file the recipe
+rewrites as a whole, as `hub-surface` does, has `kind` `rewrite` and no line numbers), `shadow`, `shadow_kept`, `baseline`, `ok`, `exit_code`. An error that
 ends the run before any group is planned (bad flags, a `--library-db` that does not open) is
 the document `{schema, error, ok: false, exit_code: 2}`. Separately,
 `cycles --format json --causes [--project <X.dproj>]` adds a `fix` object to every group of

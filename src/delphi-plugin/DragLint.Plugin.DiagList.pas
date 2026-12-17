@@ -437,6 +437,12 @@ function CycleFixWrittenFiles(const AJson: string): TArray<string>;
 /// </remarks>
 function CycleFixEditedFiles(const AJson: string): TArray<string>;
 
+/// <summary>Every file a `cycles --fix --apply` run will write: the edited files and the new units' files.</summary>
+/// <param name="AJson">A dry run's output.</param>
+/// <returns>CycleFixEditedFiles, then new_units[].path; empty when AJson is unreadable.</returns>
+/// <remarks>The IDE blocks --apply while any of them has unsaved changes, and compares them before and after the run.</remarks>
+function CycleFixTargetFiles(const AJson: string): TArray<string>;
+
 implementation
 
 uses
@@ -1031,7 +1037,7 @@ begin
     [string.Join(', ', StringsOf(ACycle, 'units')), RecipeCut(ACycle), Length(StringsOf(ACycle, 'written')),
      Length(StringsOf(ACycle, 'new_files')), StatusOf(ACycle, 'compile'), SecondsOf(ACycle, 'compile')]);
   if ACycle.GetValue<Boolean>('verified', False) then Result:= Result + '; verified'
-  else Result:= Result + '; not verified: ' + ACycle.GetValue<string>('verify_reason', '');
+  else Result:= Result + '; the fix is written but not verified: ' + ACycle.GetValue<string>('verify_reason', '');
 end;
 
 { 'dry run: <verdict> -- <recipe> cut <edge>; baseline ok (s); add --apply'. }
@@ -1120,6 +1126,25 @@ begin
   if Root = nil then Exit(nil);
   try
     Result:= EditedFilesOf(LastCycle(Root));
+  finally
+    Root.Free;
+  end;
+end;
+
+function CycleFixTargetFiles(const AJson: string): TArray<string>;
+var
+  Root: TJSONObject;
+  Cyc : TJSONObject;
+  Arr : TJSONArray;
+begin
+  Root:= ParseCycleFix(AJson);
+  if Root = nil then Exit(nil);
+  try
+    Cyc:= LastCycle(Root);
+    Result:= EditedFilesOf(Cyc);
+    if (Cyc <> nil) and Cyc.TryGetValue<TJSONArray>('new_units', Arr) then
+      for var V in Arr do
+        if V is TJSONObject then Result:= Result + [TJSONObject(V).GetValue<string>('path', '')];
   finally
     Root.Free;
   end;

@@ -816,6 +816,8 @@ uses
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.Telemetry
   , DragLint.Plugin.JobQueue
+  , DragLint.Plugin.ApplyReload
+  , DragLint.Plugin.ModuleReload
   , Vcl.Dialogs    { MessageDlg: the Apply confirmation }
   , System.UITypes { mtConfirmation / mbYes / mbNo / mrYes }
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
@@ -991,47 +993,11 @@ begin
   Result.Readable:= True;
 end;
 
-{ THE ONE CORRECTNESS REQUIREMENT IN THIS WHOLE TAB.
-
-  The engine writes the file on disk while the IDE may be holding it open. A
-  stale editor buffer silently overwrites the fix on the user's next save --
-  the change appears to work, then vanishes, with nothing to blame it on.
-
-  ForceQueue, not a direct call: the refresh must happen after the click has
-  returned to the message loop, for the reason recorded in Keyboard.pas --
-  refreshing a module from inside a control's own dispatch left a dangling
-  TEditSource refcount and closed the tab. The closure captures only strings;
-  no OTAPI interface reference outlives this procedure. }
-procedure ReloadModules(const APaths: TArray<string>);
-var
-  Paths: TArray<string>;
-begin
-  Paths:= Copy(APaths);
-  if Length(Paths) = 0 then Exit;
-  ForceQueueOwned(
-    procedure
-    var
-      MS: IOTAModuleServices;
-      M : IOTAModule        ;
-      P : string            ;
-    begin
-      try
-        if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
-        for P in Paths do
-        begin
-          if P = '' then Continue;
-          M:= MS.FindModule(P);
-          if M <> nil then M.Refresh(True);
-        end;
-      except
-        { A queued proc must never throw into the IDE message loop -- but it
-          must not vanish either: a refresh that failed is exactly how the
-          stale-buffer bug this procedure prevents would come back. }
-        on E: Exception do
-          DLT('uses-deps', 'deferred Refresh failed: ' + E.ClassName + ': ' + E.Message);
-      end;
-    end);
-end; // procedure
+{ THE ONE CORRECTNESS REQUIREMENT IN THIS WHOLE TAB: the engine writes the file on
+  disk while the IDE may be holding it open, and a stale editor buffer silently
+  overwrites the fix on the user's next save. So every apply below takes
+  OpenFileStamps before the run and calls ReloadAfterRun after it, whatever the exit
+  code and whether or not the dock is still there (DragLint.Plugin.ModuleReload). }
 
 { Say what HAPPENED. `applied` is the outcome, not the flag -- it is false when
   there was nothing to write -- so the exit code is not the thing to believe.
@@ -1349,8 +1315,6 @@ var
   Scope  : TUsesScope;
   CmdLine: string    ;
   Me     : TUsesDepsSection;
-  Verb   : TUsesVerb ;
-  Pas    : string    ;
 begin
   if FApplying then Exit;
   Only:= TickedNames;
@@ -1370,19 +1334,15 @@ begin
   FRun.Cancel;
   SetApplying(True);
   Report('Applying...');
-  Me  := Self;
-  Verb:= FVerb;
-  Pas := Scope.Pas;
+  Me:= Self;
+  var Before: TDiskStamps:= OpenFileStamps([Scope.Pas, Scope.Proj]);
   RunCliAsync(CmdLine,
     procedure(AExitCode: Integer; const AOutput: string)
     begin
-      { WHICH FILES TO RELOAD. uses-fix rewrites the ONE unit it was given and its
-        document names no others; reconcile-project reports `edited`, which is
-        exactly the project files that changed, so nothing else is disturbed. }
-      var Outcome: TApplyOutcome:= ReadOutcome(AOutput);
-      if Outcome.Readable and Outcome.Applied then
-        if Verb = uvUnitCleanup then ReloadModules([Pas])
-        else                         ReloadModules(Outcome.Edited);
+      { WHICH FILES TO RELOAD: what changed on disk, and `edited` of reconcile-project (its project
+        files). Not asked: the exit code and whether the document could be read -- the engine may
+        have written before either went wrong. }
+      ReloadAfterRun(Before, ReadOutcome(AOutput).Edited);
       if (GLiveUsesSections <> nil) and GLiveUsesSections.Contains(Me) then Me.FinishApply(AExitCode, AOutput);
     end, ENGINE_TIMEOUT_MS);
 end; // procedure
@@ -1610,7 +1570,21 @@ begin
         Report('cycles --fix: cancelled -- nothing written.');
         Exit;
       end;
+  { this path has no dry run whose files could be checked: every unsaved source file is saved, after asking }
+  var Unsaved: TArray<string>:= nil;
+  if AApply then Unsaved:= UnsavedOpenFiles;
+  if (Length(Unsaved) > 0) and (MessageDlg(Format('%d open file(s) have unsaved changes (%s, ...).', [Length(Unsaved), ExtractFileName(Unsaved[0])])
+       + sLineBreak + 'The fix rewrites files on disk. Save all and continue?', mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes) then
+  begin
+    Report('cycles --fix: cancelled -- nothing written.');
+    Exit;
+  end;
   SaveAllModules;
+  if AApply and (Length(UnsavedOpenFiles) > 0) then
+  begin
+    Report('cycles --fix: not run -- an open file could not be saved.');
+    Exit;
+  end;
   Job:= TDragLintJob.Create;
   Job.Kind       := jkGeneric;
   Job.Busy       := True;
@@ -1626,9 +1600,13 @@ begin
     use because the dock may be gone when the job finishes. }
   Sec    := Self;
   IsApply:= AApply;
+  var Before: TDiskStamps:= nil;
+  if AApply then Before:= OpenFileStamps([Scope.Proj]);
   Job.OnDone:=
     procedure(AExit: Integer; AOutput: string)
     begin
+      { first, and for a closed dock and a killed run too: what is on disk decides, not the document }
+      if IsApply then ReloadAfterRun(Before, ParseCycleFixOutcome(AOutput).Written);
       if IsLiveCycleSection(Sec) then Sec.FinishFix(IsApply, AExit, AOutput);
     end;
   FRun.Cancel;  { the list query would read the graph this job is about to change }
@@ -1655,9 +1633,6 @@ begin
     Exit;
   end;
   Outcome:= ParseCycleFixOutcome(AOutput);
-  { The written[] paths, not a guess: the engine creates new units and edits the
-    .dpr/.dproj as well as the cycle's units, and every one may be open. }
-  if CycleFixWroteFiles(Outcome) then ReloadModules(Outcome.Written);
   if AApply and Outcome.Readable then
     Refresh;   { the graph changed; repaint from what is now true }
   { AFTER the refresh, whose own count line would otherwise overwrite it. }

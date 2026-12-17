@@ -23,6 +23,8 @@ uses
   DragLint.Plugin.DiagnosticCache,
   DragLint.Plugin.DbResolver,
   DragLint.Plugin.FixCommand,
+  DragLint.Plugin.ApplyReload,
+  DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
@@ -113,6 +115,8 @@ begin
     if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll; { the engine edits the file on disk }
   end;
   Cmd:= FixCommandLine(Exe, FileName, Db, Rule, Line0 + 1, Apply, Project);
+  var Before: TDiskStamps:= nil;
+  if Apply then Before:= OpenFileStamps([FileName]);
   { Off the main thread: the engine may take seconds. Only the process run is in the worker; the dialog runs back on the main thread (Synchronize, not Queue: nothing stays queued if the package unloads). }
   CreateOwnedAnonymousThread(
     procedure
@@ -129,6 +133,7 @@ begin
       TThread.Synchronize(TThread.CurrentThread,
         procedure
         begin
+          ReloadAfterRun(Before);
           ShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
         end);
     end).Start;
