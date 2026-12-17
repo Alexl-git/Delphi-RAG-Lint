@@ -7302,12 +7302,13 @@ end;
 /// <remarks>The rule box is pre-filled when the diagnostics hold a rule for that line;
 /// No in the question previews, Yes writes the marker. The engine builds the marker text.</remarks>
 procedure InvokeAllowFinding(Sender: TObject);
+const
+  ALLOW_LINT_STALL_MS = 30000;
 var
   ESS           : IOTAEditorServices;
   EV            : IOTAEditView      ;
   FileName, Rule: string            ;
   Line          : Integer           ;
-  Apply         : Boolean           ;
   Diags         : TArray<TDragLintDiagnostic>;
 begin
   EV:= nil;
@@ -7327,11 +7328,34 @@ begin
       Rule:= D.Code;
       Break;
     end;
-  if not DLAskText(Format('Rule to allow on line %d:', [Line + 1]), Rule, Rule) then Exit;
-  if not DLAskApply(Format('Record a dl:ok review of %s on line %d?', [Rule, Line + 1]), Apply) then Exit;
-  DLSaveAllIfApply(Apply);
-  DLRunReport(Format('allow "%s" --fix-line %d --fix-rule "%s"%s', [FileName, Line + 1, Rule, DLApplyArg(Apply)]),
-    'drag-lint-allow.txt');
+  { 1.70 ALLOW-PREFILL: the editor cache is empty until a lint ran for this buffer, which left the box blank on a line
+    with a finding. Then ask the engine for this file's findings (off the main thread) and take the one on the line. }
+  var LFile: string:= FileName;
+  var LLine: Integer:= Line;
+  var Finish: TProc<string>:=
+    procedure(ARule: string)
+    var
+      LRule : string;
+      LApply: Boolean;
+    begin
+      LRule:= ARule;
+      if not DLAskText(Format('Rule to allow on line %d:', [LLine + 1]), LRule, LRule) then Exit;
+      if not DLAskApply(Format('Record a dl:ok review of %s on line %d?', [LRule, LLine + 1]), LApply) then Exit;
+      DLSaveAllIfApply(LApply);
+      DLRunReport(Format('allow "%s" --fix-line %d --fix-rule "%s"%s', [LFile, LLine + 1, LRule, DLApplyArg(LApply)]),
+        'drag-lint-allow.txt');
+    end;
+  var LDb: string:= ResolvePrimaryIndexDb;
+  if (Rule <> '') or (LDb = '') or not FileExists(LFile) then
+  begin
+    Finish(Rule);
+    Exit;
+  end;
+  GEditorCommandRun.Start(Format('"%s" lint "%s" --json --db "%s"', [DLExe64, LFile, LDb]), ALLOW_LINT_STALL_MS,
+    procedure(AExitCode: Integer; const AOutput: string)
+    begin
+      Finish(RuleAtLineFromLintJson(AOutput, LLine + 1));
+    end);
 end;
 
 /// <summary>Lists the full transitive ancestor chain of a class or interface

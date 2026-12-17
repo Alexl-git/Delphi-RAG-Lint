@@ -94,7 +94,11 @@ begin
   Check('qname: forward + impl rows of ONE symbol -> that name', ParseUniqueQName('[{"qualified_name":"U.TFoo"},{"qualified_name":"U.TFoo"}]') = 'U.TFoo');
   Check('qname: two different symbols -> empty (ambiguous)', ParseUniqueQName('[{"qualified_name":"U.A.Bar"},{"qualified_name":"U.B.Bar"}]') = '');
   Check('qname: no row -> empty', ParseUniqueQName('[]') = '');
-  Check('qname: not JSON -> empty', ParseUniqueQName('no match') = '');  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
+  Check('qname: not JSON -> empty', ParseUniqueQName('no match') = '');  { ALLOW-PREFILL (1.70): the rule of the finding on the caret line, from a lint --json answer. }
+  Check('allow: rule of the finding on line 13', RuleAtLineFromLintJson('[{"rule":"empty-procedure-body","start_line":13},{"rule":"other","start_line":20}]', 13) = 'empty-procedure-body');
+  Check('allow: second finding, line 20', RuleAtLineFromLintJson('[{"rule":"a","start_line":13},{"rule":"other","start_line":20}]', 20) = 'other');
+  Check('allow: no finding on the line -> empty', RuleAtLineFromLintJson('[{"rule":"a","start_line":13}]', 14) = '');
+  Check('allow: not JSON -> empty', RuleAtLineFromLintJson('nothing', 1) = '');  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
   Check('sql: anywhere pattern is %a%b%c%', Pos('LIKE ''%a%b%c%'' ESCAPE', BuildSymbolSql('ABC', smmAnywhere)) > 0);
   Check('sql: contains pattern is %abc%', Pos('LIKE ''%abc%'' ESCAPE', BuildSymbolSql('ABC', smmContains)) > 0);
   Check('sql: starts pattern is abc%', Pos('LIKE ''abc%'' ESCAPE', BuildSymbolSql('ABC', smmStarts)) > 0);

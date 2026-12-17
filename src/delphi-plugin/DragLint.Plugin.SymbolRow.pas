@@ -62,6 +62,12 @@ function ParseSymbolSqlRows(const pJson: string; out pRows: TArray<TSymbolRow>):
 /// qualified names (ambiguous: the caller keeps the bare name) or output that is no JSON array.</returns>
 /// <remarks>Pure. 1.70 SAFEDELETE-PREFILL: Safe Delete and Enum Helper prefill this instead of the bare identifier.</remarks>
 function ParseUniqueQName(const pOutput: string): string;
+/// <summary>The rule of the first finding on one line in a `drag-lint lint --json` answer.</summary>
+/// <param name="pOutput">Standard output of `lint <file> --json` (a bare JSON array; text around it is ignored).</param>
+/// <param name="pLine">1-based source line.</param>
+/// <returns>The `rule` of the first finding whose start_line is pLine; an empty string when there is none.</returns>
+/// <remarks>Pure. 1.70 ALLOW-PREFILL: the fallback when the editor's diagnostic cache holds no finding for the caret line.</remarks>
+function RuleAtLineFromLintJson(const pOutput: string; pLine: Integer): string;
 implementation
 
 uses
@@ -216,6 +222,33 @@ begin
       if LName = '' then Exit('');
       if Result = '' then Result:= LName
       else if not SameText(Result, LName) then Exit('');
+    end;
+  finally
+    LDoc.Free;
+  end;
+end;
+function RuleAtLineFromLintJson(const pOutput: string; pLine: Integer): string;
+var
+  LFrom: Integer;
+  LTo  : Integer;
+  LDoc : TJSONValue;
+  LArr : TJSONArray;
+  LObj : TJSONObject;
+  I    : Integer;
+begin
+  Result:= '';
+  LFrom:= Pos('[', pOutput);
+  LTo:= LastDelimiter(']', pOutput);
+  if (LFrom = 0) or (LTo <= LFrom) then Exit;
+  LDoc:= TJSONObject.ParseJSONValue(Copy(pOutput, LFrom, LTo - LFrom + 1));
+  try
+    if not (LDoc is TJSONArray) then Exit;
+    LArr:= TJSONArray(LDoc);
+    for I:= 0 to LArr.Count - 1 do
+    begin
+      if not (LArr.Items[I] is TJSONObject) then Continue;
+      LObj:= TJSONObject(LArr.Items[I]);
+      if LObj.GetValue<Integer>('start_line', 0) = pLine then Exit(LObj.GetValue<string>('rule', ''));
     end;
   finally
     LDoc.Free;
