@@ -93,6 +93,19 @@ if (-not $ok) {
   exit 1
 }
 
+# --- 2b. the dedicated stub engine (tests\tools\stub-engine): tests that need "an engine that fails" copy it;
+#         a Windows system tool must never stand in. ---
+$stubDpr = Join-Path $Repo 'tests\tools\stub-engine\StubEngine.dpr'
+$stubBat = Join-Path $out 'build_stub.bat'
+$stubLog = Join-Path $out 'build_stub.log'
+$stubLines = @('@echo off', "call `"$rsvars`"", "dcc64 -NU`"$out\dcu-stub`" -E`"$out`" `"$stubDpr`"", 'echo BUILD_EXITCODE=%ERRORLEVEL%')
+[IO.File]::WriteAllText($stubBat, ($stubLines -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
+$sp = Start-Process cmd.exe -ArgumentList '/c', "`"$stubBat`"" -RedirectStandardOutput $stubLog -RedirectStandardError "$stubLog.err" -NoNewWindow -Wait -PassThru
+$null = $sp.Handle
+$stubExe = Join-Path $out 'stub-engine.exe'
+if (-not ([IO.File]::ReadAllText($stubLog) -match 'BUILD_EXITCODE=0')) { Write-Host "BUILD FAILED: stub-engine (log $stubLog)" -ForegroundColor Red; exit 1 }
+Move-Item -LiteralPath (Join-Path $out 'StubEngine.exe') -Destination $stubExe -Force
+
 # --- 3. stage the engine companions beside the exe ---
 Copy-TreeSitterDlls -Dest $out -SourceDir (Join-Path $Repo 'third_party\dll-win64') | Out-Null
 foreach ($pair in @(@($sqlite, 'sqlite3.dll'), @((Join-Path $Repo 'docs\examples\convrules\casts.castlib'), 'casts.castlib'))) {
