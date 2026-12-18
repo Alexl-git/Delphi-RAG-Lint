@@ -193,6 +193,7 @@ begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
   try
     Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
     Assert.IsFalse(App.Enabled('btnCancel'), 'Cancel is off before a run');
     App.SetText('edtCommand', Format(LONG_COMMAND, [FProject, Scratch('watch.sqlite')]));
     App.Click('btnRun');
@@ -215,6 +216,7 @@ begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
   try
     Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
     App.SetText('edtCommand', Format(LONG_COMMAND, [FProject, Scratch('watch2.sqlite')]));
     App.Click('btnRun');
     Assert.IsTrue(App.WaitChildren(1), 'positive control: an engine child runs');
@@ -287,6 +289,7 @@ begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
   try
     Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
     App.SetText('edtCommand', Line);
     App.ClickAsync('btnRun');  { the handler stays in the question until it is answered }
     Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'the question appears; status: ' + App.Text('lblStatus'));

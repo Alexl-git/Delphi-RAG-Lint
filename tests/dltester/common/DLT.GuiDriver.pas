@@ -115,6 +115,11 @@ type
     /// <param name="pCount">Minimum.</param>
     /// <returns>False on timeout.</returns>
     function WaitChildren(pCount: Integer): Boolean;
+    /// <summary>Waits until the program has no child process left.</summary>
+    /// <returns>False on timeout.</returns>
+    /// <remarks>A program that asks a helper process at start (dl-console runs the engine's --version) is not idle
+    /// when its window appears; call this before an assertion that counts the children a later action starts.</remarks>
+    function WaitNoChildren: Boolean;
     /// <summary>Whether the main window answers a message within a second.</summary>
     /// <returns>False when its message loop is blocked.</returns>
     function Responds: Boolean;
@@ -487,6 +492,15 @@ begin
     function: Boolean
     begin
       Result := ChildCount >= pCount;
+    end);
+end;
+
+function TDLGuiApp.WaitNoChildren: Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := ChildCount = 0;
     end);
 end;
 
