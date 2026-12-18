@@ -5,11 +5,11 @@ run_cap_reporting.ps1 -> DLT.T2a3.CapReporting
 run_case_dataflow.ps1 -> DLT.T2a3.CaseDataflow
 run_check_init_fields.ps1 -> DLT.T2a3.CheckInitFields   (cli mode: the verb replaces the compiled SolveDriver)
 run_check_init_memberwrite.ps1 -> DLT.T2a3.CheckInitMemberwrite
-run_check_init_receiver.ps1 -> DLT.T2a3.CheckInitReceiver   (cli mode: the verb replaces the compiled RecvDriver)
+run_check_init_receiver.ps1	TWINNED	TDLT2a3CheckInitReceiverTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 68 of 114)
 run_check_init_roots.ps1	TWINNED	TDLT2a3CheckInitRootsTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 24 of 24)
 run_check_init_intra.ps1 -> DLT.T2a3.CheckInitIntra   (IntraDriver logic in-process: SolveRoutine)
 run_check_init_surface.ps1	TWINNED	TDLT2a3CheckInitSurfaceTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 31 of 37)
-run_check_init_verdicts.ps1 -> DLT.T2a3.CheckInitVerdicts   (cli mode: the verb replaces the compiled SolveDriver)
+run_check_init_verdicts.ps1	TWINNED	TDLT2a3CheckInitVerdictsTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 80 of 128)
 run_circular_uses_detail.ps1	TWINNED	TDLT2a3CircularUsesDetailTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 10)
 run_circular_uses_message.ps1	TWINNED	TDLT2a3CircularUsesMessageTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 8)
 

@@ -4,37 +4,53 @@ unit DLT.T2a3.CheckInitVerdicts;
 /// its `// USE-...` marker line), the verdict, the reason codes and the witness hops; every MAY case has a SET twin.
 /// Controls: init-order-hazard findings on solve-initorder are MAY + writer-later-unit at that read, the swapped twin
 /// has none, and a flipped expectation is reported by the comparator.</summary>
-/// <remarks>Twin of tests\autotest\run_check_init_verdicts.ps1 in its `cli` mode: the answers come from the verb
-/// `check-init &lt;QName&gt; --db &lt;db&gt; --json` in-process, not from the compiled SolveDriver (the driver
-/// prints the same HbAnswerJson). The driver-only checks (byte-identical second run, CLI-equals-driver) are not
-/// twinned. 23 cases x 2 checks + 9 fixture index checks (one test) + 3 positive-control tests + 1 comparator control.
-/// Category t2a3.</remarks>
+/// <remarks>Twin of tests\autotest\run_check_init_verdicts.ps1 in its auto mode (128 checks -> 128 tests): the answers come
+/// from the compiled SolveDriver (built here with dcc64, DLT.T2a3.HbDriver), as in the runner; the verb
+/// `check-init &lt;QName&gt; --db &lt;db&gt; --json` supplies the CLI answer compared with the driver's. 9 fixture index tests +
+/// per case (23) exact, exit, byte-identical second driver run, CLI JSON equals the driver, CLI exit equals the driver +
+/// 3 positive-control tests + 1 comparator control. Category t2a3.</remarks>
 
 interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2a3.Hb;
+  DLT.T2a3.Hb,
+  DLT.T2a3.HbDriver;
 
 type
-  /// <summary>run_check_init_verdicts.ps1 twin (cli mode).</summary>
+  /// <summary>run_check_init_verdicts.ps1 twin (auto mode).</summary>
   [TestFixture]
   [Category('t2a3')]
   TDLT2a3CheckInitVerdictsTest = class
   strict private
     FWork: string;
     FSuite: TDLHbSuite;
+    FOpts: TDLHbOpts;
+    FDriver: TDLHbDriver;
+    FDrv: TArray<string>;
+    FDrv2: TArray<string>;
+    FDrvCode: TArray<Integer>;
+    procedure NeedDriver;
     function HazardFindings(const pFix: string): TArray<string>;
   public
     /// <summary>Copies and indexes every fixture once, then asks every case once.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the suite and drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>Every fixture indexes with exit 0.</summary>
-    [Test] procedure FixturesIndexed;
-    /// <summary>The case table holds the 23 cases of the runner.</summary>
-    [Test] procedure CaseTableComplete;
-    /// <summary>Per case: verdict, limits, reasons, summary, budget and every judged use match exactly.</summary>
+    /// <summary>Per fixture: it indexes with exit 0.</summary>
+    /// <param name="pIndex">Index into the distinct fixtures (in case-table order).</param>
+    [Test]
+    [TestCase('solve-initorder', '0')]
+    [TestCase('solve-initorder-swapped', '1')]
+    [TestCase('solve-callchain', '2')]
+    [TestCase('solve-virtual', '3')]
+    [TestCase('solve-indirect', '4')]
+    [TestCase('solve-mainblock', '5')]
+    [TestCase('solve-recursion', '6')]
+    [TestCase('solve-unknown', '7')]
+    [TestCase('solve-config', '8')]
+    procedure FixtureIndexed(pIndex: Integer);
+    /// <summary>Per case: the DRIVER's answer: verdict, limits, reasons, summary, budget and every judged use match exactly.</summary>
     /// <param name="pIndex">Index into the case table.</param>
     [Test]
     [TestCase('initorder MAY', '0')] [TestCase('initorder swapped SET', '1')] [TestCase('callchain SET', '2')]
@@ -46,7 +62,7 @@ type
     [TestCase('config reads', '18')] [TestCase('config sets', '19')] [TestCase('config QName key needs the qualifier', '20')]
     [TestCase('config bad value ignored', '21')] [TestCase('line marker beats config', '22')]
     procedure CaseExact(pIndex: Integer);
-    /// <summary>Per case: the exit code is the expected one (SET -> 0, otherwise 1).</summary>
+    /// <summary>Per case: the driver's exit code is the expected one (SET -> 0, otherwise 1).</summary>
     /// <param name="pIndex">Index into the case table.</param>
     [Test]
     [TestCase('initorder MAY', '0')] [TestCase('initorder swapped SET', '1')] [TestCase('callchain SET', '2')]
@@ -58,6 +74,42 @@ type
     [TestCase('config reads', '18')] [TestCase('config sets', '19')] [TestCase('config QName key needs the qualifier', '20')]
     [TestCase('config bad value ignored', '21')] [TestCase('line marker beats config', '22')]
     procedure CaseExit(pIndex: Integer);
+    /// <summary>Per case: a second driver run prints the same bytes.</summary>
+    /// <param name="pIndex">Index into the case table.</param>
+    [Test]
+    [TestCase('initorder MAY', '0')] [TestCase('initorder swapped SET', '1')] [TestCase('callchain SET', '2')]
+    [TestCase('callchain if MAY', '3')] [TestCase('budget 1 MAY', '4')] [TestCase('virtual all SET', '5')]
+    [TestCase('virtual part MAY', '6')] [TestCase('indirect MAY', '7')] [TestCase('direct SET', '8')]
+    [TestCase('mainblock SET', '9')] [TestCase('mainblock late MAY', '10')] [TestCase('recursion must SET', '11')]
+    [TestCase('recursion loop SET', '12')] [TestCase('recursion base MAY', '13')] [TestCase('unknown callee', '14')]
+    [TestCase('callee-reads marker', '15')] [TestCase('callee-sets marker', '16')] [TestCase('RTL exempt', '17')]
+    [TestCase('config reads', '18')] [TestCase('config sets', '19')] [TestCase('config QName key needs the qualifier', '20')]
+    [TestCase('config bad value ignored', '21')] [TestCase('line marker beats config', '22')]
+    procedure CaseDeterministic(pIndex: Integer);
+    /// <summary>Per case: the CLI check-init --json answer equals the driver's (ms zeroed).</summary>
+    /// <param name="pIndex">Index into the case table.</param>
+    [Test]
+    [TestCase('initorder MAY', '0')] [TestCase('initorder swapped SET', '1')] [TestCase('callchain SET', '2')]
+    [TestCase('callchain if MAY', '3')] [TestCase('budget 1 MAY', '4')] [TestCase('virtual all SET', '5')]
+    [TestCase('virtual part MAY', '6')] [TestCase('indirect MAY', '7')] [TestCase('direct SET', '8')]
+    [TestCase('mainblock SET', '9')] [TestCase('mainblock late MAY', '10')] [TestCase('recursion must SET', '11')]
+    [TestCase('recursion loop SET', '12')] [TestCase('recursion base MAY', '13')] [TestCase('unknown callee', '14')]
+    [TestCase('callee-reads marker', '15')] [TestCase('callee-sets marker', '16')] [TestCase('RTL exempt', '17')]
+    [TestCase('config reads', '18')] [TestCase('config sets', '19')] [TestCase('config QName key needs the qualifier', '20')]
+    [TestCase('config bad value ignored', '21')] [TestCase('line marker beats config', '22')]
+    procedure CaseCliJson(pIndex: Integer);
+    /// <summary>Per case: the CLI exit code equals the driver's.</summary>
+    /// <param name="pIndex">Index into the case table.</param>
+    [Test]
+    [TestCase('initorder MAY', '0')] [TestCase('initorder swapped SET', '1')] [TestCase('callchain SET', '2')]
+    [TestCase('callchain if MAY', '3')] [TestCase('budget 1 MAY', '4')] [TestCase('virtual all SET', '5')]
+    [TestCase('virtual part MAY', '6')] [TestCase('indirect MAY', '7')] [TestCase('direct SET', '8')]
+    [TestCase('mainblock SET', '9')] [TestCase('mainblock late MAY', '10')] [TestCase('recursion must SET', '11')]
+    [TestCase('recursion loop SET', '12')] [TestCase('recursion base MAY', '13')] [TestCase('unknown callee', '14')]
+    [TestCase('callee-reads marker', '15')] [TestCase('callee-sets marker', '16')] [TestCase('RTL exempt', '17')]
+    [TestCase('config reads', '18')] [TestCase('config sets', '19')] [TestCase('config QName key needs the qualifier', '20')]
+    [TestCase('config bad value ignored', '21')] [TestCase('line marker beats config', '22')]
+    procedure CaseCliExit(pIndex: Integer);
     /// <summary>Positive control: init-order-hazard fires on solve-initorder.</summary>
     [Test] procedure ControlInitOrderHazardFires;
     /// <summary>Positive control: every such finding is a MAY-BE-UNSET use with writer-later-unit at that read.</summary>
@@ -78,9 +130,6 @@ uses
   DLT.Json,
   DLT.WorkDir;
 
-const
-  CASE_COUNT: Integer = 23;
-  FIX_COUNT: Integer = 9;
 
 function VerdictCases: TArray<TDLHbCase>;
 begin
@@ -147,42 +196,89 @@ begin
 end;
 
 procedure TDLT2a3CheckInitVerdictsTest.SetupFixture;
-var
-  Opts: TDLHbOpts;
 begin
   FWork:= TDLWorkDir.New('t2a3-verdicts');
-  Opts:= Default(TDLHbOpts);
-  Opts.Recursive:= True;
-  FSuite:= TDLHbSuite.Create(FWork, VerdictCases, Opts);
+  FOpts:= Default(TDLHbOpts);
+  FOpts.Recursive:= True;
+  FSuite:= TDLHbSuite.Create(FWork, VerdictCases, FOpts);
+  FDriver:= TDLHbDriver.Create(TPath.Combine(FWork, 'drv'), 'solve-driver', 'SolveDriver');
+  if FDriver.Exe = '' then
+    Exit;
+  var Cases: TArray<TDLHbCase>:= FSuite.Cases;
+  SetLength(FDrv, Length(Cases));
+  SetLength(FDrv2, Length(Cases));
+  SetLength(FDrvCode, Length(Cases));
+  for var I: Integer:= 0 to High(Cases) do
+  begin
+    var Code2: Integer;
+    FDrv[I]:= FDriver.Answer(FSuite.DbOf(Cases[I].Fix), Cases[I].Target, Cases[I].Max, FWork, FDrvCode[I]);
+    FDrv2[I]:= FDriver.Answer(FSuite.DbOf(Cases[I].Fix), Cases[I].Target, Cases[I].Max, FWork, Code2);
+  end;
+end;
+
+procedure TDLT2a3CheckInitVerdictsTest.NeedDriver;
+begin
+  Assert.AreEqual('', FDriver.Note, 'the SolveDriver build');
 end;
 
 procedure TDLT2a3CheckInitVerdictsTest.TearDownFixture;
 begin
+  FDriver.Free;
   FSuite.Free;
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2a3CheckInitVerdictsTest.FixturesIndexed;
+procedure TDLT2a3CheckInitVerdictsTest.FixtureIndexed(pIndex: Integer);
 begin
-  Assert.AreEqual<Integer>(FIX_COUNT, Length(FSuite.Fixtures), 'fixture count');
-  Assert.AreEqual('', FSuite.IndexBad, 'fixtures whose index did not exit 0');
-end;
-
-procedure TDLT2a3CheckInitVerdictsTest.CaseTableComplete;
-begin
-  Assert.AreEqual<Integer>(CASE_COUNT, Length(FSuite.Cases), 'case count');
+  Assert.IsFalse(FSuite.IndexBad.Contains(FSuite.Fixtures[pIndex] + '(exit'), 'index ' + FSuite.Fixtures[pIndex] + ' (exit 0)');
 end;
 
 procedure TDLT2a3CheckInitVerdictsTest.CaseExact(pIndex: Integer);
 begin
-  Assert.AreEqual('', FSuite.Exact(pIndex), FSuite.Cases[pIndex].Name + ': ' + FSuite.Cases[pIndex].Target + ' exact');
+  NeedDriver;
+  if (pIndex < 0) or (pIndex > High(FDrv)) then
+    raise ERangeError.CreateFmt('case index %d out of range', [pIndex]);
+  var Bad: TArray<string>;
+  var V: TJSONValue:= TJSONObject.ParseJSONValue(FDrv[pIndex]);
+  try
+    Bad:= TDLHb.Compare(FSuite.Cases[pIndex], V as TJSONObject, FSuite.FixDir(FSuite.Cases[pIndex].Fix), FOpts);
+  finally
+    V.Free;
+  end;
+  Assert.AreEqual('', string.Join(' ;; ', Bad), FSuite.Cases[pIndex].Name + ': ' + FSuite.Cases[pIndex].Target + ' exact');
 end;
 
 procedure TDLT2a3CheckInitVerdictsTest.CaseExit(pIndex: Integer);
 begin
-  Assert.AreEqual(FSuite.Cases[pIndex].WantExit, FSuite.Codes[pIndex], FSuite.Cases[pIndex].Name + ': exit');
+  NeedDriver;
+  if (pIndex < 0) or (pIndex > High(FDrv)) then
+    raise ERangeError.CreateFmt('case index %d out of range', [pIndex]);
+  Assert.AreEqual(FSuite.Cases[pIndex].WantExit, FDrvCode[pIndex], FSuite.Cases[pIndex].Name + ': exit');
 end;
 
+procedure TDLT2a3CheckInitVerdictsTest.CaseDeterministic(pIndex: Integer);
+begin
+  NeedDriver;
+  if (pIndex < 0) or (pIndex > High(FDrv)) then
+    raise ERangeError.CreateFmt('case index %d out of range', [pIndex]);
+  Assert.AreEqual(FDrv[pIndex], FDrv2[pIndex], FSuite.Cases[pIndex].Name + ': byte-identical JSON on a second run');
+end;
+
+procedure TDLT2a3CheckInitVerdictsTest.CaseCliJson(pIndex: Integer);
+begin
+  NeedDriver;
+  if (pIndex < 0) or (pIndex > High(FDrv)) then
+    raise ERangeError.CreateFmt('case index %d out of range', [pIndex]);
+  Assert.AreEqual(FDrv[pIndex], TDLHbDriver.NormMs(FSuite.Texts[pIndex]), FSuite.Cases[pIndex].Name + ': CLI check-init --json equals the driver');
+end;
+
+procedure TDLT2a3CheckInitVerdictsTest.CaseCliExit(pIndex: Integer);
+begin
+  NeedDriver;
+  if (pIndex < 0) or (pIndex > High(FDrv)) then
+    raise ERangeError.CreateFmt('case index %d out of range', [pIndex]);
+  Assert.AreEqual(FDrvCode[pIndex], FSuite.Codes[pIndex], FSuite.Cases[pIndex].Name + ': CLI exit equals the driver');
+end;
 procedure TDLT2a3CheckInitVerdictsTest.ControlInitOrderHazardFires;
 begin
   var F: TArray<string>:= HazardFindings('solve-initorder');

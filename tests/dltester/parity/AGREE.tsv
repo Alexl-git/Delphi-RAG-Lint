@@ -812,3 +812,5 @@ autotest__run_check_init_surface	e8ec05f98	PASS	PASS	exe
 autotest__run_circular_uses_detail	e8ec05f98	PASS	PASS	exe
 autotest__run_circular_uses_message	e8ec05f98	PASS	PASS	exe
 autotest__run_class_method_flag	e8ec05f98	PASS	PASS	exe
+autotest__run_check_init_receiver	c5e0c09b0	PASS	PASS	exe
+autotest__run_check_init_verdicts	c5e0c09b0	PASS	PASS	exe

@@ -71,3 +71,23 @@ autotest__run_circular_uses_message	impl cycle says it already routes through an
 autotest__run_circular_uses_message	impl cycle does NOT repeat the advice already taken	TDLT2a3CircularUsesMessageTest.ImplDoesNotRepeatAdvice	exe	check-for-check
 autotest__run_circular_uses_message	interface-only cycle keeps the original advice	TDLT2a3CircularUsesMessageTest.IntfKeepsOriginalAdvice	exe	check-for-check
 autotest__run_circular_uses_message	interface-only cycle does NOT claim it already routes through implementation	TDLT2a3CircularUsesMessageTest.IntfDoesNotClaimImplementation	exe	check-for-check
+autotest__run_check_init_receiver	index <*> (exit 0)	TDLT2a3CheckInitReceiverTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_receiver	<*>: <*> exact	TDLT2a3CheckInitReceiverTest.CaseExact	exe	check-for-check
+autotest__run_check_init_receiver	<*>: exit <*>	TDLT2a3CheckInitReceiverTest.CaseExit	exe	check-for-check
+autotest__run_check_init_receiver	<*>: byte-identical JSON on a second run	TDLT2a3CheckInitReceiverTest.CaseDeterministic	exe	check-for-check
+autotest__run_check_init_receiver	<*>: CLI check-init --json equals the driver	TDLT2a3CheckInitReceiverTest.CaseCliJson	exe	check-for-check
+autotest__run_check_init_receiver	<*>: CLI exit equals the driver	TDLT2a3CheckInitReceiverTest.CaseCliExit	exe	check-for-check
+autotest__run_check_init_receiver	comparator control: a flipped verdict is reported	TDLT2a3CheckInitReceiverTest.ControlComparatorReportsFlip	exe	check-for-check
+autotest__run_check_init_receiver	comparator control: a missing receiver-unproven is reported	TDLT2a3CheckInitReceiverTest.ControlComparatorReportsDroppedReason	exe	check-for-check
+autotest__run_check_init_receiver	<*>	TDLT2a3CheckInitReceiverTest.FixtureIndexed	exe	skip-arm
+autotest__run_check_init_verdicts	index <*> (exit 0)	TDLT2a3CheckInitVerdictsTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_verdicts	<*>: <*> exact	TDLT2a3CheckInitVerdictsTest.CaseExact	exe	check-for-check
+autotest__run_check_init_verdicts	<*>: exit <*>	TDLT2a3CheckInitVerdictsTest.CaseExit	exe	check-for-check
+autotest__run_check_init_verdicts	<*>: byte-identical JSON on a second run	TDLT2a3CheckInitVerdictsTest.CaseDeterministic	exe	check-for-check
+autotest__run_check_init_verdicts	<*>: CLI check-init --json equals the driver	TDLT2a3CheckInitVerdictsTest.CaseCliJson	exe	check-for-check
+autotest__run_check_init_verdicts	<*>: CLI exit equals the driver	TDLT2a3CheckInitVerdictsTest.CaseCliExit	exe	check-for-check
+autotest__run_check_init_verdicts	positive control: init-order-hazard fires on solve-initorder	TDLT2a3CheckInitVerdictsTest.ControlInitOrderHazardFires	exe	check-for-check
+autotest__run_check_init_verdicts	positive control: <*>:<*> is MAY-BE-UNSET with writer-later-unit	TDLT2a3CheckInitVerdictsTest.ControlFindingsAreWriterLaterUnit	exe	check-for-check
+autotest__run_check_init_verdicts	twin: init-order-hazard is silent on solve-initorder-swapped	TDLT2a3CheckInitVerdictsTest.TwinSwappedIsSilent	exe	check-for-check
+autotest__run_check_init_verdicts	comparator control: a flipped verdict is reported	TDLT2a3CheckInitVerdictsTest.ControlComparatorReportsFlip	exe	check-for-check
+autotest__run_check_init_verdicts	<*>	TDLT2a3CheckInitVerdictsTest.FixtureIndexed	exe	skip-arm
