@@ -49,8 +49,8 @@ const
 function MissingRows(const pPrepText: string): TArray<string>;
 begin
   Result:= nil;
-  // the lifecycle runner was retired into its twin (1.70.1): the twin now names LspStubServer.exe
-  var Guards: TArray<string>:= ['tests\autotest\run_mcp_protocol_guard.ps1', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas'];
+  // the lifecycle and mcp_protocol runners were retired into their twins (1.70): the twins now name LspStubServer.exe / calls.sqlite
+  var Guards: TArray<string>:= ['tests\dltester\areas\t4fs5\DLT.T4fs5.McpProtocolGuard.pas', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas'];
   var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe'];
   var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN];
   for var R: Integer:= 0 to High(Guards) do
