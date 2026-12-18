@@ -1,0 +1,3 @@
+precondition: chained Twin has call + member-access rows, both with the >512-char receiver recorded	static+runtime	1	
+NEG: .Twin after a receiver the index lost -> nothing	static+runtime	1	
+bare Twin with uA and uB used -> one finding (1 in all)	static+runtime	1	

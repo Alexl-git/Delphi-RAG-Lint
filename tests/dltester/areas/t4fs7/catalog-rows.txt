@@ -14,3 +14,4 @@ run_forms_csv_v9.ps1	DLT.T4fs7.FormsCsvV9	t4fs7	19 tests
 run_forms_csv_v8.ps1	DLT.T4fs7.FormsCsvV8	t4fs7	26 tests	
 run_forms_csv_v6.ps1	DLT.T4fs7.FormsCsvV6	t4fs7	101 tests	
 run_ghost_ownership.ps1	DLT.T4fs7.GhostOwnership	t4fs7	7 tests	
+run_ghost_dfm_overlay.ps1	DLT.T4fs7.GhostDfmOverlay	t4fs7	19 tests	

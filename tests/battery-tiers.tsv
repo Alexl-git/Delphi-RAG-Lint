@@ -107,7 +107,6 @@ tests/autofix/run_v151_wid_scm_fixers.ps1	release	default: fast (4.5 s)	4.5
 tests/autofix/v151-FIX-OLD/run_v151_FIX-OLD_fixers.ps1	weekly	rule realdb: needs a real project or library DB	98.9
 tests/autotest/run_alias_rhs_refs.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_allow_supersedes_marker.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_ambiguous_unit_long_receiver.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_anon_method_rhs_write_ref.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_ansi_identifier_stored.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_apply_batch_gaps.ps1	release	default: fast (3.6 s)	3.6
@@ -433,7 +432,6 @@ tests/autotest/run_file_lookup_8dot3.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_find_callers_json_one_document.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
-tests/autotest/run_forms_csv_v10.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_forms_csv_v6.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_forward_decl_shadow.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
@@ -443,9 +441,7 @@ tests/autotest/run_function_result_while_true_exit.ps1	release	default: fast (1.
 tests/autotest/run_gate_adoption.ps1	weekly	rule slow: 38.5 s >= 20 s	38.5
 tests/autotest/run_generate_test_stub_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_ghost_dfm_overlay.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_ghost_no_inplace_write.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_ghost_ownership.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_ghost_text_endpoint_guard.ps1	release	default: fast (14.3 s)	14.3
 tests/autotest/run_grammar_shape_audit_149.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_grammar_shape_audit.ps1	release	default: fast (6.6 s)	6.6

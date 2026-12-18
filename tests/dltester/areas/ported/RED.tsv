@@ -1,0 +1,3 @@
+TDLAmbiguousLongReceiverTest.PreconditionLongReceiverRecorded	engine replaced by a stub (stub-engine.exe: index writes no DB)	sql --json parsed failed; stub engine fails this test
+TDLAmbiguousLongReceiverTest.ChainedTwinNotReported	NEG check: nothing may be reported for the chained .Twin; a stub engine reports nothing, so this test passes under the stub by nature (as the runner NEG)	passes under the stub; protected by the precondition and the bare-Twin positive control, both red under the stub
+TDLAmbiguousLongReceiverTest.BareTwinReportedOnce	engine replaced by a stub (stub-engine.exe: lint-all prints no finding)	Expected [1] but got [0] findings in all

@@ -891,3 +891,7 @@ autotest__run_hover_qname_row_order	e8ec05f98	PASS	PASS	exe
 autotest__run_forms_csv_v8	e8ec05f98	PASS	PASS	exe
 autotest__run_forms_csv_v9	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_c10_feature_parse_guard	e34c43719	PASS	PASS	exe
+autotest__run_forms_csv_v10	e8ec05f98	PASS	PASS	exe
+autotest__run_ambiguous_unit_long_receiver	e8ec05f98	PASS	PASS	exe
+autotest__run_ghost_ownership	e8ec05f98	PASS	PASS	exe
+autotest__run_ghost_dfm_overlay	e8ec05f98	PASS	PASS	exe
