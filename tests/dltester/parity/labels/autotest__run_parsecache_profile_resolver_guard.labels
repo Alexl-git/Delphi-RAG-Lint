@@ -1,0 +1,5 @@
+SETUP project index built	static+runtime	1	
+a uUnit.pas: 0 parser-error (active Debug config)	static+runtime	1	
+b uLoose.pas: >= 1 parser-error (POSITIVE CONTROL)	static+runtime	1	
+c --no-preprocess: >= 1 parser-error (SETUP)	static+runtime	1	
+d with-statement on line <*>	static+runtime	1	

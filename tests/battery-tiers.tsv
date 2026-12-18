@@ -667,7 +667,6 @@ tests/autotest/run_overview.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_overwrite_before_read_interface_release.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_overwrite_before_read_pretry.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_parsecache_profile_resolver_guard.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_parser_norefs.ps1	weekly	rule slow: 44.5 s >= 20 s	44.5
 tests/autotest/run_path_separator_guard.ps1	weekly	rule slow: 28.1 s >= 20 s	28.1
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
@@ -809,7 +808,6 @@ tests/autotest/run_v1512_chartzoom.ps1	weekly	rule node: runs node	2.8
 tests/autotest/run_v152_APP2.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_v152_ASYNC_hover.ps1	release	default: fast (18.4 s)	18.4
 tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
-tests/autotest/run_v152_BK-COLS2.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v152_BK-GATE.ps1	release	default: fast (16.1 s)	16.1
 tests/autotest/run_v152_BK-PERF.ps1	weekly	rule slow: 25.5 s >= 20 s	25.5
 tests/autotest/run_v152_BK-SCOPEUI.ps1	release	default: fast (5.7 s)	5.7
