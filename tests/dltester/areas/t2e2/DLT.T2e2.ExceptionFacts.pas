@@ -92,6 +92,9 @@ begin
   pBadRoutineFile:= 0;
   var V: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(Raw.IndexOf('{')));
   try
+    // as the runner: ConvertFrom-Json of an empty answer pipes ONE null row into its routine/file filter, so no answer at all counts as a bad row
+    if pRoutine <> '' then
+      pBadRoutineFile:= 1;
     var O: TJSONObject:= V as TJSONObject;
     if O = nil then
       Exit;
@@ -99,6 +102,7 @@ begin
     var A: TJSONArray:= O.GetValue('facts') as TJSONArray;
     if A = nil then
       Exit;
+    pBadRoutineFile:= 0;
     for var I: Integer:= 0 to A.Count - 1 do
       begin
         var F: TJSONObject:= A.Items[I] as TJSONObject;

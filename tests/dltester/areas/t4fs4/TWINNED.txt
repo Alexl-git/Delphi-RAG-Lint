@@ -24,3 +24,4 @@ BLOCKER NOTE: most "lsp/serve" blockers were met by TT4fRpc scripted stdin (stdi
 TWIN INTERNALS: every engine call is a spawned process (DLTESTER_ENGINE_EXE, no drag-lint.json beside it, engine COPIES with a scratch manifest only inside a TC4Fx folder); every --db passes TT4fDb.Guard; env vars (DRAGLINT_CONTEXT_DEFAULTS, DRAGLINT_DEBUG, DRAGLINT_FULLRULES_CHILD_EXE, STUB_*, DRAGLINT_STUB_LINGER, DRAGLINT_RENAME_TEST_UNGATED) are set only around the children and restored.
 run_lsp_switch_params_guard.ps1	DLT.T4fs4.LspSwitchParamsGuard	twinned (TB; staged drag-lint-switch.exe, TRegistry HKCU test root; AGREE)
 run_lsp_switch_vscode_guard.ps1	DLT.T4fs4.LspSwitchVscodeGuard	twinned (TB; staged exe, scratch workspace; AGREE)
+run_lsp_c10_feature_parse_guard.ps1 -> DLT.T4fs4.LspC10FeatureParseGuard   8 tests, 1:1 DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 8)

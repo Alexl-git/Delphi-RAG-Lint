@@ -1,0 +1,8 @@
+SETUP project index built	static+runtime	1	
+--no-preprocess: uLoose gets tokens on the FIRST branch (18-20), as if MYFEATURE were on	static+runtime	1	
+uUnit: tokens produced (begin on 18 kept - POSITIVE CONTROL)	static+runtime	1	
+uUnit: NO token on the inactive {$ELSE} body (22-24)	static+runtime	1	
+uUnit: inlay hint AValue: on the active call (19)	static+runtime	1	
+uUnit: no inlay hint on the inactive call (23)	static+runtime	1	
+uLoose: NO token on lines 18-20 (the OPPOSITE branch is active)	static+runtime	1	
+uLoose: a token on 22 (begin of the active {$ELSE} body)	static+runtime	1	

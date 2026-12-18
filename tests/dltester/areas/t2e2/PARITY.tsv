@@ -82,3 +82,30 @@ autotest__run_expr_bare_call_refs	a local variable in a condition is NOT a call 
 autotest__run_expr_bare_call_refs	find-callers resolves <*>	TDLT2fExprBareCallRefsTest.FindCallersResolvesAll	exe	check-for-check (loop over 5 routines)
 autotest__run_expr_bare_call_refs	<*> is NOT called dead	TDLT2fExprBareCallRefsTest.NotCalledDead	exe	check-for-check (loop over 5 routines)
 autotest__run_expr_bare_call_refs	a genuinely uncalled export IS still reported	TDLT2fExprBareCallRefsTest.UncalledStillReported	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	index exits 0	TDLT2fDuplicateUnitOnSearchPathTest.IndexExitsZero	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	positive: a\uDup.pas flagged	TDLT2fDuplicateUnitOnSearchPathTest.FirstDuplicateFlagged	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	positive: b\uDup.pas flagged	TDLT2fDuplicateUnitOnSearchPathTest.SecondDuplicateFlagged	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	message names the other file	TDLT2fDuplicateUnitOnSearchPathTest.MessageNamesOtherFile	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	severity is warning	TDLT2fDuplicateUnitOnSearchPathTest.SeverityIsWarning	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	negative: unique stem uUnique.pas not flagged	TDLT2fDuplicateUnitOnSearchPathTest.UniqueStemNotFlagged	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	only the two duplicate files are reported	TDLT2fDuplicateUnitOnSearchPathTest.OnlyTwoDuplicatesReported	exe	check-for-check
+autotest__run_exception_facts	index exits 0	TDLT2fExceptionFactsTest.IndexExitsZero	exe	check-for-check
+autotest__run_exception_facts	A. --target TypeFacts.Stamp: exact rows (<*>)	TDLT2fExceptionFactsTest.StampExactRows	exe	check-for-check
+autotest__run_exception_facts	A. count field equals the rows	TDLT2fExceptionFactsTest.StampCountEqualsRows	exe	check-for-check
+autotest__run_exception_facts	A. routine and file on every row	TDLT2fExceptionFactsTest.RoutineAndFileOnEveryRow	exe	check-for-check
+autotest__run_exception_facts	A. the trailing part selects the same rows	TDLT2fExceptionFactsTest.TrailingPartSelectsSameRows	exe	check-for-check
+autotest__run_exception_facts	A. raise E outside a handler: the param type, via=local	TDLT2fExceptionFactsTest.RaiseOutsideHandlerIsLocal	exe	check-for-check
+autotest__run_exception_facts	B. --name ELocal: raise, handler, handler-var raise, param raise	TDLT2fExceptionFactsTest.NameELocalRows	exe	check-for-check
+autotest__run_exception_facts	B. --name EAbort: the handler and its stamped reraise	TDLT2fExceptionFactsTest.NameEAbortHandlerAndReraise	exe	check-for-check
+autotest__run_exception_facts	B. bare --name EDup lists both types	TDLT2fExceptionFactsTest.BareNameListsBothEDup	exe	check-for-check
+autotest__run_exception_facts	B. qualified --name ExcB.EDup picks one	TDLT2fExceptionFactsTest.QualifiedNamePicksOne	exe	check-for-check
+autotest__run_exception_facts	B. no ancestry: --name Exception lists its own sites, not the raisers of its descendants	TDLT2fExceptionFactsTest.NoAncestryForException	exe	check-for-check
+autotest__run_exception_facts	C. text: the action, the type, the via, the count	TDLT2fExceptionFactsTest.TextOutputHasCount	exe	check-for-check
+autotest__run_exception_facts	D. neither selector exits 2	TDLT2fExceptionFactsTest.NoSelectorExitsTwo	exe	check-for-check
+autotest__run_exception_facts	D. both selectors exit 2	TDLT2fExceptionFactsTest.BothSelectorsExitTwo	exe	check-for-check
+autotest__run_exception_facts	D. a missing DB exits non-zero	TDLT2fExceptionFactsTest.MissingDbExitsNonZero	exe	check-for-check
+autotest__run_exception_facts	E. control: the compare FAILS on the set minus one row	TDLT2fExceptionFactsTest.CompareControlFailsOnMissingRow	exe	check-for-check
+autotest__run_exception_facts	E. an empty answer: exit 0, count 0	TDLT2fExceptionFactsTest.EmptyAnswerCountZero	exe	check-for-check
+autotest__run_exception_facts	F. a DB without the fact: the same site count	TDLT2fExceptionFactsTest.IndexExitsZero	exe	skip-arm
+autotest__run_exception_facts	F. a DB without the fact: the reraise reads unknown	TDLT2fExceptionFactsTest.IndexExitsZero	exe	skip-arm
+autotest__run_exception_facts	F. a DB without the fact: nothing reads bound	TDLT2fExceptionFactsTest.IndexExitsZero	exe	skip-arm

@@ -1,0 +1,1 @@
+TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [SETUP project index built failed: ] (5 of 8 cases of the fixture red)

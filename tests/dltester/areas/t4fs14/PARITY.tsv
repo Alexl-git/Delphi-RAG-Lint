@@ -339,3 +339,37 @@ autotest__run_info_verb	FIXTURE: planted older resolver stamp reads resolve-owed
 autotest__run_info_verb	FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got 'resolve-owed')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
 autotest__run_info_verb	text carries the resolve-owed verdict	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
 autotest__run_info_verb	text prints the SAME remedy the JSON form reports	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	schema is info/1	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	name is drag-lint	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	version present	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	license is MIT	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	build_date looks like a date	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter block present	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_delphi13 names a loaded module	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_dfm names a loaded module	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_delphi13 carries an mtime	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_delphi13 carries a byte size	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_delphi13 path resolves to a real file (C:\TEMP\claude\lanes\v170b\TESTCONVM\wt\src\cli\Win64\Debug\tree-sitter-delphi13.DLL)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_dfm carries an mtime	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_dfm carries a byte size	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.dll_dfm path resolves to a real file (C:\TEMP\claude\lanes\v170b\TESTCONVM\wt\src\cli\Win64\Debug\tree-sitter-dfm.DLL)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	tree_sitter.abi_note says these numbers are ABI versions	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	capabilities block present	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	exe_path resolves to a real file	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	platform is Win32|Win64	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	info (text) exits 0	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text form mentions MIT	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text form labels the tree-sitter number as an ABI version	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text form prints the delphi13 DLL stamp	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	FIXTURE: scratch index built with explicit --db	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	info --db (text) exits 0	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	FIXTURE: JSON verdicts are current/missing (got 'current'/'missing')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text names the built index with the JSON verdict 'current'	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text names the absent index with the JSON verdict 'missing'	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text prints no remedy line when no verdict owes one	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	CONTROL: without --db the text form prints no index line	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	FIXTURE: sqlite3.dll beside the engine (C:\TEMP\claude\lanes\v170b\TESTCONVM\wt\src\cli\Win64\Debug\sqlite3.dll)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	FIXTURE: older resolver stamp planted (sqlite rc=0)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got 'resolve-owed')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text carries the resolve-owed verdict	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_info_verb	text prints the SAME remedy the JSON form reports	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check

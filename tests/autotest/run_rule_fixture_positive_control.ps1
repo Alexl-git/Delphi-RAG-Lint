@@ -65,7 +65,7 @@ $Allowlist = @(
 )
 # Store-backed / project-wide ids whose fixtures live in their own runner, not in tests\lint (added by INT lane IPC):
 #   taint-*                       -> tests\autotest\run_taint_rules.ps1 + run_taint_library.ps1 (tests\lint-project\taint*)
-#   duplicate-unit-on-search-path -> tests\autotest\run_duplicate_unit_on_search_path.ps1
+#   duplicate-unit-on-search-path -> the DLTester twin tests\dltester\areas\t2e2\DLT.T2e2.DuplicateUnitOnSearchPath.pas (runner retired 1.70)
 #   pp-unresolved-if              -> tests\autotest\run_index_pp_consts.ps1
 $Allowlist += @('taint-sql-injection', 'taint-command-injection', 'taint-path-traversal',
     'duplicate-unit-on-search-path', 'pp-unresolved-if')

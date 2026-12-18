@@ -376,7 +376,6 @@ tests/autotest/run_dpk_project_target.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_dpr_own_calls.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_dpr_uses_ignores_comments.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_duplicate_code_marker_either_end.ps1	weekly	rule slow: 33.9 s >= 20 s	33.9
-tests/autotest/run_duplicate_unit_on_search_path.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_encoding_guard_barecr_control.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_encoding_guard_ps51_parity.ps1	weekly	rule slow: 36.4 s >= 20 s	36.4
 tests/autotest/run_encoding_guard.ps1	weekly	rule node: runs node	11.9
@@ -387,7 +386,6 @@ tests/autotest/run_enum_ordinal_overflow.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_enum_read_inside_with.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_ex3_lint_uses_include.ps1	release	default: fast (7.1 s)	7.1
 tests/autotest/run_ex3_project_facts.ps1	release	default: fast (16.2 s)	16.2
-tests/autotest/run_exception_facts.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_exe_freshness.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
 tests/autotest/run_exports_clause_refs.ps1	release	default: fast (4.2 s)	4.2
@@ -437,8 +435,6 @@ tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.
 tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_forms_csv_v10.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_forms_csv_v6.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_forms_csv_v8.ps1	release	default: fast (2.5 s)	2.5
-tests/autotest/run_forms_csv_v9.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_forward_decl_shadow.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
 tests/autotest/run_fresh_findings.ps1	release	default: fast (11.0 s)	11.0
@@ -467,7 +463,6 @@ tests/autotest/run_hover_inherited_prop_type.ps1	release	default: fast (12.9 s)	
 tests/autotest/run_hover_interface_implementors.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_hover_member_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_hover_member_overload_guard.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_hover_qname_row_order.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
 tests/autotest/run_index_active_config_guard.ps1	release	default: fast (10.8 s)	10.8
@@ -508,7 +503,6 @@ tests/autotest/run_index_utc_stamps.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_index_wal_checkpointed.ps1	release	default: fast (6.2 s)	6.2
 tests/autotest/run_index_walk_progress.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_indexjob_tests.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_info_verb.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_install_vsix_missing_code_guard.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_json_error_stdout.ps1	weekly	rule realdb: needs a real project or library DB	12.9
 tests/autotest/run_json_stdout_parses_on_stale_index.ps1	weekly	rule slow: 63.0 s >= 20 s	63.0
@@ -531,7 +525,6 @@ tests/autotest/run_lintall_scan_slot_labels.ps1	release	default: fast (13.5 s)	1
 tests/autotest/run_lintfix_compilegate.ps1	weekly	rule slow: 27.8 s >= 20 s	27.8
 tests/autotest/run_lone_cr_line_accounting.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_lsp_active_stores_guard.ps1	release	default: fast (10.8 s)	10.8
-tests/autotest/run_lsp_c10_feature_parse_guard.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_lsp_c9_preprocess_guard.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_lsp_call_hierarchy_guard.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_lsp_caller_counts_guard.ps1	release	default: fast (6.4 s)	6.4

@@ -22,4 +22,4 @@ run_fresh_db_notes.ps1	TWINNED	DLT.T4fs14.FreshDbNotes DELETED 1.70 TESTCONVG (e
 run_index_halfread_guard	TWINNED
 run_index_path_relative.ps1	TWINNED	TDLT4fs14IndexPathRelativeTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 20)
 run_member_access_refs	TWINNED
-run_info_verb	TWINNED
+run_info_verb.ps1	TWINNED	TDLT4fs14InfoVerbTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 34 of 34)

@@ -1,0 +1,8 @@
+autotest__run_lsp_c10_feature_parse_guard	SETUP project index built	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	--no-preprocess: uLoose gets tokens on the FIRST branch (18-20), as if MYFEATURE were on	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	uUnit: tokens produced (begin on 18 kept - POSITIVE CONTROL)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	uUnit: NO token on the inactive {$ELSE} body (22-24)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	uUnit: inlay hint AValue: on the active call (19)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	uUnit: no inlay hint on the inactive call (23)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	uLoose: NO token on lines 18-20 (the OPPOSITE branch is active)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_c10_feature_parse_guard	uLoose: a token on 22 (begin of the active {$ELSE} body)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check

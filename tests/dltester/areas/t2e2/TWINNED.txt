@@ -1,13 +1,13 @@
 run_dotted_lhs_ref_kind
 run_double_free_loops_and_members
 run_duplicate_code_marker_either_end
-run_duplicate_unit_on_search_path
+run_duplicate_unit_on_search_path.ps1	TWINNED	TDLT2fDuplicateUnitOnSearchPathTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 6 of 7)
 run_enum_ordinal_overflow
 run_enum_read_inside_with
 run_enum_scoped_decline
 run_exception_class_fits.ps1	TWINNED	TDLT2fExceptionClassFitsTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 run_exception_class_naming.ps1	TWINNED	TDLT2fExceptionClassNamingTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 16)
-run_exception_facts
+run_exception_facts.ps1	TWINNED	TDLT2fExceptionFactsTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 14 of 17; the runner's optional baseline-engine arm F (second engine) is left out of the twin)
 run_expr_bare_call_refs
 run_extgaps2_extraction.ps1	TWINNED	TDLT2fExtgaps2ExtractionTest DELETED 1.70 TESTCONVI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 15)
 run_enum_scoped_decline.ps1	TWINNED	DLT.T2e2.EnumScopedDecline DELETED 1.70 TESTCONVG (exe-mode AGREE PASS/PASS, same engine; grouped tests; RED: stub engine fails 12 of 12)
@@ -30,6 +30,5 @@ run_file_facts_v25_read_compat.ps1 -- needs direct sqlite write (UPDATE schema_m
 
 PARTIAL TWIN NOTES
 run_facts_ref_types.ps1 -- DROP TABLE ref_types / --resolve-only refill arms not twinned (read-only sql verb)
-run_exception_facts.ps1 -- optional baseline-engine arm F not twinned (second engine)
 run_file_facts_v25_tables.ps1 -- -ExpectEmpty stub mode not twinned
 
