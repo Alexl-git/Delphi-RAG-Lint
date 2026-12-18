@@ -14,7 +14,7 @@ run_uba_typed_method_modes	TWINNED
 run_reftype_refs	TWINNED
 run_prop_access_migrate	TWINNED
 run_resolver_note_names_versions	TWINNED
-run_purity_storage	TWINNED
+run_purity_storage	TWINNED DELETED 1.70 TESTCONVN (exe-mode AGREE PASS/PASS, same engine, 8 checks; RED: stub engine fails 7 of 8)
 run_prop_access_extract	TWINNED
 run_schema_read_compat	TWINNED
 run_readonly_concurrency_guard	TWINNED

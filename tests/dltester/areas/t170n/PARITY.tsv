@@ -1,0 +1,75 @@
+autotest__run_v168_GAPS168_dbtaint	fixture index built	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	fixture names 3 HIT and 2 CONTROL lines	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T1 default config: exactly the HIT lines fire	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T1 every finding is a weak source (warning)	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T2 FieldByName(..).AsString is reported as TField.AsString	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T6 fixture names 1 NOCMD, 1 NOPATH, 1 CMDHIT, 1 PATHHIT line	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T6 DB column -> ShellExecute: no taint-command-injection finding	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T6 DB column -> file path: no taint-path-traversal finding	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T6 positive control: a non-DB source still reaches ShellExecute	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T6 positive control: a non-DB source still reaches a file path	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T3 opt-out: taint.disable of the db-field-* rows silences them	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T4 catalogue: 6 db-* rows, none "enabled": false	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T7 catalogue: every db-* row has categories [sql] only	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v168_GAPS168_dbtaint	T5 library mode (refs.external_target): exactly the HIT lines fire	TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck	exe	check-for-check
+autotest__run_v152_RENFACT	f0 index-access refs are written (got <*>)	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d1 default read: 'default ', Bag[0] -> RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d2 default write: Bag[0]:= TItem.Create(6) -> RfTypes.TBag.Items/write	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d3 inherited default: 'inherited ', Child[0] -> RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d4 property then default: Shelf.Bag[0].Kind -> RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d5 own index then default: Shelf.Bags[0][0].Kind -> - RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d6 two-index default: N:= Grid[1, 2] -> RfTypes.TGrid.Cells/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d7 nested defaults: Rack[0][0].Kind -> RfTypes.TRack.Bags/read RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d8 interface default: Row[3] -> RfTypes.IRow.Values/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d9 Self default: Result:= Self[0].Kind -> RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d10 field default: Result:= FBag[pIndex] -> RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d11 default as an argument: List.Add(Bag[0]) -> RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	d12 array target, default rhs: Arr[0]:= Bag[0] -> - RfTypes.TBag.Items/read	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c1 named indexed property: Bag.Items[0].Kind -> -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c2 own index only: Shelf.Bags[0].FirstKind -> -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c3 non-default indexed: Shelf.Slots[0].Kind -> -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c4 array and string: 'array ', Arr[0].Kind -> - -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c5 library list heritage: List[0].Kind -> -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c6 own property by name: Result:= Items[0].Kind -> -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	c7 library field: Result:= FList[pIndex] -> -	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	u1 usages <*> reads 11 (got <*>)	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	u2 usages <*> writes 1 (got <*>)	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	f1 find-callers SetItem names RunAll (the implicit write)	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	r1 rename plan edits exactly the 3 named sites (got <*>)	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	check-for-check
+autotest__run_v152_RENFACT	{0}: {1} -> {2}	TDLT170nV152RenfactTest.T1V152RenfactCheck	exe	skip-arm
+autotest__run_v152_FUSCOPE_usages_scope	P0 bare --name Run answers both of One's declarations (unchanged)	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	P1 bare name with no position reports the scope it answered: project	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	S1 default at A.Run binds TAlpha.Run only	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	S2 default at A.Run: one call, scope symbol	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	S3 --scope symbol at B.Run binds TBeta.Run with its two calls	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	S4 a qualified --name is bound: scope symbol, TAlpha.Run only	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	S5 on the implementation header of TAlpha.Run: bound to it, one call	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	R1 --scope project at A.Run: every Run of One (2 decls, 3 calls)	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	G1 --scope group: One + Two, not Three	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	G2 --scope group lists the two databases it read	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	E1 --scope everywhere: One + Two + Three	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	X1 unknown scope: exit 2, names the four words	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	M1 MCP find_usages at A.Run: scope symbol bound to TAlpha.Run, one call row	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v152_FUSCOPE_usages_scope	M2 MCP find_usages scope everywhere: Delta (third project) is listed	TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck	exe	check-for-check
+autotest__run_v156_G41	fixture <*> is <*> lines on disk	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	hotspots exits 0	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	sizes, complexities and fills equal the pinned table	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	area order follows the sizes: HA>HC>HB	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	areas are proportional to the line counts within 15 percent	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	meta: Units=3, Hot=1, Hidden=0, Findings=not stored	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	the chart states that no findings are stored	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	csv: HA hottest routine WorkHA with cyclomatic 25	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	--cap 2 draws the two largest units (HA, HC), Hidden=1	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	PC-2 the pin comparer rejects the table with HA fill changed	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	PC-1 variant (HA 2 ifs, HC 30 ifs): the hottest unit is HC (cc 31, high fill), HA falls to the low fill	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	PC-3 variant (HB grows to 200 lines): HB has the largest area	TDLT170nV156G41Test.T1V156G41Check	exe	check-for-check
+autotest__run_v156_G41	RED hotspots refused as unknown question	TDLT170nV156G41Test.T1V156G41Check	exe	skip-arm
+autotest__run_profile_calls_identity	S1-full	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	S1-empty	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	S1-zero	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	S1-unknown	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	S1-missing	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	T1	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	T2	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	I1-control	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check
+autotest__run_profile_calls_identity	I1	TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck	exe	check-for-check

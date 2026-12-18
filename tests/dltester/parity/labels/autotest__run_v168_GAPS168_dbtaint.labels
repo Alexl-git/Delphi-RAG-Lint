@@ -1,0 +1,14 @@
+fixture index built	static+runtime	1	
+fixture names 3 HIT and 2 CONTROL lines	static+runtime	1	
+T1 default config: exactly the HIT lines fire	static+runtime	1	
+T1 every finding is a weak source (warning)	static+runtime	1	
+T2 FieldByName(..).AsString is reported as TField.AsString	static+runtime	1	
+T6 fixture names 1 NOCMD, 1 NOPATH, 1 CMDHIT, 1 PATHHIT line	static+runtime	1	
+T6 DB column -> ShellExecute: no taint-command-injection finding	static+runtime	1	
+T6 DB column -> file path: no taint-path-traversal finding	static+runtime	1	
+T6 positive control: a non-DB source still reaches ShellExecute	static+runtime	1	
+T6 positive control: a non-DB source still reaches a file path	static+runtime	1	
+T3 opt-out: taint.disable of the db-field-* rows silences them	static+runtime	1	
+T4 catalogue: 6 db-* rows, none "enabled": false	static+runtime	1	
+T7 catalogue: every db-* row has categories [sql] only	static+runtime	1	
+T5 library mode (refs.external_target): exactly the HIT lines fire	static+runtime	1	

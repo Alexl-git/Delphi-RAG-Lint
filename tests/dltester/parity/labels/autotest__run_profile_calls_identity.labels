@@ -1,0 +1,9 @@
+S1-full	static+runtime	1	
+S1-empty	static+runtime	1	
+S1-zero	static+runtime	1	
+S1-unknown	static+runtime	1	
+S1-missing	static+runtime	1	
+T1	static+runtime	1	
+T2	static+runtime	1	
+I1-control	static+runtime	1	
+I1	static+runtime	1	
