@@ -68,9 +68,25 @@ foreach ($form in 'new', 'old', 'legacy') {
     $rl = @(& { $ErrorActionPreference = 'Continue'; & $bin 2>&1 | ForEach-Object { "$_" } })
     $rl | Where-Object { $_ -match '^FAIL' } | ForEach-Object { Write-Host "  ${form}: $_" -ForegroundColor Red }
     $sum = $rl | Where-Object { $_ -match '^SUMMARY ' } | Select-Object -Last 1
-    $want = if ($form -eq 'legacy') { 'pass=3 fail=0' } else { 'pass=67 fail=0' }  # v158 ORMGEN S7: +1 registry check; 1.65 ORMT-A2: +1 N0 (TPicture setter)
+    $want = if ($form -eq 'legacy') { 'pass=3 fail=0' } else { 'pass=68 fail=0' }  # v158 ORMGEN S7: +1 registry check; 1.65 ORMT-A2: +1 N0 (TPicture setter); v170 REGSPLIT: +1 R1 (uMicOrmRegister)
     Check "${form}: the program passes ($sum)" ($sum -match ($want + '$'))
   } else { Check "${form}: program built" $false }
+  # v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the u units register nothing; gen-orm writes ONE design-time unit
+  # (uMicOrmRegister) and the design-only package dclMicOrm.dpk. The package compiles; the only units it imports
+  # implicitly are the ORM3 COMMON stubs (static by ruling) -- an RTL / VCL / FireDAC unit there would collide in the IDE
+  if ($form -eq 'new') {
+    $u = [IO.File]::ReadAllText((Join-Path $src 'uORMFIX.PAS'))
+    Check 'new: the u unit declares no Register and calls no RegisterComponents' ($u -notmatch '(?im)^\s*procedure\s+Register\s*;|RegisterComponents\(')
+    $pbat = Join-Path $Work 'compile-package.bat'
+    $plog = Join-Path $Work 'compile-package.log'
+    [IO.File]::WriteAllText($pbat, ("@echo off`r`ncall `"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat`"`r`ncd /D `"$src`"`r`n" +
+      "dcc64 -B -Q -NU`"$out`" -LE`"$out`" -LN`"$out`" -U`"$stubs`" -NSSystem;Winapi;System.Win;Data;Vcl dclMicOrm.dpk`r`necho BUILD_EXITCODE=%errorlevel%`r`n"), [Text.Encoding]::ASCII)
+    Start-Process -FilePath cmd.exe -ArgumentList ('/c ""' + $pbat + '" > "' + $plog + '" 2>&1"') -Wait -NoNewWindow
+    $pl = Get-Content -LiteralPath $plog -Raw
+    Check 'new: the design-time package dclMicOrm.dpk compiles' (($pl -match 'BUILD_EXITCODE=0') -and (Test-Path -LiteralPath (Join-Path $out 'dclMicOrm.bpl'))) (($pl -split "`n" | Select-String 'Error|Fatal' | Select-Object -First 6) -join ' | ')
+    $imp = @([regex]::Matches($pl, "W1033 Unit '([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notmatch '^(uMic\w+|MSCTYPES|IuMicObject|MStreams)$' })
+    Check 'new: the package imports no RTL / VCL / FireDAC unit implicitly (its requires cover them)' ($imp.Count -eq 0) ($imp -join ',')
+  }
 }
 # ---- lint of the generated units (project DB of its own, engine read-only) ----
 # v158 ORMGEN S7: EVERY rule of the acceptance set (default rules + magic-literal,
@@ -99,7 +115,7 @@ if (-not $SkipLint) {
     & { $ErrorActionPreference = 'Continue'; & $Exe index --project (Join-Path $dir 'OrmGenAssignRun.dpr') --db $db --library-db $LibraryDb *> (Join-Path $dir 'index.log') }
     & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --library-db $LibraryDb --enable ($enable -join ',') --json 2> (Join-Path $dir 'lint.err') | Out-File -LiteralPath $js -Encoding ascii }
     $all = @(Get-Content -LiteralPath $js -Raw | ConvertFrom-Json | ForEach-Object { $_ })
-    $gen = @($all | Where-Object { $_.file_path -match '(?i)\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|uMic(Server|Client)DataService|LintBad)\.pas$' })
+    $gen = @($all | Where-Object { $_.file_path -match '(?i)\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|uMic(Server|Client)DataService|uMicOrmRegister|LintBad)\.pas$' })
     return [pscustomobject]@{ Total = $all.Count; Gen = $gen }
   }
   $ld = Join-Path $Work 'lint-new'
@@ -114,9 +130,11 @@ if (-not $SkipLint) {
   # (review-marker-stale / -unused are enabled); the lint-bad control below strips those markers and sees both rules fire.
   $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) })
   Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  # v170 REGSPLIT: the palette review moved from every u unit to the ONE registration unit
   $mk = @(Select-String -LiteralPath (Join-Path $ld 'uORMFIX.PAS') -Pattern '// dl:ok (component-palette-icon|rtti-unavailable)@' | ForEach-Object { $_.Matches[0].Groups[1].Value })
-  Check "lint new: uORMFIX carries the generator markers (1 component-palette-icon, 2 rtti-unavailable; got $($mk.Count))" (
-    (@($mk | Where-Object { $_ -eq 'component-palette-icon' }).Count -eq 1) -and (@($mk | Where-Object { $_ -eq 'rtti-unavailable' }).Count -eq 2))
+  $mr = @(Select-String -LiteralPath (Join-Path $ld 'uMicOrmRegister.PAS') -Pattern '// dl:ok (component-palette-icon)@' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+  Check "lint new: uORMFIX carries 2 rtti-unavailable markers and no palette marker, uMicOrmRegister the one component-palette-icon marker (got $($mk.Count) / $($mr.Count))" (
+    (@($mk | Where-Object { $_ -eq 'component-palette-icon' }).Count -eq 0) -and (@($mk | Where-Object { $_ -eq 'rtti-unavailable' }).Count -eq 2) -and ($mr.Count -eq 1))
   foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
   # v159 ORMGEN2 S6 (owner Q158-ORM-4): the generator verbs computing the uses clauses with the index
   # (--db = the fixture's project DB just built, --library-db) write units that are just as lint-clean;
@@ -192,14 +210,19 @@ if (-not $SkipLint) {
   [IO.File]::Copy((Join-Path $stubs 'LintBad.pas'), (Join-Path $lb 'LintBad.pas'), $true)
   $dpr = Join-Path $lb 'OrmGenAssignRun.dpr'
   [IO.File]::WriteAllText($dpr, [IO.File]::ReadAllText($dpr).Replace('  uFixtureRegistry;', "  uFixtureRegistry,`r`n  LintBad;"), [Text.Encoding]::ASCII)
-  # v170 ORMGENLINT positive control: without the generator markers the two rules fire on uORMFIX (else the markers are vacuous)
-  $ufx = Join-Path $lb 'uORMFIX.PAS'
-  [IO.File]::WriteAllText($ufx, [regex]::Replace([IO.File]::ReadAllText($ufx), '[ \t]*// dl:ok (component-palette-icon|rtti-unavailable)@[^\r\n]*', ''), [Text.Encoding]::ASCII)
+  # v170 ORMGENLINT positive control: without the generator markers the two rules fire (else the markers are vacuous);
+  # v170 REGSPLIT: component-palette-icon on uMicOrmRegister (once, all three classes on one line), rtti-unavailable on uORMFIX
+  foreach ($mf in 'uORMFIX.PAS', 'uMicOrmRegister.PAS') {
+    $ufx = Join-Path $lb $mf
+    [IO.File]::WriteAllText($ufx, [regex]::Replace([IO.File]::ReadAllText($ufx), '[ \t]*// dl:ok (component-palette-icon|rtti-unavailable)@[^\r\n]*', ''), [Text.Encoding]::ASCII)
+  }
   $c = Get-LintFindings $lb
   foreach ($cr in $controlRules) { Check "lint control: $cr fires on LintBad.pas" (@($c.Gen | Where-Object { $_.rule -eq $cr -and $_.file_path -match '(?i)\\LintBad\.pas$' }).Count -gt 0) }
   $uc = @($c.Gen | Where-Object { $_.file_path -match '(?i)\\uORMFIX\.pas$' })
-  Check "lint control: markers stripped, uORMFIX fires component-palette-icon (1) and rtti-unavailable (2 info)" (
-    (@($uc | Where-Object rule -eq 'component-palette-icon').Count -eq 1) -and (@($uc | Where-Object { $_.rule -eq 'rtti-unavailable' -and $_.severity -eq 'info' }).Count -eq 2)) (($uc | ForEach-Object { "$($_.start_line) $($_.rule)" }) -join ' | ')
+  $rc = @($c.Gen | Where-Object { $_.file_path -match '(?i)\\uMicOrmRegister\.pas$' })
+  Check "lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), uORMFIX rtti-unavailable (2 info) and no palette finding" (
+    (@($rc | Where-Object rule -eq 'component-palette-icon').Count -eq 3) -and (@($rc | Where-Object rule -eq 'component-palette-icon' | ForEach-Object start_line | Sort-Object -Unique).Count -eq 1) -and
+    (@($uc | Where-Object rule -eq 'component-palette-icon').Count -eq 0) -and (@($uc | Where-Object { $_.rule -eq 'rtti-unavailable' -and $_.severity -eq 'info' }).Count -eq 2)) ((@($uc) + @($rc) | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
   }
 }
 Write-Host "SUMMARY pass=$($script:pass) fail=$($script:fail)"

@@ -81,8 +81,9 @@ type
     /// <summary>Owner ruling 6: every generated AssignTo copies through `var LDest:= Tmc<T>(pDest);` and no generated
     /// unit holds a `with` statement.</summary>
     [Test] procedure AssignToCopiesThroughTypedLocal;
-    /// <summary>v170 ORMGENLINT control: with the generator markers stripped from uORMFIX, component-palette-icon (1) and the
-    /// info-level rtti-unavailable (2: BCD, STAMP) fire there, so the zero in NoFindingOfAnyRule is the markers' doing.</summary>
+    /// <summary>v170 ORMGENLINT control: with the generator markers stripped, the info-level rtti-unavailable (2: BCD, STAMP)
+    /// fires on uORMFIX and (v170 REGSPLIT) component-palette-icon on uMicOrmRegister only -- once per class, all on its one
+    /// RegisterComponents line -- so the zero in NoFindingOfAnyRule is the markers' doing.</summary>
     [Test] procedure GeneratorMarkersAreNotVacuous;
     /// <summary>The DI project indexed the unit (positive control of the DI lint: a unit outside the closure has no
     /// finding and would pass vacuously).</summary>
@@ -125,9 +126,13 @@ const
   ENABLE_RULES = 'multiple-statements-per-line,magic-literal,commented-out-code,with-hides-outer-symbol,with-statement,' +
     'unused-unit-in-uses,doc-placeholder,is-not-operator,unused-local,property-accessor-name,raise-bare-exception,' +
     'review-marker-stale,review-marker-unused';
-  GEN_FILE_RX = '\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|uMic(Server|Client)DataService)\.pas$';
+  GEN_FILE_RX = '\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|uMic(Server|Client)DataService|uMicOrmRegister)\.pas$';
   LINTBAD_RX = '\\LintBad\.pas$';  // dl:ok hardcoded-absolute-path@d086 -- REVIEWED 2026-12-12 v169 ORM168: a regular expression over lint file_path values, not a filesystem path
   UORMFIX_RX = '(^|[^\w])uORMFIX\.pas$';
+  { v170 REGSPLIT: the one design-time unit with Register (the u units register nothing) }
+  REGISTER_UNIT = 'uMicOrmRegister.PAS';
+  UREGISTER_RX = '(^|[^\w])uMicOrmRegister\.pas$';
+  FIXTURE_CLASSES = 3;
   GEN_MARKER_RX = '[ \t]*// dl:ok (component-palette-icon|rtti-unavailable)@[^\r\n]*';
   RULE_PALETTE_ICON = 'component-palette-icon';
   RULE_RTTI = 'rtti-unavailable';
@@ -138,6 +143,7 @@ const
   MSG_LEN = 300;
   FIELD_COUNT = 5;
   IX_SEVERITY = 3;
+  IX_LINE = 2;
   ASSIGN_DPR = 'OrmGenAssignRun.dpr';
   DI_DPR = 'DiRun.dpr';
   DI_FILE_RX = '\\(uDIContainerConfig(_Client)?|uMic(Server|Client)DataService|uMicStreamFields)\.pas$';
@@ -262,9 +268,12 @@ begin
     CopyAll(Ld, '*.pas', Lb, '');
     CopyAll(Ld, '*.dpr', Lb, '');
     TFile.Copy(TPath.Combine(Stubs, 'LintBad.pas'), TPath.Combine(Lb, 'LintBad.pas'), True);
-    { v170 ORMGENLINT: the control folder's uORMFIX loses its generator markers (GeneratorMarkersAreNotVacuous) }
-    var Ufx: string:= TPath.Combine(Lb, 'uORMFIX.PAS');
-    TFile.WriteAllText(Ufx, TRegEx.Replace(TFile.ReadAllText(Ufx), GEN_MARKER_RX, ''), TEncoding.ASCII);
+    { v170 ORMGENLINT / REGSPLIT: the control folder's uORMFIX and uMicOrmRegister lose their generator markers (GeneratorMarkersAreNotVacuous) }
+    for var Mf: string in ['uORMFIX.PAS', REGISTER_UNIT] do
+    begin
+      var Ufx: string:= TPath.Combine(Lb, Mf);
+      TFile.WriteAllText(Ufx, TRegEx.Replace(TFile.ReadAllText(Ufx), GEN_MARKER_RX, ''), TEncoding.ASCII);
+    end;
     var Dpr: string:= TPath.Combine(Lb, 'OrmGenAssignRun.dpr');
     TFile.WriteAllText(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry;', '  uFixtureRegistry,'#13#10'  LintBad;'), TEncoding.ASCII);
     FBad:= LintFolder(Lb, Lib);
@@ -313,7 +322,12 @@ begin
   for var Row: string in Matching(FBad, UORMFIX_RX, RULE_RTTI) do
     if Row.Split(['|'], FIELD_COUNT)[IX_SEVERITY] = 'info' then
       Inc(Rtti);
-  Assert.AreEqual(1, Integer(Length(Matching(FBad, UORMFIX_RX, RULE_PALETTE_ICON))), 'component-palette-icon on the stripped uORMFIX');
+  { v170 REGSPLIT: the palette finding is the registration unit's -- one per class, all on the one reviewed line -- and none is uORMFIX's }
+  Assert.AreEqual(0, Integer(Length(Matching(FBad, UORMFIX_RX, RULE_PALETTE_ICON))), 'component-palette-icon on the stripped uORMFIX');
+  var Palette: TArray<string>:= Matching(FBad, UREGISTER_RX, RULE_PALETTE_ICON);
+  Assert.AreEqual(FIXTURE_CLASSES, Integer(Length(Palette)), 'component-palette-icon on the stripped uMicOrmRegister');
+  for var Row: string in Palette do
+    Assert.AreEqual(Palette[0].Split(['|'], FIELD_COUNT)[IX_LINE], Row.Split(['|'], FIELD_COUNT)[IX_LINE], 'the classes share the one reviewed line');
   Assert.AreEqual(RTTI_NOTES, Rtti, 'info-level rtti-unavailable on the stripped uORMFIX');
 end;
 

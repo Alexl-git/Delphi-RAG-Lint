@@ -10,6 +10,9 @@ uFIB_FIELDS_INFO_SERVER.PAS          same
 uSTATIONS_SERVER.PAS                 region 9 hand-edited (Year > 0 guard, AsMemo, AsByteStr for STATIONTYPE)
 uGRIDLAYT.PAS                        1.65 ORMT-A2 (A9): TPicture is owned now -- regions 14 / 15 gain its Create / Free (LegacyForm cannot tell a TPicture Free from a list Free)
 uTOOLS.PAS                           same
+# v170 REGSPLIT (owner 2026-12-06, ORMGEN8): a fresh u unit no longer declares Register -- uMicOrmRegister.PAS + dclMicOrm.dpk
+# (gen-orm) register the classes. Register sits OUTSIDE the DB-RAD regions, so update-orm keeps an ORM3 unit's own Register and
+# this golden (regions only) sees no difference; gen-orm's registration unit leaves such a unit to register itself.
 # @region <id> <the one change>: a region that differs from the unit ONLY by that change counts as
 # DELIBERATE-DRIFT (LegacyForm in OrmGenTests.dpr reverses exactly it). Any other difference in the
 # same region is still DIFFERENT. An @region no unit shows any more is STALE and fails: delete it.

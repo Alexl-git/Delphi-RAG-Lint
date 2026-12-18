@@ -29,6 +29,7 @@ uses
   uORMFIX_CLIENT,
   uPLAINFIX_SERVER,
   uPLAINFIX_CLIENT,
+  uMicOrmRegister, { v170 REGSPLIT: compiled and linted with the units it registers; Register is the IDE's to call }
   uFixtureRegistry;
 
 type
@@ -573,6 +574,31 @@ begin
   end;
 end;
 
+{ v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the one design-time Register hands every generated Tmc class to the IDE's
+  palette hook, on the Micronite page; the runtime units register nothing (the IDE would see each class once) }
+var
+  GPage: string;
+  GRegistered: TArray<string>;
+
+procedure CaptureRegistration(const pPage: string; const pClasses: array of TComponentClass);
+begin
+  GPage := pPage;
+  for var C: TComponentClass in pClasses do
+    GRegistered := GRegistered + [C.ClassName];
+end;
+
+procedure TestRegister;
+begin
+  RegisterComponentsProc := CaptureRegistration;
+  try
+    uMicOrmRegister.Register;
+  finally
+    RegisterComponentsProc := nil;
+  end;
+  Check('R1 uMicOrmRegister.Register puts the three generated classes on the Micronite page, each once',
+    (GPage = 'Micronite') and (string.Join(',', GRegistered) = 'TmcEMPTYFIX,TmcORMFIX,TmcPLAINFIX'));
+end;
+
 begin
   try
     Check('registry: the fixture registers its four data services', Length(RegisteredServices) = 4);  // dl:ok magic-literal@4f2f -- REVIEWED 2026-11-29 NITS: test data (number of services the fixture registers, asserted by name in the message)
@@ -586,6 +612,7 @@ begin
     TestForeign;
     TestPlainAndEmpty;
     TestStream;
+    TestRegister;
   except
     on E: Exception do
     begin
