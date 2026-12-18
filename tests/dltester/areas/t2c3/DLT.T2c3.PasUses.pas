@@ -501,7 +501,7 @@ begin
     begin
       Result:= AnsiCompareText(A, B);
     end));
-  Assert.AreEqual('OLD_MAX,OldGlobal', TCA.Join(Names, ','), TCA.Node(FR.J, 'uses').ToJSON);
+  Assert.AreEqual('OLD_MAX,OldGlobal', TCA.Join(Names, ','), if V = nil then 'no "uses" node: ' + FR.Out else V.ToJSON);
 end;
 
 procedure TDLT2c3PasUsesTest.N1_ElevenRowsNoData;

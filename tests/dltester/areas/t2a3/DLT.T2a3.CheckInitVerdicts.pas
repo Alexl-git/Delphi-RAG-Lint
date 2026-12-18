@@ -287,9 +287,11 @@ end;
 
 procedure TDLT2a3CheckInitVerdictsTest.ControlFindingsAreWriterLaterUnit;
 begin
-  var V: TJSONValue:= TJSONObject.ParseJSONValue(FSuite.Texts[0]);
+  Assert.IsTrue(Length(FSuite.Texts) > 0, 'no driver answer for case 0');
+  var V: TJSONValue:= TDLJson.RequireObject(FSuite.Texts[0], 'check-init driver answer');
   try
     var UseArr: TJSONArray:= (V as TJSONObject).GetValue('uses') as TJSONArray;
+    Assert.IsNotNull(UseArr, 'driver answer has no "uses" array');
     for var Spot: string in HazardFindings('solve-initorder') do
     begin
       var Ok: Boolean:= False;

@@ -347,7 +347,7 @@ begin
     Allow(Ctx, HashedFile, 11, Rule1);  // dl:ok magic-literal@3374 -- REVIEWED 2026-12-08 DTEST4F: expected fixture literal, line number, column or LSP request id copied from the runner check
     var M: TMatch:= TRegEx.Match(LineText(HashedFile, 11), 'dl:ok with-statement@([0-9a-f]{4})');  // dl:ok magic-literal@6dbb -- REVIEWED 2026-12-08 DTEST4F: expected fixture literal, line number, column or LSP request id copied from the runner check
     FRec.Add('SETUP: allow --apply wrote a hashed marker on line 11', M.Success, LineText(HashedFile, 11));  // dl:ok magic-literal@6a0c -- REVIEWED 2026-12-08 DTEST4F: expected fixture literal, line number, column or LSP request id copied from the runner check
-    var HashHex: string:= M.Groups[1].Value;
+    var HashHex: string:= if M.Success then M.Groups[1].Value else '';  // no marker: the SETUP check above failed; the hash checks then fail on ''
     var Wrong: string:= (if HashHex = 'beef' then 'cafe' else 'beef');
     RunWith(FRec, Ctx, Wrong, HashHex, HashedFile);
     // a rule loaded TWICE: the engine staged with a nested rules\rules\ copy

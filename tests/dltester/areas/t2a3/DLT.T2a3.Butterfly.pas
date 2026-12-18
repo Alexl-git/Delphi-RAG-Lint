@@ -82,6 +82,7 @@ uses
   System.JSON,
   System.RegularExpressions,
   DLT.T2a3.Util,
+  DLT.Json,
   DLT.WorkDir;
 
 const
@@ -148,7 +149,7 @@ end;
 
 procedure TDLT2a3ButterflyTest.SchemaIsButterfly1;
 begin
-  var V: TJSONValue:= TJSONObject.ParseJSONValue(FJson);
+  var V: TJSONValue:= TDLJson.RequireObject(FJson, 'butterfly --json');
   try
     Assert.AreEqual('butterfly/1', (V as TJSONObject).GetValue<string>('schema'), 'schema');
   finally
@@ -158,7 +159,7 @@ end;
 
 procedure TDLT2a3ButterflyTest.QnameMatchesRoot;
 begin
-  var V: TJSONValue:= TJSONObject.ParseJSONValue(FJson);
+  var V: TJSONValue:= TDLJson.RequireObject(FJson, 'butterfly --json');
   try
     var Q: string:= (V as TJSONObject).GetValue<string>('qname');
     Assert.IsTrue(Q.EndsWith('.Middle') or (Q = 'Middle'), 'qname=' + Q);
@@ -169,7 +170,7 @@ end;
 
 procedure TDLT2a3ButterflyTest.HasCallersSection;
 begin
-  var V: TJSONValue:= TJSONObject.ParseJSONValue(FJson);
+  var V: TJSONValue:= TDLJson.RequireObject(FJson, 'butterfly --json');
   try
     Assert.IsNotNull((V as TJSONObject).GetValue('callers'), 'callers section');
   finally
@@ -179,7 +180,7 @@ end;
 
 procedure TDLT2a3ButterflyTest.HasCalleesSection;
 begin
-  var V: TJSONValue:= TJSONObject.ParseJSONValue(FJson);
+  var V: TJSONValue:= TDLJson.RequireObject(FJson, 'butterfly --json');
   try
     Assert.IsNotNull((V as TJSONObject).GetValue('callees'), 'callees section');
   finally
