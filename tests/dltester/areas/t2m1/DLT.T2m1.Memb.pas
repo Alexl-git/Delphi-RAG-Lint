@@ -39,6 +39,7 @@ uses
 
 const
   MinControls = 3;
+  FireCounts: array[0..2] of Integer = (6, 4, 3);
   Abbrs: array[0..2] of string = ('fresh', 'class', 'indexof');
   Rules: array[0..2] of string = ('fresh-instance-as-argument', 'class-passed-as-interface', 'indexof-result-unchecked');
 
@@ -65,6 +66,8 @@ begin
   Result:= string.Join(' ', A);
 end;
 
+// positive-control: fresh-instance-as-argument
+// positive-control: class-passed-as-interface
 procedure TDLT2m1MembTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -79,7 +82,7 @@ begin
       var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), Rules[I]);
       var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Cfg, '--rule', Rules[I]]));
       FRec.Add(Abbrs[I] + ' controls', Length(Want) >= MinControls, IntToStr(Length(Want)));
-      FRec.Add(Abbrs[I] + ' fires', Length(TTwinKit.Minus(Want, Got)) = 0, 'not reported: ' + TTwinKit.Join(TTwinKit.Minus(Want, Got)));
+      TTwinKit.FireEach(FRec, Abbrs[I] + ' fires', FireCounts[I], Want, TTwinKit.Minus(Want, Got));
       FRec.Add(Abbrs[I] + ' silent', Length(TTwinKit.Minus(Got, Want)) = 0, TTwinKit.Join(TTwinKit.Minus(Got, Want)));
       FRec.Add(Abbrs[I] + ' once', Length(TTwinKit.Dups(Got)) = 0, TTwinKit.Join(TTwinKit.Dups(Got)));
     end;
@@ -153,9 +156,15 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+/// <summary>The check ids of the fixture, in the order the runner prints its checks (one fires id per FIRE line).</summary>
+function M1MembCheckIds: TArray<string>;
+begin
+  Result:= ['fresh controls'];
+  Result:= Result + TTwinKit.FireIds('fresh fires', FireCounts[0]) + ['fresh silent', 'fresh once', 'class controls'] + TTwinKit.FireIds('class fires', FireCounts[1]) + ['class silent', 'class once', 'indexof controls'] + TTwinKit.FireIds('indexof fires', FireCounts[2]) + ['indexof silent', 'indexof once', 'fresh no index', 'class no index', 'indexof no index', 'fresh default', 'class default', 'indexof default', 'fresh enable', 'class enable', 'scm removed', 'json removed', 'fresh catalogue', 'class catalogue', 'indexof catalogue'];
+end;
+
 initialization
-  TC4Registry.Add('M1MembCheck', ['fresh controls', 'fresh fires', 'fresh silent', 'fresh once', 'class controls', 'class fires', 'class silent', 'class once', 'indexof controls', 'indexof fires', 'indexof silent', 'indexof once',
-    'fresh no index', 'class no index', 'indexof no index', 'fresh default', 'class default', 'indexof default', 'fresh enable', 'class enable', 'scm removed', 'json removed', 'fresh catalogue', 'class catalogue', 'indexof catalogue']);
+  TC4Registry.Add('M1MembCheck', M1MembCheckIds);
   TDUnitX.RegisterTestFixture(TDLT2m1MembTest);
 
 end.

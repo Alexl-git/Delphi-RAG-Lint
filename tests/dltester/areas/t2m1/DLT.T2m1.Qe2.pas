@@ -46,6 +46,7 @@ uses
 
 const
   SpawnTimeoutMs = 120000;
+  ExpectedChecks = 25;
 
 /// <summary>Runs the engine as a child process (an argument with a double quote cannot go through the in-process ParamStr) in the scratch folder; the environment is inherited.</summary>
 /// <param name="pFx">The scratch fixture.</param>
@@ -91,7 +92,7 @@ end;
 const
   Cases: array[0..2] of array[0..2] of string = (('bundle, 1.55-style', 'B', 'O'), ('bundle, 1.56-style', 'B', 'N'), ('.dot file, 1.55-style', 'D', 'O'));
 
-procedure TDLT2m1Qe2Test.SetupFixture;  // dl:ok cyclomatic-complexity@4a50 -- REVIEWED 2026-12-04 DTEST2m: one-script twin: straight-line list of the runner checks
+procedure TDLT2m1Qe2Test.SetupFixture;  // dl:ok cyclomatic-complexity@d51b -- REVIEWED 2026-12-04 DTEST2m: one-script twin: straight-line list of the runner checks
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2mqe2');
@@ -227,6 +228,8 @@ begin
       end;
       FRec.Add('Q2-GRAPH-DIFF the same nodes and edges whichever style and form', (Length(Counts) = 3) and (Counts[0] = Counts[1]) and (Counts[1] = Counts[2]), string.Join('   |   ', Counts));  // dl:ok magic-literal@f252 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
     end;
+    // a check that silently did not run must not read as a pass (the runner's closing count check)
+    FRec.Add('all ' + IntToStr(ExpectedChecks) + ' checks ran', FRec.Count = ExpectedChecks, 'ran ' + IntToStr(FRec.Count));
   finally
     SetEnvironmentVariable('DRAGLINT_ASK_REPORT', nil);
     Fx.Free;
@@ -273,7 +276,8 @@ initialization
     'Q2-GRAPH-DIFF bundle, 1.55-style: exit 1, exactly the Reset node added, none removed',
     'Q2-GRAPH-DIFF bundle, 1.56-style: exit 1, exactly the Reset node added, none removed',
     'Q2-GRAPH-DIFF .dot file, 1.55-style: exit 1, exactly the Reset node added, none removed',
-    'Q2-GRAPH-DIFF the same nodes and edges whichever style and form']);
+    'Q2-GRAPH-DIFF the same nodes and edges whichever style and form',
+    'all 25 checks ran']);
   TDUnitX.RegisterTestFixture(TDLT2m1Qe2Test);
 
 end.

@@ -131,6 +131,18 @@ type
     /// <param name="pList">The list.</param>
     /// <returns>The joined text.</returns>
     class function Join(const pList: TArray<string>): string;
+    /// <summary>The check ids of FireEach: pPrefix + ' ' + 1 .. pCount (the runner prints one "fires" check per FIRE line, so the twin registers one id per line).</summary>
+    /// <param name="pPrefix">Id prefix, for example 'fresh fires'.</param>
+    /// <param name="pCount">Number of FIRE lines of the fixture for the rule.</param>
+    /// <returns>The ids, in the order the runner prints its checks.</returns>
+    class function FireIds(const pPrefix: string; pCount: Integer): TArray<string>;
+    /// <summary>Records one "fires" check per FIRE line (ids of FireIds): check N passes when the Nth wanted line was reported; the last check also covers every wanted line after it, so a fixture that gains a FIRE line stays checked.</summary>
+    /// <param name="pRec">The recorder.</param>
+    /// <param name="pPrefix">Id prefix, as given to FireIds.</param>
+    /// <param name="pCount">Number of ids, as given to FireIds.</param>
+    /// <param name="pWant">The wanted keys of the rule (file:line rule).</param>
+    /// <param name="pMissed">The wanted keys the engine did not report.</param>
+    class procedure FireEach(pRec: TC4Rec; const pPrefix: string; pCount: Integer; const pWant, pMissed: TArray<string>);
     /// <summary>Records the three checks of one FIRE-marker comparison: the fixture has FIRE lines (controls), every one fires, and nothing else fires (lint-all --rule over a private index).</summary>
     /// <param name="pRec">The recorder.</param>
     /// <param name="pFx">The scratch fixture.</param>
@@ -397,6 +409,27 @@ end;
 class function TTwinKit.Join(const pList: TArray<string>): string;
 begin
   Result:= string.Join(', ', pList);
+end;
+
+class function TTwinKit.FireIds(const pPrefix: string; pCount: Integer): TArray<string>;
+begin
+  SetLength(Result, pCount);
+  for var N: Integer:= 1 to pCount do
+    Result[N - 1]:= pPrefix + ' ' + IntToStr(N);
+end;
+
+class procedure TTwinKit.FireEach(pRec: TC4Rec; const pPrefix: string; pCount: Integer; const pWant, pMissed: TArray<string>);
+begin
+  for var N: Integer:= 1 to pCount do
+  begin
+    var Ok: Boolean:= Length(pWant) >= N;
+    var Last: Integer:= N;
+    if N = pCount then
+      Last:= Length(pWant);
+    for var K: Integer:= N to Last do
+      Ok:= Ok and not Has(pMissed, pWant[K - 1]);
+    pRec.Add(pPrefix + ' ' + IntToStr(N), Ok, 'not reported: ' + Join(pMissed));
+  end;
 end;
 
 class procedure TTwinKit.CompareFire(pRec: TC4Rec; pFx: TC4Fx; const pId, pDb, pCfg, pSrc, pRule: string);

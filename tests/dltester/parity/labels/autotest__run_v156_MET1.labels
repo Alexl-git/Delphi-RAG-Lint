@@ -1,0 +1,45 @@
+VACUITY the fixture was indexed and has routine facts	static+runtime	1	
+T0 metrics --json answers with schema metrics/1	static+runtime	1	
+T1 every symbol_facts routine has one row with its cyclomatic and body_loc	static+runtime	1	
+T1 POSITIVE CONTROL Clamp has cyclomatic > 1 and body_loc > 1	static+runtime	1	
+T1 a routine row covers itself	static+runtime	1	
+T2 three unit rows, by name	static+runtime	1	
+T2 uMetCalc = sum of its 7 routines	static+runtime	1	
+T2 unit body_loc leaves the nested routine out	static+runtime	1	
+T2 unit lines = the file length	static+runtime	1	
+T3 ten class rows, two of them interfaces	static+runtime	1	
+T3 TCircle covers its two routines and has two declared ancestors	static+runtime	1	
+T3 class fan_in = heirs in the index	static+runtime	1	
+T4 two folder rows: app (2 units), lib (1 unit)	static+runtime	1	
+T4 folder fan: lib is used by two outside units, app uses one outside unit	static+runtime	1	
+T4 total row: 3 units, 16 routines, fan not measured (null)	static+runtime	1	
+T5 unit fan from the uses clauses	static+runtime	1	
+T6 the nested routine is marked and names its enclosing routine	static+runtime	1	
+T6 routine fan = distinct callers / callees	static+runtime	1	
+T6 a method names its class as parent	static+runtime	1	
+T7 comment lines inside a body, and in the whole unit	static+runtime	1	
+T8 params: routine count, unit maximum	static+runtime	1	
+T9 POSITIVE CONTROL the group of three parameters in four routines is listed first	static+runtime	1	
+T9 the wider group of four parameters is one row with three routines	static+runtime	1	
+T9 PairOnly (two shared parameters) and Clamp (one routine) are in no group	static+runtime	1	
+T10 POSITIVE CONTROL IOnly <- TOnlyImpl and TBase <- TLeaf are listed	static+runtime	1	
+T10 IShape (two implementors) and TMulti (two descendants) are not listed	static+runtime	1	
+T11 --level unit,folder writes those arrays only (total and sections stay)	static+runtime	1	
+T11 an unknown --level is refused (exit 2, nothing on stdout)	static+runtime	1	
+T11 an unknown flag is exit 3	static+runtime	1	
+T11 no --db is exit 2	static+runtime	1	
+T11 a missing index is exit 2, named, nothing on stdout	static+runtime	1	
+T12 --in <folder> keeps that folder (fan still counted over the index)	static+runtime	1	
+T13 --trend with no snapshot is refused and says it needs two	static+runtime	1	
+T13 --save with --in is refused, nothing is written	static+runtime	1	
+T13 --save appends one snapshot line beside the index and still prints the rows	static+runtime	1	
+T13 --save does not write the index	static+runtime	1	
+T13 --trend with ONE save says it needs two	static+runtime	1	
+T13 second --save, then --trend answers (schema metrics-trend/1, 2 snapshots)	static+runtime	1	
+T13 POSITIVE CONTROL the total gained one routine and its cyclomatic value	static+runtime	1	
+T13 only the changed unit is listed; the other two are counted as unchanged	static+runtime	1	
+T13 --trend as text names both numbers	static+runtime	1	
+T13 a damaged history file is exit 1 and names the line	static+runtime	1	
+T14 text: total line, cut tables, both sections	static+runtime	1	
+T14 --top 0 lists every routine	static+runtime	1	
+T15 two runs give the same bytes	static+runtime	1	

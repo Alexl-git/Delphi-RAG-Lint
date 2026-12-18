@@ -6,7 +6,7 @@ run_v156_HB5.ps1 -> DLT.T2l1.Hb   (part-only (superseded by the full twin of its
 run_v156_HB6.ps1 -> DLT.T2l1.Hb   (part-only (superseded by the full twin of its T4fs area) (the -BaseExe arm has no twin)) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_IDXU.ps1 -> DLT.T2l1.Verbs
 run_v156_LEAKFP.ps1 -> DLT.T2l1.Marks
-run_v156_LIN2.ps1 -> DLT.T2l1.Lin
-run_v156_LIN3.ps1 -> DLT.T2l1.Lin
-run_v156_MEMA.ps1 -> DLT.T2l1.Marks
+run_v156_LIN2.ps1	TWINNED	TDLT2l1Lin2Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 25 of 27)
+run_v156_LIN3.ps1	TWINNED	TDLT2l1Lin3Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 13)
+run_v156_MEMA.ps1	TWINNED	TDLT2l1MemaTest DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 14)
 run_v156_GCR3.ps1 -> DLT.T2l1.Lin

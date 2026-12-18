@@ -75,6 +75,7 @@ const
   MemaRule = 'container-items-leak';
   G62rRule = 'ui-call-in-console-or-service';
   MinMemaControls = 3;
+  MemaFires = 6;
   G62rChainFirstLine = 13;
   G62rChainWrapLine = 14;
   G62rQuietLine = 15;
@@ -155,6 +156,7 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: container-items-leak
 procedure TDLT2l1MemaTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -167,7 +169,7 @@ begin
     var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), MemaRule);
     var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
     FRec.Add('controls', Length(Want) >= MinMemaControls, 'firing controls: ' + IntToStr(Length(Want)));
-    FRec.Add('fires', Length(TTwinKit.Minus(Want, Got)) = 0, 'not reported: ' + TTwinKit.Join(TTwinKit.Minus(Want, Got)));
+    TTwinKit.FireEach(FRec, 'fires', MemaFires, Want, TTwinKit.Minus(Want, Got));
     FRec.Add('silent', Length(TTwinKit.Minus(Got, Want)) = 0, 'false findings: ' + TTwinKit.Join(TTwinKit.Minus(Got, Want)));
     FRec.Add('once', Length(TTwinKit.Dups(Got)) = 0, 'a line is reported twice: ' + TTwinKit.Join(TTwinKit.Dups(Got)));
 
@@ -254,9 +256,16 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+/// <summary>The check ids of the fixture, in the order the runner prints its checks (one fires id per FIRE line).</summary>
+function L1MemaCheckIds: TArray<string>;
+begin
+  Result:= ['catalog', 'controls'];
+  Result:= Result + TTwinKit.FireIds('fires', MemaFires) + ['silent', 'once', 'no-index same', 'no-index user silent', 'default on', 'disable'];
+end;
+
 initialization
   TC4Registry.Add('L1LeakfpCheck', ['index exit 0', 'controls', 'fires', 'silent']);
-  TC4Registry.Add('L1MemaCheck', ['catalog', 'controls', 'fires', 'silent', 'once', 'no-index same', 'no-index user silent', 'default on', 'disable']);
+  TC4Registry.Add('L1MemaCheck', L1MemaCheckIds);
   TC4Registry.Add('L1G62rCheck', ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']);
   TDUnitX.RegisterTestFixture(TDLT2l1LeakfpTest);
   TDUnitX.RegisterTestFixture(TDLT2l1MemaTest);

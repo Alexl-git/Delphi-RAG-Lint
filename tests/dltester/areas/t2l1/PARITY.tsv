@@ -1,0 +1,51 @@
+autotest__run_v156_LIN2	S0 the fixture copy indexes	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	S1 the fixture schema seeds (ORDERS -> CUSTOMERS by one FK)	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	N1 without --db: the one line "lineage: skipped (no index)" and no derived row	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A0 the read runs	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A1 TOTAL: insert derived(direct) with its inputs as macros, UNCHECKED	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A2 TOTAL: its DL_FIELD_INPUTS row (alias CUSTOMERS, the one path), UNCHECKED	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A3 NET: derived(direct) from the home table only: marked UNCHECKED, no input row	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A4 SUMQ: derived(aggregate) UNCHECKED; no path ORDERS -> ORDER_LINES = unplaced, no input row	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A5 RATE2: unknown lineage = a warning with the reason, NO row	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A6 STAMP (:= Now) and IDLE (never written) are not marked; STAMP says why	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A7 a non-derived field is unchanged: QTY (a real column code overwrites) and PRICE get no change	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A8 the dry run writes no byte	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	A9 --json: the derived row and its input are in the change set with checked = false	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B1 --apply writes the checked rows only: the calc field and its input are stored, no derived row is	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B2 --select of the four derived ids applies them	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B3a TOTAL is stored: FIELD_KIND 1, DERIVED_KIND direct, no CALC_BODY	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B3b its NOTES hold the lineage block: kind, home, write + event, inputs, expr with macros, via	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B3c the input row is stored with its path; SUMQ is stored as aggregate with its loop	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B4 repo check is clean after the apply	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B5 a SECOND read plans nothing (fixpoint)	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	B6 no source file of the fixture changed	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	W1 write-dfm does not write a derived row into another dataset (its insert is blocked)	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	D1 relation neither stored nor planned: the field, the relation (LIN-3) and the input are proposed, all UNCHECKED, no warning	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	D2 once the relation is stored the input row is proposed, UNCHECKED	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	E1 an index that does not open: one "lineage: skipped (...)" line, exit 0, no derived row	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	C2 a unit the index does not hold: one line, nothing proposed	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	C1 a unit changed after indexing: "index stale", nothing proposed (control: the same read before the edit proposes TOTAL)	TDLT2l1Lin2Test.L1Lin2Check	exe	check-for-check
+autotest__run_v156_LIN2	X0 the runner ran to its end	TDLT2l1Lin2Test.L1Lin2Check	exe	skip-arm
+autotest__run_v156_LIN3	S0 the fixture copy indexes	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	G-S the derived rows are stored (setup)	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	G0 control: tableFields lists the plain columns of ORDERS	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	G1 tableFields does NOT list a derived row (TOTAL, NET, SUMQ)	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	G2 write-dfm refuses a derived row on purpose: the reason names it as derived	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	R1 relation neither stored nor planned: the extension proposes the DL_RELATIONS row, UNCHECKED	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	R2 and the input row, UNCHECKED, with no "neither stored" warning	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	R3 --select of the field, the relation and the input applies; repo check is clean	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	R4 a second read plans nothing for REBATE (fixpoint)	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	Q1 no --db and nothing the lineage could mark: no lineage line	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	Q1j the --json warnings carry no lineage line either	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	Q2 control: a form with a field the lineage could mark still gets the one line	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	S1 --dfm with forward slashes prints the DFM file name only, as with backslashes	TDLT2l1Lin3Test.L1Lin3Check	exe	check-for-check
+autotest__run_v156_LIN3	X0 the runner ran to its end	TDLT2l1Lin3Test.L1Lin3Check	exe	skip-arm
+autotest__run_v156_MEMA	<*> is in rules --json	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	<*> has at least three firing controls	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	fires <*>	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	<*> is silent elsewhere	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	<*> reports a line once	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	<*> reports the same lines of MemaItems.pas without the index	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	<*> is silent on a class of another unit without the index	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	<*> is ON by default	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check
+autotest__run_v156_MEMA	--disable turns <*> off	TDLT2l1MemaTest.L1MemaCheck	exe	check-for-check

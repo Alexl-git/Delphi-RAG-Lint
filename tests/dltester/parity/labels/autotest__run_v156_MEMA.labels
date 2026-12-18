@@ -1,0 +1,9 @@
+<*> is in rules --json	static+runtime	1	
+<*> has at least three firing controls	static+runtime	1	
+fires <*>	static+runtime	6	
+<*> is silent elsewhere	static+runtime	1	
+<*> reports a line once	static+runtime	1	
+<*> reports the same lines of MemaItems.pas without the index	static+runtime	1	
+<*> is silent on a class of another unit without the index	static+runtime	1	
+<*> is ON by default	static+runtime	1	
+--disable turns <*> off	static+runtime	1	

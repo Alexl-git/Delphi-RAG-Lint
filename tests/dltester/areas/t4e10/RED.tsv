@@ -1,0 +1,1 @@
+TDLT4e10V156PlugTest.TT4e10PlugCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [index of the fixture exits 0 (runner exit 2 otherwise) failed: exit 3] (78 of 78 cases of the fixture red)

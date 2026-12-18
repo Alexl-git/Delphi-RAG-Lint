@@ -1,0 +1,9 @@
+<*> has at least three firing controls	static+runtime	2	
+fires <*>	static+runtime	10	
+<*> is silent elsewhere	static+runtime	2	
+<*> reports a line once	static+runtime	2	
+<*> is silent without the index	static+runtime	1	
+<*> reports the same lines of <*> without the index	static+runtime	1	
+<*> is OFF by default	static+runtime	1	
+<*> is ON by default	static+runtime	1	
+--enable turns <*> on	static+runtime	1	

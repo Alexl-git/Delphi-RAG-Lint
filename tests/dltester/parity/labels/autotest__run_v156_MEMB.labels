@@ -1,0 +1,12 @@
+<*> has at least three firing controls	static+runtime	3	
+fires <*>	static+runtime	13	
+<*> is silent elsewhere	static+runtime	3	
+<*> reports a line once	static+runtime	3	
+<*> is silent without the index	static+runtime	2	
+<*> reports the same lines of <*> without the index	static+runtime	1	
+<*> is OFF by default	static+runtime	2	
+<*> is ON by default	static+runtime	1	
+--enable turns <*> on	static+runtime	2	
+rules\fresh-instance-as-argument.scm is removed	static+runtime	1	
+rules\fresh-instance-as-argument.json is removed	static+runtime	1	
+rules --json lists <*> once	static+runtime	3	
