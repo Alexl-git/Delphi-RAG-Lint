@@ -71,6 +71,10 @@ A field or global array uses the size every SetLength in the file agrees on.
 - **Sizes:** `A := F(P)` / `F(P, A)` where F starts with `SetLength(Result or A, P.Count)` (this unit, or
   another unit through `--db`); an array of the enclosing routine; two arrays sized by the same
   expression in a row, or made equal by `if Length(A) <> Length(B) then Exit`; `SetLength(A, n + 1); A[n]`.
+- **Length guards (1.70):** `if Length(A) < Length(B) then Exit` (or `Length(B) > Length(A)`, any leave) before
+  `for I := 0 to High(B) do A[I]` proves `A[I]`, as long as neither array is resized or reassigned in between.
+  Not proven: an index read from a list another routine built from the same array (`for I in Group.Items do
+  FForms[I]`) -- the relation lives in the other routine's body, which the rule does not follow.
 - A write followed by `Exit` / `Continue`, or in the other branch of an if / else, does not undo a guard.
 
 ## Arrays of another unit (1.52.3, IDXRANGE-TP)
