@@ -108,3 +108,21 @@ autotest__run_v166_RCE1	rules lists hardcoded-crypto-key as security warning, de
 autotest__run_v166_RCE1	rules lists raise-in-except-without-inner as bug-patterns hint, default_enabled=true	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
 autotest__run_v166_RCE1	rules lists regex-redos-literal as security warning, default_enabled=false	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
 autotest__run_v166_RCE1	createprocess-unquoted-path (#19) stays dropped: unsafe-shellexecute owns it	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P1 region edit + inserted region + adopted markers + uses change: outside_changed=0, exit 0, uses +System.Classes named	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P2 positive control: one outside character -> uY outside_changed=1, line 19 named, exit 1	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P3 positive control: CRLF -> LF on one outside line is an outside change	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P4 a unit missing after the run fails; a new one is listed, not failed	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P5 --json: one document, units[] with outside_changed and uses, summary	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P6 --before / --after single files	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	P7 usage: --after missing -> exit 2	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M0 fixture: gen-orm + gen-dataservice wrote the four units, each printed a run line	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M1 adopt-regions --apply: run line, manifest under <repo folder>\dl-orm-runs, before/after sha256 per written file	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M2 verify-preserve --run <id>: adopt-regions changed nothing outside its regions	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M3 restore --run dry run: lists the files to restore, writes nothing	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M4 restore --run --apply: every unit byte-identical to its state before the run	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M5 a second restore: every file unchanged, exit 0	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M6 restore of the gen-orm run deletes the two units it created	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M7 a file edited after the run: REFUSED, kept, exit 1; the others restored	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M8 --no-manifest writes no run; --run-dir moves it; restore --run <manifest path> needs no --repo	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	M9 --json plan of an --apply run carries run.id and run.manifest	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	check-for-check
+autotest__run_v166_ORMT2_B	runner	TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check	exe	skip-arm

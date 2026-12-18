@@ -104,3 +104,42 @@ autotest__run_v165_X16_comment_edit_guard	B6 positive control: extractor: a code
 autotest__run_v165_X16_comment_edit_guard	B7 positive control: extractor: a {$DEFINE} directive -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
 autotest__run_v165_X16_comment_edit_guard	B8 positive control: resolver: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
 autotest__run_v165_X16_comment_edit_guard	B9 positive control: resolver: code token in PersistGlobalArgWrites -> FAIL (it is resolver surface) (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> A rules --json fixable=true	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> B fires on before.pas	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> C exit 0	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> C proof line	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> C unit byte-identical to after.pas	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> C no proof line left	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> D rule silent on the fixed unit	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> D second --fix: exit 0, no byte changed	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> E decline.pas: no byte changed, no gate run	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> F gate refuses: exit 1, REFUSED (not-compiled)	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> F unit byte-identical after the refusal	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> G refuse.pas fires	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> G gate refuses: exit 1, REFUSED (compile-error)	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> G unit byte-identical after the refusal	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_A	<*> G positive control: --no-compile-gate writes the breaking fix	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> A rules --json fixable=true	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> B fires on before.pas	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> C exit 0	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> C proof line	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> C unit byte-identical to after.pas	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> C no proof line left	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> D rule silent on the fixed unit	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> D second --fix: exit 0, no byte changed	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> E decline.pas still fires (the decline is the fixer's, not a silent rule)	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> E decline.pas: no byte changed, no gate run	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> F gate refuses: exit 1, REFUSED (not-compiled)	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> F unit byte-identical after the refusal	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> A fix_manual_only=true	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> M plain --fix (no --fix-rule) changes no byte	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> G refuse.pas fires	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> G gate refuses: exit 1, REFUSED (compile-error)	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> G unit byte-identical after the refusal	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> G positive control: --no-compile-gate writes the breaking fix	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> K decline-string.pas fires (Length(pS) downto 0 on a string)	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> K string: no byte changed, no gate run (no Length(pS) - 1)	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> H decline3.pas fires (PosEx(pText, ';', 2) has 3 arguments)	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> H 3-argument call: no byte changed, no gate run	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> I the offset survives: PosEx(pText, ';', 2) still in the unit	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check
+autotest__run_v166_AUTOFIX_B	<*> J 2-argument calls are still swapped (exit 0, Pos(';', pText))	TDLT3s5AutofixBTest.T1AutofixBCheck	exe	check-for-check

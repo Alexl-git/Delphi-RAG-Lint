@@ -1480,3 +1480,10 @@ autotest__run_v166_RCE2	e8ec05f98	PASS	PASS	exe
 autotest__run_v166_R4_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_v166_RCE1	e8ec05f98	PASS	PASS	exe
 autotest__run_v166_RG_C_legacy	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_ORMT2_B	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_CH2b_findings_map	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_GATE_A_proof	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_GATE_B_rename_proof	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_AUTOFIX_A	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_AUTOFIX_B	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_ORMT2_D	e8ec05f98	PASS	PASS	exe

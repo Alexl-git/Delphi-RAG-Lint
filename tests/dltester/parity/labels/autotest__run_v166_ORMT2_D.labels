@@ -1,0 +1,23 @@
+F0 fixture emitted	static+runtime	1	
+F1 the index sees the typed AssignI calls of the hand unit (T14)	static+runtime	1	
+A1 --fix-callers without --db: exit 1, names --db, nothing written	static+runtime	1	
+A2 --fix-callers on another sub-verb (update-orm): exit 1, names upgrade-orm-headers	static+runtime	1	
+A3 --fix-callers with a --db that does not exist: exit 1	static+runtime	1	
+B1 without --fix-callers the hand unit is not planned; its five lines with an AssignI call are listed	static+runtime	1	
+D1 dry run exit 0, the hand unit is planned as changed	static+runtime	1	
+D2 dry run diff: the three FIX calls become Assign	static+runtime	1	
+D3 dry run names each rewritten call with its receiver type	static+runtime	1	
+D4 dry run: the three KEEP calls are still listed as staying, the FIX ones are not	static+runtime	1	
+D5 dry run writes nothing	static+runtime	1	
+D6 --json: the hand unit carries caller_fixes (3)	static+runtime	1	
+S1 stale index (a line inserted): the hand unit is not planned as changed, each site is listed as stale	static+runtime	1	
+C1 CONTROL: upgrade without --fix-callers -> the hand unit no longer compiles (AssignI undeclared)	static+runtime	1	
+P1 apply exit 0, the hand unit written with a backup	static+runtime	1	
+P2 apply: exactly the three FIX calls rewritten, every other byte kept (KEEP calls and TOtherCopier.AssignI intact)	static+runtime	1	
+P3 apply: the pair converted (uORMFIX declares the overloaded Assign; uPLAINFIX keeps AssignI)	static+runtime	1	
+P4 the applied code compiles	static+runtime	1	
+P5 the applied program runs: all five hand checks pass (HAND 5)	static+runtime	1	
+P5 the applied program runs	static	1	SKIP-ARM not printed in the seed run
+P6 a second --fix-callers --apply (same, now older index) changes nothing and lists no stale site	static+runtime	1	
+N1 dry run: exit 0, the non-ASCII hand unit is REFUSED (above 127) and not planned	static+runtime	1	
+N2 --apply: exit 1 (a refused unit fails the apply), the hand unit byte for byte (umlauts kept, no ?), no backup of it	static+runtime	1	

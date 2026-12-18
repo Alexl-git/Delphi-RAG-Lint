@@ -1,0 +1,18 @@
+P1 region edit + inserted region + adopted markers + uses change: outside_changed=0, exit 0, uses +System.Classes named	static+runtime	1	
+P2 positive control: one outside character -> uY outside_changed=1, line 19 named, exit 1	static+runtime	1	
+P3 positive control: CRLF -> LF on one outside line is an outside change	static+runtime	1	
+P4 a unit missing after the run fails; a new one is listed, not failed	static+runtime	1	
+P5 --json: one document, units[] with outside_changed and uses, summary	static+runtime	1	
+P6 --before / --after single files	static+runtime	1	
+P7 usage: --after missing -> exit 2	static+runtime	1	
+M0 fixture: gen-orm + gen-dataservice wrote the four units, each printed a run line	static+runtime	1	
+M1 adopt-regions --apply: run line, manifest under <repo folder>\dl-orm-runs, before/after sha256 per written file	static+runtime	1	
+M2 verify-preserve --run <id>: adopt-regions changed nothing outside its regions	static+runtime	1	
+M3 restore --run dry run: lists the files to restore, writes nothing	static+runtime	1	
+M4 restore --run --apply: every unit byte-identical to its state before the run	static+runtime	1	
+M5 a second restore: every file unchanged, exit 0	static+runtime	1	
+M6 restore of the gen-orm run deletes the two units it created	static+runtime	1	
+M7 a file edited after the run: REFUSED, kept, exit 1; the others restored	static+runtime	1	
+M8 --no-manifest writes no run; --run-dir moves it; restore --run <manifest path> needs no --repo	static+runtime	1	
+M9 --json plan of an --apply run carries run.id and run.manifest	static+runtime	1	
+runner	static	1	SKIP-ARM not printed in the seed run

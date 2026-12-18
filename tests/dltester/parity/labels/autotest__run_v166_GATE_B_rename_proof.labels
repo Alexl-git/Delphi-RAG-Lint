@@ -1,0 +1,21 @@
+p1 --project C (never compiles the renamed units): exit 1, REFUSED not-compiled	static+runtime	1	
+p1 rolled back: every source byte-identical	static+runtime	1	
+p2 POSITIVE CONTROL --project A: exit 0, renamed	static+runtime	1	
+p2 the proof line names the 2 rewritten files	static+runtime	1	
+p2 no proof directive left in a written file	static+runtime	1	
+n1 NamingFix --project C: exit 1, not-compiled	static+runtime	1	
+n1 uA byte-identical	static+runtime	1	
+n2 POSITIVE CONTROL NamingFix --project A: exit 0, my_count renamed, proof line	static+runtime	1	
+m1 multi-project: exit 0, uB (compiled only by B) renamed	static+runtime	1	
+m1 the proof counts uB from B's after-build: 3 files	static+runtime	1	
+l1 LSP + renameCompileGate, stale index: error -32803 naming the compile gate	static+runtime	1	
+l1 the error names the file the build failed in (tree path, not the mirror)	static+runtime	1	
+l1 no source changed	static+runtime	1	
+l1 the mirror is deleted	static+runtime	1	
+l2 CONTROL: without the option the same rename replies a WorkspaceEdit	static+runtime	1	
+l3 POSITIVE CONTROL: option on, valid rename: a WorkspaceEdit for uShared and uA	static+runtime	1	
+l3 the server says the gate proved it (stderr)	static+runtime	1	
+l3 no source changed (the client applies the edit)	static+runtime	1	
+l3 the mirror is deleted	static+runtime	1	
+l4 client project C never compiles the renamed units: -32803 naming not-compiled	static+runtime	1	
+l4 no source changed	static+runtime	1	

@@ -293,3 +293,21 @@ autotest__run_v156_FB1	H2 ValueTracking false, no value row counted	TDLT4bs5V156
 autotest__run_v156_FB1	H3 the focus says numeric values are NOT tracked	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
 autotest__run_v156_FB1	H4 a zero-row answer there is not passed off as evidence	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
 autotest__run_v156_FB1	H needs -BaseExe <an engine before 1.56>	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
+autotest__run_v166_CH2b_findings_map	findings-map (density) exits 0	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	density table pinned (count/errors/warnings/infos/hints/band)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	density meta: Units=3 WithFindings=2 Findings=7 OutsideIndex=1 Mode=density Hidden=0	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	dot: FMBusy tile red (#F4B6BC), FMBig orange (#FBD9B5), FMClean green (#E2F1EF)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	dot: tooltip names the top rule of FMBusy (empty-except x2)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	dot: the note names the finding outside the index	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	every tile is clickable	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-1 the table comparer rejects FMBig changed	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	severity mode: FMBusy error red, FMBig info yellow, FMClean green	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	delta mode: FMBusy +2 red, FMClean fixed 1 green, FMBig unchanged grey	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	delta meta: Mode=delta NewFindings=2 FixedFindings=1 UnitsWithNew=1	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-6 the delta comparer rejects FMClean fixed=0	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-2 --cap 1 draws FMBusy only, Hidden=2, csv keeps 3	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-3 a missing findings file is refused (cannot read)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-4 --mode bogus is refused	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-5 a document that is not a findings array is refused	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	project mode: per-unit counts equal a direct lint-all --json run (and FMBusy has findings)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	RED findings-map refused as unknown question	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	skip-arm
