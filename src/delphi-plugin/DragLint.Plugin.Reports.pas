@@ -22,8 +22,8 @@ unit DragLint.Plugin.Reports;
        are looked for here: the engine answers every question in-process (all 26
        since the CHARTS port).
     3. On exit 0 the text answer becomes a DocInsight block
-       (DragLint.Plugin.ReportText), put on the clipboard and shown in a small
-       modeless window with a Copy button. Exit 1 and 2 show the verb's
+       (DragLint.Plugin.ReportText), shown in a small
+       modeless window with a Copy button (1.70: nothing is copied until the click). Exit 1 and 2 show the verb's
        reason; exit 3 (stale index) shows the reindex command and offers to run
        it as the incremental index job -- never a folder target, never a
        --rebuild.
@@ -525,12 +525,8 @@ begin
         if pPanelInFile <> '' then ShowAnswerInPanel(pQuestionId, pTarget, pOutput, pPanelInFile, pRecentre);
         if pRecentre then Exit;
         Text:= FormatReportAsDocInsight(pQuestionId, pTarget, Now, pOutput);
-        try
-          Clipboard.AsText:= Text;
-        except
-          { the window below still carries the text and its own Copy button }
-        end;
-        ShowReportText(Format('drag-lint report: %s -- %s (copied to the clipboard)', [pQuestionId, pTarget]), Text);
+        { 1.70 REPORTS-CLIPBOARD: nothing is copied by itself; the window's Copy button does it on a click. }
+        ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text);
       end;
     ASK_EXIT_REFUSED:
       ShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));

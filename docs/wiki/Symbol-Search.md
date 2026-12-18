@@ -9,6 +9,17 @@ drag-lint > Symbol Search...
 
 Keyboard shortcut: Ctrl+Alt+T.
 
+The box finds a symbol by PART of its name (1.70). The selector beside the box has three positions, all case-insensitive,
+matched against the symbol name (not the unit or path); the last one is remembered:
+
+* **Anywhere in order** (default): the letters in this order with anything between (`ABC` = `*A*B*C*`).
+* **Contains**: `*ABC*`.
+* **Starts with**: `ABC*`. One typed letter always uses this.
+
+Order of the list: exact name, starts with, contains, letters at word starts (`OT` finds `OrderTotal`), then the rest;
+shorter names first inside a group. The ranking happens before the list is cut at 100 rows; the status line says when it was cut.
+Every index the box was given is searched (`drag-lint sql`, one run each): the project indexes first, shown at once, then the slow platform library, added when it answers. The Index column names the index a hit is from.
+
 ## Running it from the CLI
 ```
 drag-lint query --name <symbol-name> [--db <file.sqlite>] [--json] [--case-sensitive] [--exact]

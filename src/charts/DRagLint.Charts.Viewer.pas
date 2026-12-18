@@ -53,6 +53,7 @@ const
     '         padding:10px;overflow:auto;}' + VIEWER_LF +
     '  .stage svg{max-width:100%;height:auto;}' + VIEWER_LF +
     '  .stage a{cursor:pointer;}' + VIEWER_LF +
+    '  .edge text:not([fill]){fill:var(--ink)}' + VIEWER_LF +
     '  .stage a:hover text{text-decoration:underline;}' + VIEWER_LF +
     '  .stage pre a{color:var(--accent);text-decoration:none;}' + VIEWER_LF +
     '  .stage pre a:hover{text-decoration:underline;}' + VIEWER_LF +

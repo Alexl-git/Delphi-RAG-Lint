@@ -35,8 +35,7 @@ Field round-trip (grid -> server -> SQL)...*. The plugin resolves the caret,
 rewrites `Blueprint4.TfrmBlueprint4.dxDBGrid1OperationVName` to
 `frmBlueprint4.dxDBGrid1OperationVName` from the DFM, shows it in a prompt, and
 runs `drag-lint ask` in the background. The trace opens in your browser, and
-the text comes back as a DocInsight block on the clipboard and in a small
-window. The picture is *Reports > Callers and callees (butterfly chart)...* with
+the text comes back as a DocInsight block in a small window with a Copy button. The picture is *Reports > Callers and callees (butterfly chart)...* with
 the caret on `SendDeltaOperation`. (The engine `ask` verb is still planned; the
 menu runs the same scripts as the terminal form below.)
 

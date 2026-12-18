@@ -4,7 +4,7 @@ Asks one report question -- who writes this field, which tables this routine
 touches, what this unit depends on, and the other 24 -- and prints the answer as
 text. Reach for it when you want the answer on stdout (an agent, a script, a
 terminal) rather than in the IDE: it is the same answer the **drag-lint > Reports**
-menu puts on the clipboard, because that menu now runs this verb.
+menu shows in its report window (Copy button), because that menu now runs this verb.
 
 ## What it answers
 

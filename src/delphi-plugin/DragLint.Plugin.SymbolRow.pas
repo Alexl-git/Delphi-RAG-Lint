@@ -31,10 +31,58 @@ type
 /// (`[impl a-b]`, `forward at line N`, `place=<p>`) sit after it.</remarks>
 function ParseSymbolRow(const pLine: string; out pRow: TSymbolRow): Boolean;
 
+type
+  /// <summary>Where the typed letters must sit in a symbol name (Symbol Search selector, 1.70).</summary>
+  /// <remarks>smmAnywhere = *A*B*C* (the letters in this order, anything between; the default),
+  /// smmContains = *ABC*, smmStarts = ABC*. All case-insensitive; the name is matched, never the unit or path.</remarks>
+  TSymbolMatchMode = (smmAnywhere, smmContains, smmStarts);
+
+const
+  /// <summary>Rows the Symbol Search list shows; the query asks for one more to know the list was cut.</summary>
+  SYMBOL_RESULT_CAP = 100;
+  /// <summary>Columns BuildSymbolSql selects: kind, name, qualified_name, path, start_line.</summary>
+  SQL_ROW_COLUMNS = 5;
+
+/// <summary>Builds the read-only SQL the Symbol Search box runs (`drag-lint sql --query ... --json`).</summary>
+/// <param name="pText">What the user typed; trimmed, quotes dropped. Blank gives an empty string.</param>
+/// <param name="pMode">Match position; one typed letter always means smmStarts.</param>
+/// <returns>One SELECT of kind, name, qualified_name, path, start_line over the symbols whose NAME matches, ranked
+/// BEFORE the limit: exact name, starts with, contains, letters at word starts (OT finds OrderTotal), the rest;
+/// shorter names first inside a group; LIMIT SYMBOL_RESULT_CAP + 1.</returns>
+/// <remarks>Pure. The LIKE wildcards % and _ in the text are escaped (escape character !), so they match themselves.
+/// The SQL has no double quote, so it survives a quoted command-line argument.</remarks>
+function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
+
+/// <summary>Reads the rows of a `drag-lint sql --json` answer built by BuildSymbolSql.</summary>
+/// <param name="pJson">The engine's sql/1 document.</param>
+/// <param name="pRows">The parsed rows, in the engine's (ranked) order.</param>
+/// <returns>True when pJson is a sql/1 document (also with zero rows); False otherwise.</returns>
+function ParseSymbolSqlRows(const pJson: string; out pRows: TArray<TSymbolRow>): Boolean;
+/// <summary>The qualified name of the one symbol a `query --name <x> --exact --json` answer lists.</summary>
+/// <param name="pOutput">Standard output of the verb; text around the JSON array (notes) is ignored.</param>
+/// <returns>The qualified_name when every row carries the same one; an empty string for no row, several different
+/// qualified names (ambiguous: the caller keeps the bare name) or output that is no JSON array.</returns>
+/// <remarks>Pure. 1.70 SAFEDELETE-PREFILL: Safe Delete and Enum Helper prefill this instead of the bare identifier.</remarks>
+function ParseUniqueQName(const pOutput: string): string;
+/// <summary>The rule of the first finding on one line in a `drag-lint lint --json` answer.</summary>
+/// <param name="pOutput">Standard output of `lint <file> --json` (a bare JSON array; text around it is ignored).</param>
+/// <param name="pLine">1-based source line.</param>
+/// <returns>The `rule` of the first finding whose start_line is pLine; an empty string when there is none.</returns>
+/// <remarks>Pure. 1.70 ALLOW-PREFILL: the fallback when the editor's diagnostic cache holds no finding for the caret line.</remarks>
+function RuleAtLineFromLintJson(const pOutput: string; pLine: Integer): string;
+/// <summary>Every database named in a ` --db "a" --db "b"` argument tail, project databases first, library last.</summary>
+/// <param name="pDbArgs">The argument tail the Symbol Search box was given.</param>
+/// <returns>The paths in the order they are searched: the non-library databases in their given order, then the
+/// platform libraries (file name starting `library`), which are slow and shown late. Empty when there is no --db.</returns>
+/// <remarks>Pure. 1.70: the box searches every database the old `query --name` call passed, one `sql` run each.</remarks>
+function SplitSearchDbs(const pDbArgs: string): TArray<string>;
+
+/// <summary>The short label shown in the Index column for a database path (its file name without extension).</summary>
+function SearchDbLabel(const pDbPath: string): string;
 implementation
 
 uses
-  System.SysUtils, System.StrUtils;
+  System.SysUtils, System.StrUtils, System.JSON;
 
 function ParseSymbolRow(const pLine: string; out pRow: TSymbolRow): Boolean;
 const
@@ -83,4 +131,167 @@ begin
   end;
 end;
 
+{ Escapes one typed character for a LIKE pattern with ESCAPE '!'; a single quote is doubled for the SQL literal. }
+function LikeChar(pCh: Char): string;
+begin
+  if CharInSet(pCh, ['%', '_', '!']) then Result:= '!' + pCh
+  else if pCh = '''' then Result:= ''''''
+  else Result:= pCh;
+end;
+
+function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
+const
+  LIMIT_ONE_MORE = SYMBOL_RESULT_CAP + 1;
+var
+  LText   : string;
+  LLike   : string;
+  LRaw    : string;
+  LGlob   : string;
+  LAnywhere: string;
+  LCh     : Char;
+  LPattern: string;
+begin
+  LText:= LowerCase(Trim(StringReplace(pText, '"', '', [rfReplaceAll])));
+  if LText = '' then Exit('');
+  if Length(LText) = 1 then pMode:= smmStarts;
+  LLike:= '';
+  LRaw:= StringReplace(LText, '''', '''''', [rfReplaceAll]);
+  LAnywhere:= '%';
+  LGlob:= '*';
+  for LCh in LText do
+  begin
+    LLike:= LLike + LikeChar(LCh);  // dl:ok concat-in-loop@f95b -- REVIEWED 2026-12-17 NITS: the loop runs over the typed text (a few characters), not over data
+    LAnywhere:= LAnywhere + LikeChar(LCh) + '%';
+    LGlob:= LGlob + (if CharInSet(LCh, ['a'..'z']) then UpperCase(LCh) else '[' + (if LCh = '''' then '''''' else LCh) + ']') + '*';
+  end;
+  case pMode of
+    smmStarts  : LPattern:= LLike + '%';
+    smmContains: LPattern:= '%' + LLike + '%';
+  else
+    LPattern:= LAnywhere;
+  end;
+  Result:= 'SELECT s.kind, s.name, s.qualified_name, f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id'
+    + ' WHERE lower(s.name) LIKE ''' + LPattern + ''' ESCAPE ''!'''
+    + ' ORDER BY CASE WHEN lower(s.name) = ''' + LRaw + ''' THEN 0'
+    + ' WHEN lower(s.name) LIKE ''' + LLike + '%'' ESCAPE ''!'' THEN 1'
+    + ' WHEN lower(s.name) LIKE ''%' + LLike + '%'' ESCAPE ''!'' THEN 2'
+    + ' WHEN s.name GLOB ''' + LGlob + ''' THEN 3 ELSE 4 END, length(s.name), s.name'
+    + ' LIMIT ' + IntToStr(LIMIT_ONE_MORE);
+end;
+
+function ParseSymbolSqlRows(const pJson: string; out pRows: TArray<TSymbolRow>): Boolean;
+var
+  LDoc : TJSONValue;
+  LRows: TJSONArray;
+  LRow : TJSONArray;
+  I    : Integer;
+begin
+  SetLength(pRows, 0);
+  Result:= False;
+  LDoc:= TJSONObject.ParseJSONValue(pJson);
+  try
+    if LDoc is not TJSONObject then Exit;
+    if not TJSONObject(LDoc).TryGetValue<TJSONArray>('rows', LRows) then Exit;
+    Result:= True;
+    for I:= 0 to LRows.Count - 1 do  // dl:ok index-loop-to-for-in@3db8 -- REVIEWED 2026-12-17 NITS: the index is used to fill pRows[High]
+    begin
+      if LRows.Items[I] is not TJSONArray then Continue;
+      LRow:= TJSONArray(LRows.Items[I]);
+      if LRow.Count < SQL_ROW_COLUMNS then Continue;
+      SetLength(pRows, Length(pRows) + 1);  // dl:ok setlength-in-loop@9178 -- REVIEWED 2026-12-17 NITS: one row per result, at most SYMBOL_RESULT_CAP + 1 rows
+      pRows[High(pRows)].Kind    := LRow.Items[0].Value;
+      pRows[High(pRows)].QName   := LRow.Items[2].Value;
+      pRows[High(pRows)].FilePath:= LRow.Items[3].Value;
+      pRows[High(pRows)].Line    := StrToIntDef(LRow.Items[4].Value, 0);
+    end;
+  finally
+    LDoc.Free;
+  end;
+end;
+function ParseUniqueQName(const pOutput: string): string;
+var
+  LFrom: Integer;
+  LTo  : Integer;
+  LDoc : TJSONValue;
+  LArr : TJSONArray;
+  LName: string;
+  I    : Integer;
+begin
+  Result:= '';
+  LFrom:= Pos('[', pOutput);
+  LTo:= LastDelimiter(']', pOutput);
+  if (LFrom = 0) or (LTo <= LFrom) then Exit;
+  LDoc:= TJSONObject.ParseJSONValue(Copy(pOutput, LFrom, LTo - LFrom + 1));
+  try
+    if LDoc is not TJSONArray then Exit;
+    LArr:= TJSONArray(LDoc);
+    for I:= 0 to LArr.Count - 1 do  // dl:ok index-loop-to-for-in@ebac -- REVIEWED 2026-12-17 NITS: the index is compared with the previous element
+    begin
+      if LArr.Items[I] is not TJSONObject then Exit('');
+      LName:= TJSONObject(LArr.Items[I]).GetValue<string>('qualified_name', '');
+      if LName = '' then Exit('');
+      if Result = '' then Result:= LName
+      else if not SameText(Result, LName) then Exit('');
+    end;
+  finally
+    LDoc.Free;
+  end;
+end;
+function RuleAtLineFromLintJson(const pOutput: string; pLine: Integer): string;
+var
+  LFrom: Integer;
+  LTo  : Integer;
+  LDoc : TJSONValue;
+  LArr : TJSONArray;
+  LObj : TJSONObject;
+  I    : Integer;
+begin
+  Result:= '';
+  LFrom:= Pos('[', pOutput);
+  LTo:= LastDelimiter(']', pOutput);
+  if (LFrom = 0) or (LTo <= LFrom) then Exit;
+  LDoc:= TJSONObject.ParseJSONValue(Copy(pOutput, LFrom, LTo - LFrom + 1));
+  try
+    if LDoc is not TJSONArray then Exit;
+    LArr:= TJSONArray(LDoc);
+    for I:= 0 to LArr.Count - 1 do  // dl:ok index-loop-to-for-in@ebac -- REVIEWED 2026-12-17 NITS: the index is the loop bound of a multi-position scan
+    begin
+      if LArr.Items[I] is not TJSONObject then Continue;
+      LObj:= TJSONObject(LArr.Items[I]);
+      if LObj.GetValue<Integer>('start_line', 0) = pLine then Exit(LObj.GetValue<string>('rule', ''));
+    end;
+  finally
+    LDoc.Free;
+  end;
+end;
+function SearchDbLabel(const pDbPath: string): string;
+begin
+  Result:= ChangeFileExt(ExtractFileName(pDbPath), '');
+end;
+
+function SplitSearchDbs(const pDbArgs: string): TArray<string>;
+const
+  DB_OPEN = '--db "';
+var
+  LAt   : Integer;
+  LEnd  : Integer;
+  LPath : string;
+  LLibs : TArray<string>;
+begin
+  SetLength(Result, 0);
+  SetLength(LLibs, 0);
+  LAt:= Pos(DB_OPEN, pDbArgs);
+  while LAt > 0 do
+  begin
+    Inc(LAt, Length(DB_OPEN));
+    LEnd:= PosEx('"', pDbArgs, LAt);
+    if LEnd = 0 then Break;
+    LPath:= Copy(pDbArgs, LAt, LEnd - LAt);
+    if LPath <> '' then
+      if StartsText('library', SearchDbLabel(LPath)) then LLibs:= LLibs + [LPath]
+      else Result:= Result + [LPath];
+    LAt:= PosEx(DB_OPEN, pDbArgs, LEnd);
+  end;
+  Result:= Result + LLibs;
+end;
 end.

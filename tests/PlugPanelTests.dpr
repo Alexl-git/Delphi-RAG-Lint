@@ -13,6 +13,7 @@ program PlugPanelTests;
 uses
   System.SysUtils,
   System.IOUtils,
+  Winapi.Windows,
   DRagLint.Core.Model,
   DRagLint.Lint.Baseline,
   DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
@@ -86,7 +87,40 @@ begin
   Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));  // dl:ok magic-literal@d3b0 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   Check('row: summary is not a row', not ParseSymbolRow('1 match(es)', Row));
   Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
-end;
+  { SYMSEARCH-EXACT (1.70): the box finds a symbol by PART of its name; three positions. The SQL is checked in text here
+    and run on the real engine below (EngineSymbolSql). }
+  { SAFEDELETE-PREFILL (1.70): the qualified name of the one symbol the bare name resolves to. }
+  Check('qname: one row -> its qualified name', ParseUniqueQName('note' + sLineBreak + '[{"qualified_name":"U.TFoo.Bar","name":"Bar"}]' + sLineBreak + 'library: x') = 'U.TFoo.Bar');
+  Check('qname: forward + impl rows of ONE symbol -> that name', ParseUniqueQName('[{"qualified_name":"U.TFoo"},{"qualified_name":"U.TFoo"}]') = 'U.TFoo');
+  Check('qname: two different symbols -> empty (ambiguous)', ParseUniqueQName('[{"qualified_name":"U.A.Bar"},{"qualified_name":"U.B.Bar"}]') = '');
+  Check('qname: no row -> empty', ParseUniqueQName('[]') = '');
+  Check('qname: not JSON -> empty', ParseUniqueQName('no match') = '');  { ALLOW-PREFILL (1.70): the rule of the finding on the caret line, from a lint --json answer. }
+  Check('allow: rule of the finding on line 13', RuleAtLineFromLintJson('[{"rule":"empty-procedure-body","start_line":13},{"rule":"other","start_line":20}]', 13) = 'empty-procedure-body');
+  Check('allow: second finding, line 20', RuleAtLineFromLintJson('[{"rule":"a","start_line":13},{"rule":"other","start_line":20}]', 20) = 'other');
+  Check('allow: no finding on the line -> empty', RuleAtLineFromLintJson('[{"rule":"a","start_line":13}]', 14) = '');
+  Check('allow: not JSON -> empty', RuleAtLineFromLintJson('nothing', 1) = '');  { 1.70 regression: the box searches every database the old query passed, project first, library last. }
+  var Dbs: TArray<string>;
+  Dbs:= SplitSearchDbs(' --db "C:\p\App.sqlite" --db "C:\x\library-Win64-D13.sqlite" --db "C:\p\Other.sqlite"');
+  Check('dbs: all three kept', Length(Dbs) = 3);
+  Check('dbs: project databases first in their order, library last',
+    (Dbs[0] = 'C:\p\App.sqlite') and (Dbs[1] = 'C:\p\Other.sqlite') and (Dbs[2] = 'C:\x\library-Win64-D13.sqlite'));
+  Check('dbs: no --db -> none', Length(SplitSearchDbs('')) = 0);
+  Check('dbs: label is the file name without extension', SearchDbLabel('C:\p\App.sqlite') = 'App');  Check('sql: blank text builds nothing', BuildSymbolSql('  ', smmAnywhere) = '');
+  Check('sql: anywhere pattern is %a%b%c%', Pos('LIKE ''%a%b%c%'' ESCAPE', BuildSymbolSql('ABC', smmAnywhere)) > 0);
+  Check('sql: contains pattern is %abc%', Pos('LIKE ''%abc%'' ESCAPE', BuildSymbolSql('ABC', smmContains)) > 0);
+  Check('sql: starts pattern is abc%', Pos('LIKE ''abc%'' ESCAPE', BuildSymbolSql('ABC', smmStarts)) > 0);
+  Check('sql: one letter is always starts-with', Pos('LIKE ''a%'' ESCAPE', BuildSymbolSql('a', smmAnywhere)) > 0);
+  Check('sql: _ and % in the text are escaped', Pos('LIKE ''%a!_b!%%'' ESCAPE', BuildSymbolSql('a_b%', smmContains)) > 0);
+  Check('sql: single quotes in the text come out doubled (even count)', Odd(Length(BuildSymbolSql('a''b''''c', smmContains)) - Length(StringReplace(BuildSymbolSql('a''b''''c', smmContains), '''', '', [rfReplaceAll]))) = False);
+  Check('sql: a backslash never precedes a quote it could escape on the command line', Pos('\''', BuildSymbolSql('a\', smmContains)) > 0);  Check('sql: no double quote survives', Pos('"', BuildSymbolSql('a"b', smmContains)) = 0);
+  Check('sql: ranked before the limit', (Pos('ORDER BY CASE', BuildSymbolSql('abc', smmAnywhere)) > 0) and
+    (Pos('LIMIT 101', BuildSymbolSql('abc', smmAnywhere)) > Pos('ORDER BY', BuildSymbolSql('abc', smmAnywhere))));
+  Check('sql: word-start glob for OT', Pos('GLOB ''*O*T*''', BuildSymbolSql('ot', smmAnywhere)) > 0);
+  var SqlRows: TArray<TSymbolRow>;
+  Check('sql json: rows parsed', ParseSymbolSqlRows('{"schema":"sql/1","rows":[["method","Total","P.T.Total","C:\\a\\P.pas",6]]}', SqlRows) and
+    (Length(SqlRows) = 1) and (SqlRows[0].QName = 'P.T.Total') and (SqlRows[0].FilePath = 'C:\a\P.pas') and (SqlRows[0].Line = 6));
+  Check('sql json: no rows is still an answer', ParseSymbolSqlRows('{"schema":"sql/1","rows":[]}', SqlRows) and (Length(SqlRows) = 0));
+  Check('sql json: garbage is no answer', not ParseSymbolSqlRows('not json', SqlRows));end;
 
 procedure CacheCases;
 { v158 SMALL item 3: the parsed baseline is cached by path + mtime. The proof is black-box: swap the file's CONTENT
@@ -182,6 +216,83 @@ begin
   end;
 end;
 
+function RunToText(const pCmd: string): string;
+{ Runs one command line through cmd.exe with stdout in a temp file (TEMP of the caller) and returns the text. }
+var
+  SI : TStartupInfo;
+  PI : TProcessInformation;
+  Out: string;
+  Cl : string;
+begin
+  Out:= TPath.Combine(TPath.GetTempPath, 'plugpanel-symsql.txt');
+  Cl := 'cmd.exe /c "' + pCmd + ' > "' + Out + '" 2>&1"';
+  FillChar(SI, SizeOf(SI), 0);
+  SI.cb:= SizeOf(SI);
+  Result:= '';
+  if CreateProcess(nil, PChar(Cl), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI) then
+  begin
+    WaitForSingleObject(PI.hProcess, 60000);  // dl:ok magic-literal -- REVIEWED 2026-12-17 NITS: test timeout in ms
+    CloseHandle(PI.hProcess);
+    CloseHandle(PI.hThread);
+    Result:= TFile.ReadAllText(Out);
+    TFile.Delete(Out);
+  end;
+end;
+
+{ The names the box would list for a typed text and mode, from the REAL engine, in list order. }
+function SymbolNames(const pExe, pDb, pText: string; pMode: TSymbolMatchMode): string;
+var
+  Rows: TArray<TSymbolRow>;
+  Json: string;
+  I   : Integer;
+begin
+  Json:= RunToText(Format('"%s" sql --query "%s" --db "%s" --json', [pExe, BuildSymbolSql(pText, pMode), pDb]));
+  Result:= '';
+  if not ParseSymbolSqlRows(Json, Rows) then Exit('<no sql/1 answer: ' + Copy(Json, 1, 120) + '>');  // dl:ok magic-literal -- REVIEWED 2026-12-17 NITS: test diagnostic excerpt length
+  for I:= 0 to High(Rows) do
+    Result:= Result + (if I > 0 then ',' else '') + Copy(Rows[I].QName, LastDelimiter('.', Rows[I].QName) + 1, MaxInt);
+end;
+
+procedure SymbolSqlEngineCases(const pExe, pDb: string);
+begin
+  Check('engine: contains (ranked)', SymbolNames(pExe, pDb, 'od', smmContains) = 'Od,OddJob,CodeX', SymbolNames(pExe, pDb, 'od', smmContains));
+  Check('engine: starts with', SymbolNames(pExe, pDb, 'od', smmStarts) = 'Od,OddJob', SymbolNames(pExe, pDb, 'od', smmStarts));
+  Check('engine: anywhere in order, ranked exact/starts/contains/word starts/rest',
+    SymbolNames(pExe, pDb, 'od', smmAnywhere) = 'Od,OddJob,CodeX,OrderDone,ObjectDefault,Oxd', SymbolNames(pExe, pDb, 'od', smmAnywhere));
+  Check('engine: letters in the wrong order do not match', SymbolNames(pExe, pDb, 'lat', smmAnywhere) = '', SymbolNames(pExe, pDb, 'lat', smmAnywhere));
+  Check('engine: _ in the text matches only a real underscore', SymbolNames(pExe, pDb, 'a_b', smmContains) = 'Xa_bY', SymbolNames(pExe, pDb, 'a_b', smmContains));
+  Check('engine: _ in the text, anywhere mode, same', SymbolNames(pExe, pDb, 'a_b', smmAnywhere) = 'Xa_bY', SymbolNames(pExe, pDb, 'a_b', smmAnywhere));
+  Check('engine: one letter is starts-with', SymbolNames(pExe, pDb, 'c', smmAnywhere) = 'CodeX', SymbolNames(pExe, pDb, 'c', smmAnywhere));
+  Check('engine: the unit or path is not matched', SymbolNames(pExe, pDb, 'fx', smmContains) = '', SymbolNames(pExe, pDb, 'fx', smmContains));
+  { typed text goes into SQL and a command line: none of these may break either; a statement that failed would give no sql/1 answer }
+  Check('engine: single quote in the text', SymbolNames(pExe, pDb, 'o''d', smmContains) = '', SymbolNames(pExe, pDb, 'o''d', smmContains));
+  Check('engine: double quote in the text', SymbolNames(pExe, pDb, 'o"d', smmContains) = 'Od,OddJob,CodeX', SymbolNames(pExe, pDb, 'o"d', smmContains));
+  Check('engine: % matches only a real percent sign', SymbolNames(pExe, pDb, '%', smmContains) = '', SymbolNames(pExe, pDb, '%', smmContains));
+  Check('engine: a lone _ is starts-with and matches no wildcard', SymbolNames(pExe, pDb, '_', smmContains) = '', SymbolNames(pExe, pDb, '_', smmContains));
+  Check('engine: _b matches only a real underscore', SymbolNames(pExe, pDb, '_b', smmContains) = 'Xa_bY', SymbolNames(pExe, pDb, '_b', smmContains));
+  Check('engine: backslash in the text', SymbolNames(pExe, pDb, '\', smmContains) = '', SymbolNames(pExe, pDb, '\', smmContains));
+  Check('engine: backslash before a letter', SymbolNames(pExe, pDb, '\od', smmAnywhere) = '', SymbolNames(pExe, pDb, '\od', smmAnywhere));
+  Check('engine: semicolon in the text', SymbolNames(pExe, pDb, ';', smmContains) = '', SymbolNames(pExe, pDb, ';', smmContains));
+  Check('engine: ! (the escape character) in the text', SymbolNames(pExe, pDb, '!', smmContains) = '', SymbolNames(pExe, pDb, '!', smmContains));
+  Check('engine: an injection attempt is only a name that matches nothing',
+    SymbolNames(pExe, pDb, 'x''; DROP TABLE symbols; --', smmContains) = '', SymbolNames(pExe, pDb, 'x''; DROP TABLE symbols; --', smmContains));
+  Check('engine: the index is intact after all of them', SymbolNames(pExe, pDb, 'od', smmContains) = 'Od,OddJob,CodeX');end;
+procedure SourceGuardCases(const pPluginDir: string);
+{ REPORTS-CLIPBOARD (1.70, owner 2026-12-17): no Reports command writes the clipboard by itself; only the Copy button of
+  the report window does. A source guard, because the handler is VCL/IDE code the plain tests cannot run. }
+var
+  Src: string;
+  A  : Integer;
+  B  : Integer;
+begin
+  Src:= TFile.ReadAllText(TPath.Combine(pPluginDir, 'DragLint.Plugin.Reports.pas'));
+  A:= Pos('procedure HandleReportDone', Src);
+  B:= Pos('procedure StartReport', Src);
+  Check('reports: HandleReportDone is found', (A > 0) and (B > A));
+  Check('reports: HandleReportDone does not touch the clipboard', Pos('Clipboard', Copy(Src, A, B - A)) = 0);
+  Check('reports: the window caption does not claim a copy', Pos('copied to the clipboard', Copy(Src, A, B - A)) = 0);
+  Check('reports: the Copy button still copies', Pos('Clipboard.AsText:= FMemo.Lines.Text', Src) > 0);
+end;
 procedure PureCases;
 var
   Rows: TArray<TRoutineMetric>;
@@ -257,7 +368,10 @@ begin
   GFail:= 0;
   try
     PureCases;
-    if ParamCount >= 5 then EngineCases(ParamStr(1), ParamStr(2), ParamStr(3), ParamStr(4), StrToInt(ParamStr(5)))
+    if (ParamCount >= 2) and (ParamStr(1) = '--srcguard') then SourceGuardCases(ParamStr(2));
+    if (ParamCount >= 3) and (ParamStr(1) = '--symsql') then SymbolSqlEngineCases(ParamStr(2), ParamStr(3));
+    if (ParamCount >= 1) and ((ParamStr(1) = '--symsql') or (ParamStr(1) = '--srcguard')) then // engine / source cases above
+    else if ParamCount >= 5 then EngineCases(ParamStr(1), ParamStr(2), ParamStr(3), ParamStr(4), StrToInt(ParamStr(5)))
     else Check('engine inputs passed', False, 'usage: PlugPanelTests <fixture> <baseline> <metrics> <rule> <line>');
   except
     on E: Exception do Check('no exception', False, E.ClassName + ': ' + E.Message);

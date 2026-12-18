@@ -52,6 +52,8 @@ implementation
 
 uses
   System.SysUtils
+  , System.StrUtils
+  , System.Math
   , DragLint.Plugin.SymbolRow
   , Vcl.Forms
   , Vcl.ComCtrls
@@ -61,12 +63,15 @@ uses
   , ToolsAPI
   , DragLint.Plugin.HoverForm
   , DragLint.Plugin.CliAsync
+  , DragLint.Plugin.Settings
   ; { OpenSourceAt }
 
 { ---- TSymbolSearchForm ---- }
 
 const
   SYMBOL_SEARCH_STALL_MS = 15000;
+  MODE_BOX_W   = 130;
+  MODE_BOX_GAP = 4;
 
 type
   TSymbolItem = record
@@ -74,6 +79,7 @@ type
     Kind    : string ;
     FilePath: string ;
     Line    : Integer;
+    DbLabel : string ; { which index the hit is from }
   end;
 
   TSymbolSearchHandler = class(TComponent)
@@ -85,6 +91,11 @@ type
       FTimer    : TTimer              ;
       FExePath  : string              ;
       FDbPath   : string              ;
+      FQueryText: string              ;
+      FGen      : Integer             ; { latest search; a run of an older one is ignored }
+      FShown    : Integer             ; { rows listed so far for this search }
+      FCut      : Boolean             ; { some database had more rows than were shown }
+      FMode     : TComboBox           ; { 1.70: where the typed letters must sit in the name }
       FDbArgs   : string              ; { v0.42: full ' --db "..." --db "..."' (multi-DB) }
       FEmbedded : Boolean             ; { v0.42: tab mode -> open source instead of modal }
       FResult   : string              ;
@@ -92,11 +103,15 @@ type
       FRun      : TCliRunSlot         ; { the search in flight; a newer one supersedes it }
       procedure TimerFired  (Sender: TObject);
       procedure EditChange  (Sender: TObject);
+      procedure ModeChanged (Sender: TObject);
+      procedure BuildModeBox;
+      procedure RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql: string);
+      procedure AddRows(const ADbLabel: string; const ARows: TArray<TSymbolRow>);
       procedure ListDblClick(Sender: TObject);
       procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
       procedure Accept;
       procedure RunSearch(const AText: string);
-      procedure ShowResult(AExitCode: Integer; const AOutput: string);
+
     public
       constructor Create(AOwner: TComponent; AForm: TForm; AEdit: TEdit; AList: TListView; ALblStatus: TLabel; const AExePath, ADbPath: string); reintroduce;
       destructor Destroy; override;
@@ -126,6 +141,7 @@ begin
   FTimer.OnTimer := TimerFired;
 
   FEdit.OnChange  := EditChange;
+  BuildModeBox;
   FList.OnDblClick:= ListDblClick;
   if FForm <> nil then FForm.OnKeyDown:= FormKeyDown;
 
@@ -152,6 +168,41 @@ begin
   Result:= FResult;
 end;
 
+procedure TSymbolSearchHandler.BuildModeBox;
+begin
+  FMode:= TComboBox.Create(Self);
+  FMode.Parent:= FEdit.Parent;
+  FMode.Style := csDropDownList;
+  FMode.Items.Add('Anywhere in order');
+  FMode.Items.Add('Contains');
+  FMode.Items.Add('Starts with');
+  FMode.Hint:= 'Where the typed letters must sit in the symbol name';
+  FMode.ShowHint:= True;
+  FMode.ItemIndex:= EnsureRange(LoadSettings.SymbolSearchMode, 0, FMode.Items.Count - 1);
+  if FEdit.Align = alTop then
+  begin
+    FMode.Align:= alTop;
+    FMode.Top  := FEdit.Top + FEdit.Height;
+  end
+  else
+  begin
+    FEdit.Width:= FEdit.Width - MODE_BOX_W - MODE_BOX_GAP;
+    FMode.SetBounds(FEdit.Left + FEdit.Width + MODE_BOX_GAP, FEdit.Top, MODE_BOX_W, FEdit.Height);  // dl:ok control-fixed-bounds@6447 -- REVIEWED 2026-12-17 NITS: one-off placement of the selector beside the edit; both controls are anchored
+    FMode.Anchors:= [akTop, akRight];
+  end;
+  FMode.OnChange:= ModeChanged;
+end;
+
+procedure TSymbolSearchHandler.ModeChanged(Sender: TObject);
+var
+  LSet: TDragLintSettings;
+begin
+  LSet:= LoadSettings;
+  LSet.SymbolSearchMode:= FMode.ItemIndex;
+  SaveSettings(LSet);
+  FTimer.Enabled:= False;
+  RunSearch(FEdit.Text);
+end;
 procedure TSymbolSearchHandler.EditChange(Sender: TObject);
 begin
   FTimer.Enabled:= False;
@@ -165,6 +216,8 @@ begin
 end;
 
 procedure TSymbolSearchHandler.RunSearch(const AText: string);
+var
+  LDbs: TArray<string>;
 begin
   { v0.49: defensive -- the timer can fire after the form/controls are gone, and
     the IDE's VCL Styles (TStyleManager.GetStyle) can AV during a styled repaint
@@ -185,63 +238,87 @@ begin
 
   { IDE-MAINTHREAD-CLI: this ran on the main thread off a 300 ms timer, so every
     pause in typing froze the IDE for the length of a query. }
-  FRun.Start(Format('"%s" query --name "%s"', [FExePath, Trim(AText)]) + FDbArgs, SYMBOL_SEARCH_STALL_MS, ShowResult);
-end; // procedure
+  FQueryText:= Trim(AText);
+  LDbs:= SplitSearchDbs(FDbArgs);
+  if Length(LDbs) = 0 then
+  begin
+    try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;  // dl:ok empty-except@e961,try-except-swallowed@e961 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+    Exit;
+  end;
+  { 1.70: every database the old `query --name` call searched, one `sql` run each, project first and the slow
+    library last; each answer is listed as soon as it arrives. FRun.Start cancels the run in flight, and FGen makes a
+    superseded chain drop its late answers, so the latest search wins over all of them. }
+  Inc(FGen);
+  FShown:= 0;
+  FCut:= False;
+  FList.Items.Clear;
+  SetLength(FItems, 0);
+  RunDbAt(FGen, LDbs, 0, BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex)));end; // procedure
 
-procedure TSymbolSearchHandler.ShowResult(AExitCode: Integer; const AOutput: string);
+procedure TSymbolSearchHandler.RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql: string);
 var
-  Lines   : TStringList   ;
-  i       : Integer       ;
-  Count   : Integer       ;
-  Line    : string        ;
-  Row     : TSymbolRow    ;
-  Item    : TListItem     ;
+  LDbs: TArray<string>;
+  LSql: string;
+  LDb : string;
+begin
+  LDbs:= ADbs;
+  LSql:= ASql;
+  LDb := ADbs[AIndex];
+  FRun.Start(Format('"%s" sql --query "%s" --db "%s" --json', [FExePath, ASql, LDb]), SYMBOL_SEARCH_STALL_MS,
+    procedure(AExitCode: Integer; const AOutput: string)
+    var
+      LRows: TArray<TSymbolRow>;
+    begin
+      if (AGen <> FGen) or (FList = nil) then Exit;
+      if AExitCode < 0 then
+      begin
+        try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;  // dl:ok empty-except@aede,try-except-swallowed@aede -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        Exit;
+      end;
+      if ParseSymbolSqlRows(AOutput, LRows) then AddRows(SearchDbLabel(LDb), LRows);
+      if AIndex < High(LDbs) then
+      begin
+        try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;  // dl:ok empty-except@d73a,try-except-swallowed@d73a -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        RunDbAt(AGen, LDbs, AIndex + 1, LSql);
+      end
+      else if FCut then
+        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end  // dl:ok empty-except@2263,try-except-swallowed@2263 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+      else
+        try FLblStatus.Caption:= Format('%d result(s)', [FShown]); except end;  // dl:ok empty-except@8993,try-except-swallowed@8993 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+    end);
+end;
+
+{ Lists the rows of one database after those already shown, up to SYMBOL_RESULT_CAP in all. }
+procedure TSymbolSearchHandler.AddRows(const ADbLabel: string; const ARows: TArray<TSymbolRow>);
+var
+  I   : Integer;
+  Item: TListItem;
 begin
   FList.Items.BeginUpdate;
   try
-    FList.Items.Clear;
-    SetLength(FItems, 0);
-
-    if AExitCode < 0 then
+    for I:= 0 to High(ARows) do  // dl:ok index-loop-to-for-in@90c0 -- REVIEWED 2026-12-17 NITS: the index is used for FItems[] as well
     begin
-      try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;
-      Exit;
-    end;
-
-    Lines:= TStringList.Create;
-    try
-      Lines.Text:= AOutput;
-      Count:= 0;
-      for i:= 0 to Lines.Count - 1 do
+      if FShown >= SYMBOL_RESULT_CAP then
       begin
-        if Count >= 30 then Break;
-        Line:= Trim(Lines[i]);
-        if Line = '' then Continue;
-
-        { The engine prints <kind> <name> <qname + signature>  (<file>:<line>) then tags and place=<p>: the
-          location is not the last field, see DragLint.Plugin.SymbolRow. Header / summary lines are no rows. }
-        if not ParseSymbolRow(Line, Row) then Continue;
-
-        SetLength(FItems, Count + 1);
-        FItems[Count].QName   := Row.QName;
-        FItems[Count].Kind    := Row.Kind;
-        FItems[Count].FilePath:= Row.FilePath;
-        FItems[Count].Line    := Row.Line;
-
-        Item:= FList.Items.Add;
-        Item.Caption:= FItems[Count].QName;
-        Item.SubItems.Add(FItems[Count].Kind);
-        Item.SubItems.Add(Format('%s:%d', [ExtractFileName(FItems[Count].FilePath), FItems[Count].Line]));
-        Inc(Count);
-      end; // for
-
-      try FLblStatus.Caption:= Format('%d result(s)', [Count]); except end;
-    finally
-      Lines.Free;
-    end; // try
+        FCut:= True;
+        Break;
+      end;
+      SetLength(FItems, FShown + 1);
+      FItems[FShown].QName   := ARows[I].QName;
+      FItems[FShown].Kind    := ARows[I].Kind;
+      FItems[FShown].FilePath:= ARows[I].FilePath;
+      FItems[FShown].Line    := ARows[I].Line;
+      FItems[FShown].DbLabel := ADbLabel;
+      Item:= FList.Items.Add;
+      Item.Caption:= ARows[I].QName;
+      Item.SubItems.Add(ARows[I].Kind);
+      Item.SubItems.Add(Format('%s:%d', [ExtractFileName(ARows[I].FilePath), ARows[I].Line]));
+      Item.SubItems.Add(ADbLabel);
+      Inc(FShown);
+    end;
   finally
     FList.Items.EndUpdate;
-  end; // try
+  end;
 end; // procedure
 
 procedure TSymbolSearchHandler.Accept;
@@ -340,7 +417,11 @@ begin
 
     Col:= List.Columns.Add;
     Col.Caption:= 'Location';
-    Col.Width  := 260;
+    Col.Width  := 200;
+
+    Col:= List.Columns.Add;
+    Col.Caption:= 'Index';
+    Col.Width  := 110;
 
     LblStatus:= TLabel.Create(Form);
     LblStatus.Parent:= Form;
@@ -390,9 +471,18 @@ begin
   List.HideSelection:= False;
   List.RowSelect    := True;
 
-  Col:= List.Columns.Add; Col.Caption:= 'Qualified Name'; Col.Width:= 240;
-  Col:= List.Columns.Add; Col.Caption:= 'Kind'          ; Col.Width:= 80;
-  Col:= List.Columns.Add; Col.Caption:= 'Location'      ; Col.Width:= 260;
+  Col:= List.Columns.Add;
+  Col.Caption:= 'Qualified Name';
+  Col.Width  := 240;
+  Col:= List.Columns.Add;
+  Col.Caption:= 'Kind';
+  Col.Width  := 80;
+  Col:= List.Columns.Add;
+  Col.Caption:= 'Location';
+  Col.Width  := 200;
+  Col:= List.Columns.Add;
+  Col.Caption:= 'Index';
+  Col.Width  := 110;
 
   { Owner = AOwner so the handler lives as long as the dock frame. FForm = nil
     (no modal host); double-click opens the source via OpenSourceAt. }

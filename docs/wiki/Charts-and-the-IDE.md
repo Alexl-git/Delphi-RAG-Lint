@@ -26,8 +26,8 @@ verb (`drag-lint ask`).
    Enter, or edit it. Table questions ask for the table name; project
    questions ask nothing.
 4. The report runs in the background -- the IDE stays usable.
-5. The chart opens in your browser. The text answer is put on the clipboard and
-   shown in a small window, formatted as a DocInsight block:
+5. The chart opens in your browser. The text answer is shown in a small
+   window with a Copy button (nothing is copied until you click it), formatted as a DocInsight block:
 
    ```
    /// <remarks>
@@ -119,7 +119,7 @@ drag-lint ask round-trip --target frmOrders.dxDBGrid1FtrsVNum `
   run (exit 3) with the incremental `index` command on stderr; it never indexes.
 * The bundle goes under `%TEMP%\drag-lint-reports`. By default stdout is a
   DocInsight `/// <remarks>` block, byte for byte what the IDE's drag-lint >
-  Reports menu puts on the clipboard, ready to paste above a declaration; it
+  Reports menu shows in its window (Copy puts it on the clipboard), ready to paste above a declaration; it
   carries no `BUNDLE` / `INDEX` lines. With `--plain` stdout is
   `BUNDLE <folder>`, one `INDEX <db>` line per index read, then the answer:
   the whole trace for `round-trip`, otherwise a `CHART` header with the

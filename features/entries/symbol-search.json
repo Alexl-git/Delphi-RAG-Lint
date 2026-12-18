@@ -5,14 +5,14 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.1.0-alpha",
-  "summary": "Searches symbols by name across the indexed projects",
-  "intro": "Read this when you know or can guess a symbol name but not its file: Symbol Search finds types, methods and fields by name across the indexed projects, bound to Ctrl+Alt+T.",
+  "summary": "Searches symbols by part of their name across the indexed projects",
+  "intro": "Read this when you know or can guess a symbol name but not its file: Symbol Search finds types, methods and fields by part of their name across the indexed projects, bound to Ctrl+Alt+T. A selector beside the box picks where the typed letters must sit: anywhere in order (default), contains, or starts with.",
   "wikiPage": "Symbol-Search",
   "surfaces": [
     {
       "type": "ide-menu",
       "path": "drag-lint > Symbol Search...",
-      "steps": ["Choose drag-lint > Symbol Search...", "Type part of the symbol name in the search box", "Pick a result to open its declaration; the dialog also has a Usages view"]
+      "steps": ["Choose drag-lint > Symbol Search...", "Type part of the symbol name in the search box and pick the match position (anywhere in order, contains, starts with)", "Pick a result to open its declaration; the dialog also has a Usages view"]
     },
     {
       "type": "cli",
