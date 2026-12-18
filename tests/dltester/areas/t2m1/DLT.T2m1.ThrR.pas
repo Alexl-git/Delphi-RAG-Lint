@@ -151,6 +151,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: lock-order-inversion
+
 initialization
   TC4Registry.Add('M1ThrRCheck', ['c0 the rule is in the catalog and ON by default', 'c1 lint-all reports the rule', 'hit AB fires once', 'hit BA fires once', 'hit CALL fires once', 'hit CALL-REV fires once', 'hit CALL2 fires once', 'hit CALL2-REV fires once', 'hit RW-WRITE fires once', 'hit RW-READ fires once', 'hit GLOBAL-XY fires once', 'hit GLOBAL-YX fires once', 'quiet SAME1 is silent', 'quiet SAME2 is silent', 'quiet PARAM1 is silent', 'quiet PARAM2 is silent', 'quiet LOCAL1 is silent', 'quiet LOCAL2 is silent', 'quiet CALL-NOLOCK is silent', 'quiet CALL-AFTER is silent', 'quiet GATE1 is silent', 'quiet GATE2 is silent', 'quiet TRY1 is silent', 'quiet TRY2 is silent', 'quiet RW1 is silent', 'quiet RW2 is silent', 'quiet RE1 is silent', 'quiet RE2 is silent', 'quiet REENTER is silent', 'quiet SEQ is silent', 'c2 the findings are exactly the HIT lines', 'c3 the AB message names both locks and the other routine', 'c4 the CALL message names the called routine', 'c5 --rule gives the same lines']);
   TDUnitX.RegisterTestFixture(TDLT2m1ThrRTest);

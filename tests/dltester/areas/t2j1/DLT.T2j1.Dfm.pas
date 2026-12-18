@@ -99,6 +99,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: dfm-god-handler
+// positive-control: dfm-control-overlap
+
 initialization
   TC4Registry.Add('J1DfmrCheck', ['god-ctl', 'god', 'thr3-ctl', 'thr3', 'overlap-ctl', 'overlap', 'off-god', 'off-overlap']);
   TDUnitX.RegisterTestFixture(TDLT2j1DfmrTest);

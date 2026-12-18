@@ -123,6 +123,11 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: di-resolve-unregistered
+// positive-control: di-duplicate-registration
+// positive-control: di-registration-unreachable
+// positive-control: di-impl-not-implementing
+
 initialization
   TC4Registry.Add('T1DiProjectCheck', ['main indexed', 'fires DIUse.pas:34 di-resolve-unregistered', 'fires DIUse.pas:35 di-resolve-unregistered',
     'main di-resolve-unregistered silent elsewhere (2 FIRE line(s))', 'fires DIConfig.pas:44 di-duplicate-registration',

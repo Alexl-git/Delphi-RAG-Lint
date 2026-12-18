@@ -333,6 +333,10 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: replace-temp-with-query
+// positive-control: primitive-obsession
+// positive-control: derived-variable
+
 initialization
   TC4Registry.Add('T1Q2rules2Check', ['replace-temp-with-query has firing controls', 'fires SmellPos.pas:58 replace-temp-with-query', 'fires SmellPos.pas:67 replace-temp-with-query',
     'replace-temp-with-query is silent elsewhere (SmellNeg near misses included)', 'primitive-obsession has firing controls', 'fires SmellNeg.pas:12 primitive-obsession',

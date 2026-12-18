@@ -74,6 +74,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: random-without-randomize
+
 initialization
   TC4Registry.Add('T1RtlCollRandomWithoutRandomizeCheck', ['unseeded: exactly one finding',
     'unseeded: at uDice.pas:11',

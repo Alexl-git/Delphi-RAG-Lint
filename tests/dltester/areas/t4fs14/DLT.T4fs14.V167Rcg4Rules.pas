@@ -348,6 +348,11 @@ begin
     'G4.4 overlap / step-0: unused-public-symbol, unused-private-member, unconnected-control, form-object-without-field silent on the FIRE objects'];
 end;
 
+// positive-control: dfm-input-control-on-form-root
+// positive-control: explicit-default-property-reference
+// positive-control: unused-guard-interface
+// positive-control: dfm-component-unused
+
 initialization
   TC4Registry.Add('T1Rcg4Check', AllIds);
   TDUnitX.RegisterTestFixture(TDLT4fs14V167Rcg4RulesTest);

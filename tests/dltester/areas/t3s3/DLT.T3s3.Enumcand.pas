@@ -318,6 +318,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: used-as-enum
+
 initialization
   TC4Registry.Add('T1EnumcandCheck', ['used-as-enum has firing controls (3)', 'fires EnumPos.pas:33 used-as-enum', 'fires EnumPos.pas:52 used-as-enum',
     'fires EnumPos.pas:61 used-as-enum', 'used-as-enum is silent elsewhere (EnumNeg near misses included)',

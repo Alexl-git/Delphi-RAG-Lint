@@ -373,3 +373,24 @@ autotest__run_info_verb	FIXTURE: older resolver stamp planted (sqlite rc=0)	TDLT
 autotest__run_info_verb	FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got 'resolve-owed')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
 autotest__run_info_verb	text carries the resolve-owed verdict	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
 autotest__run_info_verb	text prints the SAME remedy the JSON form reports	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	check-for-check
+autotest__run_v167_RCG4_rules	index <*>	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	rules --json: <*>	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.1 fires on the five root input controls, nothing else (panel children, button, label, TcxLabel silent)	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.1 near-miss: an edit on a frame root is silent	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.1 positive control: rule OFF -> 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.1 without an index -> 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.1 overlap: every other id silent on the FIRE lines	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.2 without an index -> 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.2 overlap: every other id silent on the FIRE lines	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.3 fires on AcquireLock(..); FLocker.Lock; BeginBatch; only (kept result, IFoo, Integer, constructor silent)	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.3 positive control: rule OFF -> 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.3 without an index -> 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.3 overlap: function-result-ignored / ignored-must-use-result / discarded-effect-free-result silent on the FIRE lines (lint-all, all ids)	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.3 overlap run reported the rule itself on the FIRE lines	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.4 fixture names five FIRE objects	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.4 positive control: rule OFF -> 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.4 is lint-all only: per-file lint reports 0	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check
+autotest__run_v167_RCG4_rules	G4.4 overlap / step-0: unused-public-symbol, unused-private-member, unconnected-control, form-object-without-field silent on the FIRE objects	TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	exe	check-for-check

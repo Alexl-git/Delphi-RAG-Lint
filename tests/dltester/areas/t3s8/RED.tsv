@@ -1,1 +1,2 @@
 TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Index out of bounds (1) (38 of 38 cases of the fixture red)
+TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: The system cannot find the file specified [C:\TEMP\claude\lanes\v170b\POSCONTROL\t\dltester\20261218-050856-50872\work\t3s8schema-E98C8DC7\missin (46 of 46 cases of the fixture red)

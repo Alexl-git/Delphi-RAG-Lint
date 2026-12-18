@@ -136,6 +136,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: review-marker-remeasured
+
 initialization
   TC4Registry.Add('T1V152MarkRemeasuredCheck', ['1 deep-nesting fires on the unmarked probe',
     '2 a wrong marker is stale and names the v2 hash',

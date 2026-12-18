@@ -213,3 +213,33 @@ autotest__run_v152_DOCPOL	p2 real summary silent for both rules	TDLT4ds6V152Docp
 autotest__run_v152_DOCPOL	p3 doc-malformed-summary OFF by default	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
 autotest__run_v152_DOCPOL	p4 doc-malformed-summary fires once enabled	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
 autotest__run_v152_DOCPOL	p5 placeholder is not reported as malformed	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	m2 empty bound handler: silent	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	m3 control: unbound undocumented method fires	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p1 doc-placeholder fires on "Summary here ..."	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p2 real summary silent for both rules	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p3 doc-malformed-summary OFF by default	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p4 doc-malformed-summary fires once enabled	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_DOCPOL	p5 placeholder is not reported as malformed	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	1 deep-nesting fires on the unmarked probe	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	2 a wrong marker is stale and names the v2 hash	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	3 a current v2 marker: suppressed, no stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	4 legacy (v1) marker, unchanged code: suppressed + exactly one hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	8 the hint names the rule and the re-stamp command	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	5 legacy marker + growth: stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	6 v2 marker + algorithm bump + unchanged body: suppressed + exactly one hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_MARK_remeasured	7 v2 marker + algorithm bump + edited body: stale, no remeasured hint	TDLT4ds6V152MarkRemeasuredTest.T1V152MarkRemeasuredCheck	exe	check-for-check
+autotest__run_v152_PROJ2	C1 catalog row: project-wide, warning, default ON	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F1 UDeadUnit fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F2 UDeadForm (form nobody opens) fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	F3 UDeadFormInit (form + init, unopened) fires	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N1 UDiReg (self-registering DI unit) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N2 UNamedForm (opened by name) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N3 UMain (program code creates the form) silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N4 UUsed / UShared silent	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	N5 exactly three findings	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	D1 default run reports UDeadUnit (rule ON by default)	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	P1 positive control: --disable silences F1-F3	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	O1 unit-not-in-dpr reports UShared (outside the root) once	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	P2 positive control: --disable unit-not-in-dpr -> UShared not reported	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	check-for-check
+autotest__run_v152_PROJ2	index exit 0	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	skip-arm

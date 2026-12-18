@@ -343,6 +343,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: schema-length-bound
+// positive-control: schema-maxlen-drift
+
 initialization
   TC4Registry.Add('T1LintSchemaRulesCheck', [
     'K0 fixture variants differ from the backup', 'K1 repository restored', 'K2 link-orm linked the ORM fields',

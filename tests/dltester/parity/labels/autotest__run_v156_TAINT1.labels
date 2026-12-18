@@ -1,0 +1,8 @@
+positive <*> line <*>	static+runtime	5	
+severity <*> line <*>	static+runtime	5	
+negative line <*> (literal / sanitised)	static+runtime	6	
+exactly the five positives	static+runtime	1	
+taint-log is OFF by default	static+runtime	1	
+default run keeps the two ON rules	static+runtime	1	
+positive control: no sources -> 0 findings	static+runtime	1	
+rule listed: <*>	static+runtime	3	

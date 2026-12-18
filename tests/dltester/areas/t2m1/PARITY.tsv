@@ -5,3 +5,51 @@ autotest__run_v156_RF1	THoldDiff (equal text, named leaf differs) still fires an
 autotest__run_v156_RF1	THoldSame (named leaf identical) fires and says identical, not NOT compared	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
 autotest__run_v156_RF1	THoldGone (named type no project unit declares) is identical since v161 NITS	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
 autotest__run_v156_RF1	TRecHold (record bodies equal) is identical since 1.69 EXT-FP	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_TAINT1	positive <*> line <*>	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	severity <*> line <*>	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	negative line <*> (literal / sanitised)	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	exactly the five positives	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	taint-log is OFF by default	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	default run keeps the two ON rules	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	positive control: no sources -> 0 findings	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	rule listed: <*>	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_THR-R	c0 the rule is in the catalog and ON by default	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c1 lint-all (no --rule) reports the rule	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	hit	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet SAME1 (thrOrder.pas:161) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet SAME2 (thrOrder.pas:172) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet PARAM1 (thrOrder.pas:184) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet PARAM2 (thrOrder.pas:192) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet LOCAL1 (thrOrder.pas:204) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet LOCAL2 (thrOrder.pas:216) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet CALL-NOLOCK (thrOrder.pas:248) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet CALL-AFTER (thrOrder.pas:253) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet GATE1 (thrOrder.pas:295) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet GATE2 (thrOrder.pas:308) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet TRY1 (thrOrder.pas:322) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet TRY2 (thrOrder.pas:333) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RW1 (thrOrder.pas:346) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RW2 (thrOrder.pas:357) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RE1 (thrOrder.pas:394) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RE2 (thrOrder.pas:405) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet REENTER (thrOrder.pas:407) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet SEQ (thrOrder.pas:421) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c2 the findings are exactly the HIT lines	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c3 the AB message names both locks and the other routine	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c4 the CALL message names the called routine	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c5 --rule gives the same lines	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	hit {0} ({1}) fires once	TDLT2m1ThrRTest.M1ThrRCheck	exe	skip-arm
+autotest__run_v156_THR-R	quiet {0} ({1}) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	skip-arm
+autotest__run_v156_OOA1	A1 bare call of a name two used units declare is reported once, in uPosCall	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A2 bare type name two used units declare is reported in uPosType	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A3 the message names the winning (last) unit uB	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A4 qualified reference uA.Normalize is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A5 a unit that declares the name itself is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A6 an overload pair with differing signatures is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A7 identical type aliases are silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A8 only one of the two units used is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A9 a local variable of the same name is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A10 the declaring units themselves are silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	B1 the four narrowing assignments are reported (variable, variable, function result, property)	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	B2 cast, constant, masked, widening and same-width assignments are silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	B3 nothing is reported in the declaring unit	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check

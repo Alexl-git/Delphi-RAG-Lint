@@ -81,6 +81,9 @@ begin
   Result:= TT10.RuleIds(Dir, RULE_SQL, False, FMT_SILENT) + TT10.RuleIds(Dir, RULE_MEM, False, FMT_SILENT) + [ID_MEM_DEFAULT, ID_SQL_DEFAULT, ID_CAT_SQL, ID_CAT_MEM];
 end;
 
+// positive-control: memory-op-count-exceeds-buffer
+// positive-control: sql-add-without-clear
+
 initialization
   TC4Registry.Add('T1RcaCheck', Ids);  // dl:ok heavy-initialization@9ac2 -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as t3s9
   TDUnitX.RegisterTestFixture(TDLT3s10V165RcaTest);

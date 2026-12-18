@@ -120,6 +120,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: form-no-ui-path
+
 initialization
   TC4Registry.Add('T1NouiCheck', ['rules --json lists form-no-ui-path', 'form-no-ui-path is project-wide, warning, ON', 'fixture has three FIRE lines',
     'fires uOrphan2N.pas:9 form-no-ui-path', 'fires uOrphanN.pas:9 form-no-ui-path', 'fires uTypeOnlyN.pas:9 form-no-ui-path',

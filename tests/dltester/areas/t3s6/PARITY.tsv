@@ -164,3 +164,27 @@ autotest__run_formsmap	v4: header present	TDLT3s6FormsmapTest.T1FormsmapCheck	ex
 autotest__run_formsmap	v4: footer/provenance line present	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
 autotest__run_formsmap	v4: frmDirect4 via interface dispatch	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
 autotest__run_formsmap	v4: frmHooked4 via interface dispatch + hook	TDLT3s6FormsmapTest.T1FormsmapCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B1 baseline has weak-cipher	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B1 baseline has writeln-in-gui-app	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B1 baseline has no rule-skipped-budget note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 exactly one rule-skipped-budget note (got 1)	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 note names the rule and the budget	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 note severity is info	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 overrunning rule is skipped for the file	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B2 positive control: the other rule of the same lane still reports	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B3 budget 0 = off: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B3 budget 0 = off: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B4 DRAGLINT_NO_BUDGET=1: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B4 DRAGLINT_NO_BUDGET=1: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B5 under the default budget: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B5 under the default budget: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B7 --no-budget: writeln-in-gui-app reported	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B7 --no-budget: no note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B8 lint-all summary names the skipped rule once	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B8 lint-all also reports the per-file note	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B6 rules --json lists rule-skipped-budget	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	B6 rule-skipped-budget is info / other / on	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	T1 TScan fixture findings unchanged (4, pinned from the pre-change engine)	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	P1 1900 KB unit gets one near-limit WARN line	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	P2 1000 KB unit gets no WARN line	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check
+autotest__run_v152_BUDGET	P3 positive control: 2100 KB unit gets the SKIP line	TDLT3s6V152BudgetTest.T1V152BudgetCheck	exe	check-for-check

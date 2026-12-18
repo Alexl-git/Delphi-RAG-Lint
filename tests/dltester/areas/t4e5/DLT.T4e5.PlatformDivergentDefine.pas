@@ -202,6 +202,8 @@ begin
     Result:= Result + [C];
 end;
 
+// positive-control: platform-divergent-define
+
 initialization
   TC4Registry.Add('T1PlatformDivergentDefineCheck', Ids);
   TDUnitX.RegisterTestFixture(TDLT4e5PlatformDivergentDefineTest);

@@ -217,3 +217,13 @@ autotest__run_v165_CH1b_field_journey	PC-1 variant edtCustStatus via dsOrders: C
 autotest__run_v165_CH1b_field_journey	PC-2 variant tblCust on ORDERS: Datasets=2, Writers=3, OtherAccesses=0, SaveSteps=3, SaveAll row names tblCust.Post	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
 autotest__run_v165_CH1b_field_journey	PC-5 a column nothing reaches is refused	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
 autotest__run_v165_CH1b_field_journey	PC-6 a target without a table is refused	TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck	exe	check-for-check
+autotest__run_v165_enumrules	<*> has <*> firing controls	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	fires <*>	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	<*> is silent elsewhere (EnumRulesNeg near misses included)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	E7 names the type, the first explicit value and RTTI	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	const-group-enum names the alias, the count and the range	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	E6 quotes the offending expression	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	positive control: Ord(AVerd) = 2 is enum-ordinal-cast territory and still reports there (E6 stays silent on it)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	no new rule fires without --rule / --enable (the plain run did report other rules)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	rules lists <*> as a hint, OFF by default	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check
+autotest__run_v165_enumrules	--enable turns a rule on without --rule (enum-explicit-values-no-rtti: 3)	TDLT3s9V165EnumrulesTest.T1EnumrulesCheck	exe	check-for-check

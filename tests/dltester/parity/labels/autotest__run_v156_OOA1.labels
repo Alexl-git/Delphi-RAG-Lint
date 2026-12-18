@@ -1,0 +1,13 @@
+A1 bare call of a name two used units declare is reported once, in uPosCall	static+runtime	1	
+A2 bare type name two used units declare is reported in uPosType	static+runtime	1	
+A3 the message names the winning (last) unit uB	static+runtime	1	
+A4 qualified reference uA.Normalize is silent	static+runtime	1	
+A5 a unit that declares the name itself is silent	static+runtime	1	
+A6 an overload pair with differing signatures is silent	static+runtime	1	
+A7 identical type aliases are silent	static+runtime	1	
+A8 only one of the two units used is silent	static+runtime	1	
+A9 a local variable of the same name is silent	static+runtime	1	
+A10 the declaring units themselves are silent	static+runtime	1	
+B1 the four narrowing assignments are reported (variable, variable, function result, property)	static+runtime	1	
+B2 cast, constant, masked, widening and same-width assignments are silent	static+runtime	1	
+B3 nothing is reported in the declaring unit	static+runtime	1	

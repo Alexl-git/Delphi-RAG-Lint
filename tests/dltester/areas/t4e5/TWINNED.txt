@@ -2,7 +2,7 @@ DTEST4E sub-slice t4e5 -- DLTester twins of 16 runners the compiler-blocker scan
 run_convert_link_class_scope.ps1 -> DLT.T4e5.ConvertLinkClassScope   (27 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 27 of 27)
 run_cyclefix_b4.ps1 -> DLT.T4e5.CyclefixB4   (59 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 46 of 59)
 run_formsmap_multidb.ps1 -> DLT.T4e5.FormsmapMultidb   (9 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 9)
-run_ifdef_undefined_symbol.ps1 -> DLT.T4e5.IfdefUndefinedSymbol   (28 tests)
+run_ifdef_undefined_symbol.ps1 -> DLT.T4e5.IfdefUndefinedSymbol   (28 tests) DELETED 1.71 POSCONTROL (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 28)
 run_index_all_project_version.ps1 -> DLT.T4e5.IndexAllProjectVersion   (22 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 21 of 22)
 run_index_stage_list_facts_inherited.ps1 -> DLT.T4e5.IndexStageListFactsInherited   (9 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 9)
 run_lint_project_scope.ps1 -> DLT.T4e5.LintProjectScope   (13 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 13)

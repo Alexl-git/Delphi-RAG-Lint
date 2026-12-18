@@ -61,6 +61,12 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: double-checked-locking
+// positive-control: stream-position-not-reset
+// positive-control: task-captures-modified-local
+// positive-control: oncalcfields-sets-datafield
+// positive-control: onchange-assigns-own-control
+
 initialization
   TC4Registry.Add('T4cs6Rce2_Check', TT4cs6.RceIds(FIXTURE, Rules, False));  // dl:ok heavy-initialization@e38d -- REVIEWED 2026-12-07 LINT168: DUnitX fixture registration: the initialization section reads the runner fixture once to build the expected-result registry, this is test code that only the DLTester1 runner links
   TDUnitX.RegisterTestFixture(TDLT4cs6V166Rce2Test);

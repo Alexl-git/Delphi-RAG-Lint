@@ -94,6 +94,8 @@ begin
   Result:= TT10.RuleIds(Dir, RULE_ID, False, FMT_SILENT) + [ID_NEG, IdSame(Length(TT9.Fire(Dir, RULE_ID, False, False))), ID_DEFAULT, ID_CATALOG];
 end;
 
+// positive-control: division-by-zero-flow
+
 initialization
   TC4Registry.Add('T1S2bCheck', Ids);  // dl:ok heavy-initialization@a319 -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as t3s9
   TDUnitX.RegisterTestFixture(TDLT3s10V165S2bDivzflowTest);

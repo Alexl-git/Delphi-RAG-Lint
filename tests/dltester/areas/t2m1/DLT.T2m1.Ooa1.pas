@@ -132,6 +132,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: ambiguous-unit-reference
+// positive-control: assignment-narrows
+
 initialization
   TC4Registry.Add('M1Ooa1Check', ['A1 bare call reported once', 'A2 bare type name reported', 'A3 message names the winning unit uB', 'A4 qualified reference is silent', 'A5 own declaration is silent', 'A6 differing overloads are silent', 'A7 identical aliases are silent', 'A8 only one unit used is silent', 'A9 local variable is silent', 'A10 declaring units are silent', 'B1 the four narrowing assignments are reported', 'B2 cast, constant, masked, widening, same-width are silent', 'B3 nothing in the declaring unit']);
   TDUnitX.RegisterTestFixture(TDLT2m1Ooa1Test);

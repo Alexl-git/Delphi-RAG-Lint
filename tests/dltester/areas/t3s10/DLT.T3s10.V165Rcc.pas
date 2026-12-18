@@ -73,6 +73,8 @@ begin
   Result:= TT10.RuleIds(TDLPaths.Repo(FIXTURE_REL), RULE_ID, False, FMT_SILENT) + [ID_DEFAULT, ID_CATALOG];
 end;
 
+// positive-control: assign-override-unsafe-cast
+
 initialization
   TC4Registry.Add('T1RccCheck', Ids);  // dl:ok heavy-initialization@2967 -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as t3s9
   TDUnitX.RegisterTestFixture(TDLT3s10V165RccTest);

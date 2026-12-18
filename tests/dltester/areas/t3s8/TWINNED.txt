@@ -4,7 +4,7 @@ run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (37 tests, 1:1)   runner 37/0 
 run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE
 run_marker_shared_union.ps1 -> DLT.T3s8.MarkerSharedUnion   (38 tests, 1:1)   runner 38/0   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 38 of 38)
 run_lint_circular_uses_per_file.ps1 -> DLT.T3s8.LintCircularUsesPerFile   (47 tests, 1:1)   runner 47/0   AGREE
-run_lint_schema_rules.ps1 -> DLT.T3s8.LintSchemaRules   (46 tests, 1:1)   runner 46/0   AGREE
+run_lint_schema_rules.ps1 -> DLT.T3s8.LintSchemaRules   (46 tests, 1:1)   runner 46/0   AGREE DELETED 1.71 POSCONTROL (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 46 of 46)
 run_library_ancestry_rules.ps1 -> DLT.T3s8.LibraryAncestryRules   (57 tests, 1:1)   runner 57/0   AGREE
 tests\lint-store\run_store_tests.ps1 -> DLT.T3s8.StoreTests   (17 tests = one per case directory, enumerated from the repo at start-up; no Check lines in the runner)   runner 17/0   AGREE   (the runner's staging of rules\ into the exe dir is not twinned: the lane engine already carries the identical rules)
 run_repo_cli_alter.ps1 -> DLT.T3s8.RepoCliAlter   (45 tests, 1:1; the Firebird section = 39 tests is SKIP-ONLY without an installed Firebird 4, as the runner prints [SKIP])   runner 45/0   AGREE

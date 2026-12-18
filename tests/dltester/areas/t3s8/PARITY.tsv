@@ -30,3 +30,49 @@ autotest__run_marker_shared_union	14d. manifest-resolved peers: triple.pas (SecC
 autotest__run_marker_shared_union	14e. manifest-resolved peers: aonly.pas stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
 autotest__run_marker_shared_union	14f. the run names the peers it resolved	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
 autotest__run_marker_shared_union	13. no account temp file left behind	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_lint_schema_rules	K0 fixture variants differ from the backup	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	K1 repository restored	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	K2 link-orm linked the ORM fields	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1a DIMABBR_MAXLEN 35 vs domain 10 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1b DIMNAME_MAXLEN 35 = 35 silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1c NOPE_MAXLEN silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1d lower-case orders_note_maxlen fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1e CFG_ITEM_CODE_MAXLEN -> CFG$ITEM fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1f non-MAXLEN constant silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T2a 21-char literal into NOTE fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T2b 20-char literal silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3a Copy(.., DIMNAME_MAXLEN) into DIMABBR fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3b Copy(.., 10) into DIMABBR silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3c Copy(.., 35) into DIMNAME silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3d tDIMABBR local silent (FR-6)	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3e FieldByName(NOTE).Size := 30 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3f FieldByName(NOTE).Size := 20 silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3g qryOrdersNOTE.AsString := Copy(.., 25) fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3h qryFree (no table) silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3i DFM qryOrdersNOTE Size = 25 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3j DFM qryListDIMNAME default 20 vs 35 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3k DFM tblOrdersNOTE default 20 silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3l DFM qryFreeNOTE (no table) silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3m exactly 10 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7a local dataset of a known name silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7b parameter named like a const silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7c property with a setter silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7d form dataset from another unit fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4a banner printed exactly once	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4b no fieldRepository -> 0 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4c no fieldRepository -> no banner	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4d no fieldRepository -> lint-all still ran	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4e repository without schema facts -> 0 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4f repository without schema facts -> no banner	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T5a exception removes the ORDERS.NOTE length-bound findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T5b DIMABBR / DIMNAME length-bound findings stay	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T5c NOTE maxlen-drift findings stay (other rule)	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T8 configured but missing repository is named once	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T9 a line edited since the index is not judged by its old position	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T6a lint uBounds.pas reports its 2 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T6b lint <file> prints the banner once	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10a missing repository: exactly one stderr line	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10b missing repository: stdout has no notice and parses as JSON	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10c lint-all missing repository: one stderr line, none on stdout	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10d no fieldRepository: no stderr notice at all (silent control)	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10e positive control: present repository prints the banner on stderr only	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check

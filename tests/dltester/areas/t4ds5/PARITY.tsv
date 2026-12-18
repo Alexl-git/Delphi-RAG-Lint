@@ -154,3 +154,16 @@ autotest__run_thirdparty_head_guard	drift names the file and both sizes	TDLT4ds5
 autotest__run_thirdparty_head_guard	override exits 0 with WARNING	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
 autotest__run_thirdparty_head_guard	deleted DLL exits 1	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
 autotest__run_thirdparty_head_guard	not a work tree exits 2	TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	impl-only use -> one finding, implementation clause	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	interface type use -> interface clause	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: unit already in uses (and a member after a dot) -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: a local of that name -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: an unindexed used unit could declare it -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	cycle: interface would close uCycA -> uCycB -> uCycA, implementation offered	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	NEG: dotted uses entry padded before the dot (uHelper .Pad) -> nothing	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	padded entry does not hide a truly missing unit -> one finding for uCsLog	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	lint-all reports the same rule (impl + intf + cycle + wsMiss = 4)	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	rules --json lists the rule as fixable	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	--fix creates the implementation clause	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	--fix extends the interface clause in its own layout	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check
+autotest__run_unit_missing_from_uses	--fix output stays 7-bit ASCII + CRLF	TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck	exe	check-for-check

@@ -174,6 +174,10 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: taint-format-string
+// positive-control: taint-open-redirect
+// positive-control: taint-regex-injection
+
 initialization
   TC4Registry.Add('T1Rcg5Check', [
     'positive fmt-direct-bad (taint-format-string)',

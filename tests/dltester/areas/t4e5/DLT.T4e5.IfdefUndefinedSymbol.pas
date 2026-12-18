@@ -211,6 +211,8 @@ begin
     Result:= Result + [C];
 end;
 
+// positive-control: ifdef-undefined-symbol
+
 initialization
   TC4Registry.Add('T1IfdefUndefinedSymbolCheck', Ids);
   TDUnitX.RegisterTestFixture(TDLT4e5IfdefUndefinedSymbolTest);

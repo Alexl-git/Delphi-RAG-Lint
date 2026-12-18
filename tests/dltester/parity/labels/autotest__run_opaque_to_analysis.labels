@@ -1,0 +1,18 @@
+library index exits 0	static+runtime	1	
+project index exits 0	static+runtime	1	
+positive: TWorker.HitOpaque fires	static+runtime	1	
+positive: TWorker.HitAtThreshold fires (3 of 5)	static+runtime	1	
+finding sits on the implementation line	static+runtime	1	
+negative: every Quiet* routine silent	static+runtime	1	
+positive: HitLocalInWith fires (project-typed local in a with, FP-F2)	static+runtime	1	
+exactly three findings	static+runtime	1	
+message states the numbers (6 of 7)	static+runtime	1	
+message names the opaque calls	static+runtime	1	
+message states what is blind	static+runtime	1	
+severity is info	static+runtime	1	
+negative: OFF by default in a plain lint-all	static+runtime	1	
+positive: --enable turns it on	static+runtime	1	
+negative: no library index -> silent	static+runtime	1	
+lint <file> --library-db: the same three findings	static+runtime	1	
+control: the --library-db index stored external_target rows	static+runtime	1	
+stored external_target: HitOpaque + HitAtThreshold (a library-aware index types and resolves HitLocalInWith)	static+runtime	1	

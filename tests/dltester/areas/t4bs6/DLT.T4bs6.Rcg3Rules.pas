@@ -62,6 +62,11 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: dunitx-expected-exception-without-fail
+// positive-control: inline-declaration-captured-by-anonymous
+// positive-control: monitor-wait-not-in-loop
+// positive-control: raise-in-hash-or-tostring
+
 initialization
   TC4Registry.Add('T1Rcg3RulesCheck', [
     'fires DunitxExpect L36',
