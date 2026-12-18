@@ -1,0 +1,11 @@
+program App;
+uses
+  uProj in 'uProj.pas',
+  uD02Vcl in 'uD02Vcl.pas',
+  uD02Both in 'uD02Both.pas',
+  uD02None in 'uD02None.pas',
+  uD02Seen in 'uD02Seen.pas',
+  uD04 in 'uD04.pas',
+  uD03 in 'uD03.pas';
+begin
+end.

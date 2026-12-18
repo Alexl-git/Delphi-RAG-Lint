@@ -1,0 +1,6 @@
+unit Winapi.Windows;
+interface
+function CloseHandle(H: Integer): Boolean;
+implementation
+function CloseHandle(H: Integer): Boolean; begin Result := False; end;
+end.

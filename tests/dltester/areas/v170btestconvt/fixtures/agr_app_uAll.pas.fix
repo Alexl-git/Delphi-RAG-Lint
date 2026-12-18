@@ -1,0 +1,12 @@
+unit uAll;
+interface
+uses Lib.A, Lib.B, Lib.C;
+procedure GoAll;
+implementation
+procedure GoAll;
+var
+  L: TList;
+begin
+  L.Free;
+end;
+end.

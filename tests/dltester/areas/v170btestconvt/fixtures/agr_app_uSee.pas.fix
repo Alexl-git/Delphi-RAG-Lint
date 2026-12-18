@@ -1,0 +1,13 @@
+unit uSee;
+interface
+uses Lib.A, Lib.B;
+procedure GoSee;
+implementation
+procedure GoSee;
+var
+  L: TList;
+begin
+  L.Free;
+  L.Add(nil);
+end;
+end.

@@ -1,0 +1,15 @@
+unit System.IniFiles;
+interface
+type
+  TCustomIniFile = class
+  public
+    function ReadInteger(const S, I: string; D: Integer): Integer;
+  end;
+  TMemIniFile = class(TCustomIniFile)
+  public
+    function ReadString(const S, I, D: string): string;
+  end;
+implementation
+function TCustomIniFile.ReadInteger(const S, I: string; D: Integer): Integer; begin Result := D; end;
+function TMemIniFile.ReadString(const S, I, D: string): string; begin Result := D; end;
+end.

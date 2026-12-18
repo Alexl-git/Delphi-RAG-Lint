@@ -1,0 +1,8 @@
+unit Graph2010;
+interface
+type
+  Application = interface
+    procedure Quit;
+  end;
+implementation
+end.

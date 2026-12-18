@@ -1,0 +1,16 @@
+unit uD01;
+interface
+uses System.IniFiles, uIniHelp, uIniHidden;
+procedure GoIni;
+implementation
+procedure GoIni;
+var
+  LIni: TMemIniFile;
+begin
+  LIni.ReadBoolean('a', 'b', False);
+  LIni.ReadInteger('a', 'b', 0);
+  LIni.ReadString('a', 'b', '');
+  LIni.ReadHidden;
+  LIni.NoSuchIni;
+end;
+end.

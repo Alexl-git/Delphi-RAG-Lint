@@ -1,0 +1,10 @@
+unit uD02Seen;
+interface
+uses Vcl.Forms, Graph2010;
+procedure GoSeen;
+implementation
+procedure GoSeen;
+begin
+  Application.ProcessMessages;
+end;
+end.

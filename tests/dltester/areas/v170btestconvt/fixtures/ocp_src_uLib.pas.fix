@@ -1,0 +1,25 @@
+unit uLib;
+
+interface
+
+type
+  TBox = class
+  public
+    V: Integer;
+    procedure Put(A, B: Integer);
+  end;
+
+var
+  GBox: TBox;
+
+implementation
+
+procedure TBox.Put(A, B: Integer);
+var
+  Sum: Integer;
+begin
+  Sum:= A + B;
+  V:= Sum;
+end;
+
+end.

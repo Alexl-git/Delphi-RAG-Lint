@@ -1,0 +1,10 @@
+unit System;
+interface
+type
+  TObject = class
+  public
+    procedure Free;
+  end;
+implementation
+procedure TObject.Free; begin end;
+end.

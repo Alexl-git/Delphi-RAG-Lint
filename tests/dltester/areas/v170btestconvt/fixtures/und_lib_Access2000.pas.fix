@@ -1,0 +1,8 @@
+unit Access2000;
+interface
+type
+  Screen = interface
+    procedure Refresh;
+  end;
+implementation
+end.

@@ -1,0 +1,11 @@
+unit uD05No;
+interface
+procedure GoStrNo;
+implementation
+procedure GoStrNo;
+var
+  S: string;
+begin
+  S.Split(',');
+end;
+end.

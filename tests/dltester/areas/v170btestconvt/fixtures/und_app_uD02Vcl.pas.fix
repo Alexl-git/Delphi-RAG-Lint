@@ -1,0 +1,11 @@
+unit uD02Vcl;
+interface
+uses Vcl.Forms;
+procedure Go;
+implementation
+procedure Go;
+begin
+  Application.ProcessMessages;
+  Screen.Refresh;
+end;
+end.

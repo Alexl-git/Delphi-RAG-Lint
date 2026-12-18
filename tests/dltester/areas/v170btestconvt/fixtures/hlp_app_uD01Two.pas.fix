@@ -1,0 +1,12 @@
+unit uD01Two;
+interface
+uses System.IniFiles, uIniHelp, uIniHelp2;
+procedure GoIniTwo;
+implementation
+procedure GoIniTwo;
+var
+  LIni: TMemIniFile;
+begin
+  LIni.ReadBoolean('a', 'b', False);
+end;
+end.

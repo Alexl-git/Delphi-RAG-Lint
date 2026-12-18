@@ -1,0 +1,12 @@
+unit uSeeRev;
+interface
+uses Lib.B, Lib.A;
+procedure GoSeeRev;
+implementation
+procedure GoSeeRev;
+var
+  L: TList;
+begin
+  L.Add(nil);
+end;
+end.

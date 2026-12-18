@@ -1,0 +1,12 @@
+unit uD01No;
+interface
+uses System.IniFiles;
+procedure GoIniNo;
+implementation
+procedure GoIniNo;
+var
+  LIni: TMemIniFile;
+begin
+  LIni.ReadBoolean('a', 'b', False);
+end;
+end.

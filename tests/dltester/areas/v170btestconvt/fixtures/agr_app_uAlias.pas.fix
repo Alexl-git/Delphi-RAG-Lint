@@ -1,0 +1,15 @@
+unit uAlias;
+interface
+uses Lib.A, Lib.G;
+type
+  TAccList = TList<Integer>;
+procedure GoAlias;
+implementation
+procedure GoAlias;
+var
+  L: TAccList;
+begin
+  L.Free;
+  L.Add(1);
+end;
+end.

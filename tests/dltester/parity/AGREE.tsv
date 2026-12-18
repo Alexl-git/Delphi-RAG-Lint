@@ -1333,3 +1333,15 @@ autotest__run_v152_APP2	e8ec05f98	PASS	PASS	exe
 autotest__run_v1511_V151F_y7_cast	e8ec05f98	PASS	PASS	exe
 autotest__run_v1511_RENAME_b23_gate	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_ASYNC_hover	e8ec05f98	PASS	PASS	exe
+autotest__run_recv_agreed_visible	e8ec05f98	PASS	PASS	exe
+autotest__run_recv_helper_receivers	e8ec05f98	PASS	PASS	exe
+autotest__run_recv_intrinsic_latebound	e8ec05f98	PASS	PASS	exe
+autotest__run_recv_undecidable_classes	e8ec05f98	PASS	PASS	exe
+autotest__run_output_caps	e8ec05f98	PASS	PASS	exe
+autotest__run_plugin_library_timeout_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_FR3MENU	e8ec05f98	PASS	PASS	exe
+autotest__run_proptree_ancestry_bridge	e8ec05f98	PASS	PASS	exe
+autotest__run_proptree_ancestor_climb	e8ec05f98	PASS	PASS	exe
+autotest__run_prop_access_migrate	e8ec05f98	PASS	PASS	exe
+autotest__run_purity_emit	e8ec05f98	PASS	PASS	exe
+autotest__run_mcp_neighbors_graph_export	e8ec05f98	PASS	PASS	exe

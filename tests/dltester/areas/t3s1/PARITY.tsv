@@ -126,3 +126,12 @@ autotest__run_v162_revfix_a	s5a 4x units cost < 5x time small=1540ms large=4064m
 autotest__run_v162_revfix_a	s5b DFM-bound handleClick exempt	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
 autotest__run_v162_revfix_a	s5b CONTROL: unbound notBound reported	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
 autotest__run_v162_revfix_a	s5a {0}x units cost < {1}x time	TDLT3s1RevfixATest.T1RevfixACheck	exe	skip-arm
+autotest__run_v162_FR3MENU	M0 GridRepoModelTests builds	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	M1 every case passes (C1-C6 included)	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S1 dpk lists Model and Form	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S2 dproj lists Model and Form	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S3 write-grid asks through ConfirmGridPropDiff	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S4 no selection -> PickGridColumns over the existing columns	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S5 dry run and apply run carry the same --columns	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S6 the lookup-source row is registered	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S7 lookup-source is a report: no --select, no --apply	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check

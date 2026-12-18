@@ -1,0 +1,7 @@
+TESTCONVT (1.70b, runners m-z ranks 109-120): twins of the recv-undecidable runners, run_output_caps and run_plugin_library_timeout_guard. Area v170btestconvt.
+run_recv_agreed_visible.ps1 -> DLT.V170t.RecvAgreedVisible DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 9 of 9)
+run_recv_helper_receivers.ps1 -> DLT.V170t.RecvHelperReceivers DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 17 of 17)
+run_recv_intrinsic_latebound.ps1 -> DLT.V170t.RecvIntrinsicLatebound DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 19 of 19)
+run_recv_undecidable_classes.ps1 -> DLT.V170t.RecvUndecidableClasses DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 35 of 35)
+run_output_caps.ps1 -> DLT.V170t.OutputCaps DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 11 of 11)
+run_plugin_library_timeout_guard.ps1 -> DLT.V170t.PluginLibraryTimeoutGuard DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine, 16 checks 16 tests; no engine in this runner: RED = the source files it reads and the harness .dpr emptied, 14 of 16 red, S1b/S2b are absence checks)

@@ -1,0 +1,19 @@
+unit uGo;
+interface
+uses System.SysUtils, Lib.Controls;
+procedure Go;
+implementation
+procedure Go;
+var
+  B: TButtonX;
+begin
+  TBytes.Create(1, 2);
+  TArray<Integer>.Create(1);
+  TBytes.Nothing;
+  TNope.Create;
+  B.OnClick(nil);
+  B.FOnPing(nil);
+  B.Click;
+  TStrX.Create;
+end;
+end.

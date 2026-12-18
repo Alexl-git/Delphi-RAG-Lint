@@ -8,14 +8,14 @@ run_schema_unreadable_openers.ps1	TWINNED	DLT.T4fs15.SchemaUnreadableOpeners	16 
 run_type_decl_shapes.ps1	TWINNED	DLT.T4fs15.TypeDeclShapes	25 tests DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_stage_stall_guard.ps1	TWINNED	DLT.T4fs15.StageStallGuard	6 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 6 tests 6 checks, stub engine fails all 6, the runner aborts exit 2; RED rows present)
 run_self_field_refs.ps1	TWINNED	DLT.T4fs15.SelfFieldRefs	DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 8 tests; RED: stub engine fails 6 of 8)
-run_purity_emit	TWINNED
-run_proptree_ancestry_bridge	TWINNED
+run_purity_emit.ps1	TWINNED	DLT.T4fs15.PurityEmit	13 tests DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; twin 13 tests (13 checks), stub engine fails 13 of 13; RED rows present)
+run_proptree_ancestry_bridge.ps1	TWINNED	DLT.T4fs15.ProptreeAncestryBridge	26 tests DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; twin 26 tests (25 checks printed (+1 label whose arm prints only on failure)), stub engine fails 26 of 26; RED rows present)
 run_uba_typed_method_modes.ps1	TWINNED	DLT.T4fs15.UbaTypedMethodModes	74 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 74 tests 74 checks, stub engine fails all 74, the runner aborts; RED rows present)
 run_reftype_refs.ps1	TWINNED	DLT.T4fs15.ReftypeRefs	90 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 52 of 90 twin tests, the runner fails 0 check lines before it stops; RED rows present)
-run_prop_access_migrate	TWINNED
+run_prop_access_migrate.ps1	TWINNED	DLT.T4fs15.PropAccessMigrate	8 tests DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; twin 8 tests (8 checks), stub engine fails 7 of 8; RED rows present)
 run_resolver_note_names_versions.ps1	TWINNED	DLT.T4fs15.ResolverNoteNamesVersions	16 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 16 of 16 twin tests, the runner fails 2 check lines before it stops; RED rows present)
 run_purity_storage	TWINNED DELETED 1.70 TESTCONVN (exe-mode AGREE PASS/PASS, same engine, 8 checks; RED: stub engine fails 7 of 8)
 run_prop_access_extract.ps1	TWINNED	DLT.T4fs15.PropAccessExtract	15 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 15 of 15 twin tests, the runner fails 1 check lines before it stops; RED rows present)
 run_schema_read_compat	TWINNED
 run_readonly_concurrency_guard	TWINNED DELETED 1.70.1 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 45 of 45)
-run_proptree_ancestor_climb	TWINNED
+run_proptree_ancestor_climb.ps1	TWINNED	DLT.T4fs15.ProptreeAncestorClimb	24 tests DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; twin 24 tests (24 checks), stub engine fails 24 of 24; RED rows present)

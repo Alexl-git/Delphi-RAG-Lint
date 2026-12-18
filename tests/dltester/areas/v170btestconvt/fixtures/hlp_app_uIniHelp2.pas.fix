@@ -1,0 +1,11 @@
+unit uIniHelp2;
+interface
+uses System.IniFiles;
+type
+  TMemIniFileHelper2 = class helper for TMemIniFile
+  public
+    function ReadBoolean(const S, I: string; D: Boolean): Boolean;
+  end;
+implementation
+function TMemIniFileHelper2.ReadBoolean(const S, I: string; D: Boolean): Boolean; begin Result := D; end;
+end.

@@ -1,0 +1,16 @@
+unit uD04;
+interface
+uses System.SysUtils, Winapi.Windows;
+procedure GoUnit;
+implementation
+procedure GoUnit;
+begin
+  System.SysUtils.DeleteFile('x');
+  SysUtils.OnlyInSysUtils;
+  Winapi.Windows.CloseHandle(0);
+  Windows.CloseHandle(0);
+  System.Pos('a', 'b');
+  System.SysUtils.NoSuchRoutine;
+  NotUsedUnit.HiddenRoutine;
+end;
+end.

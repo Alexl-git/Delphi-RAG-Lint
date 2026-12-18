@@ -1,0 +1,13 @@
+unit System;
+interface
+type
+  TObject = class
+  public
+    constructor Create;
+    procedure Free;
+  end;
+  TArray<T> = array of T;
+implementation
+constructor TObject.Create; begin end;
+procedure TObject.Free; begin end;
+end.

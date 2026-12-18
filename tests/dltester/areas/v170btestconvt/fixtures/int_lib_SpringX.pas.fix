@@ -1,0 +1,7 @@
+unit SpringX;
+interface
+uses System.SysUtils;
+type
+  TBytes = SysUtils.TBytes;
+implementation
+end.

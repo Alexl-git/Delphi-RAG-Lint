@@ -1,0 +1,10 @@
+unit Other.Helpers;
+interface
+type
+  TOtherStringHelper = record helper for string
+  public
+    function Split(const C: Char): Integer;
+  end;
+implementation
+function TOtherStringHelper.Split(const C: Char): Integer; begin Result := 0; end;
+end.

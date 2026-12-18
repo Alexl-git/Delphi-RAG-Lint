@@ -1,0 +1,20 @@
+unit Lib.Controls;
+interface
+type
+  TNotifyEvent = procedure(Sender: TObject) of object;
+  TButtonX = class(TObject)
+  private
+    FOnClick: TNotifyEvent;
+  public
+    FOnPing: TNotifyEvent;
+    procedure Click;
+    property OnClick: TNotifyEvent read FOnClick write FOnClick;
+  end;
+  TStrX = class(TObject)
+  public
+    constructor Create;
+  end;
+implementation
+procedure TButtonX.Click; begin end;
+constructor TStrX.Create; begin end;
+end.

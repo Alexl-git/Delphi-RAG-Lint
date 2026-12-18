@@ -1,0 +1,18 @@
+unit Vcl.Forms;
+interface
+type
+  TApplication = class
+  public
+    procedure ProcessMessages;
+  end;
+  TScreen = class
+  public
+    procedure Refresh;
+  end;
+var
+  Application: TApplication;
+  Screen: TScreen;
+implementation
+procedure TApplication.ProcessMessages; begin end;
+procedure TScreen.Refresh; begin end;
+end.

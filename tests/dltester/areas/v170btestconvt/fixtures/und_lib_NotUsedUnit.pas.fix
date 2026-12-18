@@ -1,0 +1,6 @@
+unit NotUsedUnit;
+interface
+function HiddenRoutine: Integer;
+implementation
+function HiddenRoutine: Integer; begin Result := 0; end;
+end.
