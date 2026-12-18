@@ -1,5 +1,5 @@
-run_v156_G41.ps1	graphviz (dot.exe not installed)
-run_v156_G46.ps1	graphviz (dot.exe not installed)
+run_v156_G41.ps1	no twin yet (dot.exe IS installed: C:\Projects\GraphWiz\Graphviz-16.1.0-win64; runner green on the 1.71 engine)
+run_v156_G46.ps1	no twin yet (dot.exe IS installed: C:\Projects\GraphWiz\Graphviz-16.1.0-win64; runner green on the 1.71 engine)
 run_v166_DTEST_HYG_progress.ps1	builds DLTester1 (dcc)
 run_v166_DTEST_HYG_results.ps1	builds DLTester1 (dcc)
 run_v166_DTEST_HYG_temp_growth.ps1	builds DLTester1 (dcc)

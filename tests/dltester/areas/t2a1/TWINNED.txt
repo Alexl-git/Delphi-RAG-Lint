@@ -15,7 +15,7 @@ run_ansi_identifier_stored.ps1 -> DLT.T2a1.AnsiIdentifierStored
 run_apply_batch_gaps.ps1 -> DLT.T2a1.ApplyBatchGaps
 run_arch_diagram.ps1 -> DLT.T2a1.ArchDiagram
 run_argwrite_source_drift_guard.ps1 -> DLT.T2a1.ArgwriteSourceDriftGuard
-run_ask_no_graphviz.ps1 -> DLT.T2a1.AskNoGraphviz
+run_ask_no_graphviz.ps1 -> DLT.T2a1.AskNoGraphviz   DELETED 1.71 SMALLTWINS (6 Check calls = 6 tests; PS PASS + twin 216/216 PASS on one engine; RED under stub-engine: runner FAIL on indexed/positive/exit2/stderr, twin the same four)
 run_autodoc_all_labels_covers_renderer.ps1 -> DLT.T2a1.AutodocAllLabelsCoversRenderer
 
 SKIPPED
