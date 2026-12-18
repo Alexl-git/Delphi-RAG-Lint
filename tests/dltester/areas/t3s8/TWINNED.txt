@@ -1,6 +1,8 @@
 DTEST3 slice 8 (1.67) -- DLTester twins, area t3s8, 421 tests (421/421 GREEN on the lane engine 1.66.0-alpha after a -Rebuild)
 run_json_stdout_parses_on_stale_index.ps1	TWINNED	TDLT3s8JsonStdoutStaleIndexTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 131 of 131)
 run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (37 tests, 1:1)   runner 37/0   AGREE
+run_json_stdout_parses_on_stale_index.ps1 -> DLT.T3s8.JsonStdoutStaleIndex   (131 tests, 1:1)   runner 131/0   AGREE
+run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (37 tests, 1:1)   runner 37/0   AGREE DELETED 1.70 TESTCONVBN (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 15 of 37)
 run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE
 run_marker_shared_union.ps1 -> DLT.T3s8.MarkerSharedUnion   (38 tests, 1:1)   runner 38/0   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 38 of 38)
 run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)

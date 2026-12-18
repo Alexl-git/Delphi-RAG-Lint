@@ -30,6 +30,9 @@ type
 
 implementation
 
+// Positive-control markers read by run_rule_fixture_positive_control.ps1 (P6): each id below has its hit + --disable control in this twin.
+// positive-control: random-without-randomize
+
 uses
   System.SysUtils,
   System.IOUtils,

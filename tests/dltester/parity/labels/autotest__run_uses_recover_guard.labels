@@ -1,0 +1,27 @@
+setup: project fixture indexed	static+runtime	1	
+setup: library fixture indexed	static+runtime	1	
+1 exit 0	static+runtime	1	
+1 json parses	static+runtime	1	
+1 FixLibA is a direct sourceless unit	static+runtime	1	
+1 FixLibA used by Probe.dpr	static+runtime	1	
+1 FixLibA header found	static+runtime	1	
+1 FixLibA confirmed by the map	static+runtime	1	
+1 FixLibA -> FixLibB sourceless	static+runtime	1	
+1 FixLibA -> FixRtl library	static+runtime	1	
+1 System/SysInit dropped	static+runtime	1	
+1 FixLibA has no implementation edge to FixLibC	static+runtime	1	
+1 FixLibB reached through the header	static+runtime	1	
+1 FixLibB -> FixRtl library	static+runtime	1	
+1 FixRtl is not reported as sourceless	static+runtime	1	
+1 FixLibC (implementation-only) is map_only	static+runtime	1	
+1 map_only holds nothing else	static+runtime	1	
+1 NoHdrLib listed under no_header	static+runtime	1	
+1 exactly 2 units recovered	static+runtime	1	
+2 FixRtl turns sourceless without the library DB	static+runtime	1	
+3 in_map is null without --map	static+runtime	1	
+3 map_only is empty without --map	static+runtime	1	
+4 text names FixLibA -> FixLibB	static+runtime	1	
+4 unknown flag exits 3	static+runtime	1	
+4 no --hpp-dir exits 2	static+runtime	1	
+4 missing --hpp-dir dir exits 2	static+runtime	1	
+4 missing --map file exits 2	static+runtime	1	

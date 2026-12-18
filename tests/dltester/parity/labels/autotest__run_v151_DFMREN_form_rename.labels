@@ -1,0 +1,20 @@
+a1 applied: exit 0	static	1	SKIP-ARM not printed in the seed run
+a2 the field	static	1	SKIP-ARM not printed in the seed run
+a3 the method body	static	1	SKIP-ARM not printed in the seed run
+a4 the descendant's code	static	1	SKIP-ARM not printed in the seed run
+a5 the other unit's qualified refs	static	1	SKIP-ARM not printed in the seed run
+a6 object header in the form	static	1	SKIP-ARM not printed in the seed run
+a7 property value in the form	static	1	SKIP-ARM not printed in the seed run
+a8 a caption string stays	static	1	SKIP-ARM not printed in the seed run
+a9 the descendant form's inherited header	static	1	SKIP-ARM not printed in the seed run
+a10 no BtnGo token is left outside the caption	static	1	SKIP-ARM not printed in the seed run
+a11 compile gate report of build 1 on stderr	static	1	SKIP-ARM not printed in the seed run
+a12 compile gate report of build 2 on stderr	static	1	SKIP-ARM not printed in the seed run
+b1 the gate built the program	static	1	SKIP-ARM not printed in the seed run
+b2 every form loads, the field and FocusControl bound	static	1	SKIP-ARM not printed in the seed run
+c1 refused: exit 2	static	1	SKIP-ARM not printed in the seed run
+c2 [name-in-string] at the FindComponent literal	static	1	SKIP-ARM not printed in the seed run
+c3 the comment is not a refusal (one occurrence only)	static	1	SKIP-ARM not printed in the seed run
+c4 nothing written	static	1	SKIP-ARM not printed in the seed run
+d1 [dfm-name-unbound] in the host form	static	1	SKIP-ARM not printed in the seed run
+d2 the message names the embedded frame	static	1	SKIP-ARM not printed in the seed run

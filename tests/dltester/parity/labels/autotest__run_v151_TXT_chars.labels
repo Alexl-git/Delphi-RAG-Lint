@@ -1,0 +1,37 @@
+probe: json carries rule/start_line	static+runtime	1	
+bidi-control fires at line 4 col 4	static+runtime	1	
+bidi-control: only that rule	static+runtime	1	
+bidi-control: --disable removes it (positive control)	static+runtime	1	
+bidi-control: 2 marks on one line = 2 findings	static+runtime	1	
+invisible-char fires at line 4 col 13	static+runtime	1	
+invisible-char: --disable removes it	static+runtime	1	
+e-acute (valid UTF-8, no BOM) triggers none of the three	static+runtime	1	
+leading BOM is fine, a second FEFF is reported	static+runtime	1	
+control-char fires on NUL at line 4 col 13	static+runtime	1	
+control-char: --disable removes it	static+runtime	1	
+TAB, FF and a trailing Ctrl-Z are not control-char	static+runtime	1	
+a Ctrl-Z in the middle is control-char	static+runtime	1	
+BOM + invalid byte E9 -> control-char line 4	static+runtime	1	
+no BOM, byte E9 = legacy ANSI -> no control-char	static+runtime	1	
+UTF-16 LE file: no control-char	static+runtime	1	
+bidi-control found in the sibling .dfm (line 2)	static+runtime	1	
+binary .dfm (TPF0) is skipped	static+runtime	1	
+file-header: matching header (trailing blanks ignored) is clean	static+runtime	1	
+file-header: missing header -> line 1	static+runtime	1	
+file-header: different second line -> line 2	static+runtime	1	
+file-header: --disable removes it (positive control)	static+runtime	1	
+file-header: OFF by default	static+runtime	1	
+file-header: no template file -> silent	static+runtime	1	
+UTF-16 LE file: no invisible-char for the byte order mark	static+runtime	1	
+UTF-16 BE file: no invisible-char for the byte order mark	static+runtime	1	
+UTF-16 LE file: a real U+200B is still invisible-char line 4	static+runtime	1	
+source-utf8-without-bom fires at line 4 col 14	static+runtime	1	
+source-utf8-without-bom: --disable removes it (positive control)	static+runtime	1	
+source-utf8-without-bom: silent with a UTF-8 BOM	static+runtime	1	
+source-utf8-without-bom: silent under {$CODEPAGE UTF8}	static+runtime	1	
+source-utf8-without-bom: silent for a cp1252 file	static+runtime	1	
+source-utf8-without-bom: silent when the UTF-8 text is only in a comment	static+runtime	1	
+source-non-ascii: OFF by default	static+runtime	1	
+source-non-ascii fires on a cp1252 byte at line 4 col 14	static+runtime	1	
+source-non-ascii: a byte order mark is reported at 1:1	static+runtime	1	
+source-non-ascii: a 7-bit ASCII file is clean	static+runtime	1	

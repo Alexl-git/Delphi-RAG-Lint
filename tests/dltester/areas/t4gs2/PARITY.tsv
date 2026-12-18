@@ -84,3 +84,14 @@ autotest__run_uses_deps_tab_contract	5c the project section reloads exactly the 
 autotest__run_uses_deps_tab_contract	6a the dock builds the tab as the sixth tab	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
 autotest__run_uses_deps_tab_contract	6b the embed is wrapped in its own try/except	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
 autotest__run_uses_deps_tab_contract	6c the dead FTabGraph field is gone	TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck	none	check-for-check
+autotest__run_uses_fix_include_skip	a: skipped: line names Leaf, the include line 2 and the {$I} at HostM.pas:9	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	a: no MOVED line	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	a: JSON skipped_include has Leaf	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	a: JSON skipped_include_count 2 (Leaf and System.SysUtils, both in the include)	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	a: --apply leaves HostM.pas and HostM.Intf.inc byte-identical	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	b: CONTROL: uses-fix HostN.pas MOVES Leaf	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	c: find-unit into an include-only section refuses uses-in-include (exit 1)	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	c: CONTROL: find-unit --in HostN.pas computes an edit (exit 0)	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	d: create-enum-helper rtti -> uses_in_include	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	d: CONTROL: --tostring case builds	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check
+autotest__run_uses_fix_include_skip	d: CONTROL: no edit lands on or before the {$I} line 13 in the implementation	TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck	exe	check-for-check

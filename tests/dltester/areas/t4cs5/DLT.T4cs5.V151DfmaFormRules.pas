@@ -30,6 +30,12 @@ type
 
 implementation
 
+// Positive-control markers read by run_rule_fixture_positive_control.ps1 (P6): each id below has its hit + --disable control in this twin.
+// positive-control: inherited-form-handler-without-inherited
+// positive-control: form-access-before-create
+// positive-control: form-autocreate-and-manual
+// positive-control: foreign-form-control-access
+
 uses
   System.SysUtils,
   System.IOUtils,

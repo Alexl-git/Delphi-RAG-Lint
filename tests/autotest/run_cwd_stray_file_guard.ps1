@@ -9,8 +9,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)][string]$Exe,
-  [string[]]$Runners = @(
-    'run_v151_TXT_chars.ps1')   # 1.70 TESTCONVBO: the three run_v1511_RES_* runners are retired (DLTester twins t4ds6)
+  [string[]]$Runners = @()   # 1.70: every listed runner is retired (run_v1511_RES_* TESTCONVBO, run_v151_TXT_chars TESTCONVBN); the positive control still runs
 )
 $ErrorActionPreference = 'Stop'
 $script:fail = $false

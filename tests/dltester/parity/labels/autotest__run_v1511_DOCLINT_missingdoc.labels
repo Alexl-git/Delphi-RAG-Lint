@@ -1,0 +1,11 @@
+SANITY: lint-all JSON parsed	static+runtime	1	
+R2a: GetDocd not missing-doc	static+runtime	1	
+R2a: SetDocd not missing-doc	static+runtime	1	
+R2a+ (1.62 FP-DOC): GetBare of an undocumented property is skipped, the property itself (line 25) still fires	static+runtime	1	
+R2b: override Destroy not missing-doc	static+runtime	1	
+R2+ CONTROL: PlainNoDoc still missing-doc	static+runtime	1	
+R2c: dfm-bound btnGoClick not missing-doc	static+runtime	1	
+R2c+ CONTROL: same-named handler in an unrelated unit (no .dfm) still missing-doc	static+runtime	1	
+R7: grouped / var-prefixed tags raise nothing	static+runtime	1	
+R7+ CONTROL: true orphan AGone still an error	static+runtime	1	
+B20: attribute argument is not a param	static+runtime	1	

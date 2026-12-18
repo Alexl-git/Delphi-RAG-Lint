@@ -209,3 +209,27 @@ autotest__run_v151_frame_guard	CLI calls TV151Dispatch.CheckFile twice (lint, li
 autotest__run_v151_frame_guard	CLI calls TV151Dispatch.CheckProject once (lint-all)	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
 autotest__run_v151_frame_guard	every v151 call is gated by TV151Dispatch.Wants or V151Wanted (ungated lines: )	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
 autotest__run_v151_frame_guard	V151Wanted is derived from TV151Dispatch.RuleIds	TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: inherited-form-handler-without-inherited at UChildForm.pas:21	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: only that handler fires (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes it	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: form-access-before-create at UMain.pas:30	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: one form-access-before-create (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: form-autocreate-and-manual at UMain.pas:37	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: one form-autocreate-and-manual (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: foreign-form-control-access at UMain.pas:52	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: one foreign-form-control-access (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: UMain.dfm reference to dmMain is covered by uses UDm	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes form-access-before-create	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes form-autocreate-and-manual	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	default: foreign-form-control-access is ON by default (1.52 DEFAULTS)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	control: --disable removes foreign-form-control-access	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint: unit-missing-from-uses at UOrphan.dfm:7	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	index inherit exit 0	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	index proj exit 0	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: inherited-form-handler-without-inherited at UChildForm.pas:21	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: only that handler fires (got 1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: form-access-before-create at UMain.pas:30	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: form-autocreate-and-manual at UMain.pas:37	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: foreign-form-control-access at UMain.pas:52	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: unit-missing-from-uses at UOrphan.dfm:7	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
+autotest__run_v151_DFMA_form_rules	lint-all: counts 1/1/1 (got 1/1/1)	TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck	exe	check-for-check
