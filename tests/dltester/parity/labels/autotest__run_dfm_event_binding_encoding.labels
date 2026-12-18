@@ -1,0 +1,4 @@
+index built	static+runtime	1	
+E1 ANSI .dfm: Handles line carries the full non-ASCII object name	static+runtime	1	
+E2 UTF-8/BOM .dfm (positive control): same Handles line	static+runtime	1	
+E3 negative control: unit without its .dfm -> no Handles line	static+runtime	1	

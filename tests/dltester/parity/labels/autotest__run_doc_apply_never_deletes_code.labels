@@ -1,0 +1,14 @@
+C1 the run reports edits applied	static+runtime	1	
+C1 it really wrote managed blocks	static+runtime	1	
+C1 every non-/// line survived unchanged	static+runtime	1	
+P1 the run exits NON-ZERO	static+runtime	1	
+P1 it refuses, naming the refusal	static+runtime	1	
+P2 the message names the file	static+runtime	1	
+N1 the file is restored BYTE-for-byte	static+runtime	1	
+N1 control: the armed file really had the declarations	static+runtime	1	
+R control: the fixture really carries a lone CR	static+runtime	1	
+R control: the fixture has 3 packed declarations	static+runtime	1	
+R NO DECLARATION IS LOST	static+runtime	1	
+R either refused cleanly, or applied without touching code	static+runtime	1	
+R2 the lone-CR unit documents SUCCESSFULLY (scanner counts CR as a line)	static+runtime	1	
+R2 and it actually wrote managed blocks	static+runtime	1	

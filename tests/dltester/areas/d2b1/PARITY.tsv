@@ -1,0 +1,62 @@
+autotest__run_descendants_alias_hop	index exits 0	TDLD2bAliasHopTest.IndexExitsZero	exe	check-for-check
+autotest__run_descendants_alias_hop	precondition: TAliasHop is indexed as kind='type' (a type alias, not a class)	TDLD2bAliasHopTest.PreAliasKindType	exe	check-for-check
+autotest__run_descendants_alias_hop	precondition: the alias row owns a type_ancestors edge to TAliasRoot	TDLD2bAliasHopTest.PreAliasOwnsEdge	exe	check-for-check
+autotest__run_descendants_alias_hop	precondition: TAliasChild's edge names the ALIAS	TDLD2bAliasHopTest.PreChildEdgeNamesAlias	exe	check-for-check
+autotest__run_descendants_alias_hop	precondition: the strong alias owns NO heritage row (documented parser scope)	TDLD2bAliasHopTest.PreStrongAliasNoEdge	exe	check-for-check
+autotest__run_descendants_alias_hop	exit 0 (descendants found)	TDLD2bAliasHopTest.DescendantsExitZero	exe	check-for-check
+autotest__run_descendants_alias_hop	P (positive control): TDirectChild is listed	TDLD2bAliasHopTest.ControlDirectChildListed	exe	check-for-check
+autotest__run_descendants_alias_hop	CASE A: TAliasChild is listed (the hop THROUGH the alias)	TDLD2bAliasHopTest.CaseAChildListed	exe	check-for-check
+autotest__run_descendants_alias_hop	CASE A: TAliasLeaf is listed (everything below the hop)	TDLD2bAliasHopTest.CaseALeafListed	exe	check-for-check
+autotest__run_descendants_alias_hop	N1: TAliasHop is NOT listed (an alias is not a class)	TDLD2bAliasHopTest.AliasNotListed	exe	check-for-check
+autotest__run_descendants_alias_hop	N2: TStrongHop is NOT listed	TDLD2bAliasHopTest.StrongAliasNotListed	exe	check-for-check
+autotest__run_descendants_alias_hop	A2: TAliasChild --of TAliasBase is True (already true pre-fix; see the header for why not TAliasRoot)	TDLD2bAliasHopTest.AncestorsBaseTrue	exe	check-for-check
+autotest__run_descendants_alias_hop	A2: ...and descendants lists TAliasChild (the half that was RED)	TDLD2bAliasHopTest.AncestorsAndDescendantsAgreeOnChild	exe	check-for-check
+autotest__run_descendants_alias_hop	A3: TAliasChild --of TAliasRoot (the alias TARGET) is True -- the two verbs agree at the SAME root	TDLD2bAliasHopTest.AncestorsRootTrue	exe	check-for-check
+autotest__run_dfm_event_binding_encoding	index built	TDLD2bDfmEventEncodingTest.IndexBuilt	exe	check-for-check
+autotest__run_dfm_event_binding_encoding	E1 ANSI .dfm: Handles line carries the full non-ASCII object name	TDLD2bDfmEventEncodingTest.E1AnsiDfmHandlesLine	exe	check-for-check
+autotest__run_dfm_event_binding_encoding	E2 UTF-8/BOM .dfm (positive control): same Handles line	TDLD2bDfmEventEncodingTest.E2Utf8DfmHandlesLine	exe	check-for-check
+autotest__run_dfm_event_binding_encoding	E3 negative control: unit without its .dfm -> no Handles line	TDLD2bDfmEventEncodingTest.E3NoDfmNoHandlesLine	exe	check-for-check
+autotest__run_dfm_event_handler_missing	index exits 0	TDLD2bDfmHandlerMissingTest.IndexExitsZero	exe	check-for-check
+autotest__run_dfm_event_handler_missing	positive: OnKeyPress = MissingKey flagged (line 4)	TDLD2bDfmHandlerMissingTest.MissingKeyFlagged	exe	check-for-check
+autotest__run_dfm_event_handler_missing	positive: child OnExit = GoneExit flagged (line 7)	TDLD2bDfmHandlerMissingTest.GoneExitFlagged	exe	check-for-check
+autotest__run_dfm_event_handler_missing	negative: handler declared on the form class not flagged (line 2)	TDLD2bDfmHandlerMissingTest.FormHandlerSilent	exe	check-for-check
+autotest__run_dfm_event_handler_missing	negative: handler declared in the ANCESTOR not flagged (line 3)	TDLD2bDfmHandlerMissingTest.AncestorHandlerSilent	exe	check-for-check
+autotest__run_dfm_event_handler_missing	negative: child handler the root class declares not flagged (line 6)	TDLD2bDfmHandlerMissingTest.ChildHandlerOfRootSilent	exe	check-for-check
+autotest__run_dfm_event_handler_missing	negative: unresolved ancestor chain stays silent (uOrphan.dfm)	TDLD2bDfmHandlerMissingTest.UnresolvedAncestorSilent	exe	check-for-check
+autotest__run_dfm_event_handler_missing	exactly two findings	TDLD2bDfmHandlerMissingTest.ExactlyTwoFindings	exe	check-for-check
+autotest__run_dfm_event_handler_missing	severity is warning	TDLD2bDfmHandlerMissingTest.SeverityWarning	exe	check-for-check
+autotest__run_dfm_event_handler_missing	message names the handler and the class	TDLD2bDfmHandlerMissingTest.MessageNamesHandlerAndClass	exe	check-for-check
+autotest__run_dfm_object_type_is_searchable	C1 a property VALUE is still findable	TDLD2bDfmTypeSearchTest.C1PropertyValueFindable	exe	check-for-check
+autotest__run_dfm_object_type_is_searchable	a component type is findable at all	TDLD2bDfmTypeSearchTest.TypeFindable	exe	check-for-check
+autotest__run_dfm_object_type_is_searchable	N2 the hit names the .dfm and a line number	TDLD2bDfmTypeSearchTest.HitNamesDfmAndLine	exe	check-for-check
+autotest__run_dfm_object_type_is_searchable	both instances of the repeated type are found (count is answerable)	TDLD2bDfmTypeSearchTest.BothInstancesFound	exe	check-for-check
+autotest__run_dfm_object_type_is_searchable	a second, singleton type is also findable	TDLD2bDfmTypeSearchTest.SingletonTypeFindable	exe	check-for-check
+autotest__run_dfm_object_type_is_searchable	N1 a type NOT in the DFM returns nothing	TDLD2bDfmTypeSearchTest.AbsentTypeNotFound	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	index exits 0	TDLD2bDfmPasswordTest.IndexExitsZero	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	positive: TEdit edtPassword flagged (line 2)	TDLD2bDfmPasswordTest.TEditFlagged	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	positive: TcxTextEdit edtPwdConfirm flagged (line 5)	TDLD2bDfmPasswordTest.CxTextEditFlagged	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	positive: TMaskEdit edtOldPass flagged (line 20)	TDLD2bDfmPasswordTest.MaskEditFlagged	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	negative: edtUserName / edtPassMasked / edtPassCx / lblPassword silent	TDLD2bDfmPasswordTest.OnlyThreeFindings	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	severity is info	TDLD2bDfmPasswordTest.SeverityInfo	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	fix: result is byte-identical to expected\uLogin.fixed.dfm	TDLD2bDfmPasswordTest.FixMatchesExpected	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	fix: second run leaves the bytes unchanged	TDLD2bDfmPasswordTest.SecondRunNoOp	exe	check-for-check
+autotest__run_dfm_password_edit_unmasked	fix: reindexed fixed file no longer fires	TDLD2bDfmPasswordTest.FixedFileClean	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	index exits 0	TDLD2bDfmValueKindsTest.IndexExitsZero	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	number 'Left = 8' is findable by its value	TDLD2bDfmValueKindsTest.NumberFindable	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	boolean 'False' is findable	TDLD2bDfmValueKindsTest.BooleanFindable	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	identifier 'clZzTestColor' is findable	TDLD2bDfmValueKindsTest.IdentifierFindable	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	set 'akZzLeft' is findable	TDLD2bDfmValueKindsTest.SetMemberFindable	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	string 'ZzCaptionText' is still findable	TDLD2bDfmValueKindsTest.StringStillFindable	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	binary_blob hex is NOT in the text index	TDLD2bDfmValueKindsTest.BlobNotIndexed	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	the HEAD of a long set is still findable (truncated, not dropped)	TDLD2bDfmValueKindsTest.LongSetHeadFindable	exe	check-for-check
+autotest__run_dfm_prop_all_value_kinds	the TAIL past the 256-char cap is absent	TDLD2bDfmValueKindsTest.LongSetTailAbsent	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1 fixture index built	TDLD2bDfmNonAsciiTest.D1IndexBuilt	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1a Windows-1252 .dfm: component names = btn<U>ber, btnPlain (full identifier stored)	TDLD2bDfmNonAsciiTest.D1aAnsiComponentNames	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1b UTF-8+BOM .dfm: component names = btn<U>ber, btn<De><a>, btnPlain	TDLD2bDfmNonAsciiTest.D1bUtf8ComponentNames	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1c no .dfm symbol is the ASCII prefix "btn" (the pre-1.2.0 truncation)	TDLD2bDfmNonAsciiTest.D1cNoTruncatedName	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1d qualified names carry the full identifier (FormAnsi.btn<U>ber, FormUtf8.btn<De><a>)	TDLD2bDfmNonAsciiTest.D1dQualifiedNames	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1e positive control: ASCII names unchanged (forms FormAnsi/FormUtf8, btnPlain in both)	TDLD2bDfmNonAsciiTest.D1ePlainNamesUnchanged	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D1f event-binding refs name btn<U>berClick in both .dfm files	TDLD2bDfmNonAsciiTest.D1fEventBindingRefs	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D2a Windows-1252 case: --only btn<U>ber converts it (no "could not locate .dfm object block", no instance-skipped)	TDLD2bDfmNonAsciiTest.D2aAnsiConvertOnlyUeber	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D2b positive control: --only btnPlain converts btnPlain in the same case	TDLD2bDfmNonAsciiTest.D2bAnsiConvertOnlyPlain	exe	check-for-check
+autotest__run_dfm_nonascii_identifier	D2c UTF-8+BOM case: --only btn<U>ber converts it	TDLD2bDfmNonAsciiTest.D2cUtf8ConvertOnlyUeber	exe	check-for-check

@@ -1,0 +1,6 @@
+C1 a property VALUE is still findable	static+runtime	1	
+a component type is findable at all	static+runtime	1	
+N2 the hit names the .dfm and a line number	static+runtime	1	
+both instances of the repeated type are found (count is answerable)	static+runtime	1	
+a second, singleton type is also findable	static+runtime	1	
+N1 a type NOT in the DFM returns nothing	static+runtime	1	

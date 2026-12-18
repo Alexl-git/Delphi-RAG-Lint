@@ -1,0 +1,10 @@
+index exits 0	static+runtime	1	
+positive: OnKeyPress = MissingKey flagged (line 4)	static+runtime	1	
+positive: child OnExit = GoneExit flagged (line 7)	static+runtime	1	
+negative: handler declared on the form class not flagged (line 2)	static+runtime	1	
+negative: handler declared in the ANCESTOR not flagged (line 3)	static+runtime	1	
+negative: child handler the root class declares not flagged (line 6)	static+runtime	1	
+negative: unresolved ancestor chain stays silent (uOrphan.dfm)	static+runtime	1	
+exactly two findings	static+runtime	1	
+severity is warning	static+runtime	1	
+message names the handler and the class	static+runtime	1	

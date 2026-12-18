@@ -802,3 +802,14 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_descendants_alias_hop	e8ec05f98	PASS	PASS	exe
+autotest__run_dfm_event_binding_encoding	e8ec05f98	PASS	PASS	exe
+autotest__run_dfm_event_handler_missing	e8ec05f98	PASS	PASS	exe
+autotest__run_dfm_object_type_is_searchable	e8ec05f98	PASS	PASS	exe
+autotest__run_dfm_password_edit_unmasked	e8ec05f98	PASS	PASS	exe
+autotest__run_dfm_prop_all_value_kinds	e8ec05f98	PASS	PASS	exe
+autotest__run_directives_in_index	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_apply_keeps_unseen_entries	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_apply_never_deletes_code	e8ec05f98	PASS	PASS	exe
+autotest__run_dfm_nonascii_identifier	e8ec05f98	PASS	PASS	exe
+autotest__run_diag_context_no_dbargs_guard	e8ec05f98	PASS	PASS	exe

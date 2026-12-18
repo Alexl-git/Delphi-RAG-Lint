@@ -1,0 +1,10 @@
+index exits 0	static+runtime	1	
+<*> is indexed	static	1	SKIP-ARM not printed in the seed run
+<*> -> '<*>'	static+runtime	24	
+MWrapped -> 'virtual' (read from the AST, not the declaration line)	static+runtime	1	
+<*> has a 'directives' FIELD at all	static+runtime	2	
+<*> directives is EMPTY, not null	static+runtime	2	
+<*> modifiers is still exactly 'public'	static+runtime	5	
+MMessage keeps its mirrored ' message' in modifiers (DeadCodeChecks depends on it)	static+runtime	1	
+<*> has an 'is_virtual' field	static+runtime	6	
+<*> is_virtual = <*>	static+runtime	6	

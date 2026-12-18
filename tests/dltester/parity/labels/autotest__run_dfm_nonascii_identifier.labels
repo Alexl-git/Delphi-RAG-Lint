@@ -1,0 +1,10 @@
+D1 fixture index built	static+runtime	1	
+D1a Windows-1252 .dfm: component names = btn<U>ber, btnPlain (full identifier stored)	static+runtime	1	
+D1b UTF-8+BOM .dfm: component names = btn<U>ber, btn<De><a>, btnPlain	static+runtime	1	
+D1c no .dfm symbol is the ASCII prefix "btn" (the pre-1.2.0 truncation)	static+runtime	1	
+D1d qualified names carry the full identifier (FormAnsi.btn<U>ber, FormUtf8.btn<De><a>)	static+runtime	1	
+D1e positive control: ASCII names unchanged (forms FormAnsi/FormUtf8, btnPlain in both)	static+runtime	1	
+D1f event-binding refs name btn<U>berClick in both .dfm files	static+runtime	1	
+D2a Windows-1252 case: --only btn<U>ber converts it (no "could not locate .dfm object block", no instance-skipped)	static+runtime	1	
+D2b positive control: --only btnPlain converts btnPlain in the same case	static+runtime	1	
+D2c UTF-8+BOM case: --only btn<U>ber converts it	static+runtime	1	

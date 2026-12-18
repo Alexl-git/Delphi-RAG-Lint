@@ -1,0 +1,21 @@
+setup: wide (folder) index built	static+runtime	1	
+setup: prod (closure) index built	static+runtime	1	
+setup: the closure DB does NOT hold the test unit	static+runtime	1	
+setup: fact blocks written from the WIDE db	static+runtime	1	
+setup: Ping's block has an IN-CLOSURE caller (non-empty render)	static+runtime	1	
+setup: Ping's block names TWO test callers	static+runtime	1	
+setup: Ping's block carries an engine-written Covered by:	static+runtime	1	
+setup: OnlyTestedDoc keeps its hand summary beside the block	static+runtime	1	
+setup: the ghost landed in Ping's own block	static+runtime	1	
+setup: closure DB reindexed after the edits	static+runtime	1	
+CASE-UNIT document --unit --apply ran from the closure db	static+runtime	1	
+CASE-UNIT the in-scope ghost was removed (the regeneration ran)	static+runtime	1	
+CASE-UNIT the in-closure caller survived	static+runtime	1	
+CASE-UNIT every Test.* entry survived in Ping's block	static+runtime	1	
+CASE-UNIT Covered by: survived in Ping's block	static+runtime	1	
+CASE-UNIT the file is still 7-bit ASCII with CRLF	static+runtime	1	
+CASE-SUMMARY the hand summary is still there	static+runtime	1	
+CASE-SUMMARY the test caller this index cannot see is still there	static+runtime	1	
+CASE-SUMMARY Covered by: is still there	static+runtime	1	
+CASE-FIXED doc-drift reports nothing on the applied file	static+runtime	1	
+CASE-FIXED a second document --apply is byte-identical	static+runtime	1	

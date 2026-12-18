@@ -320,19 +320,8 @@ tests/autotest/run_default_section_visibility.ps1	release	default: fast (2.8 s)	
 tests/autotest/run_deployed_engine_stage_guard.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_deps_report.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_deref_call_receiver_refs.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_descendants_alias_hop.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_dfm_event_binding_encoding.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_dfm_event_handler_missing.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_dfm_grammar_corpus_ab.ps1	release	default: fast (0.7 s)	0.7
-tests/autotest/run_dfm_nonascii_identifier.ps1	release	default: fast (6.3 s)	6.3
-tests/autotest/run_dfm_object_type_is_searchable.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_dfm_password_edit_unmasked.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_dfm_prop_all_value_kinds.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_diag_context_no_dbargs_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_diaglist_harness.ps1	weekly	rule realdb: needs a real project or library DB	4.1
-tests/autotest/run_directives_in_index.ps1	release	default: fast (9.5 s)	9.5
-tests/autotest/run_doc_apply_keeps_unseen_entries.ps1	release	default: fast (9.7 s)	9.7
-tests/autotest/run_doc_apply_never_deletes_code.ps1	release	default: fast (5.8 s)	5.8
 tests/autotest/run_doc_apply_refuse_capped_calls.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_doc_apply_refuses_unseen_calls.ps1	release	default: fast (7.7 s)	7.7
 tests/autotest/run_doc_attr_decl_apply_152b.ps1	release	default: fast (4.7 s)	4.7
