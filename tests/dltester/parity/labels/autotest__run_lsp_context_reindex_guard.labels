@@ -1,0 +1,17 @@
+SETUP: fixture indexes built	static+runtime	1	
+SAFETY: the marked DB is a fixture under the work dir	static+runtime	1	
+PC: hover answers	static+runtime	1	
+PC: no re-index run	static+runtime	1	
+PC: no re-index notice	static+runtime	1	
+OK: exactly one run	static+runtime	1	
+OK: run is index --project A.dproj --db A.sqlite	static+runtime	1	
+OK: showMessage "re-index in progress" exactly once	static+runtime	1	
+OK: answers continue while it runs	static+runtime	1	
+OK: footer says in progress while it runs	static+runtime	1	
+OK: footer clean after it finished	static+runtime	1	
+OK: draglint/context notice went from in-progress to ""	static+runtime	1	
+OK: diagnostics republished after the run	static+runtime	1	
+FAIL: exactly one run for three hovers	static+runtime	1	
+FAIL: showMessage names the failure and exit 3	static+runtime	1	
+FAIL: footer carries the failure	static+runtime	1	
+FAIL: answers continue	static+runtime	1	

@@ -1271,3 +1271,13 @@ autotest__run_marker_unused_project_scope	e8ec05f98	PASS	PASS	exe
 autotest__run_marker_unused_optin_gated_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_marker_shared_union	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_args_leak	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_tree_compile_shadow	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_active_stores_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_c9_preprocess_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_call_hierarchy_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_caller_counts_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_caller_counts_perf_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_clear_diags_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_context_isolation_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_file_context_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_context_reindex_guard	e8ec05f98	PASS	PASS	exe

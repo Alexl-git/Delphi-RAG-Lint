@@ -1,0 +1,24 @@
+SETUP: fixture indexes built	static+runtime	1	
+MEMB: project = the .dproj that lists it	static+runtime	1	
+MEMB: platform = its marker, source dproj	static+runtime	1	
+MEMB: neither "no project" nor "no platform"	static+runtime	1	
+NEAR+STOP: no project for a unit no project in the repository lists	static+runtime	1	
+PC: DB membership owner App.dproj, Win32	static+runtime	1	
+DPLAT <*>: platform <*>, no notice about it	static+runtime	6	
+DPR: the .dpr's own .dlcontext.json names the platform	static+runtime	1	
+DPR: the .dpr's sibling .dproj names the platform	static+runtime	1	
+DPR: a bare .dpr keeps its project and says what to do, at info level	static+runtime	1	
+WT: src\report finds src\cli\Tool.dproj, Win64	static+runtime	1	
+MANY: the first in order is used	static+runtime	1	
+MANY: an info message says which, and names the other	static+runtime	1	
+MANY: not in the per-file notice (a shared unit is normal)	static+runtime	1	
+UNK: the platform message once per folder, not per file (3 files, 2 folders)	static+runtime	1	
+UNK: the project message once per folder	static+runtime	1	
+UNK: info level (type 3)	static+runtime	1	
+UNK: the platform message says what to do	static+runtime	1	
+UNK: the project message says what to do	static+runtime	1	
+UNK: the status notice is marked level=info	static+runtime	1	
+PC: the second file still has its notice text	static+runtime	1	
+CLI: dragLint.platform -> that platform, no platform notice	static+runtime	1	
+CLI: dragLint.project -> that project, source client	static+runtime	1	
+CLI: a set project beats the source search	static+runtime	1	

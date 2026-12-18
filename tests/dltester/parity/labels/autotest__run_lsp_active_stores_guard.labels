@@ -1,0 +1,5 @@
+SETUP: three fixture indexes built	static+runtime	1	
+PC: uCallB (active project B) is a caller	static+runtime	1	
+CALL: uCallA (project A) is NOT a caller	static+runtime	1	
+PC: the full-rules child ran (empty-procedure-body published)	static+runtime	1	
+LINT: uOnlyA (only in project A) is unresolvable under project B	static+runtime	1	

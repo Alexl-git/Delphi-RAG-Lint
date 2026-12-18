@@ -1,0 +1,10 @@
+fixture indexed	static+runtime	1	
+callerCounts answered	static+runtime	1	
+callerCounts + hover cost under <*> ms over the control session	static+runtime	1	
+R1 (called once) reports 1	static+runtime	1	
+R2 (never called) reports 0	static+runtime	1	
+Run reports at least its <*> call sites	static+runtime	1	
+CONTROL: every distinct routine is reported (more than one batch)	static+runtime	1	
+hover answered	static+runtime	1	
+hover (sent after callerCounts) is answered BEFORE it	static+runtime	1	
+CONTROL: initialize first and shutdown last (non-hover requests keep their order)	static+runtime	1	

@@ -1,0 +1,10 @@
+raw: a semantic token on the inactive body (23-25)	static+runtime	1	
+raw: an inlay hint on the inactive call (24)	static+runtime	1	
+semantic tokens: none on the inactive body (23-25)	static+runtime	1	
+semantic tokens: active begin (18) kept -- POSITIVE CONTROL	static+runtime	1	
+semantic tokens: begin after the block keeps line 29	static+runtime	1	
+inlay hints: exactly lines 19 and 31 (active + after the block), not 24	static+runtime	1	
+documentSymbol: CurDir listed once, range line 5 col 0-24	static+runtime	1	
+re-casing Twice: edits 7, 11, 19, 31 (POSITIVE CONTROL: it renames)	static+runtime	1	
+re-casing Twice: never edits the inactive branch (24)	static+runtime	1	
+rename Twice -> Double: refused, the token in the inactive branch (24) is undecided	static+runtime	1	
