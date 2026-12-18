@@ -1,0 +1,16 @@
+default config: lint-all finishes within <*> s	static+runtime	1	
+default config: exit 0/1 (1 = findings), no FATAL	static+runtime	1	
+hit uLoop.pas:21 (loop-carried self-referencing site)	static	1	
+hit uMutual.pas:21 (mutual recursion)	static	1	
+hit uFieldCyc.pas:33 (cycle through an inherited field)	static	1	
+no uChain.pas:1814 at max_depth 16 (unknown, not a finding)	static	1	
+default config: the stats line reports a partial key (the chain is unknown, not silent)	static+runtime	1	
+max_depth 100000: lint-all finishes within <*> s	static+runtime	1	
+max_depth 100000: exit 0/1, no FATAL	static+runtime	1	
+max_depth 100000: the walk-depth guard fired and said so (DRAGLINT_DEBUG)	static+runtime	1	
+max_depth 100000: the default run did NOT hit the guard (positive control)	static+runtime	1	
+all taint rules disabled: the catalogue lists the three original taint rules (control)	static+runtime	1	
+all taint rules disabled: lint-all finishes, exit 0/1	static+runtime	1	
+all taint rules disabled: the taint stage does not run (no stats line)	static+runtime	1	
+all taint rules disabled: no taint finding	static+runtime	1	
+default run printed the stats line (positive control for the skip)	static+runtime	1	

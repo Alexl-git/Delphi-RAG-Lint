@@ -1,7 +1,7 @@
 unit DLT.T2h1.TargetCompilerD5;
 
 /// <summary>Delphi 5 and older as a target compiler: tokens 5 / D5 / Delphi 5 / VER130 (and D1..D4, VER<N>) map to CompilerVersion 13 while a bare 13 stays Delphi 13 (37) and unknown tokens refuse naming the D5 tokens; `auto` on a .dpr with no sibling .dproj assumes D5 with one note on stderr (a sibling .dproj still decides, no project at all still refuses); below 14 the preprocessor describes that compiler's own symbols (WIN32 and VER130 on; CONDITIONALEXPRESSIONS, UNICODE, MSWINDOWS, WIN64 off whatever --platform says), the symbols above 13 did not move, and the lint status line says Delphi 5.</summary>
-/// <remarks>Twin of tests\autotest\run_target_compiler_d5.ps1 (16 tests, same expectations). Token loops are one test per group (the detail lists every mismatching token). Engine runs are in-process (TDLEngine, stdout and stderr apart); the index runs pass --library-db none so no real library index is opened. The runs happen once, in the fixture set-up; category t2h1.</remarks>
+/// <remarks>Twin of tests\autotest\run_target_compiler_d5.ps1 (55 tests, same expectations). Token loops are one test per token (the runner prints one check per token). Engine runs are in-process (TDLEngine, stdout and stderr apart); the index runs pass --library-db none so no real library index is opened. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
 
@@ -73,14 +73,13 @@ begin
   end;
 end;
 
-function TokenMisses(pFx: TC4Fx; const pCases: array of TTokenCase): string;
+/// <summary>Records one check per token case, as the runner prints one check per token.</summary>
+procedure RecordTokens(pFx: TC4Fx; pRec: TC4Rec; const pPrefix: string; const pCases: array of TTokenCase);
 begin
-  Result:= '';
-  for var C: TTokenCase in pCases do
+  for var I: Integer:= 0 to High(pCases) do
   begin
-    var Got: string:= TargetOf(pFx, ['--target-compiler', C.Token]);
-    if Got <> C.Want then
-      Result:= Result + '''' + C.Token + ''' -> ' + Got + ' (want ' + C.Want + '); ';
+    var Got: string:= TargetOf(pFx, ['--target-compiler', pCases[I].Token]);
+    pRec.Add(pPrefix + Format('%.2d', [I + 1]), Got = pCases[I].Want, 'token ''' + pCases[I].Token + ''' -> ' + Got + ' (want ' + pCases[I].Want + ')');
   end;
 end;
 
@@ -112,20 +111,17 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2hd5');
   try
-    var Miss0: string:= TokenMisses(Fx, [TC('5', '13'), TC('D5', '13'), TC('d5', '13'), TC('Delphi 5', '13'), TC('5.0', '13'), TC('VER130', '13'),
+    RecordTokens(Fx, FRec, 'tok', [TC('5', '13'), TC('D5', '13'), TC('d5', '13'), TC('Delphi 5', '13'), TC('5.0', '13'), TC('VER130', '13'),
       TC('ver130', '13'), TC('4', '12'), TC('D4', '12'), TC('VER120', '12'), TC('3', '10'), TC('VER100', '10'), TC('2', '9'), TC('VER90', '9'),
       TC('1', '8'), TC('VER80', '8'), TC('VER110', '11'), TC('VER125', '12'), TC('VER140', '14'), TC('VER185', '18'), TC('VER370', '37')]);
-    FRec.Add('tokens', Miss0 = '', Miss0);
-    var Ctl: string:= TokenMisses(Fx, [TC('13', '37'), TC('12', '36'), TC('8', '16'), TC('7', '15'), TC('6', '14'), TC('14', '14'), TC('37', '37')]);
-    FRec.Add('tokens_ctl', Ctl = '', Ctl);
-    var Unk: string:= '';
-    for var Bad: string in ['0', '38', 'VER133', 'VER70', 'VER380', 'VER', 'D9', 'florence2'] do
+    RecordTokens(Fx, FRec, 'ctl', [TC('13', '37'), TC('12', '36'), TC('8', '16'), TC('7', '15'), TC('6', '14'), TC('14', '14'), TC('37', '37')]);
+    var BadTokens: TArray<string>:= ['0', '38', 'VER133', 'VER70', 'VER380', 'VER', 'D9', 'florence2'];
+    for var B: Integer:= 0 to High(BadTokens) do
     begin
-      var R: TDLRunResult:= TT2h.Eng(Fx, ['rules', '--json', '--target-compiler', Bad]);
-      if not ((R.ExitCode = 2) and C4Rx(R.StdErr, 'unknown version') and C4Rx(R.StdErr, 'VER130')) then
-        Unk:= Unk + '''' + Bad + ''' exit=' + IntToStr(R.ExitCode) + ' ' + R.StdErr.Trim + '; ';
+      var R: TDLRunResult:= TT2h.Eng(Fx, ['rules', '--json', '--target-compiler', BadTokens[B]]);
+      FRec.Add('unk' + Format('%.2d', [B + 1]), (R.ExitCode = 2) and C4Rx(R.StdErr, 'unknown version') and C4Rx(R.StdErr, 'VER130'),
+        'unknown token ''' + BadTokens[B] + ''' must refuse naming the D5 tokens: exit=' + IntToStr(R.ExitCode) + ' ' + R.StdErr.Trim);
     end;
-    FRec.Add('tokens_unknown', Unk = '', 'unknown tokens that did not refuse naming the D5 tokens: ' + Unk);
 
     Fx.Put('src\UD5.pas', Lns(['unit UD5;', '', 'interface', '', '{$IFDEF VER130}', 'const K_VER130 = 1;', '{$ENDIF}', '{$IFDEF VER370}',
       'const K_VER370 = 1;', '{$ENDIF}', '{$IFDEF WIN32}', 'const K_WIN32 = 1;', '{$ENDIF}', '{$IFDEF WIN64}', 'const K_WIN64 = 1;', '{$ENDIF}',
@@ -168,10 +164,10 @@ begin
     var I5: TDLRunResult:= TT2h.Eng(Fx, ['index', '--project', Dpr, '--db', Db5, '--target-compiler', '5', '--library-db', 'none']);
     FRec.Add('idx5_exit', I5.ExitCode = 0, 'index --target-compiler 5: exit=' + IntToStr(I5.ExitCode) + ' ' + I5.StdErr.Trim);
     var Names: string:= ConstNames(Fx, Db5);
-    var Miss: string:= Absent(Names, ['K_VER130', 'K_WIN32', 'K_CV13']);
-    FRec.Add('d5_active', Miss = '', 'D5 constants not active: ' + Miss + ' (have ' + Names + ')');
-    var Extra: string:= Present(Names, ['K_VER370', 'K_WIN64', 'K_MSWINDOWS', 'K_UNICODE', 'K_CONDEXPR']);
-    FRec.Add('d5_inactive', Extra = '', 'D5 constants that must be inactive: ' + Extra + ' (have ' + Names + ')');
+    for var K: string in ['K_VER130', 'K_WIN32', 'K_CV13'] do
+      FRec.Add('act_' + K, Absent(Names, [K]) = '', 'D5 constant ' + K + ' is not active (have ' + Names + ')');
+    for var K: string in ['K_VER370', 'K_WIN64', 'K_MSWINDOWS', 'K_UNICODE', 'K_CONDEXPR'] do
+      FRec.Add('ina_' + K, Present(Names, [K]) = '', 'D5 constant ' + K + ' must be inactive (have ' + Names + ')');
 
     var Db5p: string:= Fx.P('d5p.sqlite');
     TT2h.Eng(Fx, ['index', '--project', Dpr, '--db', Db5p, '--target-compiler', 'VER130', '--platform', 'Win64', '--library-db', 'none']);
@@ -211,7 +207,12 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('H1TargetCompilerD5Check', ['tokens', 'tokens_ctl', 'tokens_unknown', 'auto_dpr', 'auto_dpr_note', 'auto_sib', 'auto_sib_nonote', 'auto_noproj', 'idx5_exit', 'd5_active', 'd5_inactive', 'ver130_win64', 'auto_index', 'ctl_target13', 'ctl_target6', 'lint_status']);
+  TC4Registry.Add('H1TargetCompilerD5Check', [
+    'tok01', 'tok02', 'tok03', 'tok04', 'tok05', 'tok06', 'tok07', 'tok08', 'tok09', 'tok10', 'tok11', 'tok12', 'tok13', 'tok14', 'tok15', 'tok16',
+    'tok17', 'tok18', 'tok19', 'tok20', 'tok21', 'ctl01', 'ctl02', 'ctl03', 'ctl04', 'ctl05', 'ctl06', 'ctl07', 'unk01', 'unk02', 'unk03', 'unk04',
+    'unk05', 'unk06', 'unk07', 'unk08', 'auto_dpr', 'auto_dpr_note', 'auto_sib', 'auto_sib_nonote', 'auto_noproj', 'idx5_exit', 'act_K_VER130',
+    'act_K_WIN32', 'act_K_CV13', 'ina_K_VER370', 'ina_K_WIN64', 'ina_K_MSWINDOWS', 'ina_K_UNICODE', 'ina_K_CONDEXPR', 'ver130_win64', 'auto_index',
+    'ctl_target13', 'ctl_target6', 'lint_status']);
   TDUnitX.RegisterTestFixture(TDLT2h1TargetCompilerD5Test);
 
 end.

@@ -1,7 +1,7 @@
 unit DLT.T2h1.TaintLibrary;
 
 /// <summary>The taint walk crosses into the LIBRARY store: a mini library indexed into a temp library database and a project calling MyTrim, MyQuote and GetLine give, for the project indexed with and without --library-db, a hit through MyTrim (the path names the library hop), a hit through the library out parameter GetLine, a hit through the uncatalogued MyQuote, and NO MyQuote hit once a config names it a sql sanitizer (MyTrim still hits).</summary>
-/// <remarks>Twin of tests\autotest\run_taint_library.ps1 (12 tests, same expectations). Mode "real" of the runner only: its "fixture" mode inserts data_flows rows through sqlite3.dll (fixture_rows.ps1), which a test cannot do; the extractor fills data_flows itself. Fixtures tests\lint-project\taint-lib\lib and proj. The runs happen once, in the fixture set-up; category t2h1.</remarks>
+/// <remarks>Twin of tests\autotest\run_taint_library.ps1 (17 tests: the runner's 15 checks plus 2 that re-read the hits with the hand rows on top). The 12 hit/path/sanitizer checks run on the extractor's own data_flows (the runner's mode real); the 3 "rows inserted" checks and the 2 extra re-reads are the runner's default fixture mode, whose hand rows are written through FireDAC SQLite on the scratch indexes (DLT.T2h1.FlowRows, port of fixture_rows.ps1). Fixtures tests\lint-project\taint-lib\lib and proj. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
 
@@ -33,7 +33,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.T2h1.Common;
+  DLT.T2h1.Common,
+  DLT.T2h1.FlowRows;
 
 function LineOf(const pLines: TArray<string>; const pAnchor: string): Integer;
 begin
@@ -91,6 +92,19 @@ begin
       FRec.Add(Mode + '_sanitizer_stops', AtLine(G, QuoteLine, First) = 0, '[' + Mode + '-library-db] a sanitizer named in config does not stop MyQuote (line ' + IntToStr(QuoteLine) + ')');
       FRec.Add(Mode + '_sanitizer_only', AtLine(G, TrimLine, First) = 1, '[' + Mode + '-library-db] the MyQuote sanitizer also stopped MyTrim');
     end;
+    // The runner's default fixture mode: hand-populated data_flows rows on top of what the extractor wrote (fixture_rows.ps1, ported in DLT.T2h1.FlowRows).
+    var LibRows: string:= TT2hFlowRows.Insert(Lib, Fx.P('lib'), 'minirtl');
+    FRec.Add('rows_lib', LibRows = '3', 'library rows inserted: ' + LibRows + ', expected 3');
+    for var Mode: string in ['with', 'without'] do
+    begin
+      var Db: string:= Fx.P('proj-' + Mode + '.sqlite');
+      var Rows: string:= TT2hFlowRows.Insert(Db, Fx.P('proj'), 'uselib');
+      FRec.Add('rows_' + Mode, Rows = '5', '[' + Mode + '-library-db] project rows inserted: ' + Rows + ', expected 5');
+      var F: TArray<TFinding>:= TT2h.Findings(TT2h.Eng(Fx, ['lint-all', '--db', Db, '--db', Lib, '--json', '--quiet', '--config', Empty]).StdOut);
+      var First: TFinding;
+      FRec.Add('fx_' + Mode + '_hits', (AtLine(F, TrimLine, First) = 1) and (AtLine(F, GetLine, First) = 1) and (AtLine(F, QuoteLine, First) = 1),
+        '[' + Mode + '-library-db] with the hand rows on top, MyTrim, GetLine and MyQuote each keep exactly one finding');
+    end;
   finally
     Fx.Free;
   end;
@@ -107,7 +121,10 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('H1TaintLibraryCheck', ['with_trim', 'with_trim_path', 'with_getline', 'with_quote', 'with_sanitizer_stops', 'with_sanitizer_only', 'without_trim', 'without_trim_path', 'without_getline', 'without_quote', 'without_sanitizer_stops', 'without_sanitizer_only']);
+  TC4Registry.Add('H1TaintLibraryCheck', [
+    'with_trim', 'with_trim_path', 'with_getline', 'with_quote', 'with_sanitizer_stops', 'with_sanitizer_only', 'without_trim', 'without_trim_path',
+    'without_getline', 'without_quote', 'without_sanitizer_stops', 'without_sanitizer_only', 'rows_lib', 'rows_with', 'rows_without', 'fx_with_hits',
+    'fx_without_hits']);
   TDUnitX.RegisterTestFixture(TDLT2h1TaintLibraryTest);
 
 end.

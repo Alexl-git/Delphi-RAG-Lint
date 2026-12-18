@@ -1242,3 +1242,13 @@ autotest__run_no_manifest_warning	e8ec05f98	PASS	PASS	exe
 autotest__run_no_default_db	e8ec05f98	PASS	PASS	exe
 autotest__run_no_python_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_no_engine_beside_bpl	e8ec05f98	PASS	PASS	exe
+autotest__run_symbolfacts_inherited_fields	e8ec05f98	PASS	PASS	exe
+autotest__run_taint_depth	e8ec05f98	PASS	PASS	exe
+autotest__run_taint_incremental	e8ec05f98	PASS	PASS	exe
+autotest__run_test_project_rule_scoping	e8ec05f98	PASS	PASS	exe
+autotest__run_text_query_adhoc_db	e8ec05f98	PASS	PASS	exe
+autotest__run_taint_f1	e8ec05f98	PASS	PASS	exe
+autotest__run_taint_library	e8ec05f98	PASS	PASS	exe
+autotest__run_taint_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_target_compiler_d5	e8ec05f98	PASS	PASS	exe
+autotest__run_target_compiler_guard	e8ec05f98	PASS	PASS	exe

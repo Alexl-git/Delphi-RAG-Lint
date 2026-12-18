@@ -1,0 +1,11 @@
+no-facts copy: ref_types and ref_receivers renamed away	static+runtime	1	
+F1 39 Self.FEdit.Text -> error	static+runtime	1	
+F1 44 TFancyEdit descends TCustomEdit -> error	static+runtime	1	
+F1 49 TLabel named ParamsLabel -> no finding	static+runtime	1	
+F1 54 unknown receiver type -> still weak	static+runtime	1	
+F1 59 typed dotted sink Self.FConn.ExecSQL -> error	static+runtime	1	
+no facts 39 as before (warning)	static+runtime	1	
+no facts 44 as before (none)	static+runtime	1	
+no facts 49 as before (warning)	static+runtime	1	
+no facts 54 as before (warning)	static+runtime	1	
+no facts 59 as before (warning)	static+runtime	1	

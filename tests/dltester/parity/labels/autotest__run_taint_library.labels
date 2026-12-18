@@ -1,0 +1,8 @@
+library rows inserted	static+runtime	1	
+[<*>] project rows inserted	static+runtime	2	
+[<*>] hit through library MyTrim (line <*>)	static+runtime	2	
+[<*>] path names the library hop	static	1	
+[<*>] hit through library out param GetLine (line <*>)	static+runtime	2	
+[<*>] uncatalogued MyQuote propagates (line <*>)	static+runtime	2	
+[<*>] MyQuote named a sql sanitizer in config -> stop (line <*>)	static+runtime	2	
+[<*>] the sanitizer stops only MyQuote (MyTrim still hits)	static	1	

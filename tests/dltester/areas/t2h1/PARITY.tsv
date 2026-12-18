@@ -71,3 +71,154 @@ autotest__run_smoke	LSP initialize response is JSON-RPC	TDLT2h1SmokeTest.H1Smoke
 autotest__run_smoke	LSP capabilities object present	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
 autotest__run_smoke	LSP hover round-trip	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
 autotest__run_smoke	28ms LSP shutdown within timeout (no freeze regression) result=OK	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	index --rebuild exits 0	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F2 the facts-inherited stage ran after ancestry	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F1/F3 WriteInherited writes_fields = "FOwn, FBaseField" (own first, then inherited)	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F4 shadowed FName reported ONCE (the own one)	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F5 no fabrication: unknown identifier reports nothing	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F1 own-class case untouched: WriteOwnOnly writes_fields = FOwn	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F1 reads_fields includes inherited FBaseField	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F1 reads_fields does not list the local X	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F2 GENERIC base: Touch writes_fields = "FItem, FModified"	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F3 three-level chain: WriteBoth writes_fields = "FM, FG" (nearest ancestor first, not body order)	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F7 no-op incremental run exits 0	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F7 no-op incremental run still reports stage: facts-inherited	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F7 no-op incremental run keeps EVERY facts row byte-identical (idempotent, 7 rows)	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	F7 no-op incremental run keeps the facts (idempotent)	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_symbolfacts_inherited_fields	control: symbol_facts has 7 rows (one per routine)	TDLT2h1SymbolfactsInheritedFieldsTest.H1SymbolfactsInheritedFieldsCheck	exe	check-for-check
+autotest__run_taint_depth	default config: lint-all finishes within <*> s	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	default config: exit 0/1 (1 = findings), no FATAL	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	hit uLoop.pas:21 (loop-carried self-referencing site)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	hit uMutual.pas:21 (mutual recursion)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	hit uFieldCyc.pas:33 (cycle through an inherited field)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	no uChain.pas:1814 at max_depth 16 (unknown, not a finding)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	default config: the stats line reports a partial key (the chain is unknown, not silent)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	max_depth 100000: lint-all finishes within <*> s	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	max_depth 100000: exit 0/1, no FATAL	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	max_depth 100000: the walk-depth guard fired and said so (DRAGLINT_DEBUG)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	max_depth 100000: the default run did NOT hit the guard (positive control)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	all taint rules disabled: the catalogue lists the three original taint rules (control)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	all taint rules disabled: lint-all finishes, exit 0/1	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	all taint rules disabled: the taint stage does not run (no stats line)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	all taint rules disabled: no taint finding	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_depth	default run printed the stats line (positive control for the skip)	TDLT2h1TaintDepthTest.H1TaintDepthCheck	exe	check-for-check
+autotest__run_taint_incremental	positive control: the fixture has taint findings	TDLT2h1TaintIncrementalTest.H1TaintIncrementalCheck	exe	check-for-check
+autotest__run_taint_incremental	edit: comment line inserted in half the units	TDLT2h1TaintIncrementalTest.H1TaintIncrementalCheck	exe	check-for-check
+autotest__run_taint_incremental	second run was incremental (files skipped up-to-date)	TDLT2h1TaintIncrementalTest.H1TaintIncrementalCheck	exe	check-for-check
+autotest__run_taint_incremental	<*> rows: incremental = fresh	TDLT2h1TaintIncrementalTest.H1TaintIncrementalCheck	exe	check-for-check
+autotest__run_taint_incremental	taint findings: incremental = fresh	TDLT2h1TaintIncrementalTest.H1TaintIncrementalCheck	exe	check-for-check
+autotest__run_taint_incremental	positive control: the edit moved findings	TDLT2h1TaintIncrementalTest.H1TaintIncrementalCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	a bare [Test] method is exempt	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	a [TestCase(...)] method is exempt -- it parses as exprCall, not identifier	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	a [Setup] method is exempt	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	an UNATTRIBUTED badly-named method in the SAME class is still reported	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	and the report names it as method-pascalcase	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	CreateProcess with a NON-NIL lpApplicationName is silent	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	exactly ONE unsafe-shellexecute finding remains	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	the cmd.exe form with a nil lpApplicationName is still reported	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_test_project_rule_scoping	and the message names the interpreter and the achievable remedy	TDLT2h1TestProjectRuleScopingTest.H1TestProjectRuleScopingCheck	exe	check-for-check
+autotest__run_text_query_adhoc_db	schema lists an FTS/text table	TDLT2h1TextQueryAdhocDbTest.H1TextQueryAdhocDbCheck	exe	check-for-check
+autotest__run_text_query_adhoc_db	the distinctive phrase is found	TDLT2h1TextQueryAdhocDbTest.H1TextQueryAdhocDbCheck	exe	check-for-check
+autotest__run_text_query_adhoc_db	a hit exits 0	TDLT2h1TextQueryAdhocDbTest.H1TextQueryAdhocDbCheck	exe	check-for-check
+autotest__run_text_query_adhoc_db	a phrase that appears nowhere is NOT reported	TDLT2h1TextQueryAdhocDbTest.H1TextQueryAdhocDbCheck	exe	check-for-check
+autotest__run_text_query_adhoc_db	zero hits exits 1	TDLT2h1TextQueryAdhocDbTest.H1TextQueryAdhocDbCheck	exe	check-for-check
+autotest__run_taint_f1	no-facts copy: ref_types and ref_receivers renamed away	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	F1 39 Self.FEdit.Text -> error	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	F1 44 TFancyEdit descends TCustomEdit -> error	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	F1 49 TLabel named ParamsLabel -> no finding	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	F1 54 unknown receiver type -> still weak	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	F1 59 typed dotted sink Self.FConn.ExecSQL -> error	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	no facts 39 as before (warning)	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	no facts 44 as before (none)	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	no facts 49 as before (warning)	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	no facts 54 as before (warning)	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_f1	no facts 59 as before (warning)	TDLT2h1TaintF1Test.H1TaintF1Check	exe	check-for-check
+autotest__run_taint_library	library rows inserted	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] project rows inserted	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] hit through library MyTrim (line <*>)	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] path names the library hop	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] hit through library out param GetLine (line <*>)	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] uncatalogued MyQuote propagates (line <*>)	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] MyQuote named a sql sanitizer in config -> stop (line <*>)	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_library	[<*>] the sanitizer stops only MyQuote (MyTrim still hits)	TDLT2h1TaintLibraryTest.H1TaintLibraryCheck	exe	check-for-check
+autotest__run_taint_rules	stale copy: data_flows emptied	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	stale index: one note on stderr	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	stale index: no taint finding	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	fresh index: no stale note (positive control)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	tiny fresh index: note fires	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	tiny fresh index: note names the no-values cause	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	fixture: extractor rows cleared	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	fixture rows inserted (sqlite3.dll)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	mini-library rows inserted	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	hit <*> <*>:<*>	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	severity <*>:<*> = <*>	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	weak finding says weak	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uSafe.pas (QuotedStr, ParamByName binding, literal, re-assigned, StrToInt, constant-only caller, forwarding helper)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uList.pas:18 (L.Add on a plain TStringList is not a sink)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uGlobal.pas:26 (ExtractFileName sanitises a path)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uGlobal.pas:30 (ParamStr names the whole path: not a path-traversal source)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uGlobal.pas:32 (ExpandFileName(ParamStr): same, through a propagator)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	uSelf.pas:20 once, from RunArgOne only (ParamStr(0) is the module path: trusted_args)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uSelf.pas:35 (GetEnvironmentVariable('LocalAppData') is an OS known folder: trusted_args)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	no uInput.pas (sources only; reported at the sink)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	exactly one finding in uCycle.pas (the cycle terminates)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	exactly one finding in uCmd.pas (RunCmdConst passes a literal)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	total taint findings = 17	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	every taint finding carries path (>= 2 hops)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	path runs source first, sink last	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	uDal2 path crosses ReadArg and RunArg	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	default POSITIVE CONTROL: uSelf.pas:40 fires with the default config	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	default POSITIVE CONTROL: uGlobal.pas:28 fires with the default config	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	opt-out: no uSelf.pas:40 (GetEnvironmentVariable disabled for the project)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	opt-out: no uGlobal.pas:28	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	opt-out: no uGlobal.pas:25 (global written from an env var)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	opt-out: ParamStr -> CreateProcess still fires (uCmd.pas:18)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	opt-out: total taint findings = 14 (17 minus the three env-var sinks)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	lint uDal2.pas --db reports the lint-all sink (21)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	positive control: <*> sources + receiver heuristic disabled -> 0 taint findings	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_taint_rules	positive control is live (the same run without it found > 0)	TDLT2h1TaintRulesTest.H1TaintRulesCheck	exe	check-for-check
+autotest__run_target_compiler_d5	token '<*>' -> <*>	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL token '<*>' -> <*>	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL unknown token '<*>' refuses, naming the D5 tokens	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	auto on a .dpr with no .dproj assumes 13	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	auto on a .dpr: the assumption is noted on stderr, once	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL auto on a .dpr with a sibling .dproj reads its ProjectVersion	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL ... and notes no assumption	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL auto with no project still refuses, naming the D5 way out	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	index --target-compiler 5: exit 0	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	D5 defines: <*> active	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	D5 defines: <*> inactive	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	VER130 with --platform Win64: D5 has no Win64, still WIN32	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	index auto on the .dpr: exit 0 and preprocessed as D5	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL target 13 = Delphi 13: VER370 + UNICODE + WIN64 + CONDEXPR	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	CONTROL target 6 (14): the set above 13 did not move	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_d5	lint status line says Delphi 5	TDLT2h1TargetCompilerD5Test.H1TargetCompilerD5Check	exe	check-for-check
+autotest__run_target_compiler_guard	T1 token '<*>' -> <*>	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T1 unknown token '<*>' refuses (exit 2 + accepted list)	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T2 auto ProjectVersion <*> -> <*>	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T2 auto with an unmapped ProjectVersion refuses	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T2 auto without a .dproj refuses	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T3 rules --json has rows	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T3 every row carries needs_compiler / compat_since / target_active	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T3 root target_compiler = 37 by default	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T3 at 37 target_active == default_enabled on every row	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T3 at 36 exactly the needs_compiler>36 ids go inactive	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T3 pin needs_compiler <*> = <*>	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T4 positive control: <*> fires at the default target	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T4 <*> is silenced at 36	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T4 nonminimal-bool:18 (= entry, any compiler) still fires at 36	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T4 stderr status line at 36	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T4 no status line at the default target	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T4 explicit 37 == default	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T5 config target_compiler 12 silences is-not-operator	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T5 profile override back to 13 reports it again	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T5 the command line beats the config	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T5 an unknown config token refuses and names its source	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T6 compat_since 34 rule is OFF at 37	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T6 compat_since 34 rule is ON at 33	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T6 rules --json reads compat_since and the compat category	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T6 a modernize rule and its compat twin are never both active (targets 14..37)	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T6 ... and exactly one of the pair is active at every target	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	check-for-check
+autotest__run_target_compiler_guard	T7 lint --json on every tests\lint fixture is byte-identical to the base exe	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	skip-arm
+autotest__run_target_compiler_guard	T7 rules --json minus the new keys is identical to the base exe	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	skip-arm
+autotest__run_target_compiler_guard	T7: no -BaseExe	TDLT2h1TargetCompilerGuardTest.H1TargetCompilerGuardCheck	exe	skip-arm

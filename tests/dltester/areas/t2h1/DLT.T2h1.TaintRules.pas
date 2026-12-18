@@ -1,7 +1,7 @@
 unit DLT.T2h1.TaintRules;
 
 /// <summary>The three interprocedural taint rules (taint-sql-injection, taint-command-injection, taint-path-traversal) over the fixture project tests\lint-project\taint: every positive by rule, unit, line and severity (two-hop, override, cycle, weak receiver, fields, carriers, lambda, out parameter, record member), every negative (sanitised, parameterised, literal, re-assigned, trusted arguments, ParamStr as no path source), the cycle terminating with one finding, a path that runs source first and sink last, the GetEnvironmentVariable opt-out, `lint <file> --db` agreeing with lint-all, the stale-index note on a fresh index whose routines pass no values (and its absence on the fixture index), and the positive control that with every source disabled the count is 0.</summary>
-/// <remarks>Twin of tests\autotest\run_taint_rules.ps1 (45 tests, same expectations). Mode "real" of the runner only (the extractor fills data_flows). NOT twinned: the two arms that empty data_flows of an index COPY through python sqlite3 (the stale-index note on a pre-1.26 index) and the whole fixture mode (fixture_rows.ps1 inserts): a test has no SQLite writer for an index. Fixtures tests\lint-project\taint and taint-lib\lib. The runs happen once, in the fixture set-up; category t2h1.</remarks>
+/// <remarks>Twin of tests\autotest\run_taint_rules.ps1 (69 tests: the runner's 68 checks, hit and severity of every positive apart, plus fx_total17). The stale-index arm (a COPY with data_flows emptied) and the default fixture mode (data_flows cleared and the hand rows of fixture_rows.ps1 inserted, on copies) are twinned through FireDAC SQLite (DLT.T2h1.FlowRows); fx_total17 additionally pins that the hand rows alone give the same 17 findings. Fixtures tests\lint-project\taint and taint-lib\lib. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
 
@@ -37,7 +37,8 @@ uses
   DLT.Paths,
   DLT.Engine,
   DLT.Process,
-  DLT.T2h1.Common;
+  DLT.T2h1.Common,
+  DLT.T2h1.FlowRows;
 
 const
   STALE_NOTE = 'taint: no data_flows rows for the routines in scope';
@@ -95,6 +96,15 @@ begin
     FRec.Add('tiny_note', Tiny.StdErr.Contains(STALE_NOTE), 'no note on a fresh index with empty data_flows; stderr: ' + Tiny.StdErr);
     FRec.Add('tiny_cause', Tiny.StdErr.Contains('none of them passes a value'), 'the note does not name the no-values cause; stderr: ' + Tiny.StdErr);
 
+    // The runner's stale-index arm: a COPY of the fresh index with data_flows emptied (what every pre-1.26 index looks like after Migrate).
+    var StaleDb: string:= Fx.P('stale.sqlite');
+    if TFile.Exists(Db) then
+      TFile.Copy(Db, StaleDb, True);
+    var Cleared: string:= TT2hFlowRows.ClearFlows(StaleDb);
+    FRec.Add('stale_emptied', Cleared = '0', 'stale copy: data_flows emptied, sqlite said: ' + Cleared);
+    var Stale: TDLProcResult:= TT2h.Child(Fx, ['lint-all', '--db', StaleDb, '--db', Lib, '--json', '--quiet', '--config', Empty]);
+    FRec.Add('stale_note', Stale.StdErr.Contains(STALE_NOTE), 'stale index: expected "' + STALE_NOTE + '" on stderr; stderr: ' + Stale.StdErr);
+    FRec.Add('stale_nofinding', Length(TaintOnly(TT2h.Findings(Stale.StdOut))) = 0, 'stale index: taint findings ' + IntToStr(Length(TaintOnly(TT2h.Findings(Stale.StdOut)))) + ', expected 0');
     var F: TArray<TFinding>:= TaintOnly(TT2h.Findings(Fresh.StdOut));
     var Pos: TArray<TPos>:= [
       P('taint-sql-injection', 'uDal.pas', 32, 'error'), P('taint-sql-injection', 'uDal2.pas', 21, 'error'),  // dl:ok large-magic-number@31fb -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
@@ -110,8 +120,9 @@ begin
     begin
       var First: TFinding;
       var N: Integer:= TT2h.At(F, Pos[I].Rule, Pos[I].UnitName, Pos[I].Line, First);
-      FRec.Add('P' + Format('%.2d', [I + 1]), (N >= 1) and (First.Severity = Pos[I].Sev),
-        Pos[I].Rule + ' ' + Pos[I].UnitName + ':' + IntToStr(Pos[I].Line) + ': ' + (if N = 0 then 'no finding' else 'severity ' + First.Severity + ', expected ' + Pos[I].Sev));
+      FRec.Add('P' + Format('%.2d', [I + 1]), N >= 1, 'hit ' + Pos[I].Rule + ' ' + Pos[I].UnitName + ':' + IntToStr(Pos[I].Line) + ': no finding');
+      FRec.Add('S' + Format('%.2d', [I + 1]), (N >= 1) and (First.Severity = Pos[I].Sev),
+        'severity ' + Pos[I].UnitName + ':' + IntToStr(Pos[I].Line) + ': ' + (if N = 0 then 'no finding to take a severity from' else 'got ' + First.Severity + ', expected ' + Pos[I].Sev));
     end;
     var Weak: TFinding;
     var WN: Integer:= TT2h.At(F, 'taint-sql-injection', 'uWeak.pas', 20, Weak);
@@ -161,6 +172,21 @@ begin
     var One: TArray<TFinding>:= TaintOnly(TT2h.Findings(TT2h.Eng(Fx, ['lint', Fx.P('fx\uDal2.pas'), '--db', Db, '--library-db', Lib, '--json', '--config', Empty]).StdOut));
     FRec.Add('lint_file', Cnt(One, 'taint-sql-injection', 'uDal2.pas', 21) = 1, 'lint uDal2.pas --db: ' + IntToStr(Length(One)) + ' taint findings, none at line 21');  // dl:ok large-magic-number@7b91 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
 
+    // The runner's default fixture mode, on COPIES (the checks above keep the extractor's own rows): clear data_flows, insert the hand rows, and the hand rows alone must give the same 17 findings.
+    var FxDb: string:= Fx.P('fx-hand.sqlite');
+    var FxLib: string:= Fx.P('lib-hand.sqlite');
+    if TFile.Exists(Db) then
+      TFile.Copy(Db, FxDb, True);
+    if TFile.Exists(Lib) then
+      TFile.Copy(Lib, FxLib, True);
+    var HandCleared: string:= TT2hFlowRows.ClearFlows(FxDb);
+    FRec.Add('fx_cleared', HandCleared = '0', 'fixture: extractor rows cleared, sqlite said: ' + HandCleared);
+    var HandRows: string:= TT2hFlowRows.Insert(FxDb, Fx.P('fx'), 'taint');
+    FRec.Add('fx_rows50', HandRows = '50', 'fixture rows inserted: ' + HandRows + ', expected 50');
+    var HandLib: string:= TT2hFlowRows.Insert(FxLib, Fx.P('lib'), 'minirtl');
+    FRec.Add('fx_rows3', HandLib = '3', 'mini-library rows inserted: ' + HandLib + ', expected 3');
+    var Hand: TArray<TFinding>:= TaintOnly(TT2h.Findings(TT2h.Eng(Fx, ['lint-all', '--db', FxDb, '--db', FxLib, '--json', '--quiet', '--config', Empty]).StdOut));
+    FRec.Add('fx_total17', Length(Hand) = 17, 'with the hand rows alone the taint findings are ' + IntToStr(Length(Hand)) + ', expected 17');  // dl:ok large-magic-number@8428, magic-literal@8428 -- REVIEWED 2026-12-18 TESTCONVBL: expected count of the twinned runner check
     var Ids: TArray<string>:= nil;
     var Cfg: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(TDLPaths.Repo('rules\taint-sources.json')));
     try
@@ -193,7 +219,13 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('H1TaintRulesCheck', ['fresh_nonote', 'tiny_note', 'tiny_cause', 'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P11', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'weak_says_weak', 'N_uSafe', 'N_uList18', 'N_uGlobal26', 'N_uGlobal30', 'N_uGlobal32', 'N_uSelf20', 'N_uSelf35', 'N_uInput', 'one_uCycle', 'one_uCmd', 'total17', 'path_present', 'path_order', 'path_routines', 'ctl_uSelf40', 'ctl_uGlobal28', 'opt_uSelf40', 'opt_uGlobal28', 'opt_uGlobal25', 'opt_uCmd18', 'opt_total14', 'lint_file', 'control_zero', 'control_live']);
+  TC4Registry.Add('H1TaintRulesCheck', [
+    'stale_emptied', 'stale_note', 'stale_nofinding', 'fx_cleared', 'fx_rows50', 'fx_rows3', 'fx_total17', 'fresh_nonote', 'tiny_note', 'tiny_cause',
+    'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P11', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'S01', 'S02', 'S03', 'S04',
+    'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'weak_says_weak', 'N_uSafe', 'N_uList18', 'N_uGlobal26',
+    'N_uGlobal30', 'N_uGlobal32', 'N_uSelf20', 'N_uSelf35', 'N_uInput', 'one_uCycle', 'one_uCmd', 'total17', 'path_present', 'path_order',
+    'path_routines', 'ctl_uSelf40', 'ctl_uGlobal28', 'opt_uSelf40', 'opt_uGlobal28', 'opt_uGlobal25', 'opt_uCmd18', 'opt_total14', 'lint_file',
+    'control_zero', 'control_live']);
   TDUnitX.RegisterTestFixture(TDLT2h1TaintRulesTest);
 
 end.
