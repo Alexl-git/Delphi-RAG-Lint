@@ -1,0 +1,14 @@
+<*> untouched copy builds	static+runtime	2	
+<*> --apply: exit 0, no refusal	static+runtime	2	
+<*> the applied copy builds (independent msbuild)	static+runtime	2	
+<*> stdout is byte-identical to the untouched build	static+runtime	2	
+g1.1 the plan does not refuse directive	static+runtime	1	
+g1.2 the plan removes GuB from GuA's interface	static+runtime	1	
+g2.4 GuA.pas: the guard and the entry are gone, System.SysUtils stays	static+runtime	1	
+g3 no cycle after a re-index	static+runtime	1	
+n1 an ELSE branch: refused directive	static+runtime	1	
+n2 an entry of the region stays: refused directive	static+runtime	1	
+n3 the region inactive in the build: no edge, no cycle	static+runtime	1	
+n4 lane 149 CYB: a guarded entry that MOVES to the implementation refuses directive, naming the move (RED on 1.48.0: moved unguarded)	static+runtime	1	
+n4b lane 150 CY2: the guarded n4 plan never MOVES GuB unguarded (no **move**, no implementation `uses GuB;` insert) (RED on 1.48.0)	static+runtime	1	
+n4c positive control: the unguarded entry MOVES to the implementation (no directive refusal)	static+runtime	1	

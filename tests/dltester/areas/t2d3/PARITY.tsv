@@ -1,0 +1,83 @@
+autotest__run_cyclefix_fixit_text	<*>: SANITY the copy indexed with 0 errors	TDLT2d3CyclefixFixitTextTest.Sanity_DemoIndexed	exe	check-for-check
+autotest__run_cyclefix_fixit_text	<*>: SANITY the copy indexed with 0 errors	TDLT2d3CyclefixFixitTextTest.Sanity_NoCutIndexed	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a0: SANITY three cycles in the plan	TDLT2d3CyclefixFixitTextTest.A0_ThreeCycles	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: block header	TDLT2d3CyclefixFixitTextTest.A1_Header	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: dry-run command names --cycle <*> and the project	TDLT2d3CyclefixFixitTextTest.A1_DryRun	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: apply command is the dry run plus --apply	TDLT2d3CyclefixFixitTextTest.A1_Apply	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: requires line	TDLT2d3CyclefixFixitTextTest.A1_Requires	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: block header	TDLT2d3CyclefixFixitTextTest.A2_Header	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: dry-run command names --cycle <*> and the project	TDLT2d3CyclefixFixitTextTest.A2_DryRun	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: apply command is the dry run plus --apply	TDLT2d3CyclefixFixitTextTest.A2_Apply	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: requires line	TDLT2d3CyclefixFixitTextTest.A2_Requires	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: block header	TDLT2d3CyclefixFixitTextTest.A3_Header	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: dry-run command names --cycle <*> and the project	TDLT2d3CyclefixFixitTextTest.A3_DryRun	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: apply command is the dry run plus --apply	TDLT2d3CyclefixFixitTextTest.A3_Apply	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a<*>: requires line	TDLT2d3CyclefixFixitTextTest.A3_Requires	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a1: Part A cuts line + Part B follow-up `demoaudit -> democonfig (move globals)`	TDLT2d3CyclefixFixitTextTest.A2_CutsLine	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a2: cuts line names demouiconnect -> demogageport, member hand-over, (chosen)	TDLT2d3CyclefixFixitTextTest.A1_CutsAndFollowup	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a3: cuts line names routine-call inversion, (chosen)	TDLT2d3CyclefixFixitTextTest.A3_CutsLine	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a5: exactly ONE Fix it block per cycle	TDLT2d3CyclefixFixitTextTest.A5_OneBlockPerCycle	exe	check-for-check
+autotest__run_cyclefix_fixit_text	a4: the block is last in its cycle (nothing after it but the next heading)	TDLT2d3CyclefixFixitTextTest.A4_BlockIsLast	exe	check-for-check
+autotest__run_cyclefix_fixit_text	b1: dry run carries `--project <your.dproj>` (unquoted placeholder)	TDLT2d3CyclefixFixitTextTest.B1_PlaceholderDryRun	exe	check-for-check
+autotest__run_cyclefix_fixit_text	b2: apply carries `--project <your.dproj>` too	TDLT2d3CyclefixFixitTextTest.B2_PlaceholderApply	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c0: SANITY three groups, each with a fix object	TDLT2d3CyclefixFixitTextTest.C0_ThreeGroupsWithFix	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c1: fix.available = true for cycle 1 and 3	TDLT2d3CyclefixFixitTextTest.C1_Available	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c2: fix.available = true for cycle 2	TDLT2d3CyclefixFixitTextTest.C2_Available	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c3: dry_run and apply are the two commands	TDLT2d3CyclefixFixitTextTest.C3_Commands	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c4: cycle 3 edges[0] is the chosen routine-inversion edge	TDLT2d3CyclefixFixitTextTest.C4_ChosenEdge	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c5: cycle 1 (Part A) has part a, no edges, a followup demoaudit -> democonfig move-globals	TDLT2d3CyclefixFixitTextTest.C5_PartAFollowup	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c6: reason is empty when available	TDLT2d3CyclefixFixitTextTest.C6_ReasonEmpty	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c7: without --project the JSON commands carry --project <your.dproj>	TDLT2d3CyclefixFixitTextTest.C7_JsonPlaceholder	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c8: missing --library-db: exit 0 path, JSON still parses with 3 groups	TDLT2d3CyclefixFixitTextTest.C8_MissingLibraryParses	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c8: every fix has available=false and reason `library unavailable: library database not found: <path>`	TDLT2d3CyclefixFixitTextTest.C8_MissingLibraryReason	exe	check-for-check
+autotest__run_cyclefix_fixit_text	c8: the commands are still there and the groups/edges are unchanged	TDLT2d3CyclefixFixitTextTest.C8_GroupsUnchanged	exe	check-for-check
+autotest__run_cyclefix_fixit_text	d<*>: --fix --cycle <*> plans the edge the block marks chosen (<*>-><*>)	TDLT2d3CyclefixFixitTextTest.D2_Agreement	exe	check-for-check
+autotest__run_cyclefix_fixit_text	d<*>: --fix --cycle <*> plans the edge the block marks chosen (<*>-><*>)	TDLT2d3CyclefixFixitTextTest.D3_Agreement	exe	check-for-check
+autotest__run_cyclefix_fixit_text	e1: nocut text: `Fix it: not available -- construction`	TDLT2d3CyclefixFixitTextTest.E1_NoCutText	exe	check-for-check
+autotest__run_cyclefix_fixit_text	e2: nocut text has no dry-run line	TDLT2d3CyclefixFixitTextTest.E2_NoCutNoDryRun	exe	check-for-check
+autotest__run_cyclefix_fixit_text	e3: nocut JSON fix.available = false, reason starts with construction	TDLT2d3CyclefixFixitTextTest.E3_NoCutJson	exe	check-for-check
+autotest__run_cyclefix_fixit_text	e4: nocut JSON still carries both commands	TDLT2d3CyclefixFixitTextTest.E4_NoCutCommands	exe	check-for-check
+autotest__run_cyclefix_fixit_text	e5: demo without the library: cycle 2 is `not available`, cycles 1 and 3 still offer the fix	TDLT2d3CyclefixFixitTextTest.E5_NoLibraryCycle2	exe	check-for-check
+autotest__run_cyclefix_fixit_text	f1: the copies and their index DBs are byte-identical after every run	TDLT2d3CyclefixFixitTextTest.F1_NothingWritten	exe	check-for-check
+autotest__run_cyclefix_fixit_text	z1: the real library DBs are unchanged (size + mtime)	TDLT2d3CyclefixFixitTextTest.Z1_LibraryUnchanged	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: SANITY the <*> units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.Sanity_DemoIndexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling	TDLT2d3CyclefixEdgeSelectionTest.Control_Demo	exe	check-for-check
+autotest__run_cyclefix_edge_selection	demo: cycles --plan exit 0	TDLT2d3CyclefixEdgeSelectionTest.A_DemoExit0	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 2: cuts demouiconnect -> demogageport	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle2Cut	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 2: lists demouiconnect -> demogageport with recipe: member hand-over	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle2Recipe	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 2: the other edge keeps its per-edge reason	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle2OtherReason	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 3: cuts demoblueprint -> demoblueprint.viewmodel	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3Cut	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 3: lists demoblueprint -> demoblueprint.viewmodel with recipe: routine-call inversion	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3Recipe	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 3: lists all three edges	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3ThreeEdges	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 1 Part B: move globals still wins (demoaudit -> democonfig)	TDLT2d3CyclefixEdgeSelectionTest.A_PartBMoveGlobals	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 1 dump present	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle1DumpPresent	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 1 (Part A, mvBase on const parameters) is NOT refused for base-class	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle1NotRefusedBaseClass	exe	check-for-check
+autotest__run_cyclefix_edge_selection	cycle 1 still extracts the base class TDemoSessionBase	TDLT2d3CyclefixEdgeSelectionTest.A_Cycle1ExtractsBase	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: SANITY the <*> units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseVarIndexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling	TDLT2d3CyclefixEdgeSelectionTest.Control_BaseVar	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basevar: cycles --plan exit 0	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseBodyEdited	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basevar Part A prints refused: base-class naming DemoLogger.pas:<line>	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseBodyIndexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basevar: the refusal names the var parameter	TDLT2d3CyclefixEdgeSelectionTest.Control_BaseBody	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basevar: no base-class extraction is offered	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseStringEdited	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basevar: plan dump refuses with base-class	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseStringIndexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basebody: SANITY the variant edit applied	TDLT2d3CyclefixEdgeSelectionTest.Control_BaseString	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: SANITY the <*> units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseNoBodyEdited	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling	TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseNoBodyIndexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basebody: refused: base-class naming DemoLogger.pas and body line 62	TDLT2d3CyclefixEdgeSelectionTest.Control_BaseNoBody	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basestring: SANITY the variant edit applied	TDLT2d3CyclefixEdgeSelectionTest.Sanity_TiebreakIndexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: SANITY the <*> units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.Sanity_PartBr1Indexed	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling	TDLT2d3CyclefixEdgeSelectionTest.Z1_LibraryUnchanged	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basestring: refused: base-class at line 62, column of Assigned(pSession)	TDLT2d3CyclefixEdgeSelectionTest.B_Exit0	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basenobody: SANITY the variant edit applied	TDLT2d3CyclefixEdgeSelectionTest.B_RefusedNamesLogger	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: SANITY the <*> units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.B_RefusalNamesVarParam	exe	check-for-check
+autotest__run_cyclefix_edge_selection	<*>: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling	TDLT2d3CyclefixEdgeSelectionTest.B_NoExtraction	exe	check-for-check
+autotest__run_cyclefix_edge_selection	basenobody: refused: base-class naming the abstract method site	TDLT2d3CyclefixEdgeSelectionTest.B_DumpRefuses	exe	check-for-check
+autotest__run_cyclefix_edge_selection	tiebreak: SANITY the 3 units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.C_BaseBodyRefuses	exe	check-for-check
+autotest__run_cyclefix_edge_selection	tiebreak: POSITIVE CONTROL all three edges can move globals	TDLT2d3CyclefixEdgeSelectionTest.D_BaseStringRefuses	exe	check-for-check
+autotest__run_cyclefix_edge_selection	tiebreak: cuts tieb -> tiec (members, then refs)	TDLT2d3CyclefixEdgeSelectionTest.E_BaseNoBodyRefuses	exe	check-for-check
+autotest__run_cyclefix_edge_selection	partbr1: SANITY the 2 units indexed with 0 errors	TDLT2d3CyclefixEdgeSelectionTest.F_TiebreakAllMoveGlobals	exe	check-for-check
+autotest__run_cyclefix_edge_selection	partbr1: POSITIVE CONTROL Part B lists both predicted edges	TDLT2d3CyclefixEdgeSelectionTest.F_TiebreakCut	exe	check-for-check
+autotest__run_cyclefix_edge_selection	partbr1: partbb -> partba is mechanical by routine-call inversion	TDLT2d3CyclefixEdgeSelectionTest.G_PartBBothEdges	exe	check-for-check
+autotest__run_cyclefix_edge_selection	partbr1: Part B names the edge and its recipe	TDLT2d3CyclefixEdgeSelectionTest.G_PartBMechanical	exe	check-for-check
+autotest__run_cyclefix_edge_selection	partbr1: no "No edge above can be cut" verdict	TDLT2d3CyclefixEdgeSelectionTest.G_PartBNamesRecipe	exe	check-for-check
+autotest__run_cyclefix_edge_selection	z1: the real library DBs are unchanged (size + mtime)	TDLT2d3CyclefixEdgeSelectionTest.G_NoNoEdgeVerdict	exe	check-for-check

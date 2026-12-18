@@ -19,6 +19,7 @@ uses
   DLT.T4e6.CyclefixB4Dcc,
   DLT.T4e6.CyclefixCyc4Dcc,
   DLT.T4e6.CyclefixCycqDcc,
+  DLT.T4e6.CyclefixDprojMultilineDcc,
   DLT.T4e6.CyclefixF2047Baseline,
   DLT.T4e6.CyclefixF5FieldDcc,
   DLT.T4e6.CyclefixFinalOrderProofDcc,

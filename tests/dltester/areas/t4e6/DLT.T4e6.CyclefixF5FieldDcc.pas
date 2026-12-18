@@ -156,7 +156,7 @@ begin
   SetText(TPath.Combine(pDir, 'F5Demo.dproj'), Pj);
 end;
 
-function TT4e6F5Demo.Build(const pDproj: string; out pErrors: string): Boolean;
+function TT4e6F5Demo.Build(const pDproj: string; out pErrors: string): Boolean;  // dl:ok duplicate-code@62fb -- REVIEWED 2026-12-18 TESTCONVAH: DUnitX test twin: the msbuild / program-output helpers mirror the same helpers of the sibling runner twin (the twins keep the runner script shape); a shared helper would hide which runner a failure belongs to
 begin
   var Dir: string:= TPath.GetDirectoryName(pDproj);
   var R: TDLProcResult:= TT4e6.GatedBat(FFx.P('bat-' + TPath.GetFileName(Dir)), ['cd /d "' + Dir + '"',

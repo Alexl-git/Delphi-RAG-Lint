@@ -3,10 +3,11 @@ unit DLT.T2d3.CyclefixDryrun;
 /// <summary>`cycles --fix` dry run on a copy of circular-demo: the gate, the verdicts and the cycle-fix/1 JSON
 /// document, flag errors, a stale file, an ownRoots refusal, a directive refusal, and the guarantee that the dry run
 /// writes nothing.</summary>
-/// <remarks>Twin of tests\autotest\run_cyclefix_dryrun.ps1 (default engine, `--library-db none` throughout). NOT
-/// twinned: check (b) (`--unit demogageport` -> member-interface needs a copy of the platform library DB) and z1
-/// (the real library DBs are untouched; nothing here opens them). Category t2d3. All runs happen once in
-/// SetupFixture; each test asserts one recorded outcome.</remarks>
+/// <remarks>Twin of tests\autotest\run_cyclefix_dryrun.ps1 (default engine, `--library-db none` except check (b)).
+/// 41 checks -> 41 tests. Check (b) (`--unit demogageport` -> member-interface) opens the platform library DB READ-ONLY IN
+/// PLACE (the runner works on a 3.4 GB copy); z1 compares size + mtime of every C:\Projects\.drag-lint\library-*.sqlite before
+/// and after, so a write would fail it. Without the library DB the (b) tests pass with the runner's SKIP text. Category t2d3.
+/// All runs happen once in SetupFixture; each test asserts one recorded outcome.</remarks>
 
 interface
 
@@ -23,7 +24,7 @@ type
   end;
 
   /// <summary>run_cyclefix_dryrun.ps1 twin.</summary>
-  [TestFixture]  // dl:ok god-class@0359, high-response@0359 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
+  [TestFixture]  // dl:ok god-class@0359 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3CyclefixDryrunTest = class
   strict private
@@ -35,10 +36,14 @@ type
     FCOut: string;
     FH1, FH2, FI, FD, FJ1, FJ2: TFixRun;
     FIdxIfdef, FIdxStale, FIdxOwn: string;
+    FB: TFixRun;
+    FHaveLib: Boolean;
+    FStampBefore, FStampAfter: string;
     function CopyTree(const pFrom, pTo: string): string;
     function IndexCopy(const pDir, pTag: string; out pOut: string): string;
     function RunFix(const pDir, pDb: string; const pExtra: array of string; pJson: Boolean = True;
       const pDproj: string = 'CircularDemo.dproj'): TFixRun;
+    function LibStamp: string;
     function TreeHash(const pDir, pDb: string): string;
     function Cyc0(const pRun: TFixRun): TJSONValue;
     procedure Release(var pRun: TFixRun);
@@ -49,6 +54,18 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>SANITY: the demo copy indexed all 10 units with 0 errors.</summary>
     [Test] procedure Sanity_DemoIndexed;
+    /// <summary>b: exit 0.</summary>
+    [Test] procedure B_Exit0;
+    /// <summary>b: recipe = member-interface.</summary>
+    [Test] procedure B_Recipe;
+    /// <summary>b: edge = demouiconnect->demogageport.</summary>
+    [Test] procedure B_Edge;
+    /// <summary>outroots: SANITY the 10 units indexed with 0 errors.</summary>
+    [Test] procedure Outroots_Sanity;
+    /// <summary>stale: SANITY the 10 units indexed with 0 errors.</summary>
+    [Test] procedure Stale_Sanity;
+    /// <summary>z1: the real library DBs are unchanged (size + mtime).</summary>
+    [Test] procedure Z1_LibraryUnchanged;
     /// <summary>a: exit 0.</summary>
     [Test] procedure A_Exit0;
     /// <summary>a: schema cycle-fix/1, mode dry-run.</summary>
@@ -132,6 +149,12 @@ uses
   DLT.T2d1.Common;
 
 const
+  /// <summary>Folder of the platform library DBs (the runner's Get-LibStamp scope).</summary>
+  LIBRARY_DIR = 'C:\Projects\.drag-lint';  // dl:ok hardcoded-absolute-path@cc77 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  /// <summary>The Win64 platform library DB check (b) reads.</summary>
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  /// <summary>Units of every demo copy the sanity checks count.</summary>
+  DEMO_UNITS = 10;
   /// <summary>Pause that moves a fixture file's mtime past the 1-second timestamp granularity.</summary>
   MTIME_TICK_MS = 1100;
 
@@ -167,6 +190,15 @@ begin
   Result.Json:= if pJson then TDA.Json(R.Both) else nil;
 end;
 
+function TDLT2d3CyclefixDryrunTest.LibStamp: string;
+begin
+  Result:= '';
+  var Files: TArray<string>:= TDirectory.GetFiles(LIBRARY_DIR, 'library-*.sqlite');
+  TArray.Sort<string>(Files);
+  for var F: string in Files do
+    Result:= Result + TPath.GetFileName(F) + '=' + TFile.GetSize(F).ToString + '@' + FormatDateTime('yyyymmddhhnnsszzz', TFile.GetLastWriteTimeUtc(F)) + ' ';
+end;
+
 function TDLT2d3CyclefixDryrunTest.TreeHash(const pDir, pDb: string): string;
 begin
   var Files: TArray<string>:= TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) + [pDb];
@@ -189,6 +221,8 @@ end;
 
 procedure TDLT2d3CyclefixDryrunTest.SetupFixture;
 begin
+  FStampBefore:= LibStamp;
+  FHaveLib:= TFile.Exists(LIBRARY_DB);
   FWork:= TDLWorkDir.New('t2d3-dryrun');
   var Src: string:= TDLPaths.Repo('circular-demo');
   FDemo:= CopyTree(Src, TPath.Combine(FWork, 'demo'));
@@ -198,6 +232,8 @@ begin
   var NoProj: TDLRunResult:= TDA.Run(['cycles', '--fix', '--build-timeout', '1800', '--db', FDb, '--library-db', 'none'], FWork);
   FCCode:= NoProj.ExitCode;
   FCOut:= NoProj.Both;
+  if FHaveLib then
+    FB:= RunFix(FDemo, FDb, ['--unit', 'demogageport', '--no-compile', '--library-db', LIBRARY_DB]);
   FE1:= RunFix(FDemo, FDb, ['--no-compile', '--library-db', 'none'], False);
   FE2:= RunFix(FDemo, FDb, ['--cycle', '2', '--no-compile', '--library-db', 'none'], False);
   FE3:= RunFix(FDemo, FDb, ['--cycle', '1', '--part', 'b', '--no-compile', '--library-db', 'none'], False);
@@ -228,11 +264,13 @@ begin
   var NoLib: string:= TPath.Combine(FWork, 'no-such-library.sqlite');
   FJ1:= RunFix(St, StDb, ['--cycle', '1', '--no-compile', '--library-db', NoLib]);
   FJ2:= RunFix(St, StDb, ['--cycle', '1', '--no-compile', '--library-db', NoLib], False);
+  FStampAfter:= LibStamp;
 end;
 
 procedure TDLT2d3CyclefixDryrunTest.TearDownFixture;
 begin
   Release(FA);
+  Release(FB);
   Release(FG4);
   Release(FGPart);
   Release(FH1);
@@ -248,6 +286,41 @@ begin
   Assert.AreEqual(10, TDA.RxCount(FIdxOut, 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors'), FIdxOut);  // dl:ok magic-literal@d82c -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
+procedure TDLT2d3CyclefixDryrunTest.B_Exit0;
+begin
+  if not FHaveLib then
+    Assert.Pass('SKIP b: no platform library DB on disk');
+  Assert.AreEqual(0, FB.Exit, FB.Out);
+end;
+
+procedure TDLT2d3CyclefixDryrunTest.B_Recipe;
+begin
+  if not FHaveLib then
+    Assert.Pass('SKIP b: no platform library DB on disk');
+  Assert.AreEqual('member-interface', TDA.Str(Cyc0(FB), 'recipe'), FB.Out);
+end;
+
+procedure TDLT2d3CyclefixDryrunTest.B_Edge;
+begin
+  if not FHaveLib then
+    Assert.Pass('SKIP b: no platform library DB on disk');
+  Assert.AreEqual('demouiconnect->demogageport', TDA.Str(Cyc0(FB), 'edge'), FB.Out);
+end;
+
+procedure TDLT2d3CyclefixDryrunTest.Outroots_Sanity;
+begin
+  Assert.AreEqual(DEMO_UNITS, TDA.RxCount(FIdxOwn, 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors'), FIdxOwn);
+end;
+
+procedure TDLT2d3CyclefixDryrunTest.Stale_Sanity;
+begin
+  Assert.AreEqual(DEMO_UNITS, TDA.RxCount(FIdxStale, 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors'), FIdxStale);
+end;
+
+procedure TDLT2d3CyclefixDryrunTest.Z1_LibraryUnchanged;
+begin
+  Assert.AreEqual(FStampBefore, FStampAfter, 'a platform library DB changed during the run');
+end;
 procedure TDLT2d3CyclefixDryrunTest.A_Exit0;
 begin
   Assert.AreEqual(0, FA.Exit, FA.Out);

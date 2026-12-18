@@ -3,14 +3,16 @@ unit DLT.T2d3.CyclefixEdgeSelection;
 /// <summary>Edge selection R3 and the `mvBase` gate F5 of `cycles --plan`: the recommended edge per cycle with its
 /// recipe, the base-class refusals for a var parameter / a bare use / a use beside a nil test in a string / an
 /// abstract site with no body, the move-globals tie-break, and Part B naming the routine-call inversion.</summary>
-/// <remarks>Twin of tests\autotest\run_cyclefix_edge_selection.ps1, run with `--library-db none`. NOT twinned: the
-/// cycle-2 checks (demouiconnect -> demogageport `recipe: member hand-over` and its per-edge reason) and the real
-/// library DB stamp (z1), which need a copy of the platform library DB. Category t2d3.</remarks>
+/// <remarks>Twin of tests\autotest\run_cyclefix_edge_selection.ps1, 41 checks -> 41 tests. Every `cycles --plan` opens the
+/// platform library DB READ-ONLY IN PLACE (the runner works on a 3.4 GB copy); z1 compares size + mtime of every
+/// C:\Projects\.drag-lint\library-*.sqlite before and after, so a write would fail it. Without the library DB the runner
+/// SKIPs the whole run; every test here passes with that SKIP text. Category t2d3.</remarks>
 
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  System.Generics.Collections;
 
 type
   /// <summary>One `cycles --plan` run: exit code, text, and the DRAGLINT_TEST_DUMP_PLAN lines.</summary>
@@ -21,7 +23,7 @@ type
   end;
 
   /// <summary>run_cyclefix_edge_selection.ps1 twin.</summary>
-  [TestFixture]  // dl:ok high-response@f65e -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
+  [TestFixture]  // dl:ok god-class@f65e -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
   [Category('t2d3')]
   TDLT2d3CyclefixEdgeSelectionTest = class
   strict private
@@ -30,6 +32,15 @@ type
     FDemo, FBv, FBb, FBs, FBn, FTb, FPb: TPlanRun;
     FSanityEdits: string;
     FReports: string;
+    FIdxBy, FRepBy: TDictionary<string, string>;
+    FLib: string;
+    FHaveLib: Boolean;
+    FStampBefore, FStampAfter: string;
+    function LibStamp: string;
+    procedure NeedLib;
+    procedure SanityIdx(const pTag, pUnitRx: string; pUnits: Integer);
+    procedure PlainControl(const pTag: string);
+    procedure PlanBlock(const pRun: TPlanRun; pNo: Integer; const pSection, pNeedle: string);
     function CopyTree(const pFrom, pTo: string): string;
     function IndexCopy(const pDir, pDproj, pTag: string): string;
     function GetPlan(const pDb, pTag: string): TPlanRun;
@@ -40,12 +51,18 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>SANITY: every copy indexed its units with 0 errors; the variant edits applied.</summary>
-    [Test] procedure Sanity_IndexedAndEdited;
-    /// <summary>POSITIVE CONTROL: the plain report finds the 4-unit group with interface coupling.</summary>
-    [Test] procedure PositiveControl_PlainReport;
-    /// <summary>a: demo plan exits 0.</summary>
+    /// <summary>demo: SANITY the 10 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_DemoIndexed;
+    /// <summary>demo: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling.</summary>
+    [Test] procedure Control_Demo;
+    /// <summary>demo: cycles --plan exit 0.</summary>
     [Test] procedure A_DemoExit0;
+    /// <summary>cycle 2: cuts demouiconnect -> demogageport.</summary>
+    [Test] procedure A_Cycle2Cut;
+    /// <summary>cycle 2: lists the edge with recipe: member hand-over.</summary>
+    [Test] procedure A_Cycle2Recipe;
+    /// <summary>cycle 2: the other edge keeps its per-edge reason.</summary>
+    [Test] procedure A_Cycle2OtherReason;
     /// <summary>a: cycle 3 cuts demoblueprint -> demoblueprint.viewmodel.</summary>
     [Test] procedure A_Cycle3Cut;
     /// <summary>a: cycle 3 lists the edge with recipe: routine-call inversion.</summary>
@@ -60,6 +77,34 @@ type
     [Test] procedure A_Cycle1NotRefusedBaseClass;
     /// <summary>a: cycle 1 still extracts the base class.</summary>
     [Test] procedure A_Cycle1ExtractsBase;
+    /// <summary>basevar: SANITY the 4 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_BaseVarIndexed;
+    /// <summary>basevar: POSITIVE CONTROL plain report finds the 4-unit group.</summary>
+    [Test] procedure Control_BaseVar;
+    /// <summary>basebody: SANITY the variant edit applied.</summary>
+    [Test] procedure Sanity_BaseBodyEdited;
+    /// <summary>basebody: SANITY the 4 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_BaseBodyIndexed;
+    /// <summary>basebody: POSITIVE CONTROL plain report finds the 4-unit group.</summary>
+    [Test] procedure Control_BaseBody;
+    /// <summary>basestring: SANITY the variant edit applied.</summary>
+    [Test] procedure Sanity_BaseStringEdited;
+    /// <summary>basestring: SANITY the 4 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_BaseStringIndexed;
+    /// <summary>basestring: POSITIVE CONTROL plain report finds the 4-unit group.</summary>
+    [Test] procedure Control_BaseString;
+    /// <summary>basenobody: SANITY the variant edit applied.</summary>
+    [Test] procedure Sanity_BaseNoBodyEdited;
+    /// <summary>basenobody: SANITY the 4 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_BaseNoBodyIndexed;
+    /// <summary>basenobody: POSITIVE CONTROL plain report finds the 4-unit group.</summary>
+    [Test] procedure Control_BaseNoBody;
+    /// <summary>tiebreak: SANITY the 3 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_TiebreakIndexed;
+    /// <summary>partbr1: SANITY the 2 units indexed with 0 errors.</summary>
+    [Test] procedure Sanity_PartBr1Indexed;
+    /// <summary>z1: the real library DBs are unchanged (size + mtime).</summary>
+    [Test] procedure Z1_LibraryUnchanged;
     /// <summary>b: basevar plan exits 0.</summary>
     [Test] procedure B_Exit0;
     /// <summary>b: Part A prints refused: base-class naming DemoLogger.pas.</summary>
@@ -101,7 +146,54 @@ uses
   DLT.WorkDir,
   DLT.T2d1.Common;
 
-function TDLT2d3CyclefixEdgeSelectionTest.CopyTree(const pFrom, pTo: string): string;  // dl:ok duplicate-code@1f0a -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
+const
+  /// <summary>Folder of the platform library DBs (the runner's Get-LibStamp scope).</summary>
+  LIBRARY_DIR = 'C:\Projects\.drag-lint';  // dl:ok hardcoded-absolute-path@cc77 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  /// <summary>The Win64 platform library DB every plan reads.</summary>
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  SKIP_NOLIB = 'SKIP: no platform library DB';
+  UNITS_RX = 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors';
+  CONTROL_RX = '\[4 units\].*has interface coupling';
+
+function TDLT2d3CyclefixEdgeSelectionTest.LibStamp: string;
+begin
+  Result:= '';
+  var Files: TArray<string>:= TDirectory.GetFiles(LIBRARY_DIR, 'library-*.sqlite');
+  TArray.Sort<string>(Files);
+  for var F: string in Files do
+    Result:= Result + TPath.GetFileName(F) + '=' + TFile.GetSize(F).ToString + '@' + FormatDateTime('yyyymmddhhnnsszzz', TFile.GetLastWriteTimeUtc(F)) + ' ';
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.NeedLib;
+begin
+  if not FHaveLib then
+    Assert.Pass(SKIP_NOLIB);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.SanityIdx(const pTag, pUnitRx: string; pUnits: Integer);
+begin
+  NeedLib;
+  var Idx: string;
+  FIdxBy.TryGetValue(pTag, Idx);
+  Assert.AreEqual(pUnits, TDA.RxCount(Idx, pUnitRx), pTag + ': ' + Idx);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.PlainControl(const pTag: string);
+begin
+  NeedLib;
+  var Rep: string;
+  FRepBy.TryGetValue(pTag, Rep);
+  Assert.IsTrue(TDA.Rx(Rep, CONTROL_RX), pTag + ': ' + Rep);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.PlanBlock(const pRun: TPlanRun; pNo: Integer; const pSection, pNeedle: string);
+begin
+  NeedLib;
+  var B: string:= Block(pRun.Out, pNo, pSection);
+  Assert.IsTrue(B.Contains(pNeedle), B);
+end;
+
+function TDLT2d3CyclefixEdgeSelectionTest.CopyTree(const pFrom, pTo: string): string;
 begin
   Result:= pTo;
   TDirectory.CreateDirectory(pTo);
@@ -118,8 +210,10 @@ begin
   Result:= TPath.Combine(pDir, pTag + '.sqlite');
   var Idx: string:= TDA.Run(['index', '--project', TPath.Combine(pDir, pDproj), '--db', Result], FWork).Both;
   FIdx:= FIdx + '[' + pTag + '] ' + Idx + #10;
+  FIdxBy.AddOrSetValue(pTag, Idx);
   var Rep: string:= TDA.Run(['cycles', '--db', Result], FWork).Both;
   FReports:= FReports + '[' + pTag + '] ' + Rep + #10;
+  FRepBy.AddOrSetValue(pTag, Rep);
 end;
 
 function TDLT2d3CyclefixEdgeSelectionTest.GetPlan(const pDb, pTag: string): TPlanRun;
@@ -127,7 +221,7 @@ begin
   var Dump: string:= TPath.Combine(FWork, 'dump-' + pTag + '.txt');
   TDA.Env('DRAGLINT_TEST_DUMP_PLAN', Dump);
   try
-    var R:= TDA.Run(['cycles', '--db', pDb, '--plan', '--library-db', 'none'], FWork);
+    var R:= TDA.Run(['cycles', '--db', pDb, '--plan', '--library-db', FLib], FWork);
     Result.Exit:= R.ExitCode;
     Result.Out:= R.Both;
   finally
@@ -200,7 +294,14 @@ end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.SetupFixture;
 begin
+  FIdxBy:= TDictionary<string, string>.Create;
+  FRepBy:= TDictionary<string, string>.Create;
+  FStampBefore:= LibStamp;
+  FHaveLib:= TFile.Exists(LIBRARY_DB);
+  FLib:= LIBRARY_DB;
   FWork:= TDLWorkDir.New('t2d3-edgesel');
+  if not FHaveLib then
+    Exit;
   var DemoDir: string:= CopyTree(TDLPaths.Repo('circular-demo'), TPath.Combine(FWork, 'demo'));
   FDemo:= GetPlan(IndexCopy(DemoDir, 'CircularDemo.dproj', 'demo'), 'demo');
   var BvDir: string:= CopyTree(TDLPaths.Repo('tests\fixtures\cyclefix\basevar'), TPath.Combine(FWork, 'basevar'));
@@ -237,65 +338,166 @@ begin
   FBn:= GetPlan(IndexCopy(BnDir, 'BaseVar.dproj', 'basenobody'), 'basenobody');
   var TbDir: string:= CopyTree(TDLPaths.Repo('tests\fixtures\cyclefix\tiebreak'), TPath.Combine(FWork, 'tiebreak'));
   var TbDb: string:= TPath.Combine(TbDir, 'tiebreak.sqlite');
-  FIdx:= FIdx + '[tiebreak] ' + TDA.Run(['index', '--project', TPath.Combine(TbDir, 'TieBreak.dproj'), '--db', TbDb], FWork).Both + #10;
+  var TbIdx: string:= TDA.Run(['index', '--project', TPath.Combine(TbDir, 'TieBreak.dproj'), '--db', TbDb], FWork).Both;
+  FIdxBy.AddOrSetValue('tiebreak', TbIdx);
+  FIdx:= FIdx + '[tiebreak] ' + TbIdx + #10;
   FTb:= GetPlan(TbDb, 'tiebreak');
   var PbDir: string:= CopyTree(TDLPaths.Repo('tests\fixtures\cyclefix\partbr1'), TPath.Combine(FWork, 'partbr1'));
   var PbDb: string:= TPath.Combine(PbDir, 'partbr1.sqlite');
-  FIdx:= FIdx + '[partbr1] ' + TDA.Run(['index', '--project', TPath.Combine(PbDir, 'PartBR1.dproj'), '--db', PbDb], FWork).Both + #10;
+  var PbIdx: string:= TDA.Run(['index', '--project', TPath.Combine(PbDir, 'PartBR1.dproj'), '--db', PbDb], FWork).Both;
+  FIdxBy.AddOrSetValue('partbr1', PbIdx);
+  FIdx:= FIdx + '[partbr1] ' + PbIdx + #10;
   FPb:= GetPlan(PbDb, 'partbr1');
+  FStampAfter:= LibStamp;
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.TearDownFixture;
 begin
+  FIdxBy.Free;
+  FRepBy.Free;
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_IndexedAndEdited;
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_DemoIndexed;
 begin
-  Assert.AreEqual('', FSanityEdits, 'variant edit did not apply for: ' + FSanityEdits);
-  var Ok: Integer:= TDA.RxCount(FIdx, 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors') +
-    TDA.RxCount(FIdx, 'Tie\w\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors') +
-    TDA.RxCount(FIdx, 'PartB\w\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors');
-  // demo 10 + basevar/basebody/basestring/basenobody 4 each + tiebreak 3 + partbr1 2
-  Assert.AreEqual(10 + 16 + 3 + 2, Ok, 'units indexed with 0 errors; index output: ' + FIdx);  // dl:ok magic-literal@ac9b -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
+  SanityIdx('demo', UNITS_RX, 10);
 end;
 
-procedure TDLT2d3CyclefixEdgeSelectionTest.PositiveControl_PlainReport;
+procedure TDLT2d3CyclefixEdgeSelectionTest.Control_Demo;
 begin
-  Assert.AreEqual(5, TDA.RxCount(FReports, '\[4 units\].*has interface coupling'), FReports);  // dl:ok magic-literal@984e -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
+  PlainControl('demo');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseVarIndexed;
+begin
+  SanityIdx('basevar', UNITS_RX, 4);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Control_BaseVar;
+begin
+  PlainControl('basevar');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseBodyEdited;
+begin
+  NeedLib;
+  Assert.IsFalse(FSanityEdits.Contains('basebody '), 'variant edit did not apply for: ' + FSanityEdits);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseBodyIndexed;
+begin
+  SanityIdx('basebody', UNITS_RX, 4);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Control_BaseBody;
+begin
+  PlainControl('basebody');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseStringEdited;
+begin
+  NeedLib;
+  Assert.IsFalse(FSanityEdits.Contains('basestring '), 'variant edit did not apply for: ' + FSanityEdits);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseStringIndexed;
+begin
+  SanityIdx('basestring', UNITS_RX, 4);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Control_BaseString;
+begin
+  PlainControl('basestring');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseNoBodyEdited;
+begin
+  NeedLib;
+  Assert.IsFalse(FSanityEdits.Contains('basenobody '), 'variant edit did not apply for: ' + FSanityEdits);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_BaseNoBodyIndexed;
+begin
+  SanityIdx('basenobody', UNITS_RX, 4);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Control_BaseNoBody;
+begin
+  PlainControl('basenobody');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_TiebreakIndexed;
+begin
+  SanityIdx('tiebreak', 'Tie\w\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors', 3);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Sanity_PartBr1Indexed;
+begin
+  SanityIdx('partbr1', 'PartB\w\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors', 2);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.Z1_LibraryUnchanged;
+begin
+  NeedLib;
+  Assert.AreEqual(FStampBefore, FStampAfter, 'a platform library DB changed during the run');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle2Cut;
+begin
+  PlanBlock(FDemo, 2, 'Recommended fix', 'Cut the edge `demouiconnect -> demogageport`');
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle2Recipe;
+begin
+  NeedLib;
+  var B: string:= Block(FDemo.Out, 2, 'Recommended fix');
+  Assert.IsTrue(TDA.Rx(B, '(?m)^- `demouiconnect -> demogageport`: recipe: member hand-over'), B);
+end;
+
+procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle2OtherReason;
+begin
+  NeedLib;
+  var B: string:= Block(FDemo.Out, 2, 'Recommended fix');
+  Assert.IsTrue(TDA.Rx(B, '(?m)^- `demogageport -> demouiconnect`: not mechanical: '), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_DemoExit0;
 begin
+  NeedLib;
   Assert.AreEqual(0, FDemo.Exit, 'exit; ' + Copy(FDemo.Out, 1, 300));  // dl:ok large-magic-number@f4c9, magic-literal@f4c9 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3Cut;
 begin
+  NeedLib;
   var B: string:= Block(FDemo.Out, 3, 'Recommended fix');
   Assert.IsTrue(B.Contains('Cut the edge `demoblueprint -> demoblueprint.viewmodel`'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3Recipe;
 begin
+  NeedLib;
   var B: string:= Block(FDemo.Out, 3, 'Recommended fix');
   Assert.IsTrue(TDA.Rx(B, '(?m)^- `demoblueprint -> demoblueprint\.viewmodel`: recipe: routine-call inversion'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3ThreeEdges;
 begin
+  NeedLib;
   var B: string:= Block(FDemo.Out, 3, 'Recommended fix');
   Assert.AreEqual(3, TDA.RxCount(B, '(?m)^- `demo[\w.]+ -> demo[\w.]+`: '), B);  // dl:ok magic-literal@2760 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_PartBMoveGlobals;
 begin
+  NeedLib;
   var B: string:= Block(FDemo.Out, 1, 'Part B');
   Assert.IsTrue(B.Contains('The edge it will cut is `demoaudit -> democonfig`.'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle1DumpPresent;
 begin
+  NeedLib;
   var Found: Boolean;
   DumpVal(FDemo, 1, 'verdict', Found);
   Assert.IsTrue(Found, 'no dump line for cycle 1; dump lines=' + Length(FDemo.Dump).ToString);
@@ -303,6 +505,7 @@ end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle1NotRefusedBaseClass;
 begin
+  NeedLib;
   var Found: Boolean;
   var Ref: string:= DumpVal(FDemo, 1, 'refusals', Found);
   Assert.IsTrue(Found and not (',' + Ref + ',').Contains(',base-class,'),
@@ -311,34 +514,40 @@ end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle1ExtractsBase;
 begin
+  NeedLib;
   Assert.IsTrue(Block(FDemo.Out, 1, 'Step 1').Contains('**extract a base class** and keep `TDemoSession` where it is'),
     Block(FDemo.Out, 1, 'Step 1'));
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_Exit0;
 begin
+  NeedLib;
   Assert.AreEqual(0, FBv.Exit, Copy(FBv.Out, 1, 300));  // dl:ok large-magic-number@1c56, magic-literal@1c56 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_RefusedNamesLogger;
 begin
+  NeedLib;
   var B: string:= Block(FBv.Out, 1);
   Assert.IsTrue(TDA.Rx(B, '(?m)^.*refused: base-class.*DemoLogger\.pas:\d+'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_RefusalNamesVarParam;
 begin
+  NeedLib;
   var B: string:= Block(FBv.Out, 1);
   Assert.IsTrue(TDA.Rx(B, '(?m)^.*refused: base-class.*pSession.*a `var` parameter'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_NoExtraction;
 begin
+  NeedLib;
   Assert.IsFalse(Block(FBv.Out, 1).Contains('**extract a base class**'), Block(FBv.Out, 1));
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_DumpRefuses;
 begin
+  NeedLib;
   var Found: Boolean;
   var Ref: string:= DumpVal(FBv, 1, 'refusals', Found);
   var Verdict: string:= DumpVal(FBv, 1, 'verdict', Found);
@@ -347,54 +556,63 @@ end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.C_BaseBodyRefuses;
 begin
+  NeedLib;
   var B: string:= Block(FBb.Out, 1);
   Assert.IsTrue(TDA.Rx(B, '(?m)^.*refused: base-class -- `DemoLogger\.pas:\d+`: parameter `pSession` -- line 62 '), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.D_BaseStringRefuses;
 begin
+  NeedLib;
   var B: string:= Block(FBs.Out, 1);
   Assert.IsTrue(TDA.Rx(B, '(?m)^.*refused: base-class -- `DemoLogger\.pas:\d+`: parameter `pSession` -- line 62 \(column \d+\) uses'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.E_BaseNoBodyRefuses;
 begin
+  NeedLib;
   var B: string:= Block(FBn.Out, 1);
   Assert.IsTrue(TDA.Rx(B, '(?m)^.*refused: base-class -- `DemoLogger\.pas:\d+`: parameter `pSession` -- .*belongs to no routine body'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.F_TiebreakAllMoveGlobals;
 begin
+  NeedLib;
   var B: string:= Block(FTb.Out, 1, 'Recommended fix');
   Assert.AreEqual(3, TDA.RxCount(B, '(?m)^- `tie\w -> tie\w`: recipe: move globals'), B);  // dl:ok magic-literal@cd6a -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.F_TiebreakCut;
 begin
+  NeedLib;
   var B: string:= Block(FTb.Out, 1, 'Recommended fix');
   Assert.IsTrue(B.Contains('Cut the edge `tieb -> tiec`'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.G_PartBBothEdges;
 begin
+  NeedLib;
   var B: string:= Block(FPb.Out, 1, 'Part B');
   Assert.AreEqual(2, TDA.RxCount(B, '(?m)^- `partb\w -> partb\w`: '), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.G_PartBMechanical;
 begin
+  NeedLib;
   var B: string:= Block(FPb.Out, 1, 'Part B');
   Assert.IsTrue(TDA.Rx(B, '(?m)^- `partbb -> partba`: .* -- mechanical: recipe: routine-call inversion'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.G_PartBNamesRecipe;
 begin
+  NeedLib;
   var B: string:= Block(FPb.Out, 1, 'Part B');
   Assert.IsTrue(B.Contains('The edge it will cut is `partbb -> partba`. Recipe: routine-call inversion.'), B);
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.G_NoNoEdgeVerdict;
 begin
+  NeedLib;
   var B: string:= Block(FPb.Out, 1, 'Part B');
   Assert.IsFalse(B.Contains('No edge above can be cut'), B);
 end;

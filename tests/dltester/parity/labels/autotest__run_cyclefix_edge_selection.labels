@@ -1,0 +1,33 @@
+<*>: SANITY the <*> units indexed with 0 errors	static+runtime	5	
+<*>: POSITIVE CONTROL plain report finds the 4-unit group with interface coupling	static+runtime	5	
+demo: cycles --plan exit 0	static+runtime	1	
+cycle 2: cuts demouiconnect -> demogageport	static+runtime	1	
+cycle 2: lists demouiconnect -> demogageport with recipe: member hand-over	static+runtime	1	
+cycle 2: the other edge keeps its per-edge reason	static+runtime	1	
+cycle 3: cuts demoblueprint -> demoblueprint.viewmodel	static+runtime	1	
+cycle 3: lists demoblueprint -> demoblueprint.viewmodel with recipe: routine-call inversion	static+runtime	1	
+cycle 3: lists all three edges	static+runtime	1	
+cycle 1 Part B: move globals still wins (demoaudit -> democonfig)	static+runtime	1	
+cycle 1 dump present	static+runtime	1	
+cycle 1 (Part A, mvBase on const parameters) is NOT refused for base-class	static+runtime	1	
+cycle 1 still extracts the base class TDemoSessionBase	static+runtime	1	
+basevar: cycles --plan exit 0	static+runtime	1	
+basevar Part A prints refused: base-class naming DemoLogger.pas:<line>	static+runtime	1	
+basevar: the refusal names the var parameter	static+runtime	1	
+basevar: no base-class extraction is offered	static+runtime	1	
+basevar: plan dump refuses with base-class	static+runtime	1	
+basebody: SANITY the variant edit applied	static+runtime	1	
+basebody: refused: base-class naming DemoLogger.pas and body line 62	static+runtime	1	
+basestring: SANITY the variant edit applied	static+runtime	1	
+basestring: refused: base-class at line 62, column of Assigned(pSession)	static+runtime	1	
+basenobody: SANITY the variant edit applied	static+runtime	1	
+basenobody: refused: base-class naming the abstract method site	static+runtime	1	
+tiebreak: SANITY the 3 units indexed with 0 errors	static+runtime	1	
+tiebreak: POSITIVE CONTROL all three edges can move globals	static+runtime	1	
+tiebreak: cuts tieb -> tiec (members, then refs)	static+runtime	1	
+partbr1: SANITY the 2 units indexed with 0 errors	static+runtime	1	
+partbr1: POSITIVE CONTROL Part B lists both predicted edges	static+runtime	1	
+partbr1: partbb -> partba is mechanical by routine-call inversion	static+runtime	1	
+partbr1: Part B names the edge and its recipe	static+runtime	1	
+partbr1: no "No edge above can be cut" verdict	static+runtime	1	
+z1: the real library DBs are unchanged (size + mtime)	static+runtime	1	

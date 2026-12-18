@@ -4,10 +4,11 @@ unit DLT.T2d3.CyclefixFixitText;
 /// circular-demo: header, dry-run / apply commands, requires line, cuts lines, the follow-up of Part A, the
 /// placeholder project, agreement with the `--fix --cycle` dry run, and the positive controls (nocut fixture, a missing
 /// library).</summary>
-/// <remarks>Twin of tests\autotest\run_cyclefix_fixit_text.ps1, run with `--library-db none`. NOT twinned: the checks
-/// that need the platform library DB (cycle 2 member hand-over: a2 and the cycle-2 halves of a, c2, d2; with the
-/// library off, cycle 2 is `not available`, which e5 asserts) and z1 (real library DBs untouched; never opened here).
-/// Category t2d3. Every run happens once in SetupFixture.</remarks>
+/// <remarks>Twin of tests\autotest\run_cyclefix_fixit_text.ps1, 42 checks -> 42 tests. The library-backed runs (the runner's a,
+/// b, c, d) open the platform library DB READ-ONLY IN PLACE (the runner works on a 3.4 GB copy); z1 compares size + mtime of
+/// every C:\Projects\.drag-lint\library-*.sqlite before and after, so a write would fail it. Without the library DB the runner's
+/// cycle 2 checks (a2, c2, d2) pass with its SKIP text and the other runs use `--library-db none`. Category t2d3. Every run
+/// happens once in SetupFixture.</remarks>
 
 interface
 
@@ -17,34 +18,62 @@ uses
 
 type
   /// <summary>run_cyclefix_fixit_text.ps1 twin.</summary>
-  [TestFixture]  // dl:ok god-class@003b, high-response@003b -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
+  [TestFixture]  // dl:ok god-class@003b -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3CyclefixFixitTextTest = class
   strict private
     FWork, FDemo, FProj, FDb, FNoCut, FNProj, FNDb: string;
     FIdxDemo, FIdxNoCut: string;
     FPlan, FPlan2, FNPlan, FNoLibPlan: string;
-    FG, FGn, FGBad, FNj, FFx3: TJSONValue;
+    FG, FGn, FGBad, FNj, FFx3, FFx2: TJSONValue;
     FHashBefore, FHashAfter: string;
+    FHaveLib: Boolean;
+    FStampBefore, FStampAfter: string;
+    function LibStamp: string;
+    procedure BlockPart(pN, pPart: Integer);
+    procedure CheckAgreement(pN: Integer; pFx: TJSONValue);
     function CopyTree(const pFrom, pTo: string): string;
     function CycleText(const pPlan: string; pN: Integer): string;
     function FixBlock(const pCycle: string): string;
     function Gv(pRoot: TJSONValue; pI: Integer; const pPath: string): string;
     function TreeHash(const pDir, pDb: string): string;
-    procedure CheckBlock(const pBlock: string; pN: Integer);
   public
     /// <summary>Stages the copies and performs every run once.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the parsed JSON and the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>SANITY: both copies indexed with 0 errors.</summary>
-    [Test] procedure Sanity_Indexed;
+    /// <summary>demo: SANITY the copy indexed with 0 errors.</summary>
+    [Test] procedure Sanity_DemoIndexed;
+    /// <summary>nocut: SANITY the copy indexed with 0 errors.</summary>
+    [Test] procedure Sanity_NoCutIndexed;
     /// <summary>a0: the plan has three cycles.</summary>
     [Test] procedure A0_ThreeCycles;
-    /// <summary>a1: cycle 1 block header, commands and requires line.</summary>
-    [Test] procedure A1_Block;
-    /// <summary>a3: cycle 3 block header, commands and requires line.</summary>
-    [Test] procedure A3_Block;
+    /// <summary>a1: Header.</summary>
+    [Test] procedure A1_Header;
+    /// <summary>a1: DryRun.</summary>
+    [Test] procedure A1_DryRun;
+    /// <summary>a1: Apply.</summary>
+    [Test] procedure A1_Apply;
+    /// <summary>a1: Requires.</summary>
+    [Test] procedure A1_Requires;
+    /// <summary>a2: Header.</summary>
+    [Test] procedure A2_Header;
+    /// <summary>a2: DryRun.</summary>
+    [Test] procedure A2_DryRun;
+    /// <summary>a2: Apply.</summary>
+    [Test] procedure A2_Apply;
+    /// <summary>a2: Requires.</summary>
+    [Test] procedure A2_Requires;
+    /// <summary>a3: Header.</summary>
+    [Test] procedure A3_Header;
+    /// <summary>a3: DryRun.</summary>
+    [Test] procedure A3_DryRun;
+    /// <summary>a3: Apply.</summary>
+    [Test] procedure A3_Apply;
+    /// <summary>a3: Requires.</summary>
+    [Test] procedure A3_Requires;
+    /// <summary>a2: cuts line (member hand-over, chosen).</summary>
+    [Test] procedure A2_CutsLine;
     /// <summary>a1: Part A cuts line and the Part B follow-up.</summary>
     [Test] procedure A1_CutsAndFollowup;
     /// <summary>a3: cycle 3 cuts line names the routine-call inversion.</summary>
@@ -59,8 +88,10 @@ type
     [Test] procedure B2_PlaceholderApply;
     /// <summary>c0: three groups, each with a fix object.</summary>
     [Test] procedure C0_ThreeGroupsWithFix;
-    /// <summary>c1: fix.available is true for cycles 1 and 3.</summary>
+    /// <summary>c1: fix.available = true for cycle 1 and 3.</summary>
     [Test] procedure C1_Available;
+    /// <summary>c2: fix.available = true for cycle 2.</summary>
+    [Test] procedure C2_Available;
     /// <summary>c3: dry_run and apply are the two commands.</summary>
     [Test] procedure C3_Commands;
     /// <summary>c4: cycle 3 edges[0] is the chosen routine-inversion edge.</summary>
@@ -77,7 +108,9 @@ type
     [Test] procedure C8_MissingLibraryReason;
     /// <summary>c8: commands, units and edges are unchanged.</summary>
     [Test] procedure C8_GroupsUnchanged;
-    /// <summary>d3: `--fix --cycle 3` plans the edge the block marks chosen.</summary>
+    /// <summary>d2: --fix --cycle 2 plans the edge the block marks chosen.</summary>
+    [Test] procedure D2_Agreement;
+    /// <summary>d3: --fix --cycle 3 plans the edge the block marks chosen.</summary>
     [Test] procedure D3_Agreement;
     /// <summary>e1: nocut text says not available -- construction.</summary>
     [Test] procedure E1_NoCutText;
@@ -89,8 +122,10 @@ type
     [Test] procedure E4_NoCutCommands;
     /// <summary>e5: without the library cycle 2 is not available, cycles 1 and 3 still offer the fix.</summary>
     [Test] procedure E5_NoLibraryCycle2;
-    /// <summary>f1: the copies and their DBs are byte-identical after every run.</summary>
+    /// <summary>f1: the copies and their index DBs are byte-identical after every run.</summary>
     [Test] procedure F1_NothingWritten;
+    /// <summary>z1: the real library DBs are unchanged (size + mtime).</summary>
+    [Test] procedure Z1_LibraryUnchanged;
   end;
 
 implementation
@@ -104,7 +139,23 @@ uses
   DLT.WorkDir,
   DLT.T2d1.Common;
 
-function TDLT2d3CyclefixFixitTextTest.CopyTree(const pFrom, pTo: string): string;  // dl:ok duplicate-code@641f -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
+const
+  /// <summary>Folder of the platform library DBs (the runner's Get-LibStamp scope).</summary>
+  LIBRARY_DIR = 'C:\Projects\.drag-lint';  // dl:ok hardcoded-absolute-path@cc77 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  /// <summary>The Win64 platform library DB the library-backed runs read.</summary>
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  SKIP_CYCLE2 = 'SKIP: cycle 2 needs the platform library (member hand-over)';
+
+function TDLT2d3CyclefixFixitTextTest.LibStamp: string;
+begin
+  Result:= '';
+  var Files: TArray<string>:= TDirectory.GetFiles(LIBRARY_DIR, 'library-*.sqlite');
+  TArray.Sort<string>(Files);
+  for var F: string in Files do
+    Result:= Result + TPath.GetFileName(F) + '=' + TFile.GetSize(F).ToString + '@' + FormatDateTime('yyyymmddhhnnsszzz', TFile.GetLastWriteTimeUtc(F)) + ' ';
+end;
+
+function TDLT2d3CyclefixFixitTextTest.CopyTree(const pFrom, pTo: string): string;
 begin
   Result:= pTo;
   TDirectory.CreateDirectory(pTo);
@@ -142,6 +193,9 @@ end;
 
 procedure TDLT2d3CyclefixFixitTextTest.SetupFixture;
 begin
+  FStampBefore:= LibStamp;
+  FHaveLib:= TFile.Exists(LIBRARY_DB);
+  var Lib: string:= if FHaveLib then LIBRARY_DB else 'none';
   FWork:= TDLWorkDir.New('t2d3-fixit');
   FDemo:= CopyTree(TDLPaths.Repo('circular-demo'), TPath.Combine(FWork, 'demo'));
   FProj:= TPath.Combine(FDemo, 'CircularDemo.dproj');
@@ -152,18 +206,22 @@ begin
   FNDb:= TPath.Combine(FWork, 'nocut.sqlite');
   FIdxNoCut:= TDA.Run(['index', '--project', FNProj, '--db', FNDb], FWork).Both;
   FHashBefore:= TreeHash(FDemo, FDb) + '|' + TreeHash(FNoCut, FNDb);
-  FPlan:= TDA.Run(['cycles', '--plan', '--project', FProj, '--db', FDb, '--library-db', 'none'], FWork).Both;
-  FPlan2:= TDA.Run(['cycles', '--plan', '--db', FDb, '--library-db', 'none'], FWork).Both;
-  FG:= TDA.JsonAny(TDA.Run(['cycles', '--format', 'json', '--causes', '--project', FProj, '--db', FDb, '--library-db', 'none'], FWork).Both);
-  FGn:= TDA.JsonAny(TDA.Run(['cycles', '--format', 'json', '--causes', '--db', FDb, '--library-db', 'none'], FWork).Both);
+  FPlan:= TDA.Run(['cycles', '--plan', '--project', FProj, '--db', FDb, '--library-db', Lib], FWork).Both;
+  FPlan2:= TDA.Run(['cycles', '--plan', '--db', FDb, '--library-db', Lib], FWork).Both;
+  FG:= TDA.JsonAny(TDA.Run(['cycles', '--format', 'json', '--causes', '--project', FProj, '--db', FDb, '--library-db', Lib], FWork).Both);
+  FGn:= TDA.JsonAny(TDA.Run(['cycles', '--format', 'json', '--causes', '--db', FDb, '--library-db', Lib], FWork).Both);
   FGBad:= TDA.JsonAny(TDA.Run(['cycles', '--format', 'json', '--causes', '--project', FProj, '--db', FDb, '--library-db',
     TPath.Combine(FWork, 'no-such-library.sqlite')], FWork).Both);
-  FFx3:= TDA.Json(TDA.Run(['cycles', '--fix', '--project', FProj, '--db', FDb, '--cycle', '3', '--no-compile', '--library-db', 'none',
+  FFx3:= TDA.Json(TDA.Run(['cycles', '--fix', '--project', FProj, '--db', FDb, '--cycle', '3', '--no-compile', '--library-db', Lib,
     '--format', 'json'], FWork).Both);
+  if FHaveLib then
+    FFx2:= TDA.Json(TDA.Run(['cycles', '--fix', '--project', FProj, '--db', FDb, '--cycle', '2', '--no-compile', '--library-db', Lib,
+      '--format', 'json'], FWork).Both);
   FNPlan:= TDA.Run(['cycles', '--plan', '--project', FNProj, '--db', FNDb, '--library-db', 'none'], FWork).Both;
   FNj:= TDA.JsonAny(TDA.Run(['cycles', '--format', 'json', '--causes', '--project', FNProj, '--db', FNDb, '--library-db', 'none'], FWork).Both);
-  FNoLibPlan:= FPlan;
+  FNoLibPlan:= TDA.Run(['cycles', '--plan', '--project', FProj, '--db', FDb, '--library-db', 'none'], FWork).Both;
   FHashAfter:= TreeHash(FDemo, FDb) + '|' + TreeHash(FNoCut, FNDb);
+  FStampAfter:= LibStamp;
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.TearDownFixture;
@@ -173,45 +231,123 @@ begin
   FGBad.Free;
   FNj.Free;
   FFx3.Free;
+  FFx2.Free;
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2d3CyclefixFixitTextTest.CheckBlock(const pBlock: string; pN: Integer);
+procedure TDLT2d3CyclefixFixitTextTest.BlockPart(pN, pPart: Integer);
 begin
+  if (pN = 2) and not FHaveLib then
+    Assert.Pass(SKIP_CYCLE2);
+  var B: string:= FixBlock(CycleText(FPlan, pN));
   var N: string:= pN.ToString;
   var Cmd: string:= 'drag-lint cycles --fix --project "' + TDA.Esc(FProj) + '" --db "' + TDA.Esc(FDb) + '" --cycle ' + N;
-  Assert.IsTrue(TDA.Rx(pBlock, '^Fix it \(mechanical, compile-gated\):'), 'a' + N + ' header: ' + pBlock);
-  Assert.IsTrue(TDA.Rx(pBlock, '(?m)^  dry run : ' + Cmd + '\s*$'), 'a' + N + ' dry-run command: ' + pBlock);
-  Assert.IsTrue(TDA.Rx(pBlock, '(?m)^  apply   : ' + Cmd + ' --apply\s*$'), 'a' + N + ' apply command: ' + pBlock);
-  Assert.IsTrue(TDA.Rx(pBlock, '(?m)^  requires: the project builds with 0 errors before the fix \(the dry run checks this\)\s*$'),
-    'a' + N + ' requires line: ' + pBlock);
+  case pPart of
+    0: Assert.IsTrue(TDA.Rx(B, '^Fix it \(mechanical, compile-gated\):'), 'a' + N + ' header: ' + B);  // dl:ok case-magic-numbers@5533 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+    1: Assert.IsTrue(TDA.Rx(B, '(?m)^  dry run : ' + Cmd + '\s*$'), 'a' + N + ' dry-run command: ' + B);  // dl:ok case-magic-numbers@6020 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+    2: Assert.IsTrue(TDA.Rx(B, '(?m)^  apply   : ' + Cmd + ' --apply\s*$'), 'a' + N + ' apply command: ' + B);  // dl:ok case-magic-numbers@ef25 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+  else
+    Assert.IsTrue(TDA.Rx(B, '(?m)^  requires: the project builds with 0 errors before the fix \(the dry run checks this\)\s*$'),
+      'a' + N + ' requires line: ' + B);
+  end;
 end;
 
-procedure TDLT2d3CyclefixFixitTextTest.Sanity_Indexed;
+procedure TDLT2d3CyclefixFixitTextTest.CheckAgreement(pN: Integer; pFx: TJSONValue);
+begin
+  if (pN = 2) and not FHaveLib then
+    Assert.Pass(SKIP_CYCLE2);
+  var Chosen: TJSONValue:= TDA.Find(FG, '[' + (pN - 1).ToString + '].fix.edges', 'chosen', 'true');
+  Assert.IsNotNull(Chosen, 'no chosen edge in cycle ' + pN.ToString);
+  Assert.AreEqual('mechanical', TDA.Str(pFx, 'cycles[0].verdict'), 'verdict');
+  Assert.AreEqual(TDA.Str(Chosen, 'from') + '->' + TDA.Str(Chosen, 'to'), TDA.Str(pFx, 'cycles[0].edge'), 'planned edge');
+  Assert.AreEqual(TDA.Str(Chosen, 'recipe'), TDA.Str(pFx, 'cycles[0].recipe'), 'planned recipe');
+end;
+procedure TDLT2d3CyclefixFixitTextTest.Sanity_DemoIndexed;
 begin
   Assert.IsTrue(TDA.Rx(FIdxDemo, ', 0 errors') and not TDA.Rx(FIdxDemo, '[1-9]\d* errors'), 'demo: ' + FIdxDemo);
-  Assert.IsTrue(TDA.Rx(FIdxNoCut, ', 0 errors') and not TDA.Rx(FIdxNoCut, '[1-9]\d* errors'), 'nocut: ' + FIdxNoCut);
 end;
 
+procedure TDLT2d3CyclefixFixitTextTest.Sanity_NoCutIndexed;
+begin
+  Assert.IsTrue(TDA.Rx(FIdxNoCut, ', 0 errors') and not TDA.Rx(FIdxNoCut, '[1-9]\d* errors'), 'nocut: ' + FIdxNoCut);
+end;
 procedure TDLT2d3CyclefixFixitTextTest.A0_ThreeCycles;
 begin
   Assert.IsTrue((CycleText(FPlan, 1) <> '') and (CycleText(FPlan, 2) <> '') and (CycleText(FPlan, 3) <> ''), Copy(FPlan, 1, 400));  // dl:ok large-magic-number@0a46, magic-literal@0a46 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
-procedure TDLT2d3CyclefixFixitTextTest.A1_Block;
+procedure TDLT2d3CyclefixFixitTextTest.A1_Header;
 begin
-  CheckBlock(FixBlock(CycleText(FPlan, 1)), 1);
+  BlockPart(1, 0);
 end;
 
-procedure TDLT2d3CyclefixFixitTextTest.A3_Block;
+procedure TDLT2d3CyclefixFixitTextTest.A1_DryRun;
 begin
-  CheckBlock(FixBlock(CycleText(FPlan, 3)), 3);  // dl:ok magic-literal@dbff -- REVIEWED 2026-12-04 DLINT: ordinal of the planted cycle / fixture entry this test inspects
+  BlockPart(1, 1);
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A1_Apply;
+begin
+  BlockPart(1, 2);
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A1_Requires;
+begin
+  BlockPart(1, 3);  // dl:ok magic-literal@9365 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A2_Header;
+begin
+  BlockPart(2, 0);
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A2_DryRun;
+begin
+  BlockPart(2, 1);
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A2_Apply;
+begin
+  BlockPart(2, 2);
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A2_Requires;
+begin
+  BlockPart(2, 3);  // dl:ok magic-literal@73c3 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A3_Header;
+begin
+  BlockPart(3, 0);  // dl:ok magic-literal@c4bf -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A3_DryRun;
+begin
+  BlockPart(3, 1);  // dl:ok magic-literal@2e55 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A3_Apply;
+begin
+  BlockPart(3, 2);  // dl:ok magic-literal@c45a -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A3_Requires;
+begin
+  BlockPart(3, 3);  // dl:ok magic-literal@d029 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A1_CutsAndFollowup;
 begin
   var B: string:= FixBlock(CycleText(FPlan, 1));
   Assert.IsTrue(TDA.Rx(B, '(?m)^  cuts    : the INTERFACE coupling') and TDA.Rx(B, 'demoaudit -> democonfig \(move globals\)'), B);
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.A2_CutsLine;
+begin
+  if not FHaveLib then
+    Assert.Pass(SKIP_CYCLE2);
+  var B: string:= FixBlock(CycleText(FPlan, 2));
+  Assert.IsTrue(TDA.Rx(B, '(?m)^  cuts    : demouiconnect -> demogageport \(member hand-over through an extracted interface\) \(chosen\)\s*$'), B);
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A3_CutsLine;
@@ -256,6 +392,13 @@ procedure TDLT2d3CyclefixFixitTextTest.C1_Available;
 begin
   Assert.IsTrue((Gv(FG, 0, 'fix.available') = 'true') and (Gv(FG, 2, 'fix.available') = 'true'),
     'cycle1=' + Gv(FG, 0, 'fix.available') + ' cycle3=' + Gv(FG, 2, 'fix.available'));
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.C2_Available;
+begin
+  if not FHaveLib then
+    Assert.Pass(SKIP_CYCLE2);
+  Assert.AreEqual('true', Gv(FG, 1, 'fix.available'), 'cycle 2 fix.available');
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.C3_Commands;
@@ -321,13 +464,14 @@ begin
   Assert.IsTrue(TDA.Count(FGBad, '[2].edges') > 0, 'group 3 edges are empty');
 end;
 
+procedure TDLT2d3CyclefixFixitTextTest.D2_Agreement;
+begin
+  CheckAgreement(2, FFx2);
+end;
+
 procedure TDLT2d3CyclefixFixitTextTest.D3_Agreement;
 begin
-  var Chosen: TJSONValue:= TDA.Find(FG, '[2].fix.edges', 'chosen', 'true');
-  Assert.IsNotNull(Chosen, 'no chosen edge in cycle 3');
-  Assert.AreEqual('mechanical', TDA.Str(FFx3, 'cycles[0].verdict'), 'verdict');
-  Assert.AreEqual(TDA.Str(Chosen, 'from') + '->' + TDA.Str(Chosen, 'to'), TDA.Str(FFx3, 'cycles[0].edge'), 'planned edge');
-  Assert.AreEqual(TDA.Str(Chosen, 'recipe'), TDA.Str(FFx3, 'cycles[0].recipe'), 'planned recipe');
+  CheckAgreement(3, FFx3);  // dl:ok magic-literal@a6d7 -- REVIEWED 2026-12-18 TESTCONVAH: test twin of a PowerShell runner; value/path mirrors the runner (parts and cycle numbers pinned by the checks, the platform library DB fixed machine path, the twin keeps the runner script in one class)
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.E1_NoCutText;
@@ -362,6 +506,11 @@ end;
 procedure TDLT2d3CyclefixFixitTextTest.F1_NothingWritten;
 begin
   Assert.AreEqual(FHashBefore, FHashAfter, 'a file of a copy or its index DB changed');
+end;
+
+procedure TDLT2d3CyclefixFixitTextTest.Z1_LibraryUnchanged;
+begin
+  Assert.AreEqual(FStampBefore, FStampAfter, 'a platform library DB changed during the run');
 end;
 
 initialization

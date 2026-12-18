@@ -802,3 +802,11 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_cyclefix_dotted_unit	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_edge_surface	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_fixit_text	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_edge_selection	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_f2047_baseline	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_f5_field_dcc	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_guarded_uses_dcc	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_dproj_multiline_dcc	e8ec05f98	PASS	PASS	exe

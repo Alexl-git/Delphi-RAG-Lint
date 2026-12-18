@@ -1,0 +1,48 @@
+autotest__run_cyclefix_f2047_baseline	setup: fixture indexed	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	a: exit 0	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	a: baseline.status = f2047-in-group	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	a: verdict mechanical	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	a: text run says the after-build is the only proof	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	b: exit 0	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	b: no refusal	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	b: the leaf was created and the sources changed	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	b: no F2047 group left after the edit	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	c: F2047 in another group -> exit 1	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	c: a dirty-baseline refusal	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	c: --apply refused too, no source written	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	d: masked E2003 -> exit 1	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	d: compile-error naming the E2003 line and the F2047 note	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	d: rolled back, sources byte-identical	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f2047_baseline	e: a non-F2047 baseline error -> run-level dirty-baseline (exit 1)	TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 0 the untouched copy builds	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 3 Customers.pas now holds TArray<TOrderBase>	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 4 the cycle is gone after a re-index	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	<*> 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	pc0 the field line was changed back	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_f5_field_dcc	pc1 it does NOT compile (the build check has teeth)	TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	g1.1 the plan does not refuse directive	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	g1.2 the plan removes GuB from GuA's interface	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	<*> untouched copy builds	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	<*> --apply: exit 0, no refusal	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	<*> the applied copy builds (independent msbuild)	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	<*> stdout is byte-identical to the untouched build	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	g2.4 GuA.pas: the guard and the entry are gone, System.SysUtils stays	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	g3 no cycle after a re-index	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	n1 an ELSE branch: refused directive	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	n2 an entry of the region stays: refused directive	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	n3 the region inactive in the build: no edge, no cycle	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	n4 lane 149 CYB: a guarded entry that MOVES to the implementation refuses directive, naming the move (RED on 1.48.0: moved unguarded)	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	n4b lane 150 CY2: the guarded n4 plan never MOVES GuB unguarded (no **move**, no implementation `uses GuB;` insert) (RED on 1.48.0)	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_guarded_uses_dcc	n4c positive control: the unguarded entry MOVES to the implementation (no directive refusal)	TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	pc0 the multi-line fixture .dproj parses	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	pc1 the opening line copied inside the element does NOT parse	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>0 the untouched copy builds	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>1 the plan wrote something (not refused before the gate)	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>2 --fix --apply passes the dcc gate (exit 0)	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>3 the applied .dproj parses as XML	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>4 the new unit is self-closing, after the element	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>5 the applied copy builds	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check
+autotest__run_cyclefix_dproj_multiline_dcc	<*>6 stdout byte-identical to the untouched build's	TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck	exe	check-for-check

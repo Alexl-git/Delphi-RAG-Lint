@@ -2,7 +2,7 @@ unit DLT.T2d1.CyclefixDotted;
 
 /// <summary>`cycles --fix --unit` with a dotted unit name: the group holding Cf.Beta is selected (not the
 /// "in no circular group" refusal), with and without the .pas suffix, plus a positive control.</summary>
-/// <remarks>Twin of tests\autotest\run_cyclefix_dotted_unit.ps1 (6 checks -> 6 tests, same expectations).
+/// <remarks>Twin of tests\autotest\run_cyclefix_dotted_unit.ps1 (7 checks -> 7 tests, same expectations, one test per runner check).
 /// Fixture tests\fixtures\cyclefix\includeclause is copied into a scratch folder with CfBeta renamed to the
 /// dotted unit Cf.Beta. Category t2d1.</remarks>
 
@@ -30,10 +30,14 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>fixture: the dotted unit is named in the .dpr and the .dproj.</summary>
     [Test] procedure Fixture_DottedNamed;
+    /// <summary>fixture indexed exit=0.</summary>
+    [Test] procedure Fixture_Indexed;
     /// <summary>c: --unit cfalpha selects the group.</summary>
     [Test] procedure C_UndottedSelects;
-    /// <summary>a: --unit Cf.Beta selects the group, same exit as cfalpha.</summary>
+    /// <summary>a: --unit Cf.Beta selects the group.</summary>
     [Test] procedure A_DottedSelects;
+    /// <summary>a: the run is the same group as --unit cfalpha (same exit).</summary>
+    [Test] procedure A_SameGroupAsUndotted;
     /// <summary>b: --unit Cf.Beta.pas selects it too.</summary>
     [Test] procedure B_PasSuffixSelects;
     /// <summary>pc: --unit Cf still refuses with exit 2.</summary>
@@ -84,9 +88,13 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2d1CyclefixDottedTest.Fixture_DottedNamed;
+procedure TDLT2d1CyclefixDottedTest.Fixture_Indexed;
 begin
   Assert.AreEqual(0, FIndexCode, 'fixture indexed');
+end;
+
+procedure TDLT2d1CyclefixDottedTest.Fixture_DottedNamed;
+begin
   Assert.IsTrue(TDA.Rx(TDA.Text(TPath.Combine(FRoot, 'IncludeClause.dpr')), 'Cf\.Beta in ''Cf\.Beta\.pas''') and
     TDA.Rx(TDA.Text(FDproj), 'Include="Cf\.Beta\.pas"'), 'dotted unit named in .dpr and .dproj');
 end;
@@ -100,10 +108,15 @@ end;
 
 procedure TDLT2d1CyclefixDottedTest.A_DottedSelects;
 begin
-  var O, O2: string;
+  var O: string;
   var Rc: Integer:= Invoke('Cf.Beta', O);
   Assert.IsTrue((Rc <> 2) and not O.Contains(NO_GROUP), 'rc=' + IntToStr(Rc) + ' ' + O);
-  Assert.AreEqual(Invoke('cfalpha', O2), Rc, 'same group as cfalpha (same exit)');
+end;
+
+procedure TDLT2d1CyclefixDottedTest.A_SameGroupAsUndotted;
+begin
+  var O, O2: string;
+  Assert.AreEqual(Invoke('cfalpha', O2), Invoke('Cf.Beta', O), 'same group as cfalpha (same exit)');
 end;
 
 procedure TDLT2d1CyclefixDottedTest.B_PasSuffixSelects;

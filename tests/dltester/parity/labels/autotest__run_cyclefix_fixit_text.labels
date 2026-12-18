@@ -1,0 +1,32 @@
+<*>: SANITY the copy indexed with 0 errors	static+runtime	2	
+a0: SANITY three cycles in the plan	static+runtime	1	
+a<*>: block header	static+runtime	3	
+a<*>: dry-run command names --cycle <*> and the project	static+runtime	3	
+a<*>: apply command is the dry run plus --apply	static+runtime	3	
+a<*>: requires line	static+runtime	3	
+a1: Part A cuts line + Part B follow-up `demoaudit -> democonfig (move globals)`	static+runtime	1	
+a2: cuts line names demouiconnect -> demogageport, member hand-over, (chosen)	static+runtime	1	
+a3: cuts line names routine-call inversion, (chosen)	static+runtime	1	
+a5: exactly ONE Fix it block per cycle	static+runtime	1	
+a4: the block is last in its cycle (nothing after it but the next heading)	static+runtime	1	
+b1: dry run carries `--project <your.dproj>` (unquoted placeholder)	static+runtime	1	
+b2: apply carries `--project <your.dproj>` too	static+runtime	1	
+c0: SANITY three groups, each with a fix object	static+runtime	1	
+c1: fix.available = true for cycle 1 and 3	static+runtime	1	
+c2: fix.available = true for cycle 2	static+runtime	1	
+c3: dry_run and apply are the two commands	static+runtime	1	
+c4: cycle 3 edges[0] is the chosen routine-inversion edge	static+runtime	1	
+c5: cycle 1 (Part A) has part a, no edges, a followup demoaudit -> democonfig move-globals	static+runtime	1	
+c6: reason is empty when available	static+runtime	1	
+c7: without --project the JSON commands carry --project <your.dproj>	static+runtime	1	
+c8: missing --library-db: exit 0 path, JSON still parses with 3 groups	static+runtime	1	
+c8: every fix has available=false and reason `library unavailable: library database not found: <path>`	static+runtime	1	
+c8: the commands are still there and the groups/edges are unchanged	static+runtime	1	
+d<*>: --fix --cycle <*> plans the edge the block marks chosen (<*>-><*>)	static+runtime	2	
+e1: nocut text: `Fix it: not available -- construction`	static+runtime	1	
+e2: nocut text has no dry-run line	static+runtime	1	
+e3: nocut JSON fix.available = false, reason starts with construction	static+runtime	1	
+e4: nocut JSON still carries both commands	static+runtime	1	
+e5: demo without the library: cycle 2 is `not available`, cycles 1 and 3 still offer the fix	static+runtime	1	
+f1: the copies and their index DBs are byte-identical after every run	static+runtime	1	
+z1: the real library DBs are unchanged (size + mtime)	static+runtime	1	

@@ -1,0 +1,32 @@
+autotest__run_cyclefix_dotted_unit	fixture: the dotted unit is named in the .dpr and the .dproj	TDLT2d1CyclefixDottedTest.Fixture_DottedNamed	exe	check-for-check
+autotest__run_cyclefix_dotted_unit	fixture indexed	TDLT2d1CyclefixDottedTest.Fixture_Indexed	exe	check-for-check
+autotest__run_cyclefix_dotted_unit	c: --unit cfalpha selects the group (the fixture is circular)	TDLT2d1CyclefixDottedTest.C_UndottedSelects	exe	check-for-check
+autotest__run_cyclefix_dotted_unit	a: --unit Cf.Beta selects the group	TDLT2d1CyclefixDottedTest.A_DottedSelects	exe	check-for-check
+autotest__run_cyclefix_dotted_unit	a: the run is the same group as --unit cfalpha (same exit)	TDLT2d1CyclefixDottedTest.A_SameGroupAsUndotted	exe	check-for-check
+autotest__run_cyclefix_dotted_unit	b: --unit Cf.Beta.pas selects the group	TDLT2d1CyclefixDottedTest.B_PasSuffixSelects	exe	check-for-check
+autotest__run_cyclefix_dotted_unit	pc: --unit Cf (no such unit) still refuses, exit 2	TDLT2d1CyclefixDottedTest.PC_TruncatedStillRefuses	exe	check-for-check
+autotest__run_cyclefix_edge_surface	<*> indexed	TDLT2d1CyclefixEdgeSurfaceTest.Demo_Indexed	exe	check-for-check
+autotest__run_cyclefix_edge_surface	cycles <*> exit 0	TDLT2d1CyclefixEdgeSurfaceTest.P_PlainExit	exe	check-for-check
+autotest__run_cyclefix_edge_surface	p0 three groups	TDLT2d1CyclefixEdgeSurfaceTest.P0_ThreeGroups	exe	check-for-check
+autotest__run_cyclefix_edge_surface	p1 no group has an edges key	TDLT2d1CyclefixEdgeSurfaceTest.P1_NoEdgesKey	exe	check-for-check
+autotest__run_cyclefix_edge_surface	cycles <*> exit 0	TDLT2d1CyclefixEdgeSurfaceTest.E_CausesExit	exe	check-for-check
+autotest__run_cyclefix_edge_surface	e0 three groups	TDLT2d1CyclefixEdgeSurfaceTest.E0_ThreeGroups	exe	check-for-check
+autotest__run_cyclefix_edge_surface	e1 every group has an edges array	TDLT2d1CyclefixEdgeSurfaceTest.E1_EveryGroupHasEdges	exe	check-for-check
+autotest__run_cyclefix_edge_surface	u0 edge demouiconnect -> demogageport present	TDLT2d1CyclefixEdgeSurfaceTest.U0_EdgePresent	exe	check-for-check
+autotest__run_cyclefix_edge_surface	u1 members = [LastGage, Log]	TDLT2d1CyclefixEdgeSurfaceTest.U1_Members	exe	check-for-check
+autotest__run_cyclefix_edge_surface	u2 has_construction = false	TDLT2d1CyclefixEdgeSurfaceTest.U2_NoConstruction	exe	check-for-check
+autotest__run_cyclefix_edge_surface	u3 has_write = false	TDLT2d1CyclefixEdgeSurfaceTest.U3_NoWrite	exe	check-for-check
+autotest__run_cyclefix_edge_surface	g0 edge demogageport -> demouiconnect present	TDLT2d1CyclefixEdgeSurfaceTest.G0_EdgePresent	exe	check-for-check
+autotest__run_cyclefix_edge_surface	g1 has_construction = true	TDLT2d1CyclefixEdgeSurfaceTest.G1_Construction	exe	check-for-check
+autotest__run_cyclefix_edge_surface	g2 has_write = true (GDemoUIConnect :=)	TDLT2d1CyclefixEdgeSurfaceTest.G2_Write	exe	check-for-check
+autotest__run_cyclefix_edge_surface	b0 edge demoblueprint -> demoblueprint.viewmodel present	TDLT2d1CyclefixEdgeSurfaceTest.B0_EdgePresent	exe	check-for-check
+autotest__run_cyclefix_edge_surface	b1 routine = DemoBlueprintViewModelCreate	TDLT2d1CyclefixEdgeSurfaceTest.B1_Routine	exe	check-for-check
+autotest__run_cyclefix_edge_surface	b2 routine_sig verbatim	TDLT2d1CyclefixEdgeSurfaceTest.B2_RoutineSig	exe	check-for-check
+autotest__run_cyclefix_edge_surface	b3 sig_types = Integer(``,false), IDemoBlueprintViewModel(demoblueprint.interfaces,false)	TDLT2d1CyclefixEdgeSurfaceTest.B3_SigTypes	exe	check-for-check
+autotest__run_cyclefix_edge_surface	b4 call_count = 1	TDLT2d1CyclefixEdgeSurfaceTest.B4_CallCount	exe	check-for-check
+autotest__run_cyclefix_edge_surface	c0 edge democontrolplan -> demoblueprint present	TDLT2d1CyclefixEdgeSurfaceTest.C0_EdgePresent	exe	check-for-check
+autotest__run_cyclefix_edge_surface	c1 has_class_method = true (CreateForFolder)	TDLT2d1CyclefixEdgeSurfaceTest.C1_ClassMethod	exe	check-for-check
+autotest__run_cyclefix_edge_surface	k0 control mutation applied	TDLT2d1CyclefixEdgeSurfaceTest.K0_MutationApplied	exe	check-for-check
+autotest__run_cyclefix_edge_surface	<*> indexed	TDLT2d1CyclefixEdgeSurfaceTest.Ctl_Indexed	exe	check-for-check
+autotest__run_cyclefix_edge_surface	cycles <*> exit 0	TDLT2d1CyclefixEdgeSurfaceTest.Ctl_CyclesExit	exe	check-for-check
+autotest__run_cyclefix_edge_surface	k1 control: has_construction flips to true	TDLT2d1CyclefixEdgeSurfaceTest.K1_ControlFlips	exe	check-for-check
