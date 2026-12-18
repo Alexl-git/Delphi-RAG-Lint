@@ -32305,9 +32305,11 @@ begin
     else if Args.Command = 'lint-all'          then
     begin
       V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
+      DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
       try
         Result:= DoLintAll(Args);
       finally
+        DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
         V151EndRun;
         BatchChannelClose;
       end;
