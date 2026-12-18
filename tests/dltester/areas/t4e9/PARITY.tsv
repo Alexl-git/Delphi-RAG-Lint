@@ -1,0 +1,7 @@
+autotest__run_v152_BK-PERF	F0 fixture indexed	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check
+autotest__run_v152_BK-PERF	B17r reference run (undisturbed, no flag) finished, not stood down	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check
+autotest__run_v152_BK-PERF	B17p POSITIVE CONTROL: without the flag the same run stands down with exit 4	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check
+autotest__run_v152_BK-PERF	B17a --no-stand-down: lint-all finished with the undisturbed run's exit code (not the stand-down 4)	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check
+autotest__run_v152_BK-PERF	B17b --no-stand-down: no PARTIAL on stderr	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check
+autotest__run_v152_BK-PERF	B17d --no-stand-down: stdout identical to the undisturbed run	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check
+autotest__run_v152_BK-PERF	B17c --no-stand-down: no control pipe announced (a stand-down cannot reach it)	TDLT4e9BkPerfTest.TT4e9BkPerfCheck	exe	check-for-check

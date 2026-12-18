@@ -132,3 +132,14 @@ autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DAT
 autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_v152_COLS	L: fixture indexed	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	L1: definition on B.Foo after four non-ASCII chars names Foo (TB.Foo among the answers)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	L3: control -- definition on A.Foo (ASCII line) names Foo	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	L2: rename on B.Foo after non-ASCII chars renames TB.Foo (its decl lines + the call)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	L2: the call-line edit sits on the UTF-16 column of Foo	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	N: fixture indexed	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	N1: the method after non-ASCII text is renamed (decl, impl header, call)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	N2: control -- the ASCII-line method is renamed too	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	N3: the non-ASCII comment survives byte for byte	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	U1: the with-site is a candidate (nothing refused)	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check
+autotest__run_v152_COLS	U2: Alpha (after the non-ASCII comment) and Beta are both bound and prefixed	TDLT4fs5V152ColsTest.T1V152ColsCheck	exe	check-for-check

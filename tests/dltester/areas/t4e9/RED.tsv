@@ -1,0 +1,1 @@
+TDLT4e9BkPerfTest.TT4e9BkPerfCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [F0 fixture indexed failed: exit 3] (2 of 7 cases of the fixture red)

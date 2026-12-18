@@ -1,0 +1,11 @@
+default ON: <*>	static+runtime	3	
+default ON: datamodule-form-global	static	1	SKIP-ARM not printed in the seed run
+list has TLabel: Label1 silent	static+runtime	1	
+list has TLabel: dxBarButton2 (not listed) still fires (positive control)	static+runtime	1	
+use_default_list false: Label1 fires	static+runtime	1	
+TLabel removed from list: Label1 fires	static+runtime	1	
+wildcard TdxBarB*: dxBarButton2 silent	static+runtime	1	
+wildcard TdxBarB*: Label1 fires	static+runtime	1	
+project exempt_classes tlabel (case-insensitive): Label1 silent	static+runtime	1	
+project exempt_classes: dxBarButton2 fires	static+runtime	1	
+datamodule-form-global default_enabled=True (handover to INT: RuleCatalog / ProjectRules / CLI)	runtime	1	
