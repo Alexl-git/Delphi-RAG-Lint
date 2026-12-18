@@ -17,9 +17,21 @@ uses
 
 type
   /// <summary>Raised when a repository cannot hold view events.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.GridViewEvents.SaveViewEvent (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridViewEvents</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EGridViewEventError = class(Exception);
 
   /// <summary>A view event DL reads and writes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridRead.ViewEventsOf (DRagLint.FieldRepo.GridRead.pas) ?, DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas) ?, DRagLint.FieldRepo.GridViewEvents.FindViewEventType (DRagLint.FieldRepo.GridViewEvents.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridViewEvents</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrViewEventType = record
     /// <summary>The event as the DFM names it.</summary>
     Event: string;
@@ -30,6 +42,12 @@ type
   end;
 
   /// <summary>One DL_GRID_VIEW_EVENTS row.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEventGen.LoadViewEventRows (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridRead.PrintJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.ViewEventJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas) (+17 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.Check, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridViewEvents</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrViewEvent = record
     /// <summary>The DFM root object name, the view's component name and the event: the key.</summary>
     FormName: string;
@@ -45,6 +63,12 @@ type
   end;
 
   /// <summary>1.69.1: one change of DL_GRID_VIEW_EVENTS a form read plans; `repo read-grid` and `repo read-dfm` share it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.FieldRepo.GridReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.GridReadPlan.MakeItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridViewEvents.DiffViewEvents (DRagLint.FieldRepo.GridViewEvents.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridViewEvents</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrViewEventChange = record
     /// <summary>Insert (a new row), update (one cell) or delete (the view no longer assigns the event).</summary>
     Op: TFrChangeOp;
@@ -57,13 +81,23 @@ type
     NewValue: string;
     /// <summary>The key of the row in a change target.</summary>
     /// <returns>`FORM|VIEW|EVENT`.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanViewEvents (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+    /// <para>Returns: Row.FormName + KEY_SEPARATOR + Row.ViewName + KEY_SEPARATOR + Row.Event</para>
+    /// <para>Reads: Row</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Key: string;
   end;
 
 const
-  /// <summary>The view events read and written, most used first: those assigned on two or more forms of the ORM3 CLIENT
-  /// (2026-12-15: OnCustomDrawCell 11 forms, the others 2 or 3).</summary>
-  FR_VIEW_EVENTS: array[0..7] of TFrViewEventType = (
+  /// <summary>The view events read and written: every top-level event of a TcxGrid*View object that a form of the Micronite
+  /// (M2022) or the ORM3 CLIENT project assigns (survey 2026-12-18, TABLETOOLS PLAN.md slice 2; the first eight are the
+  /// 1.69 set, the ORM3 CLIENT events of two or more forms), then the nested ones (a property path: DataController.OnCompare,
+  /// Styles.OnGetContentStyle, ...). Parameters as the DevExpress / VCL event type declares them.</summary>
+  FR_VIEW_EVENTS: array[0..44] of TFrViewEventType = (
     (Event: 'OnCustomDrawCell'; Params: 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; ' +
       'AViewInfo: TcxGridTableDataCellViewInfo; var ADone: Boolean'; Units: 'cxGridCustomTableView;cxGraphics'),
     (Event: 'OnFocusedRecordChanged'; Params: 'Sender: TcxCustomGridTableView; APrevFocusedRecord, ' +
@@ -78,22 +112,117 @@ const
       Units: 'Vcl.Controls|Controls|System.UITypes'),
     (Event: 'OnStartDrag'; Params: 'Sender: TObject; var DragObject: TDragObject'; Units: 'Vcl.Controls|Controls'),
     (Event: 'OnGetDragDropText'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
-      'AItem: TcxCustomGridTableItem; var AText: string'; Units: 'cxGridCustomTableView'));
+      'AItem: TcxCustomGridTableItem; var AText: string'; Units: 'cxGridCustomTableView'),
+    (Event: 'OnKeyDown'; Params: 'Sender: TObject; var Key: Word; Shift: TShiftState'; Units: 'System.Classes|Classes'),
+    (Event: 'OnKeyUp'; Params: 'Sender: TObject; var Key: Word; Shift: TShiftState'; Units: 'System.Classes|Classes'),
+    (Event: 'OnKeyPress'; Params: 'Sender: TObject; var Key: Char'; Units: ''),
+    (Event: 'OnMouseUp'; Params: 'Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer';
+      Units: 'Vcl.Controls|Controls|System.UITypes;System.Classes|Classes'),
+    (Event: 'OnMouseMove'; Params: 'Sender: TObject; Shift: TShiftState; X, Y: Integer'; Units: 'System.Classes|Classes'),
+    (Event: 'OnMouseEnter'; Params: 'Sender: TObject'; Units: ''),
+    (Event: 'OnDblClick'; Params: 'Sender: TObject'; Units: ''),
+    (Event: 'OnEndDrag'; Params: 'Sender, Target: TObject; X, Y: Integer'; Units: ''),
+    (Event: 'OnCellClick'; Params: 'Sender: TcxCustomGridTableView; ACellViewInfo: TcxGridTableDataCellViewInfo; ' +
+      'AButton: TMouseButton; AShift: TShiftState; var AHandled: Boolean';
+      Units: 'cxGridCustomTableView;Vcl.Controls|Controls|System.UITypes;System.Classes|Classes'),
+    (Event: 'OnSelectionChanged'; Params: 'Sender: TcxCustomGridTableView'; Units: 'cxGridCustomTableView'),
+    (Event: 'OnFocusedItemChanged'; Params: 'Sender: TcxCustomGridTableView; APrevFocusedItem, ' +
+      'AFocusedItem: TcxCustomGridTableItem'; Units: 'cxGridCustomTableView'),
+    (Event: 'OnColumnSizeChanged'; Params: 'Sender: TcxGridTableView; AColumn: TcxGridColumn'; Units: 'cxGridTableView'),
+    (Event: 'OnColumnPosChanged'; Params: 'Sender: TcxGridTableView; AColumn: TcxGridColumn'; Units: 'cxGridTableView'),
+    (Event: 'OnColumnHeaderClick'; Params: 'Sender: TcxGridTableView; AColumn: TcxGridColumn'; Units: 'cxGridTableView'),
+    (Event: 'OnInitEdit'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem; AEdit: TcxCustomEdit';
+      Units: 'cxGridCustomTableView;cxEdit'),
+    (Event: 'OnCanFocusRecord'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; var AAllow: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnCanSelectRecord'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; var AAllow: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnCustomDrawGroupCell'; Params: 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; ' +
+      'AViewInfo: TcxGridTableCellViewInfo; var ADone: Boolean'; Units: 'cxGridCustomTableView;cxGraphics'),
+    (Event: 'OnCustomDrawColumnHeader'; Params: 'Sender: TcxGridTableView; ACanvas: TcxCanvas; ' +
+      'AViewInfo: TcxGridColumnHeaderViewInfo; var ADone: Boolean'; Units: 'cxGridTableView;cxGraphics'),
+    (Event: 'OnEditValueChanged'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnEditChanged'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnEditing'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem; var AAllow: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnFilterCustomization'; Params: 'Sender: TcxCustomGridTableView; var ADone: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnGetStoredProperties'; Params: 'Sender: TcxCustomGridView; AProperties: TStrings';
+      Units: 'cxGridCustomView;System.Classes|Classes'),
+    (Event: 'OnGetStoredPropertyValue'; Params: 'Sender: TcxCustomGridView; const AName: string; var AValue: Variant';
+      Units: 'cxGridCustomView'),
+    (Event: 'OnSetStoredPropertyValue'; Params: 'Sender: TcxCustomGridView; const AName: string; const AValue: Variant';
+      Units: 'cxGridCustomView'),
+    (Event: 'DataController.OnCompare'; Params: 'ADataController: TcxCustomDataController; ARecordIndex1, ARecordIndex2, ' +
+      'AItemIndex: Integer; const V1, V2: Variant; var Compare: Integer'; Units: 'cxCustomData'),
+    (Event: 'DataController.Filter.OnChanged'; Params: 'Sender: TObject'; Units: ''),
+    (Event: 'DataController.OnGroupingChanged'; Params: 'Sender: TObject'; Units: ''),
+    (Event: 'DataController.Summary.DefaultGroupSummaryItems.OnSummary'; Params: 'ASender: TcxDataSummaryItems; ' +
+      'Arguments: TcxSummaryEventArguments; var OutArguments: TcxSummaryEventOutArguments'; Units: 'cxCustomData'),
+    (Event: 'Styles.OnGetContentStyle'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
+      'AItem: TcxCustomGridTableItem; out AStyle: TcxStyle'; Units: 'cxGridCustomTableView;cxStyles'),
+    (Event: 'Styles.OnGetSelectionStyle'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
+      'AItem: TObject; out AStyle: TcxStyle'; Units: 'cxGridCustomTableView;cxStyles'),
+    (Event: 'Styles.OnGetInactiveStyle'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
+      'AItem: TObject; out AStyle: TcxStyle'; Units: 'cxGridCustomTableView;cxStyles'),
+    (Event: 'Styles.OnGetGroupStyle'; Params: 'Sender: TcxGridTableView; ARecord: TcxCustomGridRecord; ALevel: Integer; ' +
+      'out AStyle: TcxStyle'; Units: 'cxGridTableView;cxGridCustomTableView;cxStyles'),
+    (Event: 'Styles.OnGetItemStyle'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
+      'AItem: TcxCustomGridTableItem; out AStyle: TcxStyle'; Units: 'cxGridCustomTableView;cxStyles'),
+    (Event: 'Styles.OnGetRecordBorderStyle'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
+      'out AStyle: TcxStyle'; Units: 'cxGridCustomTableView;cxStyles'),
+    (Event: 'Styles.OnGetRecordCaptionStyle'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
+      'out AStyle: TcxStyle'; Units: 'cxGridCustomTableView;cxStyles'));
+
+/// <summary>1.70: the part of a handler name that follows the view's name: the event path without its dots and without the
+/// On of its last step, as the IDE names a handler.</summary>
+/// <param name="pEvent">An event of FR_VIEW_EVENTS: OnMouseDown or a nested DataController.OnCompare.</param>
+/// <returns>MouseDown; DataControllerCompare.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function ViewEventHandlerSuffix(const pEvent: string): string;
 
 /// <summary>The entry of FR_VIEW_EVENTS for an event.</summary>
 /// <param name="pEvent">Event name (case-insensitive).</param>
 /// <param name="pType">Receives the entry.</param>
 /// <returns>False for an event DL does not read or write.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridRead.ViewEventsOf (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
+/// <para>Calls: Default, SameText</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pType (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): Boolean;
 
 /// <summary>The parameter names of an event's parameter list.</summary>
 /// <param name="pParams">The list without parentheses, e.g. `Sender: TObject; var AText: string`.</param>
 /// <returns>The names in order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
+/// <para>Calls: Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EventParamNames(const pParams: string): TArray<string>;
 
 /// <summary>True when the repository has the table DL_GRID_VIEW_EVENTS (schema 11).</summary>
 /// <param name="pConn">An open repository connection.</param>
 /// <returns>False for an older schema: `repo migrate --apply` makes the table.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.PlanGridViewEvents (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridViewEvents.LoadViewEvents (DRagLint.FieldRepo.GridViewEvents.pas), DRagLint.FieldRepo.GridViewEvents.SaveViewEvent (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Returns: RepoSchemaVersion(pConn) &gt;= REPO_SCHEMA_VERSION_VIEW_EVENTS</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasViewEvents(pConn: TFDConnection): Boolean;
 
 /// <summary>The stored view events of one view, or of every view.</summary>
@@ -101,17 +230,38 @@ function HasViewEvents(pConn: TFDConnection): Boolean;
 /// <param name="pFormName">FORM_NAME (case-insensitive); '' = every form.</param>
 /// <param name="pViewName">VIEW_NAME (case-insensitive); '' = every view.</param>
 /// <returns>The rows by form, view and event; nil for a repository below schema 11.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.LoadViewEventRows (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridReadPlan.PlanGridViewEvents (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.HasViewEvents</para>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.HasViewEvents"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadViewEvents(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrViewEvent>;
 
 /// <summary>Writes one row: inserts it or replaces the one of the same form, view and event.</summary>
 /// <param name="pConn">An open, writable repository connection.</param>
 /// <param name="pEvent">The row.</param>
 /// <exception cref="EGridViewEventError">The repository is below schema 11.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent, DRagLint.FieldRepo.GridViewEvents.HasViewEvents, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.HasViewEvents"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SaveViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 
 /// <summary>Deletes the row of one form, view and event; nothing happens when there is none.</summary>
 /// <param name="pConn">An open, writable repository connection.</param>
 /// <param name="pEvent">FormName, ViewName and Event name the row.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas), DRagLint.FieldRepo.GridViewEvents.SaveViewEvent (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 
 /// <summary>The changes that bring the stored events of one view in line with the read ones.</summary>
@@ -120,6 +270,15 @@ procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 /// read is neither changed nor deleted.</param>
 /// <param name="pStored">The stored rows of the view.</param>
 /// <returns>Inserts and cell updates in the order of pRead, then the deletes in the order of pStored.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.PlanGridViewEvents (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.GridViewEvents.CellValues, DRagLint.FieldRepo.GridViewEvents.IndexOfEvent, DRagLint.FieldRepo.GridViewEvents.RowText, MatchText</para>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.CellValues"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.IndexOfEvent"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.RowText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DiffViewEvents(const pRead: TArray<TFrViewEvent>; const pAssigned: TArray<string>;
   const pStored: TArray<TFrViewEvent>): TArray<TFrViewEventChange>;
 
@@ -127,6 +286,16 @@ function DiffViewEvents(const pRead: TArray<TFrViewEvent>; const pAssigned: TArr
 /// <param name="pConn">An open, writable repository connection; the caller owns the transaction.</param>
 /// <param name="pChange">A change of DiffViewEvents.</param>
 /// <exception cref="EGridViewEventError">The repository is below schema 11.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.ApplyDfmRead (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent, DRagLint.FieldRepo.GridViewEvents.IndexOfEvent, DRagLint.FieldRepo.GridViewEvents.LoadViewEvents, DRagLint.FieldRepo.GridViewEvents.SaveViewEvent</para>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.IndexOfEvent"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.LoadViewEvents"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.SaveViewEvent"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ApplyViewEventChange(pConn: TFDConnection; const pChange: TFrViewEventChange);
 
 implementation
@@ -157,6 +326,7 @@ const
   PAT_PARAM_MODE = '^\s*(?:const|var|out)\s+';
   KEY_SEPARATOR = '|';
   NAME_TABLE = 'TABLE_NAME';
+  EVENT_ON = 'On';
 
 type
   { the cells of a row that are compared }
@@ -165,6 +335,15 @@ type
 
 const
   CELL_NAMES: TViewEventCells = (NAME_TABLE, REPO_COL_EVENT_CODE, REPO_COL_FORM_NAMES);
+
+function ViewEventHandlerSuffix(const pEvent: string): string;
+var
+  VLast: Integer;
+begin
+  VLast := pEvent.LastIndexOf('.') + 1;
+  Result := pEvent.Substring(0, VLast) + pEvent.Substring(VLast).Substring(Length(EVENT_ON));
+  Result := Result.Replace('.', '');
+end;
 
 function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): Boolean;
 var

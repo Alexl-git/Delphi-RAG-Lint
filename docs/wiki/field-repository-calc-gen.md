@@ -52,3 +52,27 @@ Not reported: a calculated field the handler never assigns, a read at or after t
 right-hand side included), lookup / internal-calc / data fields, a `FieldByName` with a non-literal name, reads
 in comments and other handlers. The order is textual: an assignment inside an `if` counts as the first one.
 Test: DLTester area `v170tabletools` (fixture `tests\fixtures\v170\calcorder`).
+
+## Against the repository: repo check calc-order (1.70)
+
+The lint rule sees a read the handler spells out. `repo check` also compares a hand-written handler with the
+dependencies the REPOSITORY stores: the `{{FIELD}}` macros of each calc field's `CALC_BODY`. A calc field whose LAST
+assignment in the handler comes before the FIRST assignment of a field of the same table its stored body reads is one
+`calc-order` WARN, with both unit lines (a field first set to a default and computed again after its input is in order):
+
+```
+drag-lint repo check --repo <file> --dfm <form.dfm>[;<other.dfm>...]
+WARN  calc-order  handler uOrders.dfm memOrders.OnCalcFields ORDERS.TOTAL  memOrdersCalcFields (uOrders.pas line 41)
+      last assigns TOTAL before it first assigns NET (line 42), which its CALC_BODY reads ({{NET}}): ...
+```
+
+* The forms: every `--dfm` file plus the DFM of every dataset home (schema 9); the unit is the `.pas` beside the DFM.
+* The table of a dataset: the first of `UpdateOptions.UpdateTableName`, `UpdateTableName`, `TableName` (each also
+  without a file extension: a BDE `Insprslt.DB`) and the dataset home `@Form.Dataset` that the repository has rows of.
+* An assignment is a `Comp.AsX / .Value / .Text :=` or `DataSet.FieldByName('F').AsX :=` (or the dataset's
+  name) in the handler. Code in a DLFR region (what `gen-calc` wrote, already in order) and comments do not count. A
+  field the handler never assigns is not compared; a missing DFM or unit is skipped.
+* Fix: move the assignment, or let `repo gen-calc` write the bodies into its region.
+
+Test: DLTester area `v170tabletools`, `TDLV170CalcOrderRepoTest` (fixture `tests\fixtures\fieldrepo\calcorder170`:
+two findings; in order, in a region, without `--dfm`, a default then recomputed: none).

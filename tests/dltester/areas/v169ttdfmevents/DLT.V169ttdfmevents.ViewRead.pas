@@ -36,7 +36,7 @@ type
     [Test] procedure R2_FormNames;
     /// <summary>R3: a parameter the handler names differently gets the name of the event type.</summary>
     [Test] procedure R3_ParameterRenamed;
-    /// <summary>R4: an event DL does not read (OnKeyPress) is named in a warning and not stored.</summary>
+    /// <summary>R4: an event DL does not read (OnMouseLeave; OnKeyPress is read since 1.70) is named in a warning and not stored.</summary>
     [Test] procedure R4_OtherEventWarned;
     /// <summary>R5: a second read plans nothing for the view events; changed code is one update; the stored row follows.</summary>
     [Test] procedure R5_RereadAndUpdate;
@@ -158,8 +158,8 @@ end;
 
 procedure TDLV169ViewEventReadTest.R4_OtherEventWarned;
 begin
-  Assert.Contains(Read(['--apply']), 'tvOrders.OnKeyPress = tvOrdersKeyPress not stored');
-  Assert.AreEqual('', Stored('OnKeyPress').Code);
+  Assert.Contains(Read(['--apply']), 'tvOrders.OnMouseLeave = tvOrdersMouseLeave not stored');
+  Assert.AreEqual('', Stored('OnMouseLeave').Code);
 end;
 
 procedure TDLV169ViewEventReadTest.R5_RereadAndUpdate;

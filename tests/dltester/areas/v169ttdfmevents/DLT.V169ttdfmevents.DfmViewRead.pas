@@ -31,8 +31,8 @@ type
     /// second table view.</summary>
     [Test]
     [TestCase('form', 'viewevents,uViewEvents,2')]
-    [TestCase('descendant', 'inheritevents,uInhChild,1')]
-    [TestCase('several views', 'gridcopy,uCopy,3')]
+    [TestCase('descendant', 'inheritevents,uInhChild,2')]
+    [TestCase('several views', 'gridcopy,uCopy,6')]
     procedure D1_SameRowsAsReadGrid(const pFolder, pUnit: string; pCount: Integer);
     /// <summary>D2: the dry run lists the inserts and writes nothing; an event DL does not read is named in a warning; after
     /// either reader stored the events the other one plans nothing for them.</summary>
@@ -143,7 +143,7 @@ begin
   VOut := ReadDfm([]);
   Assert.Contains(VOut, 'insert ' + TARGET + DRAW_CELL);
   Assert.Contains(VOut, 'insert ' + TARGET + MOUSE_DOWN);
-  Assert.Contains(VOut, 'warning: uViewEvents.dfm tvOrders.OnKeyPress = tvOrdersKeyPress not stored: DL does not read this view event');
+  Assert.Contains(VOut, 'warning: uViewEvents.dfm tvOrders.OnMouseLeave = tvOrdersMouseLeave not stored: DL does not read this view event');
   Assert.AreEqual('', Rows, 'the dry run wrote');
   ReadDfm(['--apply']);
   Assert.AreNotEqual('', Rows);
