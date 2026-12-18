@@ -1,0 +1,20 @@
+fixture markers found (fixture input)	static+runtime	1	
+index exits 0	static+runtime	1	
+the consumer unit has attribute refs at all (POSITIVE CONTROL for every negative below)	static+runtime	1	
+[Inject] -> InjectAttribute	static+runtime	1	
+[ExtAttr.Common.Attrs.Inject] -> InjectAttribute, name_text Inject	static+runtime	1	
+[Named('one')] -> NamedAttribute	static+runtime	1	
+[ExtAttr.Common.Attrs.Named('two')] -> NamedAttribute, name_text Named	static+runtime	1	
+[WeakRef, Tag] -> one ref each	static+runtime	1	
+[Unit.WeakRef, Unit.Named(arg)] -> one ref each	static+runtime	1	
+[InjectAttribute] -> InjectAttribute	static+runtime	1	
+[ExtAttr.Common.Attrs.InjectAttribute] -> InjectAttribute	static+runtime	1	
+eleven attribute refs in the unit, none carries a dotted name	static+runtime	1	
+the dotted constant in the argument list is a bound member-access	static+runtime	1	
+no attribute line carries a call ref	static+runtime	1	
+find-callers --name InjectAttribute = the four Inject sites	static+runtime	1	
+find-callers --name Inject = the two short-name sites	static+runtime	1	
+find-callers --name NamedAttribute = the three Named sites	static+runtime	1	
+an attribute naming no indexed class: one ref, unbound	static+runtime	1	
+control: the dotted expression in a body has exactly its old refs, no attribute ref	static+runtime	1	
+one attributes row per attribute (11)	static+runtime	1	

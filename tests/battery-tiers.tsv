@@ -886,13 +886,8 @@ tests/autotest/run_v156_CHB1.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_CONQ_e2e.ps1	release	default: fast (14.5 s)	14.5
 tests/autotest/run_v156_DFMR.ps1	release	default: fast (6.0 s)	6.0
-tests/autotest/run_v156_EXTA1_facts.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_v156_EXTATTR.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_v156_EXTB2_exc.ps1	release	default: fast (2.5 s)	2.5
-tests/autotest/run_v156_EXTC1_mustwrites.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_v156_EXTC2_indirect.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_v156_FA1.ps1	release	default: fast (9.9 s)	9.9
-tests/autotest/run_v156_FA2_cfg.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v156_FA2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v156_FIX2A.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v156_FIXFLOW.ps1	release	default: fast (2.6 s)	2.6

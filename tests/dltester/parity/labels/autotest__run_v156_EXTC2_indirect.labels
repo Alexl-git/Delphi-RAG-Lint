@@ -1,0 +1,32 @@
+VACUITY the fixture was indexed	static+runtime	1	
+VACUITY indirect_edges holds rows	static+runtime	1	
+VACUITY the pass printed its counters line (DRAGLINT_INDIRECT_LOG=1)	static+runtime	1	
+M1 FOnChange:= HandleChange reaches the call FOnChange(Self) in Fire	static+runtime	1	
+M1 the edge hangs on the call ref FOnChange, line 69	static+runtime	1	
+M1 bind site = uIndA.pas 60:15, via FOnChange, resolved	static+runtime	1	
+M2 two bindings of FOnIdle give two edges from FireIdle (HandleIdleA, Self.HandleIdleB)	static+runtime	1	
+M3 GHook:= @PlainTarget (unit variable) reaches GHook(1) in FirePlain	static+runtime	1	
+M4 Fire has exactly ONE method-pointer edge (bindings of FOnIdle do not leak into FOnChange)	static+runtime	1	
+E1 FEmitter.OnChange:= HandleEvt (other unit, through the property) reaches Fire	static+runtime	1	
+E1 bind site = uIndB.pas line 54, via FEmitter.OnChange	static+runtime	1	
+E2 Button2.OnClick:= Button1Click (library event): ONE row without call site	static+runtime	1	
+T1 GCompare:= CmpAsc (function, slot typed `function(..)`) reaches GCompare(1, 2)	static+runtime	1	
+T2 GCount:= CountItems (a paren-less CALL into an Integer) is no binding	static+runtime	1	
+T2 and it is counted unproven	static+runtime	1	
+C1 RunCb(PlainOther) reaches the call ACb(2) inside RunCb	static+runtime	1	
+C2 RunCb(@PlainTarget) (line 41) reaches it too	static+runtime	1	
+C1 the edge hangs on the call ref ACb (uIndB line 30), via ACb, bound at line 40	static+runtime	1	
+C3 a callee that only stores its parameter (RunNoCall) is no caller	static+runtime	1	
+P1 RunNoCall(PlainOther) + `GHook:= ACb` inside RunNoCall reaches GHook(1) in FirePlain	static+runtime	1	
+P2 RelayCb(@PlainTarget) + RunCb(ACb) inside RelayCb (two hops) reaches ACb(2) in RunCb	static+runtime	1	
+P3 a binding that reaches a call through a copy has no extra no-call-site row	static+runtime	1	
+P4 copies do not leak into unrelated slots (Fire runs no Plain* routine)	static+runtime	1	
+D1 OnClick = Button1Click in the .dfm: ONE row, no call site, bound in the .dfm, via Button1.OnClick	static+runtime	1	
+D2 OnCreate = FormCreate on the root object, via IndForm.OnCreate	static+runtime	1	
+D3 OnPing = PanelPing on a component class OF THE INDEX reaches FOnPing(Self) in TIndPanel.Ping (by-name)	static+runtime	1	
+N1 a routine that is never bound is never a target	static+runtime	1	
+N2 a slot only set to nil (FUnbound) has no edge	static+runtime	1	
+N3 every ref_id is a call ref	static+runtime	1	
+N4 kind and confidence are the IE_KIND_* / IE_CONF_* values	static+runtime	1	
+N5 no duplicate rows	static+runtime	1	
+R1 a second run over a touched unit leaves the same rows (replaced, not appended)	static+runtime	1	

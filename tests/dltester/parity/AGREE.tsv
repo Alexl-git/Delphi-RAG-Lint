@@ -802,3 +802,8 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v156_EXTA1_facts	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTATTR	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTC1_mustwrites	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTC2_indirect	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FA2_cfg	e8ec05f98	PASS	PASS	exe
