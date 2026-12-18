@@ -17,4 +17,4 @@ run_purity_proc_type_call.ps1	DLT.T4bs2.PurityProcTypeCall	t4bs2	17 tests	twin
 run_purity_symbol_lookup_cost.ps1	DLT.T4bs2.PuritySymbolLookupCost	t4bs2	7 tests	twin
 run_purity_unit_qualified_write.ps1	DLT.T4bs2.PurityUnitQualifiedWrite	t4bs2	7 tests	twin
 run_qcli_142_guard.ps1	DLT.T4bs2.Qcli142Guard	t4bs2	17 tests	twin
-run_raise_handle_refs.ps1	DLT.T4bs2.RaiseHandleRefs	t4bs2	17 tests	PARTIAL twin
+run_raise_handle_refs.ps1	DLT.T4bs2.RaiseHandleRefs	t4bs2	23 tests	twin

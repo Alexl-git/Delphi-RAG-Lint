@@ -1,0 +1,30 @@
+T1a memX is the home @frmTt1.memX, not unresolved	static+runtime	1	
+T1b home field rows with FIELD_KIND 1, 2, 3, 4, 5 (data, calc, lookup, internal-calc, aggregate)	static+runtime	1	
+T1c the DL_DATASET_HOMES row: form, dataset, class, DFM path	static+runtime	1	
+T2a control: the ITEMS rows are the 1.65 lines byte for byte	static+runtime	1	
+T2b control: memCopy (CopyDataSet of a query) keeps the 1.55 link to ITEMS	static+runtime	1	
+T3 a 75-character home is BLOCKED with the reason; its field row blocked; no truncated name	static+runtime	1	
+T11 lookup set in code: warning kept, row without LOOKUP_DATASET	static+runtime	1	
+T12a memZ (CopyDataSet of memX, no table): its own home with LINKED_FROM=memX	static+runtime	1	
+T12b memY: FieldDefs lines in FIELD_DEFS	static+runtime	1	
+B1 real-table data field: FIELD_PROPS = Required + ReadOnly, no Origin	static+runtime	1	
+B2 home data field: FIELD_PROPS = Required + EditMask; string Size only in STRING_SIZE	static+runtime	1	
+B3 TBCDField: Precision and Size in FIELD_PROPS	static+runtime	1	
+T1d apply; a second read proposes no change	static+runtime	1	
+T13a repo check reads home rows like table rows: only the code-set lookup of memY (T11) is reported	static+runtime	1	
+T5a the fixture repository is schema 8	static+runtime	1	
+T5b schema 8: no home, ONE warning, memX unresolved as in 1.65	static+runtime	1	
+T4a migrate 8 -> 11 dry run: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, nothing else	static+runtime	1	
+T4b migrate --apply: schema 11, every row kept (the backup differs by the version and the new empty table only)	static+runtime	1	
+T4c #DLREPO 11 backup with homes restores and backs up byte-equal	static+runtime	1	
+T6a write-dfm adds TOTAL back to memX only	static+runtime	1	
+T6b the written DFM loads (Delphi text reader)	static+runtime	1	
+T7a gen-calc writes the volatile region of memX, DOUBLED before TOTAL	static+runtime	1	
+T7b the form with the generated region compiles (dcc64)	static+runtime	1	
+T8a gen-orm: ITEMS planned, no home	static+runtime	1	
+T8b gen-dataservice: ITEMS planned, no home	static+runtime	1	
+T8c gen-const: the unit holds ITEMS rows and no home row	static+runtime	1	
+T8d alter-table refuses a home before connecting	static+runtime	1	
+T9a --project-dfms: the same totals as the explicit --dfm list	static+runtime	1	
+T9b --project-dfms without --db is a usage error (exit 2)	static+runtime	1	
+T13b repo check: a home whose DFM is gone is reported, the rows stay	static+runtime	1	

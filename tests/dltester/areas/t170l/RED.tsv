@@ -1,0 +1,4 @@
+TDLT170lV166Gh31Test.T1V166Gh31Check	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: DLT.Process: executable not found: C:\TEMP\claude\lanes\v170b\TESTCONVL\t\dltester\20261218-031748-37480\work\gh31-58556D4B\engine\drag-lint.exe (10 of 10 cases of the fixture red)
+TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: index PApp failed: (13 of 13 cases of the fixture red)
+TDLT170lReconcileTest.T1ReconcileCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [reconcile exits 0 failed: exit=1] (30 of 38 cases of the fixture red)
+TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: index A failed (17 of 17 cases of the fixture red)

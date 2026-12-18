@@ -31,11 +31,14 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  System.StrUtils,
   DLT.Paths,
   DLT.Process,
   DLT.TwinKit,
+  DLT.DotExe,
   DLT.T3s1.Common,
   System.Classes,
   System.JSON,
@@ -60,6 +63,47 @@ function JsonCount(pJ: TJSONValue; const pKey: string): Integer;
 begin
   var V: TJSONValue:= (if pJ <> nil then pJ.FindValue(pKey) else nil);
   Result:= (if V is TJSONArray then TJSONArray(V).Count else -1);
+end;
+
+/// <summary>The "emitter" object of the meta.json that `ask exception-paths --target pTarget` wrote under pRoot (the runner's Get-ChartFields); nil when there is none.</summary>
+/// <param name="pFx">The scratch fixture.</param>
+/// <param name="pDb">The index DB.</param>
+/// <param name="pTarget">The routine's qualified name.</param>
+/// <param name="pTag">Folder tag under the scratch folder.</param>
+/// <returns>A parsed copy the caller owns, or nil.</returns>
+function ChartFields(pFx: TC4Fx; const pDb, pTarget, pTag: string): TJSONValue;
+begin
+  Result:= nil;
+  var Root: string:= pFx.P('charts-' + pTag);
+  TT3.Go(pFx, ['ask', 'exception-paths', '--target', pTarget, '--db', pDb, '--out-root', Root, '--plain']);
+  if not TDirectory.Exists(Root) then
+    Exit;
+  var Want: string:= pTarget.Replace('.', '_');
+  for var M: string in TDirectory.GetFiles(Root, 'meta.json', TSearchOption.soAllDirectories) do
+    if EndsText(Want, ExtractFileName(ExtractFileDir(M))) then
+    begin
+      var J: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(M, TEncoding.UTF8));
+      if J <> nil then
+      begin
+        var Em: TJSONValue:= J.FindValue('emitter');
+        if Em <> nil then
+          Result:= TJSONObject.ParseJSONValue(Em.ToJSON);
+        J.Free;
+      end;
+      Exit;
+    end;
+end;
+
+/// <summary>An integer member of an emitter object; -1 when absent.</summary>
+function EmInt(pEm: TJSONValue; const pKey: string): Integer;
+begin
+  Result:= (if pEm <> nil then pEm.GetValue<Integer>(pKey, -1) else -1);
+end;
+
+/// <summary>A string member of an emitter object; empty when absent.</summary>
+function EmStr(pEm: TJSONValue; const pKey: string): string;
+begin
+  Result:= (if pEm <> nil then pEm.GetValue<string>(pKey, '') else '');
 end;
 
 procedure TDLT4bs2RaiseHandleRefsTest.SetupFixture;
@@ -113,6 +157,43 @@ begin
     end;
     var Ut: string:= TT3.Go(Fx, ['usages', '--name', 'EFoo', '--db', Db]).StdOut;
     FRec.Add('E. text usages prints raises/handles counts', C4Rx(Ut, 'raises: 1\s+handles: 3'), Ut);
+    // F. exception-paths reads the facts (spec 5.1); Graphviz dot is found by the engine through DRAGLINT_DOT
+    var OldDot: string:= GetEnvironmentVariable('DRAGLINT_DOT');
+    if DotExe <> '' then
+      SetEnvironmentVariable('DRAGLINT_DOT', PChar(DotExe));
+    var Em: TArray<TJSONValue>:= nil;
+    try
+      for var Tg: string in ['SimpleRaise', 'QualifiedRaise', 'HandlerShapes', 'ReraiseAt'] do
+        Em:= Em + [ChartFields(Fx, Db, 'RaiseHandle.' + Tg, 'new-' + Tg)];
+    finally
+      SetEnvironmentVariable('DRAGLINT_DOT', PChar(OldDot));
+    end;
+    try
+      var Answered: Boolean:= True;
+      for var E: TJSONValue in Em do
+        if E = nil then
+          Answered:= False;
+      FRec.Add('F. the chart answered for all four targets', Answered, 'dot=' + DotExe);
+      if Answered then
+      begin
+        var S1: TJSONValue:= Em[0];
+        var Q1: TJSONValue:= Em[1];
+        var H1: TJSONValue:= Em[2];
+        var R1: TJSONValue:= Em[3];
+        FRec.Add('F. qualified raise is a raise site (Raises=1, EArgumentException, Dropped=0)', (EmInt(Q1, 'Raises') = 1) and (EmStr(Q1, 'RaiseTypeNames') = 'EArgumentException') and
+          (EmInt(Q1, 'Dropped') = 0), Format('Raises=%d names=%s Dropped=%d', [EmInt(Q1, 'Raises'), EmStr(Q1, 'RaiseTypeNames'), EmInt(Q1, 'Dropped')]));
+        FRec.Add('F. SimpleRaise: Raises=3 at 44,46,47, Dropped=0', (EmInt(S1, 'Raises') = 3) and (EmStr(S1, 'RaiseLines') = '44,46,47') and (EmInt(S1, 'Dropped') = 0),  // dl:ok magic-literal@5d04 -- REVIEWED 2026-12-18 TESTCONVL: expected fixture counts and line numbers copied from the runner check
+          Format('Raises=%d lines=%s Dropped=%d', [EmInt(S1, 'Raises'), EmStr(S1, 'RaiseLines'), EmInt(S1, 'Dropped')]));
+        FRec.Add('F. HandlerShapes: Handles=4 at 65,67,68,73, Dropped=0 (handle rows are not dropped candidates)', (EmInt(H1, 'Handles') = 4) and (EmStr(H1, 'HandleLines') = '65,67,68,73') and  // dl:ok magic-literal@aca8 -- REVIEWED 2026-12-18 TESTCONVL: expected fixture counts and line numbers copied from the runner check
+          (EmInt(H1, 'Dropped') = 0), Format('Handles=%d lines=%s Dropped=%d', [EmInt(H1, 'Handles'), EmStr(H1, 'HandleLines'), EmInt(H1, 'Dropped')]));
+        FRec.Add('F. ReraiseAt: Dropped=2 (E: EFoo, EFoo.Create not raised)', EmInt(R1, 'Dropped') = 2, 'Dropped=' + IntToStr(EmInt(R1, 'Dropped')));
+        FRec.Add('F. index stats: Candidates=19 Raise=4 Handle=6 Dropped=9', (EmInt(S1, 'IndexCandidates') = 19) and (EmInt(S1, 'IndexRaise') = 4) and (EmInt(S1, 'IndexHandle') = 6) and  // dl:ok magic-literal@7f03, large-magic-number@7f03 -- REVIEWED 2026-12-18 TESTCONVL: expected fixture counts copied from the runner check
+          (EmInt(S1, 'IndexDropped') = 9), Format('C=%d R=%d H=%d D=%d', [EmInt(S1, 'IndexCandidates'), EmInt(S1, 'IndexRaise'), EmInt(S1, 'IndexHandle'), EmInt(S1, 'IndexDropped')]));  // dl:ok magic-literal@33f7 -- REVIEWED 2026-12-18 TESTCONVL: expected fixture count copied from the runner check
+      end;
+    finally
+      for var E: TJSONValue in Em do
+        E.Free;
+    end;
   finally
     Fx.Free;
   end;
@@ -136,7 +217,10 @@ initialization
     'B. kind ''handle'' has a non-zero row count', 'B. kind ''handle-all'' has a non-zero row count',
     'C. no raise/handle row in the try..finally-only routine (incl. Exception.Create not raised)', 'C. the handler variable E is never a handle row',
     'C. try..finally emits no handle-all', 'E. usages --json parses', 'E. usages EFoo: raises = 1 (line 44)', 'E. usages EFoo: handles = 3 (lines 73, 109, 134)',
-    'E. the raise row is not counted as a call', 'E. control: the co-located read rows stay in reads (44, 83)', 'E. text usages prints raises/handles counts']);
+    'E. the raise row is not counted as a call', 'E. control: the co-located read rows stay in reads (44, 83)', 'E. text usages prints raises/handles counts',
+    'F. the chart answered for all four targets', 'F. qualified raise is a raise site (Raises=1, EArgumentException, Dropped=0)', 'F. SimpleRaise: Raises=3 at 44,46,47, Dropped=0',
+    'F. HandlerShapes: Handles=4 at 65,67,68,73, Dropped=0 (handle rows are not dropped candidates)', 'F. ReraiseAt: Dropped=2 (E: EFoo, EFoo.Create not raised)',
+    'F. index stats: Candidates=19 Raise=4 Handle=6 Dropped=9']);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT4bs2RaiseHandleRefsTest);
 

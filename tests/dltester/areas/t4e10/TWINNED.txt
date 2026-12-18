@@ -16,6 +16,8 @@ run_v158_viewer_driver.ps1	DLT.T4e10.V158ViewerDriver	29
 run_v160_viewhost.ps1	DLT.T4e10.V160Viewhost	29
 run_v166_ORMT2_A.ps1	DLT.T4e10.V166OrmT2A	22
 run_v166_ORMT2_C.ps1 -> DLT.T4e10.V166OrmT2C   DELETED 1.70 TWINAUDIT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
+run_v166_ORMT2_A.ps1 -> DLT.T4e10.V166OrmT2A   (check-for-check, labels in parity\labels\autotest__run_v166_ORMT2_A.labels) DELETED 1.70 TESTCONVL (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 22 of 22)
+run_v166_ORMT2_C.ps1	DLT.T4e10.V166OrmT2C	13
 run_v167_ORM167_T11.ps1	DLT.T4e10.V167Orm167T11	17
-run_v167_TT1.ps1	DLT.T4e10.V167Tt1	30
+run_v167_TT1.ps1 -> DLT.T4e10.V167Tt1   (check-for-check, labels in parity\labels\autotest__run_v167_TT1.labels) DELETED 1.70 TESTCONVL (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 30 of 30)
 run_v167_TT2.ps1	DLT.T4e10.V167Tt2	25

@@ -1140,3 +1140,11 @@ autotest__run_deps_report	e8ec05f98	PASS	PASS	exe
 autotest__run_deref_call_receiver_refs	e8ec05f98	PASS	PASS	exe
 autotest__run_cycles_plan_partb_speed	e8ec05f98	PASS	PASS	exe
 autotest__run_deep_expr_stack	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_GH31	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_TAILS-ENG2	e8ec05f98	PASS	PASS	exe
+autotest__run_reconcile	e8ec05f98	PASS	PASS	exe
+autotest__run_v151_SERVE_all_dbs	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_BK-TAILS-LSP	e8ec05f98	PASS	PASS	exe
+autotest__run_raise_handle_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_TT1	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_ORMT2_A	e8ec05f98	PASS	PASS	exe

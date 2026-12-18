@@ -1,0 +1,13 @@
+G0 sanity: six Side receivers read back	static+runtime	1	
+G1 var B:= M[K] (TMyMap<string, TBranch> parameter) -> B.Side binds	static+runtime	1	
+G2 var D:= Mp[K] (Mp an inline TMyMap<string, TBranch>) -> D.Side binds	static+runtime	1	
+G3 var C:= L[0] (TBranchList, non-generic own default) -> C.Side binds	static+runtime	1	
+G4 control: written type var W: TBranch:= M[K] binds	static+runtime	1	
+G5 negative: TMyMap<TBranch, string>[K] is a string -- K.Side unbound	static+runtime	1	
+G6 negative: TKeyMap<string, TBranch> default answers K = string -- Q.Side unbound	static+runtime	1	
+P1 MsgToString called only under an inactive {$IFDEF} in UCaller -> silent	static+runtime	1	
+P2 control: OnlyHere (own unit only) fires	static+runtime	1	
+P3 control: InComment (other unit names it only in a plain comment) fires	static+runtime	1	
+S1 App2 reaches UShared via DCC_UnitSearchPath only -> UsedOnlyByApp2 withheld	static+runtime	1	
+S2 stderr names the unindexed peer App2	static+runtime	1	
+S3 control: no search path to App1 -> UsedOnlyByApp2 fires, no peer line	static+runtime	1	

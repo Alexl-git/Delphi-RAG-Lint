@@ -1,0 +1,24 @@
+gen-orm wrote the units	static+runtime	1	
+G1 region 18 sits in the protected section and declares both overrides	static+runtime	1	
+G2a region 18 of BINALL = golden	static+runtime	1	
+G2b region 19 of BINALL = golden	static+runtime	1	
+G3 the enumeration is one byte: ToByte / ReadEnumByte<T>('X'), no FromByte, no WriteEnum / Int32 ReadEnum	static+runtime	1	
+G4 BinRead mirrors BinWrite: the same 16 columns in the same order	static+runtime	1	
+G5 region 19: no locals, no RTTI, no MStreams, no logging	static+runtime	1	
+G6 uses uMicBinaryStream; EN gets the pair as well	static+runtime	1	
+G7 TDate / TTime travel as a Double (the cast keeps clear of the WriteB / Write overloads of TDateTime)	static+runtime	1	
+G8 a table without a stored column: both bodies say so (no empty stub for empty-procedure-body)	static+runtime	1	
+U1a update-orm inserts regions 18 / 19 with the gen-orm bodies, exit 0	static+runtime	1	
+U1b ... and names uMicBinaryStream in the interface uses clause	static+runtime	1	
+U1c removing the inserted lines gives the old unit back	static+runtime	1	
+U2 a second update-orm writes nothing	static+runtime	1	
+U3 a class with its own BinWrite / BinRead gets no region 18 / 19; the note says why	static+runtime	1	
+U6a a comment in the interface uses clause does not stop the insertion	static+runtime	1	
+U6b a directive in that clause: no region 18 / 19, the note says why	static+runtime	1	
+U4 stale regions 18 / 19 are regenerated	static+runtime	1	
+U5 an enumeration unit without 16 / 17 / 18 / 19 gets all four	static+runtime	1	
+R1a the generated units compile with the stubs	static+runtime	1	
+R1b no compiler hint or warning in uBINALL / uEN	static+runtime	1	
+R2 OrmBinRun: round trip, whole stream, in place, empty, truncated, one-byte enumeration, byte above High raises	static+runtime	1	
+R2 OrmBinRun built	static	1	SKIP-ARM not printed in the seed run
+no exception	static	1	SKIP-ARM not printed in the seed run

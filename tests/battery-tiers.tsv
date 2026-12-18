@@ -422,11 +422,9 @@ tests/autotest/run_purity_emit.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_purity_model.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_q2rules.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
 tests/autotest/run_query_name_like.ps1	weekly	rule realdb: needs a real project or library DB	5.8
-tests/autotest/run_raise_handle_refs.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_readonly_concurrency_guard.ps1	weekly	rule slow: 36.0 s >= 20 s	36.0
 tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_reconcile_report_inc_and_listed_library.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_reconcile.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_recv_agreed_visible.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_recv_helper_receivers.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_recv_intrinsic_latebound.ps1	release	default: fast (5.5 s)	5.5
@@ -496,7 +494,6 @@ tests/autotest/run_uses_recover_guard.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v151_DFMREN_form_rename.ps1	release	default: fast (12.2 s)	12.2
 tests/autotest/run_v151_GATE_compile_gate.ps1	weekly	rule slow: 25.3 s >= 20 s	25.3
 tests/autotest/run_v151_REPARENT_retype_consumer.ps1	weekly	rule slow: 35.7 s >= 20 s	35.7
-tests/autotest/run_v151_SERVE_all_dbs.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_v151_STY_fixes.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_v151_TXT_chars.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_v151_wants.ps1	release	default: fast (2.2 s)	2.2
@@ -520,7 +517,6 @@ tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_BK-GATE.ps1	release	default: fast (16.1 s)	16.1
 tests/autotest/run_v152_BK-PERF.ps1	weekly	rule slow: 25.5 s >= 20 s	25.5
 tests/autotest/run_v152_BK-SCOPEUI.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_v152_BK-TAILS-LSP.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or library DB	5.0
 tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
 tests/autotest/run_v152_DFMDUP_single_decl.ps1	release	default: fast (7.2 s)	7.2
@@ -542,7 +538,6 @@ tests/autotest/run_v152_PTW.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
 tests/autotest/run_v152_Q15REN.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
 tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
-tests/autotest/run_v152_TAILS-ENG2.ps1	release	default: fast (8.9 s)	8.9
 tests/autotest/run_v152_UNWITH_rows.ps1	weekly	rule realdb: needs a real project or library DB	4.2
 tests/autotest/run_v152_USESAUD_parity.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_v152_VSRESTART_plannedstop.ps1	weekly	rule node: runs node	0.8
@@ -706,8 +701,6 @@ tests/autotest/run_v166_DTEST_HYG_results.ps1	weekly	rule slow: 26.9 s >= 20 s	2
 tests/autotest/run_v166_DTEST_HYG_temp_growth.ps1	weekly	rule slow: 71.4 s >= 20 s	71.4
 tests/autotest/run_v166_GATE_A_proof.ps1	weekly	rule slow: 24.2 s >= 20 s	24.2
 tests/autotest/run_v166_GATE_B_rename_proof.ps1	weekly	rule slow: 45.9 s >= 20 s	45.9
-tests/autotest/run_v166_GH31.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_v166_ORMT2_A.ps1	release	default: fast (6.2 s)	6.2
 tests/autotest/run_v166_ORMT2_B.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v166_ORMT2_D.ps1	release	default: fast (16.6 s)	16.6
 tests/autotest/run_v166_R4_rules.ps1	weekly	rule slow: 29.9 s >= 20 s	29.9
@@ -735,7 +728,6 @@ tests/autotest/run_v167_RCF1.ps1	weekly	rule slow: 194.1 s >= 20 s	194.1
 tests/autotest/run_v167_RCF2.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
 tests/autotest/run_v167_TAILS167_LINT.ps1	weekly	rule slow: 80.6 s >= 20 s	80.6
-tests/autotest/run_v167_TT1.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v167_TT2.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6

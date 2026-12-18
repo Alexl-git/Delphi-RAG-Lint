@@ -1,0 +1,38 @@
+reconcile exits 0	static+runtime	1	
+missing uHelper	static+runtime	1	
+missing uFoo_OLD	static+runtime	1	
+extra uOrphan	static+runtime	1	
+stale uFoo_OLD	static+runtime	1	
+stale names using unit	static+runtime	1	
+dry-run wrote nothing	static+runtime	1	
+stale uData_20240101	static+runtime	1	
+apply exits 0	static+runtime	1	
+dpr backup made	static+runtime	1	
+dproj backup made	static+runtime	1	
+dpr now has uHelper	static+runtime	1	
+dpr now has uFoo_OLD	static+runtime	1	
+dproj has uHelper ref	static+runtime	1	
+reapply 0 missing	static+runtime	1	
+uOrphan untouched	static+runtime	1	
+json has missing array	static+runtime	1	
+json has stale array	static+runtime	1	
+json parses	static+runtime	1	
+brace-comment apply exits 0	static+runtime	1	
+brace comment intact	static+runtime	1	
+brace test: uHelper added	static+runtime	1	
+brace comment not split	static+runtime	1	
+coh: uForm.pas absent pre-reconcile	static+runtime	1	
+coh: uForm.dfm absent pre-reconcile	static+runtime	1	
+coh: uMain.pas present pre-reconcile	static+runtime	1	
+coh: reconcile --db exits 0	static+runtime	1	
+coh: coherence line incoherent>=1	static+runtime	1	
+coh: uForm.pas now indexed	static+runtime	1	
+coh: uForm.dfm now indexed	static+runtime	1	
+coh: uMain.pas still indexed	static+runtime	1	
+coh: no App.dpr.bak (no --apply)	static+runtime	1	
+coh: --json parses as one object	static+runtime	1	
+coh: json coherence.incoherent>=1	static+runtime	1	
+coh: json still has missing/stale	static+runtime	1	
+no-db: exits 0	static+runtime	1	
+no-db: no coherence line	static+runtime	1	
+no-db: no stray drag-lint.sqlite	static+runtime	1	
