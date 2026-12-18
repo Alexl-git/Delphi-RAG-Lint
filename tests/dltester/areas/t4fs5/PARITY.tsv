@@ -132,3 +132,18 @@ autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DAT
 autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_type_ref_gap_e	index exits 0	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header qualifier 'Widget.Create' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header qualifier 'Widget.Use' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header qualifier 'Widget.Make' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	local-var type 'Local: Widget;' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	is-operand 'pParam is Widget' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	type-name-prefix --fix --apply exits 0 and reports an applied fix	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	autofix renamed the class declaration to TWidget (real autofix fired)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header line <*> has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	local-var line <*> has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	is-operand line <*> has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	reindex after autofix exits 0	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	zero symbols still named (case-sensitive) "Widget"	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	class now resolves under the new name "TWidget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check

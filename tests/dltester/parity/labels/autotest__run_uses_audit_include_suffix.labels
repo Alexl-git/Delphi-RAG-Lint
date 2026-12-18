@@ -1,0 +1,4 @@
+V the fixture index was built	static+runtime	1	
+include entry: one finding in MvHost.pas	static+runtime	1	
+include entry message ends with " (in include MvUses.inc, line 2)"	static+runtime	1	
+control: inline entry has no include suffix	static+runtime	1	

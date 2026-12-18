@@ -802,3 +802,10 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_type_ref_gap_e	e8ec05f98	PASS	PASS	exe
+autotest__run_typeat_index_first	e8ec05f98	PASS	PASS	exe
+autotest__run_unwith_disk_proof	e8ec05f98	PASS	PASS	exe
+autotest__run_unused_unit_inline_methods	e8ec05f98	PASS	PASS	exe
+autotest__run_unused_public_shared_siblings	e8ec05f98	PASS	PASS	exe
+autotest__run_uses_audit_include_anchor	e8ec05f98	PASS	PASS	exe
+autotest__run_uses_audit_include_suffix	e8ec05f98	PASS	PASS	exe

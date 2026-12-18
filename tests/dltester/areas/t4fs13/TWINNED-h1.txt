@@ -1,7 +1,7 @@
 run_v152_UNWITH_rows	TWINNED
 run_rf_lint_false_positives	TWINNED
 run_redundant_cast_multi_library	TWINNED
-run_typeat_index_first	TWINNED
+run_typeat_index_first.ps1	TWINNED	TDLT4fs13TypeatIndexFirstTest DELETED 1.70 TESTCONVBM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 8)
 run_v1523_workdir_cleanup	TWINNED
 run_proptree_progress	TWINNED
 run_v156_CONQ_e2e	TWINNED
