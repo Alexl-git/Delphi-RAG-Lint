@@ -1,0 +1,16 @@
+unit InhForm;
+
+interface
+
+uses
+  Classes, LibAB, MyForm;
+
+type
+  TInhForm = class(TMyForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

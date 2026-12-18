@@ -1,0 +1,30 @@
+unit ScopeDM;
+
+interface
+
+uses
+  System.Classes, LibS;
+
+type
+  TScopeDM = class(TDataModule)
+    db: TSrcDb;
+    tbl: TSrcTbl;
+    lbl: TSrcLbl;
+    lbn: TSrcLblN;
+    fa: TSrcAuto;
+    fg: TSrcG;
+  public
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TScopeDM.Touch;
+begin
+  db.Hint := 'x';
+  tbl.Hint := 'y';
+end;
+
+end.

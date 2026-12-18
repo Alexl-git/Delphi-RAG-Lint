@@ -1,0 +1,8 @@
+#mapping KindMap from LibCD.TCKind to LibCD.TDstD
+#mapping KindMap #when NoKind = ckOne -> Mode = dmFirst
+#mapping KindMap #else -> Mode = dmOther
+#convert LibAB.TSrcA -> LibAB.TDstB, LibAB
+#link Caption <- Caption
+#convert LibCD.TSrcC -> LibCD.TDstD, LibCD
+#link Title <- Text
+#apply KindMap

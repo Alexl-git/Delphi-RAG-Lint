@@ -1,0 +1,20 @@
+unit TForm1;
+
+interface
+
+uses
+  Classes, LibT;
+
+type
+  TTForm1 = class(TComponent)
+    btnOne: TSrcBtn;
+    btnTwo: TSrcBtn;
+    lblOne: TSrcLbl;
+    btnIn: TSrcBtn;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

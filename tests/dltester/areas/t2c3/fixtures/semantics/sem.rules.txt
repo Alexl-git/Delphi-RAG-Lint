@@ -1,0 +1,23 @@
+#convert LibS.TSrcDb -> LibT.TDstConn, LibT
+#link Host <- Host
+#ignore ReadOnly
+
+#convert LibS.TSrcTbl -> LibT.TDstTbl, LibT
+#link UpdateOptions.ReadOnly <- ReadOnly
+#ignore Note
+
+#convert LibS.TSrcAuto -> LibT.TDstAuto, LibT
+#link ReadOnly <- ReadOnly
+#link Gen <- Gen
+#link Flags <- Flags
+#link Level <- Level
+
+#convert LibS.TSrcOwn -> LibT.TDstAuto, LibT
+#link ReadOnly <- ReadOnly
+#link Gen <- Gen
+
+#convert LibS.TSrcQry -> LibT.TDstQry, LibT
+#link SQL <- SQL
+#link Params.Items.Name <- Params.Items.Name
+#link Params.Items.Kind <- Params.Items.ParamType
+#link Params.Items.Value <- Params.Items.Value

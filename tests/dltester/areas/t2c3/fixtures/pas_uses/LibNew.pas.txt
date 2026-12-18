@@ -1,0 +1,27 @@
+unit LibNew;
+
+interface
+
+uses
+  Classes, LibBase;
+
+type
+  TDstGlyph = class(TPersistent)
+  private
+    FData: string;
+  published
+    property Data: string read FData write FData;
+  end;
+
+  TPicNew = class(TPicBase)
+  private
+    FGlyph: TDstGlyph;
+    FCaption: string;
+  published
+    property Glyph: TDstGlyph read FGlyph write FGlyph;
+    property Caption: string read FCaption write FCaption;
+  end;
+
+implementation
+
+end.

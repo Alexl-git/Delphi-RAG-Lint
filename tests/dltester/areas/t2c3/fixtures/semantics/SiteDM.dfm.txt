@@ -1,0 +1,8 @@
+object SiteDM: TSiteDM
+  object db: TSrcDb
+    Host = 'h'
+  end
+  object tbl: TSrcTbl
+    Note = 'n'
+  end
+end

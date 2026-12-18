@@ -802,3 +802,15 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_convert_apply_multiblock	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_multidb	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_old_platform_enum	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_only_type	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_only	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_pas_uses	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_semantics_controls	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_stale_dfm	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_strip_db	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_tail_unit	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_target_freshness	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_semantics	e8ec05f98	PASS	PASS	exe

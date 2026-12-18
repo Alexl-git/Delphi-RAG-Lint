@@ -1,0 +1,24 @@
+#link Remark <- Hint
+
+#convert LibS.TSrcDb -> LibT.TDstConn, LibT
+#mapping M from LibS.TGenKind to LibT.TDstConn
+#mapping M #when Mode = gkAuto -> Kind = gkMan
+#mapping M #else -> Kind = gkNone
+#apply M
+
+#convert LibS.TSrcTbl -> LibT.TDstTbl, LibT
+#ignore Mode
+
+#convert LibS.TSrcLbl -> LibT.TDstLbl, LibT
+#link Left <- Left
+#link Top <- Top
+#link Caption <- Caption
+
+#convert LibS.TSrcLblN -> LibT.TDstLbl, LibT
+#link Caption <- Caption
+
+#convert LibS.TSrcAuto -> LibT.TDstAuto2, LibT
+#link Gen <- Gen
+
+#convert LibS.TSrcG -> LibT.TDstG, LibT
+#link Gen <- Gen

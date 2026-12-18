@@ -1,0 +1,11 @@
+V the fixture index was built	static+runtime	1	
+C0 control, no filter: exit 0, all four instances convert	static+runtime	1	
+T1 --only-type TSrcLbl: exit 0, only lblOne converts	static+runtime	1	
+T2 --only-type TSrcBtn: exit 0, btnOne btnTwo and nested btnIn convert (3), no label	static+runtime	1	
+T3 --only-type tsrclbl,TSrcBtn (case-insensitive, two types): all four convert	static+runtime	1	
+T4 --only-type TNoSuch: nothing converts (the zero-instance exit 1, as --only Nope), only_unmatched = [TNoSuch]	static+runtime	1	
+T5 --only-type TSrcLbl,TNoSuch: lblOne converts, only_unmatched = [TNoSuch]	static+runtime	1	
+T6 --only-type with --only: exit 2	static+runtime	1	
+T7 info --json: capabilities.only_type is JSON true	static+runtime	1	
+T8 --apply --only-type TSrcLbl: dfm has lblOne: TDstLbl and every TSrcBtn untouched	static+runtime	1	
+E1a --only btn<U-umlaut>ber on a UTF-8+BOM .dfm: the name is MATCHED (was: unmatched, ANSI mojibake)	static+runtime	1	

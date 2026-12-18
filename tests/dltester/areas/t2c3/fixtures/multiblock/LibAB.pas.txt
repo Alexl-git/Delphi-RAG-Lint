@@ -1,0 +1,43 @@
+unit LibAB;
+
+interface
+
+uses
+  Classes;
+
+type
+  TSrcA = class(TPersistent)
+  private
+    FCaption: string;
+    FDown: Boolean;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Down: Boolean read FDown write FDown;
+  end;
+
+  TDstB = class(TPersistent)
+  private
+    FCaption: string;
+    FDown: Boolean;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Down: Boolean read FDown write FDown;
+  end;
+
+  TSrcE = class(TPersistent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TSrcF = class(TPersistent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+implementation
+
+end.

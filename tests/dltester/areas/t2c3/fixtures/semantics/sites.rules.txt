@@ -1,0 +1,7 @@
+#convert LibS.TSrcDb -> LibT.TDstConn, LibT
+#link Host <- Host
+#link Locked <- ReadOnly
+
+#convert LibS.TSrcTbl -> LibT.TDstTbl, LibT
+#link Frozen <- ReadOnly
+#ignore Note

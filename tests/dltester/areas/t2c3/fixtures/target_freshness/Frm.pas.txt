@@ -1,0 +1,17 @@
+unit Frm;
+
+interface
+
+uses
+  Classes, Forms, LibAB;
+
+type
+  TFrm = class(TForm)
+    btn1: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

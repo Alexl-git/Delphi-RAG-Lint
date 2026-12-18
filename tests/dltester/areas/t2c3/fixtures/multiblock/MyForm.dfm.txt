@@ -1,0 +1,13 @@
+object MyForm: TMyForm
+  object btn1: TSrcA
+    Caption = 'Hi'
+    Down = True
+  end
+  object edt1: TSrcC
+    Text = 'T'
+    Kind = ckOne
+  end
+  object btn2: TSrcE
+    Caption = 'E'
+  end
+end

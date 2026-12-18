@@ -1,0 +1,20 @@
+unit LibB;
+
+interface
+
+uses
+  Classes;
+
+type
+  TDstBtn = class(TPersistent)
+  private
+    FCaption: string;
+    FDown: Boolean;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Down: Boolean read FDown write FDown;
+  end;
+
+implementation
+
+end.

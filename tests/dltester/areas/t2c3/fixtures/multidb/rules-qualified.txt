@@ -1,0 +1,3 @@
+#convert LibA.TSrcBtn -> LibB.TDstBtn, LibB
+#link Caption <- Caption
+#link Down <- Down

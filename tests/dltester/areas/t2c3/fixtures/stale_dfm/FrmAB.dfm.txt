@@ -1,0 +1,10 @@
+object Frm: TFrm
+  object btnA: TSrcA
+    Caption = 'A'
+    Hint = 'h'
+    Tag = 1
+  end
+  object btnB: TDstB
+    Caption = 'B'
+  end
+end

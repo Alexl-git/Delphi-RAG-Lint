@@ -1,0 +1,24 @@
+unit LibBase;
+
+interface
+
+uses
+  Classes;
+
+type
+  TPicBase = class(TComponent)
+  private
+    FTag2: Integer;
+  public
+    procedure Refresh(A: Integer; const B: string);
+  published
+    property Tag2: Integer read FTag2 write FTag2;
+  end;
+
+implementation
+
+procedure TPicBase.Refresh(A: Integer; const B: string);
+begin
+end;
+
+end.

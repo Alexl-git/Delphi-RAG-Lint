@@ -1,0 +1,5 @@
+#convert BdeStub.TQuery -> FdStub.TFDQuery, FdStub
+#link Params.Items.Name <- Params.Items.Name
+#link Params.Items.DataType <- Params.Items.DataType
+#link Params.Items.ParamType <- Params.Items.ParamType
+#link Params.Items.Value <- Params.Items.Value

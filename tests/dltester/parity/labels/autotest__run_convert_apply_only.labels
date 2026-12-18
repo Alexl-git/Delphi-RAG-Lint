@@ -1,0 +1,12 @@
+V the fixture index was built	static+runtime	1	
+N3a --only btnOne: exit 0, one instance converted, only_matched = [btnOne], only_unmatched = []	static+runtime	1	
+N3b --only btnOne,Nope: exit 0, one converted, only_matched = [btnOne], only_unmatched = [Nope]	static+runtime	1	
+N3c --only BTNONE (case differs): btnOne converts; matched spelled as given	static+runtime	1	
+N3d no --only: both keys present and [], both instances converted	static+runtime	1	
+N3e text: one "--only: no #convert instance named Nope, Zip (ignored)" line, exit 0	static+runtime	1	
+N3f --only naming nothing at all: only_unmatched = [Nope], only_matched = [] (the exit is the zero-instance one, unchanged)	static+runtime	1	
+N4a info --json: capabilities.only_skips_unit_rules is JSON true	static+runtime	1	
+N4e control, no --only: both converted, the LibA removal planned, no skipped row	static+runtime	1	
+N4b --only btnOne --apply + #unuse LibA: exit 0, btnOne converted, btnTwo and LibA left	static+runtime	1	
+N4c ... uses[] carries {action skipped, unit LibA, rule #unuse LibA, reason}	static+runtime	1	
+N4d ... and a "line 3: warning:" line in warnings[]	static+runtime	1	

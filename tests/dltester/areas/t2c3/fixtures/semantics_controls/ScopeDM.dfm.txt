@@ -1,0 +1,26 @@
+object ScopeDM: TScopeDM
+  object db: TSrcDb
+    Mode = gkAuto
+    Hint = 'dh'
+    Left = 10
+    Top = 20
+  end
+  object tbl: TSrcTbl
+    Mode = gkAuto
+    Hint = 'th'
+  end
+  object lbl: TSrcLbl
+    Left = 5
+    Top = 6
+    Caption = 'a'
+  end
+  object lbn: TSrcLblN
+    Left = 7
+    Top = 8
+    Caption = 'b'
+  end
+  object fa: TSrcAuto
+  end
+  object fg: TSrcG
+  end
+end
