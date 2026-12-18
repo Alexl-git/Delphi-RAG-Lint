@@ -727,6 +727,7 @@ begin
   FEmitted := TDictionary<Int64, Boolean>.Create;
   FQuery   := TFDQuery.Create(nil);
   FQuery.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
+  AttachQueryReuse(FQuery); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
 end;
 
 destructor TRefTypeScan.Destroy;

@@ -5,7 +5,7 @@ breaking changes** until v2.0.
 
 ## v1.70.0-alpha -- 2026-12-18
 
-**Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.0: every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
+**Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.1: every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
 
 ### DL Console (new, Win64)
 - `dl-console.exe` runs every drag-lint command from a stand-alone window, no IDE plugin needed. It opens a project, finds its index, builds the command list and one field per parameter from the engine's own help, shows the exact command line, streams the answer and can cancel the run.
@@ -25,6 +25,7 @@ breaking changes** until v2.0.
 - The Nth parameter (callback and class-reference arguments, chart captions, metrics) and enum values are found by position; edges no longer go missing after an edited file is re-indexed in place.
 - A System built-in (`LongWord`, `PInt64`, `PByte`, ...) is never typed as a same-named type of a unit the file does not use.
 - A hard cast binds only a type its unit can see; `init_deps` no longer names units outside the uses clause through casts.
+- FIX (R1, found by the 1.70 acceptance re-parse): a cast or call whose name matches a class's forward AND full declaration is bound again -- `TObject(P).Free`, `Obj.Free`, `InheritsFrom` and the `TRttiContext.GetType` overload that follows from them had lost their binding in the libraries; and a hard cast binds a type whose unit a uses entry the index could not resolve names (`TComponent(X)` under `uses Classes`). The other K2 / K3 corrections (`AdISapi.LongWord`, `Soap.TypeTrans.PWideChar`) stay. Extractor and resolver version 1.70.1-alpha: every index is parsed again on its next run.
 - Inline variables take the type of a library result, a library method or a string-helper result (`var T := S.Trim`, `for var P in S.Split(..)`, `var D := NewDoc`), when both units see the same type.
 - Variables declared with `var X := ...` or `for var X in ...` without a type now get the type of the whole expression chain (members, calls, indexes, dereferences; overloads that agree; for-in over an own `GetEnumerator` or a library list).
 - `.dfm` objects of a form with a forward declaration are linked to their fields.
@@ -50,6 +51,8 @@ breaking changes** until v2.0.
 - OrmGen writes reviewed `dl:ok` markers into the code it generates: on `RegisterComponents` (component-palette-icon) and on streamed `TBcd` / `TSQLTimeStamp` columns (rtti-unavailable), so generated units lint clean without a filter.
 
 ### Other changes and fixes
+- FIX (index, found by the 1.70 acceptance re-parse): the Win64 library index no longer stops in the purity stage with `EIntOverflow: Integer overflow`. FireDAC adds the rows of the connection's last write to a per-statement Integer on every Open of a SELECT and resets it only when the statement is unprepared; the index's long-lived prepared statements now read that counter and re-prepare before it reaches 2^30.
+- FIX: when an `index --all` section fails, the process prints the error and exits non-zero. If closing that section's database does not finish within 120 s, the process says so and exits; it no longer sits idle (40 minutes at 0 % CPU after the purity failure above).
 - FIX (freshness): a file rewritten in the same second the index stamped it is now seen as changed -- freshness compares the stored file size as well as the whole-second mtime. Before, `document --apply` right after an index could miss its stale fact sources (no refusal, no D-2 retry). No extraction change.
 - `outline` answers from the file while an index run is still writing a DB that does not hold it yet (was exit 2 "no index contains"; the IDE Structure panel stayed empty until the next visit).
 - `hover --format json` carries `doc_lines`: the doc comment exactly as CLI `hover` prints it, so the IDE hover card can show it.

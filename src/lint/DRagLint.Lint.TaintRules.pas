@@ -1965,6 +1965,7 @@ begin
     FExtProbed:= True;
     FExtQuery := TFDQuery.Create(nil);
     FExtQuery.Connection:= TSQLiteSymbolStore(FStores[AStore]).GetConnection;
+    AttachQueryReuse(FExtQuery); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
     FExtQuery.SQL.Text  := 'SELECT COUNT(*) FROM pragma_table_info(''refs'') WHERE name = ''external_target''';
     FExtQuery.Open;
     FExtReady:= FExtQuery.Fields[0].AsInteger = 1;
@@ -2006,6 +2007,7 @@ begin
     FF1Probed:= True;
     FF1Query := TFDQuery.Create(nil);
     FF1Query.Connection:= C;
+    AttachQueryReuse(FF1Query); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
     FF1Query.SQL.Text  := 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name IN (''ref_receivers'', ''ref_types'')';
     FF1Query.Open;
     FF1Ready:= FF1Query.Fields[0].AsInteger = 2;
@@ -2724,6 +2726,7 @@ begin
     if not FInstReady then Exit;
     FInstQuery:= TFDQuery.Create(nil);
     FInstQuery.Connection:= TSQLiteSymbolStore(FStores[STORE_PROJECT]).GetConnection;
+    AttachQueryReuse(FInstQuery); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
     FInstQuery.SQL.Text:=
       'SELECT 0, a.set_no, a.slot_kind, a.line, a.col, ' + Format(ESC_AT, ['a']) + ', 1 ' +
       'FROM alias_slots a WHERE a.symbol_id = :s ' +
