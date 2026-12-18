@@ -810,3 +810,5 @@ autotest__run_v154_SEARCHFAST	e8ec05f98	PASS	PASS	exe
 lint-project__query-oracle__run_query_oracle	e8ec05f98	PASS	PASS	exe
 lint-project__row10-receiver__run_row10_receiver	e8ec05f98	PASS	PASS	exe
 autotest__run_proptree_progress	e8ec05f98	PASS	PASS	exe
+autotest__run_v163_LK_PROOF	946d29043	PASS	PASS	exe
+plugin__run_v162_shutdown_av	946d29043	PASS	PASS	exe

@@ -1,0 +1,55 @@
+plugin__run_v162_shutdown_av	teardown probe, host and tests build (Win32)	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	TeardownTrace reaches the sink once	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	a broken sink does not raise	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	nil thread joins	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	fresh summary	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	finished thread joins	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	join counts nothing	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	join traces nothing	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	blocked thread is abandoned	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	abandon is counted	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	module is pinned	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	summary after abandon	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	abandon is traced once	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	trace names the pin	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	PinModuleOf(code) succeeds	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	PinModuleOf(nil) fails	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	QueueOwned on the main thread runs at once	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	nothing pending after a direct run	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	ForceQueueOwned waits for the message loop	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	one closure pending	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	CheckSynchronize runs the owned closure	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	pending back to zero after the run	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	worker closure pending too	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	StopOwnedQueue withdraws both	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	withdrawn closures never run	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	a foreign queued closure still runs	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	ForceQueueOwned after the stop is dropped	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	summary counts withdrawn + dropped	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	a finished owned thread is joined	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	a join abandons nothing	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	two blocked owned threads are abandoned	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	the owned abandons are counted	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	the owned abandon is traced once	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	abandoned owned threads are forgotten	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	A: ThreadJoinTests all pass	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	<*>: package loaded and unloaded	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	<*>: no access violation after the unload	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	<*>: host survived (exit 0)	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	B: probe image stays mapped (pinned)	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	D: nothing pinned, the image really unmapped	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	G: probe image stays mapped (pinned)	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	E: in-place overwrite of a loaded BPL is refused	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	E: rename + replace succeed	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	H: every plugin anonymous thread is owned (CreateOwnedAnonymousThread)	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	server listens	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	Stop returns inside the budget	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	Stop joined the accept thread	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	Stop abandoned nothing	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	port is free again while the child lives	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	S1 server listens	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	S1 provider entered	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	S1 Stop abandoned the busy thread	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	S1 abandoned thread finished its loop after Free	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	C: GhostTextStopTests all pass	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_v162_shutdown_av	F: <*> finalization is bracketed BEGIN/END	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
