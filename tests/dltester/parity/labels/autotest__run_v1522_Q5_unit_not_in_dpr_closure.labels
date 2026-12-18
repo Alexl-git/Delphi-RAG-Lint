@@ -1,0 +1,14 @@
+index exit 0	static	1	SKIP-ARM not printed in the seed run
+T1 UDeep (transitive, own root) reported	static+runtime	1	
+T2 UMid (own root) reported	static+runtime	1	
+T3 UShared (outside root, not library) reported once	static+runtime	1	
+L1 UVendor (library include root) NOT reported	static+runtime	1	
+P1 positive control: no include -> UVendor reported	static+runtime	1	
+P2 positive control: --disable -> nothing	static+runtime	1	
+T4 lint-all --db, no --project (project inferred): UShared reported once	static+runtime	1	
+T4 POSITIVE CONTROL: the inferred run reports the own-root UDeep too	static+runtime	1	
+L4 lint-all --db, no --project: UVendor (library) NOT reported	static+runtime	1	
+T5 lint --project (project-level run): UShared reported once	static+runtime	1	
+L5 lint --project: UVendor (library) NOT reported	static+runtime	1	
+T6 index --project report names UShared once	static+runtime	1	
+L6 index --project report does not name UVendor (library)	static+runtime	1	
